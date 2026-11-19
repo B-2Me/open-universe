@@ -88,7 +88,8 @@ const NODE_FIELDS = ['winding','massFlight','packet','packetNu','incip',
   'incipNu','incipBorn','incipOp','packetBorn','packetPar','incipPar',
   'ack','ackTtl','ackRtt','bondDist','strainBank','chargeFlight','phase',
   'mass','charge','flux','fluxP','fluxV','scarPar','heat','localDensity',
-  'txnWork','bondTick','workAge','localTime','bondPar','momentum','creep'];
+  'txnWork','bondTick','workAge','localTime','bondPar','momentum','creep',
+  'well','packetGen','incipGen'];
 export function nodeOff(q) {
   const o = {};
   for (let i = 0; i < NODE_FIELDS.length; i++)

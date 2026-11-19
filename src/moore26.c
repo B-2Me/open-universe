@@ -191,6 +191,14 @@ typedef struct {
      * rides the body on hop like momentum; at qCreepYield it
      * becomes force — the cell ruptures through the fatigued lane
      * once and spends the record (creep = plastic flow). */
+    uint8_t  packetGen[26];    /* causal depth — how many transaction-
+     * caused emissions stand in this quantum's ancestry. Mints=0;
+     * stimulated clones, cascade sheds and chained re-offers are
+     * parent+1; merges keep the deepest (max). The recursion
+     * counter: generation-resolved spectra profile avalanche depth,
+     * and the count caps causal chains TTL can't reach. */
+    uint8_t  incipGen[26];     /* the standing offer's carried depth —
+     * inherited from the armed packet, spent by the clone. */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -279,14 +287,17 @@ static uint64_t qTick;
  * Packet-register overflow thermalizes to heat (ev52 — booked,
  * never dropped). Shared by TTL radiative decay and rung cascades. */
 static void radiate(NodeState *n,int c,uint32_t nu,
-                    uint32_t emit,uint32_t born,int8_t par){
+                    uint32_t emit,uint32_t born,int8_t par,uint8_t gen){
     uint32_t room=255-n->packet[c];
     if(emit>room){uint32_t over=(emit-room)*nu;
         uint32_t h2=(uint32_t)n->heat+over;
         n->heat=(uint16_t)(h2>65535?65535:h2);
         qEvents[52]+=over;emit=room;}
-    if(emit){n->packet[c]+=(uint8_t)emit;n->packetNu[c]=(uint8_t)nu;
-             n->packetBorn[c]=(uint8_t)born;n->packetPar[c]=par;}
+    if(emit){uint8_t g=(n->packet[c]&&n->packetGen[c]>gen)
+                       ?n->packetGen[c]:gen;
+             n->packet[c]+=(uint8_t)emit;n->packetNu[c]=(uint8_t)nu;
+             n->packetBorn[c]=(uint8_t)born;n->packetPar[c]=par;
+             n->packetGen[c]=g;}
 }
 /* TRANSACTION JOURNAL — God's-eye audit ring: every audited event
  * writes {tick,src,dst,kind,amount}. Conservation becomes replay —
@@ -417,6 +428,9 @@ static int qBondAge=0;    /* bond seniority -> erosion temper (0=off):
      * its oldest core hardens from its own formation history. */
 static int qVolShare=0;
 static int qChainShare=0;
+static int qSpecMem=0;   /* spectral memory: absorbed offers stand
+ * as modes at the heard nu instead of winding-depositing — the
+ * node echoes foreign frequencies on a delay (0=off, 1-255 roll) */
 static int qSkeletonShift=0; /* 0=baseline: skeleton bleeds >>3 at
  * edges / >>6 interior during the relay handoff — flesh outruns
  * bone, the exoskeleton effect. Nonzero = subtract from the bleed
@@ -935,13 +949,14 @@ void moore26_tick(void){
         grid_next[si].txnWork=0;
         /* gather upstream arrivals first — only nodes receiving flux
          * pay the 26-neighbor opacity scan (halo vacuum skips it). */
-        uint32_t v[26],nu[26];uint8_t born[26];int8_t par[26];int anyp=0;
+        uint32_t v[26],nu[26];uint8_t born[26],gen[26];int8_t par[26];int anyp=0;
         for(int c=0;c<QChannels;c++){
             int up=nbr(x,y,z,-QChannelVec[c][0],-QChannelVec[c][1],-QChannelVec[c][2]);
             v[c]=grid_current[up].packet[c];
             nu[c]=grid_current[up].packetNu[c];
             born[c]=grid_current[up].packetBorn[c];
             par[c]=grid_current[up].packetPar[c];
+            gen[c]=grid_current[up].packetGen[c];
             if(v[c])anyp=1;
         }
         int live=0;
@@ -1077,6 +1092,7 @@ void moore26_tick(void){
                 grid_next[si].packetNu[c]=(uint8_t)nuv;
                 grid_next[si].packetBorn[c]=born[c];
                 grid_next[si].packetPar[c]=par[c];
+                grid_next[si].packetGen[c]=gen[c];
             }else{
                 /* bent onto a channel that may hold another arrival —
                  * merge count-weighted, truncation remainder to heat */
@@ -1091,6 +1107,10 @@ void moore26_tick(void){
                 grid_next[si].packetNu[cb]=(uint8_t)nn;
                 grid_next[si].packetBorn[cb]=born[c];
                 grid_next[si].packetPar[cb]=par[c];
+                grid_next[si].packetGen[cb]=pc
+                    ?(gen[c]>grid_next[si].packetGen[cb]
+                      ?gen[c]:grid_next[si].packetGen[cb])
+                    :gen[c];
             }
         }
         /* local heat drain — the reservoir cools into the sub-grid
@@ -1139,7 +1159,8 @@ void moore26_tick(void){
                         uint32_t rem=tot-(uint32_t)grid_next[si].packetNu[c]*(grid_next[si].packet[c]+1);
                         grid_next[si].heat=(uint16_t)((grid_next[si].heat+rem)>65535?65535:(grid_next[si].heat+rem));
                         qEvents[52]+=rem;
-                    } else grid_next[si].packetNu[c]=(uint8_t)nu;
+                    } else {grid_next[si].packetNu[c]=(uint8_t)nu;
+                            grid_next[si].packetGen[c]=0;}
                     PAR_MERGE(&grid_next[si],c,PAR_SIGN(o,c));
                     if(grid_next[si].packet[c]<255)grid_next[si].packet[c]++;
                     else{grid_next[si].heat++;qEvents[52]++;}   /* thermal overflow — cap hits
@@ -1218,6 +1239,8 @@ void moore26_tick(void){
                 grid_next[si].packetNu[2*e+1]=nu;
                 grid_next[si].packetBorn[2*e]=(uint8_t)qTick;
                 grid_next[si].packetBorn[2*e+1]=(uint8_t)qTick;
+                grid_next[si].packetGen[2*e]=0;
+                grid_next[si].packetGen[2*e+1]=0;
                 /* charge residue is the SIGNED sum of what arrived —
                  * e+ + e- leaves nothing; like signs accumulate. */
                 int32_t ch=(int32_t)grid_next[si].charge+(int)cin[2*e]+(int)cin[2*e+1];
@@ -2430,7 +2453,8 @@ void moore26_tick(void){
                          * merging into standing offers leaves the
                          * offer's real nu in charge. */
                         if(grid_next[ci].incip[2*be]==0)
-                            grid_next[ci].incipNu[2*be]=0;
+                            {grid_next[ci].incipNu[2*be]=0;
+                             grid_next[ci].incipGen[2*be]=0;}
                         grid_next[ci].incip[2*be]++;
                     }
                     /* qRecoilLaw: the transit also WEARS the lane —
@@ -2801,6 +2825,7 @@ void moore26_tick(void){
                     grid_next[si].packetNu[lc]=1;
                     grid_next[si].packetBorn[lc]=(uint8_t)qTick;
                     grid_next[si].packetPar[lc]=(lc&1)?-1:1;
+                    grid_next[si].packetGen[lc]=0;
                     grid_next[si].massFlight[lc]+=(uint16_t)(k-add);
                 }
             } else {
@@ -2965,6 +2990,7 @@ void moore26_tick(void){
                     n->packetNu[rc]=n->packetNu[c];
                     n->packetBorn[rc]=n->packetBorn[c];
                     n->packetPar[rc]=n->packetPar[c];
+                    n->packetGen[rc]=n->packetGen[c];
                     n->packet[c]=0;}
                 if(rc>=0)continue;
             }
@@ -3053,6 +3079,7 @@ void moore26_tick(void){
                         n->packet[bc]++;
                         n->packetNu[bc]=(uint8_t)nu;
                         n->packetBorn[bc]=n->packetBorn[c];
+                        n->packetGen[bc]=n->packetGen[c];
                         n->packet[c]--;
                         qEvents[67]++;
                         continue;
@@ -3069,6 +3096,7 @@ void moore26_tick(void){
                         n->packet[mc]++;
                         n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
                         n->packetBorn[mc]=n->packetBorn[c];
+                        n->packetGen[mc]=n->packetGen[c];
                         int sgn=(c&1)?-1:1;
                         n->momentum[c>>1]+=sgn*2;
                         qEvents[53]++;
@@ -3138,6 +3166,7 @@ void moore26_tick(void){
                             n->packet[mc]++;
                             n->packetNu[mc]=(uint8_t)nu;
                             n->packetBorn[mc]=n->packetBorn[c];
+                            n->packetGen[mc]=n->packetGen[c];
                             int sgn=(c&1)?-1:1;
                             n->momentum[c>>1]+=sgn*2;
                             qEvents[53]++;
@@ -3194,6 +3223,7 @@ void moore26_tick(void){
                             n->packet[mc]++;
                             n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
                             n->packetBorn[mc]=n->packetBorn[c];
+                            n->packetGen[mc]=n->packetGen[c];
                             int sgn=(c&1)?-1:1;
                             n->momentum[c>>1]+=sgn*2;
                             qEvents[53]++;
@@ -3219,6 +3249,7 @@ void moore26_tick(void){
             if(!qModeLedger&&nu==geo_gap(o,si))n->incipNu[c]|=0x80;
             n->incipBorn[c]=n->packetBorn[c];
             n->incipPar[c]=n->packetPar[c];
+            n->incipGen[c]=n->packetGen[c];
             n->packet[c]--;
             qEvents[5]++;
             }
@@ -3396,7 +3427,8 @@ void moore26_tick(void){
                      * leg of detailed balance (arming is the first).
                      * packetBorn preserves the offer's epoch — the
                      * mode's phase clock resumes where it froze. */
-                    radiate(n,c,inu,h,o->incipBorn[c],o->incipPar[c]);
+                    radiate(n,c,inu,h,o->incipBorn[c],o->incipPar[c],
+                            o->incipGen[c]);
                     continue;
                 }
                 uint32_t ht=(uint32_t)n->heat+h*inu;
@@ -3428,7 +3460,8 @@ void moore26_tick(void){
                      * radiates onto a random edge, not the armed
                      * channel (that's transmission, not decay). */
                     int ec=6+rand_site(si,91)%12;
-                    radiate(n,ec,line2,h,(uint32_t)qTick,o->incipPar[c]);
+                    radiate(n,ec,line2,h,(uint32_t)qTick,o->incipPar[c],
+                            o->incipGen[c]<255?o->incipGen[c]+1:255);
                     qEvents[66]+=(uint64_t)h*line2;
                     continue;
                 }
@@ -3470,13 +3503,17 @@ void moore26_tick(void){
                             n->heat=(uint16_t)((n->heat+rem2)>65535?65535:(n->heat+rem2));
                             qEvents[52]+=rem2;
                         }
+                        uint8_t cg=o->incipGen[c]<255
+                                  ?(uint8_t)(o->incipGen[c]+1):255;
                         if(n->packet[c]){
                             uint32_t tot=(uint32_t)n->packetNu[c]*n->packet[c]+2*nu;
                             n->packetNu[c]=(uint8_t)(tot/(n->packet[c]+2));
                             uint32_t r3=tot-(uint32_t)n->packetNu[c]*(n->packet[c]+2);
                             n->heat=(uint16_t)((n->heat+r3)>65535?65535:(n->heat+r3));
                             qEvents[52]+=r3;
-                        } else n->packetNu[c]=(uint8_t)nu;
+                            if(cg>n->packetGen[c])n->packetGen[c]=cg;
+                        } else {n->packetNu[c]=(uint8_t)nu;
+                                n->packetGen[c]=cg;}
                         PAR_MERGE(n,c,PAR_SIGN(n,c));
                         n->packet[c]=(n->packet[c]<=253)?n->packet[c]+2:255;
                         n->packetBorn[c]=o->incipBorn[c];
@@ -3503,7 +3540,10 @@ void moore26_tick(void){
                             uint32_t r3=tot-(uint32_t)n->packetNu[c]*(n->packet[c]+1);
                             n->heat=(uint16_t)((n->heat+r3)>65535?65535:(n->heat+r3));
                             qEvents[52]+=r3;
-                        } else n->packetNu[c]=(uint8_t)nu;
+                            if(o->incipGen[c]>n->packetGen[c])
+                                n->packetGen[c]=o->incipGen[c];
+                        } else {n->packetNu[c]=(uint8_t)nu;
+                                n->packetGen[c]=o->incipGen[c];}
                         PAR_MERGE(n,c,PAR_SIGN(n,c));
                         if(n->packet[c]<255)n->packet[c]++;
                         else n->heat++;
@@ -3516,7 +3556,10 @@ void moore26_tick(void){
                         uint32_t r3=tot-(uint32_t)n->packetNu[c]*(n->packet[c]+1);
                         n->heat=(uint16_t)((n->heat+r3)>65535?65535:(n->heat+r3));
                         qEvents[52]+=r3;
-                    } else n->packetNu[c]=(uint8_t)nu;
+                        if(o->incipGen[c]>n->packetGen[c])
+                            n->packetGen[c]=o->incipGen[c];
+                    } else {n->packetNu[c]=(uint8_t)nu;
+                            n->packetGen[c]=o->incipGen[c];}
                     PAR_MERGE(n,c,PAR_SIGN(n,c));
                     if(n->packet[c]<255)n->packet[c]++;
                     else n->heat++;   /* thermal overflow � cap */
@@ -3643,6 +3686,28 @@ void moore26_tick(void){
                     {int pe=c>>1;int32_t *mp=&n->momentum[pe];
                      if(c&1){if(*mp>-(1<<30)+kick)(*mp)-=kick;}
                      else   {if(*mp<(1<<30)-kick)(*mp)+=kick;}}
+                    if(qSpecMem&&p==h-1&&nuIn&&!n->incip[c]
+                       &&(rand_site(si,211+c)&255)<qSpecMem){
+                        /* SPECTRAL MEMORY — the heard line stands as a
+                         * pending mode instead of depositing to
+                         * winding: the offer's post-kick nu holds on
+                         * the offer table as incipNu. Conserved by
+                         * deferral — an off-shell heard line stands
+                         * until TTL radiates the echo at its own nu
+                         * (the object re-emits the frequencies it
+                         * absorbed); if the node's ladder drifts to
+                         * nu the next confirm internalizes it. The
+                         * impulse/provenance above already booked —
+                         * only the energy's STORAGE changed, and the
+                         * stored nu is redshifted by the kick. ev71 */
+                        n->incip[c]=1;
+                        n->incipNu[c]=(uint8_t)(nuIn>255?255:nuIn);
+                        n->incipBorn[c]=(uint8_t)qTick;
+                        n->incipPar[c]=o->incipPar[c];
+                        n->incipOp[c]=0;
+                        n->incipGen[c]=o->incipGen[c];
+                        qEvents[71]++;
+                    } else {
                     /* direction-aware deposit: qDirBias (0-256) biases
                      * the pair toward the packet's arrival channel —
                      * the offer carries a direction bit; transducing it
@@ -3763,6 +3828,10 @@ void moore26_tick(void){
                                  * a u8 wrap would wipe 256 packets;
                                  * the chained energy thermalizes */
                                 n->packetBorn[dch]=(uint8_t)qTick;
+                                {uint8_t g2=o->incipGen[c]<255
+                                     ?(uint8_t)(o->incipGen[c]+1):255;
+                                 if(n->packet[dch]==1||g2>n->packetGen[dch])
+                                     n->packetGen[dch]=g2;}
                             }
                         }
                     }
@@ -3785,6 +3854,7 @@ void moore26_tick(void){
                         n->winding[src]-=f2;
                         n->winding[2*de]+=f2;
                     }
+                    }   /* end spectral-memory else */
                 } else {
                     /* arrival edge full — route internally: dominant
                      * directedness first (circulation axis), else the
@@ -4210,6 +4280,8 @@ void moore26_tick(void){
                     grid_next[si].packetNu[dch]=1;
                     grid_next[si].packetBorn[dch]=(uint8_t)qTick;
                     grid_next[si].packetPar[dch]=(dch&1)?-1:1;
+                    if(grid_next[si].packet[dch]==1)
+                        grid_next[si].packetGen[dch]=0;
                     /* Newton III — the emitted quantum's momentum
                      * recoils into the knot's flight register on the
                      * opposite channel, paid from mass so L stays
@@ -4364,6 +4436,7 @@ void moore26_tick(void){
         }
         grid_next[si].packet[c]++;
         grid_next[si].packetBorn[c]=(uint8_t)qTick;
+        if(grid_next[si].packet[c]==1)grid_next[si].packetGen[c]=0;
         /* Newton III — emission recoil: the knot pays mass into
          * its flight register on the opposite channel (structure →
          * directed momentum, L conserved). A consistently-aligned
@@ -4583,7 +4656,8 @@ void moore26_packet_set(int x,int y,int z,int c,uint32_t v){
      * quanta setters silently refuse interstitial cells */
     grid_current[z*QWidth*QHeight+y*QWidth+x].packet[c]=v;
         grid_next[z*QWidth*QHeight+y*QWidth+x].packet[c]=v;    grid_current[z*QWidth*QHeight+y*QWidth+x].packetBorn[c]=(uint8_t)qTick;
-        grid_next[z*QWidth*QHeight+y*QWidth+x].packetBorn[c]=(uint8_t)qTick;    mark_chunk(x,y,z);
+        grid_next[z*QWidth*QHeight+y*QWidth+x].packetBorn[c]=(uint8_t)qTick;    grid_current[z*QWidth*QHeight+y*QWidth+x].packetGen[c]=0;
+        grid_next[z*QWidth*QHeight+y*QWidth+x].packetGen[c]=0;    mark_chunk(x,y,z);
 }
 void moore26_packet_nu_set(int x,int y,int z,int c,uint32_t v){
     if(!grid_current||!IS_EVEN(x,y,z))return;
@@ -4615,6 +4689,7 @@ void moore26_incipient_set(int x,int y,int z,int c,uint32_t v){
               *n1=&grid_next[z*QWidth*QHeight+y*QWidth+x];
     n0->incip[c]=n1->incip[c]=(uint8_t)(v>255?255:v);
     n0->incipBorn[c]=n1->incipBorn[c]=(uint8_t)qTick;
+    n0->incipGen[c]=n1->incipGen[c]=0;
     if(!n0->incipNu[c]){n0->incipNu[c]=n1->incipNu[c]=1;}
     mark_chunk(x,y,z);
 }
@@ -4843,6 +4918,8 @@ int moore26_node_off(int fid){
         case 31: return offsetof(NodeState,momentum);
         case 32: return offsetof(NodeState,creep);
         case 33: return offsetof(NodeState,well);
+        case 34: return offsetof(NodeState,packetGen);
+        case 35: return offsetof(NodeState,incipGen);
         default: return -1;
     }
 }
@@ -4980,6 +5057,7 @@ void moore26_fluxv_set(int x,int y,int z,int a,int v){
 }
 void moore26_skeleton_shift_set(int v){qSkeletonShift=v<0?0:v>6?6:v;}
 void moore26_chain_share_set(int v){qChainShare=v;}
+void moore26_spec_mem_set(int v){qSpecMem=v<0?0:v>255?255:v;}
 void moore26_res_emit_set(int v){qResEmit=v;}
 void moore26_par_flip_set(int v){qParFlip=v&255;}
 void moore26_bondpar_set(int x,int y,int z,int v){
