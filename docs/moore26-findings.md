@@ -5268,3 +5268,48 @@ In-vivo note: 31 cells held nu=60 heard-modes after 80t of beam
 route). On bare vacuum cells incip lifecycles are murky (modes stand
 off-shell but can't confirm); on structured cells the lifecycle and
 the conditioning read cleanly.
+
+## Communication-at-distance experiments (beamcross / sharedvocab / impulse)
+
+### Beam-beam crossing (beamcross.mjs) — NULL
+Two orthogonal packet beams (ch6 {+1,+1,0} x ch8 {+1,-1,0})
+crossing at a shared cell, detector flux downstream on each arm:
+- 20 pk/source: A 73856 -> crossed 73856 (100.0%); B same (100.0%)
+- 255 pk/source: A 958688 -> 954880 (99.6%); B 951040 -> 951040 (100.0%)
+- crossing wear additive only (wear6/wear8 match isolated arms)
+Measured: in-flight energy is transparent to in-flight energy —
+co-located packets on different channels are orthogonal registers,
+no mutual attenuation even at saturating density. "Energy forcing
+energy" requires a ledger to mediate (structure, records, mass);
+there is no flight-flight force term.
+
+### Facing-surface vocabulary (sharedvocab.mjs) — weak positive
+Two lumps 10 cells apart on the diagonal; sustained thermal bath in
+the gap (both facing surfaces hear the same radiation field):
+- specMem ON : facing modes A=2, B=2 — shared nu15 on BOTH facing
+  sides; B back = 0
+- specMem OFF: all surfaces ~0 — the modes ARE heard-records
+  (spectral memory), not ordinary arming offers
+- Bare lumps without a bath: ZERO exchange in 500t — no spontaneous
+  emission; thermal voices die in 1-2 hops of virgin vacuum.
+Objects cannot talk unless driven; when bathed together, facing
+skins write matching spectral records — a shared vocabulary from a
+shared environment, directional (facing > back), specMem-mediated.
+
+### Impulse response (impulse.mjs) — causal budget measured
+Event: sudden mass 8192 + 40-packet burst (nu=60, ch6) at A.
+- Ballistic: first-arrival d2@t2, d4@t4, d6@t6 — exactly c=1
+  cell/tick; burst fully decayed by ~7 hops (virgin vacuum).
+- Well field, eikonal (qWellMode=1): front d1@2,d2@3,...,d6@7 —
+  ALSO 1 cell/tick (c), lagging packets by exactly 1 tick (source
+  mints its own well first). Behind the front a linear ramp
+  (slope ~512-772/cell, hop=512+leak) steepening each tick until
+  leak-balance ~t20 — retarded linear/confinement-like potential.
+- Well field, Jacobi (qWellMode=0): front d4@8, d5@11, d6@16 —
+  diffusive crawl, far subluminal, amplitude ~1000x weaker.
+Causal budget: packets = c, identity-rich, short-lived; eikonal
+field = c - one-tick minting latency, anonymous scalar, persistent
+cone; Jacobi field = diffusive. "Gravity arrives essentially as
+fast as light" under the eikonal rule — NOT under Jacobi.
+NOTE: the entire well sweep is gated on qAttract||qLens — with both
+off (defaults) the field mode does not exist at all.
