@@ -5386,3 +5386,19 @@ A moving lump DOES wear its path (~85/cell avg vs effective lane
 (0.15,0,0.23,0.58,0) — a thin positive feedback — but the self-laid
 trail never reaches lane density before the lump stalls. The loop
 exists but does not bootstrap within 5 kicks.
+
+### shadow.mjs — bodies re-emit, they do not shade (Le Sage dead)
+Directed ch6 beam (pk=255/tick) through lump1 (14..16,18..20) onto
+lump2 (20..22,24..26), 400t:
+- open    : mom3@L2=5  heat@L2=75270
+- shadowed: mom3@L2=5  heat@L2=95989  (+27% — lump1 SCATTERED the
+  beam onto lump2; an interceptor is a source, not an umbrella)
+Two results: (a) a directed beam deposits ~0 structure momentum
+(mom3=5 vs sustained bath's +-30) — momentum deposit needs CONFIRMED
+transactions, fast packets transit untransacted. (b) no shadow can
+exist: a body that catches flux thermalizes/scatters it downstream.
+Combined with the earlier results the gravity audit is complete:
+no mass-mass term; bound mass cannot read its own well; bath gives
+common-mode drift not mutual pull; no shadow -> no Le Sage; stim
+exchange self-extinguishes. Every candidate channel fails at a
+different mechanism step.
