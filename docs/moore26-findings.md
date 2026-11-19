@@ -5356,3 +5356,33 @@ launch needs concentrated impulse above a threshold.
 law not cleanly Newtonian, medium drags. "Bound mass moving" = the
 ledger relocating without tearing — momentum registered is NOT
 motion granted (pushbath: m3=30 accumulated, no hops in 300t).
+
+## Lane drag + self-paving (lanedrag / selfpave)
+
+### lanedrag.mjs — the drag is ABSENCE OF SUBSTRATE, not resistance
+Same lump + demo kick, 400t, three substrates:
+- virgin              : drift 0.93, parked momentum 1203
+- lane under path     : drift 3.62, pm 14438   (winding ch6/7 paved)
+- cross under path    : drift 3.62, pm 14438   (ch8/9 — IDENTICAL)
+- lane offset 6 cells : drift 0.93, pm 1203    (== virgin: effect is local)
+Committed structure under the trajectory QUADRUPLES the crawl —
+direction-blind (cross == lane: it is ground, not rails), and local
+(offset == virgin). pm jumps 1203->14438: the kick is SHARED into the
+lane cells via conduit coupling, then parked (constant — momentum
+never decays once deposited; motion stalls because the impulse
+dilutes below launch threshold across more cells, not because it
+dissipates). Bound mass relocates by rewriting committed cells;
+bare vacuum offers no ledger to extend into.
+
+### selfpave.mjs — motion writes history, weakly
+Recentered kicks x5 on the same lump, tracking winding on crossed cells:
+- kick1: drift 0.15  wear ~0
+- kick2: drift 0.09  w6=434 w7=171   (wear appears AFTER passage)
+- kick3: drift 0.32  w6=789 w7=363
+- kick4: drift 0.90  w6=925 w7=400
+- kick5: drift 0.90  wear frozen
+A moving lump DOES wear its path (~85/cell avg vs effective lane
+220/cell) — motion writes history. Per-kick displacement trends up
+(0.15,0,0.23,0.58,0) — a thin positive feedback — but the self-laid
+trail never reaches lane density before the lump stalls. The loop
+exists but does not bootstrap within 5 kicks.
