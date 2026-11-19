@@ -5313,3 +5313,46 @@ cone; Jacobi field = diffusive. "Gravity arrives essentially as
 fast as light" under the eikonal rule — NOT under Jacobi.
 NOTE: the entire well sweep is gated on qAttract||qLens — with both
 off (defaults) the field mode does not exist at all.
+
+## Push-bath + shielding + inertia (pushbath / shielding / inertialaw)
+
+### pushbath.mjs — bath deposits real momentum; no self-attraction
+Two 4-cell lumps (14..18 / 24..28 diag), 300t:
+- none : m3 A=0    B=0    (control — lumps cannot self-attract)
+- gap  : m3 A=+30  B=+30  (bath between them -> BOTH pushed +diag:
+  common-mode drift of the pair, zero mutual component)
+- outer: m3 A=-15  B=-1   (bath behind both — differential, sign flips)
+Confirmed-offer flux asymmetry deposits structure momentum
+(momentum[3], F=dp/dt) — mass moves only when the bath feeds it.
+Under a shared bath the pair drifts together (common-mode push),
+not toward each other; Le Sage shadowing still below common-drift.
+Mass grew slightly under bath (A 7168->7176) — the bath feeds mass.
+
+### shielding.mjs — two penetration depths
+5x5 mass slab (x20-24), sustained bath line at x=18, 300t:
+- bath col : heat=325887  well=321930
+- slab west: heat=    246  well=327100
+- slab deep: heat=      0  well=327675  (x=21..24 identical)
+- east vac : heat=      0  well=321930
+Ballistic/thermal bath is HARD-SCREENED at one layer — interior mass
+sits in total thermal darkness (even the surface barely thermalizes:
+heat prefers staying in bath cells). The scalar well PERMEATES the
+slab (~const through, slightly higher inside — slab's own mass adds).
+=> bath-mediated force can only be a SURFACE force (relayed inward
+via conduits, Le Sage's volume-scaling flaw); a field-mediated force
+is volumetric. Interior mass hears nothing of the bath — only the
+field and what the skin relays.
+
+### inertialaw.mjs — inertia is real but dragged, ~1/m-ish
+Demo-matched kick (3^3 block, 3200/400, momentum_set=255):
+- small lump (m=8192) : drift 0.60 -> 0.83 -> 0.80 (peak ~0.83)
+- big lump   (m=16384): drift 0.36 -> 0.54 -> 0.52 (peak ~0.54)
+2x mass -> ~0.65x displacement (ideal 1/m predicts 0.5x; the rest is
+kick-vs-structure coupling). Both DECELERATE AND STALL — impulse
+converts to a crawl that bleeds into the lattice, not ballistic
+flight. Per-cell kick 300 (no momentum_set) produced ZERO drift —
+launch needs concentrated impulse above a threshold.
+=> inertia ~ cost of co-moving the committed ledger: direction right,
+law not cleanly Newtonian, medium drags. "Bound mass moving" = the
+ledger relocating without tearing — momentum registered is NOT
+motion granted (pushbath: m3=30 accumulated, no hops in 300t).
