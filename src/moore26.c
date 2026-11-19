@@ -199,6 +199,12 @@ typedef struct {
      * and the count caps causal chains TTL can't reach. */
     uint8_t  incipGen[26];     /* the standing offer's carried depth —
      * inherited from the armed packet, spent by the clone. */
+    uint8_t  sat;              /* saturation semaphore — the overflow
+     * flag made neighbor-visible: every register clamp (packet cap,
+     * flight cap, deflect/confirm thermal overflow) increments it;
+     * it decays 1/16/tick. The steer/lens paths READ it on candidate
+     * targets and skip recently-saturated sinks — flow control:
+     * "not clear to send", published not propagated. */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -292,7 +298,8 @@ static void radiate(NodeState *n,int c,uint32_t nu,
     if(emit>room){uint32_t over=(emit-room)*nu;
         uint32_t h2=(uint32_t)n->heat+over;
         n->heat=(uint16_t)(h2>65535?65535:h2);
-        qEvents[52]+=over;emit=room;}
+        qEvents[52]+=over;emit=room;
+        if(n->sat<255)n->sat++;}
     if(emit){uint8_t g=(n->packet[c]&&n->packetGen[c]>gen)
                        ?n->packetGen[c]:gen;
              n->packet[c]+=(uint8_t)emit;n->packetNu[c]=(uint8_t)nu;
@@ -674,6 +681,10 @@ static int node_live(const NodeState *n){
         * phantom-resurrection seal erased every chunk whose only
         * content was the well: the cone died at the mass chunk's
         * boundary (r=8) no matter the kernel parameters. */
+    if(n->sat)return 1;    /* the flag is neighbor-readable state —
+        * a cell with a pending "not clear to send" must stay on the
+        * process list until the semaphore times out, or vacuum-skip
+        * freezes a stale refuse that detours traffic forever */
     return 0;
 }
 
@@ -947,6 +958,13 @@ void moore26_tick(void){
          * phases 1-4 (read by Phase 5's clock) and 6-7 (visible to
          * telemetry after the swap) — survives the tick for JS */
         grid_next[si].txnWork=0;
+        if(grid_next[si].sat){   /* semaphore decay — ~1/16/tick with a
+         * stochastic floor so single strikes time out instead of
+         * boycotting the cell forever (flags steer, not sentence) */
+            uint8_t sd=(uint8_t)(grid_next[si].sat>>4);
+            if(!sd&&(rand_site(si,41)&15)==0)sd=1;
+            grid_next[si].sat-=sd;
+        }
         /* gather upstream arrivals first — only nodes receiving flux
          * pay the 26-neighbor opacity scan (halo vacuum skips it). */
         uint32_t v[26],nu[26];uint8_t born[26],gen[26];int8_t par[26];int anyp=0;
@@ -1029,15 +1047,20 @@ void moore26_tick(void){
             if(decay>v[c])decay=v[c];
             if(decay){
                 uint32_t h=grid_next[si].heat+decay*nuv;
-                grid_next[si].heat=(uint16_t)(h>65535?65535:h);
+                if(h>65535){h=65535;
+                    if(grid_next[si].sat<255)grid_next[si].sat++;}
+                grid_next[si].heat=(uint16_t)h;
                 qEvents[7]+=(uint64_t)decay*nuv;
             }
             uint32_t r=v[c]-decay;
             if(r>255){   /* flight cap — the truncated swarm
                           * thermalizes at its own nu, not deleted */
                 uint32_t h2=grid_next[si].heat+(r-255)*nuv;
-                grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                if(h2>65535){h2=65535;
+                    if(grid_next[si].sat<255)grid_next[si].sat++;}
+                grid_next[si].heat=(uint16_t)h2;
                 qEvents[52]+=(uint64_t)(r-255)*nuv;
+                if(grid_next[si].sat<255)grid_next[si].sat++;
                 r=255;
             }
             int cb=c;
@@ -1072,8 +1095,13 @@ void moore26_tick(void){
                     const int8_t *v2=QChannelVec[c2];
                     if(QChannelVec[c][0]*v2[0]+QChannelVec[c][1]*v2[1]
                        +QChannelVec[c][2]*v2[2]<=0)continue;
-                    int w=grid_current[nbr(x,y,z,v2[0],v2[1],v2[2])].well;
+                    const NodeState *tn=&grid_current[
+                        nbr(x,y,z,v2[0],v2[1],v2[2])];
+                    int w=tn->well;
                     if(bLow<0||w<bLow){bLow=w;cLow=c2;}
+                    if(tn->sat)continue;   /* overflow flag — the sink
+                     * is not clear to send; the low side stays open
+                     * as escape (flags steer, they don't forbid) */
                     if(qCore&&w>=qCore)continue;   /* the hard core */
                     if(w>bDeep){bDeep=w;cDeep=c2;}
                 }
@@ -1098,7 +1126,8 @@ void moore26_tick(void){
                  * merge count-weighted, truncation remainder to heat */
                 uint32_t pc=grid_next[si].packet[cb];
                 uint32_t tot=pc*(uint32_t)grid_next[si].packetNu[cb]+r*nuv;
-                uint32_t nr=r+pc;if(nr>255)nr=255;
+                uint32_t nr=r+pc;
+                if(nr>255){nr=255;if(grid_next[si].sat<255)grid_next[si].sat++;}
                 uint32_t nn=nr?tot/nr:0;
                 if(nn>255)nn=255;
                 uint32_t h3=grid_next[si].heat+(tot-nn*nr);
@@ -1163,7 +1192,8 @@ void moore26_tick(void){
                             grid_next[si].packetGen[c]=0;}
                     PAR_MERGE(&grid_next[si],c,PAR_SIGN(o,c));
                     if(grid_next[si].packet[c]<255)grid_next[si].packet[c]++;
-                    else{grid_next[si].heat++;qEvents[52]++;}   /* thermal overflow — cap hits
+                    else{grid_next[si].heat++;qEvents[52]++;
+                         if(grid_next[si].sat<255)grid_next[si].sat++;}   /* thermal overflow — cap hits
                                                  * friction, not a u8 wrap */
                     grid_next[si].packetBorn[c]=(uint8_t)qTick;
                     qEvents[10]++;
@@ -2830,7 +2860,8 @@ void moore26_tick(void){
                 }
             } else {
             uint32_t f=grid_next[si].massFlight[fc]+k;
-            grid_next[si].massFlight[fc]=(uint16_t)(f>65535?65535:f);
+            if(f>65535){f=65535;if(grid_next[si].sat<255)grid_next[si].sat++;}
+            grid_next[si].massFlight[fc]=(uint16_t)f;
             }
             /* the launched mass carries a proportional charge share —
              * plus the emitter's HANDEDNESS: bondPar signs the exhaust
@@ -2956,8 +2987,10 @@ void moore26_tick(void){
                 n->chargeFlight[c]=(int8_t)(n->chargeFlight[c]+qc);
                 n->chargeFlight[oc]=(int8_t)(n->chargeFlight[oc]-qc);
                 uint32_t f0=n->massFlight[c]+pair,f1=n->massFlight[oc]+pair;
-                n->massFlight[c]=(uint16_t)(f0>65535?65535:f0);
-                n->massFlight[oc]=(uint16_t)(f1>65535?65535:f1);
+                if(f0>65535){f0=65535;if(n->sat<255)n->sat++;}
+                if(f1>65535){f1=65535;if(n->sat<255)n->sat++;}
+                n->massFlight[c]=(uint16_t)f0;
+                n->massFlight[oc]=(uint16_t)f1;
                 n->winding[c]+=pair>>2;          /* residual wound */
                 n->winding[oc]+=pair>>2;
                 qEvents[23]+=pair;
@@ -3060,9 +3093,10 @@ void moore26_tick(void){
                     for(int k_=0;k_<12;k_++){
                         int c2=6+((k_+rand_site(si,70))%12);
                         const int8_t *v2=QChannelVec[c2];
-                        int w=grid_current[
-                            nbr(x,y,z,v2[0],v2[1],v2[2])].well;
-                        if(w>wmax){wmax=w;wch=c2;}
+                        const NodeState *tn=&grid_current[
+                            nbr(x,y,z,v2[0],v2[1],v2[2])];
+                        if(tn->sat)continue;   /* refuse saturated sink */
+                        if(tn->well>wmax){wmax=tn->well;wch=c2;}
                     }
                     if(wmax>0){bc=wch;best=1;}
                     else for(int k_=0;k_<12;k_++){
@@ -3070,6 +3104,7 @@ void moore26_tick(void){
                         const int8_t *v2=QChannelVec[c2];
                         const NodeState *nb=&grid_current[
                             nbr(x,y,z,v2[0],v2[1],v2[2])];
+                        if(nb->sat)continue;
                         uint32_t s=nb->mass;
                         for(int cc2=0;cc2<QChannels;cc2++)
                             s+=nb->incip[cc2]+nb->packet[cc2];
@@ -3139,7 +3174,7 @@ void moore26_tick(void){
                     }
                 }
                 if(n->packet[fc]<255)n->packet[fc]++;
-                else n->heat++;   /* thermal overflow � deflect cap */
+                else{n->heat++;if(n->sat<255)n->sat++;}
                 n->packetNu[fc]=(uint8_t)nu;
                 n->packet[c]--;
                 qEvents[30]++;
@@ -3546,7 +3581,7 @@ void moore26_tick(void){
                                 n->packetGen[c]=o->incipGen[c];}
                         PAR_MERGE(n,c,PAR_SIGN(n,c));
                         if(n->packet[c]<255)n->packet[c]++;
-                        else n->heat++;
+                        else{n->heat++;if(n->sat<255)n->sat++;}
                         n->packetBorn[c]=o->incipBorn[c];
                     }
                 } else {
@@ -3562,7 +3597,7 @@ void moore26_tick(void){
                             n->packetGen[c]=o->incipGen[c];}
                     PAR_MERGE(n,c,PAR_SIGN(n,c));
                     if(n->packet[c]<255)n->packet[c]++;
-                    else n->heat++;   /* thermal overflow � cap */
+                    else{n->heat++;if(n->sat<255)n->sat++;}
                     n->packetBorn[c]=(uint8_t)qTick;
                 }
                 continue;
@@ -3616,7 +3651,8 @@ void moore26_tick(void){
                         int32_t cf=(int32_t)n->chargeFlight[c^1]+rc;
                         n->chargeFlight[c^1]=(int8_t)(cf>127?127:cf<-127?-127:cf);
                         uint32_t mf=(uint32_t)n->massFlight[c^1]+(nu>4?nu>>2:1);
-                        n->massFlight[c^1]=(uint16_t)(mf>65535?65535:mf);
+                        if(mf>65535){mf=65535;if(n->sat<255)n->sat++;}
+                        n->massFlight[c^1]=(uint16_t)mf;
                         uint32_t ht3=(uint32_t)n->heat+(nu>>1);
                         n->heat=(uint16_t)(ht3>65535?65535:ht3);
                         qEvents[52]+=nu>>1;
@@ -4920,6 +4956,7 @@ int moore26_node_off(int fid){
         case 33: return offsetof(NodeState,well);
         case 34: return offsetof(NodeState,packetGen);
         case 35: return offsetof(NodeState,incipGen);
+        case 36: return offsetof(NodeState,sat);
         default: return -1;
     }
 }
