@@ -3481,6 +3481,16 @@ void moore26_tick(void){
                         n->packet[c]=(n->packet[c]<=253)?n->packet[c]+2:255;
                         n->packetBorn[c]=o->incipBorn[c];
                         qEvents[17]++;
+                        /* clone recoil — the clone mints +nu forward
+                         * momentum; Newton III books -nu on the
+                         * emitter: the emitter is pushed TOWARD the
+                         * stimulus source (gain-medium attraction).
+                         * The stimulator transmits (its momentum was
+                         * already in flight) — only the clone pays. */
+                        {int pe=c>>1;int32_t *mp=&n->momentum[pe];
+                         int32_t rk=(int32_t)nu;
+                         if(c&1){if(*mp<(1<<30)-rk)(*mp)+=rk;}
+                         else   {if(*mp>-(1<<30)+rk)(*mp)-=rk;}}
                     } else {
                         /* under-funded transition (near ground): the
                          * offer transmits, the partial release
