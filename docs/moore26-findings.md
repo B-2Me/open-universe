@@ -5235,3 +5235,36 @@ Findings:
   register caps almost never bind in vivo — decay + multipath spread
   traffic first. Congestion expresses as heat/creep/strain records,
   not full registers; the flag publishes that to neighbors.
+
+## Boundary conditioning — the skin learns the bath spectrum (boundcond-test.mjs, condcurve-test.mjs)
+
+Two mechanisms now chain into a communication channel between energy
+and mass at the object's surface:
+- `qSpecMem`: an absorbed offer's nu can stand as a mode on the
+  catching cell instead of depositing (hearing writes a record)
+- `qBoundCond` (new): a standing mode is an open door for its own
+  frequency — arrivals matching the channel's held incipNu merge into
+  the mode WITHOUT spending a capacity permit (armed>=cap bypassed,
+  channel-local, frequency-selective)
+
+Verified (structured cell, cap_base=3, armed=18):
+- boundcond OFF: matching nu=60 on held ch6 declined 2->2
+- boundcond ON : matching nu=60 merged 2->3 (primed past capacity)
+- foreign nu=90 on the same channel: declined either way
+- nu=60 on an unmodeled channel (ch12): declined — priming is
+  channel-local (the mode's own channel is the door)
+
+Semantics: "the surface learns the bath spectrum by keeping it" —
+energy writes spectral records on mass's boundary; the boundary's
+future catch behavior is conditioned by what it heard. This is the
+entrainment-adjacent mechanism the rendezvous experiment showed was
+missing (fixed-nu bombardment does NOT pull geo_gap) — weaker and
+honester: the object does not retune its structure, it primes its
+surface receptivity. Communication = write on the skin, change the
+skin's answer.
+
+In-vivo note: 31 cells held nu=60 heard-modes after 80t of beam
+(mostly along the beam's own path — the beam paves + remembers its
+route). On bare vacuum cells incip lifecycles are murky (modes stand
+off-shell but can't confirm); on structured cells the lifecycle and
+the conditioning read cleanly.

@@ -438,6 +438,9 @@ static int qChainShare=0;
 static int qSpecMem=0;   /* spectral memory: absorbed offers stand
  * as modes at the heard nu instead of winding-depositing — the
  * node echoes foreign frequencies on a delay (0=off, 1-255 roll) */
+static int qBoundCond=0; /* boundary conditioning: a standing mode
+                            * is an open door for its own nu —
+                            * primed arrivals bypass the cap */
 static int qSkeletonShift=0; /* 0=baseline: skeleton bleeds >>3 at
  * edges / >>6 interior during the relay handoff — flesh outruns
  * bone, the exoskeleton effect. Nonzero = subtract from the bleed
@@ -3074,7 +3077,18 @@ void moore26_tick(void){
                     if(cap<qCapSame)cap=qCapSame;
                 }
             }
-            if(armed>=cap){
+            /* BOUNDARY CONDITIONING (qBoundCond): a standing mode is
+             * an open door for its own frequency — an arrival whose
+             * nu matches the channel's held incipNu merges into the
+             * mode WITHOUT spending a capacity permit. The skin's
+             * spectral memory makes its own frequency transparent:
+             * the surface learns the bath spectrum by keeping it. */
+            int primed=0;
+            if(qBoundCond&&armed>=cap&&n->incip[c]){
+                uint8_t heard=INU(n,c);
+                if(heard&&heard==(uint8_t)nu)primed=1;
+            }
+            if(armed>=cap&&!primed){
                 qEvents[samesign?45:46]++;   /* ev45 = same-sign
                  * decline (the Coulomb repulsion signature),
                  * ev46 = baseline/congestion decline */
@@ -5095,6 +5109,7 @@ void moore26_fluxv_set(int x,int y,int z,int a,int v){
 void moore26_skeleton_shift_set(int v){qSkeletonShift=v<0?0:v>6?6:v;}
 void moore26_chain_share_set(int v){qChainShare=v;}
 void moore26_spec_mem_set(int v){qSpecMem=v<0?0:v>255?255:v;}
+void moore26_bound_cond_set(int v){qBoundCond=v?1:0;}
 void moore26_res_emit_set(int v){qResEmit=v;}
 void moore26_par_flip_set(int v){qParFlip=v&255;}
 void moore26_bondpar_set(int x,int y,int z,int v){
