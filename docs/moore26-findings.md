@@ -5204,3 +5204,34 @@ asymmetry — odd-cell modes can't radiate out of their own cell
 efficiently, so the object's OWN excitations are internally converted
 (self-shielding = internal-conversion analog — arguably correct
 physics, since real nuclear states DO decay by internal conversion).
+
+## Energy census — where the ledger holds energy (energycensus.mjs)
+
+Six-form partition of the total ledger: flight (packet*nu + massFlight),
+negotiating (incip*nu), committed (winding + mass), banked (strainBank),
+field (well), thermalized (heat). Three regimes, 32^3:
+
+| run | signature | reading |
+|---|---|---|
+| radiate (hot cell alone) | therm 100% -> 99% over 200t, flight never >1.5% | most energy thermalizes and STAYS thermalized; minted packets die in 1-2 hops of virgin vacuum — radiation is a negligible ledger form without structure to carry it |
+| object under beam (2x2 mass anchor + winding, ch6 beam) | mass 8128 -> 7533 (-7%), commit 40% -> 3.5%, therm 0 -> 71%, nego/bank ~0 | bombardment DISSOLVES structure into heat — erosion, not formation; negotiating and banked ledgers stay empty |
+| tube (2 cores + 15-node saturated {1,1,0} winding tube) | mass 1024 -> 2816 on tick 1 (= +14 x 128 endpoint mints); winding halves 3840 -> 1922 | string-break converts committed winding DIRECTLY into parked mass — formation is an intra-commit conversion (record -> structure), not flight condensing; flight ~2%, therm ~1% |
+
+Findings:
+- The dominant energy forms are `heat` (anonymous residue — energy
+  stripped of identifying information) and `commit` (structure). Flight
+  is small except where sustained pumping holds it up; negotiating
+  (incip) is negligible in all three regimes — the virtual layer is
+  thin at these scales.
+- Mass formation in this substrate is a RECORD conversion, not a
+  condensation: saturated committed winding fractures and mints parked
+  mass at the endpoints. Energy does not "become" mass — a committed
+  ledger entry changes which register holds it.
+- The "closing stream" picture needs sharpening: structure does not
+  crystallize out of free traffic under our conditions — beams erode
+  objects. Mass mints when already-committed structure breaks. That is
+  more quench than condensation: confinement mints endpoints.
+- `sat` (the overflow semaphore) instrumented during this work: u8/u16
+  register caps almost never bind in vivo — decay + multipath spread
+  traffic first. Congestion expresses as heat/creep/strain records,
+  not full registers; the flag publishes that to neighbors.
