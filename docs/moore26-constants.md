@@ -442,3 +442,6 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | shelter vs bombardment | interior mass slightly LOWER in closed shell (6576 vs 6685): trapped radiation winds the walls but erodes interior content — the two effects nearly cancel | cavityhold.mjs |
 | qConfineVol baryon rule | shelter = one committed bidir pair (winding>=qConfine both dirs) in EACH plane family {3,4}=xy {5,6}=xz {7,8}=yz — volumetric neutrality; default off, moore26_confinevol_set | moore26.c confined_shelter() |
 | color=orientation test | CONFINEVOL=1: planar cell (2 pairs, xy only) 2048->1689 UNSHELTERED; 3fam cell (pair per family) 2048->1592 SHELTERED — single-plane commitment is still "colored" | minknot.mjs CONFINE=100 EVAP=2 |
+| meson stability bound | tube+endpoints (mass 512, tubeW 128) stable indefinitely for L<=8 nodes (~<1.4fm); ledger frozen 400t | pull.mjs CONFINE=100 EVAP=2 |
+| string-break scale | brk fires at L>=10 nodes (~1.4fm axis); L=28 (~4fm) -> 2 breaks -> 4 neutral clusters (hadronization shower) | pull.mjs ev6 |
+| no static pull | fragment centroids migrate outward post-break; tube stores energy but exerts no measured attraction in static config | pull.mjs |

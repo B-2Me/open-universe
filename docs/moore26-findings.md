@@ -5849,3 +5849,27 @@ commitment, which evaporates. Discriminating test
 Full commitment in one plane is still colored; spanning all
 three planes is white. A proton here is literally a 3D knot —
 volume is its neutrality.
+
+pull.mjs — THE STATIC QUARK POTENTIAL, 0.5-4fm (CONFINE=100,
+EVAP=2, TUBEW=128, endpoints 512, tube on {1,1,0} diagonal ch
+6/7, 400t):
+- L<=8 (~<1.4fm): PERFECTLY STABLE. Ledger frozen (2304->2304),
+  both endpoints sheltered — the meson is a persistent neutral
+  bound state.
+- L>=10 (~1.4fm): STRING BREAK (brk:1) — Phase 7 mints endpoint
+  mass, tube splits into 3 clusters. Nature breaks at ~1-1.5fm:
+  right regime.
+- L=28 (~4fm): DOUBLE BREAK (brk:2) -> 4 clusters — a stretched
+  tube fragments into MULTIPLE neutral units = hadronization
+  shower. You never extract a bare endpoint; you get meson-like
+  fragments each carrying minted endpoints — "constituent mass"
+  crystallized out of the tube's ledger, not pre-existing stuff.
+- NULL: no static pull — fragment centroids migrate OUTWARD
+  post-break; the tube stores energy but exerts no measured
+  attraction. Constant force would need gradient-driven
+  relocation toward the partner; relocation is a stall-prone
+  handoff, not a pull.
+- ACCOUNTING CAVEAT: face-value ledger "grows" post-break, but
+  packets are counted without nu-weighting — the funded-vs-
+  minted question through the break path needs a nu-weighted
+  audit before conservation can be claimed.
