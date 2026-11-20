@@ -5829,3 +5829,23 @@ wall), not interior-content preservation — the cavity trades
 interior mass for wall commitment. Nature-faithful in shape:
 what shelters a hadron's contents is the flux between them,
 and the flux is expensive to sustain.
+
+COLOR AS ORIENTATION — the substrate has no SU(3), but its 12
+transport channels decompose into exactly three plane families:
+pairs {3,4}=xy, {5,6}=xz, {7,8}=yz. If "color" is relational
+distinctness (not a label), the three families supply it: a
+channel's family is invisible to any instrument (rotations mix
+them) but the DISTINCTNESS is structural. Then the two neutral
+combinations map geometrically: meson = one family committed
+both directions (a tube — the original qConfine shelter rule);
+baryon = one committed bidir pair in EACH family (a volumetric
+knot — qConfineVol). Colored = any one-way or single-family
+commitment, which evaporates. Discriminating test
+(minknot.mjs, CONFINE=100 EVAP=2 CONFINEVOL=1, 400t):
+- planar cell (2 bidir pairs, xy only): 2048->1689 — UNSHELTERED,
+  decays WORSE than bare (structure adds recoil churn to the tax).
+- 3fam cell (one bidir pair per family): 2048->1592 — SHELTERED,
+  losses match the meson-sheltered +wind case (~recoil churn).
+Full commitment in one plane is still colored; spanning all
+three planes is white. A proton here is literally a 3D knot —
+volume is its neutrality.

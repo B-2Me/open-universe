@@ -623,6 +623,13 @@ static int qConfine=0;   /* 0=off. Else mass tax exempts SHELTERED
  * cells: winding>=qConfine on both directions of some pair = a
  * through-route protects its content. Bare mass evaporates, mass
  * on a closed route persists — "content exists only committed." */
+static int qConfineVol=0; /* 0=meson rule: one bidirectional pair
+ * shelters (minimal neutral state). Nonzero=baryon rule: shelter
+ * requires committed pairs in ALL THREE plane families — pairs
+ * {3,4}=xy, {5,6}=xz, {7,8}=yz. The lattice's 12 transport
+ * channels split into exactly three orientation families, and
+ * volumetric structure is the three-color neutral object: a
+ * proton only exists as a truly 3D knot. */
 static int qWearSplit=0; /* 0=legacy: a caught quantum deposits its
  * nu on BOTH dirs of a pair — the record holds 2x the ledger it
  * absorbed, and winding->mass conversion (fracture) closes a >1
@@ -649,6 +656,22 @@ static inline uint8_t rand_site(int si,int salt){
 
 static inline int REFLECT(int si,int c){
     return qReflect&&((int)(rand_site(si,60+c)&255)<qReflect);
+}
+/* confinement shelter: meson rule = any pair bidirectional;
+ * baryon rule (qConfineVol) = at least one committed bidir pair
+ * in EACH plane family {3,4}=xy {5,6}=xz {7,8}=yz */
+static inline int confined_shelter(const NodeState *o){
+    if(!qConfineVol){
+        for(int e=0;e<13;e++)
+            if(o->winding[2*e]>=qConfine&&o->winding[2*e+1]>=qConfine)
+                return 1;
+        return 0;
+    }
+    int fam[3]={0,0,0};
+    for(int e=3;e<=8;e++)
+        if(o->winding[2*e]>=qConfine&&o->winding[2*e+1]>=qConfine)
+            fam[(e-3)>>1]=1;
+    return fam[0]&&fam[1]&&fam[2];
 }
 
 /* bitwise-wrap neighbor: the power-of-2 dims make wrapping a mask,
@@ -4237,10 +4260,7 @@ void moore26_tick(void){
              * emission gates: unprotected mass must decay even when
              * it has no structure to emit through. Decay products
              * credit the thermal ledger — mass->heat is conserving. */
-            int sheltered=0;
-            for(int e=0;e<13;e++)
-                if(o->winding[2*e]>=qConfine&&o->winding[2*e+1]>=qConfine)
-                    {sheltered=1;break;}
+            int sheltered=confined_shelter(o);
             if(!sheltered&&qEvapShift){
                 uint32_t ed=o->mass>>qEvapShift;
                 /* rand_site is an 8-bit draw: (ed>>2) keeps the
@@ -4361,17 +4381,13 @@ void moore26_tick(void){
              * thermodynamics, not an authored ratio. */
             uint32_t edrive=o->mass>>qEvapShift;
             if(qConfine&&edrive){
-                /* CONFINEMENT — a route shelters its content: a cell
-                 * carrying a bidirectional lane (winding>=qConfine on
-                 * BOTH directions of some pair = through-flow, not a
-                 * dead end) is exempt from the mass tax. Bare mass
-                 * evaporates; mass on a closed route persists. The
-                 * proton rule: "content" can only exist committed. */
-                int sheltered=0;
-                for(int e=0;e<13;e++)
-                    if(o->winding[2*e]>=qConfine&&o->winding[2*e+1]>=qConfine)
-                        {sheltered=1;break;}
-                if(sheltered)edrive=0;
+                /* CONFINEMENT — a route shelters its content:
+                 * confined_shelter() is the meson rule (one
+                 * bidirectional lane) or the baryon rule
+                 * (qConfineVol: committed pairs in all three plane
+                 * families). Bare mass evaporates; mass on a closed
+                 * route persists — "content exists only committed." */
+                if(confined_shelter(o))edrive=0;
             }
             if(qGravRad){
                 /* the well's slope: drop to the lightest of all 26
@@ -5232,6 +5248,7 @@ int moore26_workage_get(int x,int y,int z){
     return (int)grid_current[(z*QHeight+y)*QWidth+x].workAge;}
 void moore26_evap_shift_set(int v){qEvapShift=v;}
 void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
+void moore26_confinevol_set(int v){qConfineVol=v!=0;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}
 

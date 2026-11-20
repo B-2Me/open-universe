@@ -35,6 +35,8 @@ function trial(tag,setup,cells){
   if(typeof CONFINE!=='undefined'&&CONFINE){
     q._moore26_evap_shift_set(typeof EVAP!=='undefined'&&EVAP?EVAP:4);
     q._moore26_confine_set(CONFINE);
+    if(typeof CONFINEVOL!=='undefined'&&CONFINEVOL&&q._moore26_confinevol_set)
+      q._moore26_confinevol_set(1);
   }
   setup();
   const m0=gridMass();
@@ -56,6 +58,17 @@ trial('1cell M=2048 bare',()=>{q._moore26_mass_set(C,C,C,2048);},[[C,C,C]]);
 trial('1cell M=2048 1way',()=>{
   q._moore26_mass_set(C,C,C,2048);
   q._moore26_winding_set(C,C,C,6,200);},   /* dead-end: ch6 only, no ch7 — should NOT shelter */
+  [[C,C,C]]);
+/* color-shelter discriminators: meson rule shelters both; baryon
+ * rule (CONFINEVOL=1) should shelter ONLY the 3-family cell —
+ * pairs {3,4}=xy {5,6}=xz {7,8}=yz (ch 6-17 in 3 groups of 4) */
+trial('1cell M=2048 planar',()=>{
+  q._moore26_mass_set(C,C,C,2048);
+  for(const c of[6,7,8,9])q._moore26_winding_set(C,C,C,c,200);}, /* 2 pairs, xy family only */
+  [[C,C,C]]);
+trial('1cell M=2048 3fam',()=>{
+  q._moore26_mass_set(C,C,C,2048);
+  for(const c of[6,7,10,11,14,15])q._moore26_winding_set(C,C,C,c,200);}, /* one bidir pair per family */
   [[C,C,C]]);
 trial('pair M=2048 +wind',()=>{
   for(const[dx,dy]of[[0,0],[2,0]]){
