@@ -5459,3 +5459,65 @@ maximizes accumulated tau (geodesic = extremize proper time ->
 "fall toward slower clocks"). CAVEAT: congestion-gravity predicts
 SHIELDING (a shell blocks the halo's flux -> behind-wall cells stop
 ticking) — a falsifiable difference vs GR's no-shadow results.
+
+## The coupling kernel — gravity as the medium's memory depth (kernel.mjs + ontology)
+
+### The thesis (from the discussion that prompted it)
+If anything interacts at all, there must be "a gravity between
+things": interaction requires a mediating record between separated
+points — a carrier, a field, or a persistent trace. No mediating
+record = no coupling = disjoint worlds. "Gravity" is then not a
+force term but the name for causal connectivity itself; the
+vacuum's "push" is nothing more or less than its memory. The
+coupling kernel — mutual influence vs separation, per channel —
+IS the gravity function of the substrate.
+
+### Measured kernel (64^3, 300t, script/cascade/kernel.mjs)
+- ballistic sustained beam: packet occupancy ~flat (250+/255) from
+  d=2 to d=16 — a committed route conserves throughput; extinction
+  applies to occupancy in fresh vacuum (single burst ~7 hops at
+  nu=60), not to steady flux on a self-paved lane.
+- well (eikonal, m=8192): PERFECTLY LINEAR ramp
+  w(r)=65500-572*r (r=1..24, decrement 572/cell: hop 512 + leak
+  ~60). A confinement-type potential — linear, NOT 1/r^2 — with a
+  front still advancing 1 cell/tick at t=300.
+- thermal: heat=0 at EVERY distance incl. r=1 from a sustained
+  65535 source. Heat never diffuses into vacuum; it couples ONLY
+  via minted packets (range ~ a few hops). No conduction channel.
+- stigmergic: winding lane w6=200 untouched by traffic for 300t ->
+  still 200, zero decay. The wear record is effectively permanent
+  memory on this timescale.
+- congestion halo (prior clockgrad run): live cells at reduced
+  tick-rates to ~r=8-10 — but ONLY while the bath drives it.
+
+### The kernel is a learning curve, not a response function
+Vacuum here is absorptive AND adaptive: fresh traffic is taxed
+~1/8/hop (Beer-Lambert extinction), but the same traffic wears a
+lane (~1/64/hop on worn) and then conducts nearly losslessly. The
+medium takes the imprint of what crosses it and changes its own
+transparency. "Is vacuum refractive-instant or a consistent
+medium?" — this substrate answers: neither; it is a medium that
+records traffic and relaxes toward conducting what it has carried.
+Falsifiable translation to nature: does free space show
+traffic-dependent transmission? At tested intensities, no —
+vacuum is linear. Either nature's vacuum is not this kind of
+medium, or the imprint threshold lies beyond achieved fluxes.
+
+### What persistent records does NATURE carry? (the open question)
+The substrate's memory registers map onto real candidates:
+- winding (route wear) ~ gravitational-wave MEMORY: a passing
+  wave leaves a permanent displacement in the apparatus — the
+  vacuum genuinely keeps a record of what crossed it. Closest
+  measured analog of "the medium wears traffic."
+- well (scalar potential) ~ the metric/g_00: persists while the
+  source persists, propagates outward at c from a new source —
+  our eikonal front does the same (1 cell/tick) but leaves a
+  LINEAR ramp (confinement-like), where nature's is ~1/r.
+- charge records ~ gauge fields / conserved fluxes.
+- interior darkness (bath screened at one layer) has NO analog:
+  real interiors participate fully in gravity — either real mass
+  is porous to the bath in a way our lumps aren't, or the bath
+  isn't what carries nature's coupling.
+The substrate's answer to "what is the vacuum's push": not a force,
+a ledger. Gravity = whatever the shared ledger currently records
+between two bodies — and its range = the medium's memory depth.
