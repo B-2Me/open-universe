@@ -5790,30 +5790,42 @@ circulation), heat fallback only when the cell can't transport.
 Mobile products are what makes closed vs open a physical
 distinction at all.
 
-Second attempt (bare-mass walls, radiative decay): RUNAWAY.
-Total mass 83968 -> 4,900,489 at 600t closed (58x), -> 2,928,709
-open — geometry-agnostic exponential minting, and only ~16% of it
-on the walls; the bulk is spread grid-wide. Sustained radiation
-seeds lanes, lanes saturate, saturated tubes fracture (+endpoint
-mass), minted mass emits more radiation — an energy->structure->
-mass conversion cycle with gain >1. Suspected amplifier: caught
-quanta deposit nu on BOTH dirs of a pair (the record holds 2x the
-absorbed ledger; the transit deposit at ~3006 is already frugal
-at pair>>2/dir). Added qWearSplit (default off): caught-quantum
-deposit splits nu/2 per dir + odd unit to heat — correct on
-principle but NOT the binding constraint (run identical
-bit-for-bit). Other >1-gain candidates for the audit: massFlight
-pair-annihilation "2*hit quanta" minting, thermal re-emission,
-emission nu bookkeeping. This needs the jrn() replay ledger —
-the loop is unphysical as it stands (mass should asymptote, not
-exponentiate), but it IS the ontology's wanted conversion
-(energy-stuck -> structure -> mass) running without a
-thermodynamic brake.
+Second attempt (bare-mass walls, radiative decay): RUNAWAY —
+total mass 83968 -> 4,900,489 at 600t closed (58x). First audited
+every conversion site for >1 gain (caught-quantum 2x winding
+deposit, annihilation quadratic minting, fracture, pair
+production) — all funded or sub-unity. Full-ledger census
+(ledgeraudit.mjs) proved the TOTAL register sum itself explodes:
+not shuffling, true minting. Root cause found in my own patch:
+the confinement decay gated the draw on stale `o->mass` but
+debited `grid_next[si].mass` — a cell whose mass an earlier phase
+had already relocated (next=0) wrapped u16 to 65535. Every
+unsheltered handoff minted a full register; minted cells became
+new sources — exponential. The codebase already documented this
+hazard at the annihilation site ("o->mass is the stale...
+u16-wrap"). Same latent pattern fixed in the pre-existing mass
+tax (gated on o->mass, debited grid_next). Lesson that generalizes:
+in a double-buffered engine, every debit must check the balance
+of the LIVE register, never the read-only prior state.
 
-The weak positive signal inside the noise: closed interior wound
-more than open — inW 1331 vs 1147 at 600t (+16%) — trapped
-radiation DOES deposit extra structure where it can't leave. The
-self-sealing mechanism exists; it is currently drowned by the
-mint loop. Honest status: mass-stability-inside-closed-geometry
-is OPEN, gated on a conservation audit of the mass<->winding<->
-packet conversion cycle.
+Third attempt (underflow fixed): sane decay, and the self-sealing
+mechanism is now cleanly measured at t=600:
+- wall mass: closed 51932 vs open 40865 (+27%)
+- wall winding: closed 5617 vs open 4483 (+25%)
+- interior winding: closed 1331 vs open 1147 (+16%)
+- interior mass: closed 6576 vs open 6685 (slightly LOWER)
+The trapped radiation deposits winding on the inner walls ->
+walls cross the shelter threshold -> wall evaporation stalls.
+The trapped flux BUILDS ITS OWN PROTECTION — emergent shelter,
+no loop detector, no authored exception. But the same trapped
+flux also erodes interior content (beam-erosion: caught flux
+damages the surface it lands on): interior mass is slightly
+lower in the closed shell — shelter vs bombardment nearly
+cancel inside the cavity. Open shell: radiation leaks through
+the missing face, walls decay faster everywhere.
+Verdict: "energy stuck -> structure protects" measured. The
+closed shell's advantage is structural self-winding (a living
+wall), not interior-content preservation — the cavity trades
+interior mass for wall commitment. Nature-faithful in shape:
+what shelters a hadron's contents is the flux between them,
+and the flux is expensive to sustain.

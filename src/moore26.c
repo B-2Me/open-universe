@@ -4247,7 +4247,11 @@ void moore26_tick(void){
                  * intended /1024 rate and saturates at ed>=1024 —
                  * the old (ed&1023) wrapped mod-1024 into dead
                  * zones and near-zero rates just above them. */
-                if((rand_site(si,17)&255)<(int)(ed>>2)){
+                if((rand_site(si,17)&255)<(int)(ed>>2)
+                   &&grid_next[si].mass>1){
+                    /* debit the LIVE register — o->mass is the stale
+                     * current state; an earlier phase may already
+                     * have relocated it. u16 wrap mints 65535. */
                     grid_next[si].mass--;jrn(si,-1,60,1);
                     /* RADIATIVE — the decay quantum leaves on a
                      * random edge channel (bare mass has no
@@ -4381,7 +4385,7 @@ void moore26_tick(void){
                 edrive=(uint32_t)(((uint64_t)edrive*(o->mass-mn))
                                   >>qGravRad);
             }
-            if(qEvapShift&&o->mass>1&&
+            if(qEvapShift&&o->mass>1&&grid_next[si].mass>1&&
                (rand_site(si,15)&255)<(int)(edrive>>2)){
                 grid_next[si].mass--;
                 jrn(si,-1,60,1);   /* radiative evaporation */
