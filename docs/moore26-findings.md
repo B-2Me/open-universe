@@ -5438,3 +5438,24 @@ control wander is +0.1 in the OPPOSITE direction.
   sustained bath and its mass went 7136 -> 72591 (~10x). A lump
   eating a bath crystallizes it — bath->committed-mass conversion
   in vivo. "The bath feeds mass" is now measured at scale.
+
+### clockgrad.mjs — proper time is a privilege of participation
+Static lump, qPhaseSync+qPhaseAdv(4) on, 200t; localTime rate +
+txnWork at radial shells:
+- inside lump : 25597 tau = 128/tick (full headroom rate)
+- r=2         :  9663     ~48/tick (boundary negotiation load)
+- r=4         :    48     ~0 — vacuum cells ticked ~2 ticks total
+- r>=8        :     0     never live -> NO proper time
+EMPTY VACUUM DOES NOT TICK: localTime only accumulates on live
+cells — a cell with no ledger has no clock. "Spacetime" is
+coextensive with records; the grain is history, literally.
+Bathed lump: bath flux keeps a halo of cells live at reduced rates
+to ~r=8-10 — a real congestion gradient, but driven (bare mass
+emits nothing -> no spontaneous halo; mute-object wall again).
+Missing link for drift: nothing reads the clock gradient yet —
+localTime rides mass hops (transfers k/mass) but doesn't steer.
+GR-analog rule candidate: mass flight prefers the neighbor that
+maximizes accumulated tau (geodesic = extremize proper time ->
+"fall toward slower clocks"). CAVEAT: congestion-gravity predicts
+SHIELDING (a shell blocks the halo's flux -> behind-wall cells stop
+ticking) — a falsifiable difference vs GR's no-shadow results.
