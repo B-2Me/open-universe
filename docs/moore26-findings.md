@@ -5521,3 +5521,27 @@ The substrate's memory registers map onto real candidates:
 The substrate's answer to "what is the vacuum's push": not a force,
 a ledger. Gravity = whatever the shared ledger currently records
 between two bodies — and its range = the medium's memory depth.
+
+### amnesia.mjs — how much vacuum memory does the substrate need?
+Same sustained ch6 beam; each tick all winding+heat wiped on
+non-mass cells (vacuum forgets instantly):
+- memory : pk@d2..16 = 254 ... 243
+- amnesia: pk@d2..16 = 252 ... 229  (~94% retained)
+Transport survives vacuum amnesia almost intact: a sustained
+stream IS the persistence — continuous carriers continuously
+rewritten, not stored state. The causality floor is in-flight
+records (propagation = persistence across ticks) plus the
+copy-forward update rule. What removable vacuum memory BUYS is
+medium-scale structure, not transport: lane-rails (4x lump crawl),
+waveguides, fracture mass-minting (needs saturated winding),
+baths (all pushbath/Casimir physics lives in vacuum heat), the
+well field (the entire long-range coupling channel — wiping it is
+tautologically fatal). A vacuum that forgets instantly is a
+universe of pure event-streams: mass survives (its records live
+on committed cells) but nothing can be built between events —
+no rails, no shared baths, no fields. Persistence in this engine
+is never permanence: every register has a decay/timeout path;
+"persistent" = decays slower than the interaction timescale.
+The double-buffer IS the ontology's claim made mechanical: the
+universe overwrites its immediate past each tick; what we call
+the present is exactly what the rewrite preserved.
