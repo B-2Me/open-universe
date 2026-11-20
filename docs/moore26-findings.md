@@ -5928,3 +5928,27 @@ cell — a seeded-128 tube keeps a half-drained stub; the
 committed-neighbor test now requires BOTH dirs >= confine so
 spent stubs stop marking inward (fixed: L>=16 lumps park at
 center instead of walking).
+
+qVisc — VISCOSITY AS MOMENTUM TRANSFER, EXACTLY CONSERVED: on
+each mass hop the crossed conduit taxes |p|>>qVisc of the
+mover's directed momentum into its fluxV battery (capacity-
+clamped like qWallPress — a full battery refuses the deposit,
+mover keeps p). Measurement (kick p=4096, 400t): VISC=0 ->
+sump=4096 fluxV=0; VISC=4 -> sump=256 fluxV[0]=3840. Body+field
+= 4096 EXACTLY — momentum moved to the medium, never
+destroyed. Terminal velocity = drive/viscosity is the next
+measurement.
+qChargeKick — CONDUCTED COULOMB IS A JUNCTION LAW: each
+committed conduit couples ONLY the two odd cells touching it —
+no long-range force, contact sorting only (the hard-core
+analog, not the meson pull). Junction-range test (sep=3,
+charged endpoints on committed conduit chain): ev58 fires by
+charge product — +/+:764, -/-:424, +/-:256, 0/0:0. Sign- and
+magnitude-dependent as designed; +/- fires least, consistent
+with partial charge cancellation through the conduit.
+BLOCKER FOUND — "parked with momentum": in every dynamics test
+the lump ends with large |p| (4096) but zero drift — a gate in
+the momentum->motion conversion stalls hops independent of the
+reservoir. Same signature as VISC baseline parking at x=27.
+This blocks all terminal-velocity and force-balance
+measurements until found.

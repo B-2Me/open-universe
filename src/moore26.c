@@ -623,6 +623,11 @@ static int qConfine=0;   /* 0=off. Else mass tax exempts SHELTERED
  * cells: winding>=qConfine on both directions of some pair = a
  * through-route protects its content. Bare mass evaporates, mass
  * on a closed route persists — "content exists only committed." */
+static int qVisc=0;      /* viscosity as crossing-tax: a fraction
+ * (>>qVisc) of the mover's directed momentum deposits into the
+ * crossed conduit's fluxV battery each hop. Conserved globally —
+ * momentum moves to the medium, never destroyed. Drag emerges:
+ * terminal velocity = drive/viscosity. ev73 = |p| taxed. */
 static int qTubeToll=0;  /* per-tick momentum bias at lane ends
  * (ev72): the confining pull as conduit asymmetry, not authored
  * force. A committed cell reads the two adjacent conduits on the
@@ -2526,6 +2531,35 @@ void moore26_tick(void){
                 int cx=x+v[0],cy=y,cz=z;   /* even conduit at +v[0] */
                 if(cx>=0&&cx<QWidth){
                     int ci=(cz*QHeight+cy)*QWidth+cx;
+                    if(qVisc){
+                        /* the medium taxes the crossing: |p|>>qVisc
+                         * of the mover's momentum on this axis moves
+                         * to the conduit's fluxV — momentum transfer,
+                         * not destruction. Deposit sign = world-axis
+                         * direction of motion (dir * v[ax]). Capacity
+                         * clamped like qWallPress: a full battery
+                         * refuses the deposit and the mover keeps p
+                         * (back-pressure, not data loss). */
+                        int32_t *mp=&grid_next[si].momentum[be];
+                        int32_t pm=*mp<0?-*mp:*mp;
+                        int32_t tax=pm>>qVisc;
+                        if(tax){
+                            int ax=0;
+                            for(int a=1;a<3;a++)
+                                if(v[a]*v[a]>v[ax]*v[ax])ax=a;
+                            int32_t dep=(dir>0?v[ax]:-v[ax])>0?tax:-tax,
+                                    rv=grid_next[ci].fluxV[ax],
+                                    rm=(dep>0?32767-rv:-32768-rv),
+                                    pay=(dep>0?(dep<rm?dep:rm)
+                                              :(dep>rm?dep:rm));
+                            if(pay){
+                                int32_t dp=pay<0?-pay:pay;
+                                *mp-=(*mp>0?dp:-dp);
+                                grid_next[ci].fluxV[ax]=(int16_t)(rv+pay);
+                                qEvents[73]+=(uint64_t)dp;
+                            }
+                        }
+                    }
                     if(grid_next[ci].incip[2*be]<255){
                         /* bookkeeping species (qRecoilLaw): a fresh
                          * record on an empty channel is PURE ledger —
@@ -5300,6 +5334,7 @@ int moore26_workage_get(int x,int y,int z){
 void moore26_evap_shift_set(int v){qEvapShift=v;}
 void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
 void moore26_confinevol_set(int v){qConfineVol=v!=0;}
+void moore26_visc_set(int v){qVisc=v>0&&v<16?v:0;}
 void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}
