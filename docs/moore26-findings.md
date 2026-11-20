@@ -27,6 +27,69 @@ offer→incipient→confirm handshake each tick.
 
 ![The Moore-26 stencil — the 26 neighbors around a node, exploded by z-layer. The 12 edge cells are the FCC transport channels (amber); the 6 face and 8 corner cells hold structure only.](/img/moore26-stencil.svg)
 
+## The underlying philosophy — mediation, not persistence
+
+*The position the measurements below keep circling back to, stated
+once so the experiments can be read against it.*
+
+A measurement in nature is not an event inserted into physics — it
+is the output of a context. Physicists can *treat* it as an event,
+but the point of a model is to reconstruct the environment before
+and after so the measurement **emerges** from the model rather than
+being programmed into it. We do not have nature's programming
+requirements for a universe-like 0.1 fm local process, so we are
+reverse-engineering them: asking what the minimal mechanism must
+be for the detector numbers to come out right.
+
+**What mediation is.** If anything interacts at all, something must
+stand between the interacting events — a record that carries a
+consequence across the gap. No mediating record, no coupling, no
+shared world. "Gravity" is then not a force term but the name for
+causal connectivity itself; the vacuum's "push" is its memory. In
+this engine mediation decomposes into four modes by what the record
+carries: *causation* (packets/flight — the consequence travels
+bodily), *context* (well — persistent identity-free influence),
+*preference* (winding — biases futures without determining them),
+and *admissibility* (incipNu/specMem — changes what is permitted
+to happen next). Mediation is the far past still voting on the
+present — non-Markovianity made mechanical.
+
+**Correlation, not fidelity.** Mediation does not require the past
+to be stored faithfully — it requires the present to be
+*statistically dependent* on it. What we need is not "events
+persist" but **approximated correlated events**: the detector must
+end up conditioned on what happened upstream, loosely but reliably.
+`winding=200` does not say "200 packets passed"; it says "this
+direction is likelier" — ~5% fidelity, still mediates. `heat` is
+the extreme: a record stripped of every identifier except amount,
+and it still pushes baths and feeds mass. The requirement
+hierarchy is: propagation (something carries influence across
+ticks), then correlation (the destination's future must depend on
+the source's past), then fidelity (only where content matters —
+nu/parity/gen for spectra; "amount" for heat; "direction-ish" for
+wear). The pattern of correlation is what matters, not the
+bit-depth.
+
+**Persistence is rented, never owned.** The engine has no stored
+past: each tick regenerates every cell from neighbor reads into a
+fresh buffer — the universe overwrites its immediate past to
+produce the present, and what we call persistence is successful
+copying plus a decay spectrum (wear, well leak, heat drain, incip
+TTL, sat timeout). "Persistent" = decays slower than the
+interaction timescale. Nature is not believed persistent either —
+only consistent: records need only outlive their writers long
+enough to mediate.
+
+**The consequence for this program.** The substrate does not have
+to answer "what does the vacuum store?" — it has to answer "what
+correlations must the vacuum carry for measurements to come out
+right?" The registers are hypotheses about correlation structure,
+not claims about ontology. The coupling kernel (measured below:
+response vs distance per channel) IS the correlation structure,
+and it is adaptive — fresh vacuum absorbs, worn vacuum conducts —
+which is the falsifiable divergence from linear-vacuum nature and
+the thing to keep pinned as the program scales.
+
 ## Notation
 
 The shorthand used throughout — defined once here:
