@@ -5973,3 +5973,45 @@ register; (b) hop RATE modulated by |p| below saturation
 Noether "moving costs no momentum" design — the current model
 has no inertial sub-c regime at all. OPEN design question,
 measurement pending the user's call on mechanics.
+
+INERTIAL REGIME + QUADRATIC DRAG (A+B implemented, coast-swept).
+The two mechanics changes landed: (a) p follows the moved mass
+fraction k/m on every hop — now ALWAYS proportional (the legacy
+full-p handoff is gone; qPackPress keeps only its conduit dep
+deposit); (b) hop probability = |p|*255/mass, saturating at the
+transport rate. Consequence: massive bodies reach v<<c under
+finite drive (v=p/m*c as the transport rule), only saturated
+p sits at c; +p/-p mergers cancel — inelastic collision.
+
+BUG FIXED — double p-transfer mint. The new proportional block
+ran AND the legacy handoff (si-=p2, ni+=mv) still fired, so
+each hop credited the destination ~2*p and drove the source to
+-p: a trail of crossed cells carried exponentially doubling
+negative momentum (-2^20, -2^21, ... exactly 2048*2^hop — the
+lump's own doubling p mirrored on its wake). sump3 read
+-3.2e9 after ~20 hops. Fixed by unifying on one proportional
+transfer with a staged-register pay clamp (pay can't cross
+zero — same stale-register rule as the mass debits) and by
+debiting the qPackPress conduit dep from si explicitly (the
+refused share now stays by never leaving; the old
+debit-all-then-refund-stay pattern double-counted it).
+
+COAST SWEEP (32^3, odd-parity lump m=2048 p0=1024 => v0=0.5c,
+no drive): drag is QUADRATIC, not linear-Stokes. Per hop the
+tax removes a fixed fraction p/2^VISC of current momentum and
+hop rate scales with p/m, giving dp/dt = -p^2/(m*2^VISC) —
+F prop v^2, the high-Reynolds form. Closed form
+p(t)=p0/(1+p0*t/(m*2^VISC)) fits within quantization noise
+(V3, m*2^3=16384: predicts 141 @t=100 obs 146; 99 @t=150 obs
+98). Conservation exact EVERY arm: p_residual + ev73 = 1024
+(V3: 65+959; V4: 239+785; V5: 500+524; V6: 723+301; V7:
+866+158; V9: 1000+24). Momentum moved to conduit fluxV, never
+destroyed. Stopping distance diverges logarithmically — a
+fraction-per-crossing tax cannot stop a body, it coasts
+asymptotically slow forever (V3 still creeping at p=65, t=200).
+VISC=0 = Newton's first law: lump reaches the wall with all
+1024 momentum intact, p follows mass confirmed register-exact.
+Honest caveat: terminal-velocity form factor untested under
+sustained drive; the quadratic (not linear) law is what the
+medium actually levies — physical sense, since the tax is
+fraction-per-crossing and crossings/tick prop v.

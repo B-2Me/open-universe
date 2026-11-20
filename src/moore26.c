@@ -2398,6 +2398,18 @@ void moore26_tick(void){
                      }
                      continue;
                  }}
+                /* INERTIAL TRANSPORT — hop probability = |p|/m:
+                 * v=p/m in lattice units. Massive bodies need p~m
+                 * to move at all (inertia); p diverging asymptotes
+                 * the rate to 1/tick = c (gamma-for-free preserved —
+                 * only massless transport lives at c). Drive raises
+                 * p raises v; viscosity drains p lowers v — the
+                 * Stokes law lives in this gate. */
+                {int32_t pm=o->momentum[be];if(pm<0)pm=-pm;
+                 uint32_t m0=o->mass?o->mass:1;
+                 int pr=(int)((int64_t)pm*255/(int64_t)m0);
+                 if(pr>255)pr=255;
+                 if((rand_site(si,88)&255)>=pr)continue;}
                 /* BACKPRESSURE — the conduit's own incipient record
                  * throttles the hop: a loaded lane stalls, a clear
                  * lane lets the relay through. The medium's traffic
@@ -2535,13 +2547,15 @@ void moore26_tick(void){
                         /* the medium taxes the crossing: |p|>>qVisc
                          * of the mover's momentum on this axis moves
                          * to the conduit's fluxV — momentum transfer,
-                         * not destruction. Deposit sign = world-axis
-                         * direction of motion (dir * v[ax]). Capacity
-                         * clamped like qWallPress: a full battery
-                         * refuses the deposit and the mover keeps p
-                         * (back-pressure, not data loss). */
+                         * not destruction. Reads o->momentum (pre-hop
+                         * p): the p-follows-mass transfer already
+                         * drained the staged register. Deposit sign =
+                         * world-axis direction of motion (dir*v[ax]).
+                         * Capacity clamped like qWallPress: a full
+                         * battery refuses and the mover keeps p. */
                         int32_t *mp=&grid_next[si].momentum[be];
-                        int32_t pm=*mp<0?-*mp:*mp;
+                        int32_t pm=o->momentum[be]<0?-o->momentum[be]
+                                                    :o->momentum[be];
                         int32_t tax=pm>>qVisc;
                         if(tax){
                             int ax=0;
@@ -2554,8 +2568,15 @@ void moore26_tick(void){
                                               :(dep>rm?dep:rm));
                             if(pay){
                                 int32_t dp=pay<0?-pay:pay;
+                                /* staged clamp: the p-transfer may
+                                 * have drained the reservoir below
+                                 * the tax — tax only what remains,
+                                 * same stale-register rule. */
+                                int32_t cur=*mp<0?-*mp:*mp;
+                                if(dp>cur)dp=cur;
                                 *mp-=(*mp>0?dp:-dp);
-                                grid_next[ci].fluxV[ax]=(int16_t)(rv+pay);
+                                grid_next[ci].fluxV[ax]=(int16_t)
+                                    (rv+(dep>0?dp:-dp));
                                 qEvents[73]+=(uint64_t)dp;
                             }
                         }
@@ -2629,12 +2650,30 @@ void moore26_tick(void){
                 for(int e=0;e<QChannels/2;e++){
                     int32_t p2=o->momentum[e];
                     if(!p2)continue;
-                    int32_t mv=p2;
-                    if(qPackPress&&o->mass)
-                        mv=(int32_t)((int64_t)p2*k/o->mass);
+                    /* p follows the moved mass fraction k/m — now
+                     * ALWAYS proportional (was full-handoff unless
+                     * qPackPress). The refused share stays with the
+                     * source by never leaving — no ghost momentum
+                     * parked on an emptied cell, and merging lumps
+                     * cancel opposite p: inelastic merger. */
+                    int32_t mv=o->mass
+                            ?(int32_t)((int64_t)p2*k/o->mass):0;
+                    /* pay only what's staged — the visc tax or an
+                     * earlier phase may have drained the register;
+                     * crossing zero mints opposite momentum (the
+                     * −p doubling trail that ran away here). */
+                    int32_t cur=grid_next[si].momentum[e],
+                            pay=(mv>0)?(cur>0?(mv<cur?mv:cur):0)
+                                      :(cur<0?(mv>cur?mv:cur):0);
+                    if(pay){
+                        grid_next[si].momentum[e]-=pay;
+                        int64_t np=(int64_t)grid_next[ni].momentum[e]
+                                   +pay;
+                        grid_next[ni].momentum[e]=(int32_t)
+                            (np>2147483647?2147483647
+                            :np<-2147483647?-2147483647:np);
+                    }
                     int32_t back=p2-mv;
-                    grid_next[si].momentum[e]-=p2;
-                    grid_next[ni].momentum[e]+=mv;
                     if(back){
                         int32_t bmag=back>0?back:-back,
                                 dep=(int32_t)(((int64_t)bmag
@@ -2662,10 +2701,14 @@ void moore26_tick(void){
                                 qEvents[27]+=(uint64_t)dep;
                             }
                         }else dep=0;
-                        int32_t stay=bmag-dep;
-                        if(stay)
-                            grid_next[si].momentum[e]+=
-                                p2>0?stay:-stay;
+                        /* the refused share stays by never leaving —
+                         * only the conduit deposit leaves the source
+                         * ledger (was: full p2 debit + stay refund,
+                         * which double-counted once the handoff went
+                         * proportional). */
+                        if(dep)
+                            grid_next[si].momentum[e]-=
+                                p2>0?dep:-dep;
                     }
                 }
                 /* creep rides too — pressure history belongs to the
