@@ -36,10 +36,17 @@ A measurement in nature is not an event inserted into physics — it
 is the output of a context. Physicists can *treat* it as an event,
 but the point of a model is to reconstruct the environment before
 and after so the measurement **emerges** from the model rather than
-being programmed into it. We do not have nature's programming
-requirements for a universe-like 0.1 fm local process, so we are
-reverse-engineering them: asking what the minimal mechanism must
-be for the detector numbers to come out right.
+being programmed into it. Measurement is emergent from the
+ontology itself — the instruments are made of the same substrate
+they probe. And the chain runs deeper: science exists because
+prediction exists; prediction requires reproducibility;
+reproducibility requires measurement; measurement requires the
+medium to carry correlation. A universe that could not correlate
+its past could not be measured, predicted, or known — correlation
+is the precondition of science itself. We do not have nature's
+programming requirements for a universe-like 0.1 fm local process,
+so we are reverse-engineering them: asking what the minimal
+mechanism must be for the detector numbers to come out right.
 
 **What mediation is.** If anything interacts at all, something must
 stand between the interacting events — a record that carries a
@@ -70,15 +77,31 @@ nu/parity/gen for spectra; "amount" for heat; "direction-ish" for
 wear). The pattern of correlation is what matters, not the
 bit-depth.
 
-**Persistence is rented, never owned.** The engine has no stored
-past: each tick regenerates every cell from neighbor reads into a
-fresh buffer — the universe overwrites its immediate past to
-produce the present, and what we call persistence is successful
-copying plus a decay spectrum (wear, well leak, heat drain, incip
-TTL, sat timeout). "Persistent" = decays slower than the
-interaction timescale. Nature is not believed persistent either —
-only consistent: records need only outlive their writers long
-enough to mediate.
+**Persistence is rented, never owned.** Inside this physical
+universe nothing persists — persistence would violate the laws
+(every register decays; conservation admits no exemptions). The
+demand for persistence lives *where the universe isn't*: in
+bookkeeping, in conserved quantities, in the description — not in
+the process. What survives is not a thing but a consistency
+across overwrites. The engine literalizes this: each tick
+regenerates every cell from neighbor reads into a fresh buffer —
+the universe overwrites its immediate past to produce the
+present, and what we call persistence is successful copying plus
+a decay spectrum (wear, well leak, heat drain, incip TTL, sat
+timeout).
+
+"Decays slower than the interaction timescale" is the operative
+law, and it deserves its several forms:
+
+- Persistence is *relational*, not absolute — measured against the
+  clock of what reads you, never against eternity.
+- A record need only outlive the causal loop it closes.
+- A thing that survives until it influences something was, for
+  that influence, permanent.
+- Persistence = outliving your own consequences.
+- Nothing is kept; some things are merely slow to leave.
+- The ledger needs an entry only until the transaction clears —
+  and mass is the entry whose transaction never finishes clearing.
 
 **The consequence for this program.** The substrate does not have
 to answer "what does the vacuum store?" — it has to answer "what
@@ -89,6 +112,25 @@ response vs distance per channel) IS the correlation structure,
 and it is adaptive — fresh vacuum absorbs, worn vacuum conducts —
 which is the falsifiable divergence from linear-vacuum nature and
 the thing to keep pinned as the program scales.
+
+**The second focus: volumetric gradients.** Between the
+microscopic registers and the emergent objects sits the field
+description — the substrate's thermodynamic face. Pressure,
+density, charge, spin, flux, heat, congestion: intensive
+quantities distributed over the volume, whose *gradients* are the
+forces of the emergent description — pressure gradients push,
+well gradients pull, congestion gradients slow clocks, heat
+gradients (in nature) drive flow. The program for this layer is
+a transport census: for each field, measure its propagation law —
+which gradients propagate (well: linear ramp, unbounded growth at
+c), which screen (heat: zero conduction into vacuum, couples only
+via emitted quanta), which steepen into structure (winding wear,
+strain, creep), which are purely driven (congestion halo: exists
+only while flux flows). Two penetration depths were already
+measured — ballistic screened at one layer, scalar field
+permeating — so gradient-fields each get their own kernel, and
+the emergent forces inherit whichever transport law their field
+carries.
 
 ## Notation
 
