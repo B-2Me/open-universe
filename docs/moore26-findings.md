@@ -5692,32 +5692,80 @@ mass tax; unsheltered mass decays at `mass>>qEvapShift` per 1024
 draws, credited to the thermal ledger (mass->heat, conserving,
 jrn ev60).
 
-Measured (32^3, 400t, CONFINE=100, EVAP=2 -> ~50%/tick draw, ~1
-mass-unit per accepted tick):
-- 1 cell M=2048 BARE      : 2048 -> 1648  (-20%, pure evaporation —
+Audit discovery — rand_site is an 8-bit draw: it returns uint8_t,
+so `(rand_site(si,N)&1023)` masks nothing — every "/1024 draw" in
+the codebase was actually a 0-255 draw. Two consequences buried
+in the old `(rand&1023)<(ed&1023)` form: (a) intended rates were
+4x too fast below the saturation point, and (b) a SAWTOOTH, not
+just dead zones — ed&1023 wraps mod-1024, so ed=1024 is exactly
+zero (bare M=2048 @ EVAP=1 sat perfectly stable 400t — a knife-
+edge resonance, not physics) while ed=1025 decays at 1/256, i.e.
+mass just above a dead zone evaporates SLOWER than mass just
+below. Mass-dependent resonance bands — an artifact, not a
+spectrum. Fixed both call sites: `(rand&255)<(ed>>2)` honors the
+intended /1024 law with the real 8-bit draw and saturates
+naturally at ed>=1024. All other masked draws audited clean —
+their RHS is bounded tuners (qReflect,qLens,dens<=255, occ<qSat).
+Secondary find in the same audit: emission costs Newton III
+recoil — every emitted packet pays mass-- -> massFlight[c^1]++,
+which lands at catch-sites or annihilates to radiation. That
+churn (~1 unit/tick on an emitting structured cell) is the
+dominant structured-mass drain; the earlier "surface/volume
+retention law" is partly EMISSION shielding (interior cells are
+density-stalled, emit less, lose less).
+
+Measured (32^3, 400t, CONFINE=100, EVAP=2 -> honest /1024 rate):
+- 1 cell M=2048 BARE      : 2048 -> 1865  (-9%, pure evaporation —
   all remaining mass stays on-cell; control vs the earlier
   perfectly-inert 2048->2048)
-- 1 cell M=2048 1-way lane: 2048 -> 1427  (-30%) — dead-end does NOT
-  shelter (correct semantics) AND still leaks via conduit migration
-  (on-cell only 685: mass fled along the stub)
-- 1 cell M=2048 +bidir    : 2048 -> 1498  — sheltered while both
-  directions >=100; residual loss is conduit migration, not the tax
-- pair / 2x2 +bidir       : -20% / -14% — sheltered, surface/volume
-  retention law unchanged
-
-Discovery — evaporation dead zones: the decay draw masks
-`edrive & 1023`, so when `mass>>qEvapShift` is an exact multiple of
-1024 the rate is EXACTLY ZERO. Bare M=2048 at EVAP=1 (2048>>1=1024)
-sat perfectly stable for 400t — a knife-edge resonance in the tax
-law, not true stability. Any mass just off the dead zone (2047)
-decays at full rate. Worth remembering before reading lifetime
-systematics at power-of-two masses.
+- 1 cell M=2048 1-way lane: 2048 -> 1869  — dead-end does NOT
+  shelter AND still migrates: on-cell only 915, ~half fled along
+  the stub
+- 1 cell M=2048 +bidir    : 2048 -> 1575  — sheltered from tax;
+  residual loss is recoil churn + conduit migration
+- pair / 2x2 +bidir       : -17% / -14% — sheltered; the retention
+  ordering survives, mechanism now attributed to emission stalling
 
 Ontology check: the proton rule now holds as an option — "content
-can only exist committed." But the dominant residual loss is still
-conduit migration: an OPEN route leaks content along itself. The
-closing condition the ontology actually wants — mass that
-recirculates instead of draining — needs a CLOSED route (a ring of
-wound cells), which no candidate here had. That is the natural next
-test: does mass seated inside a wound ring persist while identical
-mass on an open lane drains?
+can only exist committed."
+
+## ringhold.mjs — closed route vs open lane, and what "content" is
+
+8-cell wound diamond (xy edge pairs, all even parity) vs the same
+8 cells with the last hop's wear omitted — identical cells, winding
+budgets, and seed mass; only closure differs. Each cell seeded
+winding[out]=220 / winding[out^1]=120 => sheltered + dd=+100
+directed along the route.
+
+Point deposit (M=2048 on cell0), 600t:
+- mass hops exactly ONCE to cell1 (the dominant-wear direction —
+  migration follows the wear gradient), then crystallizes:
+  [31,766,0,0,0,0,0,0] frozen t=200-600 in EVERY arm. No
+  circulation ever develops — relocation is a stall-prone handoff,
+  not a flow. The loop topology was never exercised.
+- struct mass ~797 but total 2048: ~60% of the lump lives on
+  odd/conduit cells ADJACENT to the route (the donation rule —
+  caught flight gives pk>>2 to odd neighbors). A knot's mass
+  distribution is wider than its winding skeleton.
+- confine=off: total locked at 2048 indefinitely. confine=on:
+  2048->1896 — the off-route mass on unwound cells evaporates
+  while the sheltered 797 holds PERFECTLY. The rule protects
+  exactly the committed fraction.
+- ring == lane: identical — migration stalled before topology
+  could matter.
+
+Distributed deposit (M=512 on every cell), confine=on, 600t:
+- ring: all 8 cells frozen at 480, struct 3840 stable (-0.2%),
+  total 4089 — every cell sheltered, the route holds everything.
+- lane: bare endpoint drains 524->450 at ~12%/tick while
+  neighbors keep donating into it — an open drain. total 4012,
+  differential vs ring -77 and growing slowly.
+Verdict: closure protects, but only the marginal cell where the
+route fails to close — second-order topology, first-order local
+shelter. The substrate's confinement is "content persists on a
+used conduit," and a conduit doesn't have to close to count.
+What the engine lacks for true loop-confinement: circulating
+transport (relocation crystallizes after ~1 hop), and any local
+way to detect closure (a turn and a loop are locally identical —
+topological protection is inherently nonlocal, or must emerge
+from dynamics rather than a register test).

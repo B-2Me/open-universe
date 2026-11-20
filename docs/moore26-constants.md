@@ -423,7 +423,12 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | odd-cell decay stillborn | 80-165K cascade energy shed on odd cells -> 0 detector escape; even cells -> rich tail. parity asymmetry in the decay channel | decay.mjs odd/even arms |
 | inter-object coupling ~0 | two dark composites exchange ~12 quanta/200t; momentum register stays 0; sep fixed at 3.94 | pair.mjs gap=4 |
 | legacy recoil law | qRecoilLaw=0 (default): flat +-1 minted kick (no E scaling) + full-edge offers re-deposit per tick = minted energy; funded law recoil_law=N exists, OFF | code audit moore26.c ~3620-3830, ~311 |
-| bare-mass lifetime (confined) | qConfine=100, qEvapShift=2: bare M=2048 cell -> 1648/400t (~1 unit/tick at 50% draw, mass->heat conserving); qEvapShift=4 -> 1865/400t | minknot.mjs CONFINE=100 |
-| confinement shelter semantics | bidirectional lane (winding>=100 on BOTH dirs of a pair) exempts mass tax; 1-way stub does NOT shelter: 2048->1427 (evap + conduit leak) | minknot.mjs 1way arm |
-| evaporation dead zone | decay draw masks edrive&1023 — mass>>shift ≡ 0 mod 1024 => rate exactly 0: bare M=2048 @ shift=1 stable 400t; M=2047 would decay at full rate | minknot.mjs EVAP=1 arm |
-| conduit-migration leak | sheltered structured cells still lose mass along their own lanes: +wind 2048->1498 (on-cell 1190); pair -20%, 2x2 -14% — open routes leak content, not a binding | minknot.mjs CONFINE=100 |
+| bare-mass lifetime (confined) | qConfine=100, qEvapShift=2 (honest /1024 rate): bare M=2048 cell -> 1865/400t, mass->heat conserving | minknot.mjs CONFINE=100 |
+| confinement shelter semantics | bidirectional lane (winding>=100 on BOTH dirs of a pair) exempts mass tax; 1-way stub does NOT shelter: 2048->1869 but on-cell only 915 (~half migrated along the stub) | minknot.mjs 1way arm |
+| rand_site is 8-bit | returns uint8_t — "(rand&1023)" masked nothing; old (ed&1023) form gave 4x-too-fast rates + a sawtooth wrap: ed=1024 dead, ed=1025 -> 1/256 (mass ABOVE the zone decays SLOWER). Fixed: (rand&255)<(ed>>2) = true /1024 law, saturates ed>=1024 | code audit + minknot dead-zone run |
+| emission recoil tax | every emitted packet pays mass-- -> massFlight[c^1]++ (Newton III); ~1 unit/tick on an emitting structured cell — dominant structured-mass drain; lands at catch-sites or annihilates to radiation | code audit moore26.c ~4541; ringhold baseline |
+| migration follows wear gradient | symmetric wear (150/150) -> dd=0 -> mass parked, zero migration; asymmetric (220/120) -> mass hops toward dominant direction | ringhold.mjs |
+| relocation crystallizes | point mass on a wound route hops exactly once then freezes: [31,766,0...] stable 400t+; no circulation — relocation is a stall-prone handoff | ringhold.mjs |
+| knot mass distribution | ~60% of a lump's mass sits on odd/conduit cells ADJACENT to the route, not on the wound cells (donation rule pk>>2 to odd neighbors) | ringhold.mjs struct-vs-tot |
+| confinement protects committed fraction | point mass on route, confine on: sheltered 797 holds perfectly; off-route unwound mass evaporates 2048->1896/600t | ringhold.mjs |
+| closure vs openness | distributed M=512x8, confine on: ring struct 3840 stable; lane endpoint drains 524->450@600t (~12%/tick) — topological protection real but second-order (one marginal cell) | ringhold.mjs dist arms |

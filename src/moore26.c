@@ -4231,7 +4231,11 @@ void moore26_tick(void){
                     {sheltered=1;break;}
             if(!sheltered&&qEvapShift){
                 uint32_t ed=o->mass>>qEvapShift;
-                if((rand_site(si,17)&1023)<(ed&1023)){
+                /* rand_site is an 8-bit draw: (ed>>2) keeps the
+                 * intended /1024 rate and saturates at ed>=1024 —
+                 * the old (ed&1023) wrapped mod-1024 into dead
+                 * zones and near-zero rates just above them. */
+                if((rand_site(si,17)&255)<(int)(ed>>2)){
                     grid_next[si].mass--;jrn(si,-1,60,1);
                     grid_next[si].heat++;
                 }
@@ -4352,7 +4356,7 @@ void moore26_tick(void){
                                   >>qGravRad);
             }
             if(qEvapShift&&o->mass>1&&
-               (rand_site(si,15)&1023)<(edrive&1023)){
+               (rand_site(si,15)&255)<(int)(edrive>>2)){
                 grid_next[si].mass--;
                 jrn(si,-1,60,1);   /* radiative evaporation */
                 /* RADIATIVE decay — the evaporated mass leaves as a
