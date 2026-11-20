@@ -266,6 +266,11 @@ static int qWellMode=0;  /* 0=Jacobi relaxation (legacy: harmonic
  * wavefront, which is what a potential IS. */
 static int qWellHop=512; /* hop cost for the eikonal cone — sets the
  * slope (force magnitude) and range m/qWellHop cells. */
+static int qWellPush=0;  /* 0=off. Else committed mass reads the well
+ * gradient it sits in: momentum[e] += (mass*slope_e)>>qWellPush per
+ * tick. The field permeates structure (shielding expt), so this is a
+ * VOLUMETRIC force — the only mass<-field<-mass arrow. F=m*grad
+ * scaling makes acceleration roughly body-independent. */
 static inline int32_t eff_dd(const NodeState *n,int e){
     /* held offers weight by ENERGY (incipNu) × parity — a strong
      * field's standing cloud steers proportionally, not per-count */
@@ -4611,7 +4616,7 @@ void moore26_tick(void){
      * well's reach extends far past any neighbor sample, so a deep
      * source outscores every local clump. Retarded — a fresh mass's
      * well grows outward 1 cell/tick. */
-    if(qAttract||qLens){
+    if(qAttract||qLens||qWellPush){
         for(int z=0;z<QDepth;z++)for(int y=0;y<QHeight;y++)
         for(int x=0;x<QWidth;x++){
             uint32_t si=(z*QHeight+y)*QWidth+x;
@@ -4655,6 +4660,25 @@ void moore26_tick(void){
                 if(o->mass)nw+=(int32_t)(o->mass>65535?65535:o->mass);
                 nw-=(int32_t)o->well>>qWellLeak;
                 grid_next[si].well=(uint16_t)(nw<0?0:nw>65535?65535:nw);
+            }
+            if(qWellPush&&o->mass){
+                /* WELLPUSH — committed mass reads the field it sits
+                 * in. Gradient sampled on CURRENT wells (retarded a
+                 * tick, causal); deposit on every pair axis: mass
+                 * falls down-slope toward the source. Volumetric —
+                 * the well permeates the interior, so every mass cell
+                 * of a lump responds (bath-push could only reach the
+                 * skin). */
+                for(int e=0;e<13;e++){
+                    int32_t wp=grid_current[nbr(x,y,z,
+                        QChannelVec[2*e][0],QChannelVec[2*e][1],
+                        QChannelVec[2*e][2])].well;
+                    int32_t wn=grid_current[nbr(x,y,z,
+                        QChannelVec[2*e+1][0],QChannelVec[2*e+1][1],
+                        QChannelVec[2*e+1][2])].well;
+                    grid_next[si].momentum[e]+=(int32_t)
+                        (((int64_t)o->mass*(wp-wn))>>qWellPush);
+                }
             }
         }
     }
@@ -5001,6 +5025,7 @@ void moore26_wellmode_set(int mode,int hop){
     qWellMode=mode?1:0;
     qWellHop=hop<1?1:hop>65535?65535:hop;
 }
+void moore26_wellpush_set(int v){qWellPush=v<0?0:v>30?30:v;}
 void moore26_dir_bias_set(int v){qDirBias=v;}
 void moore26_deflect_align_set(int v){qDeflectAlign=v;}
 void moore26_reflect_set(int v){qReflect=v<0?0:v>255?255:v;}

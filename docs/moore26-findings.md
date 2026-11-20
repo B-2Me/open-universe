@@ -5402,3 +5402,39 @@ no mass-mass term; bound mass cannot read its own well; bath gives
 common-mode drift not mutual pull; no shadow -> no Le Sage; stim
 exchange self-extinguishes. Every candidate channel fails at a
 different mechanism step.
+
+## qWellPush — the last door opened (wellpush-test) + pushbath correction
+
+### Engine change: qWellPush (default 0=off)
+Committed mass reads the well gradient it sits in: inside the well
+sweep, per pair axis e, momentum[e] += (mass*(w_+e - w_-e))>>qWellPush
+per tick. Mass falls down-slope toward the source — F=m*grad deposit
+makes acceleration roughly body-independent. VOLUMETRIC: the field
+permeates interior cells (shielding expt), so every mass cell of a
+lump responds — the only mass<-field<-mass arrow in the engine.
+Requires qMomentum (drift) for motion; deposits park inert otherwise.
+
+### wellpush-test.mjs — mutual attraction, measured
+Two 4-cell lumps 10 apart on the {1,1,0} diag, eikonal well on,
+momentum_set(255), 500t:
+- off : dSep ~0 (wander +0.1/+0.09 both +diag — baseline)
+- wp16: dB=-2.11 (B falls -diag TOWARD A, 20x baseline, opposite
+  sign); dSep -1.99 — ~10% approach
+- wp13: both fall -diag, dSep -0.80 — B chases A, net still closing
+- wp20: dB=-1.32, dSep -1.08 — weaker but nonzero
+ATTRACTION IS REAL and asymmetric: B (trailing lump) moves strongly
+toward A; A's own motion is weaker (and its centroid gets census-
+contaminated as B's mass enters its box). wp13 stronger deposit ->
+faster initial fall but earlier stall: at close range the steep
+mutual cone may overshoot/merges. NOT a uniform-drift artifact:
+control wander is +0.1 in the OPPOSITE direction.
+
+### pushbath.mjs rerun with drift ON — corrections
+- gap bath: m3 still +30/+30, dcen ~0 — deposited momentum parks
+  below launch threshold. "Registered not moved" now honestly
+  measured (previously drift was off — claim was vacuous).
+- outer bath: geometry was BROKEN (bath cells overlapped lump B's
+  box) — but the accident measured something real: B sat ON a
+  sustained bath and its mass went 7136 -> 72591 (~10x). A lump
+  eating a bath crystallizes it — bath->committed-mass conversion
+  in vivo. "The bath feeds mass" is now measured at scale.

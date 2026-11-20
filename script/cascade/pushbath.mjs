@@ -37,6 +37,7 @@ function census(x0,x1){
 function run(tag,bath){
   q._moore26_init(32,32,32);
   q._moore26_mode_ledger_set(1);
+  q._moore26_momentum_set(255);   // drift ON — deposited momentum can move
   seedLump(14,14);seedLump(24,24);
   const A0=census(11,19),B0=census(21,29);
   for(let t=0;t<300;t++){
