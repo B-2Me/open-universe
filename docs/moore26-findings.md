@@ -101,7 +101,10 @@ law, and it deserves its several forms:
 - Persistence = outliving your own consequences.
 - Nothing is kept; some things are merely slow to leave.
 - The ledger needs an entry only until the transaction clears —
-  and mass is the entry whose transaction never finishes clearing.
+  and mass is the entry whose route is closed: clearing requires
+  an outflow, a looped stream has none, so it recirculates instead
+  of settling. Erosion and fracture are the loop opening; once
+  open, the entry clears like any other.
 
 **The consequence for this program.** The substrate does not have
 to answer "what does the vacuum store?" — it has to answer "what
@@ -5650,3 +5653,23 @@ is never permanence: every register has a decay/timeout path;
 The double-buffer IS the ontology's claim made mechanical: the
 universe overwrites its immediate past each tick; what we call
 the present is exactly what the rewrite preserved.
+
+## minknot.mjs — the minimal bound unit is a parked quantum, not a knot
+400t survival sweep, bare grid:
+- 1 cell M=2048 BARE      : 2048 -> 2048 (perfectly inert, no
+  structure needed — mass is intrinsically stable)
+- 1 cell M=64..2048 +wind : M64 conserved but SPREAD along the
+  lane; M2048 -> 1576 (-23%)
+- pair +wind              : 4096 -> 3408 (-17%)
+- 2x2  +wind              : 8192 -> 7056 (-14%, best fractional)
+Winding LEAKS mass, does not bind it: committed lanes are escape
+conduits the mass migrates along — the structureless cell retains
+best. Retention scales with size -> surface/volume leak law, not
+a binding law. Binding registers (wind+incip+strain) run ~0.5-1.0x
+mass content — NOT the proton's ~50-100x. In this substrate mass
+is mostly the parked mass[] register (primitive stuff), not mostly
+assembled process; the emergent-mass channel exists
+(stream->wear->fracture->mass) but sits beside the primitive, not
+beneath it. For a proton-like ontology the rule would have to
+invert: bare mass should decay, mass-inside-a-closed-route should
+not. Currently the substrate rewards the opposite.
