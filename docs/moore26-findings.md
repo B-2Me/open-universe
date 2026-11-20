@@ -5901,3 +5901,30 @@ pull v2 (odd lattice, CONFINE=100 EVAP=2 TUBETOLL=256, 400t):
   lattice never exercised (flight/catch/annihilation family).
   Same audit treatment needed before force measurements are
   quantitative.
+
+MINT AUDIT II — the matter-lattice runaway was the SAME hazard
+class twice more: Phase 1c launch (k=o->mass>>4) and the
+capacitor evaporation (ev=o->mass-derived) both debited
+grid_next.mass against stale current reads. On the matter
+lattice, drift+launch+capacitor all fire on the same live
+cells in one tick — any second debit wraps u16. Rule now
+enforced at EVERY bare-mass debit (5 sites total): debit only
+what is staged. Also fixed the duplicate jrn() at the stim
+site (journal-only corruption, two occurrences).
+Post-fix pull sweep (odd lattice, CONFINE=100 EVAP=2 TUBETOLL=256):
+ledgers CONSERVE (L=8: 3328->3344; L=12: 4352->4236) and mass
+breathes through the capacitor (mass->winding churn, no
+explosion). The pull works at every L: endpoints converge to a
+single midpoint lump within ~10 ticks; tens fires only ~4
+times because endpoints stop existing immediately. L>=12: brk
+fires; L=28 double-breaks.
+Remaining honest gaps: (a) tension OUTRUNS breaking — the pull
+merges endpoints faster than separation physics can develop;
+fragments re-converge instead of separating like real
+hadronization products. (b) momentum is never dissipated
+(Noether state by design) — merged lumps keep residual drift
+(L=28 walked to the wall). (c) fracture drains only 64/dir per
+cell — a seeded-128 tube keeps a half-drained stub; the
+committed-neighbor test now requires BOTH dirs >= confine so
+spent stubs stop marking inward (fixed: L>=16 lumps park at
+center instead of walking).

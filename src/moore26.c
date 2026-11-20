@@ -2505,6 +2505,12 @@ void moore26_tick(void){
                  * (compress-collide: ~18k mass lost at a saturated
                  * interface). Refused mass stays with the source —
                  * a full page is back-pressure, not a shredder. */
+                if(k>grid_next[si].mass)k=grid_next[si].mass;
+                /* stale-state clamp: o->mass is the pre-tick read —
+                 * an earlier phase may already have debited the live
+                 * register (mass launch on a dominant edge). A stale
+                 * debit u16-wraps to 65535 — third instance of the
+                 * hazard. Debit only what is staged. */
                 grid_next[si].mass-=k;
                 /* AUDITED — the offer lands as INCIPIENT state on the
                  * destination odd cell (a transaction in flight through
@@ -2868,6 +2874,9 @@ void moore26_tick(void){
             uint32_t k2=(uint32_t)dd>>2;
             if(k>k2)k=k2;
             if(!k)continue;
+            if(k>grid_next[si].mass)k=grid_next[si].mass;
+            /* stale-state clamp: an earlier phase may have moved
+             * the staged mass — debit only what is staged. */
             grid_next[si].mass-=k;
             /* funded launch (qRecoilLaw): the exhaust flies at full
              * transport speed — k mass at 1 cell/tick carries k
@@ -3571,7 +3580,6 @@ void moore26_tick(void){
                 if(!n->bondTick)n->bondTick=(uint32_t)qTick;   /* binding birthday */
                 uint32_t shed=site_unwind(x,y,z,si);
         if(shed)jrn(si,-1,61,(int32_t)shed);
-                if(shed)jrn(si,-1,61,(int32_t)shed);
                 if(shed>=2){
                     /* LASER bookkeeping: the transition energy = the
                      * line — the emitted clone must carry nu (the
@@ -4312,15 +4320,18 @@ void moore26_tick(void){
                 const int8_t *v=QChannelVec[2*e];
                 if(o->winding[2*e]<qConfine||o->winding[2*e+1]<qConfine)
                     continue;
-                int wp=0,wm=0;
+                int wp=0,wm=0;   /* committed neighbor = the SHELTER
+                 * semantic: both dirs >= confine. A half-drained
+                 * post-break stub (64/dir) does NOT mark inward —
+                 * a spent tube stops pulling. */
                 int ax=x+v[0],ay=y+v[1],az=z+v[2];
                 if(ax>=0&&ax<QWidth&&ay>=0&&ay<QHeight&&az>=0&&az<QDepth){
                     const NodeState *cn=&grid_current[(az*QHeight+ay)*QWidth+ax];
-                    wp=cn->winding[2*e]+cn->winding[2*e+1]>=qConfine;}
+                    wp=cn->winding[2*e]>=qConfine&&cn->winding[2*e+1]>=qConfine;}
                 ax=x-v[0];ay=y-v[1];az=z-v[2];
                 if(ax>=0&&ax<QWidth&&ay>=0&&ay<QHeight&&az>=0&&az<QDepth){
                     const NodeState *cn=&grid_current[(az*QHeight+ay)*QWidth+ax];
-                    wm=cn->winding[2*e]+cn->winding[2*e+1]>=qConfine;}
+                    wm=cn->winding[2*e]>=qConfine&&cn->winding[2*e+1]>=qConfine;}
                 if((wp!=0)!=(wm!=0)){
                     int32_t *mp=&grid_next[si].momentum[e];
                     int32_t d=wp?qTubeToll:-qTubeToll;
@@ -4523,7 +4534,6 @@ void moore26_tick(void){
                 if(mtilt&&(rand_site(si,22)&127)!=0)continue;
                 uint32_t shed=site_unwind(x,y,z,si);
         if(shed)jrn(si,-1,61,(int32_t)shed);
-                if(shed)jrn(si,-1,61,(int32_t)shed);
                 if(!shed)continue;
                 uint32_t m=grid_next[si].mass+shed;
                 grid_next[si].mass=(uint16_t)(m>65535?65535:m);
@@ -4538,6 +4548,8 @@ void moore26_tick(void){
              * not by total box energy. */
             if(lw<(uint64_t)o->mass*4&&o->mass>1){
                 uint32_t ev=o->mass>8?8:o->mass;
+                if(ev>grid_next[si].mass)ev=grid_next[si].mass;
+                /* stale-state clamp — same hazard, fifth site. */
                 grid_next[si].mass-=ev;
                 jrn(si,-1,60,(int32_t)ev);   /* capacitor wind drain */
                 int wbe=-1;uint32_t wbm=0;

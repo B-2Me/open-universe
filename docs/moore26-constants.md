@@ -445,3 +445,5 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | meson stability bound | tube+endpoints (mass 512, tubeW 128) stable indefinitely for L<=8 nodes (~<1.4fm); ledger frozen 400t | pull.mjs CONFINE=100 EVAP=2 |
 | string-break scale | brk fires at L>=10 nodes (~1.4fm axis); L=28 (~4fm) -> 2 breaks -> 4 neutral clusters (hadronization shower) | pull.mjs ev6 |
 | no static pull | fragment centroids migrate outward post-break; tube stores energy but exerts no measured attraction in static config | pull.mjs |
+| stale-debit sweep | ALL bare-mass debits clamp to live register: confine decay, mass tax, drift hop, launch, capacitor ev — 5 sites, same u16-wrap class. Matter lattice runaway (326k/10t) dead; ledgers conserve | moore26.c, minttrace.mjs L=8 |
+| pull converges | TUBETOLL=256: endpoints merge to midpoint lump <10t at every L; tens fires ~4x (endpoints cease to exist). Fracture brk at L>=12, double at 28 | pull.mjs |
