@@ -423,3 +423,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | odd-cell decay stillborn | 80-165K cascade energy shed on odd cells -> 0 detector escape; even cells -> rich tail. parity asymmetry in the decay channel | decay.mjs odd/even arms |
 | inter-object coupling ~0 | two dark composites exchange ~12 quanta/200t; momentum register stays 0; sep fixed at 3.94 | pair.mjs gap=4 |
 | legacy recoil law | qRecoilLaw=0 (default): flat +-1 minted kick (no E scaling) + full-edge offers re-deposit per tick = minted energy; funded law recoil_law=N exists, OFF | code audit moore26.c ~3620-3830, ~311 |
+| bare-mass lifetime (confined) | qConfine=100, qEvapShift=2: bare M=2048 cell -> 1648/400t (~1 unit/tick at 50% draw, mass->heat conserving); qEvapShift=4 -> 1865/400t | minknot.mjs CONFINE=100 |
+| confinement shelter semantics | bidirectional lane (winding>=100 on BOTH dirs of a pair) exempts mass tax; 1-way stub does NOT shelter: 2048->1427 (evap + conduit leak) | minknot.mjs 1way arm |
+| evaporation dead zone | decay draw masks edrive&1023 — mass>>shift ≡ 0 mod 1024 => rate exactly 0: bare M=2048 @ shift=1 stable 400t; M=2047 would decay at full rate | minknot.mjs EVAP=1 arm |
+| conduit-migration leak | sheltered structured cells still lose mass along their own lanes: +wind 2048->1498 (on-cell 1190); pair -20%, 2x2 -14% — open routes leak content, not a binding | minknot.mjs CONFINE=100 |

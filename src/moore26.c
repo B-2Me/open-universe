@@ -619,6 +619,10 @@ static int qEvapShift=0; /* mass tax shift (0=off): per-tick evap
                            * a heavy deadlock. Heavier cells exhaust
                            * more — size-dependent dissipation gives
                            * a true plateau, not a ratio gate. */
+static int qConfine=0;   /* 0=off. Else mass tax exempts SHELTERED
+ * cells: winding>=qConfine on both directions of some pair = a
+ * through-route protects its content. Bare mass evaporates, mass
+ * on a closed route persists — "content exists only committed." */
 static int qGravRad=0;   /* 0=off: evaporation is a per-cell tax.
  * Nonzero = SURFACE GRAVITY (shift): the evap drive is multiplied
  * by the local mass gradient (o->mass - min nbr mass)>>shift —
@@ -4212,6 +4216,27 @@ void moore26_tick(void){
      * product — the measured neighborhood IS the pressure). */
     PROC_NODES
         NodeState *o=&grid_current[si];
+        if(qConfine&&o->mass>1){
+            /* CONFINEMENT — a route shelters its content: a cell
+             * carrying a bidirectional lane (winding>=qConfine on
+             * BOTH directions of some pair = through-flow, not a
+             * dead end) protects its mass. Bare mass evaporates —
+             * content can only exist committed. Runs before the
+             * emission gates: unprotected mass must decay even when
+             * it has no structure to emit through. Decay products
+             * credit the thermal ledger — mass->heat is conserving. */
+            int sheltered=0;
+            for(int e=0;e<13;e++)
+                if(o->winding[2*e]>=qConfine&&o->winding[2*e+1]>=qConfine)
+                    {sheltered=1;break;}
+            if(!sheltered&&qEvapShift){
+                uint32_t ed=o->mass>>qEvapShift;
+                if((rand_site(si,17)&1023)<(ed&1023)){
+                    grid_next[si].mass--;jrn(si,-1,60,1);
+                    grid_next[si].heat++;
+                }
+            }
+        }
         if(site_level(o)<2)continue;
         if(rand_site(si,1)&3)continue;         /* excited-state lifetime */
         if(qBondAge&&o->bondTick){
@@ -4301,6 +4326,19 @@ void moore26_tick(void){
              * evaporation = supply — a dynamic equilibrium set by
              * thermodynamics, not an authored ratio. */
             uint32_t edrive=o->mass>>qEvapShift;
+            if(qConfine&&edrive){
+                /* CONFINEMENT — a route shelters its content: a cell
+                 * carrying a bidirectional lane (winding>=qConfine on
+                 * BOTH directions of some pair = through-flow, not a
+                 * dead end) is exempt from the mass tax. Bare mass
+                 * evaporates; mass on a closed route persists. The
+                 * proton rule: "content" can only exist committed. */
+                int sheltered=0;
+                for(int e=0;e<13;e++)
+                    if(o->winding[2*e]>=qConfine&&o->winding[2*e+1]>=qConfine)
+                        {sheltered=1;break;}
+                if(sheltered)edrive=0;
+            }
             if(qGravRad){
                 /* the well's slope: drop to the lightest of all 26
                  * neighbors — flat field (interior) radiates ~zero */
@@ -5159,6 +5197,7 @@ int moore26_workage_get(int x,int y,int z){
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return 0;
     return (int)grid_current[(z*QHeight+y)*QWidth+x].workAge;}
 void moore26_evap_shift_set(int v){qEvapShift=v;}
+void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}
 
 void moore26_absorb_set(int v){qAbsorbWall=v;}

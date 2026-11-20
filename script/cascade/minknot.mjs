@@ -32,6 +32,10 @@ function gridMass(){
 function trial(tag,setup,cells){
   q._moore26_init(32,32,32);
   q._moore26_mode_ledger_set(1);
+  if(typeof CONFINE!=='undefined'&&CONFINE){
+    q._moore26_evap_shift_set(typeof EVAP!=='undefined'&&EVAP?EVAP:4);
+    q._moore26_confine_set(CONFINE);
+  }
   setup();
   const m0=gridMass();
   for(let t=0;t<400;t++)q._moore26_tick();
@@ -49,6 +53,10 @@ for(const M of[64,128,256,512,1024,2048]){
     [[C,C,C]]);
 }
 trial('1cell M=2048 bare',()=>{q._moore26_mass_set(C,C,C,2048);},[[C,C,C]]);
+trial('1cell M=2048 1way',()=>{
+  q._moore26_mass_set(C,C,C,2048);
+  q._moore26_winding_set(C,C,C,6,200);},   /* dead-end: ch6 only, no ch7 — should NOT shelter */
+  [[C,C,C]]);
 trial('pair M=2048 +wind',()=>{
   for(const[dx,dy]of[[0,0],[2,0]]){
     q._moore26_mass_set(C+dx,C+dy,C,2048);

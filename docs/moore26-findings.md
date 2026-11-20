@@ -5673,3 +5673,51 @@ assembled process; the emergent-mass channel exists
 beneath it. For a proton-like ontology the rule would have to
 invert: bare mass should decay, mass-inside-a-closed-route should
 not. Currently the substrate rewards the opposite.
+
+### follow-up — qConfine inverts the rule: bare mass now has a lifetime
+
+The first sweep exposed a wiring bug worth recording: the mass tax
+lived INSIDE the emission phase, behind `site_level<2` — a bare mass
+cell has no committed structure, so it `continue`d before ever
+reaching the tax. "Always-on evaporation" was actually
+emission-linked: only cells with something to shed were taxed. The
+confinement decay was moved before that gate so unprotected mass
+decays even when it cannot emit.
+
+Rule (default-off): `qConfine` = shelter threshold. A cell is
+sheltered iff some edge pair e has winding>=qConfine on BOTH
+directions — a through-route, not a dead end. Sheltered cells are
+exempt from both the pre-gate confinement decay and the emission
+mass tax; unsheltered mass decays at `mass>>qEvapShift` per 1024
+draws, credited to the thermal ledger (mass->heat, conserving,
+jrn ev60).
+
+Measured (32^3, 400t, CONFINE=100, EVAP=2 -> ~50%/tick draw, ~1
+mass-unit per accepted tick):
+- 1 cell M=2048 BARE      : 2048 -> 1648  (-20%, pure evaporation —
+  all remaining mass stays on-cell; control vs the earlier
+  perfectly-inert 2048->2048)
+- 1 cell M=2048 1-way lane: 2048 -> 1427  (-30%) — dead-end does NOT
+  shelter (correct semantics) AND still leaks via conduit migration
+  (on-cell only 685: mass fled along the stub)
+- 1 cell M=2048 +bidir    : 2048 -> 1498  — sheltered while both
+  directions >=100; residual loss is conduit migration, not the tax
+- pair / 2x2 +bidir       : -20% / -14% — sheltered, surface/volume
+  retention law unchanged
+
+Discovery — evaporation dead zones: the decay draw masks
+`edrive & 1023`, so when `mass>>qEvapShift` is an exact multiple of
+1024 the rate is EXACTLY ZERO. Bare M=2048 at EVAP=1 (2048>>1=1024)
+sat perfectly stable for 400t — a knife-edge resonance in the tax
+law, not true stability. Any mass just off the dead zone (2047)
+decays at full rate. Worth remembering before reading lifetime
+systematics at power-of-two masses.
+
+Ontology check: the proton rule now holds as an option — "content
+can only exist committed." But the dominant residual loss is still
+conduit migration: an OPEN route leaks content along itself. The
+closing condition the ontology actually wants — mass that
+recirculates instead of draining — needs a CLOSED route (a ring of
+wound cells), which no candidate here had. That is the natural next
+test: does mass seated inside a wound ring persist while identical
+mass on an open lane drains?
