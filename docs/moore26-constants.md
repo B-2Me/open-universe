@@ -432,3 +432,8 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | knot mass distribution | ~60% of a lump's mass sits on odd/conduit cells ADJACENT to the route, not on the wound cells (donation rule pk>>2 to odd neighbors) | ringhold.mjs struct-vs-tot |
 | confinement protects committed fraction | point mass on route, confine on: sheltered 797 holds perfectly; off-route unwound mass evaporates 2048->1896/600t | ringhold.mjs |
 | closure vs openness | distributed M=512x8, confine on: ring struct 3840 stable; lane endpoint drains 524->450@600t (~12%/tick) — topological protection real but second-order (one marginal cell) | ringhold.mjs dist arms |
+| cavity interior conservation | closed shell, confine on: inM -1057 == inH +1057 exactly — decay products stay where they die; heat never diffuses so shell topology invisible to immobile products | cavityhold.mjs |
+| radiative confinement decay | bare-mass evaporation now mints a packet on a random edge channel (heat fallback) — mobile products make closed-vs-open geometry physically meaningful | moore26.c ~4232 |
+| mass-minting runaway | bare-wall cavity + radiative decay: total mass 84k->4.9M/600t (58x), only ~16% on walls — sustained radiation -> lanes -> saturation -> fracture -> mass -> radiation, gain >1 grid-wide | cavityhold.mjs |
+| winding double-deposit suspect | caught quantum deposits nu on BOTH dirs of pair (2x record); transit deposit already frugal (pair>>2/dir). qWearSplit added (nu/2 per dir + odd->heat) — NOT the binding constraint, run bit-identical | moore26.c ~3965 |
+| interior self-winding trend | trapped radiation deposits more structure in closed shell: inW 1331 vs 1147 open @600t (+16%) — self-sealing exists but drowned by mint loop | cavityhold.mjs |

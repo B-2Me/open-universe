@@ -623,6 +623,12 @@ static int qConfine=0;   /* 0=off. Else mass tax exempts SHELTERED
  * cells: winding>=qConfine on both directions of some pair = a
  * through-route protects its content. Bare mass evaporates, mass
  * on a closed route persists — "content exists only committed." */
+static int qWearSplit=0; /* 0=legacy: a caught quantum deposits its
+ * nu on BOTH dirs of a pair — the record holds 2x the ledger it
+ * absorbed, and winding->mass conversion (fracture) closes a >1
+ * gain loop under sustained radiation (cavity runaway, 58x mass
+ * minting/600t). Nonzero: deposit nu/2 per dir (odd unit -> heat)
+ * so a record costs at most what it absorbed. */
 static int qGravRad=0;   /* 0=off: evaporation is a per-cell tax.
  * Nonzero = SURFACE GRAVITY (shift): the evap drive is multiplied
  * by the local mass gradient (o->mass - min nbr mass)>>shift —
@@ -3956,7 +3962,13 @@ void moore26_tick(void){
                         n->charge=(int16_t)(ch>32767?32767:ch);
                         continue;
                     }
-                    n->winding[2*fe]+=nuIn2;n->winding[2*fe+1]+=nuIn2;
+                    if(qWearSplit){
+                        uint32_t dep=nuIn2>>1;
+                        n->winding[2*fe]+=dep;n->winding[2*fe+1]+=dep;
+                        if(nuIn2&1)n->heat++;   /* odd remnant, kept */
+                    }else{
+                        n->winding[2*fe]+=nuIn2;n->winding[2*fe+1]+=nuIn2;
+                    }
                 }
             }
             qEvents[3]+=h;qEvents[16]+=(uint64_t)h*nu;
@@ -4237,7 +4249,21 @@ void moore26_tick(void){
                  * zones and near-zero rates just above them. */
                 if((rand_site(si,17)&255)<(int)(ed>>2)){
                     grid_next[si].mass--;jrn(si,-1,60,1);
-                    grid_next[si].heat++;
+                    /* RADIATIVE — the decay quantum leaves on a
+                     * random edge channel (bare mass has no
+                     * circulation to align it). Mobile products are
+                     * what makes closed vs open geometry matter:
+                     * a cavity can trap radiation, not heat. Falls
+                     * back to heat when the cell can't transport. */
+                    int c2=6+rand_site(si,18)%12;
+                    if(IS_EVEN(x,y,z)&&grid_next[si].packet[c2]<255){
+                        grid_next[si].packet[c2]++;
+                        grid_next[si].packetNu[c2]=1;
+                        grid_next[si].packetBorn[c2]=(uint8_t)qTick;
+                        grid_next[si].packetPar[c2]=(c2&1)?-1:1;
+                        if(grid_next[si].packet[c2]==1)
+                            grid_next[si].packetGen[c2]=0;
+                    }else grid_next[si].heat++;
                 }
             }
         }
@@ -5202,6 +5228,7 @@ int moore26_workage_get(int x,int y,int z){
     return (int)grid_current[(z*QHeight+y)*QWidth+x].workAge;}
 void moore26_evap_shift_set(int v){qEvapShift=v;}
 void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
+void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}
 
 void moore26_absorb_set(int v){qAbsorbWall=v;}

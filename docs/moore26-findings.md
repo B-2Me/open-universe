@@ -5769,3 +5769,51 @@ transport (relocation crystallizes after ~1 hop), and any local
 way to detect closure (a turn and a loop are locally identical —
 topological protection is inherently nonlocal, or must emerge
 from dynamics rather than a register test).
+
+## cavityhold.mjs — the closed shell, the radiative fix, and a runaway
+
+The 3D analog of "mass inside a closed loop" is a closed SHELL:
+packets fly straight, so a 1D ring can't trap flux — it leaves at
+the first corner — but a mass wall hard-screens the ballistic
+bath (shielding measurement). Cube walls x,y,z in {12..19},
+interior {14..17} seeded M=128/cell; OPEN arm drops the +z face.
+
+First attempt (wound+massed walls, immobile decay): closed and
+open interiors were byte-identical — inM 8192->7135, inH 0->1057
+both. Reason: confinement decay credited heat++, and heat does
+not diffuse — the "trapped flux" never left its own cells, so the
+shell topology was invisible. Every evaporated unit sat exactly
+where it died (inH gained EXACTLY what inM lost — interior ledger
+conserved, species changed). Fix: decay is now RADIATIVE — the
+quantum leaves on a random edge channel (bare mass has no
+circulation), heat fallback only when the cell can't transport.
+Mobile products are what makes closed vs open a physical
+distinction at all.
+
+Second attempt (bare-mass walls, radiative decay): RUNAWAY.
+Total mass 83968 -> 4,900,489 at 600t closed (58x), -> 2,928,709
+open — geometry-agnostic exponential minting, and only ~16% of it
+on the walls; the bulk is spread grid-wide. Sustained radiation
+seeds lanes, lanes saturate, saturated tubes fracture (+endpoint
+mass), minted mass emits more radiation — an energy->structure->
+mass conversion cycle with gain >1. Suspected amplifier: caught
+quanta deposit nu on BOTH dirs of a pair (the record holds 2x the
+absorbed ledger; the transit deposit at ~3006 is already frugal
+at pair>>2/dir). Added qWearSplit (default off): caught-quantum
+deposit splits nu/2 per dir + odd unit to heat — correct on
+principle but NOT the binding constraint (run identical
+bit-for-bit). Other >1-gain candidates for the audit: massFlight
+pair-annihilation "2*hit quanta" minting, thermal re-emission,
+emission nu bookkeeping. This needs the jrn() replay ledger —
+the loop is unphysical as it stands (mass should asymptote, not
+exponentiate), but it IS the ontology's wanted conversion
+(energy-stuck -> structure -> mass) running without a
+thermodynamic brake.
+
+The weak positive signal inside the noise: closed interior wound
+more than open — inW 1331 vs 1147 at 600t (+16%) — trapped
+radiation DOES deposit extra structure where it can't leave. The
+self-sealing mechanism exists; it is currently drowned by the
+mint loop. Honest status: mass-stability-inside-closed-geometry
+is OPEN, gated on a conservation audit of the mass<->winding<->
+packet conversion cycle.
