@@ -5946,9 +5946,13 @@ charged endpoints on committed conduit chain): ev58 fires by
 charge product — +/+:764, -/-:424, +/-:256, 0/0:0. Sign- and
 magnitude-dependent as designed; +/- fires least, consistent
 with partial charge cancellation through the conduit.
-BLOCKER FOUND — "parked with momentum": in every dynamics test
-the lump ends with large |p| (4096) but zero drift — a gate in
-the momentum->motion conversion stalls hops independent of the
-reservoir. Same signature as VISC baseline parking at x=27.
-This blocks all terminal-velocity and force-balance
-measurements until found.
+BLOCKER RESOLVED — "parked with momentum" was the WALL, not a
+gate: the visc lump seeded at (12,16,15) with p=+{1,1,0} hopped
+15 cells to (27,31,15) — y=31 is the grid edge, and mass hops
+bounds-refuse off-grid (load-bearing gate). Momentum stays
+4096 because the drive direction points at the wall forever.
+Same for pull's x=0 walkers — boundary parking, not a stall.
+Asymmetry worth noting: packets wrap (x&31) but matter doesn't
+— the substrate has literal walls. Terminal-velocity work
+needs runs seeded mid-grid with headroom, or a periodic mass-
+hop variant if walls prove confounding.
