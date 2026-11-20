@@ -5956,3 +5956,20 @@ Asymmetry worth noting: packets wrap (x&31) but matter doesn't
 — the substrate has literal walls. Terminal-velocity work
 needs runs seeded mid-grid with headroom, or a periodic mass-
 hop variant if walls prove confounding.
+
+STOKES NULL — transport is ballistic, not diffusive. Sweep
+TOLL={64,128,512} x VISC={0,3,5,7,9} on an L=16 driven
+endpoint: ALL arms merge at t=9 (~1 cell/tick = c). Drive and
+drag both saturate the binary momentum gate: |p|>threshold
+fires the hop at max rate regardless of magnitude; VISC drains
+the reservoir but the reservoir doesn't set speed. Deeper:
+the hop leaves momentum on the abandoned SOURCE cell — ghost
+momentum, not carried by the body. So the traveling lump isn't
+even the thing being taxed.
+A real Stokes law needs v ∝ p (mobility ∝ momentum): (a) p
+follows mass on hop — Galilean transfer, kills the ghost
+register; (b) hop RATE modulated by |p| below saturation
+(probabilistic gate or p-budget per hop). Both touch the
+Noether "moving costs no momentum" design — the current model
+has no inertial sub-c regime at all. OPEN design question,
+measurement pending the user's call on mechanics.
