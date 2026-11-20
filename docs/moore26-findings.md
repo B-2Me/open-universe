@@ -5873,3 +5873,31 @@ EVAP=2, TUBEW=128, endpoints 512, tube on {1,1,0} diagonal ch
   packets are counted without nu-weighting — the funded-vs-
   minted question through the break path needs a nu-weighted
   audit before conservation can be claimed.
+
+qTubeToll — THE CONFINING PULL, MEASURED (ev72): a committed
+cell reads the lane's next odd cells along +-v per pair; both
+sides committed = mid-lane, pushes cancel; one side bare =
+endpoint, momentum[e] biased toward the lane — constant per-
+tick bias = constant force, V(r) linear for free. The pull
+acts through the momentum reservoir (mediated, congestion-
+gated), not a teleport.
+Discovered en route: PARITY IS EVERYTHING. A {1,1,0} diagonal
+at even z is ALL conduit-parity cells — mass seeded there is
+inert by construction (the drift relay is odd-only). Every
+prior dynamics run (ring, minknot, pull v1) was on the conduit
+lattice — "mass hops once then crystallizes" was a parity
+artifact, not physics. pull.mjs now seeds at z=15 (odd).
+pull v2 (odd lattice, CONFINE=100 EVAP=2 TUBETOLL=256, 400t):
+- L=4,6: endpoints CONVERGE and merge to a single lump at the
+  tube midpoint (clus:1, mass at x~16). The pull works — and
+  it's fast: tens fires only ~4-10 times because endpoints
+  stop existing almost immediately.
+- L=16,28: merged lump keeps walking to x=0 — injected
+  momentum is a Noether state, never spent; no dissipation
+  post-merge. Honest gap: the pull has no off switch besides
+  cancellation-by-geometry.
+- NEW RUNAWAY on the live matter lattice: L=8,10,20,24 mint
+  10-300x mass — a >1-gain conversion in a path the conduit
+  lattice never exercised (flight/catch/annihilation family).
+  Same audit treatment needed before force measurements are
+  quantitative.

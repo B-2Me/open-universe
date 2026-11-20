@@ -623,6 +623,12 @@ static int qConfine=0;   /* 0=off. Else mass tax exempts SHELTERED
  * cells: winding>=qConfine on both directions of some pair = a
  * through-route protects its content. Bare mass evaporates, mass
  * on a closed route persists — "content exists only committed." */
+static int qTubeToll=0;  /* per-tick momentum bias at lane ends
+ * (ev72): the confining pull as conduit asymmetry, not authored
+ * force. A committed cell reads the two adjacent conduits on the
+ * axis; interior (both worn) cancels, endpoint (one unworn) gets
+ * pushed toward the lane — constant bias = constant force, so
+ * the potential is linear in separation for free. */
 static int qConfineVol=0; /* 0=meson rule: one bidirectional pair
  * shelters (minimal neutral state). Nonzero=baryon rule: shelter
  * requires committed pairs in ALL THREE plane families — pairs
@@ -4291,6 +4297,39 @@ void moore26_tick(void){
                 }
             }
         }
+        if(qTubeToll&&o->mass>0){
+            /* TUBE TENSION — the confining pull as ledger pressure:
+             * a committed cell reads the lane's next odd cells along
+             * +-v. Mid-lane (both sides committed) cancels; an
+             * endpoint (one side bare) gets a net bias TOWARD the
+             * committed side — the lane's own wear marks inward.
+             * Constant per-tick bias = constant force, so V(r) is
+             * linear in separation for free. The pull acts through
+             * the momentum reservoir, so congestion/recoil still
+             * govern when it lands — tension is a pressure, not a
+             * teleport. */
+            for(int e=3;e<=8;e++){
+                const int8_t *v=QChannelVec[2*e];
+                if(o->winding[2*e]<qConfine||o->winding[2*e+1]<qConfine)
+                    continue;
+                int wp=0,wm=0;
+                int ax=x+v[0],ay=y+v[1],az=z+v[2];
+                if(ax>=0&&ax<QWidth&&ay>=0&&ay<QHeight&&az>=0&&az<QDepth){
+                    const NodeState *cn=&grid_current[(az*QHeight+ay)*QWidth+ax];
+                    wp=cn->winding[2*e]+cn->winding[2*e+1]>=qConfine;}
+                ax=x-v[0];ay=y-v[1];az=z-v[2];
+                if(ax>=0&&ax<QWidth&&ay>=0&&ay<QHeight&&az>=0&&az<QDepth){
+                    const NodeState *cn=&grid_current[(az*QHeight+ay)*QWidth+ax];
+                    wm=cn->winding[2*e]+cn->winding[2*e+1]>=qConfine;}
+                if((wp!=0)!=(wm!=0)){
+                    int32_t *mp=&grid_next[si].momentum[e];
+                    int32_t d=wp?qTubeToll:-qTubeToll;
+                    *mp=(int32_t)((d>0&&*mp>2147483647-d)?2147483647
+                       :(d<0&&*mp<-2147483647-d)?-2147483647:*mp+d);
+                    qEvents[72]++;
+                }
+            }
+        }
         if(site_level(o)<2)continue;
         if(rand_site(si,1)&3)continue;         /* excited-state lifetime */
         if(qBondAge&&o->bondTick){
@@ -5249,6 +5288,7 @@ int moore26_workage_get(int x,int y,int z){
 void moore26_evap_shift_set(int v){qEvapShift=v;}
 void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
 void moore26_confinevol_set(int v){qConfineVol=v!=0;}
+void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}
 

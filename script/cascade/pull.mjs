@@ -50,19 +50,25 @@ for(const L of[4,6,8,10,12,14,16,20,24,28]){
   if(CONF){q._moore26_evap_shift_set(typeof EVAP!=='undefined'&&EVAP?EVAP:2);
     q._moore26_confine_set(CONF);
     if(typeof CONFINEVOL!=='undefined'&&CONFINEVOL&&q._moore26_confinevol_set)
-      q._moore26_confinevol_set(1);}
-  const h=L>>1;
-  q._moore26_mass_set(c0-h,c0-h,c0,512);
-  q._moore26_mass_set(c0+h,c0+h,c0,512);
+      q._moore26_confinevol_set(1);
+    if(typeof TUBETOLL_!=='undefined'&&TUBETOLL_&&q._moore26_tubetoll_set)
+      q._moore26_tubetoll_set(TUBETOLL_);}
+  const h=L>>1,cz=c0-1;   /* z odd -> all tube cells odd-parity:
+   * matter lattice, drift-eligible (even cells are conduits —
+   * mass parked there can never hop) */
+  q._moore26_mass_set(c0-h,c0-h,cz,512);
+  q._moore26_mass_set(c0+h,c0+h,cz,512);
   for(let i=-h;i<=h;i++){
-    q._moore26_winding_set(c0+i,c0+i,c0,6,TUBEW);
-    q._moore26_winding_set(c0+i,c0+i,c0,7,TUBEW);}
+    q._moore26_winding_set(c0+i,c0+i,cz,6,TUBEW);
+    q._moore26_winding_set(c0+i,c0+i,cz,7,TUBEW);}
   const s0=census(),brk0=q._moore26_events(6);
-  for(let t=0;t<TICKS;t++)q._moore26_tick();
+  let sepT='';
+  for(let t=0;t<TICKS;t++){q._moore26_tick();
+    if(t===99||t===199){const s=census();sepT+=` sep@${t+1}:${((s.cxR-s.cxL)*0.14).toFixed(1)}`;}}
   const s1=census(),brk=q._moore26_events(6)-brk0;
   const sep=(s1.cxR-s1.cxL)*0.14;   // fm-ish axis separation
   console.log(`L=${String(L).padStart(2)} led:${String(s0.ledger).padStart(6)}->${String(s1.ledger).padStart(6)}`,
     `wind:${s1.wind} mass:${s1.mass} heat:${s1.heat} phot:${s1.phot} fly:${s1.fly}`,
-    `clus:${s1.nclus} brk:${brk}`,
-    `mL:${s1.mL}@${s1.cxL.toFixed(1)} mR:${s1.mR}@${s1.cxR.toFixed(1)} sep:${sep.toFixed(1)}fm`);
+    `clus:${s1.nclus} brk:${brk} tens:${q._moore26_events(72)}`,
+    `mL:${s1.mL}@${s1.cxL.toFixed(1)} mR:${s1.mR}@${s1.cxR.toFixed(1)} sep:${sep.toFixed(1)}fm${sepT}`);
 }
