@@ -452,3 +452,5 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | drag is quadratic | coast p(t)=p0/(1+p0*t/(m*2^VISC)): per-hop tax p/2^VISC x hop-rate p/m => dp/dt=-p^2/(m*2^VISC). Fits obs within quantization (V3: pred 141@100 obs 146; 99@150 obs 98). Stopping distance diverges logarithmically — fraction-per-crossing can't park a body | coastsweep.mjs m2048 p1024 |
 | visc conservation exact | p_residual+ev73 = p0 at every sample: V3 65+959, V4 239+785, V5 500+524, V6 723+301, V7 866+158, V9 1000+24 (p0=1024) | coastsweep.mjs |
 | Newton's 1st law | VISC=0: lump coasts 23 hops to wall with all 1024 momentum intact — p follows mass register-exact | coastsweep.mjs V0 |
+| rest via mobility floor | coast freezes mid-grid when |p|*255/mass rounds to 0: m=2048 p0=64 V3 parked (25,27) at p=8, stable 3000t+, ledger 8+56=64. p_floor~m/255 scales with mass — heavier bodies park with more residual p and need more to start | restfloor.mjs |
+| tuner state bleed | _moore26_init does NOT reset qVisc — "V0" arm after VISC=3 arm in same instance inherited the tax (identical trajectories exposed it). Per-arm setter calls mandatory | rest2.mjs anomaly |

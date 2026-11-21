@@ -6015,3 +6015,23 @@ Honest caveat: terminal-velocity form factor untested under
 sustained drive; the quadratic (not linear) law is what the
 medium actually levies — physical sense, since the tax is
 fraction-per-crossing and crossings/tick prop v.
+
+REST STATE — bodies DO stop on their own, via the mobility
+floor not the drag law. Coast m=2048 p0=64 VISC=3 (6000t):
+p decays quadratically 64->21->11->8 while hopping ever rarer
+(hops/tick = p*255/m). At p=8 the gate rounds to zero
+(8*255/2048<1) and the lump parks mid-grid at (25,27) — four
+cells short of the wall — for 3000+ ticks. Ledger exact to
+the end: p_residual 8 + ev73 56 = 64. So the fraction-per-
+crossing tax can never drain the last momentum (tax<p for
+p<2^VISC anyway) but the lattice's own velocity quantum can:
+below |p|*255/m = 1 there is no resolvable hop, and a frozen
+body keeps a residual "rest momentum" p_floor ~ m/255 — which
+scales with mass (heavier bodies freeze holding more p, and
+need more p to start moving: inertia at both ends). A p0=16
+seed never hopped at all (prob 1/255 -> 0 hops in 800t). Caveat
+found: _moore26_init does not reset tuners — a "V0" arm that
+followed VISC=3 in the same wasm instance silently inherited
+the tax; harnesses must re-set tuners per arm or run one arm
+per instance. No passive momentum drain exists: the true-V0
+control coasted 23 hops to the wall with p=64 register-intact.
