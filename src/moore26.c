@@ -4876,6 +4876,20 @@ void moore26_tick(void){
                          (c0>32767?32767:c0<-32767?-32767:c0);
                      grid_next[p2].charge=(int16_t)
                          (c1>32767?32767:c1<-32767?-32767:c1);}
+                    /* and the pair's chirality — the minted
+                     * endpoint is a bond record, replayed like
+                     * pair production's +-127, SUMMED against any
+                     * prior handedness: an aligned meson endpoint
+                     * neutralizes in chirality exactly as it does
+                     * in charge; a bare tube yields a conjugate
+                     * +127/-127 pair (recontact = the scar burn,
+                     * which is consistent — it IS a q-qbar pair). */
+                    {int32_t b0=grid_next[si].bondPar+127,
+                            b1=grid_next[p2].bondPar-127;
+                     grid_next[si].bondPar=(int8_t)
+                         (b0>127?127:b0<-127?-127:b0);
+                     grid_next[p2].bondPar=(int8_t)
+                         (b1>127?127:b1<-127?-127:b1);}
                     }
                     qEvents[6]++;
                 }

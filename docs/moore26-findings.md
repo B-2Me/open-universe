@@ -6175,3 +6175,24 @@ earned by the ledger's own confirmed-bond history. Neutral-
 fragment contact exclusion is therefore CLOSED where the
 fragments carry bondPar; unhanded lumps still merge (they
 have no identity to exclude — correct).
+
+CHIRALITY ON THE BREAK (breakpar.mjs). The odd-lattice
+fracture now also mints the conjugate chirality: +127 head,
+-127 tail, SUMMED against prior handedness (pair-production
+convention) so an aligned meson neutralizes in chirality as
+it does in charge. Verified: bare tube => fragments bp+127/
+-127; seed -127 on the head fracture cell => bp0 neutral
+fragment; -64 => bp63 (sum, not overwrite); +127 => clamp.
+The mint lands on the fracture-surface cell (p2 = the tube's
+last saturated cell), which can sit one cell short of the
+mass anchor — seed chirality there, not on the anchor.
+Break products then exercise the full chain end-to-end:
+same-chirality minted fragment + chiral neighbor => ParCore
+refusal (m760 bp-127 parked adjacent to m224 bp-64, never
+merged); opposite-chirality adjacency => the contact burn
+consumed ~850 mass into heat (M 2317 vs 1465 between arms).
+Honest limits: chirality is one net register per cell — a
+fragment's handedness is whatever its cells carry, and two
+chirality-neutral composites still merge freely (no
+exclusion without net handedness — a summary limitation,
+not a force failure).
