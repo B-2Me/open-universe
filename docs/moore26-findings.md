@@ -4799,6 +4799,30 @@ protection for break fragments — conjugate mints born adjacent
 SHOULD burn (they are a q-qbar pair; the burn was the correct
 ledger response to an unphysical seed, not a bug).
 
+RESOLVED — the mechanism was misplaced, not missing. A lone
+packet on virgin vacuum lives ~2 ticks (pk -> incip ->
+confirm-gone): radiation cannot persist on quiet cells —
+it survives only where cells DECLINE (armed>=cap), and the
+decline path bounced without exchanging. The fix: qNuSplit
+now also fires in the dense-decline path — a declined
+arrival on a channel holding a mismatched mode repartitions
+nu with it BEFORE deflecting. Also found: qRailGate bypasses
+ALL negotiation (skip winding rails in collision chambers —
+they short-circuit the very interaction being tested).
+Measured (gibbs4.mjs — every even cell armed 2x12 edges,
+random incipNu bath, 300 packets delta nu=64, ttl=249, no
+re-arm): ev77 = 2.16M exchanges/800t; the delta seed
+broadens across ALL 255 nu values and the binned occupancy
+decays monotonically above nu~32 (1344/1485/1496/1139/738/
+596/540/369/.../195 by 16-wide bins) — a Boltzmann-shaped
+tail from pure repartition. Honest caveats: the mean still
+climbs (bath keeps radiating in — non-stationary), the
+nu~128 bump is the period-2 dark mode, nu=1/255 piles are
+uint8 edge artifacts, and the ensemble mixes packet+modes
+rather than a strictly conserved pool. The occupation law
+is now a SHAPE the substrate produces; a stationary-T fit
+awaits a bath that stops injecting.
+
 ## The thermal spectrum is a comb — occupation-law null (thermal-spectrum.mjs)
 
 Sealed bath under a thermostat (uniform h re-seeded every 4t) and a
