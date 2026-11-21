@@ -635,6 +635,12 @@ static int qVisc=0;      /* viscosity as crossing-tax: a fraction
  * crossed conduit's fluxV battery each hop. Conserved globally —
  * momentum moves to the medium, never destroyed. Drag emerges:
  * terminal velocity = drive/viscosity. ev73 = |p| taxed. */
+static int qParCore=0;   /* 0=off: chirality exclusion — a hop
+ * landing on massed, like-handed occupancy is refused (Pauli at
+ * the composite level: same bondPar sign can't co-occupy).
+ * Opposite bondPar annihilates at range-2 (existing scar burn);
+ * bondPar=0 merges freely (no chirality = no identity). ev76 =
+ * refused like-handed mergers. */
 static int qBreakKick=0; /* 0=off: string-break recoil on the odd
  * lattice — minted endpoints get outward momentum endMass>>shift.
  * ev75 = total recoil impulse issued. */
@@ -2525,6 +2531,23 @@ void moore26_tick(void){
                          }
                      }
                  }}
+                /* PAR CORE (qParCore) — chirality exclusion: the
+                 * mass hop lands on an already-occupied cell of the
+                 * SAME handedness — refused. Pauli at the composite
+                 * level: identical states can't co-occupy. Opposite
+                 * bondPar is a different ledger (the range-2 scar
+                 * annihilation handles it); unhanded cells merge. */
+                if(qParCore){
+                    int8_t pa=o->bondPar,
+                           pb=grid_current[ni].bondPar;
+                    if(pa&&pb&&(pa>0)==(pb>0)
+                       &&grid_current[ni].mass){
+                        if(grid_next[si].creep<32767)
+                            grid_next[si].creep++;
+                        qEvents[76]++;
+                        continue;
+                    }
+                }
                 /* CHARGE CORE (qChargeCore) — exclusion, not force:
                  * a hop that would land on like-charged occupancy is
                  * refused outright (contact hard core). The denied
@@ -5451,6 +5474,7 @@ void moore26_visc_set(int v){qVisc=v>0&&v<16?v:0;}
 void moore26_chargecore_set(int v){qChargeCore=v>0&&v<32768?v:0;}
 void moore26_proptime_set(int v){qPropTime=v?1:0;}
 void moore26_breakkick_set(int v){qBreakKick=v>0&&v<16?v:0;}
+void moore26_parcore_set(int v){qParCore=v;}
 void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}

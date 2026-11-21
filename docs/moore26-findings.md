@@ -6147,3 +6147,31 @@ signature -> outward recoil -> neutral fragments flying
 apart. You never see a bare quark: you see two new
 endpoints, each neutralized against its original quark when
 the seed is a physical q-qbar.
+
+OCCUPANCY EXCLUSION — the archive already had it as
+CHIRALITY (qParCore, ev76). Archive review before adding any
+new rule: the exclusion lineage was real but never mass-vs-
+mass — Geometric Pauli (two routing lanes per {111} hexagon,
+a third stream refused), qReflect degeneracy pressure
+(declined offers reflect + refuser recoil, +89% saturated),
+graded-Pauli decay escape, speed-structure exclusion (~128
+transactions at a stable address vs ~1 at c). The register
+carrying the answer is bondPar: chirality set by a cell's
+first confirmed bond, minted opposite on pair production,
+and ALREADY the annihilation axis — adjacent opposite-
+bondPar mass cells burn each other into a conduit winding
+scar. The missing half was the SAME-sign half, now added:
+a hop landing on massed, like-handed occupancy is refused
+(back-pressure creep, no remote push). Measured (32^3,
+driven 1024-lump ram, parcore.mjs): +/+ chiral => refused,
+two distinct 1024 lumps parked adjacent (19,19)/(20,20),
+ev76=287; -/- identical; +/- chiral => m=0 FULL
+ANNIHILATION, ledger sealed mass 2048 -> heat +2048 exact,
+charge sum 0; 0/0 bare => merged 2048. The complete
+fermionic sector from one register: same chirality excludes
+(Pauli), opposite annihilates (existing scar burn), zero
+merges. Chirality is provenance, not an intrinsic label —
+earned by the ledger's own confirmed-bond history. Neutral-
+fragment contact exclusion is therefore CLOSED where the
+fragments carry bondPar; unhanded lumps still merge (they
+have no identity to exclude — correct).
