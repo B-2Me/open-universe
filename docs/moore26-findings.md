@@ -4740,6 +4740,28 @@ FATIGUE-vs-HEALING — the two-clock phase map (fatigue-cal.mjs)
     signature (op pinned off-window => phase-locked eternal rider)
     is real at the mechanism level.
 
+  SIZE SWEEP — smaller trap, bigger steps (action-ladder.mjs,
+  c=8/16/24/32, t=120, det-m10). Absorption arms at the detector:
+    C=8 : on-ladder {32,64,96,128} arms 26-57; off {8,16} -> 3-13
+    C=16: on {16,32,48,64,96,128} arms 17-65; off {8} -> 13
+    C=24: on {32,64,96,128} arms 27-52; off {8,16} -> 14-27
+    C=32: every probed nu is a multiple of 8 — ALL resonant,
+          no comb left (15-49 scatter = nu-dependence + noise)
+  Rung spacing dnu = 256/gcd(C,256): 32 -> 16 -> 32 -> 8 for
+  C = 8 -> 16 -> 24 -> 32. Across powers of two the ladder
+  doubles per doubling (32/16/8 for C=8/16/32) — exact 1/C
+  scaling, the video's "smaller trap -> bigger packets"
+  measured in survival statistics. C=24 honestly shows the
+  magic-size subtlety: a non-power trap can be coarser than a
+  smaller one (gcd=8 both at C=8 and C=24) — real cavities have
+  non-monotone level schemes too. Mechanism: on-ladder packets
+  return in the SAME phase every lap (nu*C = 0 mod 256), so a
+  caught phase absorbs the whole train; off-ladder op precesses
+  and only clips the catch window fractionally. The 256 wheel is
+  register width (authored); the SPACING is pure confinement
+  geometry. nu=128 stays darkest — period-2 phase, resonant at
+  every C. Quantization comes from the trap, not the decree.
+
 ## The thermal spectrum is a comb — occupation-law null (thermal-spectrum.mjs)
 
 Sealed bath under a thermostat (uniform h re-seeded every 4t) and a
