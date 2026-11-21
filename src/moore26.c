@@ -628,6 +628,12 @@ static int qVisc=0;      /* viscosity as crossing-tax: a fraction
  * crossed conduit's fluxV battery each hop. Conserved globally —
  * momentum moves to the medium, never destroyed. Drag emerges:
  * terminal velocity = drive/viscosity. ev73 = |p| taxed. */
+static int qChargeCore=0; /* 0=off: charge exclusion. A hop landing
+ * on like-charged occupancy is refused — contact hard core, the
+ * Pauli-flavored face of the nuclear repulsive core (exclusion,
+ * not force). The denied impulse backs up as creep — momentum
+ * stays with the carrier. Threshold = minimum |charge| on each
+ * side. ev74 = refused mergers. */
 static int qTubeToll=0;  /* per-tick momentum bias at lane ends
  * (ev72): the confining pull as conduit asymmetry, not authored
  * force. A committed cell reads the two adjacent conduits on the
@@ -2506,6 +2512,24 @@ void moore26_tick(void){
                          }
                      }
                  }}
+                /* CHARGE CORE (qChargeCore) — exclusion, not force:
+                 * a hop that would land on like-charged occupancy is
+                 * refused outright (contact hard core). The denied
+                 * impulse backs up as creep — no conduit needed, no
+                 * authored push; two same-sign lumps can touch but
+                 * never coalesce. Unlike or uncharged destinations
+                 * merge freely. */
+                if(qChargeCore){
+                    int32_t qb=grid_current[ni].charge;
+                    if(o->charge&&qb&&(o->charge>0)==(qb>0)
+                       &&(o->charge>0?o->charge:-o->charge)>=qChargeCore
+                       &&(qb>0?qb:-qb)>=qChargeCore){
+                        if(grid_next[si].creep<32767)
+                            grid_next[si].creep++;
+                        qEvents[74]++;
+                        continue;
+                    }
+                }
                 /* INVERTED — relocation is a complete handoff: the
                  * decode zone fully passes through a site, clearing
                  * its whole residue at once. The wake is reserved
@@ -5378,6 +5402,7 @@ void moore26_evap_shift_set(int v){qEvapShift=v;}
 void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
 void moore26_confinevol_set(int v){qConfineVol=v!=0;}
 void moore26_visc_set(int v){qVisc=v>0&&v<16?v:0;}
+void moore26_chargecore_set(int v){qChargeCore=v>0&&v<32768?v:0;}
 void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}

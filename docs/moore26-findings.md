@@ -6073,3 +6073,21 @@ lump; qChargeKick junction repulsion untested as core. (3)
 Rest residual p~m/255 — lattice mobility quantum, honest.
 (4) 13-direction momentum — lattice anisotropy. (5) Literal
 walls for matter — instrumentation, confounds long-range work.
+
+HARD CORE VIA EXCLUSION (qChargeCore, ev74). The junction kick
+turned out to be a force with no outlet: it deposits real
+impulse (ev58=39k) but committed-lane congestion refuses the
+very hops it demands — repulsion between bonded neighbors is
+absorbed by the bond. The nature-faithful fix is Pauli-flavored:
+a hop landing on like-charged occupancy is REFUSED outright
+(threshold = min |q| both sides; the denied impulse backs up
+as creep — back-pressure, no remote push). Measured: +/+
+driven merger, core on => two distinct lumps parked ADJACENT
+at (19,19)/(20,20), 287 refusals; core off => single merged
+2048. Unlike charges and uncharged merge freely (annihilation
+is a different ledger). Threshold respected (|q|=100 < 200
+merges). Two objects can touch but can't coalesce — the
+contact hard core, no force needed. Post-break fragments can
+now stay distinct if they share charge sign; NEUTRAL-fragment
+separation still open (needs an occupancy/crowding exclusion
+independent of charge).

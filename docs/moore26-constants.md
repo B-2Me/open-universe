@@ -457,3 +457,5 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | terminal velocity | PUMP=2/t vs VISC=4: plateaus ~11 hops/100t=0.11c vs predicted sqrt(PUMP*2^V/m)=0.125c — drive/drag equilibrium real; higher-V arms wall-truncate | vterm4.mjs 64^3 |
 | p>256 second drain | p>>8 broadcast to live neighbors adds a momentum drain beyond visc tax — fast lumps pay both | vterm5.mjs |
 | mass shedding speed-null | CONFINE=100 EVAP=2: parked/coast/slow all lose ~0.44/t (2048->1612/1620/1633 @1000t) — evap is motion-blind; mover never self-shelters (transit wear lands on conduits) | shed2.mjs |
+| charge exclusion core | qChargeCore=100: +/+ ram refuses 287x, ends two distinct 1024 lumps adjacent; +/− & 0/0 merge; threshold |q|>=CORE both sides | coretest2.mjs |
+| junction kick no-outlet | qChargeKick deposits impulse but committed-lane congestion refuses its hops — repulsion between bonded neighbors is absorbed, not expressed | hardcore2.mjs |
