@@ -459,6 +459,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | mass shedding speed-null | CONFINE=100 EVAP=2: parked/coast/slow all lose ~0.44/t (2048->1612/1620/1633 @1000t) — evap is motion-blind; mover never self-shelters (transit wear lands on conduits) | shed2.mjs |
 | chirality exclusion core | qParCore=1: same-sign bondPar refuses merger (ev76=287, two distinct lumps adjacent); opposite bondPar annihilates m2048->0, heat +2048 exact; bondPar=0 merges | parcore.mjs / parledger.mjs |
 | break chirality mint | fracture mints bondPar +127/-127 summed on fracture cells; aligned -127 seed => bp0 neutral fragment; conjugate adjacency burns ~850 mass to heat | breakpar.mjs / breakpar3.mjs |
+| nu-split collision term | qNuSplit=255: conservative repartition on off-resonant arms; cavity gas seeded nu=64 broadens (packet observed at nu=175 > seed) vs control cascade to nu=1 | cavity3d --nusplit |
 | cavity ladder spacing | dnu=256/gcd(C,256): C=8->32, C=16->16, C=24->32 (magic size), C=32->8; on-ladder absorbs 2-4x off-ladder | action-ladder.mjs c-sweep |
 | charge exclusion core | qChargeCore=100: +/+ ram refuses 287x, ends two distinct 1024 lumps adjacent; +/− & 0/0 merge; threshold |q|>=CORE both sides | coretest2.mjs |
 | junction kick no-outlet | qChargeKick deposits impulse but committed-lane congestion refuses its hops — repulsion between bonded neighbors is absorbed, not expressed | hardcore2.mjs |

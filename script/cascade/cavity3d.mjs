@@ -29,6 +29,9 @@ const T = parseInt(arg('t', '600'));
 const MODES = parseInt(arg('modes', '1'));
 const TTL = parseInt(arg('ttl', '120'));
 const RUNG = parseInt(arg('rung', '1'));
+const SPLIT = parseInt(arg('nusplit', '0')); /* qNuSplit /255 —
+   * conservative collision term: off-resonant arrivals exchange
+   * nu with the standing mode instead of thermalizing */
 const REFL = parseInt(arg('reflect', '255')); /* qReflect /255 —
    * 255 = every decline reflects; below that the
    * deflect path leaks through the wall */
@@ -41,6 +44,7 @@ q._moore26_catch_gate_set(GATE);   /* interior arms ~1/8 per tick —
    * a real gas lifetime; walls get committed winding so site_level
    * saturates the gate and every wall-arrival attempts arming */
 q._moore26_reflect_set(REFL);
+q._moore26_nusplit_set(SPLIT);
 q._moore26_mode_ledger_set(MODES);
 if (TTL) q._moore26_incip_ttl_set(TTL);
 if (RUNG) q._moore26_rung_shift_set(RUNG);
@@ -165,7 +169,7 @@ for (let x = CX - R + 1; x < CX + R; x++)
       if (!((x + y + z) & 1)) volCells++;
 
 console.log(`=== cavity3d: box R=${R} (${volCells} interior even cells, ${wallCells} wall cells) ` +
-  `nu=${NU} seed=${SEED}/cell t=${T} modes=${MODES} ttl=${TTL} rung=${RUNG} reflect=${REFL}/255 ===`);
+  `nu=${NU} seed=${SEED}/cell t=${T} modes=${MODES} ttl=${TTL} rung=${RUNG} reflect=${REFL}/255 nusplit=${SPLIT} ===`);
 console.log(`  seeded ${seeded} photons, E0=${seedE}`);
 const ev53_0 = Number(q._moore26_events(53));
 let wallMomPrev = 0;

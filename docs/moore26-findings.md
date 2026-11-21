@@ -4762,6 +4762,30 @@ FATIGUE-vs-HEALING — the two-clock phase map (fatigue-cal.mjs)
   geometry. nu=128 stays darkest — period-2 phase, resonant at
   every C. Quantization comes from the trap, not the decree.
 
+COLLISION TERM FOR THE OCCUPATION LAW (qNuSplit, ev77). The
+thermal-spectrum audit named the missing piece: incipient
+mixing thermalized at the CELL level (avg + remainder->heat),
+so the comb had lines but no Boltzmann n-bar. The fix is a
+conservative 2-body exchange: an off-resonant arrival on an
+occupied channel pools its nu with the standing mode's and
+repartitions uniformly — share restricted to [pool-255,255]
+so BOTH halves fit uint8, conservation EXACT, zero heat. The
+packet keeps its channel (forward scatter / refraction-like);
+only nu changes. Gate /255 via rand_site, tunable.
+Measured (cavity3d R=3, seed delta nu=64, t=600): control arm
+cascades to soft (96/190 packets at nu=1, max 88); split arm
+keeps a broader continuum (nu=1 down to 58, spread across
+2-46, and a packet at nu=175 — ABOVE the seed max, possible
+only by repartitioning upward). Kernel verified live. NOT yet
+a Boltzmann fit: the box is dissipation-dominated (pkOut leaks
+in the thousands, nu=1 is a floor not a fixed point) — the
+exponential needs a closed chamber where the nu pool is
+conserved long enough to equilibrate (sealed micro-box or
+periodic re-arm ring). Also probed but rejected: newborn-tag
+protection for break fragments — conjugate mints born adjacent
+SHOULD burn (they are a q-qbar pair; the burn was the correct
+ledger response to an unphysical seed, not a bug).
+
 ## The thermal spectrum is a comb — occupation-law null (thermal-spectrum.mjs)
 
 Sealed bath under a thermostat (uniform h re-seeded every 4t) and a

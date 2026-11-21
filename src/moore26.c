@@ -232,6 +232,14 @@ static int qModeLedger=0; /* heat underpinned by modes, not a scalar
  * path clipped nu>127 silently — an unbooked leak). */
 static int INU(const NodeState *o,int c){return qModeLedger
     ?o->incipNu[c]:(o->incipNu[c]&0x7f);}
+static int qNuSplit=0;    /* 0=off: conservative collision term —
+ * an off-resonant arrival on an occupied channel EXCHANGES nu
+ * with the standing mode (uniform random repartition of the
+ * pool, exact conservation, zero heat) then scatters onto the
+ * mirror channel. Iterated random repartition is the classic
+ * route to a Gibbs/Boltzmann occupation law: P(nu)~exp(-nu/mu)
+ * with mu the conserved mean. /255 stochastic gate like REFLECT.
+ * ev77 = split events. */
 static int qRungShift=2;  /* rung-cascade rate: an off-shell standing
  * mode sheds one rung with probability 1/2^qRungShift per tick
  * (mode-ledger only). The frequency-converting channel — matter
@@ -3401,6 +3409,30 @@ void moore26_tick(void){
                  * offer adopts it as a real mode (legacy merge
                  * semantics). */
                 if(n->incip[c]&&n->incipNu[c]&&n->incipNu[c]!=(uint8_t)nu){
+                    /* NU-SPLIT collision: pool the arrival's nu
+                     * with the standing mode's per-quantum nu and
+                     * repartition uniformly — a 2-body energy
+                     * exchange. share range keeps BOTH halves in
+                     * uint8 ([pool-255,255]), so conservation is
+                     * exact and no heat is minted. The arrival then
+                     * scatters on the mirror channel carrying its
+                     * new nu — reflection WITH exchange. */
+                    if(qNuSplit&&((int)(rand_site(si,71)&255)<qNuSplit)){
+                        uint32_t pool=(uint32_t)INU(n,c)+(uint32_t)nu;
+                        uint32_t lo=pool>255?pool-255:0,hi=pool>255?255:pool;
+                        uint32_t share=lo+((uint32_t)rand_site(si,72+c)
+                                          %(hi-lo+1));
+                        uint32_t fly=pool-share;
+                        /* forward scatter: the packet keeps its
+                         * channel and history, only its nu changed
+                         * — refraction-like exchange, no momentum
+                         * bookkeeping needed (flight unchanged). */
+                        n->incipNu[c]&=0x80;
+                        n->incipNu[c]|=(uint8_t)share;
+                        n->packetNu[c]=(uint8_t)fly;
+                        qEvents[77]++;
+                        continue;
+                    }
                     if(REFLECT(si,c)){
                         int mc=c^1;
                         if(n->packet[mc]<255){
@@ -5489,6 +5521,7 @@ void moore26_chargecore_set(int v){qChargeCore=v>0&&v<32768?v:0;}
 void moore26_proptime_set(int v){qPropTime=v?1:0;}
 void moore26_breakkick_set(int v){qBreakKick=v>0&&v<16?v:0;}
 void moore26_parcore_set(int v){qParCore=v;}
+void moore26_nusplit_set(int v){qNuSplit=v<0?0:v>255?255:v;}
 void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}
