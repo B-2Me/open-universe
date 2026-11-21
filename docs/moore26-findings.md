@@ -6357,3 +6357,20 @@ endpoint mass + recoil + charge + chirality. The spatial
 extent question is closed: confined energy lives in the
 extent, linearly — and the break converts it the way
 nature's string fragmentation does.
+
+TUBE AS CAPACITOR — the extent store closes its ledger
+(tubecap.mjs, 32^3). Seeded saturated tube len=14 at
+w=200/ch pair (stored 5600). Fracture drained 1792 =
+128/link EXACTLY, released as minted mass 1664 + recoil
+flight 128 = 1792 sealed to the unit; the (totalDrain-128)
+reserve is the recoil share, not leakage. Residual 3592
+winding remains — the scar record persists as a
+re-formable tube (nature analog: the broken string's flux
+re-forms between new endpoints, not full discharge).
+Releasable sigma = 128 units/link (min(winding,64)x2);
+deeper winding is provenance, not energy — commitment
+history outlasts its energy content. Combined: confined
+energy lives in extent linearly (sigma*L), internal tempo
+lives in commitment depth (txnWork ~ flux depth) — two
+faces of the same winding ledger: held negotiation vs
+released-on-break.
