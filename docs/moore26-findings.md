@@ -6052,3 +6052,24 @@ does NOT shed mass faster at speed; the medium prices motion
 in momentum, not mass. Also measured: transit wear lands on
 conduit cells only, so a moving lump never self-paves into
 shelter — it stays unsheltered its whole flight.
+
+NATURE-FAITHFULNESS AUDIT @0.1fm/node (proton ~8 nodes; real
+string-break ~1.2-1.5fm). MATCHES: break scale L>=10 nodes
+(~1.0-1.2fm, within ~20% of real); head-on-only pair mint =
+Breit-Wheeler momentum rule geometric; v=p/m*c inertial regime
+with c-saturation and inelastic merger; exact p conservation
+(p+fluxV+taxed=p0 all arms); Newton-I coast at VISC=0; no
+vacuum mass-ablation (shedding null is nature-faithful, not a
+gap). SEMI-FAITHFUL: quadratic drag is correct FORM for a
+medium but our tax fires on every conduit crossing including
+vacuum — faithful iff conduit wear counts as medium content.
+DEVIATIONS (ranked): (1) NO TIME DILATION — evap clock runs
+Galilean, identical parked vs 0.5c; if proper time is the
+substrate's mass-ledger clock, a translating body should spend
+its event budget on hops and tick slower internally — proper
+time = internal-event count is the candidate mechanism, not an
+authored gamma. (2) No hard core — fragments coalesce to one
+lump; qChargeKick junction repulsion untested as core. (3)
+Rest residual p~m/255 — lattice mobility quantum, honest.
+(4) 13-direction momentum — lattice anisotropy. (5) Literal
+walls for matter — instrumentation, confounds long-range work.
