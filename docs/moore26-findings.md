@@ -6420,3 +6420,21 @@ cloud. OPEN DEVIATIONS: bare lumps evaporate ~30%/800t
 (nucleons don't); dress saturates ~2.5 links, nothing
 generates the ~8-link nucleon extent — the pion-cloud
 layer is missing physics, not calibration.
+
+SPECTROSCOPIC LEG + nu DUALITY RESOLVED (linescan.mjs).
+geo_gap line = w/4 measured across committed depths. Under
+eps=1.4MeV the emission scale is light-meson: w=400 emits
+nu=100 = 140 MeV = pion mass exactly; typical structures
+(w~128-300) emit 45-105 MeV soft-hadronic lines; w=800 ->
+280 MeV ~ N->Delta gap. The alternative phase-frequency
+reading (eps_nu = h/256tau ~49 MeV) puts shallow-structure
+emission at multi-GeV — rejected, inconsistent with the
+sigma calibration and the fragment spectrum. Resolution:
+nu is energy currency FIRST; the 256-phase wheel is a
+substrate-native modulation register with its own action
+quantum h_sub = 256*eps*tau ~ 1.2e-25 MeV*s — NOT a direct
+SI-frequency readout (authored caveat, logged). FOUR
+anchors now: r_break 12 links~1.2fm, sigma 64u/link~0.9
+GeV/fm, lambda_well ~16 links~1.4fm pion range, emission
+scale w=400 -> 140 MeV — fracture, geometric and
+spectroscopic classes all pointing at l=0.1fm eps=1.4MeV.
