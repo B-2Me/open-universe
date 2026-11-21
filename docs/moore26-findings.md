@@ -6130,3 +6130,20 @@ kick scaling sane. The collapsing field's energy -> fragment
 KE channel is funded by the drain itself, and separation
 doubles as the neutral-fragment hard core: objects in flight
 don't coalesce.
+
+CHARGE SIGNATURE ON THE MATTER LATTICE — the odd-lattice
+fracture now mints the q+qbar pair: +8 on the trace head,
+-8 on the tail, sum zero (conserved, all arms qsum=0). End-
+to-end break chain measured (L=20 tube, CONFINE+EVAP+BK=1,
+150t): seed L-/R+ => fragments m1429 q0 + m1382 q1 — both
+~neutral, flown to opposite walls (the -1 residue shed mid-
+flight, still conserved). Seed L+/R- => charged fragments
+(+16/-15) — the convention defines which physical quark is
+which, and BOTH orientations are legitimate mesons. Seed
+0/0 => bare +-endpoints visible. The full meson-fission
+chain now runs ledger-clean: saturated tube -> integrated-
+tension break -> funded pair mint -> opposite-charge
+signature -> outward recoil -> neutral fragments flying
+apart. You never see a bare quark: you see two new
+endpoints, each neutralized against its original quark when
+the seed is a physical q-qbar.

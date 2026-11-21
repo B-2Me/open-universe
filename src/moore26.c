@@ -4841,6 +4841,18 @@ void moore26_tick(void){
                         grid_next[p2].momentum[e]+=rk;
                         qEvents[75]+=rk;
                     }
+                    /* the q+qbar signature on the matter lattice too:
+                     * opposite charge minted at the two break
+                     * endpoints — sum zero, so charge is conserved.
+                     * If the original endpoint carried the opposite
+                     * sign, each fragment neutralizes — meson -> two
+                     * neutral endpoints, never a bare quark. */
+                    {int32_t c0=grid_next[si].charge+8,
+                            c1=grid_next[p2].charge-8;
+                     grid_next[si].charge=(int16_t)
+                         (c0>32767?32767:c0<-32767?-32767:c0);
+                     grid_next[p2].charge=(int16_t)
+                         (c1>32767?32767:c1<-32767?-32767:c1);}
                     }
                     qEvents[6]++;
                 }
