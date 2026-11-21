@@ -6339,3 +6339,21 @@ decay FASTER (Gamma ~100-300 MeV). Nature agrees: tempo
 is interaction-defined (form factors, DIS, GPDs — probe-
 dependent roster) as ours is (txnWork, incip counts — only
 revealed by transaction activity).
+
+EXTENT AS ENERGY STORE — linear confinement in the drain
+itself (lenbreak.mjs). Nature's measured confinement is
+V(r)=sigma*r (Regge + lattice); the substrate now shows the
+same structure in TWO registers: qString's stretch bank
+E=sigma(reach-slack) (already verified linear), and the
+fracture's committed-flux drain: each saturated tube link
+releases 128 units (min(winding,64) x 2 channels), minted
+endpoint mass = 64*(len-1) exactly — measured 768 for
+len=13 saturated cells, 960 for len=16 (L=18/21/24 plateau
+at the 16-step audit horizon — instrumentation cap, not a
+physical one). So string tension sigma=64 mass-units per
+link: energy stored per unit committed length is constant,
+and the break converts sigma*L of tube record into
+endpoint mass + recoil + charge + chirality. The spatial
+extent question is closed: confined energy lives in the
+extent, linearly — and the break converts it the way
+nature's string fragmentation does.
