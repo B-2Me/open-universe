@@ -4823,6 +4823,30 @@ rather than a strictly conserved pool. The occupation law
 is now a SHAPE the substrate produces; a stationary-T fit
 awaits a bath that stops injecting.
 
+REFINEMENT PASS (gibbs5/gibbs6, joint packet+mode census):
+UNIVERSALITY confirmed — delta nu=64 and uniform 1..255
+seeds converge to the SAME binned distribution (bins match
+within noise by t=1600): a real attractor, not a transient.
+SHAPE: during exchange-dominated epochs (t~300-600) the
+occupancy is approximately exponential — log-linear R2
+0.74-0.79, measured slope about half the naive -1/mean
+(consistent factor-2 offset, plausibly the two-population
+ensemble: packets and standing modes may carry distinct
+effective T). DRIVE identified: E keeps growing past
+t~800 — the attractor is fed by heat->quantum churn, not
+a conserved pool. vac_rate=0 kills the documented
+re-emission pump but a SECOND heat->quantum mint channel
+remains active (heat dropped 15.9M->9.0M while E rose —
+open ledger item, charge-pump and merge paths audited,
+mint source not yet named). Late-time flattening (R2->0.07)
++ the nu~128 dark-mode shelf are drive artifacts, not
+exchange-kernel output. Verdict: the repartition kernel
+produces a near-Boltzmann mid-range and a seed-independent
+attractor; a strict stationary Boltzmann requires closing
+the remaining mint channels — the substrate's gas is
+closer to a driven plasma than an isolated ideal gas, and
+that's an honest feature to document, not hide.
+
 ## The thermal spectrum is a comb — occupation-law null (thermal-spectrum.mjs)
 
 Sealed bath under a thermostat (uniform h re-seeded every 4t) and a
