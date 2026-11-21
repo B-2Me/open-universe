@@ -4781,7 +4781,20 @@ a Boltzmann fit: the box is dissipation-dominated (pkOut leaks
 in the thousands, nu=1 is a floor not a fixed point) — the
 exponential needs a closed chamber where the nu pool is
 conserved long enough to equilibrate (sealed micro-box or
-periodic re-arm ring). Also probed but rejected: newborn-tag
+periodic re-arm ring). Chamber search so far — all drain
+faster than collisions accumulate: ring + fully-armed mode
+bath (both populations 0 by t~300), open torus gas (300
+packets + 40 armed cells on 16^3 — total collapse by t=300,
+ev77=0: the modes expired before encounters), mirror box
+(partial survival, dominant nu=1 dissipation floor). GOTCHA:
+moore26_incip_ttl_set(0) does NOT mean infinite — the clamp
+is v>0&&v<250?v:6, so 0 gives the 6-tick default. What a
+working demonstration needs: either a packet-conserving
+regime (gate the arm->heat and confirm->deposit loss
+channels for a protected subsystem) or a driven steady
+state (continuous delta-nu injection; measure the spectrum
+the exchange kernel imposes downstream). Also probed but
+rejected: newborn-tag
 protection for break fragments — conjugate mints born adjacent
 SHOULD burn (they are a q-qbar pair; the burn was the correct
 ledger response to an unphysical seed, not a bug).
