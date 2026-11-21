@@ -1,0 +1,182 @@
+:00 Pour water into a glass and you can stop
+at any level you like. A little more, a
+00:05 little less, any amount in between. For
+centuries, scientists assumed energy
+00:10 worked the same way. Heat, light,
+motion, all of it seemed to flow
+00:15 smoothly, like a liquid you could
+measure out in any quantity. Then, as
+00:20 the year 1900 drew to a close, that
+assumption cracked. Physicists
+00:24 discovered that energy often arrives in
+fixed lumps. A beam of light isn't a
+00:29 smooth stream, but a rain of tiny
+bundles. An atom can't hold any amount
+00:33 of energy it likes, only certain set
+amounts. These lumps were given a Latin
+00:38 name meaning how much quanta. And that
+one word gave its name to an entire
+00:43 branch of science. Most explanations
+stop there. Energy comes in packets,
+00:48 they say, because that's just how nature
+is. But that isn't really an answer, and
+00:53 it also isn't the whole truth. Because
+energy doesn't always come in packets.
+00:57 An electron flying freely through empty
+space can carry any amount of energy at
+01:01 all with no steps whatsoever. The lumps
+only show up in certain situations. So,
+01:07 the real question is sharper. When does
+energy come in packets? And why? What is
+01:11 it about atoms, light, and vibrating
+crystals that chops energy into pieces?
+01:16 The answer is surprisingly visual. It
+involves a skipping rope, an oven that
+01:21 should have been a death ray, and some
+of the tiniest crystals ever made. By
+01:25 the end, you'll be able to predict for
+yourself when the packets appear and how
+01:29 big they'll be. Open the door of a
+pottery kiln at full heat, and you'll
+01:33 see it glowing. Cooler parts give off a
+deep red. The hottest parts shine
+01:37 orange, then yellow, then almost white.
+You see it, too, in a stove's electric
+01:42 coil or the filament of an old light
+bulb. The hotter something gets, the
+01:46 more light it gives off and the more
+that light shifts toward blue. In the
+01:50 late 1800s, this wasn't just a
+curiosity. Lamp makers in Germany wanted
+01:55 to build brighter, more efficient bulbs,
+and that meant understanding exactly how
+01:60 hot objects glow. Laboratories in Berlin
+measured the colors coming from hot
+02:05 sealed ovens with remarkable precision.
+Physicists then tried to explain those
+02:09 measurements using the best theories
+they had, and the theories failed
+02:13 spectacularly. Here's why. Inside a hot
+oven, light bounces back and forth
+02:18 between the walls, forming waves that
+fit inside the space. Classical physics
+02:23 had a firm rule about heat. Every
+possible way of vibrating should receive
+02:27 the same average share of energy, a fair
+split for everyone. The trouble is,
+02:32 there's no limit to how many short waves
+you can squeeze into an oven. Have the
+02:36 wavelength and you find many more ways
+to fit waves in. Keep shrinking and the
+02:40 number of possible waves grows forever.
+Give each one an equal share and the
+02:45 total energy becomes infinite, piling up
+in ultraviolet light and beyond. Taken
+02:50 seriously, the theory said that every
+warm object from a kiln to a cup of tea
+02:55 to your own body should be blasting out
+endless ultraviolet radiation and
+02:59 X-rays. The physicist Paul Aaronfest
+later gave this disaster a fitting name,
+03:04 the ultraviolet catastrophe. On 14th
+December 1900, Max Planck presented a
+03:10 fix to a meeting...[14144 chars truncated]...
+thing is stepping up and down an energy
+16:45 ladder. Slow, heavy, everyday objects
+just have rungs so tiny that the steps
+16:50 are completely invisible. Fast, small
+things like vibrating atoms and light
+16:55 waves have rungs big enough to matter.
+So, we found the packets in light, in
+16:60 atoms, and in solid crystals. The final
+question is a bigger one. Why does the
+17:05 universe work this way at all? And is
+there anything that doesn't come in
+17:08 packets? It's tempting to see energy
+packets as a strange quirk, but a
+17:13 universe without them would be a far
+messier place. Packets make matter
+17:17 dependable. Each hydrogen atom anywhere
+in the cosmos has exactly the same set
+17:22 of allowed energies. So, it absorbs and
+gives off exactly the same colors.
+17:27 That's how astronomers can split the
+light of a galaxy billions of light
+17:30 years away and read off which elements
+it contains. It's also how we keep time.
+17:36 The official second is defined by the
+energy gap in cesium atoms. Exactly 9
+17:41 bill192,631,770
+17:46 wiggles of the microwave signal that
+matches that gap. Every cium atom on
+17:52 Earth agrees. Packets also make matter
+tough. Because an atom can only change
+17:56 energy by whole steps, a small nudge
+can't push it halfway. Either a bump
+18:01 carries enough energy [music] to lift it
+a full step, or nothing changes at all.
+18:06 On an ordinary day, the random jostling
+of heat is usually far too feeble to
+18:10 lift the electrons inside atoms even one
+step. So, atoms and molecules shrug off
+18:16 ordinary warmth instead of being slowly
+shaken out of shape. So what doesn't
+18:20 come in packets, the motion of anything
+free to roam. A spaceship coasting
+18:25 between planets or an electron fired
+across a vacuum can carry any energy at
+18:30 all. As far as anyone has measured, the
+position of a free particle isn't
+18:34 chopped into steps either. Electric
+charge does come in fixed units, but for
+18:39 an entirely different reason, one that
+physicists still can't fully explain.
+18:44 And the size of every rung everywhere is
+set by one tiny number, plank's
+18:48 constant. Imagine, just as a thought
+experiment, a universe where that number
+18:53 was enormously bigger. A throne ball
+might only be able to fly at certain
+18:57 speeds, skipping from one to the next.
+Everyday life would feel jerky and
+19:01 pixelated. In our universe, the number
+is so small that the steps hide below
+19:06 everything we can sense, while still
+shaping every atom we're made of. So
+19:11 where do energy's packets really come
+from? Not from some rule that nature
+19:15 must hand out coins and not from energy
+being secretly made of tiny pellets. The
+19:21 packets come from waves. Everything in
+the quantum world from electrons to
+19:25 light to the vibrations of a crystal
+behaves like a wave. And waves that are
+19:30 trapped or that swing back and forth
+like a pendulum can only settle into
+19:35 certain patterns. Each allowed pattern
+has its own fixed energy. Moving between
+19:40 patterns means jumping a whole step, and
+that step is the packet. Squeeze the
+19:44 wave into a smaller space, and the steps
+grow larger, which is why quantum dots
+19:48 of different sizes glow in different
+colors. Let the wave roam free, and the
+19:53 steps shrink away to nothing, which is
+why a coasting electron can carry any
+19:57 energy it likes. And because every
+oscillating pattern of the
+20:01 electromagnetic field has evenly spaced
+steps, light arrives as identical
+20:05 photons, each one carrying the energy
+its color demands. The skipping rope
+20:10 that only swings in one hump, two humps,
+or three, [music]
+20:13 is a small working model of the whole
+story. Plank called his idea an act of
+20:18 desperation. More than a century later,
+we can see it was the first glimpse of a
+20:22 world built from waves. If this finally
+made the word quantum make sense for
+20:26 you, a like helps the video reach
+someone else who's been wondering the
+20:30 same thing.

@@ -1,0 +1,160 @@
+[00:00:00] When you switch on the light, the light
+[00:00:02] comes on before you can even pull your
+[00:00:03] finger away. It feels like the simplest
+[00:00:05] thing in the world. You've probably done
+[00:00:07] it thousands of times without a second
+[00:00:09] thought. Now ask yourself one question.
+[00:00:12] What actually just happened? Most people
+[00:00:14] would say electricity flowed through the
+[00:00:16] wire. Fine.
+[00:00:18] But what is electricity? What is the
+[00:00:19] actual stuff that went through that
+[00:00:21] wire? If you could put a tiny piece of
+[00:00:23] it under a microscope, what would you
+[00:00:24] see? This turns out to be one of those
+[00:00:26] questions that gets weirder the harder
+[00:00:28] you look. The answer most of us learned
+[00:00:30] at school, tiny electrons flowing like
+[00:00:32] water through a pipe, isn't exactly
+[00:00:34] wrong, but it's a bit like describing
+[00:00:36] the ocean as wet. Technically true and
+[00:00:39] missing almost everything interesting.
+[00:00:41] When physicists finally looked closely
+[00:00:44] using the tools of quantum physics, they
+[00:00:46] found that electricity isn't really a
+[00:00:48] thing that flows. The energy that lights
+[00:00:50] your bulb doesn't even travel inside the
+[00:00:52] wire. The push that moves the electrons
+[00:00:54] is made of light and the electrons
+[00:00:56] themselves turn out to be something far
+[00:00:58] stranger than tiny balls. So today we're
+[00:01:00] going on a dive. We'll start at the
+[00:01:02] switch on your wall and shrink down
+[00:01:04] level by level, deeper and deeper until
+[00:01:07] we hit the very bottom of what
+[00:01:08] electricity is made of. There are seven
+[00:01:10] levels. Each one is smaller than the
+[00:01:12] last and at every level, the story you
+[00:01:14] thought you knew is going to change.
+[00:01:16] Level zero, the water pipe myth. Before
+[00:01:19] we shrink, let's look at the picture
+[00:01:20] most of us carry around in our heads.
+[00:01:23] Electricity is like water. The power
+[00:01:25] station is a pump. The wires are pipes.
+[00:01:27] The electrons are the water. They rush
+[00:01:29] out from the power station through the
+[00:01:31] wires and into your lamp where they get
+[00:01:33] used up to make light. This idea is old.
+[00:01:36] Back in the 1700s, long before anyone
+[00:01:39] had seen an electron, Benjamin Franklin
+[00:01:41] imagined electricity as an invisible
+[00:01:43] fluid that could pile up in some objects
+[00:01:46] and drain out of others.
+[00:01:47] That's why even today we talk about
+[00:01:50] electric current and say that it flows.
+[00:01:53] They're the same words we use for
+[00:01:54] rivers. Then in 1897, a physicist called
+[00:01:57] J. J. Thomson discovered the electron, a
+[00:02:00] tiny particle with a negative charge.
+[00:02:02] Suddenly, the fluid had a shape.
+[00:02:04] Electricity was made of electrons, and
+[00:02:07] the electrons flowed. Case closed,
+[00:02:09] except it wasn't. The water picture is
+[00:02:11] handy for some things, but if you take
+[00:02:13] it seriously, it makes predictions that
+[00:02:15] are flat out wrong. It says electrons
+[00:02:17] should race down the wire at high speed.
+[00:02:20] They don't. It says the energy travels
+[00:02:22] inside the wire carried by the
+[00:02:24] electrons. It doesn't. It says copper is
+[00:02:26] like a pipe with an empty space inside
+[00:02:29] for the electricity to pour through. It
+[00:02:30] isn't empty at all. To understand what's
+[00:02:32] really going on, we need quantum
+[00:02:34] physics, the set of rules that describes
+[00:02:36] how nature behaves at the tiniest
+[00:02:38] scales. And the only way to see those
+[00:02:40] rules in action is to get small.
+[00:02:43] Very small. Level one, the wire. We're
+[00:02:46] ...[23155 chars truncated]...00:19:24] fresh ripples spring up. Particles
+[00:19:26] aren't permanent little bits of stuff.
+[00:19:28] They're what a field does when it gets
+[00:19:30] disturbed. Fields solve another odd
+[00:19:32] puzzle about electrons. Every electron
+[00:19:34] in the universe is perfectly identical.
+[00:19:36] Same mass, same charge. Not almost the
+[00:19:39] same, exactly the same. An electron in
+[00:19:42] your phone is indistinguishable from one
+[00:19:44] in a star on the far side of the galaxy.
+[00:19:46] Back in 1940, the physicist John Wheeler
+[00:19:49] was so struck by this that he phoned his
+[00:19:51] student Richard Feynman with a wild
+[00:19:53] idea. Maybe every electron is the same
+[00:19:55] electron. It was half a joke. But field
+[00:19:58] theory gives a calmer answer. They're
+[00:20:00] identical because they're all ripples in
+[00:20:02] the same field, the way every ripple on
+[00:20:04] one drum skin is made of the same skin
+[00:20:07] and the two fields are linked. A ripple
+[00:20:09] in the electron field shakes the
+[00:20:10] electromagnetic field and a ripple in
+[00:20:12] the electromagnetic field nudges the
+[00:20:14] electron field. That link is what
+[00:20:17] electric charge really is.
+[00:20:19] So here at the very bottom is what
+[00:20:21] electricity is made of. Ripples in the
+[00:20:23] electron field, being pushed and steered
+[00:20:25] by ripples in the electromagnetic field.
+[00:20:28] Now let's climb back up to your room,
+[00:20:30] one level at a time, and see how the
+[00:20:32] picture has changed. At the bottom, two
+[00:20:34] fields fill the whole universe. Ripples
+[00:20:37] in one of them are what we call
+[00:20:38] electrons. One level up, those electrons
+[00:20:41] push and pull on each other by trading
+[00:20:42] photons, ripples in the other field.
+[00:20:45] Above that, the electric and magnetic
+[00:20:47] fields around a wire carry energy
+[00:20:49] through the space outside the copper,
+[00:20:51] not inside it. Higher still, electrons
+[00:20:54] glide through the copper crystal as
+[00:20:56] waves. They only lose energy when the
+[00:20:58] crystal is messy or its atoms are
+[00:21:00] jiggling with heat. Above that, energy
+[00:21:02] bands decide whether a material
+[00:21:04] conducts, insulates, or switches between
+[00:21:06] the two inside a chip. Then the
+[00:21:08] no-sharing rule packs electrons into
+[00:21:10] higher and higher energies, so only the
+[00:21:13] ones at the edge of the crowd can carry
+[00:21:14] current. Then the copper atoms give up
+[00:21:17] their spare electrons into one shared
+[00:21:18] sea. That shared sea is exactly why
+[00:21:21] metals shine, why they feel cold to the
+[00:21:23] touch, and why they carry electricity so
+[00:21:25] easily. And at the top, in the wire you
+[00:21:28] can actually hold, those electrons
+[00:21:29] barely crawl while the energy races past
+[00:21:32] them at close to the speed of light. So
+[00:21:34] what is electricity made of? Not a
+[00:21:36] fluid, not tiny balls racing down a
+[00:21:39] pipe. Electricity is ripples in quantum
+[00:21:41] fields, organized by the strange rules
+[00:21:43] of crystals and carrying energy through
+[00:21:46] the empty space around a wire. And none
+[00:21:48] of this is locked away in a laboratory.
+[00:21:50] It's happening inside the cable charging
+[00:21:52] your phone tonight, inside the wiring
+[00:21:54] hidden in your walls, and even inside
+[00:21:56] your own nerves, which send their
+[00:21:57] signals using electric charges. Every
+[00:22:00] one of them depends on the same
+[00:22:01] electromagnetic field, following the
+[00:22:03] same quantum rules all the time.
+[00:22:06] Next time you flip a switch, that's what
+[00:22:08] you're really doing. You're shaking two
+[00:22:09] invisible fields that fill the entire
+[00:22:11] universe and asking them to bring you
+[00:22:13] light. If this changed how you see the
+[00:22:15] plug next to your bed, tell me which
+[00:22:18] level surprised you most.

@@ -6396,3 +6396,27 @@ range); "fragment = baryon" is category interpretation.
 But the calibration is non-circular: two constants pinned
 by geometry+tension, the third number (mass) lands on the
 hadron scale untuned.
+
+NUCLEAR PACKING + BARYON PROBE (nucleus.mjs, baryon.mjs).
+Same-chirality lumps (bp=+127) packed adjacent: ParCore
+preserves EVERY identity at contact — N=4/8/12 clusters
+hold count for 400t, mass RMS radius scales R ~ N^(1/3)
+with r0_sub ~0.96 links RMS: the nuclear constant-density
+law reproduced mechanically (exclusion preserves count,
+packing gives extent). Caveat: spacing is seed-frozen —
+no inter-lump attraction settles it; the LAW is dynamic,
+the SPACING is authored.
+3-LUMP "BARYON" PROBE: N=1..6 clusters, 800t. N=3 ->
+~1468u total, dress radius ~2.5 links. Two consistent
+calibrations: quark-analog (eps~0.64MeV: lump~480u~const.
+quark, 3-lump~0.94GeV~nucleon) vs baryon-analog
+(eps~1.4MeV: lump~0.7GeV, 3-lump~2GeV~light nucleus).
+Discriminator: well reach lambda~16 links ~1.6fm at
+l=0.1fm matches the pion-Compton strong range ~1.4fm —
+a SECOND geometric anchor, fracture-free, favoring
+l=0.1fm + eps~1.4MeV. Under it, lumps are sub-nucleon
+cores (~0.7GeV, ~2.5-link extent): compressed, no meson
+cloud. OPEN DEVIATIONS: bare lumps evaporate ~30%/800t
+(nucleons don't); dress saturates ~2.5 links, nothing
+generates the ~8-link nucleon extent — the pion-cloud
+layer is missing physics, not calibration.
