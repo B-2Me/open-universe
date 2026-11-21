@@ -6035,3 +6035,20 @@ followed VISC=3 in the same wasm instance silently inherited
 the tax; harnesses must re-set tuners per arm or run one arm
 per instance. No passive momentum drain exists: the true-V0
 control coasted 23 hops to the wall with p=64 register-intact.
+
+TERMINAL VELOCITY + SPEED-SHEDDING NULL (64^3, sustained pump
+on the live heaviest-cell): drive vs drag equilibrium exists —
+PUMP=2/t VISC=4 plateaus at ~11 hops/100t = 0.11c vs quadratic-
+law prediction sqrt(PUMP*2^V/m)=0.125c. Higher-VISC arms peak
+higher but wall-truncate before clean plateaus (bounds-refusal
+eats hops near y=63). Second drain channel at p>256: the
+p>>8 field-drag broadcast redistributes momentum to live
+(incip-record) neighbors — fast lumps pay both taxes, so v*
+runs under the pure-visc prediction. MASS SHEDDING NULL:
+CONFINE=100 EVAP=2, parked vs v=0.5c vs v=0.06c lumps all
+evaporate at the same ~0.44/tick stochastic rate (2048->1612
+vs 1620 vs 1633 @1000t) — the tax is motion-blind. Debris
+does NOT shed mass faster at speed; the medium prices motion
+in momentum, not mass. Also measured: transit wear lands on
+conduit cells only, so a moving lump never self-paves into
+shelter — it stays unsheltered its whole flight.
