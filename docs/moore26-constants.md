@@ -467,3 +467,5 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | emergent time dilation | evap escape ∝ hop fraction via stale-target starvation: parked -658/800t vs shuttle -18/800t (~97%); linear, frozen at c, full at rest — tick-budget clock not gamma | shuttle.mjs/shuttle2.mjs |
 | qPropTime busy-gate | explicit spent-flag decay gate added (fid 37, evap-gated) — redundant on this path; emergent starvation dominates | moore26.c |
 | post-break jets | qBreakKick: minted endpoints get outward p=endMass>>shift; BK=1 sep 32->63/90t, BK=3 sep 20->63/270t (~4x impulse -> ~3.5x speed); BK=0 drifts together (residual tension ~0.004c) | recoil.mjs L=20 |
+| internal tempo | txn/cell ~24-36 sustained (w/cell ~1700) vs ~1.5-3 (w/cell ~800) | 3^3 block, 12 committed ch/cell, 400-600t | tempo-scale.mjs, internal-dyn.mjs |
+| mass accrual threshold | m~100-130 only above sustained throughput (w/cell ~1700); ~0 below | same arms | tempo-scale.mjs |

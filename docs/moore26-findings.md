@@ -6303,3 +6303,39 @@ fragment's handedness is whatever its cells carry, and two
 chirality-neutral composites still merge freely (no
 exclusion without net handedness — a summary limitation,
 not a force failure).
+
+INTERNAL DYNAMICS = NEGOTIATION DENSITY (internal-dyn.mjs,
+tempo-scale.mjs). Asked the honest version of "does a bound
+object have an internal clock": per-cell transaction tempo
+(txnWork) and incipient turnover (incipBorn age) vs spatial
+extent. Rings C=8/16/32 committed-wound 200: SILENT —
+txn/cell 0.0, seeded modes decayed and never re-armed
+(incN -> 0). A committed lane has no internal work; extent
+alone generates nothing. A compact 3x3x3 block (12 committed
+edge channels per cell, w=300): sustained hum txn/cell ~36
+for 600t, incipient cloud cycling (radiate -> re-arm), mass
+~71-91 persistent. Tempo tracks COMMITTED-CHANNEL DENSITY,
+not extent.
+TEMPERATURE OF COMMITMENT, graded: fixed 3^3 topology,
+w/cell ~800 => txn/cell 1.4-2.9, mass ~0; w/cell ~1700 =>
+txn/cell 23-28 sustained, mass accrued ~100-130. Flux
+DEPTH is the intensive variable — channel count alone is
+just topology; Sigma-winding per cell is commitment
+strength, and mass accrual has a throughput threshold
+(below it the ledger stays cold). Reads cleanly in
+networking ontology: winding = established channel
+allocation, txnWork = node throughput, incipient = pending
+session request with slot timer incipOp=nu*age, decline->
+deflect = retransmit on alternate route, qReflect = jam
+signal, mass = committed session ledger. nu is the slot
+RATE (timer frequency), not a backoff duration — high-nu
+quanta run faster phase clocks; the backoff dynamics live
+in the decline/deflect/reflection layer orthogonal to nu.
+Nature-side mapping (measured, not story): hadron internal
+tempo ~ fm/c set by BINDING SCALE (Lambda_QCD ~200-300
+MeV), independent of hadron extent — heavier resonances
+decay FASTER (Gamma ~100-300 MeV). Nature agrees: tempo
+~ binding strength, not vessel size. And nature's interior
+is interaction-defined (form factors, DIS, GPDs — probe-
+dependent roster) as ours is (txnWork, incip counts — only
+revealed by transaction activity).
