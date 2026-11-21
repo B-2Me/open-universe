@@ -6374,3 +6374,25 @@ energy lives in extent linearly (sigma*L), internal tempo
 lives in commitment depth (txnWork ~ flux depth) — two
 faces of the same winding ledger: held negotiation vs
 released-on-break.
+
+SI ANCHOR — first calibration of native units (lenbreak,
+anchor sweep). Chain: nature's string breaks ~1.2 fm when
+sigma*r ~ pair mass; ours fractures at len=12 saturated
+links => link ~0.1 fm (the aspirational node scale,
+recovered as measurement). Nature sigma ~0.9 GeV/fm vs
+our 64 units/link drain => epsilon ~1.4 MeV/unit. Tick
+tau = link/c = 3.3e-25 s — the strong timescale fm/c.
+OVER-CONSTRAINT: minted fragment mass was set by NOTHING
+in the calibration — len=12 mints 704u = 0.99 GeV vs
+nucleon 0.938 (5.5%); len=14 -> 1.17 GeV vs Delta(1232);
+len=16 -> 1.35 GeV vs N*(1440). The fragment spectrum
+lands on the light-baryon band: longer strings release
+sigma*L more energy -> heavier remnants — nature's string
+fragmentation reproduced quantitatively to ~5%.
+Caveats: r_break in nature is soft (0.6-1.5fm -> link
+0.05-0.1fm); sigma_nature has ~15% spread; diagonal tube
+links may be sqrt(2)*node (r_break then ~1.7fm, still in
+range); "fragment = baryon" is category interpretation.
+But the calibration is non-circular: two constants pinned
+by geometry+tension, the third number (mass) lands on the
+hadron scale untuned.

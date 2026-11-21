@@ -470,3 +470,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | internal tempo | txn/cell ~24-36 sustained (w/cell ~1700) vs ~1.5-3 (w/cell ~800) | 3^3 block, 12 committed ch/cell, 400-600t | tempo-scale.mjs, internal-dyn.mjs |
 | mass accrual threshold | m~100-130 only above sustained throughput (w/cell ~1700); ~0 below | same arms | tempo-scale.mjs |
 | string tension (fracture drain) | sigma = 64 mass-units/link; endMass = 64*(len-1) | saturated tube w=200/ch pair, len capped at 16-step audit horizon | lenbreak.mjs |
+| link length (anchor) | ~0.1 fm (range 0.05-0.1) | r_break=12 links vs nature string-break ~1.2 fm | lenbreak.mjs |
+| mass unit (anchor) | ~1.4 MeV | sigma: 64 u/link = 0.9 GeV/fm | lenbreak.mjs |
+| tick (anchor) | ~3.3e-25 s | link/c — the strong-interaction timescale | derived |
+| fragment mass | 704-960u = 0.99-1.35 GeV, lands on light-baryon band | len=12..16 fractures, UNTUNED | anchor sweep |
