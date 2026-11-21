@@ -3289,6 +3289,27 @@ void moore26_tick(void){
                 if(heard&&heard==(uint8_t)nu)primed=1;
             }
             if(armed>=cap&&!primed){
+                /* DENSE-MEDIUM COLLISION (qNuSplit) — a declined
+                 * arrival on a channel holding a mismatched mode
+                 * repartitions nu with it BEFORE bouncing. This is
+                 * where a gas actually lives: crowded cells keep
+                 * declining, the packets keep flying, and every
+                 * refusal is now also an energy exchange. Same
+                 * conservation law as the sparse-path split: share
+                 * bounded so both halves fit uint8, no heat. */
+                if(qNuSplit&&((int)(rand_site(si,73)&255)<qNuSplit)
+                   &&n->incip[c]&&n->incipNu[c]
+                   &&n->incipNu[c]!=(uint8_t)nu){
+                    uint32_t pool=(uint32_t)INU(n,c)+(uint32_t)nu;
+                    uint32_t lo=pool>255?pool-255:0,
+                             hi=pool>255?255:pool;
+                    uint32_t share=lo+((uint32_t)rand_site(si,74+c)
+                                      %(hi-lo+1));
+                    n->incipNu[c]&=0x80;
+                    n->incipNu[c]|=(uint8_t)share;
+                    nu=(int)(pool-share);
+                    qEvents[77]++;
+                }
                 qEvents[samesign?45:46]++;   /* ev45 = same-sign
                  * decline (the Coulomb repulsion signature),
                  * ev46 = baseline/congestion decline */
