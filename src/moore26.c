@@ -635,6 +635,9 @@ static int qVisc=0;      /* viscosity as crossing-tax: a fraction
  * crossed conduit's fluxV battery each hop. Conserved globally —
  * momentum moves to the medium, never destroyed. Drag emerges:
  * terminal velocity = drive/viscosity. ev73 = |p| taxed. */
+static int qBreakKick=0; /* 0=off: string-break recoil on the odd
+ * lattice — minted endpoints get outward momentum endMass>>shift.
+ * ev75 = total recoil impulse issued. */
 static int qPropTime=0;  /* 0=off: proper time = event budget.
  * Cells that hopped skip the next tick's internal decay — causal
  * bandwidth at the node. evap dilation = (1 - hop fraction). */
@@ -4824,6 +4827,20 @@ void moore26_tick(void){
                     grid_next[si].chargeFlight[2*e+1]+=8;
                     #pragma omp atomic
                     grid_next[p2].chargeFlight[2*e]-=8;
+                    }else if(qBreakKick){
+                    /* odd matter lattice: the recoil rides the
+                     * momentum reservoir — each fragment gets the
+                     * collapsing field's impulse directed AWAY from
+                     * the break (head -v, tail +v). Jets, funded by
+                     * the drained tube's own ledger share. */
+                    int32_t rk=(int32_t)(endMass>>qBreakKick);
+                    if(rk){
+                        #pragma omp atomic
+                        grid_next[si].momentum[e]-=rk;
+                        #pragma omp atomic
+                        grid_next[p2].momentum[e]+=rk;
+                        qEvents[75]+=rk;
+                    }
                     }
                     qEvents[6]++;
                 }
@@ -5421,6 +5438,7 @@ void moore26_confinevol_set(int v){qConfineVol=v!=0;}
 void moore26_visc_set(int v){qVisc=v>0&&v<16?v:0;}
 void moore26_chargecore_set(int v){qChargeCore=v>0&&v<32768?v:0;}
 void moore26_proptime_set(int v){qPropTime=v?1:0;}
+void moore26_breakkick_set(int v){qBreakKick=v>0&&v<16?v:0;}
 void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}

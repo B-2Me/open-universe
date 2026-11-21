@@ -6114,3 +6114,19 @@ to internal clocks. Caveat: only gates that debit through
 the stale-register path get this for free — audit which
 internal processes share it (capacitor evap debits staged
 mass; emission/launch target stale cells too).
+
+POST-BREAK RECOIL — jets now exist on the matter lattice
+(qBreakKick, ev75). The Phase-7 fracture already minted endpoint
+mass funded by the drained tube, but the recoil only rode
+massFlight on EVEN cells — "odd endpoints park mass without
+recoil" was in the comment all along. Odd-lattice recoil now
+rides the momentum reservoir: head -v, tail +v, impulse =
+endMass>>qBreakKick per endpoint. Measured on L=20 seeded tube:
+BK=0 => fragments drift TOGETHER 16.6->15.3 sep/300t (residual
+tension, ~0.004c); BK=1 => sep 32->63 in ~90t — fragments
+flung to opposite walls, stay distinct; BK=3 => gentler, sep
+20->63/~270t (~0.18c), impulse 4x smaller -> ~3-4x slower:
+kick scaling sane. The collapsing field's energy -> fragment
+KE channel is funded by the drain itself, and separation
+doubles as the neutral-fragment hard core: objects in flight
+don't coalesce.

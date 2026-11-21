@@ -461,3 +461,4 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | junction kick no-outlet | qChargeKick deposits impulse but committed-lane congestion refuses its hops — repulsion between bonded neighbors is absorbed, not expressed | hardcore2.mjs |
 | emergent time dilation | evap escape ∝ hop fraction via stale-target starvation: parked -658/800t vs shuttle -18/800t (~97%); linear, frozen at c, full at rest — tick-budget clock not gamma | shuttle.mjs/shuttle2.mjs |
 | qPropTime busy-gate | explicit spent-flag decay gate added (fid 37, evap-gated) — redundant on this path; emergent starvation dominates | moore26.c |
+| post-break jets | qBreakKick: minted endpoints get outward p=endMass>>shift; BK=1 sep 32->63/90t, BK=3 sep 20->63/270t (~4x impulse -> ~3.5x speed); BK=0 drifts together (residual tension ~0.004c) | recoil.mjs L=20 |
