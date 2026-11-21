@@ -205,6 +205,13 @@ typedef struct {
      * it decays 1/16/tick. The steer/lens paths READ it on candidate
      * targets and skip recently-saturated sinks — flow control:
      * "not clear to send", published not propagated. */
+    uint8_t  spent;            /* proper-time budget (qPropTime): set on
+     * both sides of a mass hop — "this cell spent its tick
+     * translating." The next tick's internal processes (evap first)
+     * read it and skip: proper time = internal-event count, so a
+     * body investing its event budget in motion ticks slower.
+     * Decay rate scales (1 - hop fraction): linear dilation, not
+     * authored gamma — measured, not assumed. */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -628,6 +635,9 @@ static int qVisc=0;      /* viscosity as crossing-tax: a fraction
  * crossed conduit's fluxV battery each hop. Conserved globally —
  * momentum moves to the medium, never destroyed. Drag emerges:
  * terminal velocity = drive/viscosity. ev73 = |p| taxed. */
+static int qPropTime=0;  /* 0=off: proper time = event budget.
+ * Cells that hopped skip the next tick's internal decay — causal
+ * bandwidth at the node. evap dilation = (1 - hop fraction). */
 static int qChargeCore=0; /* 0=off: charge exclusion. A hop landing
  * on like-charged occupancy is refused — contact hard core, the
  * Pauli-flavored face of the nuclear repulsive core (exclusion,
@@ -2561,6 +2571,8 @@ void moore26_tick(void){
                 grid_next[ni].mass=(uint16_t)(m2>65535?65535:m2);
                 jrn(si,ni,59,(int32_t)k);   /* journal the hop —
                  * God's-eye audit: replayable conservation */
+                if(qPropTime){grid_next[si].spent=1;
+                              grid_next[ni].spent=1;}
                 /* the EVEN CONDUIT records the clearing — the shared
                  * exchange cell between source and destination books
                  * the transaction: the ledger sees every hop */
@@ -4366,6 +4378,8 @@ void moore26_tick(void){
      * product — the measured neighborhood IS the pressure). */
     PROC_NODES
         NodeState *o=&grid_current[si];
+        int busy=o->spent&&qPropTime;
+        if(o->spent)grid_next[si].spent=0;   /* one tick per flag */
         if(qConfine&&o->mass>1){
             /* CONFINEMENT — a route shelters its content: a cell
              * carrying a bidirectional lane (winding>=qConfine on
@@ -4376,7 +4390,9 @@ void moore26_tick(void){
              * it has no structure to emit through. Decay products
              * credit the thermal ledger — mass->heat is conserving. */
             int sheltered=confined_shelter(o);
-            if(!sheltered&&qEvapShift){
+            /* busy cells spent their tick translating — internal
+             * decay skipped: moving clocks tick slower */
+            if(!busy&&!sheltered&&qEvapShift){
                 uint32_t ed=o->mass>>qEvapShift;
                 /* rand_site is an 8-bit draw: (ed>>2) keeps the
                  * intended /1024 rate and saturates at ed>=1024 —
@@ -5235,6 +5251,7 @@ int moore26_node_off(int fid){
         case 34: return offsetof(NodeState,packetGen);
         case 35: return offsetof(NodeState,incipGen);
         case 36: return offsetof(NodeState,sat);
+        case 37: return offsetof(NodeState,spent);
         default: return -1;
     }
 }
@@ -5403,6 +5420,7 @@ void moore26_confine_set(int v){qConfine=v<0?0:v>65535?65535:v;}
 void moore26_confinevol_set(int v){qConfineVol=v!=0;}
 void moore26_visc_set(int v){qVisc=v>0&&v<16?v:0;}
 void moore26_chargecore_set(int v){qChargeCore=v>0&&v<32768?v:0;}
+void moore26_proptime_set(int v){qPropTime=v?1:0;}
 void moore26_tubetoll_set(int v){qTubeToll=v<0?0:v>32767?32767:v;}
 void moore26_wearsplit_set(int v){qWearSplit=v!=0;}
 void moore26_grav_rad_set(int v){qGravRad=v>0&&v<16?v:0;}

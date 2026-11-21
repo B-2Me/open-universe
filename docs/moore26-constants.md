@@ -459,3 +459,5 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | mass shedding speed-null | CONFINE=100 EVAP=2: parked/coast/slow all lose ~0.44/t (2048->1612/1620/1633 @1000t) — evap is motion-blind; mover never self-shelters (transit wear lands on conduits) | shed2.mjs |
 | charge exclusion core | qChargeCore=100: +/+ ram refuses 287x, ends two distinct 1024 lumps adjacent; +/− & 0/0 merge; threshold |q|>=CORE both sides | coretest2.mjs |
 | junction kick no-outlet | qChargeKick deposits impulse but committed-lane congestion refuses its hops — repulsion between bonded neighbors is absorbed, not expressed | hardcore2.mjs |
+| emergent time dilation | evap escape ∝ hop fraction via stale-target starvation: parked -658/800t vs shuttle -18/800t (~97%); linear, frozen at c, full at rest — tick-budget clock not gamma | shuttle.mjs/shuttle2.mjs |
+| qPropTime busy-gate | explicit spent-flag decay gate added (fid 37, evap-gated) — redundant on this path; emergent starvation dominates | moore26.c |

@@ -6091,3 +6091,26 @@ contact hard core, no force needed. Post-break fragments can
 now stay distinct if they share charge sign; NEUTRAL-fragment
 separation still open (needs an occupancy/crowding exclusion
 independent of charge).
+
+EMERGENT TIME DILATION — moving clocks already tick slower,
+via stale-target starvation not an authored gamma. The evap
+roll gates on o->mass (tick-start snapshot) but debits
+grid_next: a hopping body's mass already left the rolled
+cell, the stale-register clamp refuses, and the transaction
+escapes. Decay suppression therefore scales with hop
+fraction: parked 2048->1390/800t (EVAP=1) vs shuttle
+->2030/-18 (~97% suppressed, 782 hops ~ every tick busy).
+Controls: suppression identical with CONFINE=60000 (NOT
+self-paved shelter — odd-cell winding max 14) and with
+qPropTime off (the explicit busy-gate adds nothing on this
+path; kept as infrastructure for internal processes that
+lack the stale-gate property). Functional form: linear in
+hop fraction — right limits (frozen at c, full at rest),
+wrong order vs 1/gamma — a "tick budget" clock, honest.
+This also CONFIRMS the spin-conserves-mass intuition in a
+modified form: continuous motion = perpetual flight = decay
+frozen; circulation avoids presenting a stationary ledger
+to internal clocks. Caveat: only gates that debit through
+the stale-register path get this for free — audit which
+internal processes share it (capacitor evap debits staged
+mass; emission/launch target stale cells too).
