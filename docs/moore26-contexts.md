@@ -55,11 +55,17 @@ switches — they are emergent attractors set by other mechanics
    is radiation on even, redistribution on odd. Same register, opposite
    physics — the sign is set by the sublattice/state, not the rule.
 
-4. **The remaining open context**: the capacitor's band premise
-   (local mass⇄winding ratio → fixed point) is defeated in EVERY
-   context measured — erosion is spatially distributed, the mint is
-   point-local. Either the band must be evaluated over the bound
-   object's neighborhood (the composite's lw, not the cell's), or the
-   capacitor is fundamentally a maintenance flow and the doctrine
-   should be restated: mass→structure conversion = investment funding
-   erosion, not equilibration.
+4. **Resolved — the composite is the unit of equilibrium.**
+   capgate=2 evaluates the mass<->structure ratio over the bound
+   neighborhood (self + committed partners) and mints at a
+   deficit-proportional rate (deficit>>4): a bound pair converged
+   r=0.23 -> 4.12 in <250t and HELD through t2000 — the first
+   self-equilibrating bound state. Two context lessons inside it:
+   (a) the per-cell premise failed because erosion is distributed
+   while the mint was point-local — the neighborhood evaluation
+   matches the bookkeeping to where the drain actually lives;
+   (b) the equilibrium timescale is set by a third context —
+   congestion refusal (ev28) gates interior cells out of the mass
+   block, so dense composites breathe slowly through their surface.
+   That last one is a feature to verify, not a bug: interiors
+   *should* be inert while crowded.
