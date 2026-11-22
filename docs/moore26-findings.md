@@ -6701,3 +6701,38 @@ unconditionally. Suspect an upstream gate (ev31 mode saturation,
 checked before the density block) or an interaction not yet
 isolated. Logged for forensic follow-up; the layered build does
 not exhibit it.
+
+RECONNECTION / COMPETITION SETTLEMENT (qRecon, capgate=2) —
+the crowding-licensed decay channel the Vinen measurement
+demanded. Tangle-decay controls first: bare committed structure
+is INERT (L frozen exactly, 3000t, both densities — the ledger
+has no transaction budget to spend on it); an at-band seed is
+frozen by construction; a structure-rich tangle equilibrates
+per-cell ~7% in 500t then freezes — density-INDEPENDENT, no
+-L^2 term in the unmodified engine.
+
+Mechanic: a node with nHeld>=2 committed pairs settles its
+positions — every non-deepest pair loses qRecon units/tick,
+NOT floored at qCommitMin (a losing pair dissolves; the
+deepest survives — each node keeps its strongest route).
+Competition surplus counts as demand in the layered meter —
+crowding licenses the work it enables. Per-cell settle rate
+~ (nHeld-1), giving the quadratic kernel: dL/dt tracks the
+surviving-competitor count (recon4: 12092->19067->20668
+events/250t, collapsing as pairs dissolve).
+
+Results (recon.mjs, 400 seeds x3p, w400 m50):
+  recon=0 : L 1.711M frozen, ev29=474
+  recon=4 : L ~1.688M, ev29=21434
+  recon=16: L ~1.638M, ev29=7878
+  1p recon16 (control): frozen — correctly nHeld-gated
+
+HONEST DEVIATION — the asymptote. Vinen decays L->0 (annihilation
+energy leaves as sound). Ours floors: (a) the deepest pair is
+route-protected, and (b) the settlement product is MASS, which
+the band law re-invests into structure — L and mass both creep
+back after the settle transient (visible in data). The quadratic
+KERNEL is right; the asymptote needs the product to evacuate —
+settlement->packet (sound analog, radiates out of the region)
+or mass-flight transport would prevent re-inflation. Options
+recorded, not yet chosen.

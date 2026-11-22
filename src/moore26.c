@@ -353,6 +353,9 @@ static int qRecoilLaw=4;   /* 0 = legacy flat minted ±1 confirm kick.
     * force, acks or thermalized expiry — paperwork, not offers. */
 static int qCatchGate=16;
 static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity */
+static int qRecon=0;     /* reconnection settlement quantum/tick on
+     * competing held pairs — the crowding-licensed decay channel
+     * (Vinen analog): per-cell rate ~ (nHeld-1)*qRecon */
 static int qAxialCatch=0;
 static int qIncipTtl=6;   /* arbitration window — how many ticks an
      * unconfirmed offer stands before the vacuum reclaims it to
@@ -4598,9 +4601,14 @@ void moore26_tick(void){
          * layered by how far the cell's balance sits outside its
          * dead-band. */
         uint64_t lw=loop_winding(o),bm=o->mass,bl=lw;
+        int nheld=0,deepe=-1;uint32_t dmax=0;
         if(qCapGate==2)
             for(int e2=0;e2<QChannels/2;e2++)
                 if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){
+                    nheld++;
+                    uint32_t mn=o->winding[2*e2]<o->winding[2*e2+1]
+                        ?o->winding[2*e2]:o->winding[2*e2+1];
+                    if(mn>dmax){dmax=mn;deepe=e2;}
                     const int8_t *v2=QChannelVec[2*e2];
                     const NodeState *pn=&grid_current[nbr(x,y,z,v2[0],v2[1],v2[2])];
                     bm+=pn->mass;bl+=loop_winding(pn);
@@ -4611,9 +4619,20 @@ void moore26_tick(void){
          * exempt/refused. Flux responds to the force: a balanced
          * cell feels full backpressure, deep deficit overrides it.
          * Flow work stays metered — the meter just reads the
-         * ledger, not only the neighborhood. */
-        if(qCapGate==2&&o->mass>1&&dens){
+         * ledger, not only the neighborhood.
+         * Competition demand (qRecon): surplus held depth on
+         * non-deepest pairs is ALSO demand — crowding licenses
+         * settlement work, it doesn't just meter it. */
+        if(qCapGate==2&&dens&&(o->mass>1||(qRecon>0&&nheld>1))){
             uint64_t def=bl<bm*4?bm*4-bl:(bl>bm*8?bl-bm*8:0);
+            if(qRecon>0&&nheld>1){
+                for(int e2=0;e2<QChannels/2;e2++){
+                    if(e2==deepe)continue;
+                    uint32_t mn=o->winding[2*e2]<o->winding[2*e2+1]
+                        ?o->winding[2*e2]:o->winding[2*e2+1];
+                    if(mn>(uint32_t)qCommitMin)def+=mn-qCommitMin;
+                }
+            }
             if(def){
                 uint64_t urg=def*255/(bm*4?bm*4:1);
                 dens=dens*(uint32_t)(urg>255?0:255-urg)/255;
@@ -4641,6 +4660,37 @@ void moore26_tick(void){
                 }
             }
             if(!exempt){qEvents[28]++;continue;}
+        }
+        /* COMPETITION SETTLEMENT (qRecon>0): a node hosting >=2
+         * committed pairs has positions competing for its ledger
+         * budget. Settlement draws a fixed quantum from every held
+         * pair except the deepest — per-cell rate ~ (nHeld-1),
+         * so a crowded network thins at ~density: the reconnection
+         * channel whose absence the Vinen measurement exposed
+         * (dL/dt ~ -B*L^2, density-accelerated). NOT floored at
+         * qCommitMin — a losing pair dissolves; the deepest
+         * survives so each node keeps its strongest route. The
+         * draw condenses to mass exactly: -2d winding, +2d mass. */
+        if(qRecon>0&&qCapGate==2&&nheld>1){
+            uint32_t drew=0;
+            for(int e=0;e<QChannels/2;e++){
+                if(e==deepe)continue;
+                uint32_t a=grid_next[si].winding[2*e],
+                         b=grid_next[si].winding[2*e+1];
+                uint32_t mn=a<b?a:b;
+                if(mn<(uint32_t)qCommitMin)continue;
+                uint32_t d=mn>(uint32_t)qRecon?(uint32_t)qRecon:mn;
+                grid_next[si].winding[2*e]-=d;
+                grid_next[si].winding[2*e+1]-=d;
+                drew+=2*d;
+            }
+            if(drew){
+                uint32_t m=grid_next[si].mass+drew;
+                grid_next[si].mass=(uint16_t)(m>65535?65535:m);
+                jrn(si,-1,61,(int32_t)drew);
+                qEvents[29]++;
+                continue;
+            }
         }
         /* species-inverse: a composite's shed condenses to mass
          * instead of radiating, until the mass:bond ratio equilibrates
@@ -5482,6 +5532,7 @@ void moore26_confirm_cap_set(int v){qConfirmCap=v;}
 void moore26_recoil_law_set(int v){qRecoilLaw=v<0?0:v>7?7:v;}
 void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
 void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
+void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
 void moore26_mode_ledger_set(int v){qModeLedger=v;}
