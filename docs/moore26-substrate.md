@@ -85,4 +85,16 @@ whose handedness asymmetry the substrate doesn't reproduce yet —
 the deviation audit's open `P`-violation item.
 [Transcript](/refs/visualizing-the-neutrino)
 
+## Reference measurements
+
+External experiments whose measured laws anchor substrate observables:
+
+**Vinen turbulence — decay of a quantized-circulation network**
+(PRL 137, 193403, 2026). Vortex-line-length density decays
+`d𝓛/dt = −B·𝓛² − 𝓛/τ` with `B ≈ ℏ/m` *universal* across
+microscopics — the macroscale law forgetting the grain. The −𝓛²
+term is the discriminating test for whether our committed
+network has an edge-reconnection mechanic.
+[Paper + substrate mappings](/refs/vinen-turbulence)
+
 <iframe src="https://www.youtube.com/embed/mAClw7r3ETc" title="Visualizing the Neutrino" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
