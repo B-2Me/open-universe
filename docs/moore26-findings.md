@@ -6654,3 +6654,23 @@ authored wall. Physical reading: bulk interiors are
 transaction-shielded; surface is the active boundary.
 For timescaling work this is the candidate object — its
 interior relaxation rate is the measurable.
+
+INTERIOR SCREENING — measured as a penetration front, not a
+skin (skdepth.mjs). Depth-resolved settled-ratio profiles:
+  3^3 clump t6000: surface 2.8, center 0.5 (pinned flat 6kt)
+  5^3 clump: t2000 d0:1.6 d1:1.2 d2:1.0 ->
+             t6000 d0:2.5 d1:1.9 d2:1.4
+The relaxation propagates INWARD — each depth layer trails the
+one outside; the gradient is monotone and drifts. This is a
+congestion/percolation law: interior transaction rate ~1/(local
+committed density), ev28 refusal supplies the throttle.
+HONEST FRAMING: not field screening (Thomas-Fermi) and not a
+nuclear potential edge (Wood-Saxon ~0.5fm is diffuseness of the
+potential, nature's interiors are uniform-density). Ours is
+transaction starvation — mechanism authored, the depth-ordered
+EMERGENT response is real. The legitimately analogous fact:
+locally-mediated dynamics gives surface-faster-than-bulk
+equilibration ~50-100x. Species consequence: large composites
+carry a two-zone signature (active surface band, slow bulk),
+so the settled-ratio spectrum separates object SIZE from
+object EQUILIBRATION AGE — a young big object reads mass-rich.
