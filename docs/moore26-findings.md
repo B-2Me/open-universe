@@ -6548,3 +6548,35 @@ the substrate's gravity channel. The gravity analog remains
 the well-gradient mechanism (qWellPush, mutual attraction
 previously measured) — a field-mediated channel, not
 quantum-exchange. Logged as honest null, mechanism intact.
+
+COMPOSITE EXTENT — the dress is a recruited cloud, not a core
+(dress-sweep, chargeradius). Prior knots were parton-scale
+points (rms~1 link); a sweep of the extent knobs shows the
+bound cloud CAN grow: catch_gate=4 (lower admission) and
+deep driven emission (w800) both extend committed structure
+to r~6-13 links, with the radial profile decaying (localized
+cloud) rather than flat (box pollution). Distinctive feature:
+the profile is BANDED — zeros at r=3,6,10,12 — deposits only
+stick on parity-admitting cells, so the cloud quantizes into
+sublattice shells. Mechanism: emitted nu quanta deposit,
+commit, and re-emit — the composite grows by radiative
+self-seeding; emission depth (w/4 quanta carry the ledger)
+sets reach. Nature analog: the 0.84fm proton radius is the
+pion-cloud sea, not the valence core — our committed core is
+the valence, this recruited shell system is the sea.
+Knob summary: catch_gate (admission), w+drive (quantum
+depth), spec_mem/vac (linger/pressure) all tune extent.
+
+CAPACITOR PATCH — side-effect audit. The !held gate also
+sealed the FORWARD conversion on committed cells: a held
+cell can no longer spend its mass reservoir to buy structure
+(ev42 dead on committed cells entirely — mass->winding was
+the only bridge). Internal mass is inert: growth only via
+external incip confirmation. Defensible as doctrine (bound
+rest energy should not self-convert) but recorded as a
+removed pathway. Feed test (nu=50 beam, w40/w300 pairs):
+held cells show no runaway accretion and no drain — exempt,
+inert, stable. Ring-vs-lane degeneracy: ringhold's two arms
+now give identical trajectories (route closure no longer
+differentiates mass migration at that seed) — flagged, the
+lane arm may have lost discriminating power.
