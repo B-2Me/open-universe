@@ -6416,10 +6416,18 @@ l=0.1fm matches the pion-Compton strong range ~1.4fm —
 a SECOND geometric anchor, fracture-free, favoring
 l=0.1fm + eps~1.4MeV. Under it, lumps are sub-nucleon
 cores (~0.7GeV, ~2.5-link extent): compressed, no meson
-cloud. OPEN DEVIATIONS: bare lumps evaporate ~30%/800t
-(nucleons don't); dress saturates ~2.5 links, nothing
-generates the ~8-link nucleon extent — the pion-cloud
-layer is missing physics, not calibration.
+cloud. DEVIATIONS UPDATE (post ground-state fix): "bare
+lumps evaporate" resolved — the drain was the capacitor
+pump + transport-siting, not physics; odd-sublattice
+committed composites hold all registers flat 800t, and
+capgate=2 gives a self-equilibrating mass<->structure
+band (r->4.12 in <250t, frozen through t2000). The
+~8-link extent is also no longer missing physics:
+deep driven emission (w800) + low catch_gate recruits
+committed structure to r~6-13 in parity-banded shells —
+the pion-cloud analog exists as radiative self-seeding,
+its reach set by quantum depth + admission, not yet by
+a derived length scale.
 
 SPECTROSCOPIC LEG + nu DUALITY RESOLVED (linescan.mjs).
 geo_gap line = w/4 measured across committed depths. Under
