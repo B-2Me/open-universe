@@ -4,7 +4,8 @@
 "Observation of Vinen Turbulence during Far-from-Equilibrium
 Bose-Einstein Condensation", Phys. Rev. Lett. **137**, 193403 (2026).
 Cavendish Laboratory, Cambridge. DOI: 10.1103/lywd-gjg9.
-[Extracted text](raw-lywd-gjg9.md)*
+[PDF](/library/vinen-turbulence_lywd-gjg9.pdf) ·
+[Extracted text](/library/lywd-gjg9-extracted.md)*
 
 ## What was measured
 

@@ -220,6 +220,14 @@ alignment scheme changes again.
   CONVENTION: whenever a harness produces a new measured constant,
   record it in findings AND mirror it into the constants table
   (value + conditions + harness) in the same commit.
+- References, three locations by kind: `docs/public/library/` =
+  external SOURCE material (PDFs, raw transcripts, extracted
+  text — served as static files); `docs/refs/` = our ANALYSIS
+  pages of external material (rendered, end in a
+  `## Substrate mappings (moore26)` section, linked `/refs/...`);
+  `docs/public/data/ref/` = internal published references
+  (generated engine-rules HTML). External source files belong in
+  library, not beside their analysis pages.
 - `src/moore26.c` — the 0.1fm/node engine (26-neighbor Moore
   stencil, AoS `NodeState`, vacuum-skip 8³ chunk ledger, OpenMP
   phases). Wasm output goes to `docs/public/wasm/cascade/`
