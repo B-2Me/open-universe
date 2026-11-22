@@ -4589,6 +4589,36 @@ void moore26_tick(void){
         /* unified 0-255 density scale — same field Phase 1 writes */
         uint32_t dens=live*255/QChannels;
         grid_next[si].localDensity=(uint16_t)dens;
+        /* composite band (capgate=2): BOTH edges of the mass<->
+         * structure ratio evaluated over the bound neighborhood —
+         * self plus every committed partner — so the composite
+         * breathes as a unit. Hoisted above the density refusal so
+         * the meter can read the ledger's demand: the refusal
+         * stalls flow work proportional to neighborhood crowding,
+         * layered by how far the cell's balance sits outside its
+         * dead-band. */
+        uint64_t lw=loop_winding(o),bm=o->mass,bl=lw;
+        if(qCapGate==2)
+            for(int e2=0;e2<QChannels/2;e2++)
+                if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){
+                    const int8_t *v2=QChannelVec[2*e2];
+                    const NodeState *pn=&grid_current[nbr(x,y,z,v2[0],v2[1],v2[2])];
+                    bm+=pn->mass;bl+=loop_winding(pn);
+                }
+        /* layered meter: disequilibrium is demand competing with
+         * congestion — the refusal scales down by the cell's
+         * distance outside its dead-band instead of partitioning
+         * exempt/refused. Flux responds to the force: a balanced
+         * cell feels full backpressure, deep deficit overrides it.
+         * Flow work stays metered — the meter just reads the
+         * ledger, not only the neighborhood. */
+        if(qCapGate==2&&o->mass>1&&dens){
+            uint64_t def=bl<bm*4?bm*4-bl:(bl>bm*8?bl-bm*8:0);
+            if(def){
+                uint64_t urg=def*255/(bm*4?bm*4:1);
+                dens=dens*(uint32_t)(urg>255?0:255-urg)/255;
+            }
+        }
         if(dens&&(rand_site(si,10)&255)<(int)dens){
             /* momentum boundary exemption — a cell with a bare -p
              * neighbor is a SURFACE cell, not congested interior:
@@ -4694,22 +4724,12 @@ void moore26_tick(void){
                 qEvents[43]++;
                 continue;
             }
-            uint64_t lw=loop_winding(o);
-            /* composite band (capgate=2): BOTH edges of the ratio are
-             * evaluated over the bound neighborhood — self plus every
-             * committed partner — so the composite breathes as a unit.
-             * The per-cell premise is defeated by erosion the same way
-             * on both sides: dress spreads balanced winding outward,
-             * pinning each core cell's own lw at ~190/pair while the
-             * composite's real ratio lives in the neighborhood. */
-            uint64_t bm=o->mass,bl=lw;
-            if(qCapGate==2)
-                for(int e2=0;e2<QChannels/2;e2++)
-                    if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){
-                        const int8_t *v=QChannelVec[2*e2];
-                        const NodeState *pn=&grid_current[nbr(x,y,z,v[0],v[1],v[2])];
-                        bm+=pn->mass;bl+=loop_winding(pn);
-                    }
+            /* lw/bm/bl were hoisted above the density refusal — the
+             * composite band must be visible there for the capacitor-
+             * work exemption. Per-cell premise remains defeated by
+             * erosion: dress pins each core cell's own lw at ~190/pair
+             * while the composite's real ratio lives in the
+             * neighborhood. */
             /* momentum tilts the capacitor: high-|p| cells de-bind
              * easier — trailing structure releases into mass for
              * the p-launch to carry forward. Asymmetric breathing:
