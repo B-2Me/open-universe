@@ -4759,8 +4759,35 @@ void moore26_tick(void){
              * the product persists, not on whether content is held. */
             int cap_ok=qCapGate==2?!IS_EVEN(x,y,z)
                       :qCapGate==1?!held:1;
-            if(lw<(uint64_t)o->mass*4&&o->mass>1&&cap_ok){
-                uint32_t ev=o->mass>8?8:o->mass;
+            /* composite band (capgate=2): the mass<->structure ratio
+             * is evaluated over the bound neighborhood — self plus
+             * every committed partner — so the composite breathes as
+             * a unit. The per-cell band is defeated because erosion
+             * is distributed across all pairs while the mint is
+             * point-local. Each member cell still mints locally to
+             * its weakest held pair; the distributed response is what
+             * reaches the fixed point. */
+            uint64_t bm=o->mass,bl=lw;
+            if(qCapGate==2)
+                for(int e2=0;e2<QChannels/2;e2++)
+                    if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){
+                        const int8_t *v=QChannelVec[2*e2];
+                        const NodeState *pn=&grid_current[nbr(x,y,z,v[0],v[1],v[2])];
+                        bm+=pn->mass;bl+=loop_winding(pn);
+                    }
+            if(bl<bm*4&&o->mass>1&&cap_ok){
+                /* deficit-proportional rate (capgate=2): a relaxation
+                 * toward the band, d(deficit) ~ deficit/16 per tick —
+                 * the fixed 8/t mint can never close a large gap.
+                 * Legacy gates keep the flat 8. */
+                uint32_t ev;
+                if(qCapGate==2){
+                    uint64_t def=bm*4-bl;
+                    ev=(uint32_t)(def>>4);
+                    uint32_t cap=o->mass>>2;if(cap<1)cap=1;
+                    if(ev>cap)ev=cap;
+                    if(ev<1)ev=1;
+                } else ev=o->mass>8?8:o->mass;
                 if(ev>grid_next[si].mass)ev=grid_next[si].mass;
                 /* stale-state clamp — same hazard, fifth site. */
                 grid_next[si].mass-=ev;

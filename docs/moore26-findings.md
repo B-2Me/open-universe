@@ -6580,3 +6580,25 @@ inert, stable. Ring-vs-lane degeneracy: ringhold's two arms
 now give identical trajectories (route closure no longer
 differentiates mass migration at that seed) — flagged, the
 lane arm may have lost discriminating power.
+
+COMPOSITE BAND — first self-equilibrating bound state
+(pairband.mjs, compband.mjs, capgate=2). The capacitor's
+mass<->structure conversion now (a) evaluates the ratio over
+the bound neighborhood (self + committed partners — the
+composite is the unit of equilibrium, not the cell),
+(b) converts at deficit-proportional rate (deficit>>4 — a
+relaxation, not the flat 8/t that could never close a real
+gap), (c) mints locally onto each member's weakest held
+pair. Result on a sparse bound pair: r=0.23 -> 4.12 in
+<250t then FROZEN through t2000 (ev42 silent) — mass
+converted ~76% into binding structure and stopped at the
+band edge. Ledger conserved to 0.2%. Prior failure modes
+closed: no pump (mint persists on structure lattice), no
+seal (mass reservoir invests), no unreachable band
+(proportional rate + composite evaluation). The dense 3^3
+clump converges slower — interior cells are density-refused
+(ev28 gates them out of the mass block entirely), so
+congestion context still throttles breathing; consistent
+with doctrine (interior cells shouldn't transact while
+crowded) but it sets the equilibrium timescale for large
+composites.
