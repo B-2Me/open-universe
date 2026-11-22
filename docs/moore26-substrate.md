@@ -50,7 +50,7 @@ inversion, and a deviation-age stratigraphy (`bondTick`/`workAge`)
 that discriminates grown structure from authored fixtures —
 identity as a reconstructed formation trail, not a stored thing.
 
-See also: [fcc-substrate](fcc-substrate) (geometry),
+See also: [fcc-substrate](archive/fcc-substrate) (geometry),
 [moore26-tour](moore26-tour) (plain-language tour + open
 questions), [moore26-calibration](moore26-calibration) (units,
 ratios, and the 0.1fm question),

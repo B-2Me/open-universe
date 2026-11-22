@@ -45,16 +45,16 @@ const readingOrder = [
   { text: 'Intent', link: '/intent' },
   // — engine archive: the retired substrates stay linked as
   // provenance, below the current engine's record
-  { text: '— Archive —', link: '/qi3-findings' },
+  { text: '— Archive —', link: '/archive/qi3-findings' },
   { text: 'Meso Bridge', link: '/interference/archive/meso-bridge' },
-  { text: 'qi3 Findings', link: '/qi3-findings' },
-  { text: 'qi3 Design', link: '/qi3-design' },
-  { text: 'qi3 Overview', link: '/qi3' },
-  { text: 'qi3 Method', link: '/qi3-method' },
-  { text: 'qi3 Summary', link: '/qi3-summary' },
-  { text: 'link3 Report', link: '/link3-substrate-report' },
-  { text: 'FCC Substrate', link: '/fcc-substrate' },
-  { text: 'Knot Primer', link: '/knot-primer' }
+  { text: 'qi3 Findings', link: '/archive/qi3-findings' },
+  { text: 'qi3 Design', link: '/archive/qi3-design' },
+  { text: 'qi3 Overview', link: '/archive/qi3' },
+  { text: 'qi3 Method', link: '/archive/qi3-method' },
+  { text: 'qi3 Summary', link: '/archive/qi3-summary' },
+  { text: 'link3 Report', link: '/archive/link3-substrate-report' },
+  { text: 'FCC Substrate', link: '/archive/fcc-substrate' },
+  { text: 'Knot Primer', link: '/archive/knot-primer' }
 ]
 
 const paradoxItems = [
