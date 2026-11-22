@@ -6674,3 +6674,30 @@ equilibration ~50-100x. Species consequence: large composites
 carry a two-zone signature (active surface band, slow bulk),
 so the settled-ratio spectrum separates object SIZE from
 object EQUILIBRATION AGE — a young big object reads mass-rich.
+
+LAYERED METER — the ev28 density refusal now reads the ledger,
+not just the neighborhood. Refusal probability scales with the
+cell's distance outside its dead-band (urg = deficit/4bm on the
+0-255 draw): a balanced cell feels full backpressure, a deep
+deficit overrides it entirely. Flux responds to the force —
+linear response, replacing the boolean exempt/refused partition.
+
+3^3 clump w400/m2000, layered meter (skquick probe):
+  t500   surface=3.08  center=3.88
+  t1500  surface=3.08  center=3.97
+  t3000  surface=3.08  center=3.98
+vs the un-metered baseline's center pinned at 0.5 for 6000t.
+The interior now reaches the point-attractor r=4 in ~1.5kt and
+FREEZES there — equilibration, not drift. The surface pins at
+~3.1: a mint/erosion balance (surface leaks wound structure to
+bare-behind channels as dress; the interior can't). Two-zone
+structure survives but correctly ORDERED: bulk equilibrated,
+surface dissipative — the nature ordering, not starvation.
+
+ANOMALY: a prior boolean-exemption arm (full pass for any out-
+of-band cell) converged the surface to 3.3 but left the center
+pinned at 0.5 for 6000t — the exemption should have admitted it
+unconditionally. Suspect an upstream gate (ev31 mode saturation,
+checked before the density block) or an interaction not yet
+isolated. Logged for forensic follow-up; the layered build does
+not exhibit it.
