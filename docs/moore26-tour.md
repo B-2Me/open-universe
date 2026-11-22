@@ -177,12 +177,18 @@ knob — a real elastic coefficient. Mass conserved exactly in all
 arms.
 
 **Fixture lesson that became physics**: the mass⇄winding
-capacitor means a cell holding *both* mass and winding bleeds one
-into the other — a real conversion that reads exactly like a leak
-in a mass-only audit. Mass lives on odd cells; winding lives on
-even conduits; edge-element press keeps them from ever meeting.
-The sublattice separation isn't bookkeeping pedantry — it's what
-keeps the ontology clean.
+capacitor means a cell holding *both* mass and winding can
+convert one into the other — a real exchange that reads exactly
+like a leak in a mass-only audit. The exchange is now a true
+two-way equilibrium: evaluated over the bound neighborhood and
+driven at a deficit-proportional rate (capgate=2), a mass-rich
+composite invests into binding structure until the ratio closes
+(~76% of rest mass → bonds, r→4.12, then silence) — the
+substrate's mass-defect mechanism, measured. Winding still only
+*persists* as structure on the odd lattice — even cells unwind
+it into radiation — so the conversion is parity-gated: the
+sublattice separation isn't bookkeeping pedantry, it's what
+decides whether a minted bond is structure or a photon.
 
 ## Emergent vs authored — the honesty table
 

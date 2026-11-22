@@ -11,11 +11,11 @@ needs curve/systematics; **open** = not yet attempted.
 
 | nature observable | how nature measures it | substrate analog | status |
 |---|---|---|---|
-| charge/mass radius (~0.84 fm proton) | elastic e-p form factor slope | bound-object radial profile (packet cloud + committed skeleton) | **done**: bound ring r≈3–4 links ≈0.3–0.4 fm |
+| charge/mass radius (~0.84 fm proton) | elastic e-p form factor slope | bound-object radial profile (packet cloud + committed skeleton) | **done (improved)**: committed shells to r~6–13 (banded by parity), rms ~2.9–4.1 links ≈0.29–0.41 fm under w800 driven + catch4 — extent is recruitment-tunable, mechanism = radiative self-seeding |
 | form factor F(q²), diffraction minima | angular distribution of elastic scattering | probe scattering vs momentum transfer q (b ↔ q via uncertainty) | open — needs σ(b) curve then Fourier map |
 | constituent count (3 quarks) | DIS, baryon counting | bound-cloud clump census | **done (null)**: congestion artifact, no fixed count |
 | constituent composition | parton distribution functions | nu-inventory of bound cloud | **done**: mixed-nu inventory persists 60+t |
-| mass:structure ratio (binding) | mass defect | loop_winding/mass equilibrium in the 4m–8m capacitor band | **done**: self-tunes into band; ratio measurable |
+| mass:structure ratio (binding) | mass defect | loop_winding/mass equilibrium in the 4m–8m capacitor band | **done (measured equilibrium)**: capgate=2 composite-band — bound pair converges r=0.23→4.12 in <250t, frozen through t2000; ~76% of rest mass invests into bonds — the mass-defect direction runs as measured relaxation |
 | internal angular momentum (spin ½) | polarization, sum rules | bound-ring net L (persistent circulation) | **done**: L_z≈−3900 sustained; isotropy→coherent L |
 
 ## B. Spectral observables (what the object radiates)

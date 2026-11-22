@@ -210,7 +210,11 @@ Ordered by evidential weight if it landed:
    `E·T = 256` without a gate imposing it — a knot that ticks at
    its own Compton rate.
 4. **A mass ratio between two stable species** — the substrate's
-   m_p/m_e equivalent. Needs a second particle species first.
+   m_p/m_e equivalent. Species candidates now exist: the shelter
+   hierarchy gives two stability classes (1-route = decays under
+   the baryon rule, 3-family = stable under both), and the
+   composite band sets each object's rest mass where its ratio
+   closes. A two-species mass ratio is now measurable.
 5. **The T⁴ blackbody law emerging** from mint statistics rather
    than an authored rate.
 
