@@ -352,6 +352,7 @@ static int qRecoilLaw=4;   /* 0 = legacy flat minted ±1 confirm kick.
     * bookkeeping records (incipNu 0x40) clear the ledger without
     * force, acks or thermalized expiry — paperwork, not offers. */
 static int qCatchGate=16;
+static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity */
 static int qAxialCatch=0;
 static int qIncipTtl=6;   /* arbitration window — how many ticks an
      * unconfirmed offer stands before the vacuum reclaims it to
@@ -4748,7 +4749,17 @@ void moore26_tick(void){
             int held=0;
             for(int e2=0;e2<QChannels/2;e2++)
                 if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){held=1;break;}
-            if(lw<(uint64_t)o->mass*4&&o->mass>1&&!held){
+            /* capacitor gate — 0: legacy open pump (pre-regression);
+             * 1: held-exempt (drain fix); 2: parity-gated — the mint
+             * lands on the weakest committed pair, which only persists
+             * on the structure lattice. Even cells unwind it straight
+             * into emission (the pump); odd cells accumulate it into
+             * bond depth, so the lw=4*mass band becomes reachable —
+             * mass reservoir can invest into shelter. Gate on where
+             * the product persists, not on whether content is held. */
+            int cap_ok=qCapGate==2?!IS_EVEN(x,y,z)
+                      :qCapGate==1?!held:1;
+            if(lw<(uint64_t)o->mass*4&&o->mass>1&&cap_ok){
                 uint32_t ev=o->mass>8?8:o->mass;
                 if(ev>grid_next[si].mass)ev=grid_next[si].mass;
                 /* stale-state clamp — same hazard, fifth site. */
@@ -5392,6 +5403,7 @@ void moore26_ground_floor_set(int v){qGroundFloor=v;}
 void moore26_confirm_cap_set(int v){qConfirmCap=v;}
 void moore26_recoil_law_set(int v){qRecoilLaw=v<0?0:v>7?7:v;}
 void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
+void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
 void moore26_mode_ledger_set(int v){qModeLedger=v;}

@@ -1,0 +1,65 @@
+# Moore26 — Mechanic Context Audit
+
+Every mechanic is written as a global rule but is only *licensed* in a
+local context. Pathologies measured so far are all the same failure
+mode: a rule applied outside its domain. The contexts are not authored
+switches — they are emergent attractors set by other mechanics
+(the ~190/pair pinning floor redefines every threshold near it).
+
+## Transport & absorption layer
+
+| mechanic | licensed context | inversion (rule out of context) |
+|---|---|---|
+| packet transport | edge channels on the EVEN sublattice only (IS_EVEN gate; edge hops preserve x+y+z parity) | odd structure cells are dark to direct flux — can't be probed or fed by packets |
+| offer arming (catch roll) | arriving quantum × receptive site; lvl from site_level + axial-catch | fully-committed cells refuse via occupancy — the most resonant targets are deaf |
+| incip→winding confirm | armed offer | structure grows ONLY by external supply — internal reservoir can't self-invest under gate1 |
+| spec_mem (incipNu park) | absorbed quantum becomes stim-eligible offer | parks dominate in the EMITTER's own halo — self-recapture; coupling to a partner ~0 |
+
+## Structure layer
+
+| mechanic | licensed context | inversion |
+|---|---|---|
+| commit (min pair ≥ 32) | bidirectional accumulated traffic | ≥3 pairs = resonant body; 1-2 pairs = lane (no stim, no body physics) |
+| site_unwind (shed weakest pair) | ANY cell — but product differs: even→packet radiation, odd→conserved rewinding | same unwind is RADIATION on one lattice, redistribution on the other — parity splits the meaning |
+| capacitor (mass⇄winding band) | mint must persist (structure lattice) AND outpace distributed erosion | pump on even (mint→emission); on odd it's maintenance funding — the lw=4·mass band is UNREACHABLE because erosion dilutes all pairs while mint lands on one |
+| mass tax (ev43, radiative) | bare unsheltered mass | confine > pinning floor (~190) → never engages → treated-as-bare by accident |
+| ground floor (tv≥512) | protects committed volume | pins de-excitation mid-ladder; 3-pair objects equilibrate ~1022 (≈2×floor) |
+| erosion/dress dilution | every wound cell sheds weakest pair → balanced min drifts to ~170-190 | the pinning floor is the effective threshold — every authored gate ≥190 is silently dead |
+
+## Dynamics layer
+
+| mechanic | licensed context | inversion |
+|---|---|---|
+| momentum/recoil | booked per-pair on the RECEIVING cell | recoil on even conduits can't become motion (odd cells hop, even don't) |
+| mass hops (eff_dd) | mass follows winding gradient | sealed mass parks → ring/lane degeneracy (route closure no longer differentiates) |
+| stim (nu==gap→clone+recoil) | resonator (≥3 pairs) + armed in-band offer + spec_mem + funding (released≥nu) | lane: no stim; range: contact-only (quanta thermalize ~2-8 cells); under-funded: transmits, no gain (population-inversion analog) |
+| string tension | stretched committed tube | bank drains via restoration kicks — force exists only while bank is funded |
+| occupation repartition | crowded channels redistribute nu | driven/precipitating medium — not yet the equilibrium Boltzmann analog |
+
+## The pattern
+
+1. **Context predicates already exist in the architecture** — parity,
+   commitment depth, resonator size, funding. The fix is never a new
+   global knob; it's wiring the rule to the predicate that licenses it.
+   (capgate=2 does this for the capacitor: conversion where product
+   persists.)
+
+2. **Thresholds interact with attractors.** Any gate measured against
+   an emergent floor (pinning ~190, ground floor 512, commit 32) must
+   be calibrated against the attractor's actual value, not the nominal
+   one — confine=200 was dead doctrine until set to 128.
+
+3. **Inversions are sign flips at context boundaries**: stim recoil
+   pulls toward source where radiation pushes away; the capacitor is a
+   battery where product persists and a drain where it doesn't; unwind
+   is radiation on even, redistribution on odd. Same register, opposite
+   physics — the sign is set by the sublattice/state, not the rule.
+
+4. **The remaining open context**: the capacitor's band premise
+   (local mass⇄winding ratio → fixed point) is defeated in EVERY
+   context measured — erosion is spatially distributed, the mint is
+   point-local. Either the band must be evaluated over the bound
+   object's neighborhood (the composite's lw, not the cell's), or the
+   capacitor is fundamentally a maintenance flow and the doctrine
+   should be restated: mass→structure conversion = investment funding
+   erosion, not equilibration.
