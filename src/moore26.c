@@ -356,6 +356,9 @@ static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity
 static int qRecon=0;     /* reconnection settlement quantum/tick on
      * competing held pairs — the crowding-licensed decay channel
      * (Vinen analog): per-cell rate ~ (nHeld-1)*qRecon */
+static int qReconRad=0;  /* settlement product: 0=mass (re-parked),
+     * 1=radiation — annihilation emits a quantum down the dying
+     * pair's own route; energy leaves the region like sound */
 static int qAxialCatch=0;
 static int qIncipTtl=6;   /* arbitration window — how many ticks an
      * unconfirmed offer stands before the vacuum reclaims it to
@@ -4683,10 +4686,33 @@ void moore26_tick(void){
                 grid_next[si].winding[2*e]-=d;
                 grid_next[si].winding[2*e+1]-=d;
                 drew+=2*d;
+                if(qReconRad){
+                    /* annihilation product = RADIATION: the losing
+                     * pair's content leaves as a quantum down its own
+                     * route — the sound wave a vortex segment emits.
+                     * Edge pairs only have live channels; face/corner
+                     * draws and saturated routes fall back to heat —
+                     * anonymous residue that can't re-buy structure. */
+                    int ch=-1;
+                    if(e>=3&&e<=8){
+                        if(grid_next[si].packet[2*e]<255)ch=2*e;
+                        else if(grid_next[si].packet[2*e+1]<255)ch=2*e+1;
+                    }
+                    if(ch>=0){
+                        grid_next[si].packet[ch]++;
+                        grid_next[si].packetNu[ch]=(uint8_t)d;
+                        grid_next[si].packetBorn[ch]=(uint8_t)qTick;
+                        grid_next[si].packetPar[ch]=(ch&1)?-1:1;
+                        if(grid_next[si].packet[ch]==1)
+                            grid_next[si].packetGen[ch]=0;
+                    } else grid_next[si].heat++;
+                }
             }
             if(drew){
-                uint32_t m=grid_next[si].mass+drew;
-                grid_next[si].mass=(uint16_t)(m>65535?65535:m);
+                if(!qReconRad){
+                    uint32_t m=grid_next[si].mass+drew;
+                    grid_next[si].mass=(uint16_t)(m>65535?65535:m);
+                }
                 jrn(si,-1,61,(int32_t)drew);
                 qEvents[29]++;
                 continue;
@@ -5533,6 +5559,7 @@ void moore26_recoil_law_set(int v){qRecoilLaw=v<0?0:v>7?7:v;}
 void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
 void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
+void moore26_reconrad_set(int v){qReconRad=v?1:0;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
 void moore26_mode_ledger_set(int v){qModeLedger=v;}

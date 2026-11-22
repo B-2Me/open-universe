@@ -6736,3 +6736,21 @@ KERNEL is right; the asymptote needs the product to evacuate —
 settlement->packet (sound analog, radiates out of the region)
 or mass-flight transport would prevent re-inflation. Options
 recorded, not yet chosen.
+
+SETTLEMENT PRODUCT VARIANT (qReconRad) — the annihilation
+product doctrine, context-split. Band condensation re-parks to
+mass (composite keeps the energy); competition settlement
+RADIATES — each losing pair emits a quantum down its own dying
+route (edge pairs; saturated/face/corner draws fall to heat).
+Verified: mass never re-parks (44-50k vs 218k mass-product),
+L thins deeper (22% vs 9.5%), and the plateau is now the
+SKELETON not re-inflation — every node pruned to its strongest
+route. Reading vs nature: their L counts vortex lines above
+the condensate's uniform background — our one-pair-per-node
+residual is the same kind of object (minimum held position).
+The right substrate-L is EXCESS committed depth (pairs beyond
+the first), which the settlement does drive down. Side
+observable: the radiation product builds a free packet sea
+(862k-1.07M sub-commit nu-dust in a sealed box) — the phonon
+bath annihilation produces; in an open box it exits, sealed it
+should thermalize to heat.
