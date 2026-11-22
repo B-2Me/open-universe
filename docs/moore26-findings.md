@@ -6526,3 +6526,25 @@ still takes zero. Stability classes by topology: routeless
 rule; the 3-family bound mass is the lightest carrier of its
 class and cannot shed it, exactly the baryon-vs-meson
 pattern in nature.
+
+STIM-ATTRACTION: mechanism real, coupling measured ~zero
+(cohesion.mjs, chain.mjs, recoil tests). The microscopic
+pieces are all verified: stim fires iff nu==gap (injection,
+100% selective), books momentum[pair]=-nu toward the source
+per event, requires >=3 committed pairs to be a resonator
+(a single pair is a lane, not a body). But NATURAL exchange:
+two driven resonant emitters at r=4-6 produced ZERO stim
+events in 1500t (spec_mem=255); a 5^3 fully-resonant clump
+produced 1 event in 800t and no net inward momentum. Chain
+diagnosis: packets DO reach partner regions (nu100 in box
+census) and spec-mem parks constantly (ev71=8520) — but
+parking happens in the emitter's own halo (self-recapture),
+and parked offers almost never route through the stim
+confirm path. The substrate's radiation is CONTACT-RANGE:
+quanta thermalize into the local dress within ~2-8 cells.
+CONCLUSION: stim-mediated attraction exists mechanically
+but is negligible at any measurable timescale — it is NOT
+the substrate's gravity channel. The gravity analog remains
+the well-gradient mechanism (qWellPush, mutual attraction
+previously measured) — a field-mediated channel, not
+quantum-exchange. Logged as honest null, mechanism intact.
