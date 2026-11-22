@@ -6630,3 +6630,27 @@ all (its neighborhood r was already ~3). The binding ratio
 sees only committed content — dress is free content, not
 bonds. Deep seeds that LOOK structure-rich are often
 dress-rich instead; the object itself is usually near-band.
+
+SPECIES SIGNATURE — the dead-band is a spectrum, not a point
+(species.mjs, interior.mjs, capgate=2). Settled neighborhood
+ratio bl/bm encodes object structure:
+  single cells (all w, all pair counts): r = 4.00 EXACTLY
+  2-cell reciprocal: ~5.0, members asymmetric (6.0 / 4.0)
+  3-cell chain: 4.33 (interior member sees more neighbors)
+  3^3 clump: TWO-ZONE — surface ~5-6.4 equilibrated,
+             interior frozen at birth ratio (0.6-138)
+The band's lower edge (4.0) is the universal attractor for
+point objects; EXTENT enriches the settled ratio via the
+partner-sum, so size/dimensionality is legible in the
+equilibrium — a species observable.
+
+INTERIOR SCREENING (timescaling candidate #1): interior
+cells of a dense clump are congestion-refused (ev28 ~7k/kt)
+but NOT dead — interior drift measured ~0.1-0.3 ratio/kt
+vs surface ~250t convergence: equilibration ~50-100x slower
+through the bulk. The interior equilibrates via the surface
+mediated channel — a real screening timescale, not an
+authored wall. Physical reading: bulk interiors are
+transaction-shielded; surface is the active boundary.
+For timescaling work this is the candidate object — its
+interior relaxation rate is the measurable.
