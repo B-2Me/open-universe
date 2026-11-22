@@ -6489,3 +6489,22 @@ exists in flight, not just as a geo_gap number. Soft tail
 at nu~8-9 constant across all drives (dress-edge emission
 below the line). Ledger note: driven pump is an authored
 instrument — the line law itself is engine physics.
+
+STIMULATED EMISSION — spectral closure measured (stim-inject,
+emit-halo, stimtest). The engine's stim path: an offer whose nu
+matches the receiver's geo_gap is consumed NOT as a deposit but
+as a trigger — shed rungs until released>=nu, then emit TWO
+phase-locked quanta at nu (1 in -> 2 out = gain), emitter recoils
+TOWARD the stimulus (gain-medium attraction); under-funded (near
+ground) -> transmits. DIRECT INJECTION (bypasses propagation):
+one armed offer at the receiver -> ev17 fires IFF injNu==gap:
+w400+nu100 -> 1, w400+nu50 -> 0, w200+nu50 -> 1, w200+nu100 ->
+0. 100% selective, 1-in-1-event. BEAM LEVEL (1500t, r=4): the
+nu=100 halo reaches r~8; resonant receiver caught ev17=1,
+detuned caught 0 — consistent but sparse flux. Halo profile:
+nu=100 line decays ~26->6 over r=1..8; nu=4 shed fragments at
+r=1; soft nu~8 tail everywhere. Spectroscopy complete in both
+directions: structure sets the line (w/4, 4 points verified on
+in-flight quanta) AND the medium responds only at the line
+(stim iff in-band) — emission and absorption share the spectrum
+as nature requires.
