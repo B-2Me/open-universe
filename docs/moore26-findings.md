@@ -6473,3 +6473,19 @@ earlier lumps were uncommitted-or-transport-sited drains.
 This gives the substrate its first stationary bound object;
 the meniscus picture is realized as commit-threshold
 shelter rather than a continuous capacitor.
+
+DIRECT EMISSION SPECTROSCOPY (emitspec.mjs). Previous runs
+failed because the source de-excited through its whole comb
+(minW 400->63 in 250t — the cascade IS real: a free emitter
+emits a descending staircase, sparse incips/packets at every
+rung). Driven emitter holds the level: harness tops winding
+back to wT each tick; emitted quanta censused in-flight in
+shell r=[2,10], packets weighted count*nu. RESULT — the
+line law measured on the quanta themselves, four points:
+w300->nu75, w400->nu100, w500->nu125, w600->nu150 — each
+the top-3 bin at predicted value exactly. w=400 emits
+nu=100 = 140 MeV at eps=1.4MeV: the pion-mass quantum
+exists in flight, not just as a geo_gap number. Soft tail
+at nu~8-9 constant across all drives (dress-edge emission
+below the line). Ledger note: driven pump is an authored
+instrument — the line law itself is engine physics.
