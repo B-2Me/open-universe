@@ -6438,3 +6438,38 @@ anchors now: r_break 12 links~1.2fm, sigma 64u/link~0.9
 GeV/fm, lambda_well ~16 links~1.4fm pion range, emission
 scale w=400 -> 140 MeV — fracture, geometric and
 spectroscopic classes all pointing at l=0.1fm eps=1.4MeV.
+
+GROUND STATE FOUND — shelter doctrine unified (drain-diag,
+shelter-census, parity tests). Composite stability audit:
+every bound structure drifted mass->winding->heat with no
+fixed point; the capacitor's nominal [4,8] band never held.
+DIAGNOSIS: the ev42 capacitor-evap branch (52f08e9, added as
+accretion's missing inverse) never checked shelter — it
+drained mass on fully committed routes, and its own deposit
+diffused into the dress before crossing thresholds, so the
+pump never closed (core min pair pinned ~190 vs qConfine=200).
+Event attribution: drain was 100% ev42; shed direction ev29
+never fired (capacitor was a one-way pump). REGRESSION
+HISTORY: a5edce7's doctrine "bare mass evaporates,
+bidirectional routes shelter it" gave stable bound mass;
+52f08e9 bypassed it. FIX: capacitor evap now gated on "no
+committed bidirectional pair" (min(w pair)>=qCommitMin on
+both directions) — the same commit threshold its receiver
+check already uses. Mass on a committed route persists;
+routeless mass bleeds — one rule for both drains.
+MEASURED POST-FIX (sheltertest.mjs): sheltered lump m=2000
+w=300x12 held m>=1999/400t, ev42=0. PARITY LAW (paritytest):
+the two sublattices differ — ODD cells hold structure
+perfectly (m=2000 w=3600 h=0 pk=0 flat through 800t = the
+first durable composite measured); EVEN transport cells
+radiate their dress (~2.4u/t winding->heat+packets) though
+mass still holds. The structure lattice conserves; the
+transport lattice radiates — matches the engine comment
+"odd cells hold structure; unwound energy stays wound."
+CONSEQUENCE: a durable composite = mass + committed winding
+on odd-sublattice sites. The evaporation deviation ("bare
+lumps ~30%/800t") is resolved as mechanism, not physics —
+earlier lumps were uncommitted-or-transport-sited drains.
+This gives the substrate its first stationary bound object;
+the meniscus picture is realized as commit-threshold
+shelter rather than a continuous capacitor.

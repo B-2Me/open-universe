@@ -431,6 +431,9 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | relocation crystallizes | point mass on a wound route hops exactly once then freezes: [31,766,0...] stable 400t+; no circulation — relocation is a stall-prone handoff | ringhold.mjs |
 | knot mass distribution | ~60% of a lump's mass sits on odd/conduit cells ADJACENT to the route, not on the wound cells (donation rule pk>>2 to odd neighbors) | ringhold.mjs struct-vs-tot |
 | confinement protects committed fraction | point mass on route, confine on: sheltered 797 holds perfectly; off-route unwound mass evaporates 2048->1896/600t | ringhold.mjs |
+| capacitor drain regression | ev42 mass->winding branch (52f08e9) bypassed shelter: every composite bled through the nominal [4,8] band; deposit diffused to dress before crossing threshold (core min pair pinned ~190<200); ev29 shed never fired — one-way pump | drain-diag.mjs |
+| committed-route persistence | capacitor evap gated on "no committed pair (min>=qCommitMin)": sheltered lump m=2000 w=300x12 held >=1999/400t, ev42=0; routeless mass still bleeds — one drain rule | shelter-census.mjs |
+| sublattice parity law | ODD cells: m=2000 w=3600 h=0 pk=0 flat 800t (first durable composite); EVEN transport cells radiate dress ~2.4u/t winding->heat+pk, mass holds | shelter-parity.mjs |
 | closure vs openness | distributed M=512x8, confine on: ring struct 3840 stable; lane endpoint drains 524->450@600t (~12%/tick) — topological protection real but second-order (one marginal cell) | ringhold.mjs dist arms |
 | cavity interior conservation | closed shell, confine on: inM -1057 == inH +1057 exactly — decay products stay where they die; heat never diffuses so shell topology invisible to immobile products | cavityhold.mjs |
 | radiative confinement decay | bare-mass evaporation now mints a packet on a random edge channel (heat fallback) — mobile products make closed-vs-open geometry physically meaningful | moore26.c ~4232 |

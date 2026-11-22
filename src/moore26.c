@@ -4741,8 +4741,14 @@ void moore26_tick(void){
              * committed pair. mass ⇄ winding is a capacitor, not a
              * sink — the knot breathes instead of eating the box.
              * The fixed point is set by ambient supply vs evaporation,
-             * not by total box energy. */
-            if(lw<(uint64_t)o->mass*4&&o->mass>1){
+             * not by total box energy. Mass on ANY committed route is
+             * exempt — the capacitor drains only content no committed
+             * pair holds (the "exists only committed" doctrine, at the
+             * same qCommitMin threshold the receiver check uses). */
+            int held=0;
+            for(int e2=0;e2<QChannels/2;e2++)
+                if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){held=1;break;}
+            if(lw<(uint64_t)o->mass*4&&o->mass>1&&!held){
                 uint32_t ev=o->mass>8?8:o->mass;
                 if(ev>grid_next[si].mass)ev=grid_next[si].mass;
                 /* stale-state clamp — same hazard, fifth site. */
