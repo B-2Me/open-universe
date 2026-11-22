@@ -6508,3 +6508,21 @@ directions: structure sets the line (w/4, 4 points verified on
 in-flight quanta) AND the medium responds only at the line
 (stim iff in-band) — emission and absorption share the spectrum
 as nature requires.
+
+SHELTER HIERARCHY — meson/baryon stability classes measured
+(shelter-class.mjs, journal kind60 attribution). With
+evap_shift=1 the mass tax radiates routeless mass; shelter
+exempts committed-route sites. CRITICAL threshold note:
+committed pairs pin at ~190 by dress-erosion equilibrium —
+confine=200 leaves EVERYTHING unsheltered (all arms bleed
+equally, null); confine=128 engages the doctrine. At
+confine=128: vol=0 (meson rule, 1 route shelters) -> bare
+mass bleeds 383 kind60 events (m1500->1117), 1-route object
+takes ZERO tax (m=1500), 3-family ~zero. vol=1 (baryon rule,
+all 3 plane families required) -> bare bleeds, THE 1-ROUTE
+OBJECT NOW DECAYS (154 events, m1500->1346), the 3-family
+still takes zero. Stability classes by topology: routeless
+< 1-route < 3-family — the substrate's first real selection
+rule; the 3-family bound mass is the lightest carrier of its
+class and cannot shed it, exactly the baryon-vs-meson
+pattern in nature.
