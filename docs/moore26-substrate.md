@@ -57,7 +57,7 @@ ratios, and the 0.1fm question),
 [moore26-findings](moore26-findings) (phenomenology),
 [moore26-constants](moore26-constants) (measured constants),
 [transaction-ledger](transaction-ledger) (mechanics), and the
-[rules reference](/data/ref/moore26-rules.html).
+[rules reference](/ref/moore26-rules.html).
 
 ## Reference visualizations
 

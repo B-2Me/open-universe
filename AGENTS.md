@@ -225,7 +225,7 @@ alignment scheme changes again.
   text — served as static files); `docs/refs/` = our ANALYSIS
   pages of external material (rendered, end in a
   `## Substrate mappings (moore26)` section, linked `/refs/...`);
-  `docs/public/data/ref/` = internal published references
+  `docs/public/ref/` = internal published references
   (generated engine-rules HTML). External source files belong in
   library, not beside their analysis pages.
 - `src/moore26.c` — the 0.1fm/node engine (26-neighbor Moore
