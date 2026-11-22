@@ -6610,3 +6610,23 @@ congestion context still throttles breathing; consistent
 with doctrine (interior cells shouldn't transact while
 crowded) but it sets the equilibrium timescale for large
 composites.
+
+TWO-WAY CAPACITOR COMPLETE (condense2.mjs, nbratio.mjs, capgate=2).
+The structure->mass direction needed its own mechanism, not
+site_unwind: unwind is bond DISSOLUTION machinery (emission/
+translation) that rightly refuses reciprocal-closed routes (ev41)
+and is rotation-rate-throttled. Condensation is a different
+context: draw the DEEPEST held pair's surplus depth -> mass,
+floored at qCommitMin so route topology survives, proportional
+to neighborhood surplus (>>4). MEASURED: bound pair r=15 ->
+8.05 in ~375t then frozen through t875 (ev29 silent) — the
+upper band edge is a real attractor. Both directions now
+converge into the dead-band [4,8]: mass-rich composites
+invest (r->~4), structure-rich condense (r->~8).
+SUBTLETY (nbratio): surplus winding erodes to uncommitted
+dress faster than deep structure can condense — a w1500
+single cell's "excess" never counted in the binding ratio at
+all (its neighborhood r was already ~3). The binding ratio
+sees only committed content — dress is free content, not
+bonds. Deep seeds that LOOK structure-rich are often
+dress-rich instead; the object itself is usually near-band.

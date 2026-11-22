@@ -4695,6 +4695,21 @@ void moore26_tick(void){
                 continue;
             }
             uint64_t lw=loop_winding(o);
+            /* composite band (capgate=2): BOTH edges of the ratio are
+             * evaluated over the bound neighborhood — self plus every
+             * committed partner — so the composite breathes as a unit.
+             * The per-cell premise is defeated by erosion the same way
+             * on both sides: dress spreads balanced winding outward,
+             * pinning each core cell's own lw at ~190/pair while the
+             * composite's real ratio lives in the neighborhood. */
+            uint64_t bm=o->mass,bl=lw;
+            if(qCapGate==2)
+                for(int e2=0;e2<QChannels/2;e2++)
+                    if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){
+                        const int8_t *v=QChannelVec[2*e2];
+                        const NodeState *pn=&grid_current[nbr(x,y,z,v[0],v[1],v[2])];
+                        bm+=pn->mass;bl+=loop_winding(pn);
+                    }
             /* momentum tilts the capacitor: high-|p| cells de-bind
              * easier — trailing structure releases into mass for
              * the p-launch to carry forward. Asymmetric breathing:
@@ -4721,14 +4736,46 @@ void moore26_tick(void){
                     }
                 }
             }
-            if(lw>(uint64_t)o->mass*(8-mtilt)){
+            if(bl>(uint64_t)bm*(qCapGate==2?8:(8-mtilt))){
                 /* ROTATION-TIME rate limit — a bound state translates
                  * by RE-WINDING at the displaced position, and the
                  * wound pattern needs ~tau (measured ~100t) to rotate
                  * one cell over. Shed faster than ~1/128t and the knot
                  * tears at ~c; this gate keeps the drift inside the
                  * measured coherence band (v << c, not v ~ c) */
-                if(mtilt&&(rand_site(si,22)&127)!=0)continue;
+                /* the 1/128 rotation-time gate protects TRANSLATING
+                 * knots (de-bind for re-wind at the displaced site). */
+                if(qCapGate!=2&&mtilt&&(rand_site(si,22)&127)!=0)continue;
+                if(qCapGate==2){
+                    /* CONDENSATION — the composite's structure->mass
+                     * direction. NOT site_unwind: unwind takes a bond
+                     * APART (and rightly refuses reciprocal-closed
+                     * routes — that's emission/translation machinery).
+                     * Condensation spends surplus bond DEPTH instead:
+                     * draw the DEEPEST held pair toward the band,
+                     * floored at qCommitMin so the route's topology
+                     * survives. Deficit-proportional (surplus>>4),
+                     * ledger-conserving: -2*draw winding, +2*draw mass. */
+                    int be=-1;uint32_t bmax=(uint32_t)qCommitMin;
+                    for(int e=0;e<QChannels/2;e++){
+                        uint32_t m2=grid_next[si].winding[2*e]<grid_next[si].winding[2*e+1]
+                                   ?grid_next[si].winding[2*e]:grid_next[si].winding[2*e+1];
+                        if(m2>bmax){bmax=m2;be=e;}
+                    }
+                    if(be<0)continue;
+                    uint64_t sur=bl-bm*8;
+                    uint32_t draw=(uint32_t)(sur>>4);
+                    uint32_t room=bmax-(uint32_t)qCommitMin;
+                    if(draw>room)draw=room;
+                    if(draw<1)draw=1;
+                    grid_next[si].winding[2*be]-=draw;
+                    grid_next[si].winding[2*be+1]-=draw;
+                    uint32_t m=grid_next[si].mass+draw*2;
+                    grid_next[si].mass=(uint16_t)(m>65535?65535:m);
+                    jrn(si,-1,61,(int32_t)(draw*2));
+                    qEvents[29]++;
+                    continue;
+                }
                 uint32_t shed=site_unwind(x,y,z,si);
         if(shed)jrn(si,-1,61,(int32_t)shed);
                 if(!shed)continue;
@@ -4759,22 +4806,6 @@ void moore26_tick(void){
              * the product persists, not on whether content is held. */
             int cap_ok=qCapGate==2?!IS_EVEN(x,y,z)
                       :qCapGate==1?!held:1;
-            /* composite band (capgate=2): the mass<->structure ratio
-             * is evaluated over the bound neighborhood — self plus
-             * every committed partner — so the composite breathes as
-             * a unit. The per-cell band is defeated because erosion
-             * is distributed across all pairs while the mint is
-             * point-local. Each member cell still mints locally to
-             * its weakest held pair; the distributed response is what
-             * reaches the fixed point. */
-            uint64_t bm=o->mass,bl=lw;
-            if(qCapGate==2)
-                for(int e2=0;e2<QChannels/2;e2++)
-                    if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){
-                        const int8_t *v=QChannelVec[2*e2];
-                        const NodeState *pn=&grid_current[nbr(x,y,z,v[0],v[1],v[2])];
-                        bm+=pn->mass;bl+=loop_winding(pn);
-                    }
             if(bl<bm*4&&o->mass>1&&cap_ok){
                 /* deficit-proportional rate (capgate=2): a relaxation
                  * toward the band, d(deficit) ~ deficit/16 per tick —
