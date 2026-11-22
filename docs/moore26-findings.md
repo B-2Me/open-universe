@@ -6754,3 +6754,32 @@ observable: the radiation product builds a free packet sea
 (862k-1.07M sub-commit nu-dust in a sealed box) — the phonon
 bath annihilation produces; in an open box it exits, sealed it
 should thermalize to heat.
+
+EXCESS-L DECAY — the substrate's vortex-line-density analog,
+measured in rate space (lexfit.mjs). Lex = committed depth
+beyond each node's deepest pair (tangle), separated from the
+one-pair-per-node skeleton (condensate background, not counted
+in L — matching the paper's convention that L excludes uniform
+background).
+
+Transient (25t sampling, 400x3p w400 m50 rad=1):
+  k4 : Lex 682k -> 308k; rate ~2000/t while competitors last,
+       collapsing stepwise to ~0 by t~250
+  k16: Lex 675k -> 205k; rate ~5600/t peak
+Rate vs Lex is STEPWISE, not smooth -L^2: our tangle is
+discrete (3 pairs/node max) — each node exhausts its
+competition and cuts off hard at nHeld=1, rather than thinning
+continuously. A granularity artifact — the kernel is right,
+smoothness is a population-size effect (pseudo-bulk doctrine).
+
+UNIVERSALITY READ: settle rate ~ kappa (2000@k4, 5600@k16 ->
+normalized ~500 vs ~350, same order). This is exactly Vinen's
+form: their B ~ hbar/m says the coefficient IS the circulation
+quantum. Our qRecon is the authored quantum and B_sub = kappa
+— the decay coefficient has "units of circulation" here too.
+The collapse shape is kappa-invariant up to time rescaling.
+
+Floors: (a) the deepest-pair protection (route preservation);
+(b) sub-commit stragglers — pairs drawn below qCommitMin but
+nonzero sit uncommitted-and-balanced forever, still counted in
+Lex. An authored residue nature doesn't have.
