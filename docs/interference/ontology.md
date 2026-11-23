@@ -26,10 +26,19 @@ harness measurement; nothing is an authored force unless flagged.
 the substrate's only substance.
 
 **Deviation = winding.** A signed, per-channel circulation count —
-the record of departure from empty. It comes in two grades that
-magnitude alone hides: *wear* (traffic scars, no provenance) and
-*committed bonds* (timestamped structure). The deviation-age
-spectrum (`bondTick` distribution) discriminates them — measured.
+the record of departure from empty. It comes in grades that
+magnitude alone hides: *wear* (traffic residue, no provenance),
+*committed bonds* (timestamped structure — `bondTick`), and *scar
+memory* (annihilation residue, provenance-tagged by `scarPar`'s
+validity bit). The deviation-age spectrum discriminates grown from
+authored structure; the tag discriminates scar from wear. The
+measured rule — learned the expensive way, twice — is that
+**record type is provenance, and depth cannot carry it**: when
+the pair-production gate read bare face-channel depth as a scar,
+every committed conduit at a dense boundary became a mass fountain
+(the parity drift was this bug's signature). The same confusion
+once let ledger-only incipients (`incipNu==0`) masquerade as real
+offers. Type needs a register, not a threshold.
 
 **Quanta = packets.** `{count, nu, parity, born}` riding the 12 edge
 channels of the even sublattice. `nu` is one register carrying both
@@ -100,6 +109,18 @@ object as a bubble-chamber track.
 - **Motion**: bare mass relays under momentum (complete handoff);
   committed structure cannot hop — the speed-structure exclusion
   (a wound knot can't dwell to form AND can't move while wound).
+- **Annihilation ↔ production**: opposite-`bondPar` masses sharing
+  a conduit cancel; the burn lands as a *tagged* scar on the
+  conduit's face channel with the chirality recorded per direction.
+  A tagged scar ≥64 with empty odd neighbors re-splits into a
+  mirrored pair — the parity record is replayed exactly once, then
+  spent. Untagged deep records are ledger, not stored energy.
+- **Quantized existence, continuous amplitude**: the quenched
+  defect gas is a population of singleton committed lanes — each
+  exists or doesn't (topological), while its depth runs
+  continuously (32→400+). The substrate's "quantum" of structure
+  is the lane, not its amplitude; pair count isn't conserved —
+  settlement and friction set the census.
 
 ## What the substrate does not have (honest list)
 
@@ -112,3 +133,8 @@ object as a bubble-chamber track.
 - **No per-species lifetimes** — decay is structure-dependent
   drift, not an exponential constant.
 - **No thing-table** — and that is the point, not the gap.
+- **No record-layer tension** — a committed strand exerts zero
+  drag on a knot moving at c (tethered trajectory bitwise identical
+  to free). Strand ends have no retraction channel, so the linear
+  potential lives only in the authored `qString` law, which reaches
+  sub-luminal separations only.

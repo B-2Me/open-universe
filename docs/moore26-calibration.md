@@ -183,8 +183,9 @@ clock, not yet a wave (matches the documented `phase_sync` = 0.09%
 overhead). The remaining gap is dynamical coherence, not the
 action itself.
 
-**Binding fraction.** String-break mints +128 mass/endpoint;
-production yield is 62.5–64% of scar→mass. Nature's nuclear
+**Binding fraction.** String-break mints endpoint mass ∝ tube
+length (+127/cell, serial fractures); scar→pair production yields
+62.5–64% of scar→mass. Nature's nuclear
 binding is ~0.1–1% of rest mass (deuteron 0.12%). If substrate
 bound states hold ~10³× deeper fractional binding, that's a real
 structural difference to document, not hide.

@@ -7225,8 +7225,10 @@ FLUX CENSUS of the quenched gas (mutfric=8, swap=32, t3200):
 - SPECIES ASYMMETRY measured: par+/par- seeds exactly 275/275,
   drifts to ~58:42 (174/125 at t3200) and SATURATES — a real
   selection pressure, not a random walk. This is the species-
-  inversion signature flagged during qSwap development. Source
-  unresolved: even-dominant lanes preferentially survive.
+  inversion signature flagged during qSwap development.
+  [RESOLVED in the next section: the drift was the untagged-scar
+  pair-production fountain, not engine physics — gated, it lands
+  40/36 ≈ symmetric.]
 
 REGRESSION after the conservation fixes + funded wear + new gates:
 - CONFIRMED: ballistic speed 1 hop/tick (front + single swarm)

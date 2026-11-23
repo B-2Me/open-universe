@@ -75,7 +75,7 @@ translations live in [Nature → Substrate](/nature-translation).
 | attraction asymmetry | −q declines +par ~12% less | opposite-sign cap 13−|q|>>3 vs 4 | charge law |
 | repolarization | −q node flips + under sustained +flux | dynamic charge register | charge law |
 | bondPar saturation | ±127 | confirmed-bond chirality record | engine |
-| scar parity record | non-conducting (scarPar) | dedicated register fix | engine |
+| scar parity record | non-conducting (scarPar) | dedicated register fix — now ALSO production's validity gate (0x40) | engine |
 | skeleton mint cost | funded from mass share | ledger audit, ~12% bug fixed | pair production |
 
 ## Clock & history stack
@@ -168,7 +168,7 @@ translations live in [Nature → Substrate](/nature-translation).
 | bank saturation | qString·(reach_max−slack) e.g. 128 = 16·8 | L=9 tube, kicks 50–400 | string-tension |
 | break minting slope | +127 mass per cell of tube length | L≥12 fractures | string-tension |
 | relativistic escape | any 1-hop/tick separation is unrecoverable | qString ≤32, m=512 | string-tension |
-| pair-production barrier | scar ≥64, hard gate | face-channel conduit scar | reaction states |
+| pair-production barrier | `scarPar&0x40` tag AND `winding[d]`≥64 — provenance then depth | face-channel conduit scar; untagged depth is not a scar (fountain bug fixed) | reaction states |
 | production yield | ~62.5–64% of scar → mass (rest → skeleton) | scar 64–400 | reaction states |
 | charge-burn stoichiometry | exactly 4 mass per |q|, no threshold | q=−1…−400 | reaction states |
 | production branching | linear per channel — x=1, x+y=2, x+y+z=3 pairs | multi-face scars | reaction states |
@@ -184,7 +184,7 @@ translations live in [Nature → Substrate](/nature-translation).
 | emission balance | nu = shed/2, recapture restores | closed-box audit | conservation test |
 | declined energy | → node heat (sealed) | merge/refusal paths all thermalize | merge/knee maps |
 | incipient merge remainder | → heat | weighted-nu mixing | engine |
-| string-break payout | +128 mass per endpoint | ≥12-node saturated tubes | harness |
+| string-break payout | endpoint mass ∝ tube length (+127/cell); serial fractures on ≥16-cell heads | ≥12-node saturated tubes; supersedes the "+128/endpoint" reading | harness |
 
 ## Thermal vacuum (flux-aware ledger)
 
@@ -495,7 +495,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | fragment spectrum | −~900 mass/step downstream | L=48: 3840→2964→1983 | hadron |
 | sub-threshold remnant | <12 cells never fractures | L=24 tail intact | hadron |
 | emergent tension | **null** — tethered = free knot | luminal kick, qString 0/16 | tension |
-| singleton parity drift | +/−: 275/275 → ~58:42 saturated | quenched gas, mutfric=8 | fluxq |
+| singleton parity drift | **resolved — was bug, not physics**: 275/275 → 40/36 ≈ symmetric after scarPar gate | quenched gas, mutfric=8; pre-fix showed ~58:42 (fountain artifact) | fluxq |
 | propagation front | 1 edge-hop/tick sharp, bare=carved | 32³ beam ch6 nu=64 | front |
 | swarm afterglow | ~75t half-life on ~130-deep lane | 16-wide beam nu=64 | regress |
 

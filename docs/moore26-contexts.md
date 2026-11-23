@@ -35,6 +35,7 @@ switches — they are emergent attractors set by other mechanics
 | stim (nu==gap→clone+recoil) | resonator (≥3 pairs) + armed in-band offer + spec_mem + funding (released≥nu) | lane: no stim; range: contact-only (quanta thermalize ~2-8 cells); under-funded: transmits, no gain (population-inversion analog) |
 | string tension | stretched committed tube | bank drains via restoration kicks — force exists only while bank is funded |
 | occupation repartition | crowded channels redistribute nu | driven/precipitating medium — not yet the equilibrium Boltzmann analog |
+| scar→pair production | conduit face-channel record that annihilation WROTE (`scarPar&0x40`) | untagged deep winding — wear wakes, committed conduits, seeded records — was consumed as stored annihilation energy: a boundary pair fountain that rebuilt whole populations (fixed: depth is not a type; the tag is) |
 
 ## The pattern
 
