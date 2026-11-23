@@ -6844,3 +6844,25 @@ did so in the first ~500t; the survivor set is inert.
 Notable: deg-3->deg-2 IS a topology resolution (junction ->
 bend), just degenerate — lane deletion rather than partner
 exchange. The engine's only resolution operator is subtraction.
+
+## Crossing flow probe — deg-4 nodes don't mix traffic
+
+Two committed diagonal lines (ch10/11 and ch14/15 axes) crossing
+at the center node; 100 quanta fired along line A through the
+crossing. Result: packet transits straight (A-1->A0->A1->A2->A3),
+~1 lost to tax, ZERO content on line B channels at any tick.
+
+A deg-4 crossing is functionally TWO INDEPENDENT STRANDS sharing
+a node — flight is channel-locked (a packet on c continues c;
+bending exists only via well-lensing). The committed graph's
+vertex carries no internal routing state: the pairing of lanes
+is implicit in the axis encoding (lane c pairs with c^1), not a
+readable register. The crossing node cannot even observe that it
+IS a crossing from packet traffic — only the nHeld settlement
+ever notices the co-occupancy.
+
+Implication for reconnection: lane-pairing is currently
+hard-coded by axis. A partner-swap = a re-pairing register or
+an operation that rewrites which channels hold the surviving
+commitment. (Pseudo-bulk caveat accepted: a 1:1 substrate would
+carry this in the physics; at our abstraction it's metadata.)
