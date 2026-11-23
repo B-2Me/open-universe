@@ -4721,24 +4721,29 @@ void moore26_tick(void){
             }
         }
         /* POLARIZED mass radiates (qPolRad): net charge cannot sit
-         * alone — it sheds parity-matched quanta until neutral.
-         * -1 charge -> +1 packet carrying that sign's parity. ev76. */
+         * alone — it sheds a charged quantum until neutral. The
+         * charge ledger's carrier is chargeFlight riding massFlight
+         * (charged radiation IS matter emission — a photon can't
+         * carry charge); the inverse already exists: chargeFlight
+         * parks back into bound charge when caught. Funded: -1 mass
+         * pays for the carrier, -1 charge rides it. The old packetNu
+         * emission was doubly wrong — parity is not the charge
+         * ledger and the nu was unfunded (a flagged mint). ev76. */
         if(qPolRad&&o->mass&&o->charge
            &&(rand_site(si,93)&255)<qPolRad){
             int sg=o->charge>0?1:-1;
             int ch=-1;
             for(int k_=0;k_<12;k_++){
                 int c2=6+((k_+(int)(rand_site(si,94)&11))%12);
-                if(grid_next[si].packet[c2]<255){ch=c2;break;}
+                if(grid_next[si].massFlight[c2]<65535
+                   &&grid_next[si].chargeFlight[c2]>-127
+                   &&grid_next[si].chargeFlight[c2]<127){ch=c2;break;}
             }
-            if(ch>=0){
+            if(ch>=0&&grid_next[si].mass>1){
+                grid_next[si].mass--;
                 grid_next[si].charge-=(int16_t)sg;
-                grid_next[si].packet[ch]++;
-                grid_next[si].packetNu[ch]=32;
-                grid_next[si].packetBorn[ch]=(uint8_t)qTick;
-                grid_next[si].packetPar[ch]=(int8_t)sg;
-                if(grid_next[si].packet[ch]==1)
-                    grid_next[si].packetGen[ch]=0;
+                grid_next[si].massFlight[ch]++;
+                grid_next[si].chargeFlight[ch]+=(int8_t)sg;
                 jrn(si,-1,76,sg);
                 qEvents[76]++;
             }

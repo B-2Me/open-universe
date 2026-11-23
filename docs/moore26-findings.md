@@ -7094,3 +7094,30 @@ band reinvestment, metastability, and boundary export balance.
 Heat growth confirms the dissipation feedback; ev79 counts the
 erosion (~215k hits at 64). The missing piece was never the
 permutation — it was that single lanes had no T-coupled death.
+
+## qPolRad inverse found + fix; mutfric rate law + phase floor
+
+qPolRad DOES have an inverse: chargeFlight parks into bound
+charge when caught (annihilation/flight landing paths). The old
+emission was doubly wrong — it wrote the charge as a parity tag
+(NOT the charge ledger) on an unfunded nu=32 packet. Fixed: a
+charged lump sheds a massFlight+chargeFlight quantum (-1 mass,
+charge rides) — charged radiation is matter emission, a photon
+can't carry charge. Probe: ev76 fires, bound 20->18 + 2 in
+flight = 20 conserved; dense surroundings re-absorb quanta.
+
+mutfric sweep (tangle, all gates, 2000t):
+
+    mf:    0      8      16     32     64     128
+    L2k: 125k   85k    56k    21k   14.6k  11.8k
+    m2k: 21.5k 20.3k  14.5k  5.2k   1.4k   0.95k
+    ht2k: 76k   118k   155k   215k   242k   257k
+
+Two laws measured:
+1. Erosion rate ~mutfric, with a superlinear transient —
+   dissipation heats the bath which heats friction (positive
+   feedback, bounded by the winding supply).
+2. The floor is reinvestment, not residual: capgate=0 (open
+   band investment) lifts L_inf 14.6k -> 63.7k at the same mf.
+   L_inf = friction vs band-reinvestment balance — a real phase
+   boundary in the (mf, capgate) plane.
