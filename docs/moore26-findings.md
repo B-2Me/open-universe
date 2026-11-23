@@ -6805,3 +6805,22 @@ degree-3 committed vertex — is itself a topology nature uses
 (baryon junction: three strands meeting at a point). Junctions may
 be the right *transition state* for a future partner-swap rather
 than an artifact to suppress.
+
+## Junction durability — degree-3 vertices are protected objects
+
+Two follow-up measurements after the crossing experiment:
+
+- **Y-seed persistence:** a directly-seeded degree-3 junction
+  (three arms, NO complete axis pair at center) survives 2000t —
+  center lanes 400,0,400,400 -> 42,0,73,43, all still >=commit.
+  Only the slow per-lane erosion touches it: a junction has no
+  held pair so unwind can't shed it and nHeld=0 so settlement
+  can't compete it. **Junctions are protected by their own
+  incompleteness** — the topology that kills lines has no
+  handle on a vertex.
+- **Wild census (300 random dimers, 16^3):** seed already
+  contains deg-3 x7 and deg-4 x2 nodes from overlap. After
+  2000t settlement+erosion: edges 299->159, deg-3 survives at
+  x3, deg-4 at x1. Junctions occur naturally and are
+  disproportionately durable vs. deg-2 strands (53->28) and
+  deg-1 endpoints (463->249).
