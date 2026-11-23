@@ -458,12 +458,12 @@ static int qVacFloor=128;   /* heat threshold for thermal re-emission —
      * so cold vacuum stays honestly dark */
 static int qVacRate=64;     /* re-emission odds: 1/qVacRate per hot node
      * per tick (0=off) */
-static int qVacSpec=0;      /* 0=legacy point map nu=h>>3. Nonzero =
-     * SPECTRAL re-emission: nu built in unit ledger steps, continue
-     * odds p=h*254/(h+K), K=1<<qVacSpec — a geometric bath spectrum
-     * (Boltzmann-like) instead of a delta. The unit step is the
-     * action quantum; K is the coupling constant — the only authored
-     * scale in the law. */
+static int qVacSpec=0;      /* 0=legacy point map nu=h>>3. spec&15:
+     * 1-12 = authored K (continue-odds h*254/(h+K)); 15 = DERIVED
+     * floor-coupling (odds (h-vacFloor)/h, mean h/floor, zero new
+     * constants). bit4 (+16) = BUNCHING: stop-odds at the target
+     * channel's occupied nu multiplied by (1+packet[c]) — the Bose
+     * (1+n) term; the channel is the mode, count its occupation. */
 static int qWearDecay=0;    /* medium-forgetting shift: conduit winding
      * loses w>>N per tick (0=off, permanent memory). Applies ONLY to
      * the transport graph — odd-cell winding is structure, not medium.
@@ -1365,21 +1365,39 @@ void moore26_tick(void){
             int c=6+rand_site(si,51)%12;
             if(grid_next[si].packet[c]<255){
                 uint32_t nu;
-                if(qVacSpec){
-                    /* SPECTRAL emission (qVacSpec): nu built ONE LEDGER
-                     * UNIT at a time — the unit is the action quantum
-                     * (step size); each unit continues with odds
-                     * p = h*254/(h+K), K=1<<qVacSpec — the bath-emission
-                     * coupling, the ONE authored constant (the ħ/k_B
-                     * role). P(nu) is geometric — a Boltzmann-like
-                     * DISTRIBUTION with bath-set scale, not a point map
-                     * of the register. Funded identically: nu debited. */
-                    uint32_t p=((uint32_t)h*254u)/((uint32_t)h+(1u<<qVacSpec));
+                if(qVacSpec&15){
+                    /* SPECTRAL emission: nu built ONE LEDGER UNIT at a
+                     * time — the unit is the action quantum (step
+                     * size). Base continue-odds p:
+                     *   spec&15 == 15: DERIVED — the floor is the
+                     *     coupling: p=(h-vacFloor)/h, mean nu=h/floor,
+                     *     zero new constants. h<=floor -> p=0 -> the
+                     *     threshold IS the coupling, not a gate.
+                     *   else 1-12: authored K — p=h*254/(h+K),
+                     *     K=1<<qVacSpec.
+                     * bit4 (+16) BUNCHING: the target channel IS the
+                     * mode — packetNu[c] its frequency, packet[c] the
+                     * occupation n. While the walk passes the
+                     * channel's occupied nu, the STOP odds multiply
+                     * by (1+n) — emission preferentially lands on the
+                     * mode already occupied, and the emitted packet
+                     * lands back on the channel growing n. The Bose
+                     * (1+n) term; occ=0 leaves the base law intact. */
+                    int spec=qVacSpec&15, bunch=qVacSpec&16;
+                    uint32_t p=(spec==15)
+                        ?(h>(uint32_t)qVacFloor
+                          ?((uint32_t)h-(uint32_t)qVacFloor)*255u/(uint32_t)h:0)
+                        :((uint32_t)h*254u)/((uint32_t)h+(1u<<spec));
                     uint32_t rs=rand_site(si,52)|1u;
                     nu=1;
                     while(nu<255&&nu<(uint32_t)h){
+                        uint32_t p2=p;
+                        if(bunch&&o->packetNu[c]==nu){
+                            uint32_t stop=(255u-p)*(o->packet[c]+1u);
+                            p2=stop>255u?0:(255u-stop);
+                        }
                         rs=rs*1664525u+1013904223u;
-                        if((int)(rs>>24)>=(int)p)break;
+                        if((int)(rs>>24)>=(int)p2)break;
                         nu++;
                     }
                 }else{
@@ -6003,7 +6021,7 @@ void moore26_merge_gate_set(int v){qMergeGate=v>=0&&v<=128?v:0;}
 void moore26_merge_min_set(int v){qMergeMin=v>=0?v:0;}
 void moore26_vac_floor_set(int v){qVacFloor=v>=0?v:128;}
 void moore26_vac_rate_set(int v){qVacRate=v>=0?v:64;}
-void moore26_vac_spec_set(int v){qVacSpec=v<0?0:v>12?12:v;}
+void moore26_vac_spec_set(int v){qVacSpec=v<0?0:v>31?31:v;}
 void moore26_heat_set(int x,int y,int z,int v){
     /* seed a thermal reservoir: writes BOTH buffers (unprocessed
      * chunks never see the current->next copy) and wakes the chunk

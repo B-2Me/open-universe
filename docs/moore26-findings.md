@@ -7505,3 +7505,45 @@ geometric has neither. K remains an authored constant. But the
 structural claim is now measured: a distribution-level spectral
 attractor exists, is input-independent, is bath-set, and is
 governed by ONE intrinsic scale — not a register map.
+
+## The derived coupling + the bunching measurement
+
+qVacSpec=15 — DERIVED spectral law, zero new constants: per-unit
+continue-odds = (h-vacFloor)/h — the fraction of the register above
+the emission threshold. Geometric mean nu = h/vacFloor — the register
+measured in floor units; the floor stops being a gate and becomes
+the coupling itself. MEASURED (thermostat, vac_rate=8):
+  H=2048 (pred mean 16): in-flight mean 13.0, arms A(feed192)/B(feed
+  224)/C(pure pool) histograms IDENTICAL to ~0.1% — forgetting holds
+  under the derived law.
+  H=4096 (pred mean 32): in-flight mean 19.9 — T-scaling tracks
+  h/floor after the ~0.7 minted->in-flight survival attenuation.
+The remaining gap between minted mean and in-flight mean is a real
+measurement: nu-dependent absorption — high-nu packets survive
+differently; the observable spectrum = emission law x survival
+kernel, both bath-set.
+
+EINSTEIN COEFFICIENTS, MEASURED (bunch-test.mjs, wound emitter
+6 pairs @128, pumped; line nu*=33 — the sweep found 33 not 32,
+and ONLY 33 stimulates: resonance is single-nu selective):
+  probe rate k -> stim events/200t:
+    k=0:0  k=1:75  k=2:166  k=4:321  k=8:646  k=12:966
+  -> B = 0.40 stim per arriving line-quantum per tick, LINEAR in
+     occupation, intercept 0 (A_line = 0 — the bound line emits
+     ONLY when stimulated: an honest asymmetry vs nature, where
+     A>0). Off-resonant control nu=40 k=8: ev17=0.
+  In the spectral pool with NO probe: ev17=13/400t — the pool's own
+  nu=33 tail stimulates the emitter: bath occupation really does
+  drive line emission.
+
+qVacSpec bit4 (+16) — the Bose (1+n) term, channel-mode mapping:
+the target channel IS the mode (packetNu[c]=frequency, packet[c]=
+occupation n); when the unit-step walk passes the channel's nu, its
+stop-odds multiply by (1+n). occ=0 leaves the base law exact.
+MEASURED: NULL in the pool regime — dense-seed (327k seeded quanta
+at nu=40) and bunch arms bit-identical to base law: pool packets
+are transient (~50t lifetime), occupancy/mode stays <<1. This is
+the CORRECT classical limit: bunching requires sustained n>=1 per
+mode — a cavity of recirculating packets, not a dilute gas. The
+mechanism is present; the regime is wrong. Apparatus for the
+follow-up: ring-cavity.mjs (persistent recirculating occupation).

@@ -508,6 +508,10 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | qVacSpec spectral law | emitted nu built in unit steps, continue-odds p=h·254/(h+K), K=1<<qVacSpec → geometric P(nu), bath-set scale. THE unit is the action quantum; K the ONE authored constant | src/moore26.c re-emission block | spectral |
 | spectral envelope (measured) | H=2048 K=256: mean=5.8-5.9, log-linear decay 7698/2264/1629/1194/673/492 per 4-nu bin — IDENTICAL to ~0.1% across 3 input spectra + pure pool (feed absorbed to ~25/3000 survivors) | thermostat bath, vac_rate=8 | spectral-forget.mjs |
 | point-map control | delta at ~250, 9999/9999 in spike, 0 envelope; ev51=313M vs spectral 12.4M (~25x gentler) | same bath, vacSpec=0 | spectral-forget.mjs |
+| qVacSpec=15 derived law | continue-odds (h−vacFloor)/h — floor IS the coupling, zero new constants. Predicted mean = h/floor; measured in-flight 13.0 @H=2048 (pred 16), 19.9 @H=4096 (pred 32) — tracks after ~0.7 survival attenuation | thermostat bath | derived-spec arm |
+| Einstein B coefficient | 0.40 stim / arriving line-quantum / tick — linear (75,166,321,646,966 at k=1..12), intercept 0 (A_line=0, stimulated-only line), off-resonant null | wound emitter nu*=33, pumped | bunch-test.mjs |
+| pool-driven stim | ev17=13/400t with NO probe — the pool's own nu=33 tail stimulates the emitter | emitter in spectral bath | bunch-test.mjs |
+| bunching (1+n) term | **null in pool regime** — occupancy/mode stays <<1 (transient packets, ~50t lifetime); dense seed evaporates. Correct classical limit — needs cavity-density sustained occupation (ring-cavity is the apparatus) | dense-seed arms, spec 15/31/24 | bunch-pool/dense |
 | member-lock fraction | 167/685 pairs within \|a-b\|≤2 | same census — most committed pairs run imbalanced members | depthhist |
 
 REGIME NOTE (funded wear): lane paving still +1/arrival but the
