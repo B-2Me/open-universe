@@ -6991,3 +6991,26 @@ Flagged suspect, unmeasured: qPolRad emits packetNu=32 for a
 -1 charge — charge is not an energy register, so on deposit that
 becomes +64 structural winding with no funding debit. Same mint
 class; dormant (qPolRad unset in all tests above).
+
+## Open box — the window gets an edge (qOpenBox)
+
+qOpenBox=N marks cells within N of a face as the window boundary.
+Mobile flux arriving there exits to the export ledger instead of
+wrapping: packet nu -> qExport[0], massFlight -> [1], shell heat ->
+[2], |chargeFlight| -> [3]. Structure (winding/mass/incip) is
+untouched; the substrate is unbounded and the sealed torus was
+always a finite-window artifact. moore26_export_get exposes the
+ledger — conservation now audits internal + exported.
+
+First audit (same tangle seed, 16^3, shell=2):
+
+    sealed:       T 535600 -> 412713  (no exit, ev44 drain only)
+    open=2:       T 535600 -> 398072,  X=[2605nu 715mf 6961ht 71q]
+                  T+X=408353 — books close with the sealed curve
+    open+U64:     T 535600 -> 380123,  X=[4558nu 1541mf 6351ht 270q]
+                  ~2x the packet export — radiating mass leaves
+
+Honest scale caveat: at 16^3 most products thermalize into heat
+before reaching a wall, so export is modest — the shell exports
+what ARRIVES, and most of the tangle's decay never travels. The
+mechanism is measured, the magnitude is geometry-dependent.

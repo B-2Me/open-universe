@@ -362,6 +362,15 @@ static int qUnbound=0;   /* metastability gate 0-255: mass at a node
  * production's dep>>5 book: -k mass, +k*32 nu in flight. */
 static int qPolRad=0;    /* polarized-mass radiation gate 0-255: net
  * bound charge sheds parity-matched quanta until neutral. */
+static int qOpenBox=0;   /* open-box shell thickness in cells: cells
+ * within N of any face absorb mobile flux instead of relaying —
+ * packets (nu), massFlight, chargeFlight, and local heat exit the
+ * window and book to qExport[]. 0 = torus (the sealed box). The
+ * substrate is unbounded; the closed box was always a finite-window
+ * artifact — this is the honest analog of radiation leaving the
+ * observed region. Structure (winding/mass/incip) is untouched. */
+static uint64_t qExport[4];  /* 0=packet nu, 1=mass flight,
+    2=heat, 3=charge magnitude — the boundary ledger */
 static int qReconRad=0;  /* settlement product: 0=mass (re-parked),
      * 1=radiation — annihilation emits a quantum down the dying
      * pair's own route; energy leaves the region like sound */
@@ -731,6 +740,14 @@ static inline int confined_shelter(const NodeState *o){
     return fam[0]&&fam[1]&&fam[2];
 }
 
+/* open-box boundary: cells within qOpenBox of a face are the window
+ * edge — mobile flux arriving there exits to the outside substrate
+ * instead of wrapping. */
+static inline int on_shell(int x,int y,int z){
+    return qOpenBox>0&&(x<qOpenBox||y<qOpenBox||z<qOpenBox||
+           x>=QWidth-qOpenBox||y>=QHeight-qOpenBox||z>=QDepth-qOpenBox);
+}
+
 /* bitwise-wrap neighbor: the power-of-2 dims make wrapping a mask,
  * not a modulo — v&m instead of v%m + the v<0 branch. */
 static inline int nbr(int x,int y,int z,int dx,int dy,int dz){
@@ -983,6 +1000,7 @@ void moore26_init(int w,int h,int d){
         return;
     }
     memset(qEvents,0,sizeof(qEvents));
+    memset(qExport,0,sizeof(qExport));
     /* init = a fresh universe: the absolute drumbeat must restart —
      * rand_site salts every gate roll with qTick, so a carried-over
      * counter silently phase-shifts every stochastic gate between
@@ -1039,6 +1057,14 @@ void moore26_tick(void){
      * killing stale-state resurrection). */
     PROC_NODES
         grid_next[si]=grid_current[si];
+        if(on_shell(x,y,z)&&grid_next[si].heat){
+            /* the window edge is a cold bath: anonymous residue on
+             * the boundary radiates out — booked to the export ledger
+             * so the books still close. */
+            #pragma omp atomic
+            qExport[2]+=grid_next[si].heat;
+            grid_next[si].heat=0;
+        }
     PROC_NODES_END
 
     AUDIT_PH(0)
@@ -1095,6 +1121,15 @@ void moore26_tick(void){
              * whatever was parked there (structural reservoir). */
             if(!IS_EDGE(c))continue;
             if(!v[c])continue;
+            if(on_shell(x,y,z)){
+                /* OPEN BOX — the arrival exits the window: booked to
+                 * the export ledger, never stored. The window edge
+                 * absorbs radiation the way an unbounded substrate
+                 * receives it; a sealed torus wrapped it home. */
+                #pragma omp atomic
+                qExport[0]+=v[c]*(uint32_t)(nu[c]?nu[c]:1);
+                continue;
+            }
             TXN_WORK(&grid_next[si]);   /* a hop through = routing work */
             /* PER-HOP WEAR — FUNDED: the arriving swarm's nu-pool
              * pays for the trail it paves (-1 pool, +1 winding).
@@ -1359,7 +1394,22 @@ void moore26_tick(void){
                 if(m2>=qCommitMin){catch_=1;break;}
             }
         }
+        int shell_=on_shell(x,y,z);
         for(int e=0;e<QChannels/2;e++){
+            if(shell_){
+                /* OPEN BOX — in-flight matter/charge reaching the
+                 * window edge exits to the export ledger instead of
+                 * parking or relaying. */
+                if(in[2*e]||in[2*e+1]){
+                    #pragma omp atomic
+                    qExport[1]+=in[2*e]+in[2*e+1];
+                    int cq=(cin[2*e]>0?cin[2*e]:-cin[2*e])
+                          +(cin[2*e+1]>0?cin[2*e+1]:-cin[2*e+1]);
+                    #pragma omp atomic
+                    qExport[3]+=cq;
+                }
+                continue;
+            }
             uint32_t a=in[2*e],b=in[2*e+1];
             uint32_t hit=a<b?a:b;
             if(hit){
@@ -5686,6 +5736,12 @@ void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
 void moore26_unbound_set(int v){qUnbound=v<0?0:v>511?511:v;}  /* bits 0-7 gate, bit 8 = phonon product */
+void moore26_openbox_set(int v){qOpenBox=v<0?0:v>8?8:v;}  /* boundary
+ * shell thickness in cells (0 = sealed torus). Content exported is
+ * not destroyed — it's booked to qExport so the ledger closes:
+ * internal + exported = conserved (minus calibrated sinks). */
+uint64_t moore26_export_get(int i){return (i>=0&&i<4)?qExport[i]:0;}
+     /* 0=packet nu, 1=mass flight, 2=heat, 3=|charge| */
 void moore26_polrad_set(int v){qPolRad=v<0?0:v>255?255:v;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
