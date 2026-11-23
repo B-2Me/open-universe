@@ -6913,3 +6913,29 @@ Barrier sweep (400 mass, lane depth 0..200, gate=128):
 Mass is the ledger's conservation vehicle; the committed depth
 around it is the binding barrier. Unbinding is hard in
 proportion to what was paid to bind — measured, not assumed.
+
+## Full-chain tangle — the box has no exit
+
+Structure-rich 3-pair tangle (~120 nodes, w400, m200), recon=8,
+rad=1, capgate=2. Arms:
+
+    unbound=0:   L 292800->132k, mass 22.8k->41k, pk~5 — skeleton
+                 freeze (the quench)
+    unbound=64:  L 130k->161k REGREW, mass ->14.5M, pk~50k sea
+    unbound=320: (phonon product) mass ->15.1M, pk~346, ev75~61k
+
+The qUnbound gate fires correctly but the products recycle:
+packets ride worn rails loss-free and pair-produce; heat
+re-mints packets (h>>3 re-emission) which fuse into mass. Mass
+explodes not from a single bug but because EVERY product loop
+closes back to mass — the box is thermodynamically closed. The
+only calibrated leak (ev44, -1/128/tick) is outpaced by the
+re-mint. Metastability accelerates the cycle, it doesn't exit
+content. Conservation audit needed: is the heat->packet mint
+net-positive (pump) or does the mass come from ledger
+elsewhere?
+
+Implication: tangle decay in a sealed box can't reach L->0 by
+any local channel — the energy needs a boundary. Open-box
+(absorbing walls) or dominant heat drain are the candidates;
+the metastability ecology itself is correct.

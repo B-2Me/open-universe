@@ -4574,17 +4574,32 @@ void moore26_tick(void){
                 if(o->winding[c2]>dmax2)dmax2=o->winding[c2];
             uint32_t gate2=qCommitMin>dmax2?qCommitMin-dmax2:0;
             if(gate2&&(rand_site(si,91)&255)<
-               (int)((uint32_t)qUnbound*gate2/qCommitMin)){
+               (int)((uint32_t)(qUnbound&255)*gate2/qCommitMin)){
                 uint32_t k=o->mass<8?o->mass:8;
                 int ch=-1;
                 for(int k_=0;k_<12;k_++){
                     int c2=6+((k_+(int)(rand_site(si,92)&11))%12);
                     if(grid_next[si].packet[c2]<255){ch=c2;break;}
                 }
-                if(ch>=0){
+                if(qUnbound&256||ch<0){
+                    /* phonon channel: the decay product is anonymous
+                     * heat — drains via ev44 (the box's calibrated
+                     * leak). Forced when qUnbound's 9th bit is set,
+                     * or when every edge channel is saturated. */
+                    uint32_t h=grid_next[si].heat+k*4;
+                    grid_next[si].mass-=k;
+                    grid_next[si].heat=(uint16_t)(h>65535?65535:h);
+                    jrn(si,-1,75,(int32_t)k);
+                    qEvents[75]++;
+                } else {
                     grid_next[si].mass-=k;
                     grid_next[si].packet[ch]++;
-                    uint32_t nu=k*32;if(nu>255)nu=255;
+                    /* book-neutral round-trip: the emitted nu must
+                     * equal what the mass would re-mint through the
+                     * standard deposit->condense chain (nu->winding
+                     * 1:1, mass~winding/4 at the r=4 band edge).
+                     * nu=k*4 closes the book; k*32 minted energy. */
+                    uint32_t nu=k*4;if(nu>255)nu=255;
                     grid_next[si].packetNu[ch]=(uint8_t)nu;
                     grid_next[si].packetBorn[ch]=(uint8_t)qTick;
                     grid_next[si].packetPar[ch]=(ch&1)?-1:1;
@@ -5635,7 +5650,7 @@ void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
 void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
-void moore26_unbound_set(int v){qUnbound=v<0?0:v>255?255:v;}
+void moore26_unbound_set(int v){qUnbound=v<0?0:v>511?511:v;}  /* bits 0-7 gate, bit 8 = phonon product */
 void moore26_polrad_set(int v){qPolRad=v<0?0:v>255?255:v;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
