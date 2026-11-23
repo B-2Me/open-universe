@@ -482,3 +482,25 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | mass unit (anchor) | ~1.4 MeV | sigma: 64 u/link = 0.9 GeV/fm | lenbreak.mjs |
 | tick (anchor) | ~3.3e-25 s | link/c — the strong-interaction timescale | derived |
 | fragment mass | 704-960u = 0.99-1.35 GeV, lands on light-baryon band | len=12..16 fractures, UNTUNED | anchor sweep |
+
+## Defect network & string phenomenology (regression session)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| decay law | −d𝓛/dt ∝ (𝓛−𝓛∞), slope 1.12 | tangle, mutfric=32, floor-corrected | vinenlaw |
+| 𝓛∞ floor vs capgate | 14.6k (gate2) / 63.7k (gate0) | mutfric=64 | friclaw |
+| reconnection burst | +4 heat/swap, self-limits ~1470 events | crowding-exhausted | vinenlaw2 |
+| burst-only floor | 112.7k then frozen | mutfric=0, swap=128 | vinenlaw2 |
+| fragmentation grain | 16 cells (authored trace window) | tube depth 400, qSat=128 | hadron |
+| fragment spectrum | −~900 mass/step downstream | L=48: 3840→2964→1983 | hadron |
+| sub-threshold remnant | <12 cells never fractures | L=24 tail intact | hadron |
+| emergent tension | **null** — tethered = free knot | luminal kick, qString 0/16 | tension |
+| singleton parity drift | +/−: 275/275 → ~58:42 saturated | quenched gas, mutfric=8 | fluxq |
+| propagation front | 1 edge-hop/tick sharp, bare=carved | 32³ beam ch6 nu=64 | front |
+| swarm afterglow | ~75t half-life on ~130-deep lane | 16-wide beam nu=64 | regress |
+
+REGIME NOTE (funded wear): lane paving still +1/arrival but the
+nu-POOL pays — swarms amortize the tax, lone quanta don't. The
+warm-lane constants (6.22/8.53 depth, ~35t half-life, 100-120t
+extinction) were lone-quantum conditions and remain valid there;
+swarm economics is a separate, longer-lived regime.

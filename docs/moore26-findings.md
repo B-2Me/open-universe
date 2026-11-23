@@ -7213,3 +7213,31 @@ breaking, hadronization — which the engine already expresses.
    committed lanes carrying ~300 winding each. Reconnection
    can only re-pair what crowding gives it; a singleton gas
    has no string topology to fragment.
+
+## Flux-quantum census + regression status (rev 6052fa9+)
+
+FLUX CENSUS of the quenched gas (mutfric=8, swap=32, t3200):
+- Depth is CONTINUOUS (32..400+, median ~90), not quantized.
+  The topological object is the PAIR (exists/doesn't); depth is
+  its amplitude/energy, not a winding number.
+- Pair count is NOT conserved: 366 -> 181 pairs (settlement +
+  friction kill them; only T=0 protects — measured before).
+- SPECIES ASYMMETRY measured: par+/par- seeds exactly 275/275,
+  drifts to ~58:42 (174/125 at t3200) and SATURATES — a real
+  selection pressure, not a random walk. This is the species-
+  inversion signature flagged during qSwap development. Source
+  unresolved: even-dominant lanes preferentially survive.
+
+REGRESSION after the conservation fixes + funded wear + new gates:
+- CONFIRMED: ballistic speed 1 hop/tick (front + single swarm)
+- CONFIRMED: vacuum isotropy spread=0, mean reach 40.0
+- CONFIRMED: conservation — total ledger non-increasing on all
+  audit arms (535.6k -> 383k/1000t, drains to calibrated sinks)
+- UNCHANGED semantics: lane paving is still +1 winding/arrival
+  swarm; what changed is WHO PAYS (the pool) not WHAT lands.
+- REGIME NOTE: funded wear debits the swarm's nu-POOL by 1 per
+  hop — a v=16,nu=64 swarm pays ~nothing/quantum, so swarm
+  afterglow runs ~75t half-life on ~130-deep lanes vs the
+  catalog's ~35t warm-lane (single-quantum conditions). The old
+  constants were lone-quantum measurements; swarm economics is
+  the new regime — catalog entries marked accordingly.
