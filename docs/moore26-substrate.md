@@ -92,9 +92,16 @@ External experiments whose measured laws anchor substrate observables:
 **Vinen turbulence — decay of a quantized-circulation network**
 (PRL 137, 193403, 2026). Vortex-line-length density decays
 `d𝓛/dt = −B·𝓛² − 𝓛/τ` with `B ≈ ℏ/m` *universal* across
-microscopics — the macroscale law forgetting the grain. The −𝓛²
-term is the discriminating test for whether our committed
-network has an edge-reconnection mechanic.
+microscopics — the macroscale law forgetting the grain.
+**Verdict (measured, Nov 2026): does not apply.** The quadratic
+term needs mobile filaments reconnected by mutual induction
+through a flow field — our winding lanes are site-bound records,
+no mediating field exists, and the quenched "tangle" is a gas
+of singleton committed lanes, not a filament network. Measured
+decay is first-order relaxation to a reinvestment floor; the
+encounter count is quench-static. The scale-honest analog is
+QCD-string phenomenology (confinement, serial fragmentation) —
+see moore26-findings "Sub-fm retarget".
 [Paper + substrate mappings](/refs/vinen-turbulence)
 
 <iframe src="https://www.youtube.com/embed/mAClw7r3ETc" title="Visualizing the Neutrino" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>

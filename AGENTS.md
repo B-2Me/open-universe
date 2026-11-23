@@ -287,9 +287,14 @@ alignment scheme changes again.
   256³ (~7.4GB) exceeds wasm32 — use ≤128³ in wasm, or a MEMORY64
   build for bigger. Power-of-2 dims ≥8 required (bitmask wrap +
   chunk ledger).
-- Known behavior: string-break fires on ≥12-node saturated tubes
-  (tube heads only — one fracture, +128 mass per endpoint);
-  emission is conserving (nu = shed/2, recapture restores da+db);
+- Known behavior: string-break fires on ≥12-node saturated tubes —
+  the tube HEAD re-fires each tick while depth stays ≥qSat(128),
+  draining ≤64/lane/fracture and minting `(totalDrain−128)/2` mass
+  at EACH endpoint (L=12 @depth400 → +2816/end over ~4 fractures).
+  Long tubes fragment SERIALLY at the 16-step trace window (L=48
+  → 3 endpoint pairs, mass spectrum ~3840→2964→1983); <12-cell
+  remnants never break. chargeFlight ±8 = the q+q̄ signature.
+  Emission is conserving (nu = shed/2, recapture restores da+db);
   heat is per-node with a −1/128/tick local drain (ev44).
   Thermal re-emission (`vac_floor`/`vac_rate`, defaults 128/64 =
   legacy hardcode) mints `h>>3` packets from heat on edge
@@ -302,6 +307,39 @@ alignment scheme changes again.
   clean conduction calibrations.
   Flux-aware ledger: Δheat = ev51(mint)+ev44(drain)−ev7(decay)
   −ev52(all 19 reabsorb sites) — verified closing exactly 0.
+- Decay/defect-network gates (Nov 2026, all default-off, measured):
+  `qMutFric` = bath-coupled lane erosion — per-lane hit prob ∝
+  local heat × gate, converts winding→heat (ev79). Dissolves the
+  quenched skeleton; positive feedback (erosion heats the bath).
+  `qSwap` = partner exchange at crowded (np>1) nodes via the
+  `pairOf[26]` register (init c^1; `_moore26_pairof_get` exposed);
+  each reconnection pays 1 winding/lane → +4 heat (ev78) — the
+  burst is self-limiting (~encounter count of seed crowding).
+  `qOpenBox` = N-cell absorbing shell; arriving packet nu /
+  massFlight / heat / |chargeFlight| book to `qExport[0..3]`
+  (`_moore26_export_get`) — boundary ledger, T+X closes audits.
+  `qUnbound` = metastability gate (low8=decay prob, bit8=heat
+  product); emits at engine convention `nu=k>>1` — packet nu
+  deposits into BOTH lanes of a pair (round-trip is 2·nu), so
+  mass↔packet↔winding cycles are neutral only at that rate.
+  `qPolRad` emits charged radiation as massFlight+chargeFlight
+  (funded −1 mass; the old parity-tag-on-packet was a mint —
+  charged radiation is MATTER emission, photons carry no charge).
+  Wear is FUNDED everywhere: packet hops debit the swarm nu-pool
+  −1/hop (+1 winding); mass hops debit arrived mass −1 (+1 winding).
+  ⚠ Stale-state hazard (6 known instances): never debit
+  grid_next[] by an amount read from grid_current — earlier phases
+  may have drained the live register; u16 underflow mints ~65k.
+  Always clamp against grid_next's own value first.
+  Open signatures: parity-selection drift (seeded 275/275 →
+  saturated ~58:42 +, unresolved); reconnection encounters are
+  quench-static (ev78 ~1470 regardless of friction — encounters
+  are seed crowding, not density-driven; no line mobility exists).
+  Framing: the quenched "tangle" is a flux-quantum GAS (singleton
+  committed lanes, depth continuous, no coarsening) — NOT a
+  string network; Vinen-class decay is architecturally excluded
+  (no mutual induction). The scale-honest analog is QCD-string
+  phenomenology (confinement/fragmentation), which is measured.
 - Clock/history stack (all measured, commit ea6d720 era):
   `qTick` = absolute drumbeat (rail ring: exact period 3, bath-immune;
   ballistic time is NOT dilatable). `localTime` (τ, NodeState off 504 via nodeOff) = conserved proper-time accumulator integrating

@@ -7241,3 +7241,33 @@ REGRESSION after the conservation fixes + funded wear + new gates:
   catalog's ~35t warm-lane (single-quantum conditions). The old
   constants were lone-quantum measurements; swarm economics is
   the new regime — catalog entries marked accordingly.
+
+## Session review + status (post-regression, rev 6052fa9+)
+
+CONFIRMED phenomenology: ballistic light cone (1 edge-hop/tick,
+bare=carved — the causal cone IS the hop graph), isotropic
+transport (spread=0), closed conservation (every ledger write
+funded or exported-counted), confinement mechanics (authored
+sigma + measured linear V), serial fragmentation w/ spectrum,
+dissipative reconnection, quench->skeleton->friction->floor.
+
+HONEST NULLS: no emergent tension (tethered=free at c), no
+Vinen (architecturally excluded — no flow field for mutual
+induction, encounters are quench-static ~1470), no string soup
+(singleton-lane gas, no coarsening), no quantized lane depth.
+
+OPEN SIGNATURES: parity-selection drift (275/275 -> ~58:42 +,
+saturated — mechanism unlocated); fragment grain is the
+authored 16-cell window (emergent-grain design exists:
+per-cell break hazard + strand-end retraction — see
+moore26-targets F).
+
+REGRESSION: all catalog ratios hold. Wear economics split into
+two regimes — lone-quantum (catalog values valid) vs swarm-
+amortized (longer-lived). Constants doc tagged accordingly.
+
+DESIGN DEBT: next investigation scoped — emergent tension
+(strand-end retraction = constant-force signature test) and
+the emergent fragment grain (per-cell hazard -> geometric
+fragment distribution, t_break ~ 1/L discriminator vs the
+deterministic window). See discussion in findings.

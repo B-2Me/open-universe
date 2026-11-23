@@ -50,7 +50,20 @@ needs curve/systematics; **open** = not yet attempted.
 | nuclear attenuation length | beam dump depth | beam survival vs penetration depth | **done**: capture disk + density-tax profiles |
 | stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | open |
 | refraction/lensing | phase shifts | qLens deflection vs b | **done** post-fix: 273 bends, sign-correct |
-| Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | open — v_g=1 is the ceiling |
+| Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | **done (null)**: front = exactly 1 edge-hop/tick on bare vacuum AND carved lanes — nothing propagates ahead of quanta; v_g=1 confirmed as the causal cone, not just a ceiling |
+
+## F. String/confinement observables (the flux-tube sector)
+
+| nature observable | nature's method | substrate analog | status |
+|---|---|---|---|
+| linear potential V(r)=σ·r | static q-q̄ energy vs separation | strain bank vs tube reach | **done**: rising-linear slope confirmed, not harmonic |
+| string tension σ | lattice QCD force between color sources | drag on a tethered moving knot | **done (null at c)**: no emergent tension in the record layer; σ is authored-only and sub-luminal |
+| string breaking | jets/hadronization | tube fracture → endpoint mass | **done**: ≥12-cell threshold; endpoint mass ∝ tube length (+127/cell) |
+| fragmentation function | hadron multiplicity vs string length | serial fractures + endpoint spectrum | **done (emergent multiplicity)**: L=48→3 pairs, spectrum ~3840→2964→1983; grain = authored 16-cell trace window |
+| remnant survival | sub-threshold strings persist | <12-cell tubes | **done**: never fracture, persist intact |
+| defect-network decay law | tangle relaxation | 𝓛(t) of quenched lane gas | **done**: first-order (𝓛−𝓛∞), NOT Vinen — flux-quantum gas, not a filament network |
+| mutual friction | bath-coupled vortex decay | qMutFric lane erosion | **done**: rate ∝ gate, positive heat feedback, floor = friction vs capacitor reinvestment |
+| species/chirality selection | parity asymmetry in products | lane parity census | **open signature**: +/− drifts seeded 275/275 → saturated ~58:42 — mechanism unlocated |
 
 ## E. What success looks like (the contract)
 
