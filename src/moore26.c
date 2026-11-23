@@ -317,7 +317,7 @@ static int CW,CH,CD,nChunks;
 static uint8_t *chunkLive, *chunkProc;
 static int *procList, nProc;
 
-static uint64_t qEvents[80];   /* 48 used; 60/61 = drift diagnostics; ev64 = creep yield */
+static uint64_t qEvents[96];   /* 48 used; 60/61 = drift diagnostics; ev64 = creep yield; ev80 = bathEq investments */
 static uint64_t qTick;
 /* radiate: emit `emit` packets at `nu` on channel c, born/par given.
  * Packet-register overflow thermalizes to heat (ev52 — booked,
@@ -375,6 +375,13 @@ static int qMutFric=0;   /* mutual friction 0-255: bath dissipates
      * circulation — per-lane hit rate ~ (heat*qMutFric)>>8/255,
      * winding->heat 1:1. Vanishes at T->0 (vortex immortality);
      * the quench's missing lane-death channel. ev79. */
+static int qBathEq=0;    /* thermal occupation 0-15: two-way bath
+     * exchange — the invest half mutfric lacks. Lane content should
+     * be set by the bath it couples to (mode occupation), not by
+     * formation depth. Target w̄ = heat>>qBathEq; above w̄ the lane
+     * sheds to heat, below it the bath invests heat->winding at a
+     * gap-proportional rate — a detailed-balance pair with a fixed
+     * point at w̄(T), formation-independent. ev79 erode, ev80 invest. */
 static int qUnbound=0;   /* metastability gate 0-255: mass at a node
  * with NO held pair radiates packets — free lumps are unpaired
  * positions, bound states are the attractors. Emission inverts pair
@@ -4787,6 +4794,33 @@ void moore26_tick(void){
                 }
             }
         }
+        /* THERMAL OCCUPATION (qBathEq): the two-way bath exchange
+         * mutfric lacks. A committed lane is a MODE — its content
+         * should be set by the bath it couples to, not by what its
+         * formation left. Above the bath-mean w̄ the lane sheds to
+         * heat; below, the bath invests heat->winding — a linear
+         * restoring pair (rate ∝ |w−w̄|·T·gate). Fixed point w̄(T),
+         * seed-independent. Lanes at 0 stay dead: the bath sets
+         * CONTENT, it does not create topology. */
+        if(qBathEq&&o->heat&&!busy){
+            int wt=(int)(o->heat>>qBathEq);
+            for(int c=0;c<QChannels;c++){
+                int w=(int)grid_next[si].winding[c];if(!w)continue;
+                int32_t d=w-wt;if(!d)continue;
+                uint64_t rate=(uint64_t)(d<0?-d:d)*(uint32_t)o->heat
+                             *(uint32_t)qBathEq;
+                if((rand_site(si,98)&255)>=(int)(rate>>12))continue;
+                if(d>0){
+                    grid_next[si].winding[c]--;
+                    if(grid_next[si].heat<65535)grid_next[si].heat++;
+                    qEvents[79]++;
+                }else if(grid_next[si].heat>1){
+                    grid_next[si].winding[c]++;
+                    grid_next[si].heat--;
+                    qEvents[80]++;
+                }
+            }
+        }
         if(site_level(o)<2)continue;
         if(rand_site(si,1)&3)continue;         /* excited-state lifetime */
         if(qBondAge&&o->bondTick){
@@ -5681,7 +5715,7 @@ void moore26_chargeflight_set(int x,int y,int z,int c,int v){
         grid_next[z*QWidth*QHeight+y*QWidth+x].chargeFlight[c]=(int8_t)v;
     mark_chunk(x,y,z);
 }
-uint64_t moore26_events(int i){return (i>=0&&i<80)?qEvents[i]:0;}
+uint64_t moore26_events(int i){return (i>=0&&i<96)?qEvents[i]:0;}
 uint32_t moore26_journal_tick(int i){return qJTick[i&(QJRN-1)];}
 uint32_t moore26_journal_kind(int i){return qJKind[i&(QJRN-1)];}
 int32_t  moore26_journal_src(int i){return qJSrc[i&(QJRN-1)];}
@@ -5884,6 +5918,7 @@ void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
 void moore26_swap_set(int v){qSwap=v<0?0:v>255?255:v;}
 void moore26_mutfric_set(int v){qMutFric=v<0?0:v>255?255:v;}
+void moore26_batheq_set(int v){qBathEq=v<0?0:v>15?15:v;}
 uint32_t moore26_pairof_get(int x,int y,int z,int c){
     return grid_current?grid_current[((z&QMaskZ)*QWidth*QHeight)
            +((y&QMaskY)*QWidth)+(x&QMaskX)].pairOf[c&31]:0;

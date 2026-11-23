@@ -499,7 +499,12 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | propagation front | 1 edge-hop/tick sharp, bare=carved | 32³ beam ch6 nu=64 | front |
 | swarm afterglow | ~75t half-life on ~130-deep lane | 16-wide beam nu=64 | regress |
 | lane depth distribution | continuous, NO content attractor — peaks are the (a−1)>>2 unwind staircase × seed depth (400→301/226/170/128/97/73/55/42/32); peaks follow the seed exactly (300→53, 512→121 dominant) | quenched gas t800, seed-depth A/B | kappa probe |
-| content-pinning mechanisms | only two, both boundary conventions: qSat bleed clamp + commit-floor edge. No convergence law exists anywhere in the bound sector | gate attribution arms (sat64/96/160 track exactly) | kappa probe |
+| content-pinning mechanisms | boundary conventions only (qSat bleed, commit floor) — PLUS one authored convergence law: qBathEq (below) | gate attribution arms | kappa probe |
+| qBathEq thermal occupation | w̄ = heat>>qBathEq fixed point, seed-INDEPENDENT: seeds 60/300/512/900 all converge to w̄=128 @ H=2048,shift=4 (60→128 via 1.11M investments, 300→129, 512→136, 900→144 at t900 still descending). Bath-DEPENDENT: H=4096→all 16384 lanes exactly 256, H=1024→~64 | thermostat bath, 32³ even cells, batheq-test.mjs | batheq |
+| qBathEq exchange ledger | Δwind == ev80−ev79 exactly (1:1 winding↔heat, audited closed arm: −112,403 both) | closed bath, no thermostat | batheq |
+| qBathEq cold immunity | T=0: zero events, lanes frozen at seed (300/512 unchanged over 900t) | cold arm | batheq |
+| sealed-bath timescale | unheated bath dies on the −1/128 drain (33.5M→2M in 600t) before lanes converge — pinning needs a maintained reservoir | closed arm | batheq |
+| heat pool forgetting | bath self-boils to just below vac_floor then goes dark: 3 nu spectra × 2 powers + seed H=1024 ALL converge to h≈61 @ vac_rate=8 — forgets spectrum shape AND power. Emitted nu = delta(h>>3): a point map, NOT a Planck distribution | thermal-forget.mjs, 600t feed + 300t quiet | forget |
 | member-lock fraction | 167/685 pairs within \|a-b\|≤2 | same census — most committed pairs run imbalanced members | depthhist |
 
 REGIME NOTE (funded wear): lane paving still +1/arrival but the

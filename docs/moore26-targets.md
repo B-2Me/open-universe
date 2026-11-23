@@ -64,7 +64,7 @@ needs curve/systematics; **open** = not yet attempted.
 | defect-network decay law | tangle relaxation | 𝓛(t) of quenched lane gas | **done**: first-order (𝓛−𝓛∞), NOT Vinen — flux-quantum gas, not a filament network |
 | mutual friction | bath-coupled vortex decay | qMutFric lane erosion | **done**: rate ∝ gate, positive heat feedback, floor = friction vs capacitor reinvestment |
 | species/chirality selection | parity asymmetry in products | lane parity census | **done (resolved — measurement artifact)**: drift was the untagged-scar production bug (see findings); gated on `scarPar&0x40` the same gas lands 40/36 ≈ symmetric |
-| flux quantum content | vortex/flux-tube carries fixed quantum (h/2e, σ/length) | committed-lane depth distribution | **done (measured — diverges)**: lanes quantize EXISTENCE not content — depth is an unpinned tally (apparent plateaus = seed-dependent unwind staircase, verified by re-seed); no κ mechanism exists |
+| flux quantum content | vortex/flux-tube carries fixed quantum (h/2e, σ/length) | committed-lane depth distribution | **done (measured)**: native lanes quantize EXISTENCE not content — depth is an unpinned tally (peaks = seed-dependent unwind staircase). Authored fix measured: qBathEq bath exchange converges lanes to w̄=heat>>shift — seed-independent, bath-dependent, 1:1 conserved (batheq-test). κ is now available as an AUTHORED dial, not an emergent constant |
 
 ## E. What success looks like (the contract)
 

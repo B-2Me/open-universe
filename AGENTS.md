@@ -311,6 +311,12 @@ alignment scheme changes again.
   `qMutFric` = bath-coupled lane erosion — per-lane hit prob ∝
   local heat × gate, converts winding→heat (ev79). Dissolves the
   quenched skeleton; positive feedback (erosion heats the bath).
+  `qBathEq` (shift 0-15, default off) = two-way bath occupation:
+  target w̄=heat>>shift per nonzero lane; above sheds, below invests
+  (1:1 winding↔heat, ev79/ev80) — the FIRST real content attractor:
+  seed-independent, bath-set w̄(T) (batheq-test.mjs). qEvents grew
+  80→96. Needs a maintained bath — a sealed bath dies on its −1/128
+  drain before far lanes converge.
   `qSwap` = partner exchange at crowded (np>1) nodes via the
   `pairOf[26]` register (init c^1; `_moore26_pairof_get` exposed);
   each reconnection pays 1 winding/lane → +4 heat (ev78) — the

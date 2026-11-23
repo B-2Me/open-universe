@@ -7375,3 +7375,98 @@ right bondPar products at equal rates under the escape kick —
 now cleanly testable because production can only fire on tagged
 scars, so the product population can't be contaminated by
 untagged records.
+
+## The kappa problem — two mechanisms probed, both informative nulls
+
+DESIGN QUESTION: can the bound sector get nature's content
+quantum (fixed kappa per lane/species) without authoring the
+fixed point directly?
+
+EXPERIMENT 1 — existence=capacity (commitMin=qSat=128): NULL.
+commitMin is a GATE, not a persistence boundary: site_unwind
+sheds only committed pairs, so raising the floor FROZE the
+sub-128 lanes (710 lanes persisted below kappa at t2000 —
+the threshold protects what it was meant to exclude). The
+kappa/0 gas needs either an active underfull-decay law
+(nucleation semantics) or quantized writes — neither exists.
+
+EXPERIMENT 2 — species via the eigenvalue route: the mode law
+is REAL but the comb is DERIVED. geo_gap=(bm>>2)*2/L^2 reads bm
+(the weakest pair's depth tally) — so its discrete peaks
+(48/54/64/92-94 sites) are the unwind-staircase rungs mapped
+through the spectrum, not history-independent eigenvalues.
+The mode law exists; the pinning doesn't. CONCLUSION: the
+kappa problem and the species problem are the same problem —
+pin content and the spectrum quantizes automatically.
+
+THE CANDIDATE LAW that fits the ontology (not built):
+quanta at the WRITE boundary — committed-lane deposits only in
+kappa units (all-or-nothing), partial records are dust. Depth
+becomes n*kappa by construction: the tally turns into a unit
+count, staying history but counted in identical units. This is
+"existence = capacity" implemented at the transaction instead
+of the threshold — where the refusal semantics already live.
+Authored, flag-honest; kappa itself would remain a convention
+until something pins it.
+
+ALSO MEASURED: member-lock 167/685 pairs |a-b|<=2; mutfric is
+bath-coupled and INERT in cold gas (arm bit-identical to base —
+remember for future bisects).
+
+## qBathEq — the first REAL content attractor: w̄(T) is bath-set, seed-independent
+
+The kappa section above ended at "no convergence law exists." One now
+does — and its measurement resolves the design question raised there:
+the missing ingredient wasn't a threshold or quantized writes, it was
+the missing HALF of the rate pair. mutfric was erosion-only — a
+one-sided ensemble, converging to zero like every staircase. The
+attractor needs the conjugate direction.
+
+THE LAW (authored, flag-honest, default-off): qBathEq arms a two-way
+bath exchange on every nonzero winding channel of non-busy hot cells.
+Target w̄ = local_heat >> qBathEq (the authored map — T to occupation).
+Above w̄ the lane sheds winding->heat; below, the bath invests
+heat->winding, each at rate ~ |w-w̄|*heat*gate>>12 — a linear
+restoring pair. Lanes at 0 stay dead: the bath sets CONTENT, never
+creates topology. ev79 erodes, ev80 invests. qEvents grown 80->96.
+
+MEASURED (batheq-test.mjs, 32^3, thermostat bath H=2048, w̄=128):
+
+  seed=60:  climbs to exactly 128 — ev80=1.11M investments, ev79=0.
+            t900: 15,455/16,384 lanes AT 128, tail 127:907, 126:21,
+            125:1 — the fluctuation skirt of a real fixed point
+            (restoring rate -> 0 as gap -> 0; near-target lanes linger
+            noise-dominated, exactly as a thermal equilibrium should).
+  seed=300: 300->129 @t600     seed=512: 512->136 @t600
+  seed=900: 900->144 @t900 still descending (gap-proportional tail)
+  BATH-DEPENDENT: H=4096 -> all 16,384 lanes at EXACTLY 256
+            (ev79=720,896 = 16384*44 = exactly the 300-256 gap —
+            erosion stops dead on target). H=1024 -> converging to 64.
+  COLD: T=0 -> zero events, seed frozen. T->0 immunity preserved.
+
+CONSERVATION: closed-bath arm audited — Δwind == ev80-ev79 exactly
+(-112,403 = -112,403), 1:1 winding<->heat. No mint, no leak.
+
+THE SEALED-BATH TIMESCALE (honest limit): an unheated bath dies on its
+own -1/128/tick drain (33.5M -> 2M in 600t) BEFORE far lanes converge —
+occupation pinning needs a maintained reservoir, which is also nature's
+setup (a mode only holds n(T) while coupled to the bath).
+
+ONTOLOGICAL NOTE — the flagged trade is now measured: a thermalized
+lane forgets formation depth and reads its bath instead. Content
+becomes STATE not memory — same trade nature makes (a thermal mode
+carries no birth record). bondTick/workAge/creep keep the formation
+history; only the depth tally thermalizes.
+
+## The forgetting pool — measured: it forgets, but to an AUTHORED floor
+
+thermal-forget.mjs: 3 input nu spectra (16x16, 64x4, 128x2 — all
+256 nu/t) + a 512 nu/t power control into a seeded bath (H0=1024,
+vac_rate=8). RESULT: every arm lands on h~61 — the bath self-boils
+through re-emission until it drops below vac_floor=128, then goes
+dark. It forgets spectrum SHAPE and even injected POWER — the fixed
+point is the authored floor, not the input. The emitted spectrum is
+a delta at h>>3 — a point map by construction, NOT a Planck
+distribution. The missing loop is confirmed structural, not
+parameter tuning: nothing maintains a spectral distribution; the
+floor is a threshold, not an eigenvalue.
