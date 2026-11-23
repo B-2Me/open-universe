@@ -7014,3 +7014,27 @@ Honest scale caveat: at 16^3 most products thermalize into heat
 before reaching a wall, so export is modest — the shell exports
 what ARRIVES, and most of the tangle's decay never travels. The
 mechanism is measured, the magnitude is geometry-dependent.
+
+## Open-box Vinen — the freeze is topological, not thermodynamic
+
+Same tangle, unbound=64, sealed vs openbox=2, 2000t:
+
+    sealed:    L 292800 -> 128416(t500) -> 126006  FROZEN
+    openbox=2: L 292800 -> 135800       -> 130874  FROZEN
+               X exports 12459 total, flat from ~t1250
+
+The boundary absorbed the early flux flush (packets, flight mass,
+shell heat) then starved — the residual skeleton is committed
+structure, not mobile flux. Winding is site-bound: it exits only
+through a decay HANDLE, and a one-pair skeleton has none — no
+competing pairs for settlement, depth >= commit shields it from
+qUnbound. Mass still drains (22.2k -> 18.5k) but L is a stable
+attractor.
+
+So the earlier "no energy exit" diagnosis decomposes correctly:
+the flux-exit problem is now solved and measured (X ledger), but
+the quench survives because the topology itself is inert. The
+missing piece for L -> 0 is the topology layer: a lane-erosion
+channel on single committed pairs, or the partner-swap/annealing
+moves that keep producing decayable configurations — the other
+half of the measured reconnection story.
