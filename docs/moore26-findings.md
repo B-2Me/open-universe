@@ -7121,3 +7121,27 @@ Two laws measured:
    band investment) lifts L_inf 14.6k -> 63.7k at the same mf.
    L_inf = friction vs band-reinvestment balance — a real phase
    boundary in the (mf, capgate) plane.
+
+## Three follow-ups: swap-vs-floor, decay law, propagation front
+
+1. SWAP vs FLOOR (mutfric=32, swap in {0,32,128}, 3000t):
+   L_inf identical (18592 vs 18618) — reconnection is TRANSIENT-
+   only in this regime. ev78=499 swaps, 316 bent joins persist,
+   but the equilibrium is set by friction-vs-reinvestment, not
+   topology. Swap changes geometry, not energetics.
+
+2. DECAY LAW — NOT Vinen. -dL/dt vs (L-L_inf) log-log slope
+   =1.12 (L_inf~18.2k): first-order exponential relaxation.
+   Friction is a per-lane process — a dilute independent-lane
+   gas decays linearly. Vinen's quadratic needs line-line
+   encounters as the sink; our swap only permutes pairs without
+   dissipating, so enabling it cannot restore the L^2 regime.
+   For Vinen scaling the dissipative element must live AT the
+   reconnection (each swap radiates/shortens), not downstream.
+
+3. PROPAGATION FRONT (32^3, beam on edge channel 6, nu=64):
+   sharp ballistic front at exactly 1 edge-hop/tick — IDENTICAL
+   on bare vacuum and a 500-deep carved lane. The medium sets
+   attenuation (density tax / drip vs lane suppression), never
+   speed. Nothing propagates ahead of quanta: the causal cone
+   is the hop graph itself (v=sqrt(2) cells/tick Euclidean).
