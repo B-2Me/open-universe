@@ -212,6 +212,16 @@ typedef struct {
      * body investing its event budget in motion ticks slower.
      * Decay rate scales (1 - hop fraction): linear dilation, not
      * authored gamma — measured, not assumed. */
+    uint8_t  pairOf[26];       /* which lane this lane pairs through the
+     * vertex — the through-routing record. Default c^1 (straight axis
+     * pairing); a qSwap reconnection re-pairs two committed pairs
+     * cross-axis — a bend. The edge multiset never changes (lanes are
+     * direction-fixed); only the pairing permutes — a topology move
+     * that is free in the ledger but changes which lanes die together
+     * when settlement comes. Mutual by construction: pairOf[pairOf[c]]
+     * == c. Sub-resolution metadata: at 0.1fm a real substrate would
+     * encode pairing geometrically — we keep it explicit (the
+     * acceptable-abstraction caveat). */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -356,6 +366,11 @@ static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity
 static int qRecon=0;     /* reconnection settlement quantum/tick on
      * competing held pairs — the crowding-licensed decay channel
      * (Vinen analog): per-cell rate ~ (nHeld-1)*qRecon */
+static int qSwap=0;      /* partner-exchange rate 0-255: two held
+     * through-routes at one vertex swap tails (the reconnection the
+     * crossing experiment measured absent). Pure pairOf permutation —
+     * topology-preserving, zero ledger cost; settlement then acts on
+     * the new pairing. ev78. */
 static int qUnbound=0;   /* metastability gate 0-255: mass at a node
  * with NO held pair radiates packets — free lumps are unpaired
  * positions, bound states are the attractors. Emission inverts pair
@@ -1008,6 +1023,12 @@ void moore26_init(int w,int h,int d){
      * same seeds, different roll phase -> phantom "charge
      * selectivity" in the collision-repulsion arms). */
     qTick=0;
+    /* fresh universe pairs straight: every lane routes through its
+     * axis partner until a swap says otherwise */
+    for(int i=0;i<QSites;i++)for(int c=0;c<QChannels;c++){
+        grid_current[i].pairOf[c]=(uint8_t)(c^1);
+        grid_next[i].pairOf[c]=(uint8_t)(c^1);
+    }
 }
 
 /* the tick — the offer/answer transaction cycle. One carry-forward
@@ -4849,32 +4870,97 @@ void moore26_tick(void){
          * survives so each node keeps its strongest route. The
          * draw condenses to mass exactly: -2d winding, +2d mass. */
         if(qRecon>0&&qCapGate==2&&nheld>1){
+            /* pairing hygiene: a lane below commit can't hold a
+             * through-route — restore axis default on both sides of
+             * a stale record so strand-ends can re-pair cleanly. */
+            for(int c=0;c<QChannels;c++)
+                if(grid_next[si].winding[c]<(uint32_t)qCommitMin){
+                    int d=grid_next[si].pairOf[c];
+                    if(d!=(c^1)){
+                        if(d>=0&&d<QChannels&&grid_next[si].pairOf[d]==c)
+                            grid_next[si].pairOf[d]=(uint8_t)(d^1);
+                        grid_next[si].pairOf[c]=(uint8_t)(c^1);
+                    }
+                }
+            /* enumerate held through-routes via pairOf — identical to
+             * axis pairs while unswapped (pairOf[c]=c^1, always
+             * mutual). Mutuality required: stale pairings fail it. */
+            int pl[13];uint32_t pd[13];int np=0;
+            for(int c=0;c<QChannels;c++){
+                int d=grid_next[si].pairOf[c];
+                if(d<=c||d>=QChannels)continue;
+                if(grid_next[si].pairOf[d]!=c)continue;
+                uint32_t a=grid_next[si].winding[c],
+                         b=grid_next[si].winding[d];
+                if(a<(uint32_t)qCommitMin||b<(uint32_t)qCommitMin)continue;
+                pl[np]=c;pd[np]=a<b?a:b;np++;
+            }
+            /* RECONNECTION (qSwap) — the partner exchange the crossing
+             * experiment showed absent: two through-routes at one
+             * vertex swap tails. A permutation of pairOf only — the
+             * edge multiset is untouched (topology-preserving, zero
+             * ledger cost). Crowding-licensed like settlement:
+             * rate ~ (np-1)*qSwap. ev78. */
+            if(qSwap>0&&np>1&&(rand_site(si,95)&255)<np*qSwap){
+                int i1=(int)(rand_site(si,96)%(uint32_t)np),
+                    i2=(int)(rand_site(si,97)%(uint32_t)np);
+                if(i2==i1)i2=(i2+1)%np;
+                int a1=pl[i1],a2=grid_next[si].pairOf[a1],
+                    b1=pl[i2],b2=grid_next[si].pairOf[b1];
+                if(rand_site(si,98)&1){
+                    grid_next[si].pairOf[a1]=(uint8_t)b1;
+                    grid_next[si].pairOf[b1]=(uint8_t)a1;
+                    grid_next[si].pairOf[a2]=(uint8_t)b2;
+                    grid_next[si].pairOf[b2]=(uint8_t)a2;
+                }else{
+                    grid_next[si].pairOf[a1]=(uint8_t)b2;
+                    grid_next[si].pairOf[b2]=(uint8_t)a1;
+                    grid_next[si].pairOf[a2]=(uint8_t)b1;
+                    grid_next[si].pairOf[b1]=(uint8_t)a2;
+                }
+                /* re-enumerate under the new pairing — settlement
+                 * acts on the current topology, not the stale one */
+                np=0;
+                for(int c=0;c<QChannels;c++){
+                    int d=grid_next[si].pairOf[c];
+                    if(d<=c||d>=QChannels)continue;
+                    if(grid_next[si].pairOf[d]!=c)continue;
+                    uint32_t a=grid_next[si].winding[c],
+                             b=grid_next[si].winding[d];
+                    if(a<(uint32_t)qCommitMin||b<(uint32_t)qCommitMin)
+                        continue;
+                    pl[np]=c;pd[np]=a<b?a:b;np++;
+                }
+                qEvents[78]++;
+                jrn(si,-1,63,0);
+            }
+            int dp=-1;uint32_t dm=0;
+            for(int i=0;i<np;i++)if(pd[i]>dm){dm=pd[i];dp=i;}
             uint32_t drew=0;
-            for(int e=0;e<QChannels/2;e++){
-                if(e==deepe)continue;
-                uint32_t a=grid_next[si].winding[2*e],
-                         b=grid_next[si].winding[2*e+1];
+            for(int i=0;i<np;i++){
+                if(i==dp)continue;
+                int c=pl[i],d=grid_next[si].pairOf[c];
+                uint32_t a=grid_next[si].winding[c],
+                         b=grid_next[si].winding[d];
                 uint32_t mn=a<b?a:b;
                 if(mn<(uint32_t)qCommitMin)continue;
-                uint32_t d=mn>(uint32_t)qRecon?(uint32_t)qRecon:mn;
-                grid_next[si].winding[2*e]-=d;
-                grid_next[si].winding[2*e+1]-=d;
-                drew+=2*d;
+                uint32_t dd=mn>(uint32_t)qRecon?(uint32_t)qRecon:mn;
+                grid_next[si].winding[c]-=dd;
+                grid_next[si].winding[d]-=dd;
+                drew+=2*dd;
                 if(qReconRad){
                     /* annihilation product = RADIATION: the losing
                      * pair's content leaves as a quantum down its own
                      * route — the sound wave a vortex segment emits.
-                     * Edge pairs only have live channels; face/corner
-                     * draws and saturated routes fall back to heat —
-                     * anonymous residue that can't re-buy structure. */
+                     * Edge lanes only; face/corner draws and saturated
+                     * routes fall back to heat — anonymous residue
+                     * that can't re-buy structure. */
                     int ch=-1;
-                    if(e>=3&&e<=8){
-                        if(grid_next[si].packet[2*e]<255)ch=2*e;
-                        else if(grid_next[si].packet[2*e+1]<255)ch=2*e+1;
-                    }
+                    if(IS_EDGE(c)&&grid_next[si].packet[c]<255)ch=c;
+                    else if(IS_EDGE(d)&&grid_next[si].packet[d]<255)ch=d;
                     if(ch>=0){
                         grid_next[si].packet[ch]++;
-                        grid_next[si].packetNu[ch]=(uint8_t)d;
+                        grid_next[si].packetNu[ch]=(uint8_t)dd;
                         grid_next[si].packetBorn[ch]=(uint8_t)qTick;
                         grid_next[si].packetPar[ch]=(ch&1)?-1:1;
                         if(grid_next[si].packet[ch]==1)
@@ -5735,6 +5821,11 @@ void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
 void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
+void moore26_swap_set(int v){qSwap=v<0?0:v>255?255:v;}
+uint32_t moore26_pairof_get(int x,int y,int z,int c){
+    return grid_current?grid_current[((z&QMaskZ)*QWidth*QHeight)
+           +((y&QMaskY)*QWidth)+(x&QMaskX)].pairOf[c&31]:0;
+}
 void moore26_unbound_set(int v){qUnbound=v<0?0:v>511?511:v;}  /* bits 0-7 gate, bit 8 = phonon product */
 void moore26_openbox_set(int v){qOpenBox=v<0?0:v>8?8:v;}  /* boundary
  * shell thickness in cells (0 = sealed torus). Content exported is

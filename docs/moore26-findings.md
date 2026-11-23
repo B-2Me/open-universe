@@ -7038,3 +7038,37 @@ missing piece for L -> 0 is the topology layer: a lane-erosion
 channel on single committed pairs, or the partner-swap/annealing
 moves that keep producing decayable configurations — the other
 half of the measured reconnection story.
+
+## qSwap — the partner exchange exists now (ev78)
+
+pairOf[26] is the through-routing record (default c^1 = straight).
+qSwap re-pairs two held routes at a vertex — a pure permutation:
+the edge multiset is untouched, zero ledger cost, crowding-licensed
+(rate ~ (np-1)*qSwap). Settlement enumerates pairOf-pairs, so a
+swapped node's lanes die in cross-axis couples — reconnection
+changes WHICH strands survive decay.
+
+Tangle audit (unbound=64, openbox=2, 2000t):
+
+    swap=0:  L 292800 -> 133308, bentLanes=0
+    swap=32: L 292800 -> 125216, bentLanes=316, ev78=494
+
+Strand census of the frozen graphs (tracer follows pairOf through
+reciprocal lanes; stubs = committed lanes with dead partners):
+
+    swap=0:  877 strands, all stubs (0 multi-node), 0 bends
+    swap=32: 950 strands, 17 multi-node strands, 227 bent joins
+
+The mechanism is real and measurable — bent routings persist in
+the quench — but L moves only ~6%. The freeze isn't the absence
+of a permutation; it's that a lone committed lane has NO decay
+handle at any length: the skeleton is a quenched gas of short
+deep stubs, not a connected web. Settlement needs competition,
+unwind needs a trigger; depth alone is stable forever.
+
+Reframes the missing channel: superfluid vortices are immortal
+at T=0 (dissipationless) and decay by mutual friction against
+the bath. Our box has a bath (~90k heat) but no lane<->bath
+coupling. Candidate: committed lanes erode at rate ~ local heat —
+winding->heat driven by the bath, vanishing at T->0. Same
+flux-responds-to-force law, the bath as the force.
