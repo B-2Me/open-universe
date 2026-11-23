@@ -356,6 +356,12 @@ static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity
 static int qRecon=0;     /* reconnection settlement quantum/tick on
      * competing held pairs — the crowding-licensed decay channel
      * (Vinen analog): per-cell rate ~ (nHeld-1)*qRecon */
+static int qUnbound=0;   /* metastability gate 0-255: mass at a node
+ * with NO held pair radiates packets — free lumps are unpaired
+ * positions, bound states are the attractors. Emission inverts pair
+ * production's dep>>5 book: -k mass, +k*32 nu in flight. */
+static int qPolRad=0;    /* polarized-mass radiation gate 0-255: net
+ * bound charge sheds parity-matched quanta until neutral. */
 static int qReconRad=0;  /* settlement product: 0=mass (re-parked),
      * 1=radiation — annihilation emits a quantum down the dying
      * pair's own route; energy leaves the region like sound */
@@ -4544,6 +4550,66 @@ void moore26_tick(void){
                 }
             }
         }
+        /* METASTABILITY — unbound mass radiates (qUnbound): mass
+         * parked at a node with no held pair has nothing binding it
+         * — a free lump is an unpaired position. Bound states are
+         * the attractors; unbound ones shed (the free neutron
+         * beta-decays in ~15min, the bound one is immortal). Each
+         * emission debits k mass and credits k*32 nu in flight —
+         * the exact inverse of pair production's dep>>5, so the
+         * books close. Placed before the site_level/lifetime gates:
+         * this is ledger decay, not emission work — it must fire for
+         * bare mass that never reaches the emission path. Sub-
+         * resolution probability: the Planck detail we can't see
+         * becomes a rate gate, never a content invention. ev75. */
+        if(qUnbound&&o->mass&&(rand_site(si,91)&255)<qUnbound){
+            int uheld=0;
+            for(int c2=0;c2<QChannels;c2++)
+                if(o->winding[c2]>=qCommitMin){uheld=1;break;}
+            if(!uheld){
+                uint32_t k=o->mass<8?o->mass:8;
+                int ch=-1;
+                for(int k_=0;k_<12;k_++){
+                    int c2=6+((k_+(int)(rand_site(si,92)&11))%12);
+                    if(grid_next[si].packet[c2]<255){ch=c2;break;}
+                }
+                if(ch>=0){
+                    grid_next[si].mass-=k;
+                    grid_next[si].packet[ch]++;
+                    uint32_t nu=k*32;if(nu>255)nu=255;
+                    grid_next[si].packetNu[ch]=(uint8_t)nu;
+                    grid_next[si].packetBorn[ch]=(uint8_t)qTick;
+                    grid_next[si].packetPar[ch]=(ch&1)?-1:1;
+                    if(grid_next[si].packet[ch]==1)
+                        grid_next[si].packetGen[ch]=0;
+                    jrn(si,-1,75,(int32_t)k);
+                    qEvents[75]++;
+                }
+            }
+        }
+        /* POLARIZED mass radiates (qPolRad): net charge cannot sit
+         * alone — it sheds parity-matched quanta until neutral.
+         * -1 charge -> +1 packet carrying that sign's parity. ev76. */
+        if(qPolRad&&o->mass&&o->charge
+           &&(rand_site(si,93)&255)<qPolRad){
+            int sg=o->charge>0?1:-1;
+            int ch=-1;
+            for(int k_=0;k_<12;k_++){
+                int c2=6+((k_+(int)(rand_site(si,94)&11))%12);
+                if(grid_next[si].packet[c2]<255){ch=c2;break;}
+            }
+            if(ch>=0){
+                grid_next[si].charge-=(int16_t)sg;
+                grid_next[si].packet[ch]++;
+                grid_next[si].packetNu[ch]=32;
+                grid_next[si].packetBorn[ch]=(uint8_t)qTick;
+                grid_next[si].packetPar[ch]=(int8_t)sg;
+                if(grid_next[si].packet[ch]==1)
+                    grid_next[si].packetGen[ch]=0;
+                jrn(si,-1,76,sg);
+                qEvents[76]++;
+            }
+        }
         if(site_level(o)<2)continue;
         if(rand_site(si,1)&3)continue;         /* excited-state lifetime */
         if(qBondAge&&o->bondTick){
@@ -4718,6 +4784,7 @@ void moore26_tick(void){
                 continue;
             }
         }
+
         /* species-inverse: a composite's shed condenses to mass
          * instead of radiating, until the mass:bond ratio equilibrates
          * — the closed cycle where structure and mass hold each
@@ -5560,6 +5627,8 @@ void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
 void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
+void moore26_unbound_set(int v){qUnbound=v<0?0:v>255?255:v;}
+void moore26_polrad_set(int v){qPolRad=v<0?0:v>255?255:v;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
 void moore26_mode_ledger_set(int v){qModeLedger=v;}

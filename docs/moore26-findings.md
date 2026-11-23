@@ -6866,3 +6866,29 @@ hard-coded by axis. A partner-swap = a re-pairing register or
 an operation that rewrites which channels hold the surviving
 commitment. (Pseudo-bulk caveat accepted: a 1:1 substrate would
 carry this in the physics; at our abstraction it's metadata.)
+
+## Metastability gates — unbound and polarized mass radiate
+
+Two new context-gated decay laws (both default off):
+
+- **qUnbound (0-255):** mass at a node with no committed lane
+  radiates — bound states are the attractors, unbound states
+  shed. Emission inverts pair production's book exactly:
+  -k mass -> +k*32 nu in flight (k=min(mass,8)/event), on a
+  free edge channel, ev75. Placed BEFORE the site_level/
+  lifetime emission gates — ledger decay, not emission work.
+- **qPolRad (0-255):** net bound charge sheds parity-matched
+  quanta until neutral, ev76 — charge cannot sit alone.
+
+Verified: gate 64 evaporates bare lumps (500+300+200 -> 0 in
+<500t, ev75=134). Bound criterion = any lane >= commitMin.
+Caveat measured: seeded half-edges and mass-rich strands
+(r=1) drain their lanes via ordinary emission first, then
+radiate — the gate is correctly placed but "stable bound
+structure" is itself rarer than expected at r<4 seeds.
+
+Sub-resolution probability doctrine: the rate gate stands in
+for Planck detail we can't see — probability selects WHICH
+legal transaction fires, never invents content. Same
+coarse-graining QM is forced into; conservation is exact
+because every gated move is a closed-book conversion.
