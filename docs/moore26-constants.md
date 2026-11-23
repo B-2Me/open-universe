@@ -498,7 +498,8 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | singleton parity drift | **resolved — was bug, not physics**: 275/275 → 40/36 ≈ symmetric after scarPar gate | quenched gas, mutfric=8; pre-fix showed ~58:42 (fountain artifact) | fluxq |
 | propagation front | 1 edge-hop/tick sharp, bare=carved | 32³ beam ch6 nu=64 | front |
 | swarm afterglow | ~75t half-life on ~130-deep lane | 16-wide beam nu=64 | regress |
-| lane depth distribution | continuous 32→311, two attractor plateaus | quenched gas t800 (scarPar-gated): 353/685 lanes in 88-111 band, 96/685 pinned at qSat 128-135 | depthhist |
+| lane depth distribution | continuous, NO content attractor — peaks are the (a−1)>>2 unwind staircase × seed depth (400→301/226/170/128/97/73/55/42/32); peaks follow the seed exactly (300→53, 512→121 dominant) | quenched gas t800, seed-depth A/B | kappa probe |
+| content-pinning mechanisms | only two, both boundary conventions: qSat bleed clamp + commit-floor edge. No convergence law exists anywhere in the bound sector | gate attribution arms (sat64/96/160 track exactly) | kappa probe |
 | member-lock fraction | 167/685 pairs within \|a-b\|≤2 | same census — most committed pairs run imbalanced members | depthhist |
 
 REGIME NOTE (funded wear): lane paving still +1/arrival but the

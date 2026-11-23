@@ -7321,20 +7321,30 @@ RESIDUAL: 40/36 at t1500 — within noise. The capacitor ceil
 odd-deeper as designed; that is a rounding convention, not a
 selection pressure.
 
-## Amplitude structure — where content comes from (depthhist, post-scarPar)
+## Amplitude structure — where content comes from (kappa probe, post-scarPar)
 
 Question posed: is lane "depth" a quantum or a tally? The census
-answer is now measured, not argued:
+answer is now measured, not argued — and the first reading of the
+data was WRONG, corrected by the seed-dependence control:
 
 DEPTH HISTOGRAM (quenched gas, t800, scarPar-gated engine):
 - 685 committed lanes, range 32..311, median 107 — continuous in
-  RANGE but NOT structureless. Two attractor plateaus:
-    88-111 band: 353 lanes (reinvestment/erosion equilibrium)
-    128-135:      96 lanes (pileup at the qSat clamp)
-  sparse between (40-79: 25; 112-127: 22).
+  range with apparent plateaus at ~96-111 and ~128-135.
+- CONTROL: re-seed at depth 300 and 512. The plateaus TRACK THE
+  SEED — dominant pile at ~53 (seed 300), ~97 (seed 400), ~121
+  (seed 512). The "attractors" are the multiplicative unwind
+  staircase: site_unwind sheds (a-1)>>2 per event, so seeded
+  depth d lands on rungs d*(3/4)^k — a geometric decay LADDER,
+  not a set of attractors. The only true pins are boundary
+  conventions: the qSat bleed clamp (tracks the gate exactly:
+  sat64/96/160 pile at the clamp) and the commit-floor edge.
 - Member lock: only 167/685 pairs have |a-b|<=2 — most committed
-  structure runs member-imbalanced (the capacitor ceil convention
-  plus asymmetric wear).
+  structure runs member-imbalanced.
+- Gate attribution: mutfric inert in the cold gas (bath-coupled);
+  capgate=0 grows a 176-191 plateau (206 lanes) — consistent with
+  the documented ~190 pinning floor but also near a staircase
+  rung; ambiguous, in the erosion/settlement layer either way —
+  not a content quantum.
 
 THE MAPPING TO NATURE (the honest version):
 - Nature's continuous strengths are never fractional content:
@@ -7343,16 +7353,16 @@ THE MAPPING TO NATURE (the honest version):
   tense"; the length varies, the density can't).
 - The substrate's packet sector matches: count x fixed nu is a
   real unit quantization; channel count is the coherent dial.
-- The bound sector is ONE STEP SHORT: strands already have the
-  extent x density FORM (a ~128/cell tube carries ~128*L), but
-  the density is whatever attractor caught the lane — multiple
-  attractor values, not a unique quantum. Nature's sigma is one
-  number because the flux is one field; ours is a tally pinned by
-  rate equilibria at authored gate positions.
+- The bound sector has NO content law at all: strand depth is an
+  unpinned tally — geometric decay from formation depth plus
+  boundary clamps. Nature's sigma is one number because the flux
+  is one field; ours is whatever history left.
 - Design consequence if a bound-sector quantum is ever wanted:
-  lanes would need a single history-independent content kappa —
-  an attractor that is also a constant. Current attractors are
-  gate conventions (qSat clamp, reinvestment band), not physics.
+  it needs NEW physics — either a fixed-point convergence law
+  (|w-kappa| -> 0 regardless of start) or unit-quantized
+  deposits (content = n*kappa). The current decay law converges
+  to zero, not to a constant; deposits are variable-nu. Neither
+  ingredient exists.
 
 WHY THIS GATES THE P-VIOLATION HUNT: a parity test needs
 well-defined products, and "product" is only definable once the
