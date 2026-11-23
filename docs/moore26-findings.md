@@ -6783,3 +6783,25 @@ Floors: (a) the deepest-pair protection (route preservation);
 (b) sub-commit stragglers — pairs drawn below qCommitMin but
 nonzero sit uncommitted-and-balanced forever, still counted in
 Lex. An authored residue nature doesn't have.
+
+## Crossing experiment — reconnection measured as topology event
+
+`script/cascade/recon-cross.mjs` seeds an X: two committed 5-node
+lines (x-axis and y-axis, w=400 both lanes) sharing the center node
+(nHeld=2 there). Reads the committed graph (mutual lanes ≥ commitMin)
+before/after: components, edge set, severed vs rewired edges.
+
+**Measured (800t, capgate=2):** 8 edges / 1 component → 7 edges /
+2 components. severed=1, rewired=0. The survivor is a degree-3
+T-junction (center holds −x,+y,−y lanes at 36,73,43; +x fell to 17)
+plus an orphaned 2-node stub. **recon=0 produces the identical
+outcome** — the junction comes from the ordinary unwind path
+(weakest-pair rung shedding + lane asymmetry), not settlement.
+
+**Verdict:** the engine prunes but never re-pairs. Reconnection as a
+topology event (partner exchange → two bent lines, all vertices
+degree-2) does not exist. What the crossing produces instead — a
+degree-3 committed vertex — is itself a topology nature uses
+(baryon junction: three strands meeting at a point). Junctions may
+be the right *transition state* for a future partner-swap rather
+than an artifact to suppress.
