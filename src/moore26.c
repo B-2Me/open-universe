@@ -4562,11 +4562,19 @@ void moore26_tick(void){
          * bare mass that never reaches the emission path. Sub-
          * resolution probability: the Planck detail we can't see
          * becomes a rate gate, never a content invention. ev75. */
-        if(qUnbound&&o->mass&&(rand_site(si,91)&255)<qUnbound){
-            int uheld=0;
+        if(qUnbound&&o->mass){
+            /* depth-graded metastability: the binding barrier is
+             * the node's deepest committed lane. rate ∝ deficit —
+             * a node just under commit is lightly bound (slow shed),
+             * a bare node is fully unbound (full gate). The same
+             * flux-responds-to-force law as the layered meter,
+             * applied to decay: unbinding force ~ (commit - depth). */
+            uint32_t dmax2=0;
             for(int c2=0;c2<QChannels;c2++)
-                if(o->winding[c2]>=qCommitMin){uheld=1;break;}
-            if(!uheld){
+                if(o->winding[c2]>dmax2)dmax2=o->winding[c2];
+            uint32_t gate2=qCommitMin>dmax2?qCommitMin-dmax2:0;
+            if(gate2&&(rand_site(si,91)&255)<
+               (int)((uint32_t)qUnbound*gate2/qCommitMin)){
                 uint32_t k=o->mass<8?o->mass:8;
                 int ch=-1;
                 for(int k_=0;k_<12;k_++){

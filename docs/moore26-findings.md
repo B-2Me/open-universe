@@ -6892,3 +6892,24 @@ for Planck detail we can't see — probability selects WHICH
 legal transaction fires, never invents content. Same
 coarse-graining QM is forced into; conservation is exact
 because every gated move is a closed-book conversion.
+
+## Depth-graded metastability — the binding barrier measured
+
+qUnbound reworked continuous: emission rate ∝ depth deficit
+(commitMin - deepest lane), not binary. The same
+flux-responds-to-force law as the layered meter, applied to
+decay — unbinding force ~ how far below commitment the node
+sits.
+
+Barrier sweep (400 mass, lane depth 0..200, gate=128):
+
+    depth  0   -> mass 0 by t500     (full-rate evaporation)
+    depth  16  -> dead (lane eroded first)
+    depth  31  -> 400->328->104->0   (graded decay ~3x slower)
+    depth  33  -> 316 stable         (committed = protected)
+    depth  64  -> lane 64->0, then mass evaporates
+    depth  200 -> 234, lane holds 119 (protected while deep)
+
+Mass is the ledger's conservation vehicle; the committed depth
+around it is the binding barrier. Unbinding is hard in
+proportion to what was paid to bind — measured, not assumed.
