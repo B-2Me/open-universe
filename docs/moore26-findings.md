@@ -7176,3 +7176,40 @@ TWO SINKS, TWO PHASE REGIONS:
   beats EITHER alone (47k < 66k < 113k). ev78 is invariant to
   mutfric (1470 vs 1479): the encounter count is set by seed
   topology, the burst only decides what each costs.
+
+## Sub-fm retarget: three measurements (tension null, hadronization, soup)
+
+Vinen abandoned — it needs condensate hydrodynamics (mutual
+induction through a flow field), absent by architecture. The
+scale-honest analog at ~0.1fm is the QCD string: confinement,
+breaking, hadronization — which the engine already expresses.
+
+1. TENSION NULL: a tethered knot (12-cell committed tube to a
+   heavy anchor) kicked at c is IDENTICAL to a free knot —
+   same +1,+1/tick path, same mass decay (~1/hop funded wear).
+   The record layer exerts zero drag on a moving knot with or
+   without qString. sigma is authored-only, and authored
+   tension is a sub-luminal law (measured before: any luminal
+   kick escapes). No emergent tension — honest negative.
+
+2. HADRONIZATION MULTIPLICITY — emergent, real: long tubes
+   fragment SERIALLY at the 16-cell break-trace window.
+   L=48 -> THREE fragment pairs; L=32 -> two; L=24 -> one +
+   an 8-cell unbroken sub-threshold remnant (<12 = no
+   fracture criterion). Each break mints a heavy endpoint
+   pair (q+qbar chargeFlight, +/-8) — and the fragment mass
+   DECREASES downstream: 3840 -> 2964 -> 1983, a measurable
+   fragmentation spectrum (~-900/step). Honest caveat: the
+   16-cell grain is the authored trace window, not a derived
+   scale; endpoints are heavy dressed objects (the whole
+   segment's strain -> 2 points), not light hadrons.
+
+3. STRING SOUP NULL: quenched-tangle strand census (pairOf
+   tracer, CM=32): the skeleton is a gas of SINGLETON
+   committed lanes — t100: 247 strands, max len 7, mean 1.1;
+   t3200: 40 strands ALL length-1. No scale structure, no
+   coarsening, no network. The "frozen tangle" was never a
+   string network — it is a flux-quantum gas: isolated
+   committed lanes carrying ~300 winding each. Reconnection
+   can only re-pair what crowding gives it; a singleton gas
+   has no string topology to fragment.
