@@ -7072,3 +7072,25 @@ the bath. Our box has a bath (~90k heat) but no lane<->bath
 coupling. Candidate: committed lanes erode at rate ~ local heat —
 winding->heat driven by the bath, vanishing at T->0. Same
 flux-responds-to-force law, the bath as the force.
+
+## qMutFric — bath-coupled erosion unlocks the quench (ev79)
+
+Committed lanes shed into heat at per-lane rate
+~(heat*qMutFric)>>8/255 — the mutual-friction analog: vortices
+are immortal at T=0 and dissipate at finite T. winding->heat
+1:1 (dissipation feeds the bath — the feedback is real physics,
+bounded by the winding supply; ev44/open box leak it out).
+
+Tangle (recon=8/rad=1/unbound=64/openbox=2/swap=32, 2000t):
+
+    mutfric=0:  L -> 125216 frozen, ht ~75k
+    mutfric=16: L -> 55708 still falling, ht 155k
+    mutfric=64: L -> 14644 quasi-floor, ht 242k, mass 22800->1381
+
+The skeleton dissolves. The ~14.6k floor is equilibrium, not a
+bug: the capacitor reinvests mass into the winding band
+(m 21k->1.4k chasing it), so L equilibrates where friction,
+band reinvestment, metastability, and boundary export balance.
+Heat growth confirms the dissipation feedback; ev79 counts the
+erosion (~215k hits at 64). The missing piece was never the
+permutation — it was that single lanes had no T-coupled death.

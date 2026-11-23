@@ -371,6 +371,10 @@ static int qSwap=0;      /* partner-exchange rate 0-255: two held
      * crossing experiment measured absent). Pure pairOf permutation —
      * topology-preserving, zero ledger cost; settlement then acts on
      * the new pairing. ev78. */
+static int qMutFric=0;   /* mutual friction 0-255: bath dissipates
+     * circulation — per-lane hit rate ~ (heat*qMutFric)>>8/255,
+     * winding->heat 1:1. Vanishes at T->0 (vortex immortality);
+     * the quench's missing lane-death channel. ev79. */
 static int qUnbound=0;   /* metastability gate 0-255: mass at a node
  * with NO held pair radiates packets — free lumps are unpaired
  * positions, bound states are the attractors. Emission inverts pair
@@ -4739,6 +4743,26 @@ void moore26_tick(void){
                 qEvents[76]++;
             }
         }
+        /* MUTUAL FRICTION (qMutFric): the bath dissipates
+         * circulation. A lane sheds into heat at a rate proportional
+         * to the local temperature — superfluid vortices are
+         * immortal at T=0, and the census showed the quench was a
+         * gas of deep stubs with no lane-death channel at all.
+         * winding -> heat 1:1: dissipation feeds the bath, bounded
+         * by the winding supply (ev44/open box leak it back out).
+         * Vanishes at T->0 by construction — cold vacuum keeps its
+         * history. ev79. */
+        if(qMutFric&&o->heat&&!busy){
+            uint32_t rate=(uint32_t)o->heat*(uint32_t)qMutFric;
+            for(int c=0;c<QChannels;c++){
+                if(!grid_next[si].winding[c])continue;
+                if((rand_site(si,99)&255)<(int)(rate>>8)){
+                    grid_next[si].winding[c]--;
+                    if(grid_next[si].heat<65535)grid_next[si].heat++;
+                    qEvents[79]++;
+                }
+            }
+        }
         if(site_level(o)<2)continue;
         if(rand_site(si,1)&3)continue;         /* excited-state lifetime */
         if(qBondAge&&o->bondTick){
@@ -5822,6 +5846,7 @@ void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
 void moore26_swap_set(int v){qSwap=v<0?0:v>255?255:v;}
+void moore26_mutfric_set(int v){qMutFric=v<0?0:v>255?255:v;}
 uint32_t moore26_pairof_get(int x,int y,int z,int c){
     return grid_current?grid_current[((z&QMaskZ)*QWidth*QHeight)
            +((y&QMaskY)*QWidth)+(x&QMaskX)].pairOf[c&31]:0;
