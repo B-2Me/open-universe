@@ -1096,12 +1096,28 @@ void moore26_tick(void){
             if(!IS_EDGE(c))continue;
             if(!v[c])continue;
             TXN_WORK(&grid_next[si]);   /* a hop through = routing work */
-            /* PER-HOP WEAR — the transit itself books a record on
-             * the conduit's own lane: even a packet that dies here
-             * has worn the path it took. The beam paves its own way
-             * forward, cell by cell — the trail deepens with use. */
-            {uint32_t w0=o->winding[c]+1;
-             grid_next[si].winding[c]=(uint16_t)(w0>65535?65535:w0);}
+            /* PER-HOP WEAR — FUNDED: the arriving swarm's nu-pool
+             * pays for the trail it paves (-1 pool, +1 winding).
+             * The beam paves its own way forward but spends itself
+             * doing it — radiation loses energy carving the path
+             * (the degradation/redshift is the paving cost). The
+             * previous unfunded +1/hop was a measured conservation
+             * hole: a 50k packet sea minted ~50k winding/tick which
+             * condensation converted to mass (tangle audit: total
+             * ledger 315k -> 15.9M in 1000t). Spent packets
+             * (pool<=1) ride free but no longer pave. */
+            {uint32_t pool=v[c]*(uint32_t)(nu[c]?nu[c]:1);
+             if(pool>1){
+                 pool--;
+                 uint32_t n2=pool/v[c];
+                 uint32_t rem=pool-n2*v[c];
+                 nu[c]=(uint8_t)(n2>255?255:n2);
+                 if(rem){uint32_t h=grid_next[si].heat+rem;
+                     grid_next[si].heat=(uint16_t)(h>65535?65535:h);
+                     qEvents[52]+=rem;}
+                 uint32_t w0=o->winding[c]+1;
+                 grid_next[si].winding[c]=(uint16_t)(w0>65535?65535:w0);}
+            }
             uint32_t nuv=nu[c]?nu[c]:1;
             /* decay -> heat: the arriving packet's energy becomes the
              * node's local temperature (not lost — the thermal sink
@@ -2685,7 +2701,15 @@ void moore26_tick(void){
                      * force record: the knot's own motion carves its
                      * rail — first crossing paves, followers ride
                      * the worn lane. */
-                    if(qRecoilLaw||qWallStall){
+                    if((qRecoilLaw||qWallStall)&&k){
+                        /* funded wear — same doctrine as packet transit:
+                         * the traveler pays for its own trail. The hop
+                         * arrives 1 mass lighter; the rail gains 1
+                         * winding (mass<->winding 1:1, capacitor book).
+                         * Unfunded it minted +1 ledger unit per hop —
+                         * ~180k over 1000t in the tangle audit. Gated
+                         * on k: a stale-drained zero hop paves nothing. */
+                        if(grid_next[ni].mass)grid_next[ni].mass--;
                         uint32_t wv=grid_next[ci].winding[ch]+1;
                         grid_next[ci].winding[ch]=(uint16_t)(wv>65535?65535:wv);
                     }
@@ -4555,9 +4579,10 @@ void moore26_tick(void){
          * — a free lump is an unpaired position. Bound states are
          * the attractors; unbound ones shed (the free neutron
          * beta-decays in ~15min, the bound one is immortal). Each
-         * emission debits k mass and credits k*32 nu in flight —
-         * the exact inverse of pair production's dep>>5, so the
-         * books close. Placed before the site_level/lifetime gates:
+         * emission debits k mass and credits nu=k/2 in flight —
+         * the pair-deposit convention (nu per lane, restoring 2*nu)
+         * makes the mass<->packet round trip book-neutral. Placed
+         * before the site_level/lifetime gates:
          * this is ledger decay, not emission work — it must fire for
          * bare mass that never reaches the emission path. Sub-
          * resolution probability: the Planck detail we can't see
@@ -4576,17 +4601,25 @@ void moore26_tick(void){
             if(gate2&&(rand_site(si,91)&255)<
                (int)((uint32_t)(qUnbound&255)*gate2/qCommitMin)){
                 uint32_t k=o->mass<8?o->mass:8;
+                if(k>grid_next[si].mass)k=grid_next[si].mass;
+                /* stale-state clamp — same hazard, sixth site: o->mass
+                 * is the pre-tick read; launch/hop/capacitor may have
+                 * drained the live register, and a stale debit u16-
+                 * wraps to ~65535 (the tangle audit's 14M mint). */
+                if(k){
                 int ch=-1;
                 for(int k_=0;k_<12;k_++){
                     int c2=6+((k_+(int)(rand_site(si,92)&11))%12);
                     if(grid_next[si].packet[c2]<255){ch=c2;break;}
                 }
-                if(qUnbound&256||ch<0){
+                uint32_t nu=k>>1;
+                if(qUnbound&256||ch<0||!nu){
                     /* phonon channel: the decay product is anonymous
                      * heat — drains via ev44 (the box's calibrated
                      * leak). Forced when qUnbound's 9th bit is set,
-                     * or when every edge channel is saturated. */
-                    uint32_t h=grid_next[si].heat+k*4;
+                     * when every edge channel is saturated, or when
+                     * k=1 is too small to form a quantum. */
+                    uint32_t h=grid_next[si].heat+k;   /* 1:1 — heat<->nu is 1:1 */
                     grid_next[si].mass-=k;
                     grid_next[si].heat=(uint16_t)(h>65535?65535:h);
                     jrn(si,-1,75,(int32_t)k);
@@ -4594,12 +4627,13 @@ void moore26_tick(void){
                 } else {
                     grid_next[si].mass-=k;
                     grid_next[si].packet[ch]++;
-                    /* book-neutral round-trip: the emitted nu must
-                     * equal what the mass would re-mint through the
-                     * standard deposit->condense chain (nu->winding
-                     * 1:1, mass~winding/4 at the r=4 band edge).
-                     * nu=k*4 closes the book; k*32 minted energy. */
-                    uint32_t nu=k*4;if(nu>255)nu=255;
+                    /* book-neutral round-trip follows the engine's
+                     * own emission convention (nu = shed/2): deposit
+                     * credits nu to EACH lane of the pair, restoring
+                     * 2*nu — so mass->packet at nu=k>>1 redeposits
+                     * exactly k. nu=k minted 2x/cycle (tangle audit:
+                     * 14.4M minted even with recon/vacfloor off). */
+                    if(nu>255)nu=255;
                     grid_next[si].packetNu[ch]=(uint8_t)nu;
                     grid_next[si].packetBorn[ch]=(uint8_t)qTick;
                     grid_next[si].packetPar[ch]=(ch&1)?-1:1;
@@ -4607,6 +4641,7 @@ void moore26_tick(void){
                         grid_next[si].packetGen[ch]=0;
                     jrn(si,-1,75,(int32_t)k);
                     qEvents[75]++;
+                }
                 }
             }
         }

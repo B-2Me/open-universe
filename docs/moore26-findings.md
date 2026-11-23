@@ -6939,3 +6939,55 @@ Implication: tangle decay in a sealed box can't reach L->0 by
 any local channel — the energy needs a boundary. Open-box
 (absorbing walls) or dominant heat drain are the candidates;
 the metastability ecology itself is correct.
+
+## Conservation hunt — the "closed box" was hiding three real mints
+
+The 14M runaway was not thermodynamics — it was bugs. Combined
+ledger audit (raw winding + mass + packet count*nu + heat) on the
+same tangle seed localized them:
+
+1. u16 stale-debit underflow (THE pump): qUnbound's emission
+   debited grid_next[].mass by k read from stale o->mass. When
+   launch/hop/capacitor had already drained the live register,
+   mass-=k wrapped to ~65535 — ~64k minted per event, ~200 events
+   = 14M. Sixth instance of the documented stale-state hazard;
+   fixed with the same clamp pattern the other five sites use.
+   Explains why it pumped in every product mode (the underflow
+   precedes the branch) and only in the dense tangle (bare lumps
+   never contend with another drainer).
+
+2. Exchange-rate violation: mass emission used nu=k, but the
+   pair-deposit convention credits nu to EACH lane (restores
+   2*nu — the engine's "nu = shed/2" book). Fixed to nu=k>>1:
+   the mass->packet->winding->mass round trip is now neutral.
+   k=1 routes to heat (a sub-quantum can't form a named packet).
+
+3. Unfunded transit wear (mass hops): the knot's own crossing
+   carved winding[ch]+1 on the conduit with no debit — +1 ledger
+   unit per hop, ~180k over 1000t at tangle hop rates. Now
+   funded: the arrived mass debits 1 (traveler pays its trail,
+   mass<->winding 1:1). Packet transit wear was already funded
+   (nu-1/hop) in the previous commit.
+
+Post-fix audit, same seed, all gates on:
+
+    T: 535600 -> 450152(t125) -> 387597(t500) -> 382986(t1000)
+
+Strictly non-increasing; decline goes to the calibrated sinks
+(ev44 heat drain, refusal thermalization). ev59 mass hops run
+~200-300/tick and no longer mint. All three arms hold:
+
+    unbound=0:   535600 -> 426119 -> 419321
+    unbound=64:  535600 -> 414018 -> 387597  (fastest drain —
+                 radiating unbound mass adds evaporation)
+    unbound=320: 535600 -> 418882 -> 401121
+
+Verdict: the closed box leaks mass->heat->ev44 and
+mass->packet->deposit loops that are now book-neutral. The
+"energy can't exit" conclusion stands (no true boundary), but
+the ledger is honest — remaining decline is drain, not mint.
+
+Flagged suspect, unmeasured: qPolRad emits packetNu=32 for a
+-1 charge — charge is not an energy register, so on deposit that
+becomes +64 structural winding with no funding debit. Same mint
+class; dormant (qPolRad unset in all tests above).
