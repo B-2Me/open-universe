@@ -7320,3 +7320,48 @@ RESIDUAL: 40/36 at t1500 — within noise. The capacitor ceil
 (even floor + odd ceil) still tilts committed pairs mildly
 odd-deeper as designed; that is a rounding convention, not a
 selection pressure.
+
+## Amplitude structure — where content comes from (depthhist, post-scarPar)
+
+Question posed: is lane "depth" a quantum or a tally? The census
+answer is now measured, not argued:
+
+DEPTH HISTOGRAM (quenched gas, t800, scarPar-gated engine):
+- 685 committed lanes, range 32..311, median 107 — continuous in
+  RANGE but NOT structureless. Two attractor plateaus:
+    88-111 band: 353 lanes (reinvestment/erosion equilibrium)
+    128-135:      96 lanes (pileup at the qSat clamp)
+  sparse between (40-79: 25; 112-127: 22).
+- Member lock: only 167/685 pairs have |a-b|<=2 — most committed
+  structure runs member-imbalanced (the capacitor ceil convention
+  plus asymmetric wear).
+
+THE MAPPING TO NATURE (the honest version):
+- Nature's continuous strengths are never fractional content:
+  they are IDENTICAL UNITS (n*h nu), COHERENT large-n, or
+  EXTENT x FIXED DENSITY (sigma*L — the tube can't be "half as
+  tense"; the length varies, the density can't).
+- The substrate's packet sector matches: count x fixed nu is a
+  real unit quantization; channel count is the coherent dial.
+- The bound sector is ONE STEP SHORT: strands already have the
+  extent x density FORM (a ~128/cell tube carries ~128*L), but
+  the density is whatever attractor caught the lane — multiple
+  attractor values, not a unique quantum. Nature's sigma is one
+  number because the flux is one field; ours is a tally pinned by
+  rate equilibria at authored gate positions.
+- Design consequence if a bound-sector quantum is ever wanted:
+  lanes would need a single history-independent content kappa —
+  an attractor that is also a constant. Current attractors are
+  gate conventions (qSat clamp, reinvestment band), not physics.
+
+WHY THIS GATES THE P-VIOLATION HUNT: a parity test needs
+well-defined products, and "product" is only definable once the
+content question is settled. The resolved drift was register
+parity (even/odd member depth) — bookkeeping, not chirality. The
+real chirality register is bondPar, conserved and replayed (not
+minted) through the annihilation/production cycle. The honest
+P-analog measurement: do tagged-scar productions emit left and
+right bondPar products at equal rates under the escape kick —
+now cleanly testable because production can only fire on tagged
+scars, so the product population can't be contaminated by
+untagged records.

@@ -115,12 +115,20 @@ object as a bubble-chamber track.
   A tagged scar ≥64 with empty odd neighbors re-splits into a
   mirrored pair — the parity record is replayed exactly once, then
   spent. Untagged deep records are ledger, not stored energy.
-- **Quantized existence, continuous amplitude**: the quenched
+- **Quantized existence, attractor-pinned content**: the quenched
   defect gas is a population of singleton committed lanes — each
   exists or doesn't (topological), while its depth runs
-  continuously (32→400+). The substrate's "quantum" of structure
-  is the lane, not its amplitude; pair count isn't conserved —
-  settlement and friction set the census.
+  continuously (32→311) but piles onto attractor plateaus
+  (~96-107 reinvestment band, the qSat 128 clamp). The
+  substrate's "quantum" of structure is the lane, not its
+  content — and the content is set by *rate equilibria*, not a
+  unit. Compare nature, where continuous strength is always
+  identical units (n·hν), coherent large-n, or extent × one
+  fixed density (σ·L): our strands already carry the
+  extent × density form (~depth/cell × length) but the density
+  has multiple attractors, not a unique quantum. A real
+  bound-sector quantum would need a single history-independent
+  κ; today's plateaus are gate conventions, not constants.
 
 ## What the substrate does not have (honest list)
 
