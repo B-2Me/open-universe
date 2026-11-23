@@ -331,10 +331,23 @@ alignment scheme changes again.
   grid_next[] by an amount read from grid_current — earlier phases
   may have drained the live register; u16 underflow mints ~65k.
   Always clamp against grid_next's own value first.
-  Open signatures: parity-selection drift (seeded 275/275 →
-  saturated ~58:42 +, unresolved); reconnection encounters are
+  Open signatures: reconnection encounters are
   quench-static (ev78 ~1470 regardless of friction — encounters
   are seed crowding, not density-driven; no line mobility exists).
+  RESOLVED — parity-selection drift: Phase-1c pair production
+  read `scar=o->winding[d]` on face channels with no validity
+  check, so ANY deep committed record (≥64) at a boundary conduit
+  was consumed as an annihilation scar — a mass-pair fountain
+  that rebuilt the quench population with parity-sculpting
+  conventions (~58:42 even singletons). Fix: production gated on
+  `scarPar&0x40` (only annihilation writes the tag); parity bit d
+  spent on replay, tag drops when all direction records consumed.
+  Real scars still produce (seeded ±bondPar pair: k63 scar → k64
+  pair at t+1). Drift now 40/36 at t1500 ≈ noise. Two latent
+  same-class bugs also fixed (not the drift): charge-response
+  feed and internal-route pick used signed argmax (dd>0 only)
+  where dominant-member-by-|dd| was intended — sibling blocks
+  document this exact fix pattern ("was: positive-dd only").
   Framing: the quenched "tangle" is a flux-quantum GAS (singleton
   committed lanes, depth continuous, no coarsening) — NOT a
   string network; Vinen-class decay is architecturally excluded

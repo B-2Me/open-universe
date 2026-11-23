@@ -7257,7 +7257,8 @@ induction, encounters are quench-static ~1470), no string soup
 (singleton-lane gas, no coarsening), no quantized lane depth.
 
 OPEN SIGNATURES: parity-selection drift (275/275 -> ~58:42 +,
-saturated — mechanism unlocated); fragment grain is the
+saturated — RESOLVED next section: spurious scar production);
+fragment grain is the
 authored 16-cell window (emergent-grain design exists:
 per-cell break hazard + strand-end retraction — see
 moore26-targets F).
@@ -7271,3 +7272,49 @@ DESIGN DEBT: next investigation scoped — emergent tension
 the emergent fragment grain (per-cell hazard -> geometric
 fragment distribution, t_break ~ 1/L discriminator vs the
 deterministic window). See discussion in findings.
+
+## Parity drift RESOLVED — spurious scar production (rev 6052fa9+)
+
+The ~58:42 even-member selection drift was located and fixed.
+
+MECHANISM: Phase-1c pair production read `scar = o->winding[d]`
+(d=0..5, the six face channels) on EVERY conduit and fired on any
+record >=64 with both +-d odd sites empty — WITHOUT checking the
+scarPar 0x40 validity tag that only contact annihilation writes.
+Committed winding on a face channel is indistinguishable from a
+scar by depth alone, so every dense boundary conduit became a pair
+fountain: channel wiped, asymmetric skeleton minted
+(+d endpoint deep-even / -d endpoint deep-odd), escape kicks
+launched the products. The quench gas was rebuilt by this
+machinery, not by settlement — and the production conventions
+sculpted member parity (even-only singletons 302/226 at t1500).
+
+EVIDENCE CHAIN:
+- journal attribution: t1 shows 91 pairprod events exactly at the
+  sites of the -37k even-member winding wipe; direction-symmetric
+  clears (the wipe parity was sculpted downstream, not in the clear)
+- mirror-seed test had already proved engine-intrinsic preference
+- gating production on `scarPar&0x40` (a record is a scar only if
+  annihilation tagged it): drift collapses to 40/36 at t1500 —
+  within noise of symmetric
+- real scars still produce: seeded opposite-bondPar pair
+  annihilates at t1 (jrn 63, scar=800 on conduit), production
+  fires at t2 (jrn 64), pair escapes intact. pair-cone harness
+  unaffected.
+
+FIXES COMMITTED:
+- pair production gated on the 0x40 validity tag (scar memory is
+  distinguished from transport ledger — the ledger now knows a
+  scar from a transaction)
+- parity record is single-use: bit d cleared on replay, tag drops
+  when all direction records are spent (stale-tag leak closed)
+- charge-response feed: signed argmax (dd>0 only, always wrote
+  even member) -> dominant member by |dd| — a real +only ratchet
+  bug, but NOT the measured drift source
+- internal-route offer pick: same signed-argmax bug class fixed
+  (was even-dominant-only refills); also not the drift source
+
+RESIDUAL: 40/36 at t1500 — within noise. The capacitor ceil
+(even floor + odd ceil) still tilts committed pairs mildly
+odd-deeper as designed; that is a rounding convention, not a
+selection pressure.

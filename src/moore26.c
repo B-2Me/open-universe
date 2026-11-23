@@ -1609,6 +1609,13 @@ void moore26_tick(void){
                 for(int d=0;d<6;d++){
                     uint32_t scar=o->winding[d];
                     if(scar<64)continue;
+                    /* a face-channel record is only a scar if
+                     * contact annihilation WROTE one (scarPar's 0x40
+                     * validity tag). Untagged deep winding is ordinary
+                     * committed conduit — treating it as stored
+                     * annihilation energy let any dense seed fountain
+                     * pairs at its boundary. */
+                    if(!(o->scarPar&0x40))continue;
                     int dx=(d==0)-(d==1),dy=(d==2)-(d==3),dz=(d==4)-(d==5);
                     int xa=x+dx,ya=y+dy,za=z+dz,
                         xb=x-dx,yb=y-dy,zb=z-dz;
@@ -1665,6 +1672,15 @@ void moore26_tick(void){
                     int8_t pa=(o->scarPar&(1<<d))?127:-127;
                     na->bondPar=pa;  grid_next[ia].bondPar=pa;
                     nbb->bondPar=-pa;grid_next[ib].bondPar=-pa;
+                    /* spend the parity record with the energy: bit d
+                     * is replayed exactly once. When no direction
+                     * record remains the validity tag drops too, so a
+                     * conduit that later regrows ordinary winding is
+                     * not mistaken for a live scar site. */
+                    uint8_t sp2=o->scarPar&~(1<<d);
+                    if(!(sp2&0x3f))sp2&=~0x40;
+                    o->scarPar=sp2;
+                    grid_next[si].scarPar=sp2;
                     /* newborn tag — the contact law yields one tick so
                      * the escape kick lands before re-annihilation can
                      * fire; without it the pair loops scar<->pair
@@ -4244,21 +4260,23 @@ void moore26_tick(void){
                     /* charge-response — the dominant directed edge
                      * feeds from the absorbed momentum (magnitude-
                      * dependent push). */
-                    int de=-1;int32_t dd=0;
+                    int de=-1,dsgn=1;int32_t dd=0;
                     for(int e2=0;e2<QChannels/2;e2++){
                         int32_t d2=eff_dd(n,e2);
-                        if(d2>dd){dd=d2;de=e2;}
+                        int32_t a2=d2<0?-d2:d2;
+                        if(a2>dd){dd=a2;de=e2;dsgn=d2<0?-1:1;}
                     }
                     if(de>=0){
-                        int32_t feed=(dd*nuIn)>>9;if(feed<0)feed=0;
+                        int32_t feed=(dd*nuIn)>>9;
                         /* conserving: the feed REDIRECTS deposited
                          * energy — taken from the biased arrival
-                         * member (src), added to the dominant edge.
-                         * The old minted feed was the dimer leak. */
+                         * member (src), added to the dominant member
+                         * (was: signed argmax + even member only — a
+                         * +dd-only ratchet that biased every feed +). */
                         int src=fwd?c:c^1;
                         uint32_t f2=(uint32_t)feed>n->winding[src]?n->winding[src]:(uint32_t)feed;
                         n->winding[src]-=f2;
-                        n->winding[2*de]+=f2;
+                        n->winding[2*de+(dsgn<0)]+=f2;
                     }
                     }   /* end spectral-memory else */
                 } else {
@@ -4289,8 +4307,9 @@ void moore26_tick(void){
                     for(int k_=0;k_<QChannels/2;k_++){
                         int e2=(k_+rot2)%13;
                         int32_t d2=eff_dd(n,e2);
+                        int32_t a2=d2<0?-d2:d2;
                         uint32_t m2=n->winding[2*e2]<n->winding[2*e2+1]?n->winding[2*e2]:n->winding[2*e2+1];
-                        if(d2>dd&&m2<(uint32_t)qSat){dd=d2;fe=e2;}
+                        if(a2>dd&&m2<(uint32_t)qSat){dd=a2;fe=e2;}
                     }
                     uint32_t fm=999;
                     for(int k_=0;k_<QChannels/2&&fe<0;k_++){
