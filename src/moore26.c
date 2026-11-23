@@ -4926,9 +4926,9 @@ void moore26_tick(void){
             }
             /* RECONNECTION (qSwap) — the partner exchange the crossing
              * experiment showed absent: two through-routes at one
-             * vertex swap tails. A permutation of pairOf only — the
-             * edge multiset is untouched (topology-preserving, zero
-             * ledger cost). Crowding-licensed like settlement:
+             * vertex swap tails. A permutation of pairOf plus a
+             * funded burst: 1 winding off each swapped lane -> heat.
+             * Crowding-licensed like settlement:
              * rate ~ (np-1)*qSwap. ev78. */
             if(qSwap>0&&np>1&&(rand_site(si,95)&255)<np*qSwap){
                 int i1=(int)(rand_site(si,96)%(uint32_t)np),
@@ -4947,6 +4947,19 @@ void moore26_tick(void){
                     grid_next[si].pairOf[a2]=(uint8_t)b1;
                     grid_next[si].pairOf[b1]=(uint8_t)a2;
                 }
+                /* RECONNECTION BURST — the crossing is dissipative,
+                 * not a free permutation: each of the four swapped
+                 * lanes sheds 1 winding -> +4 heat (the Kelvin-wave /
+                 * phonon pulse a vortex reconnection radiates). This
+                 * is what carries the Vinen scaling: the sink rate
+                 * follows the ENCOUNTER rate (~line density^2), not
+                 * a per-lane exponential the way mutfric decays. */
+                {int lanes[4]={a1,a2,b1,b2};
+                 for(int li=0;li<4;li++){
+                     if(grid_next[si].winding[lanes[li]]>0){
+                         grid_next[si].winding[lanes[li]]--;
+                         uint32_t h=grid_next[si].heat+1;
+                         grid_next[si].heat=(uint16_t)(h>65535?65535:h);}}}
                 /* re-enumerate under the new pairing — settlement
                  * acts on the current topology, not the stale one */
                 np=0;

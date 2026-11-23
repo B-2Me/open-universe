@@ -7145,3 +7145,34 @@ Two laws measured:
    attenuation (density tax / drip vs lane suppression), never
    speed. Nothing propagates ahead of quanta: the causal cone
    is the hop graph itself (v=sqrt(2) cells/tick Euclidean).
+
+## Dissipative reconnection: the burst is real but self-limiting
+
+qSwap now pays 1 winding/lane -> +4 heat per reconnection
+(the Kelvin-wave burst). Three arms (mf8, swap in {0,32,128})
++ burst-only (mf0, swap128), same tangle, 3200t:
+
+    arm             ev78    ev79     L(3200)   vs mf8+swap0
+    mf0 swap=128    1470    0        112736    FREEZES at t~1400
+    mf8 swap=0      0       94319    66356
+    mf8 swap=32     484     100021   55432
+    mf8 swap=128    1479    102968   47112
+
+FEEDBACK DECOMPOSITION (swap128 vs swap0, gap = 19244):
+  direct burst shed     ~1479 x 4    ~5.9k
+  bath->friction lift   ev79 +8649   ~8.6k   (reconnection heats
+                                            the bath, friction
+                                            eats it: the coupling)
+  re-pair->settlement   remainder    ~4.7k
+
+TWO SINKS, TWO PHASE REGIONS:
+- Burst alone is SELF-LIMITING: fires only at crowded np>1
+  sites, exhausts its encounters (~1470 events), then the
+  dilute stub gas is immortal again -> hard floor at 113k.
+- Friction alone reaches every lane but is first-order and
+  reinvestment-floored.
+- Together they partition the phase space — reconnection works
+  the crowded sector, friction the dilute sector — and L_inf
+  beats EITHER alone (47k < 66k < 113k). ev78 is invariant to
+  mutfric (1470 vs 1479): the encounter count is set by seed
+  topology, the burst only decides what each costs.
