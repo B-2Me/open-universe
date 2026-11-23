@@ -317,6 +317,12 @@ alignment scheme changes again.
   seed-independent, bath-set w̄(T) (batheq-test.mjs). qEvents grew
   80→96. Needs a maintained bath — a sealed bath dies on its −1/128
   drain before far lanes converge.
+  `qVacSpec` (0-12, default 0=legacy `nu=h>>3` point map) = spectral
+  re-emission: nu built in unit ledger steps, continue-odds
+  p=h·254/(h+K), K=1<<qVacSpec → geometric bath spectrum
+  (Boltzmann-like, not Planck — no ν² mode density, no Bose
+  bunching). Measured: emitted envelope identical across input
+  spectra — a real distribution-level attractor (spectral-forget.mjs).
   `qSwap` = partner exchange at crowded (np>1) nodes via the
   `pairOf[26]` register (init c^1; `_moore26_pairof_get` exposed);
   each reconnection pays 1 winding/lane → +4 heat (ev78) — the

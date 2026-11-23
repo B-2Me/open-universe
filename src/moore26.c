@@ -458,6 +458,12 @@ static int qVacFloor=128;   /* heat threshold for thermal re-emission —
      * so cold vacuum stays honestly dark */
 static int qVacRate=64;     /* re-emission odds: 1/qVacRate per hot node
      * per tick (0=off) */
+static int qVacSpec=0;      /* 0=legacy point map nu=h>>3. Nonzero =
+     * SPECTRAL re-emission: nu built in unit ledger steps, continue
+     * odds p=h*254/(h+K), K=1<<qVacSpec — a geometric bath spectrum
+     * (Boltzmann-like) instead of a delta. The unit step is the
+     * action quantum; K is the coupling constant — the only authored
+     * scale in the law. */
 static int qWearDecay=0;    /* medium-forgetting shift: conduit winding
      * loses w>>N per tick (0=off, permanent memory). Applies ONLY to
      * the transport graph — odd-cell winding is structure, not medium.
@@ -1358,7 +1364,27 @@ void moore26_tick(void){
              * minted on a face/corner register would freeze there. */
             int c=6+rand_site(si,51)%12;
             if(grid_next[si].packet[c]<255){
-                uint32_t nu=(uint32_t)(h>>3)>255?255:(uint32_t)(h>>3);
+                uint32_t nu;
+                if(qVacSpec){
+                    /* SPECTRAL emission (qVacSpec): nu built ONE LEDGER
+                     * UNIT at a time — the unit is the action quantum
+                     * (step size); each unit continues with odds
+                     * p = h*254/(h+K), K=1<<qVacSpec — the bath-emission
+                     * coupling, the ONE authored constant (the ħ/k_B
+                     * role). P(nu) is geometric — a Boltzmann-like
+                     * DISTRIBUTION with bath-set scale, not a point map
+                     * of the register. Funded identically: nu debited. */
+                    uint32_t p=((uint32_t)h*254u)/((uint32_t)h+(1u<<qVacSpec));
+                    uint32_t rs=rand_site(si,52)|1u;
+                    nu=1;
+                    while(nu<255&&nu<(uint32_t)h){
+                        rs=rs*1664525u+1013904223u;
+                        if((int)(rs>>24)>=(int)p)break;
+                        nu++;
+                    }
+                }else{
+                    nu=(uint32_t)(h>>3)>255?255:(uint32_t)(h>>3);
+                }
                 if(nu){
                     grid_next[si].heat-=(uint16_t)nu;
                     /* merge nu into occupied channel — count*nu preserved,
@@ -5977,6 +6003,7 @@ void moore26_merge_gate_set(int v){qMergeGate=v>=0&&v<=128?v:0;}
 void moore26_merge_min_set(int v){qMergeMin=v>=0?v:0;}
 void moore26_vac_floor_set(int v){qVacFloor=v>=0?v:128;}
 void moore26_vac_rate_set(int v){qVacRate=v>=0?v:64;}
+void moore26_vac_spec_set(int v){qVacSpec=v<0?0:v>12?12:v;}
 void moore26_heat_set(int x,int y,int z,int v){
     /* seed a thermal reservoir: writes BOTH buffers (unprocessed
      * chunks never see the current->next copy) and wakes the chunk

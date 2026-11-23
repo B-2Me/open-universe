@@ -7470,3 +7470,38 @@ a delta at h>>3 — a point map by construction, NOT a Planck
 distribution. The missing loop is confirmed structural, not
 parameter tuning: nothing maintains a spectral distribution; the
 floor is a threshold, not an eigenvalue.
+
+## qVacSpec — the spectral law: the pool now forgets into a DISTRIBUTION
+
+The point-map floor emitted a delta at h>>3 — forgetting by
+construction, nothing to converge TO. The fix follows the same
+pattern that gave qBathEq its fixed point: replace the register-map
+with a unit-step process. qVacSpec rebuilds emitted nu one ledger
+unit at a time — the unit IS the action quantum (the step size) —
+each unit continuing with odds p = h*254/(h+K), K = 1<<qVacSpec.
+K is the ONE authored constant in the law (the bath-emission
+coupling — the ħ/k_B-role). P(nu) comes out geometric: a real
+Boltzmann-like spectrum whose scale is bath-set, funded by the
+same heat debit as before (ev51 unchanged).
+
+MEASURED (spectral-forget.mjs, 32^3, thermostat H=2048, K=256):
+
+  arm A (feed nu=192 x5/t): envelope mean=5.9, feed spike 25
+  arm B (feed nu=224 x5/t): envelope mean=5.8, feed spike 30
+  arm C (pure pool, no feed): envelope mean=5.8, no spike
+  -> binned histograms IDENTICAL to ~0.1% across all three arms
+     (bins: 0:7698 4:2264 8:1629 12:1194 16:673 20:492 24:126 28:61
+     32:30 36:32 — clean log-linear decay = exponential envelope).
+     Thousands of injected packets absorbed to ~25 survivors: the
+     pool forgets input shape completely — into a DISTRIBUTION.
+
+  arm D (legacy point map, control): delta at ~250, 9999/9999
+     packets in the spike, ZERO envelope. ev51 = 313M minted nu
+     vs spectral's 12.4M — the unit-step law is ~25x gentler.
+
+HONEST LABEL: Boltzmann-like, not Planck. Missing vs nature: the
+mode-density nu^2 factor and the Bose bunching denominator — the
+geometric has neither. K remains an authored constant. But the
+structural claim is now measured: a distribution-level spectral
+attractor exists, is input-independent, is bath-set, and is
+governed by ONE intrinsic scale — not a register map.
