@@ -6824,3 +6824,23 @@ Two follow-up measurements after the crossing experiment:
   x3, deg-4 at x1. Junctions occur naturally and are
   disproportionately durable vs. deg-2 strands (53->28) and
   deg-1 endpoints (463->249).
+
+## Vertex transition census — how crossings actually die
+
+Tracked per-node degree through a 300-dimer tangle (2000t,
+capgate=2, recon=8/rad=1). Transitions for deg>=3 seeds:
+
+    3->0: 3   (junction erodes completely)
+    3->2: 3   (junction sheds one lane -> bend/strand)
+    3->3: 1   (persists)
+    4->4: 1   (crossing persists)
+    4->0: 1   (crossing dies wholesale)
+
+Histogram freezes after t500 — the residual committed graph is
+a QUENCHED FIXED POINT: 249 deg-1 endpoints, 28 strands,
+3 junctions, 1 crossing. Everything that was going to resolve
+did so in the first ~500t; the survivor set is inert.
+
+Notable: deg-3->deg-2 IS a topology resolution (junction ->
+bend), just degenerate — lane deletion rather than partner
+exchange. The engine's only resolution operator is subtraction.
