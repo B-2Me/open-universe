@@ -575,3 +575,36 @@ not smooth-scaling. And the rail threshold is strict-mm>gate:
 cells seeded at exactly railGate are NOT rail yet — they cross
 into rail only after confirms grow the pair (the detector in v1
 absorbed once then railed itself — a self-saturating vertex).
+
+### CPV measured in the mixing channel: asymmetric helicity evolution splits CP-conjugate rates
+
+recap-cpv.mjs — qParAsym added (0-255, default 128 symmetric:
+forward flip thr = flip*asym/128, reverse = flip*(256-asym)/128).
+Beam on true-rail ring, sigma=64 tagged rail detector, flip=255.
+
+Beam helicity census (raw packetPar readback): steady-state
+-parity fraction tracks the two-state Markov prediction
+asym/256 — measured 0.000/0.332/0.500/0.668/0.997 vs
+0/0.25/0.50/0.75/1.0. Monotonic, damped toward 1/2 (the
+per-channel collective register + parity-merge pulls toward
+even). The dial IS the beam's time-averaged helicity.
+
+Forbidden recapture — the CP observable:
+
+  asym   R+ (+beam -> -127 det)   R- (-beam -> +127 det)
+   0     flat                    +30
+   64    flat                    +30
+  128    +30                     +30        <- CP-conserving point
+  192    +30                     flat
+  255    +30                     flat
+
+R+(a) = R-(256-a) EXACTLY — the rate table is mirror-complete
+under CP conjugation. Symmetric mixing equalizes conjugate
+rates; off-symmetric splitting has its direction set by which
+flip direction is favored. In this substrate CP violation lives
+where nature puts it: asymmetric EVOLUTION RATES in the mixing
+channel, not vertex rules. The vertex stays tag-selective; what
+differs is which handedness arrives.
+
+Caveat: single-seed, the vertex sees ~1 real offer/run, so the
+per-seed "rate" is binary — ensemble needed for a smooth curve.

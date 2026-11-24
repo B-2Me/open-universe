@@ -17,7 +17,7 @@ function run(sigma, flip) {
   q._moore26_rail_sigma_set(sigma);
   q._moore26_vac_rate_set(0);
   q._moore26_mode_ledger_set(1);
-  q._moore26_rail_gate_set(64);
+  q._moore26_rail_gate_set(32);   /* true rail: mm>gate strictly */
   for (const [x, y, z] of ring) {
     q._moore26_winding_set(x, y, z, 6, 64);
     q._moore26_winding_set(x, y, z, 7, 64);

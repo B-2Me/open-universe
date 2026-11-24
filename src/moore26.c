@@ -698,6 +698,14 @@ static int qParFlip=0;   /* parity-flip probability per hop (0-255)
                            * analog: a quantum can invert helicity
                            * in flight, enabling reabsorption it
                            * couldn't otherwise do */
+static int qParAsym=128; /* helicity-evolution asymmetry (0-255,
+                           * default symmetric): forward (+->-) flip
+                           * threshold = qParFlip*asym/128, reverse
+                           * = qParFlip*(256-asym)/128. The channel
+                           * parity is a two-state Markov process ->
+                           * steady-state -parity fraction = asym/256.
+                           * CP violation lives in the mixing channel —
+                           * this is the delta_CP dial. */
 static int qRailSigma=0; /* rail crossing-section per hop (0-255):
                            * rail-riding flux negotiates at a crossed
                            * cell with this probability instead of
@@ -3502,9 +3510,12 @@ void moore26_tick(void){
              * the 'forbidden' handedness at its very next vertex.
              * Per-hop rate, counted once per channel per tick — the
              * Majorana channel lives in flight, not at the vertex. */
-            if(qParFlip&&n->packet[c]&&n->packetPar[c]
-               &&(rand_site(si,55+c)&255)<qParFlip)
-                n->packetPar[c]=(int8_t)-n->packetPar[c];
+            if(qParFlip&&n->packet[c]&&n->packetPar[c]){
+                int thr=n->packetPar[c]>0
+                        ?(qParFlip*qParAsym)>>7
+                        :(qParFlip*(256-qParAsym))>>7;
+                if((rand_site(si,55+c)&255)<(uint32_t)thr)
+                    n->packetPar[c]=(int8_t)-n->packetPar[c];}
             for(int att=0;att<qArmBurst;att++){
             if(!n->packet[c])break;
             /* rail bypass: if THIS NODE carries a saturated rail,
@@ -6223,6 +6234,7 @@ void moore26_bound_cond_set(int v){qBoundCond=v?1:0;}
 void moore26_res_emit_set(int v){qResEmit=v;}
 void moore26_par_flip_set(int v){qParFlip=v&255;}
 void moore26_rail_sigma_set(int v){qRailSigma=v&255;}
+void moore26_par_asym_set(int v){qParAsym=v&255;}
 void moore26_bondpar_set(int x,int y,int z,int v){
     /* seeded chirality: bondPar is normally written by confirmed
      * offers — this stamps it directly for handedness tests */

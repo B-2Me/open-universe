@@ -556,3 +556,5 @@ swarm economics is a separate, longer-lived regime.
 | crossing-section | qRailSigma meters vertex rate: arm=0/32/107 at sigma=0/16/64; stream attenuates via negotiation events not tolls | same | recap-flip v2 |
 | forbidden recapture | detW +30 ONLY with in-flight flip=255 (0 at <=64) at mismatched tag — pg=0, the arriving offer was already matched; collective lockstep flip -> thresholded rate | same | recap-flip v2 |
 | rail threshold strictness | mm>railGate strict — cells at exactly railGate aren't rail; they cross over when confirms grow the pair (self-saturating vertex) | v1 det absorbed once then railed | recap-flip |
+| beam helicity Markov | steady-state -parity fraction = asym/256 (measured 0.000/0.332/0.500/0.668/0.997 at asym 0/64/128/192/255) — damped toward 1/2 by collective merge | rail ring flip=255 | recap-cpv |
+| CPV in mixing | R+(a)=R-(256-a) mirror-exact; conjugate forbidden-recapture rates equal ONLY at asym=128 — CP violation = asymmetric in-flight evolution rates | same | recap-cpv |
