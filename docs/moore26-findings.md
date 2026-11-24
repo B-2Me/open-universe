@@ -414,3 +414,41 @@ territory behind soil walls (walls protect the pocket: the flat
 arm's remnant is smaller). Asymmetric destruction + geometric
 quarantine = segregation with a protected minority domain, no
 ongoing annihilation boundary.
+
+### Recapture gate (qParGate) — the 0nu2beta probe, mostly null
+
+recap-gate.mjs — ch6 torus ring (32 committed cells, w=64 pair
+6/7), mono-helicity train (128 packets @ nu=32, packetPar=+1),
+tagged absorber cell(s) via bondPar. Radiation parity IS just
+direction parity: every birth site sets packetPar=(ch&1)?-1:1 —
+"bare mass has no circulation to align it" — the emitter's bondPar
+never stamps its quanta; incipPar inherits the tag at arming.
+
+  single tagged absorber (8,8,16):
+    gate=0 / +127 / untagged : absW 128->158 (drinks the train)
+    gate=1 abs=-127          : absW 128 FLAT, ev82=1 decline —
+                               the vertex refuses mismatched parity
+  all-ring tagged -127:
+    gate=1 : 12 declines, ringM=+36 (decline recoil lands as real
+             mass), but the train STILL dies by t100
+    gate=0 : identical drain, no declines — tag inert
+
+Why the gate can't produce nature's streaming radiation: the
+absorption vertex has TWO channels. Confirm is parity-gateable
+(qParGate, default off — the emit/reabsorb equilibrium NEEDS the
+open vertex: line 1224 comment says so). But incipient EXPIRY dumps
+nu->heat on TTL and is parity-blind by construction — ~90% of the
+population drains there before ever reaching the gate. A declined
+offer does emit a counter-parity recoil on c^1 (refusal radiates),
+but it is a small share of the sink.
+
+Measured verdict on the 0nu2beta analog: emission carries no
+chirality tag (direction parity only), default absorption is
+ungated, and — the structural finding — radiation has a
+parity-BLIND thermalization path (incipient expiry + the vac-floor
+heat->packet re-emission mints untagged packets too). Matter
+chirality is legislative (the transit gate's soil record protects
+itself: refusal can't overwrite); radiation parity is ADVISORY —
+every radiation sink erases it. A persistent unabsorbable
+background (the neutrino signature) cannot form while any
+parity-blind sink exists.

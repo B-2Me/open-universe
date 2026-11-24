@@ -4197,6 +4197,7 @@ void moore26_tick(void){
                         uint32_t ht3=(uint32_t)n->heat+(nu>>1);
                         n->heat=(uint16_t)(ht3>65535?65535:ht3);
                         qEvents[52]+=nu>>1;
+                        qEvents[82]++;   /* parity-gated declines */
                         jrn(si,-1,66,(int32_t)rc);   /* refusal recoil logged */
                         continue;
                     }
