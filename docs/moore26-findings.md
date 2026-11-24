@@ -768,3 +768,84 @@ The honest boundary stands: the substrate has no rotated measurement
 bases, so no local-rule correlation can exceed the classical bound —
 whatever "looks nonlocal" decomposes into common cause or extended
 object, and here we measured which.
+
+## Bell structure at 0.1fm — what observations require vs what we have
+
+What femtoscale experiments actually measure is NOT spacelike
+nonlocality (no fm experiment has ever closed that loophole —
+the loophole-free Bell tests are photonic, meter-to-km scale).
+Every femtoscale entanglement datum is timelike and statistical:
+ttbar spin correlations at the LHC (decay-product angular
+distributions), CPLEAR kaon pairs, hyperon polarization. The
+observational demand is a correlation FUNCTION, E(theta) ~ -cos
+theta in decay kinematics — sustained across rotated axes.
+
+Decomposed into mechanism, that needs three pieces:
+
+  1. A two-level internal state with continuous orientation
+     (nature: Bloch sphere). We have binary Z2 chirality
+     (bondPar +-127). BUT the angular asset exists: `phase`
+     is a 0-511 register with an explicit DOUBLE COVER — 720deg
+     periodicity is the defining spinor topology. The register
+     class is right; fracture just never writes it onto the
+     pair (it writes charge/bondPar, not a shared angle).
+  2. A projective readout (detector "setting" = orientation).
+     The merge gate already discriminates by angular distance
+     (incipOp vs standing cloud within qMergeGate window) — a
+     detector at setting theta is mechanically a parked
+     reference cloud at phase theta. The basis choice becomes
+     WRITEABLE MATTER — honest: in nature the magnet is matter
+     too. Shuffle of existing arbitration, not new mechanics.
+  3. Born-shared conjugate angle — fracture writing phi and
+     phi+256 at the endpoints. Repointer-class change.
+
+The honest bound: with independent local responses, any E(theta)
+sits inside the classical polytope (the sphere-model hidden
+variable gives linear, E = -1+2|theta|/pi). Exceeding the bound
+locally requires the first measurement's effect to reach the
+second member through a PERSISTING SHARED OBJECT — subluminal
+backaction. The current fracture severs the conduit in the same
+transaction, so nothing persists; nothing prevents a remnant
+(scar/bondDist, drained-but-live link) surviving into the
+measurement window. And every femtoscale measurement is timelike
+anyway — subluminal backaction is observationally
+indistinguishable from collapse at this scale. Whether such a
+mechanism yields -cos(theta) or an alien curve is a genuine open
+question, answerable only by running it.
+
+The gap decomposes: inheritance = repointer (cheap); readout =
+shuffle (exists); response function = THE EXPERIMENT; second
+angle (out-of-plane basis) = the first place the register
+inventory runs dry — optimal CHSH settings are coplanar so one
+circle suffices for the test.
+
+## Deviations from nature — observational domains only
+
+Deliberately not model-comparisons (no GR, no QM formalism) —
+each row is a measured/observable difference:
+
+  internal state space: continuous spinor, +-1 along ANY axis
+    vs binary Z2 chirality, no projective axis
+  rotational symmetry: unbroken to ~1e-18 (anisotropy searches)
+    vs FCC lattice preferred directions, aliases at high p
+  simultaneity: no preferred foliation observed (Lorentz tests)
+    vs global synchronous tick — preferred frame built in
+  spectra: continuous resonance masses/widths
+    vs integer ledger quanta (mass=896) — smooth only coarse
+  stochasticity: irreducibly random outcomes
+    vs rand_site deterministic hash — MORE local than nature;
+    bakes in setting-correlation (superdeterminism-like),
+    indistinguishable from inside
+  correlation function: -cos(theta) in decay kinematics
+    vs fixed-basis perfect anti-correlation only
+  boost structure: continuous gamma, no saturation observed
+    vs c = 1 link/tick hard cap — high-gamma regime absent
+  flavor: 3 families, CKM mixing, complex delta_CP
+    vs one real asym dial — rate phenomenology only
+
+The deviations collapse to one root cause: nature's internal
+states are continuous and orientable; ours are binary. Every row
+above is discreteness of internal state space or of spacetime —
+not missing processes. The processes are all present (pair
+production, arbitration, ledger, phase evolution); the gap is
+registers, not laws.

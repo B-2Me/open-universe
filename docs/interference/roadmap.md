@@ -36,7 +36,14 @@ directions of the inversion. Structure scattering is
 nu-dependent (transmission dip, high-nu onset) but
 absorption-dominated — **open**: a real far-field angular
 readout for a true form factor, per-species lifetimes, and the
-Bell-class scar-correlation test the phase register now enables.
+Bell-class correlation test — first arm measured (epr-pair.mjs):
+born endpoint pairs anti-correlate perfectly on two observables
+(Cq=Cb=-1) on a provably severed conduit — common cause
+confirmed. Next arm: mint a shared conjugate `phase` onto the
+pair and measure the correlation function E(theta) across
+rotated reference clouds — the sphere-model prediction is
+linear (Bell-bounded); any curvature is the substrate's own
+correlation law revealing itself.
 Provenance layer added: `bondTick`/`workAge` stratigraphy
 discriminates grown vs authored vs worn structure, and the
 bare-mass relay writes a timestamped birthday trail — identity

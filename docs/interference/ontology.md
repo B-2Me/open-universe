@@ -156,6 +156,20 @@ object as a bubble-chamber track.
   that exist; the complex number is bookkeeping compression.
 - **No far-field scattering** — interactions are capture +
   re-emission; no angular amplitude exists to Fourier-invert yet.
+- **No rotated measurement bases** — internal states are binary
+  Z2 (`bondPar`), not orientable; detector reads are register
+  comparisons, not projections. Correlations therefore sit
+  inside the classical polytope: the born-correlated endpoint
+  pair (epr-pair.mjs — Cq=Cb=-1 on a provably severed conduit)
+  is the singlet-look with an inspectable common cause. The
+  angular assets exist (`phase` is a double-covered 0-511
+  register — spinor topology; merge-gate discrimination IS a
+  projective window) but the pair never inherits an angle and
+  no detector sets one. The correlation function E(theta) is
+  the open measurement — classical bound guaranteed for
+  independent local responses; exceeding it requires remnant-
+  mediated backaction, which is local and sufficient for every
+  (timelike) femtoscale observation.
 - **No Lorentz invariance** — transport is absolute; dilation
   keys on load, not velocity.
 - **No per-species lifetimes** — decay is structure-dependent
