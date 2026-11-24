@@ -7641,3 +7641,37 @@ selection + boundcond open-door + modeLedger recirculation +
 sub-ladder confinement close the loop: occupation pumps occupation.
 The growth phase is the Bose signature; the collapse is uint8/cap
 saturation (incip[6]>255 wraps, declines scatter the excess).
+
+## The P-violation is found: the annihilation rule is P-x, C-x, CP-preserving
+
+Census (chiral-burn.mjs): odd-cell lump (mass=500, bondPar=+/-127/0)
+adjacent to a charged cell (q=+/-20), 6 face sides each, 60t:
+   q=+20: +127 -> 0 all sides | -127 -> 80 all sides | 0 -> 0
+   q=-20: +127 -> 80 all sides | -127 -> 0 all sides | 0 -> 0
+Burn iff sign(q)*sign(bondPar) < 0, exactly side-independent,
+charge-limited at 4x|q|.
+
+SYMMETRY GROUPING (burn is the observable; bondPar is P-odd — a
+direction tally — charge is a scalar, P-even):
+  P mirror  (+h,+d,+q -> -h,-d,+q): 0 vs 80 -> P VIOLATED, maximal
+  C mirror  (+h,+d,+q -> +h,+d,-q): 0 vs 80 -> C VIOLATED, maximal
+  CP mirror (+h,+d,+q -> -h,-d,-q): 0 vs 0  -> CP PRESERVED
+The weak-interaction pattern exactly: maximal parity and charge-
+conjugation violation with joint CP conservation.
+
+THE PHYSICAL CHAIN (all authored, all already in the engine):
+  emitters sign exhaust chargeFlight by sign(bondPar) -> conduits
+  conduct that charge as a chirality signal -> contact annihilation
+  burns lumps whose handedness disagrees. Charge does double duty
+  as the parity carrier — the substrate's weak-charge analog.
+
+EMERGENT CONSEQUENCE (predicted, unmeasured): anywhere net charge
+develops, one handedness of mass burns preferentially — an
+environmental chirality selection: a charge-biased bath is a
+chirality-biased bath (a route to matter/antimatter asymmetry).
+
+Honest flag: the selection rule is authored (designed as
+matter+antimatter contact burn); the measured part is its symmetry
+structure. Production remains exactly P-symmetric (replay, prior
+census) — the violation enters at the annihilation channel, not
+the creation channel: asymmetric universe in, asymmetric debris out.

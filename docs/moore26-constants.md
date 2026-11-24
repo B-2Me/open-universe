@@ -523,3 +523,5 @@ nu-POOL pays — swarms amortize the tax, lone quanta don't. The
 warm-lane constants (6.22/8.53 depth, ~35t half-life, 100-120t
 extinction) were lone-quantum conditions and remain valid there;
 swarm economics is a separate, longer-lived regime.
+
+| P/C/CP structure of contact annihilation | burn iff sign(q·bondPar)<0, side-independent, rate 4·|q| mass/60t; P and C violated maximally, CP preserved — the weak pattern | chiral lumps vs ±20 charge, 6 faces | chiral-burn.mjs |
