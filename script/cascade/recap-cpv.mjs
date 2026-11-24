@@ -45,7 +45,9 @@ function run(asym, beamPar, detTag) {
         const base = idx(x,y,z)*NS;
         const pk = b[base+OFF.packet+7];
         if (!pk) continue;
-        if (b[base+OFF.packetPar+7]<0) minus+=pk; else plus+=pk;
+        const m = b[base+OFF.packetPar+7];   /* net parity: +count - -count */
+        plus  += (pk+m)>>1;
+        minus += (pk-m)>>1;
       }
     }
   }

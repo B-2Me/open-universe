@@ -65,7 +65,7 @@ static int8_t QChannelVec[26][3] = {
  * channel, so -dd knots emitted +Par and debited their MINORITY
  * member — the artificial 1.7:1 self-polarizing runaway. */
 #define PAR_SIGN(n_,c_) ((n_)->winding[(c_)&~1]>(n_)->winding[(c_)|1]?1:(n_)->winding[(c_)&~1]<(n_)->winding[(c_)|1]?-1:0)
-#define PAR_MERGE(n_,c_,p_) do{int32_t acc_=(n_)->packetPar[c_]*(n_)->packet[c_]+(p_);(n_)->packetPar[c_]=(int8_t)(acc_>0?1:acc_<0?-1:0);}while(0)
+#define PAR_MERGE(n_,c_,p_) do{int32_t acc_=(int32_t)(n_)->packetPar[c_]+(p_);(n_)->packetPar[c_]=(int8_t)(acc_>127?127:acc_<-127?-127:acc_);}while(0)
 /* count a transaction-work item on a node (saturates — the meter
  * only needs ~32 of dynamic range, 255 is headroom, not overflow) */
 #define TXN_WORK(n_) do{if((n_)->txnWork<255)(n_)->txnWork++;}while(0)
@@ -116,9 +116,15 @@ typedef struct {
                                 * arming, frozen — the standing offer's
                                 * phase as presented to the absorber */
     uint8_t  packetBorn[26];   /* packet birth tick — propagates with nu */
-    int8_t   packetPar[26];    /* packet parity: emitter circulation sign
-                                 * riding the quantum — ±1, the conserved
-                                 * angular-momentum currency */
+    int8_t   packetPar[26];    /* packet NET parity: #+ minus #- quanta
+                                  * on the channel (was: collective sign —
+                                  * merged adds used sign*count anyway,
+                                  * the register now keeps what merges
+                                  * computed). Readers that only need
+                                  * handedness take sign(packetPar) —
+                                  * the mixture's majority — ±1 per
+                                  * quantum, the conserved angular-
+                                  * momentum currency */
     int8_t   incipPar[26];     /* incipient's carried parity */
     uint8_t  ack[26];          /* returning confirms (the ACK counts) */
     uint8_t  ackTtl[26];       /* hops remaining back to the emitter */
@@ -333,7 +339,7 @@ static void radiate(NodeState *n,int c,uint32_t nu,
     if(emit){uint8_t g=(n->packet[c]&&n->packetGen[c]>gen)
                        ?n->packetGen[c]:gen;
              n->packet[c]+=(uint8_t)emit;n->packetNu[c]=(uint8_t)nu;
-             n->packetBorn[c]=(uint8_t)born;n->packetPar[c]=par;
+             n->packetBorn[c]=(uint8_t)born;PAR_MERGE(n,c,par*emit);
              n->packetGen[c]=g;}
 }
 /* TRANSACTION JOURNAL — God's-eye audit ring: every audited event
@@ -3354,7 +3360,7 @@ void moore26_tick(void){
                     grid_next[si].packet[lc]=(uint16_t)pk;
                     grid_next[si].packetNu[lc]=1;
                     grid_next[si].packetBorn[lc]=(uint8_t)qTick;
-                    grid_next[si].packetPar[lc]=(lc&1)?-1:1;
+                    PAR_MERGE(&grid_next[si],lc,add*((lc&1)?-1:1));
                     grid_next[si].packetGen[lc]=0;
                     grid_next[si].massFlight[lc]+=(uint16_t)(k-add);
                 }
@@ -3510,12 +3516,32 @@ void moore26_tick(void){
              * the 'forbidden' handedness at its very next vertex.
              * Per-hop rate, counted once per channel per tick — the
              * Majorana channel lives in flight, not at the vertex. */
-            if(qParFlip&&n->packet[c]&&n->packetPar[c]){
-                int thr=n->packetPar[c]>0
-                        ?(qParFlip*qParAsym)>>7
-                        :(qParFlip*(256-qParAsym))>>7;
-                if((rand_site(si,55+c)&255)<(uint32_t)thr)
-                    n->packetPar[c]=(int8_t)-n->packetPar[c];}
+            if(qParFlip&&n->packet[c]){
+                /* in-flight helicity evolution — per-particle:
+                 * expected flips this hop lambda = (n+*thrF +
+                 * n-*thrR)/256 (each + quantum flips at thrF, each -
+                 * at thrR); each event flips ONE quantum drawn from
+                 * the population. The net parity does a birth-death
+                 * walk that decoheres to the stationary ratio —
+                 * a classical mixture, since the engine carries no
+                 * amplitudes (per-channel register, per-particle
+                 * semantics). */
+                int np=n->packet[c],m=n->packetPar[c];
+                int nf=(np+m)>>1,nr=np-nf;
+                uint32_t thrF=(uint32_t)((qParFlip*qParAsym)>>7),
+                         thrR=(uint32_t)((qParFlip*(256-qParAsym))>>7);
+                uint32_t lam=(uint32_t)nf*thrF+(uint32_t)nr*thrR;
+                uint32_t flips=(lam>>8)
+                    +((rand_site(si,55+c)&255)<(lam&255));
+                if(flips>(uint32_t)np)flips=np;
+                for(uint32_t f=0;f<flips;f++){
+                    uint32_t wp=(uint32_t)nf*thrF,tot=wp+(uint32_t)nr*thrR;
+                    if(!tot)break;
+                    if((uint32_t)(rand_site(si,88+c)&255)<wp*256/tot){
+                        m-=2;nf--;nr++;}else{m+=2;nf++;nr--;}}
+                if(m>np)m=np;if(m<-np)m=-np;
+                if(m>127)m=127;if(m<-127)m=-127;
+                n->packetPar[c]=(int8_t)m;}
             for(int att=0;att<qArmBurst;att++){
             if(!n->packet[c])break;
             /* rail bypass: if THIS NODE carries a saturated rail,
@@ -3856,7 +3882,14 @@ void moore26_tick(void){
              * — no flag; the gap is re-evaluated at confirm. */
             if(!qModeLedger&&nu==geo_gap(o,si))n->incipNu[c]|=0x80;
             n->incipBorn[c]=n->packetBorn[c];
-            n->incipPar[c]=n->packetPar[c];
+            /* the offer samples ONE quantum's helicity from the
+             * channel's mixture: + with prob n+/n — decoherence at
+             * the vertex (no amplitudes, so the mixture is the state
+             * and arming is the measurement). */
+            {int np4=n->packet[c],m4=n->packetPar[c];
+             n->incipPar[c]=(int8_t)(np4>0
+                &&(rand_site(si,93+c)&255)<(uint32_t)(((np4+m4)>>1)*256/np4)
+                ?1:-1);}
             n->incipGen[c]=n->packetGen[c];
             n->packet[c]--;
             qEvents[5]++;
@@ -4804,7 +4837,7 @@ void moore26_tick(void){
                         grid_next[si].packet[c2]++;
                         grid_next[si].packetNu[c2]=1;
                         grid_next[si].packetBorn[c2]=(uint8_t)qTick;
-                        grid_next[si].packetPar[c2]=(c2&1)?-1:1;
+                        PAR_MERGE(&grid_next[si],c2,(c2&1)?-1:1);
                         if(grid_next[si].packet[c2]==1)
                             grid_next[si].packetGen[c2]=0;
                     }else grid_next[si].heat++;
@@ -4909,7 +4942,7 @@ void moore26_tick(void){
                     if(nu>255)nu=255;
                     grid_next[si].packetNu[ch]=(uint8_t)nu;
                     grid_next[si].packetBorn[ch]=(uint8_t)qTick;
-                    grid_next[si].packetPar[ch]=(ch&1)?-1:1;
+                    PAR_MERGE(&grid_next[si],ch,(ch&1)?-1:1);
                     if(grid_next[si].packet[ch]==1)
                         grid_next[si].packetGen[ch]=0;
                     jrn(si,-1,75,(int32_t)k);
@@ -5229,7 +5262,7 @@ void moore26_tick(void){
                         grid_next[si].packet[ch]++;
                         grid_next[si].packetNu[ch]=(uint8_t)dd;
                         grid_next[si].packetBorn[ch]=(uint8_t)qTick;
-                        grid_next[si].packetPar[ch]=(ch&1)?-1:1;
+                        PAR_MERGE(&grid_next[si],ch,(ch&1)?-1:1);
                         if(grid_next[si].packet[ch]==1)
                             grid_next[si].packetGen[ch]=0;
                     } else grid_next[si].heat++;
@@ -5303,7 +5336,7 @@ void moore26_tick(void){
                     grid_next[si].packet[dch]++;
                     grid_next[si].packetNu[dch]=1;
                     grid_next[si].packetBorn[dch]=(uint8_t)qTick;
-                    grid_next[si].packetPar[dch]=(dch&1)?-1:1;
+                    PAR_MERGE(&grid_next[si],dch,(dch&1)?-1:1);
                     if(grid_next[si].packet[dch]==1)
                         grid_next[si].packetGen[dch]=0;
                     /* Newton III — the emitted quantum's momentum
@@ -5999,7 +6032,7 @@ uint64_t moore26_sum(int what){
             case 4:t+=n->charge<0?-(int32_t)n->charge:n->charge;break;
             case 5:for(int c=0;c<QChannels;c++)t+=n->incip[c]*INU(n,c);break;
             case 6:for(int c=0;c<QChannels;c++)t+=n->massFlight[c];break;
-            case 9:for(int c=0;c<QChannels;c++)t+=(int64_t)n->packet[c]*n->packetPar[c];break;
+            case 9:for(int c=0;c<QChannels;c++)t+=(int64_t)n->packetPar[c];break;
             /* signed in-flight parity — the L ledger's flight term */
             case 7:for(int c=0;c<QChannels;c++)t+=n->chargeFlight[c]<0?-(int32_t)n->chargeFlight[c]:n->chargeFlight[c];break;
             case 8:for(int c=0;c<QChannels;c++)t+=n->packet[c]*n->packetNu[c];break;

@@ -558,3 +558,6 @@ swarm economics is a separate, longer-lived regime.
 | rail threshold strictness | mm>railGate strict — cells at exactly railGate aren't rail; they cross over when confirms grow the pair (self-saturating vertex) | v1 det absorbed once then railed | recap-flip |
 | beam helicity Markov | steady-state -parity fraction = asym/256 (measured 0.000/0.332/0.500/0.668/0.997 at asym 0/64/128/192/255) — damped toward 1/2 by collective merge | rail ring flip=255 | recap-cpv |
 | CPV in mixing | R+(a)=R-(256-a) mirror-exact; conjugate forbidden-recapture rates equal ONLY at asym=128 — CP violation = asymmetric in-flight evolution rates | same | recap-cpv |
+| net parity register | packetPar = #+ minus #- (was collective sign); merges keep the count, offers sample n+/n — mixture is the state, arming is the measurement | engine change | recap-cpv rerun |
+| mixture decoherence | beam minus-frac 0.34/0.50/0.61/0.84 at asym 64/128/192/255 — real mixture, damped toward 1/2 by population dynamics | rail ring flip=255 | recap-cpv |
+| CPV under mixture | R+(a)=R-(256-a) exact; per-offer sampling gives pg=2 minority-handedness declines | same | recap-cpv |

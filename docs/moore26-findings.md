@@ -608,3 +608,29 @@ differs is which handedness arrives.
 
 Caveat: single-seed, the vertex sees ~1 real offer/run, so the
 per-seed "rate" is binary — ensemble needed for a smooth curve.
+
+### Per-particle parity: packetPar promoted to net count — mixture semantics replace lockstep
+
+PAR_MERGE already computed net parity (sign*count + p) then
+collapsed it to sign — the register now KEEPS the net
+(-127..127). Births merge-add, transport moves the net with the
+count, census reads net directly. Backward-compatible by
+construction: every sign-reader sees sign(net) = what the old
+merge returned; the magnitude was the only thing discarded.
+
+qParFlip rewritten per-particle: expected flips/hop =
+(n+*thrF + n-*thrR)/256, each event flips ONE quantum drawn
+from the population — a birth-death walk that decoheres to the
+stationary ratio instead of swinging the whole channel as one
+sign. And the OFFER samples its helicity from the mixture
+(+ with prob n+/n): the mixture is the state, arming is the
+measurement — the no-amplitudes version of superposition ->
+collapse at a vertex.
+
+recap-cpv rerun under mixture semantics: R+(a)=R-(256-a)
+STILL mirror-exact — CPV structure survives. pg now counts
+per-offer samples (2 declines where a sampled minority
+handedness reached the vertex — impossible under lockstep).
+Residual damping toward 1/2 (minus-frac 0.84 vs Markov 1.0 at
+asym=255) is now a real substrate mixing rate — population
+dynamics + merge — measurable decoherence, not artifact.
