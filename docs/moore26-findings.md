@@ -7832,3 +7832,47 @@ gate, so sustained MAJORITY traffic keeps re-earning its own sign
 while each minority transit only briefly flips it — the bath tracks
 the stream's majority, and the bath taxes the minority. The missing
 ingredient for runaway is pool depth, not mechanism.
+
+## The routing reconciliation: qTransGate — the soil IS the wall
+
+First attempt gated transit on conduit CHARGE (the bath): vacuous —
+the burn drains the very charge the gate reads (charge -= burn/4
+same tick), so the pool empties, the gate releases, and the knot
+transits and re-soils. Measured: gate arms bit-identical to ungated.
+A wall cannot be built of the fluid it restrains — charge is the
+signal register, spent by the transactions it gates.
+
+Corrected: gate on conduit bondPar — the SOIL, a record not a
+fluid. The soil writes only on a COMPLETED transit, so a refused
+lump can never overwrite it: the record protects itself. At the
+relay hop, each pressed face conduit holding bondPar that
+disagrees with the lump's refuses the crossing (denied impulse
+backs up as creep, convention of qParCore/qChargeCore; ev81 counts).
+
+Unit-verified: -knot pinned at +soil wall intact (no charge -> no
+burn -> pure segregation); +knot passes; virgin conduit neutral
+(first crossing owns the lane — nucleation); gate-off control passes.
+
+Conveyor with gate (chiral-amplify.mjs, phase-1 earns +soil on the
+whole x-face corridor, phase-2 mixed probes):
+
+  E bath+/mixed : -probes PINNED at first hop, mass intact, for the
+                  full run; +probes transit 92-96 — segregation
+                  upstream of destruction
+  F bath-/mixed : exact mirror (+probes pinned)
+  G tp=1 phase 2: identical — refused transit writes no soil, the
+                  wall defends its own record
+  C no earn     : all pass — the gate acts on EARNED soil only
+  D all+        : full permeability, bath pool undisturbed (q=19)
+
+The chirality loop short-circuits cleanly: knot bondPar -> transit
+soil -> selective permeability — the lane's history directly laws
+who crosses, no charge needed. Where a held knot DOES sit adjacent
+to bath charge, the burn still composes (stall + burn = kill at
+the wall). Register arcs now complete: winding = HOW MUCH crossed
+became law (decay tiers, dd routing); bondPar = WHAT crossed became
+law (transit gate); charge stays the transactional fluid. Domains
+segregate without annihilation flux — matching the observational
+null (no boundary-burn signature). qCreepYield leaves the erosion
+channel: accumulated wall pressure can rupture through once — a
+breach dynamic, measurable.

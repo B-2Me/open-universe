@@ -50,10 +50,11 @@ function census() {
   return [kp, km, np, nm];
 }
 
-function run(bathHands, probeHands, tp2) {
+function run(bathHands, probeHands, tp2, tg) {
   q._moore26_init(32, 32, 32);
   q._moore26_charge_flow_set(3);
   q._moore26_transpar_set(1);
+  q._moore26_transgate_set(tg);
   for (const [x, y] of EMIT) {
     q._moore26_mass_set(x, y, 16, MASS);
     q._moore26_winding_set(x, y, 16, 6, 300);
@@ -77,10 +78,12 @@ function run(bathHands, probeHands, tp2) {
 }
 
 const MIX = [127, -127, 127, -127, 127, -127];
-for (const [tag, bath, probe, tp2] of [
-  ['A bath+ mixed tp2=0', [127, 127, 127, 127, 127, 127], MIX, 0],
-  ['B bath- mixed tp2=0', [-127, -127, -127, -127, -127, -127], MIX, 0],
-  ['C no-bath mixed    ', [], MIX, 0],
-  ['D bath+ all+  tp2=0', [127, 127, 127, 127, 127, 127], [127, 127, 127, 127, 127, 127], 0],
-  ['E bath+ mixed tp2=1', [127, 127, 127, 127, 127, 127], MIX, 1],
-]) console.log(`${tag}:\n   ${run(bath, probe, tp2)}\n`);
+for (const [tag, bath, probe, tp2, tg] of [
+  ['A bath+ mixed tg=0', [127, 127, 127, 127, 127, 127], MIX, 0, 0],
+  ['B bath- mixed tg=0', [-127, -127, -127, -127, -127, -127], MIX, 0, 0],
+  ['C no-bath mixed tg=1', [], MIX, 0, 1],
+  ['D bath+ all+  tg=1', [127, 127, 127, 127, 127, 127], [127, 127, 127, 127, 127, 127], 0, 1],
+  ['E bath+ mixed tg=1', [127, 127, 127, 127, 127, 127], MIX, 0, 1],
+  ['F bath- mixed tg=1', [-127, -127, -127, -127, -127, -127], MIX, 0, 1],
+  ['G bath+ mixed tg=1 tp2=1', [127, 127, 127, 127, 127, 127], MIX, 1, 1],
+]) console.log(`${tag}:\n   ${run(bath, probe, tp2, tg)}\n`);

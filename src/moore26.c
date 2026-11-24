@@ -600,6 +600,16 @@ static int qTransPar=0;    /* 0=off (default): relay leaves the conduit
  * MUCH crossed, bondPar records WHAT crossed. The even-cell launch
  * reads its own bondPar, so a knot's wake then carries matter
  * chirality as charge (the missing chirality->bath link). */
+static int qTransGate=0;   /* 0=off (default): conduit bondPar is a
+ * soil record only. Nonzero = TRANSIT GATE: the soil becomes a
+ * routing law — a face conduit this hop presses on, holding bondPar
+ * whose sign disagrees with the lump's, refuses the transit. The
+ * record cannot gate on charge (the fluid drains the first time it
+ * resists — a wall must not be built of what it restrains): it
+ * gates on the committed chirality record, which a refused lump can
+ * never overwrite because the soil writes only on a completed
+ * transit. Matching chirality passes and re-soils (no-op); first
+ * crossing owns a virgin lane — nucleation. ev81 = refusals. */
 static int qMagRange=0;    /* 0=direct conduit only. Nonzero = BFS
  * depth over committed even cells to the first odd terminus
  * bearing FLUX (a current element — charge may be 0: a ghost
@@ -2782,6 +2792,40 @@ void moore26_tick(void){
                         if(grid_next[si].creep<32767)
                             grid_next[si].creep++;
                         qEvents[74]++;
+                        continue;
+                    }
+                }
+                /* TRANSIT GATE (qTransGate) — the soil as routing law:
+                 * each face conduit this hop presses on (every
+                 * nonzero component of v — the corner's real walls)
+                 * holding bondPar that disagrees with the lump's
+                 * refuses the crossing. A mismatched lump is HELD at
+                 * the boundary — adjacent to any bath charge, where
+                 * the contact burn then works each tick — and can
+                 * never complete the transit that would overwrite the
+                 * soil. The record protects itself: selective
+                 * permeability is a domain wall. bondPar=0 matter
+                 * stays chirality-blind and passes; a virgin conduit
+                 * gates nothing until its first crossing soils it. */
+                if(qTransGate&&o->bondPar){
+                    int refused=0;
+                    for(int a=0;a<3;a++){
+                        if(!v[a])continue;
+                        int fx=a==0?x+v[a]:x,
+                            fy=a==1?y+v[a]:y,
+                            fz=a==2?z+v[a]:z;
+                        if(fx<0||fx>=QWidth||fy<0||fy>=QHeight
+                           ||fz<0||fz>=QDepth)continue;
+                        int fi=(fz*QHeight+fy)*QWidth+fx;
+                        int8_t fb=grid_current[fi].bondPar;
+                        if(fb&&((fb>0)!=(o->bondPar>0))){
+                            refused=1;break;
+                        }
+                    }
+                    if(refused){
+                        if(grid_next[si].creep<32767)
+                            grid_next[si].creep++;
+                        qEvents[81]++;
                         continue;
                     }
                 }
@@ -6108,6 +6152,7 @@ void moore26_charge_kick_set(int v){qChargeKick=v>0&&v<16?v:0;}
 void moore26_charge_range_set(int v){qChargeRange=v>0&&v<32?v:0;}
 void moore26_charge_flow_set(int v){qChargeFlow=v>0&&v<16?v:0;}
 void moore26_transpar_set(int v){qTransPar=v?1:0;}
+void moore26_transgate_set(int v){qTransGate=v?1:0;}
 void moore26_charge_heat_set(int v){qChargeHeat=v>0&&v<16?v:0;}
 void moore26_heat_pump_set(int v){qHeatPump=v>0&&v<512?v:0;}
 void moore26_pump_carnot_set(int v){qPumpCarnot=v?1:0;}
