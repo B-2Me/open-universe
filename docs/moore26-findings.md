@@ -7946,3 +7946,57 @@ CP-conserving idealization. Consequence for the program: any CP
 violation must live OUTSIDE the contact channel — in the mixing/
 oscillation slot (shared-attractor composites, the flavour ref's
 mapping) — exactly where nature keeps it.
+
+### The survivor census: a closed box, stirred
+
+chiral-gas.mjs — ~N knots (mass=200), alternating bondPar +-127,
+seeded momentum on the 6 edge pairs, in a 32^3 box. No charge
+seeded: pure matter-matter channel, no burns possible. First
+unstirred run froze at t25 (every relay hop bounds-checks ALL
+axes — no wrap — so knots stall at whichever boundary their
+momentum points at). Fix: every 15t every knot is re-aimed to a
+random edge dir — a thermal driver, positions untouched.
+
+N=48 symmetric, walls (tp=1,gate=1,yield=0) vs flat, 800t:
+
+  walls : 31/48 survive, mass frac 0.43, soil saturates ~1300
+  yield4: 39/48 survive — breaches permit mixing, less attrition
+  flat  : 36/48 survive, mass frac 0.49
+  +2/3 bias walls: +3185(25) vs -1587(11) — bias preserved ~2:1,
+          proportional attrition on both signs, no amplification
+
+### Density inverts the walls' role (the free-space result)
+
+Density sweep, sym bias, stirred, 800t (knot mortality is the
+annihilation signal; mass loss is decay+hop tolls):
+
+  N=12  walls: 10/12 survive, residual |D|/surv=0.102
+  N=12  flat : 10/12 survive, residual 0.091 — walls inert
+  N=144 walls: 62/144 survive, residual 0.073, soil=2464
+  N=144 flat : 76/144 survive, residual 0.041
+
+Free space is the encounter regulator: annihilation rate tracks
+contact rate tracks density. But the wall's function INVERTS with
+density — at N=144 the soil saturates the box (2464 cells), every
+knot pins adjacent to whatever it last met, and the gate holds
+combatants in contact instead of segregating them: MORE knot
+mortality than flat (82 vs 68 deaths). Dense+walls = a frustrated
+pin-mosaic (map: mixed +- blocks, no macroscopic domains), not
+segregation. Sparse = separation already geometric, walls
+decorative. Real segregation work needs the intermediate band —
+enough free space to separate INTO, enough population to matter.
+Matches the observation structure: nature's segregated regime is
+the vacuum-dominated one, not the dense one.
+
+### The Sakharov null, measured
+
+Residual chirality |kp-km|/survivors = 0.04-0.10 across ALL arms —
+always BELOW the 1/sqrt(N_surv) fluctuation scale (0.12-0.32).
+Nothing in the box generates bias; it can't: mutual annihilation
+consumes +- pairwise (C-symmetric channel), so it transports the
+seed fluctuation without ever manufacturing any — |D| stays ~seed
+scale while the pool drains. The substrate measures the real
+Sakharov problem: blind dynamics cannot beat sqrt(N). The ONLY
+C-odd process available is the conduit-charge burn (charge*bp
+invariant) — pure matter-matter contact is provably blind, so any
+asymmetry-generation must route through the charge register.
