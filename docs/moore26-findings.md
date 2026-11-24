@@ -452,3 +452,55 @@ itself: refusal can't overwrite); radiation parity is ADVISORY —
 every radiation sink erases it. A persistent unabsorbable
 background (the neutrino signature) cannot form while any
 parity-blind sink exists.
+
+### The streaming answer: rails carry radiation forever — and shield the vertex
+
+recap-gate.mjs rail geometry — the resolution of "can tagged
+radiation stream". A w=64 ch6 ring + one w=32 detector cell:
+
+  railGate=64: the whole train relocates ch6->ch7 within ~25t —
+     qRailGate's REAL semantics (code ~3500): an arriving packet is
+     moved onto the node's deepest pair channel and SKIPS
+     negotiation entirely. On the (64,64) ring the tiebreak picks
+     the odd member. ~20/32 packets persist on ch7 for 400t —
+     LOSSLESS counter-stream (rail arrival: decay=0). THIS is the
+     substrate's radiation vacuum: a rail is a free wire.
+  railGate=0 (true off — verified via probe): no relocation, no
+     decay exemption; train dies by t100 (ev7=672 decay nu +
+     11 gate declines + 176 expiry heat).
+
+  Tagged vertex (detector): -127 -> detW 96 FLAT + decline debris
+  (+3 mass, +16 heat); matched/untagged -> +30 winding deposit.
+  The gate works — but on a rail most flux never negotiates:
+  the wire relocates it around the vertex. Streaming XOR
+  interaction — the substrate gives you one or the other.
+
+Nature-map: rail = free vacuum propagation (the neutrino's whole
+life), non-rail cell = the rare vertex. The substrate CAN hold a
+persistent radiation background, but only where the medium is a
+committed wire — radiation never just "flies through empty space";
+empty space here is dissipative (transport decay, density-scaled
++ stochastic floor). A neutrino analog needs rail transport with
+occasional non-rail interaction cells — this geometry works but
+the vertex is weak (1 decline/400t on a 1/cell train).
+
+### Discovery: string-break fires on tube-HEAD nomination
+
+w=256 ring first attempt: ringM=7592 minted mass by t25 — NOT
+fusion (nu 32+32 << qFusionWall=256). Phase-7 string-breaking: a
+>=12-node continuous tube with winding[2e]==winding[2e+1]>=qSat
+fractures, draining min(w,64)/pair/cell and minting
+(drain-128)/2 mass + chargeFlight at both endpoints (the meson
+-> q+qbar signature). A closed saturated ring has no head —
+EXCEPT my detector cell's (32,256) asymmetry made it the
+"unsaturated upstream" that nominated k=9 as head -> ~3-4
+sequential fractures until cells dropped below 128. Substrate
+hadronization, triggered by an asymmetric winding drop.
+
+### Harness hygiene: dial globals persist across init
+
+qRailGate (and every q* tuner) is a file-scope global —
+moore26_init resets the GRID, not the tuning. An arm that skips
+a setter inherits the previous arm's value: arm D "no-rail
+control" ran with railGate=64 leaked from arm A. Convention:
+set every dial explicitly every arm, including zeros.
