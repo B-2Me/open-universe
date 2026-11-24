@@ -733,3 +733,38 @@ phase-coherently (in-phase join = constructive, anti-phase
 thermalize = destructive); the decline/join histogram vs
 nu*deltaL is the |psi|^2 observable. The complex number is the
 bookkeeper's compression; the mechanics run on registers.
+
+## Born-correlated pairs — the "looks nonlocal" measurement (epr-pair.mjs)
+
+String-break mints endpoint pairs whose registers are written in ONE
+transaction; measuring both ends gives the entanglement-looking
+correlation while the carrier stays fully inspectable:
+
+  t0: q=[+8,-8] b=[+127,-127] ms=[896,896]  — EVERY axis, EVERY head
+  D (even head): cf=[+8,-8] mf=64 — same correlation on flight quanta
+  conduit post-fracture: w~79-111 < qSat=128 — SEVERED
+
+  Cq = sign(q_h)*sign(q_t) = -1 on all 5 arms
+  Cb = sign(b_h)*sign(b_t) = -1 on all odd-head arms
+
+Attribution chain (this is the point of the exercise):
+  - Correlation written at fracture into LOCAL endpoint registers;
+    the connecting conduit is drained below saturation in the same
+    event — correlation persists on a CUT conduit => common-cause
+    carrier, not a propagated signal. Bell-trivial by construction.
+  - Two observables simultaneously anti-correlated: an observer at
+    either endpoint on either "basis" the substrate offers reads the
+    conjugate value — the singlet-look, classically explained.
+  - Even-head arm puts the same correlation on chargeFlight (moving
+    quanta): the correlation is LEDGER CONTENT; the register class
+    (static vs in-flight) is a detail.
+  - E = A bit-for-bit: deterministic, no stochastic HV — the hidden
+    variable is sitting in charge/bondPar, inspectable by any harness.
+  - t20: odd-endpoint mints evaporate (A,C,E all zeros) or re-mint
+    (B tail -16/1792 = second fracture, ev6 +2 per arm). The
+    correlation is real but the pair is not yet stable matter.
+
+The honest boundary stands: the substrate has no rotated measurement
+bases, so no local-rule correlation can exceed the classical bound —
+whatever "looks nonlocal" decomposes into common cause or extended
+object, and here we measured which.
