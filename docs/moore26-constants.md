@@ -552,3 +552,7 @@ swarm economics is a separate, longer-lived regime.
 | dial persistence across init | q* globals survive moore26_init — skipped setters leak prior arm values into controls | recap-gate arm D | recap-gate |
 | 0nbb flip null | qParFlip 0..255 inert at tagged vertex: flip writes n->incipPar (next buffer), gate reads o->incipPar (current), decline consumes same-tick — forbidden recapture rate = 0 at all rates | ring+det, gate+ML on | recap-flip |
 | offer pipeline | ~228 incipient-mints/400t at detector (ev5 counts incipNu=0 paperwork), ~1 real offer reaches confirm — gate consult is ~0.5% of arms | same | recap-flip |
+| sterile wire (flight sector) | railGate < pair-mm -> arm=0, 100% stream persistence 400t, gate inert; in-flight parity evolution invisible without a vertex | railGate=32 w=64 ring | recap-flip v2 |
+| crossing-section | qRailSigma meters vertex rate: arm=0/32/107 at sigma=0/16/64; stream attenuates via negotiation events not tolls | same | recap-flip v2 |
+| forbidden recapture | detW +30 ONLY with in-flight flip=255 (0 at <=64) at mismatched tag — pg=0, the arriving offer was already matched; collective lockstep flip -> thresholded rate | same | recap-flip v2 |
+| rail threshold strictness | mm>railGate strict — cells at exactly railGate aren't rail; they cross over when confirms grow the pair (self-saturating vertex) | v1 det absorbed once then railed | recap-flip |

@@ -536,3 +536,42 @@ Counter anatomy at the detector: ~228 incipient-mints/400t
 and clear silently), ~1 REAL offer reaches the confirm loop —
 the gate check is a ~0.5% event. The weak vertex is real: weak
 upstream, not at the gate.
+
+### The flight sector works: sterile wire + weak vertex + forbidden recapture in one matrix
+
+recap-flip v2 — qParFlip RELOCATED to act on packetPar in flight
+(matching its own docstring: "a quantum can invert helicity in
+flight") + new qRailSigma (per-hop probability rail flux
+negotiates at a crossed cell instead of riding sterile).
+railGate=32 < w=64 -> every ring cell is TRUE rail from t0;
+detector = tagged RAIL cell (-127) so sigma alone controls
+whether the stream presents offers there.
+
+  sigma=0  (any flip): arm=0 pg=0 detW=128 p7=32/32 at t400 —
+     PERFECTLY STERILE WIRE: the whole train rides, zero
+     negotiation, zero loss. flip=255 bit-identical to flip=0 —
+     in-flight evolution is observationally invisible without a
+     vertex. Correct phenomenology.
+  sigma=16/64 flip=0:  arm=32/107 (~sigma-linear), pg=1,
+     p7=30/26 — rare vertex events; stream attenuates into
+     untagged cells (absorption = events, not a toll).
+  sigma=64 flip=64:    identical to flip=0 — no recapture.
+  sigma=64 flip=255:   detW 128->158 (+30), pg=0 — FORBIDDEN
+     RECAPTURE: a -parity offer (flipped en route) CONFIRMED at
+     the -127 tag; the gate never even declined it (pg=0 —
+     the arriving offer was already matched).
+
+The observable bundle, measured in one matrix: persistent
+radiation background (sigma=0), vertex event rate ~ sigma,
+tag-selective declines (pg), forbidden recapture CONDITIONAL on
+in-flight evolution (rate 0 without it). Both are flight-sector
+properties — the vertex doesn't need to be strong, propagation
+needs to be free and the tag needs to evolve en route.
+
+Caveats: packetPar is per-CHANNEL — the stream flips in lockstep
+(coherent oscillation, not per-packet mixing) -> the forbidden
+rate is thresholded/collective (0 at flip<=64, fires at 255),
+not smooth-scaling. And the rail threshold is strict-mm>gate:
+cells seeded at exactly railGate are NOT rail yet — they cross
+into rail only after confirms grow the pair (the detector in v1
+absorbed once then railed itself — a self-saturating vertex).

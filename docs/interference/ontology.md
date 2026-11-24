@@ -45,6 +45,20 @@ channels of the even sublattice. `nu` is one register carrying both
 energy and clock-rate (the substrate's h=1): free frequency, energy
 in flight, *no address* — the photon-like case.
 
+**The lattice is the energy — events are read-only broadcasts.**
+There is no energy-stuff traveling between cells. The committed
+registers (winding, mass, charge) *are* the conserved substance; a
+packet is a message about a local change, consumed into a claim at
+arming — `{nu, par, born}` are message attributes, not cargo. Every
+receiver interprets the broadcast and elects its own conserved
+transition: confirm (deposit + chirality accrual + an ack that paves
+track home) or decline (a counter-parity recoil walking the offer's
+own trail back). The ledger closes because each message-pair
+coordinates two balanced local transforms — never because a quantity
+was carried intact. Energy is a property of lattice configurations;
+events carry only enough information for others to reproduce the
+transition locally.
+
 **Bound structure = mass + winding on the matter lattice.** Odd
 cells are the sustained state — mass is the parked condensation
 register; committed winding is deviation trapped into circulation.

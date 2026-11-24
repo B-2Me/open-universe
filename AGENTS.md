@@ -689,7 +689,9 @@ on alternate ticks).
 
 Knots are LEDGERS (transaction records — immortal, anchored).
 Rings are PROCESSES (live circulation — anchored, flow cancels).
-Packets are QUANTA (travel but die — pure exchange).
+Packets are QUANTA (travel but die — pure exchange) — read-only
+broadcasts: energy never travels, receivers elect their own
+conserved transition (confirm/decline message-pair).
 Odd sites are the MATTER lattice (mass fully pinned).
 
 Gate chain: site_level>=2 (vol>=128) -> 75% skip -> density throttle

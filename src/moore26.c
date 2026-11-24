@@ -698,6 +698,12 @@ static int qParFlip=0;   /* parity-flip probability per hop (0-255)
                            * analog: a quantum can invert helicity
                            * in flight, enabling reabsorption it
                            * couldn't otherwise do */
+static int qRailSigma=0; /* rail crossing-section per hop (0-255):
+                           * rail-riding flux negotiates at a crossed
+                           * cell with this probability instead of
+                           * riding sterile — the weak vertex. 0 =
+                           * wire is transparent (legacy), 255 =
+                           * rail grants no exemption */
 static int qAbsorbWall=0;   /* absorbing boundary: zero the outer
  * shell each tick — torus wrap can't recirculate pumped streams
  * back into the scene (open-box physics for emitter demos) */
@@ -3490,13 +3496,25 @@ void moore26_tick(void){
              * the swarm isn't all-or-nothing; armed recomputed inside
              * so a dense swarm admits to cap then declines). Default 1
              * reproduces the legacy one-offer channel exactly. */
+            /* in-flight helicity evolution (qParFlip): the carried
+             * tag can invert en route — the arm below reads
+             * n->packetPar THIS tick, so a flipped quantum presents
+             * the 'forbidden' handedness at its very next vertex.
+             * Per-hop rate, counted once per channel per tick — the
+             * Majorana channel lives in flight, not at the vertex. */
+            if(qParFlip&&n->packet[c]&&n->packetPar[c]
+               &&(rand_site(si,55+c)&255)<qParFlip)
+                n->packetPar[c]=(int8_t)-n->packetPar[c];
             for(int att=0;att<qArmBurst;att++){
             if(!n->packet[c])break;
             /* rail bypass: if THIS NODE carries a saturated rail,
              * arriving packets ride it — re-channeled onto the
              * node's most-committed member, skipping negotiation.
              * The rail condition is node-level: a stream packet can
-             * arrive on any channel and still find the wire. */
+             * arrive on any channel and still find the wire.
+             * qRailSigma is the crossing-section: with probability
+             * sigma/256 per hop the flux NEGOTIATES at the crossed
+             * cell instead of riding sterile — the weak vertex. */
             if(qRailGate){
                 int rc=-1;uint32_t rm=(uint32_t)qRailGate;
                 for(int e2=0;e2<QChannels/2;e2++){
@@ -3505,13 +3523,15 @@ void moore26_tick(void){
                     if(mm>rm){rm=mm;
                         rc=o->winding[2*e2]>o->winding[2*e2+1]?2*e2:2*e2+1;}
                 }
-                if(rc>=0&&rc!=c){n->packet[rc]+=n->packet[c];
-                    n->packetNu[rc]=n->packetNu[c];
-                    n->packetBorn[rc]=n->packetBorn[c];
-                    n->packetPar[rc]=n->packetPar[c];
-                    n->packetGen[rc]=n->packetGen[c];
-                    n->packet[c]=0;}
-                if(rc>=0)continue;
+                if(rc>=0&&(rand_site(si,75+c+att*32)&255)>=(uint32_t)qRailSigma){
+                    if(rc!=c){n->packet[rc]+=n->packet[c];
+                        n->packetNu[rc]=n->packetNu[c];
+                        n->packetBorn[rc]=n->packetBorn[c];
+                        n->packetPar[rc]=n->packetPar[c];
+                        n->packetGen[rc]=n->packetGen[c];
+                        n->packet[c]=0;}
+                    continue;
+                }
             }
             /* axial catch (qAxialCatch): the offer meets the
              * absorber's committed record WHERE IT LANDS —
@@ -3980,14 +4000,6 @@ void moore26_tick(void){
              * when it CONFIRMS (decremented in the confirm branches
              * below). Unconfirmed offers stand for ~6 ticks — the
              * virtual layer has a lifetime, then expires. */
-            /* helicity flip in the negotiation (qParFlip): a standing
-             * offer can invert its parity — mass IS transaction
-             * density, the flip rate scales with how deeply the offer
-             * is embedded in the web. A flying packet never flips;
-             * the transaction realm is where helicity can invert. */
-            if(qParFlip&&n->incipPar[c]
-               &&(rand_site(si,60+c)&255)<qParFlip)
-                n->incipPar[c]=(int8_t)-n->incipPar[c];
             uint8_t iage=(uint8_t)(qTick-o->incipBorn[c]);
             if(iage>qIncipTtl){
                 n->incip[c]-=h;
@@ -6210,6 +6222,7 @@ void moore26_spec_mem_set(int v){qSpecMem=v<0?0:v>255?255:v;}
 void moore26_bound_cond_set(int v){qBoundCond=v?1:0;}
 void moore26_res_emit_set(int v){qResEmit=v;}
 void moore26_par_flip_set(int v){qParFlip=v&255;}
+void moore26_rail_sigma_set(int v){qRailSigma=v&255;}
 void moore26_bondpar_set(int x,int y,int z,int v){
     /* seeded chirality: bondPar is normally written by confirmed
      * offers — this stamps it directly for handedness tests */
