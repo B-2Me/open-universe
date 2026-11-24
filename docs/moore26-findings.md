@@ -504,3 +504,35 @@ moore26_init resets the GRID, not the tuning. An arm that skips
 a setter inherits the previous arm's value: arm D "no-rail
 control" ran with railGate=64 leaked from arm A. Convention:
 set every dial explicitly every arm, including zeros.
+
+### The 0nbb null: qParFlip is structurally inert — flip writes next-buffer, gate reads current
+
+recap-flip.mjs — ring+detector, detector tagged -127 vs +parity
+train, gate on, ML on, vac=0. flip swept 0/16/64/128/255 x
+rail 64/0 (10 runs): ALL bit-identical. detW=96 flat, ev82=1,
+stream persists only under rail. Forbidden recapture rate = 0
+at every flip probability.
+
+Mechanism, located exactly: the flip (moore26.c ~3988) reads/
+writes n->incipPar — the NEXT buffer. The gate (~4180) reads
+o->incipPar — the CURRENT buffer. The decline CONSUMES the
+offer same-tick. A mismatched offer dies on its first standing
+tick; the flipped parity lands one tick too late, on a dead
+record. At untagged cells the gate doesn't consult parity at
+all, so flip is invisible there too — the dial's write side
+never meets a read side in time.
+
+Nature-map: the Majorana channel inverts helicity DURING
+PROPAGATION — the neutrino presents flipped handedness at the
+vertex because its state evolved in flight. The substrate's
+flip is vertex-local AND post-dated, acting on the one register
+the gate can't see — while flight parity ("a flying packet
+never flips") is explicitly excluded. Same conclusion as the
+streaming sector, sharper: helicity must be allowed to evolve
+during transport for a measurable 0nbb rate to exist.
+
+Counter anatomy at the detector: ~228 incipient-mints/400t
+(ev5 counts paperwork too — ML hop-ledger records are incipNu=0
+and clear silently), ~1 REAL offer reaches the confirm loop —
+the gate check is a ~0.5% event. The weak vertex is real: weak
+upstream, not at the gate.

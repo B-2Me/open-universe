@@ -550,3 +550,5 @@ swarm economics is a separate, longer-lived regime.
 | vertex on a rail | tagged -127 detector: detW flat + decline debris; matched/untagged: +30 winding — gate works but most rail flux bypasses negotiation | same | recap-gate |
 | string-break head rule | >=12-node tube w/ pair>=qSat fractures ONLY at a head (unsaturated upstream); closed rings immune UNLESS an asymmetric cell nominates a head — drains min(w,64)/pair/cell, mints (drain-128)/2 mass+charge at endpoints | w=256 ring + w32 det cell | recap-gate accident |
 | dial persistence across init | q* globals survive moore26_init — skipped setters leak prior arm values into controls | recap-gate arm D | recap-gate |
+| 0nbb flip null | qParFlip 0..255 inert at tagged vertex: flip writes n->incipPar (next buffer), gate reads o->incipPar (current), decline consumes same-tick — forbidden recapture rate = 0 at all rates | ring+det, gate+ML on | recap-flip |
+| offer pipeline | ~228 incipient-mints/400t at detector (ev5 counts incipNu=0 paperwork), ~1 real offer reaches confirm — gate consult is ~0.5% of arms | same | recap-flip |
