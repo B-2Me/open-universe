@@ -7906,3 +7906,43 @@ mirror pairs exactly (81/81/81/81): the pooled 0 IS P-symmetry.
 Per-ordering replay verified directly: every production gives
 (+parent side -> -h product on -d; -parent -> +h on +d), 6/6
 deterministic.
+
+### Sustained assault: wall sign tracks the flux-weighted last transit
+
+chiral-amplify.mjs, majority-biased stream (++-++-)x2 vs earned
++corridor, tp=1, gate=1, yield arms:
+
+  Y0 (yield=0)  : 0 minority crossings, pinned at first wall —
+                  absolute segregation; majority 17/17 cross
+  Y4 (yield=4)  : minority breaches each wall (~4 stalls) AND
+                  flips it; walls flicker [127,-127,0]/[-127,127,0];
+                  flipped walls then stall the MAJORITY (+94 knots
+                  held at t140/200/240); minority crossings 4
+  Y2 (yield=2)  : same, faster flicker
+  G0 (gate off) : transit still re-soils every wall — flicker
+                  without the hold
+
+The bath pool (q~17) survives until the FIRST minority breach
+(~t140) then drains — the charge wall is a first-strike resource
+even when the soil wall is a durable one. Measured verdict on
+self-amplification: a domain holds where its side's transit FLUX
+dominates — wall sign = last transit's chirality, stability
+~ yield / assault-rate. Selection happens as boundary warfare:
+minority knots pay ~yield ticks of burn per wall crossed (when
+charged), majority transits free; the minority that wins a wall
+flips the burden onto the majority.
+
+### The discrete-symmetry table closes itself
+
+T resolves analytically — no harness needed. bondPar is
+helicity-like (a direction tally: under T both momentum and the
+tally reverse, so the record is T-EVEN); charge is a T-even
+scalar. The burn's invariant q*bp is then: P-odd, C-odd, T-even,
+CP-even, CPT-even — SELF-CONSISTENT CPT conservation, since T
+follows from CP+CPT rather than needing independent violation.
+The substrate's contact annihilation realizes the weak
+interaction's complete discrete-symmetry table at its
+CP-conserving idealization. Consequence for the program: any CP
+violation must live OUTSIDE the contact channel — in the mixing/
+oscillation slot (shared-attractor composites, the flavour ref's
+mapping) — exactly where nature keeps it.
