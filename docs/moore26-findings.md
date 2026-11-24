@@ -698,3 +698,38 @@ unequal arms, sweep arm-length difference -> detection rate
 fringes in nu*dL). The honest-list claim "no amplitudes"
 should then read "no complex register — interference, if it
 exists, lives in ensemble statistics of phase-gated events."
+
+## The fringe reproduced — amplitude IS ensemble statistics here
+
+Re-ran script/cascade/fringes.mjs (the legacy two-rail-termini
+fixture: mass-512 even absorber, ch6 arm=4 hops, ch8 arm=8 hops,
+incipTtl=249, mergeGate=32, mergeMin=256, nu sweep at constant
+geometry) under the post-flight-sector engine:
+
+  nu*d%256:  32   64   96  128  160  192  224    0
+  ev50:       0   10    7    9    9    6    3    0   (~90% modulation)
+
+K-cloud readout makes the mechanics visible: nu=8 parks both
+channels (op32/op64 coexisting); nu=16-48 parks only ch8 — the
+stored cloud wins the occupancy race and ch6 declines; nu=64
+parks everything at op0. The fringe survives net-parity +
+per-offer sampling unchanged (merge gate reads phase, not parity).
+
+The lost context (why the v1-v5 interferometer failed):
+  - incipTtl=6 evaporates the reference cloud between arrivals —
+    armed=0 whenever an offer arms, gate never engages
+  - non-rail relay transport re-times arrivals stochastically —
+    op jitter ~TTL*nu smears the phase to noise. Fringe needs
+    deterministic-path delivery (committed corridors)
+  - shared-channel two-way flow self-admits; separate channels
+    converging on one absorber discriminate
+  - ev50 conflates decline species — read incipOp census for
+    phase attribution (the legacy confound note, relearned)
+
+So the amplitude question is MEASURED, not suspected: the
+standing-offer cloud is the substrate's amplitude — a phase-
+tagged candidate ensemble; merge-gate arbitration prunes it
+phase-coherently (in-phase join = constructive, anti-phase
+thermalize = destructive); the decline/join histogram vs
+nu*deltaL is the |psi|^2 observable. The complex number is the
+bookkeeper's compression; the mechanics run on registers.

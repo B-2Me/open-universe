@@ -147,8 +147,13 @@ object as a bubble-chamber track.
 
 ## What the substrate does not have (honest list)
 
-- **No amplitudes** — the merge gate (`qMergeGate`) is authored
-  phase arbitration, binary admission; not wave arithmetic.
+- **No complex-amplitude register** — but interference is not
+  missing: the standing-offer cloud IS the amplitude (a
+  phase-tagged candidate ensemble); `qMergeGate` arbitration
+  prunes it phase-coherently and the decline/join histogram vs
+  path difference IS the fringe (~90% modulation, measured —
+  fringes.mjs). Amplitude is a statistical proxy for mechanics
+  that exist; the complex number is bookkeeping compression.
 - **No far-field scattering** — interactions are capture +
   re-emission; no angular amplitude exists to Fourier-invert yet.
 - **No Lorentz invariance** — transport is absolute; dilation
