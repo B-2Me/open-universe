@@ -528,3 +528,6 @@ swarm economics is a separate, longer-lived regime.
 
 | environmental chirality selection | sustained ±20 charge bath eliminates the mismatched handedness entirely by t40 (mirror-consistent); finite reservoir burns 4\|q\| per lump | 6 isolated lumps, mass=400 | chiral-select.mjs |
 | range-2 mutual annihilation | instant: both masses zeroed same tick; the dying cell still annihilates its partner (no rescue window for charge burn) | ± lumps at x,x+2 on shared conduit | chiral-select mutual arm |
+| earned-bath chirality selection | even-cell launchers (mass+dd, seeded bondPar) deposit sign(emitters) bath on trailing anti-diagonal; opposite-handed off-plane lumps burn ~55% (capacity-limited), mirror-consistent; mixed emitters -> chiral DOMAINS | chiral-feedback.mjs (pre-transpar arm) |
+| transit soil (qTransPar) | conduit keeps transiting lump's bondPar — endogenous loop verified: knots+h -> conduit +127 -> -h lumps 180->117 vs +h 594 fed; mirror for -h; tp=0 control null; alternating knots -> alternating conduit record | chiral-feedback.mjs |
+| odd-cell launch reachability | mass launch is EVEN-cell-only: all odd paths end in continue before the launch block (be<0 momentum gate ~2589, relay continues, block boundary at ~3090); odd cells need momentum to relay, never launch | code audit + chiral-feedback arm C |

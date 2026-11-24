@@ -594,6 +594,12 @@ static int qDiode=0;       /* 0=off: conduit bondPar is inert for
  * whose bondPar!=0 passes charge flow only along its signed axis
  * (+bondPar = +axis direction). A one-way junction — the
  * battery's internal-short fix and the seed of nonlinear parts. */
+static int qTransPar=0;    /* 0=off (default): relay leaves the conduit
+ * chirality-blind. Nonzero = TRANSIT SOIL: the face conduit a knot
+ * clears through keeps the transiting bondPar — winding records HOW
+ * MUCH crossed, bondPar records WHAT crossed. The even-cell launch
+ * reads its own bondPar, so a knot's wake then carries matter
+ * chirality as charge (the missing chirality->bath link). */
 static int qMagRange=0;    /* 0=direct conduit only. Nonzero = BFS
  * depth over committed even cells to the first odd terminus
  * bearing FLUX (a current element — charge may be 0: a ghost
@@ -3085,6 +3091,13 @@ void moore26_tick(void){
                         if(!grid_next[si].mass)grid_next[si].bondDist[e]=0;
                     }
                 }
+                /* TRANSIT SOIL (qTransPar) — the lane keeps the
+                 * handedness of what cleared it: the x-face conduit
+                 * this hop negotiated through takes the source's
+                 * bondPar (contested lanes: last crossing wins, same
+                 * rule as wear). */
+                if(qTransPar&&o->bondPar&&pci>=0)
+                    grid_next[pci].bondPar=o->bondPar;
                 qEvents[59]++;
                 continue;
             }
@@ -6094,6 +6107,7 @@ void moore26_bond_share_set(int v){qBondShare=v>0&&v<16?v:0;}
 void moore26_charge_kick_set(int v){qChargeKick=v>0&&v<16?v:0;}
 void moore26_charge_range_set(int v){qChargeRange=v>0&&v<32?v:0;}
 void moore26_charge_flow_set(int v){qChargeFlow=v>0&&v<16?v:0;}
+void moore26_transpar_set(int v){qTransPar=v?1:0;}
 void moore26_charge_heat_set(int v){qChargeHeat=v>0&&v<16?v:0;}
 void moore26_heat_pump_set(int v){qHeatPump=v>0&&v<512?v:0;}
 void moore26_pump_carnot_set(int v){qPumpCarnot=v?1:0;}

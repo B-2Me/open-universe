@@ -7745,6 +7745,38 @@ selection of foreign matter — the first EMERGENT chirality
 phenomenon (the bath was earned, not injected; chiral-select's
 was authored). Burn capacity is reservoir-limited (4|q| spent per
 burn) — ~55% kills at these deposit strengths, not monopoly yet.
-The full self-amplification claim needs the selectees to feed back
-as emitters (dynamic population); the environment-selects leg is
-now closed and mirror-verified.
+
+## The missing link found: bondPar never reaches the launch register
+
+Follow-up audit (the honest plumbing check): bondPar writes go ONLY
+to odd cells (production endpoints, relay handoff, string-break
+minting) — even cells can never hold it naturally, so the launch's
+`o->bondPar` exhaust signature had no writer. A natural odd-cell
+knot beside a dd-conduit emits UNSIGNED exhaust (measured: qnet=0).
+The loop was open at exactly one write.
+
+Added `qTransPar` (transit soil, default 0): on a successful relay
+hop, the x-face conduit keeps the transiting lump's bondPar —
+winding records HOW MUCH crossed, bondPar records WHAT crossed
+(contested lanes: last crossing wins, same rule as wear). One
+write; the launch's existing `o->bondPar` read does the rest.
+
+Endogenous loop verified (chiral-feedback.mjs): odd knots with
+bondPar + momentum relay ONCE through the conduit row (x-face
+conduit = emitter cell), are retired at t6 (else they march the
+deposit plane and eat the flight), and the soiled conduits launch
+matter-chirality-signed exhaust:
+
+  A knots +h : conduit bp all +127 -> -h 180->117, +h 594 (fed)
+  B knots -h : conduit bp all -127 -> +h 180->111, -h 600 (fed)
+  C knots +h, tp=0 : conduit bp 0 -> 594/600 NO selection (control)
+  D silent         : conduit bp 0 -> 606/612 (baseline)
+  E knots +-+-+-   : conduit bp [+,-,+,-,+,-] exact transit record
+                     -> domain-resolved partial selection
+
+Matter chirality now propagates: knot bondPar -> conduit record ->
+signed exhaust -> earned bath -> opposite-handed burn. The
+self-amplification ingredients are all measured: a knot's transit
+soils its own lane; the lane's wake burns opposite-chirality
+foreign matter. Population imbalance -> shared bath bias ->
+minority dies preferentially -> imbalance amplifies.
