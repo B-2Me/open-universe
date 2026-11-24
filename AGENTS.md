@@ -323,8 +323,13 @@ alignment scheme changes again.
   (odds (h−floor)/h → mean nu=h/floor, zero new constants).
   bit4 (+16) = bunching: channel = mode, occupation = packets+
   incipients (standing cloud); emit ∝(1+n) and JOIN at mode nu —
-  verified under maintained occupation (cavity-bunch.mjs), null
-  for self-organization in a lossy ring (needs higher-Q cavity).
+  SELF-ORGANIZED condensate measured on a sub-ladder torus ring:
+  cloud@nu* grew ~4× past the injected train before uint8/cap
+  collapse (cavity-bunch.mjs). Cavity recipe: straight torus ring
+  (no corners), pave deep so line=w>>4>nu* (below the ladder =
+  zero-loss waveguide), modeLedger + boundCond + catch=2 +
+  TTL>=lap, rail OFF. Worn lanes (w>=16) ride toll-free — exact
+  nu arrives at structure; virgin vacuum still pays the toll.
   bit5 (+32) = mode density: sum 3 walks (the ν² factor IS the
   3 space dims) → Wien-analog peaked spectrum. Einstein B=0.40/
   quantum on the bound line; production is exactly P-symmetric

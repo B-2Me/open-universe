@@ -1183,7 +1183,15 @@ void moore26_tick(void){
              * ledger 315k -> 15.9M in 1000t). Spent packets
              * (pool<=1) ride free but no longer pave. */
             {uint32_t pool=v[c]*(uint32_t)(nu[c]?nu[c]:1);
-             if(pool>1){
+             /* WORN-LANE EXEMPTION: the toll funds trail-carving —
+              * a lane already committed (winding>=qWornGate, same
+              * tier as the decay-tax halvings below) is paved and
+              * rides toll-free. Exact-nu physics REQUIRES this:
+              * boundary conditioning and mode purity match arrivals
+              * on incipNu — a 1-unit/hop detune made every mode
+              * deaf to its own frequency (boundcond silently broke
+              * when the funded toll landed). */
+             if(pool>1&&o->winding[c]<qWornGate){
                  pool--;
                  uint32_t n2=pool/v[c];
                  uint32_t rem=pool-n2*v[c];

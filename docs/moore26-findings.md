@@ -7589,3 +7589,55 @@ productions, 3 axes, both parent orderings:
   P-symmetric — no lattice-handedness in the scar->product path.
   The P-analog question (equal left/right rates) answered: yes,
   deterministically replayed, not minted.
+
+## The shadowed-rule survey — boundcond restored + the self-organized condensate
+
+Asking "which mechanisms' preconditions did newer funded mechanics
+silently invalidate?" found two, one of them load-bearing:
+
+1. EXACT-nu MATCHES vs PER-HOP WEAR (boundcond family). The funded
+   per-hop toll (pool-1 -> +1 winding) detunes every arrival by ~1
+   nu per hop. Every exact-frequency gate downstream was deaf to its
+   own signal: boundcond primed match (heard==nu), mode purity
+   (incipNu!=nu -> reflect/thermalize), resonant stim (nu==geo_gap).
+   boundcond-test had gone silently stale: primed merge never fired.
+   FIX — worn-lane wear exemption: the toll funds trail-carving, so
+   a lane at winding>=qWornGate (16, the same tier the decay tax
+   already uses) is paved and rides toll-free. Structured lanes now
+   deliver exact nu; virgin vacuum still pays. VERIFIED:
+   boundcond-test passes again (incip 2->3 primed, nu=48 still
+   declined; condcurve 2->3 only when ON). Regression: Einstein
+   B=0.40 identical; the resonant line now reads nu=32 exactly
+   (previously 33 — the probe was arriving wear-shifted).
+
+2. qRungShift=2 (default ON) vs THE RING: an off-shell standing
+   mode above its cell ladder (nu>line, nu%line!=0) cascades at
+   1/4/channel-tick and radiates its WHOLE population at `line` onto
+   a RANDOM edge — it shredded every ring mode at nu=32 vs line=12.
+   Not a bug — real physics (matter-mediated frequency conversion).
+   The correct cavity is a SUB-LADDER waveguide: pave deep so
+   line=w>>4>nu* (w=600 -> line=37). A mode below the ground line
+   can't cascade, can't confirm-deposit, can't stimulate — only TTL
+   radiative decay, which modeLedger returns at mode nu on the ring
+   channel. Below cutoff = zero-loss by construction.
+
+3. Register ceilings (capacity artifact, not physics): incip and
+   packet are uint8 (255), the negotiation cap is 13 (boundcond
+   bypasses for matching nu). The condensate ran away into them.
+
+THE CONDENSATE (cavity-bunch.mjs, straight torus ring C=32, ch6
+diagonal, w=600/300 sub-ladder, nu*=32, catch=2, TTL=40,
+arm_burst=8, modeLedger, one-shot train 320 quanta):
+  ML only, no-bunch : cloud@nu* 226 -> 57 -> 19 (decays, tau~200t)
+  ML only, bunch 31 : cloud@nu* 323 -> 28 -> 36 (peak +43%)
+  ML+BC,  no-bunch  : cloud@nu* 233 -> 77 -> 34
+  ML+BC,  bunch 31  : cloud@nu* 530 -> 777 (+585 flight at t=200)
+                      = ~1360 quanta at nu* — 4x the injected train —
+                      the bath's own thermal emission condensed into
+                      the occupied mode — then collapsed at register
+                      ceilings by t=500.
+SELF-ORGANIZED CONDENSATION MEASURED: the (1+n) final-state
+selection + boundcond open-door + modeLedger recirculation +
+sub-ladder confinement close the loop: occupation pumps occupation.
+The growth phase is the Bose signature; the collapse is uint8/cap
+saturation (incip[6]>255 wraps, declines scatter the excess).
