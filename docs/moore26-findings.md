@@ -7876,3 +7876,33 @@ segregate without annihilation flux — matching the observational
 null (no boundary-burn signature). qCreepYield leaves the erosion
 channel: accumulated wall pressure can rupture through once — a
 breach dynamic, measurable.
+
+### Wall stamina: creep-yield breach (measured)
+
+qCreepYield now composes with the gate: each refusal banks creep;
+at creep>=yield the lump ruptures through ONCE, spends the record —
+and because the transit completes, the soil stamp FIRES: the wall
+flips to the breaching chirality. Measured: yield=0 pins forever,
+yield=6 breaches after ~7 assaults and the wall records -127,
+yield=2 breaches after ~2. Domain walls have stamina, not
+absoluteness — sustained minority pressure erodes and flips them.
+The wall stamina vs minority arrival rate is now the amplification
+knob, replacing pool depth.
+
+### Provenance caveat: conduit bondPar has two writers
+
+Confirmed offers drift the node's bondPar toward incipPar
+(direction parity) at +-1/confirm (~line 4223) — saturating ~127
+confirms. Transit soil writes +-127 in one crossing. The gate reads
+either — consistent physics (the lane's handedness, however
+earned), but harnesses should know: a heavily-trafficked lane can
+form a chirality wall with NO matter-chirality cause. Same confirm
+mints the zero-sum charge dipole (~4232): +q at the confirmer,
+-q upstream — the third provenance link in the charge record.
+
+Also resolved this session: bondpar-census's pooled corr(dir*par)=0
+is NOT a regression — pooling both parent orderings cancels the
+mirror pairs exactly (81/81/81/81): the pooled 0 IS P-symmetry.
+Per-ordering replay verified directly: every production gives
+(+parent side -> -h product on -d; -parent -> +h on +d), 6/6
+deterministic.

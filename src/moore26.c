@@ -2823,10 +2823,23 @@ void moore26_tick(void){
                         }
                     }
                     if(refused){
-                        if(grid_next[si].creep<32767)
-                            grid_next[si].creep++;
-                        qEvents[81]++;
-                        continue;
+                        /* CREEP YIELD — same convention as the wall
+                         * stall: pushed-and-failed enough ruptures
+                         * through once and spends the record. The
+                         * wall has finite pressure resistance —
+                         * a minority under enough pressure breaches,
+                         * soils the lane its own sign on the way
+                         * through (the transit completes, so the
+                         * stamp fires: the wall records the breach). */
+                        if(qCreepYield&&o->creep>=qCreepYield){
+                            grid_next[si].creep=0;
+                            qEvents[64]++;
+                        }else{
+                            if(grid_next[si].creep<32767)
+                                grid_next[si].creep++;
+                            qEvents[81]++;
+                            continue;
+                        }
                     }
                 }
                 /* INVERTED — relocation is a complete handoff: the
