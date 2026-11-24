@@ -634,3 +634,67 @@ handedness reached the vertex — impossible under lockstep).
 Residual damping toward 1/2 (minus-frac 0.84 vs Markov 1.0 at
 asym=255) is now a real substrate mixing rate — population
 dynamics + merge — measurable decoherence, not artifact.
+
+## Methodology canon — what "authoring" means in this substrate
+
+Three classes of change, all observed this campaign:
+  REPOINTER — an existing law wired to the wrong register
+     (qParFlip documented "in flight" but acted on incipPar,
+     the stale-buffer register the gate couldn't see in time).
+  COMPOSITION — a new law built from existing primitives
+     (qRailSigma = a rand_site roll gating the existing
+     negotiation path; qParAsym = direction-dependent
+     thresholds on the existing flip).
+  PROMOTION — a semantic fix: the engine already computed the
+     value then discarded it (PAR_MERGE kept sign, dropped the
+     net count it had just summed).
+
+No new interaction types have been authored. Every gap so far
+was probability structure or register semantics, not a missing
+process — the substrate had the machinery.
+
+The locality discipline (the campaign's implicit rules):
+  1. rules read own registers + stencil neighbors only — a weak
+     vertex is a local roll at the crossed cell, never an
+     attraction at distance;
+  2. stochasticity = rand_site(si,salt) only — per-site
+     deterministic hashing, no shared RNG;
+  3. new dials default-off (sigma=0 reproduces legacy bitwise);
+  4. gate an existing path rather than add a path;
+  5. every dial ships with a falsifiable signature.
+
+Where shuffling provably runs out (candidate walls):
+  - amplitudes / coherent phase (complex mixing, interference
+    cross-terms) — would need a new register class + arithmetic
+  - nonlocal correlations (entanglement-type observables) —
+    unreachable by local rules, by construction
+
+## The amplitude question — is |psi|^2 a statistical proxy here?
+
+Decompose what an amplitude DOES:
+  a. carries a phase that evolves along paths (nu*distance)
+  b. alternatives COMBINE before the outcome (a+b, not a^2+b^2)
+  c. |amplitude|^2 = ensemble outcome distribution
+
+What the substrate already HAS, mechanically:
+  a. phase in flight: nu (frequency) x packetBorn (epoch) ->
+     incipOp = nu*age mod 256 — a real per-arrival phase
+  c. ensemble distributions from per-tick rand_site rolls —
+     the substrate's native statistics
+  b is the open piece: offers currently select INDEPENDENTLY —
+     each passes/fails its own gate. The cross-term needs
+     alternatives to interact before the outcome decides.
+
+Candidate mechanical proxy already in the engine: the CELL
+carries a phase record (the Jacobi wake / phase register) —
+arrivals don't combine with each other, they combine with the
+MEDIUM's accumulated phase record. qPhaseGate already does the
+alignment test (offer phase vs site receptive window). If
+fringe statistics fall out of "arrival phase vs wake record"
+selection — the pilot-wave picture, mechanized — then amplitude
+is a statistical stand-in for phase-selective mechanics that
+already exist. TEST: two-path interferometer (split ring,
+unequal arms, sweep arm-length difference -> detection rate
+fringes in nu*dL). The honest-list claim "no amplitudes"
+should then read "no complex register — interference, if it
+exists, lives in ensemble statistics of phase-gated events."
