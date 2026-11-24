@@ -51,16 +51,30 @@ function seedGas(bias, n, minSep) {
   return placed;
 }
 function census() {
-  let kp = 0, km = 0, np = 0, nm = 0, soil = 0;
+  let kp = 0, km = 0, np = 0, nm = 0, soil = 0, qt = 0;
   for (let z = 0; z < 32; z++) for (let y = 0; y < 32; y++)
     for (let x = 0; x < 32; x++) {
       const mm = Number(q._moore26_mass_get(x, y, z));
       const bp = q._moore26_bondpar_get(x, y, z);
       if (((x + y + z) & 1)) {
         if (mm > 0 && mm < 6000) { if (bp > 0) { kp += mm; np++; } else if (bp < 0) { km += mm; nm++; } }
-      } else if (bp) soil++;
+      } else {
+        if (bp) soil++;
+        const qc = q._moore26_charge_get(x, y, z);
+        if (qc) qt += qc;
+      }
     }
-  return [kp, km, np, nm, soil];
+  return [kp, km, np, nm, soil, qt];
+}
+// maintained charge reservoir: half-box slab of conduit (even) cells,
+// re-seeded each tick — thermostat convention, burn drain fights
+// the reseed so the live charge level reads bath-vs-burn balance.
+function bathReseed(sign) {
+  for (let x = 2; x < 16; x++)
+    for (let y = 0; y < 32; y++)
+      for (let z = 0; z < 32; z++)
+        if (!((x + y + z) & 1))
+          q._moore26_charge_set(x, y, z, 20 * sign);
 }
 function domainMap() {
   const B = [];
@@ -81,36 +95,39 @@ function domainMap() {
   }
   return B;
 }
-function run(bias, tp, tg, yld, n, minSep) {
+function run(bias, tp, tg, yld, n, minSep, bath) {
   q._moore26_init(32, 32, 32);
   q._moore26_charge_flow_set(3);
   q._moore26_transpar_set(tp);
   q._moore26_transgate_set(tg);
   q._moore26_creep_yield_set(yld);
   const n0 = seedGas(bias, n, minSep || 5);
-  const snap = [`seeded ${n0}`];
+  const snap = [`seeded ${n0}${bath ? ` bath=${bath > 0 ? '+' : '-'}20 x<16` : ''}`];
   for (let t = 0; t < TICKS; t++) {
+    if (bath) bathReseed(bath);
     if (t && t % STIR === 0) stir();
     q._moore26_tick();
     if (t % 50 === 49 || t === TICKS - 1) {
-      const [kp, km, np, nm, soil] = census();
-      snap.push(`t${t + 1} +${kp}(${np}) -${km}(${nm}) soil=${soil}`);
+      const [kp, km, np, nm, soil, qt] = census();
+      snap.push(`t${t + 1} +${kp}(${np}) -${km}(${nm}) soil=${soil} q=${qt}`);
     }
   }
-  const [kp, km, np, nm, soil] = census();
+  const [kp, km, np, nm, soil, qt] = census();
   const tot = kp + km, net = Math.abs(kp - km);
   const tail = `survived ${np + nm}/${n0} (${(tot / (n0 * KNOT)).toFixed(2)} mass)` +
-    `  residual |Δ|=${net} (${(net / (tot || 1)).toFixed(3)} of survivors)` +
-    `  1/√N≈${(1 / Math.sqrt(np + nm)).toFixed(3)}  soil=${soil}`;
+    `  residual Δ=${kp - km > 0 ? '+' : ''}${kp - km} (${(net / (tot || 1)).toFixed(3)} of survivors)` +
+    `  1/√N≈${(1 / Math.sqrt(np + nm)).toFixed(3)}  soil=${soil} q=${qt}`;
   return snap.join('\n   ') + '\n   ' + tail +
     '\n   map:\n   ' + domainMap().join('\n   ');
 }
 
-// Density sweep: N sets the encounter rate (annihilation ∝ contact).
-// Walls fixed (tp=1 gate=1 yield=0) vs flat controls; same seed per pair.
-for (const [tag, bias, tp, tg, y, n, sep] of [
-  ['S12  sparse walls', 0.5, 1, 1, 0, 12, 5],
-  ['S12  sparse flat ', 0.5, 0, 0, 0, 12, 5],
-  ['S144 dense  walls', 0.5, 1, 1, 0, 144, 3],
-  ['S144 dense  flat ', 0.5, 0, 0, 0, 144, 3],
-]) { seed = 12345; console.log(`${tag}:\n   ${run(bias, tp, tg, y, n, sep)}\n`); }
+// Charged-bath arms: a maintained +q (or -q) half-box reservoir is the
+// ONLY C-odd channel — burns drain the mismatched chirality while the
+// matched sign is immune. Predict: residual drifts toward bath-sign
+// beyond 1/sqrt(N); null/arm-A control (bath=0) already measured
+// |D|/surv ~0.10 on this same seed.
+for (const [tag, bias, tp, tg, y, n, sep, bath] of [
+  ['B+ walls', 0.5, 1, 1, 0, 48, 5, 1],
+  ['B+ flat ', 0.5, 0, 0, 0, 48, 5, 1],
+  ['B- walls', 0.5, 1, 1, 0, 48, 5, -1],
+]) { seed = 12345; console.log(`${tag}:\n   ${run(bias, tp, tg, y, n, sep, bath)}\n`); }

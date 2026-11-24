@@ -386,3 +386,31 @@ Sakharov problem: blind dynamics cannot beat sqrt(N). The ONLY
 C-odd process available is the conduit-charge burn (charge*bp
 invariant) — pure matter-matter contact is provably blind, so any
 asymmetry-generation must route through the charge register.
+
+### The charged bath — asymmetry generation through the C-odd channel
+
+chiral-gas.mjs bath arms: same sym N=48 stirred gas, plus a
+maintained charge reservoir (even cells x<16 re-seeded to q=+-20
+each tick — the thermostat/battery convention). The bath slab
+never drains (q pinned at +-143360 = slab capacity all 800t —
+reservoir beats conduction+burn).
+
+  B+ walls : D=+1685 (0.57 of survivors) — -knots 24->4 by t50
+  B+ flat  : D=+2066 (0.77) — -knots -> 2
+  B- walls : D=-1769 (0.57) — exact mirror, +knots -> 4
+  no-bath control: |D|/surv ~0.10 (fluctuation-scale)
+
+The Sakharov structure completes: matter-matter contact CANNOT
+make asymmetry (pairwise +- annihilation is C-symmetric -> seed
+fluctuation only), and the one C-odd channel CAN — charge*bp burn
+drains the mismatched chirality, sign tracks bath sign, magnitude
+3x the sqrt(N) floor. Substrate asymmetry requires a C-odd
+background, exactly as the discrete-symmetry table demands.
+
+And the outcome is nature-shaped, not total extermination: a
+MINORITY REMNANT persists indefinitely — ~4 knots / ~650 mass of
+the disfavored sign holds through t800, pinned in the uncharged
+territory behind soil walls (walls protect the pocket: the flat
+arm's remnant is smaller). Asymmetric destruction + geometric
+quarantine = segregation with a protected minority domain, no
+ongoing annihilation boundary.
