@@ -7780,3 +7780,55 @@ self-amplification ingredients are all measured: a knot's transit
 soils its own lane; the lane's wake burns opposite-chirality
 foreign matter. Population imbalance -> shared bath bias ->
 minority dies preferentially -> imbalance amplifies.
+
+## Selection on a moving population: the conveyor (chiral-amplify.mjs)
+
+The last claim tested with a knot CONVEYOR — a stream of immigrant
+knots (mass=100, momentum pair3) marching +x+y through a row of
+loaded emitter conduits on the trail — (6,16),(9,19),(12,22). Two
+phases:
+
+  earn   : 6 single-handedness knots transit, soiling all gates
+           (qTransPar on); the earned signature then drives ~40-80
+           ticks of signed exhaust -> charge pools on the emitters
+           (equilibrium ~|q|~19 on (9,19,16) — conduction outflow
+           balances inflow regardless of emitter count).
+  select : qTransPar off (signatures frozen), a MIXED stream
+           (+,-,+,-,+,-) transits the persisting bath. The orbit's
+           own face cell (8,19,16) is face-adjacent to the pooled
+           charge — the stream is exposed to the bath it earned.
+
+Apparatus notes learned the hard way:
+- Knots refuse to relay past the y-boundary (ny>=QHeight) — a closed
+  orbit stalls at the edge and followers rear-end the leader (same-
+  sign merge, opposite-sign annihilate). Torus wrap does NOT apply
+  to the relay direction. Sustained populations need a conveyor +
+  retirement, not recirculation.
+- Static selectees inside the orbit's Manhattan-2 envelope are
+  removed by the stream itself before the bath can act: -h probes
+  annihilate with +h knots; +h probes are MERGE-ABSORBED — the mass
+  leaves with the knot (reads as 0, not growth).
+
+Result (mass=100 knots; burn cap 4|q|~80 vs ~93 at transit):
+
+  A bath+ / mixed : +h probes 92-96 intact; -h probe burns the pool
+                    (q 19->0 at its transit) — near-lethal
+  B bath- / mixed : -h probes 94-96 intact; +h probe 93->12 (~85%
+                    mass loss in ONE transit), pool -19->0 — mirror
+  C no bath       : all probes transit (one fed to 216 by unsigned
+                    exhaust mass)
+  D bath+ / all+  : every probe intact, pool holds 19 all run —
+                    aligned chirality feels zero pressure
+
+The endogenous loop now selects on the moving population itself:
+knot chirality -> transit soil -> signed exhaust -> earned bath ->
+~85% mass loss for a mismatched knot in a single transit. Reservoir
+honesty: the pool is single-shot — one burn decrements the face
+charge to zero (charge -= burn/4 = the whole pool), and conduction
+equilibrium caps |q|~19-27. Selection is one minority maiming per
+recharge cycle (~20-40t to rebuild), not monopoly. Amplification in
+embryo: in arm E (tp on during select) each transit re-soils the
+gate, so sustained MAJORITY traffic keeps re-earning its own sign
+while each minority transit only briefly flips it — the bath tracks
+the stream's majority, and the bath taxes the minority. The missing
+ingredient for runaway is pool depth, not mechanism.
