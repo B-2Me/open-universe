@@ -7694,8 +7694,57 @@ annihilate INSTANTLY (both mass=0 same tick — the dead cell still
 takes its partner). So range-2 contact is a symmetric both-die rule
 — chirality selection needs the environmental (charge) channel.
 
-THE FEEDBACK LOOP (predicted, unmeasured): chiral emitters sign
-exhaust chargeFlight by bondPar -> conducted charge biases the bath
--> bath burns the opposite handedness -> chirality imbalance
-amplifies toward monopoly. A candidate spontaneous-symmetry-
-breaking route to matter/antimatter asymmetry — next census.
+THE FEEDBACK LOOP (predicted, then measured — see below): chiral
+emitters sign exhaust chargeFlight by bondPar -> conducted charge
+biases the bath -> bath burns the opposite handedness -> chirality
+imbalance amplifies toward monopoly. A candidate spontaneous-
+symmetry-breaking route to matter/antimatter asymmetry.
+
+## The loop closes: earned-bath chirality selection (chiral-feedback.mjs)
+
+Every leg now measured end-to-end. Two apparatus findings en route:
+
+1. MASS LAUNCH IS EVEN-CELL-ONLY. The launch block (~line 3180, the
+   "even launch threshold" comment is literal) sits AFTER the odd-
+   cell relay block — every odd-cell path ends in continue. An odd
+   cell needs momentum to relay (be<0 skips it entirely, ~line 2589);
+   only an even cell carrying mass>=32 + a dd>=32 winding pair
+   bleeds massFlight+chargeFlight signed by bondPar. In physical
+   terms: the crawling knot IS an even-cell launch front — the mass
+   marches conduit to conduit, signing its wake.
+
+2. DEPOSIT GEOMETRY. The signed chargeFlight lands ~6-8 cells off
+   the launch lane and pools on an anti-diagonal band (x+y=22 for a
+   y=16 row, z=16) — strength ~+25/cell near the ends, residue ~2
+   on the emitters, ~1 trailing. Selectees ON the flight plane
+   intercept the charge-bearing massFlight and park the charge on
+   their OWN register — invisible to the burn (which reads even
+   faces). Selectees must sit one step off-plane (z=15/17), seeing
+   the bath through a z-face.
+
+Census: 8 emitters (even cells, mass=6000, dd=100 pairs on ch6/7,
+bondPar by arm) + 6 selectees (3+h layer z=17, 3-h layer z=15,
+mass=60) face-adjacent to the bath band, chargeFlow=3, t=100:
+
+  A emit all +h : +h 828 (fed)   -h  81 (burned 55%)
+  B emit all -h : +h  72 (burned) -h 837 (fed)   — mirror
+  C emit 0      : +h 828          -h 837 — feed, no selection
+  D silent      : 180 / 180 baseline
+  E mixed 4+/2- : +h 317          -h 592 — DOMAIN-RESOLVED
+
+Arm E is the physical payoff: the bath is not one averaged bias —
+each emitter's deposit carries its own sign locally, and the
+selectees answer to their LOCAL domain. +(10,12,17) burned (over
+the -23 deposit of the -h emitters) while +(8,14,17) survived;
+-(9,13,15) burned while -(11,11,15)/-(13,9,15) survived. Chiral
+domains, exactly the structure matter/antimatter domains should
+show.
+
+So: emitter chirality -> locally-signed bath -> handedness
+selection of foreign matter — the first EMERGENT chirality
+phenomenon (the bath was earned, not injected; chiral-select's
+was authored). Burn capacity is reservoir-limited (4|q| spent per
+burn) — ~55% kills at these deposit strengths, not monopoly yet.
+The full self-amplification claim needs the selectees to feed back
+as emitters (dynamic population); the environment-selects leg is
+now closed and mirror-verified.
