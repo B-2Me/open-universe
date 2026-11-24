@@ -220,6 +220,12 @@ alignment scheme changes again.
   CONVENTION: whenever a harness produces a new measured constant,
   record it in findings AND mirror it into the constants table
   (value + conditions + harness) in the same commit.
+  Findings holds the CURRENT campaign only — concluded arcs move to
+  `docs/interference/archive/moore26-findings-legacy.md` (or a new
+  archive page; register it in config.mjs readingOrder +
+  historyItems). Don't keep appending legacy in place; if findings
+  outgrows one campaign it becomes an overview with per-campaign
+  sections. Constants stays whole — regressions cite it.
 - References, three locations by kind: `docs/public/library/` =
   external SOURCE material (PDFs, raw transcripts, extracted
   text — served as static files); `docs/refs/` = our ANALYSIS

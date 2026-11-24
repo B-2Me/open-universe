@@ -46,6 +46,7 @@ const readingOrder = [
   // — engine archive: the retired substrates stay linked as
   // provenance, below the current engine's record
   { text: '— Archive —', link: '/archive/qi3-findings' },
+  { text: 'Moore26 Legacy', link: '/interference/archive/moore26-findings-legacy' },
   { text: 'Meso Bridge', link: '/interference/archive/meso-bridge' },
   { text: 'qi3 Findings', link: '/archive/qi3-findings' },
   { text: 'qi3 Design', link: '/archive/qi3-design' },
@@ -103,6 +104,7 @@ const instrumentItems = [
 // Earlier campaigns, prototype engines, and superseded proposals —
 // the provenance of the current model, kept for context.
 const historyItems = [
+  { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Methodology', link: '/interference/archive/methodology' },
   { text: 'Open Frontier', link: '/interference/archive/frontier' },
