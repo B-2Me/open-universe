@@ -7547,3 +7547,45 @@ the CORRECT classical limit: bunching requires sustained n>=1 per
 mode — a cavity of recirculating packets, not a dilute gas. The
 mechanism is present; the regime is wrong. Apparatus for the
 follow-up: ring-cavity.mjs (persistent recirculating occupation).
+
+## The bunching regrounding + the Wien peak + the P-census
+
+BUNCHING REGROUNDED (qVacSpec bit4 semantics changed): the (1+n)
+factor is a FINAL-STATE property, not a walk property. Modes = the
+cell's 12 edge channels; occupation n = in-flight packets + armed
+incipients (the standing cloud — incipients are the persistent
+register, transient packets alone measured null). Emission picks
+the channel weighted (1+n_c) and JOINS at the mode's own nu —
+stimulated joining; empty modes take the spontaneous walk. This
+unifies with the bound-line stim path (same physics, different
+sector).
+
+MEASURED (cavity-bunch.mjs, ring C=24, nu*=32 admitted, H=2048):
+  M-arm (occupation clamp n=10/mode): bunch condenses 238 quanta at
+    nu*±2 vs control 150 — and the geometric envelope DISAPPEARS:
+    surviving spectrum = mode + merging fuzz only. Mechanism works.
+  R-arm (real ring, sustained train): NULL for self-organization —
+    43 survivors of continuous injection, none coherent at nu*. The
+    ring is too lossy under these gates to self-maintain n>=1/mode.
+    Self-organized condensation needs a higher-Q cavity — a
+    parameter problem (rail_gate/incip_ttl/loss rates), not a
+    missing mechanism.
+
+MODE DENSITY (qVacSpec bit5, +32): sum THREE independent unit-step
+walks — the nu^2 factor IS the 3 spatial dimensions (mode counting
+in 3-space, the substrate-native derivation). MEASURED: spectrum
+flips from monotone geometric (peak at nu=1) to a PEAKED
+distribution — low end suppressed, mass at nu~28-48, in-flight
+mean 31.4 — the Wien-analog bump: nu^2*e^{-nu/n̄} peaks at ~2·n̄
+(predicted 32 at H=2048/floor=128; observed 32-44 with survival
+smearing). Boltzmann -> Planck-shape transition measured.
+
+P-CENSUS (bondpar-census.mjs + per-ordering arm): 150 tagged-scar
+productions, 3 axes, both parent orderings:
+  ordering A: corr(dir*par) = -1.000 (75 events, zero exceptions)
+  ordering B: corr(dir*par) = +1.000 (75 events, zero exceptions)
+  -> each product carries ITS PARENT'S chirality; the mirror-image
+  process runs at identical rate. Pair production is EXACTLY
+  P-symmetric — no lattice-handedness in the scar->product path.
+  The P-analog question (equal left/right rates) answered: yes,
+  deterministically replayed, not minted.

@@ -321,12 +321,14 @@ alignment scheme changes again.
   re-emission: nu built in unit ledger steps. spec&15: 1-12 =
   authored K (odds h·254/(h+K)); 15 = DERIVED floor-coupling
   (odds (h−floor)/h → mean nu=h/floor, zero new constants).
-  bit4 (+16) = bunching: channel = mode, packetNu = frequency,
-  packet count = occupation; stop-odds at occupied nu ×(1+n) —
-  null in dilute pool (needs cavity, ring-cavity.mjs apparatus).
-  Measured: emitted envelope identical across input spectra —
-  a real distribution-level attractor (spectral-forget.mjs);
-  Einstein B=0.40/quantum measured on the bound line (bunch-test.mjs).
+  bit4 (+16) = bunching: channel = mode, occupation = packets+
+  incipients (standing cloud); emit ∝(1+n) and JOIN at mode nu —
+  verified under maintained occupation (cavity-bunch.mjs), null
+  for self-organization in a lossy ring (needs higher-Q cavity).
+  bit5 (+32) = mode density: sum 3 walks (the ν² factor IS the
+  3 space dims) → Wien-analog peaked spectrum. Einstein B=0.40/
+  quantum on the bound line; production is exactly P-symmetric
+  (corr=±1.000, bondpar-census.mjs).
   `qSwap` = partner exchange at crowded (np>1) nodes via the
   `pairOf[26]` register (init c^1; `_moore26_pairof_get` exposed);
   each reconnection pays 1 winding/lane → +4 heat (ev78) — the

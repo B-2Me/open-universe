@@ -461,9 +461,12 @@ static int qVacRate=64;     /* re-emission odds: 1/qVacRate per hot node
 static int qVacSpec=0;      /* 0=legacy point map nu=h>>3. spec&15:
      * 1-12 = authored K (continue-odds h*254/(h+K)); 15 = DERIVED
      * floor-coupling (odds (h-vacFloor)/h, mean h/floor, zero new
-     * constants). bit4 (+16) = BUNCHING: stop-odds at the target
-     * channel's occupied nu multiplied by (1+packet[c]) — the Bose
-     * (1+n) term; the channel is the mode, count its occupation. */
+     * constants). bit4 (+16) = BUNCHING: emit weighted by (1+n)
+     * per channel-mode and JOIN at the mode's nu — the Bose
+     * final-state factor; empty modes take the spontaneous walk.
+     * bit5 (+32) = MODE DENSITY: sum 3 independent walks — the ν²
+     * factor IS the 3 spatial dimensions (Planck photon-count
+     * shape, dilute limit). */
 static int qWearDecay=0;    /* medium-forgetting shift: conduit winding
      * loses w>>N per tick (0=off, permanent memory). Applies ONLY to
      * the transport graph — odd-cell winding is structure, not medium.
@@ -1362,10 +1365,36 @@ void moore26_tick(void){
         if(h>qVacFloor&&qVacRate>0&&(rand_site(si,50)%qVacRate)==0){
             /* re-emit only onto transporting edge channels — a packet
              * minted on a face/corner register would freeze there. */
-            int c=6+rand_site(si,51)%12;
+            int c;
+            if(qVacSpec&16){
+                /* BUNCHING — Bose final-state selection: the modes on
+                 * this cell are its 12 edge channels; a mode's
+                 * occupation n = in-flight packets + armed incipients
+                 * (the standing cloud — incipients persist ~TTL, the
+                 * persistent register, not the transient packet leg).
+                 * The emitted quantum picks its final STATE weighted
+                 * by (1+n): occupied modes attract occupation. If the
+                 * mode is occupied the quantum JOINS at the mode's own
+                 * nu (true stimulated emission); the unit-step walk
+                 * below only fills EMPTY modes (spontaneous). */
+                uint32_t w[12],ws=0;
+                for(int i=0;i<12;i++){int cc=6+i;
+                    w[i]=(uint32_t)o->packet[cc]+(uint32_t)o->incip[cc]+1u;ws+=w[i];}
+                uint32_t rr=(uint32_t)rand_site(si,51)%ws;
+                int i=0;while(i<11&&rr>=w[i]){rr-=w[i];i++;}
+                c=6+i;
+            }else c=6+rand_site(si,51)%12;
             if(grid_next[si].packet[c]<255){
                 uint32_t nu;
-                if(qVacSpec&15){
+                if((qVacSpec&16)&&(o->packet[c]||o->incip[c])){
+                    /* joining an occupied mode — take its frequency:
+                     * in-flight nu first, else the standing cloud's.
+                     * nu=0 skips the emit (the if(nu) below); nu>h is
+                     * unfunded — also skip, can't afford the quantum. */
+                    nu=o->packet[c]?(uint32_t)o->packetNu[c]
+                                   :(uint32_t)(o->incipNu[c]&0x7f);
+                    if(nu>=(uint32_t)h)nu=0;
+                }else if(qVacSpec&15){
                     /* SPECTRAL emission: nu built ONE LEDGER UNIT at a
                      * time — the unit is the action quantum (step
                      * size). Base continue-odds p:
@@ -1375,30 +1404,27 @@ void moore26_tick(void){
                      *     threshold IS the coupling, not a gate.
                      *   else 1-12: authored K — p=h*254/(h+K),
                      *     K=1<<qVacSpec.
-                     * bit4 (+16) BUNCHING: the target channel IS the
-                     * mode — packetNu[c] its frequency, packet[c] the
-                     * occupation n. While the walk passes the
-                     * channel's occupied nu, the STOP odds multiply
-                     * by (1+n) — emission preferentially lands on the
-                     * mode already occupied, and the emitted packet
-                     * lands back on the channel growing n. The Bose
-                     * (1+n) term; occ=0 leaves the base law intact. */
-                    int spec=qVacSpec&15, bunch=qVacSpec&16;
+                     * bit5 (+32) MODE DENSITY: sum THREE independent
+                     * walks — one per spatial axis. C(n+2,2)*p^n
+                     * ~ nu^2*exp(-nu/n̄): the ν² mode-counting factor
+                     * IS the 3 space dimensions — the photon-count
+                     * Planck shape in the dilute limit, peaked away
+                     * from nu=0 (Wien-analog peak at ~2·ν̄). */
+                    int spec=qVacSpec&15;
                     uint32_t p=(spec==15)
                         ?(h>(uint32_t)qVacFloor
                           ?((uint32_t)h-(uint32_t)qVacFloor)*255u/(uint32_t)h:0)
                         :((uint32_t)h*254u)/((uint32_t)h+(1u<<spec));
                     uint32_t rs=rand_site(si,52)|1u;
-                    nu=1;
-                    while(nu<255&&nu<(uint32_t)h){
-                        uint32_t p2=p;
-                        if(bunch&&o->packetNu[c]==nu){
-                            uint32_t stop=(255u-p)*(o->packet[c]+1u);
-                            p2=stop>255u?0:(255u-stop);
-                        }
-                        rs=rs*1664525u+1013904223u;
-                        if((int)(rs>>24)>=(int)p2)break;
+                    int axes=(qVacSpec&32)?3:1;
+                    nu=0;
+                    for(int a=0;a<axes;a++){
                         nu++;
+                        while(nu<255&&nu<(uint32_t)h){
+                            rs=rs*1664525u+1013904223u;
+                            if((int)(rs>>24)>=(int)p)break;
+                            nu++;
+                        }
                     }
                 }else{
                     nu=(uint32_t)(h>>3)>255?255:(uint32_t)(h>>3);
@@ -6021,7 +6047,7 @@ void moore26_merge_gate_set(int v){qMergeGate=v>=0&&v<=128?v:0;}
 void moore26_merge_min_set(int v){qMergeMin=v>=0?v:0;}
 void moore26_vac_floor_set(int v){qVacFloor=v>=0?v:128;}
 void moore26_vac_rate_set(int v){qVacRate=v>=0?v:64;}
-void moore26_vac_spec_set(int v){qVacSpec=v<0?0:v>31?31:v;}
+void moore26_vac_spec_set(int v){qVacSpec=v<0?0:v>63?63:v;}
 void moore26_heat_set(int x,int y,int z,int v){
     /* seed a thermal reservoir: writes BOTH buffers (unprocessed
      * chunks never see the current->next copy) and wakes the chunk
