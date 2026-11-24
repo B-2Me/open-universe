@@ -7675,3 +7675,27 @@ matter+antimatter contact burn); the measured part is its symmetry
 structure. Production remains exactly P-symmetric (replay, prior
 census) — the violation enters at the annihilation channel, not
 the creation channel: asymmetric universe in, asymmetric debris out.
+
+## Environmental chirality selection — the charge bias is a filter
+
+chiral-select.mjs: 6 isolated lumps (3x +h, 3x -h, mass=400, >=4
+apart — outside mutual-annihilation range) each adjacent to its own
+charged cell:
+  q=0   control        : +1200/−1200  (all survive 200t)
+  q=+20 sustained      : +1200/−0     (−h eliminated by t40)
+  q=−20 sustained      : +0/−1200     (mirror — selects +h... −h survives)
+  q=+20 finite         : +1200/−960   (reservoir-limited: 4|q| per lump)
+A sustained charge bias ELIMINATES the mismatched chirality
+completely; the mirror charge flips the survivor — the bath selects,
+the lattice itself has no preferred sign.
+
+Preliminary to this (mutual arm): opposite-bondPar lumps at range-2
+annihilate INSTANTLY (both mass=0 same tick — the dead cell still
+takes its partner). So range-2 contact is a symmetric both-die rule
+— chirality selection needs the environmental (charge) channel.
+
+THE FEEDBACK LOOP (predicted, unmeasured): chiral emitters sign
+exhaust chargeFlight by bondPar -> conducted charge biases the bath
+-> bath burns the opposite handedness -> chirality imbalance
+amplifies toward monopoly. A candidate spontaneous-symmetry-
+breaking route to matter/antimatter asymmetry — next census.

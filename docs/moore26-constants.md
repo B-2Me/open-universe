@@ -525,3 +525,6 @@ extinction) were lone-quantum conditions and remain valid there;
 swarm economics is a separate, longer-lived regime.
 
 | P/C/CP structure of contact annihilation | burn iff sign(q·bondPar)<0, side-independent, rate 4·|q| mass/60t; P and C violated maximally, CP preserved — the weak pattern | chiral lumps vs ±20 charge, 6 faces | chiral-burn.mjs |
+
+| environmental chirality selection | sustained ±20 charge bath eliminates the mismatched handedness entirely by t40 (mirror-consistent); finite reservoir burns 4\|q\| per lump | 6 isolated lumps, mass=400 | chiral-select.mjs |
+| range-2 mutual annihilation | instant: both masses zeroed same tick; the dying cell still annihilates its partner (no rescue window for charge burn) | ± lumps at x,x+2 on shared conduit | chiral-select mutual arm |
