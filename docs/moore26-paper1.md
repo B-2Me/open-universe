@@ -492,6 +492,14 @@ a non-factorizable degree of freedom rather than scale alone.
     to the same −1 (quaternionic i²=j²=k²=−1).  Independent
     per-axis buffers give (Z2)³ = scarPar's chirality book —
     the wrong group, a vector record not a double cover.
+  - *Mechanism — the 48-state frame*: implement the sheet as a
+    BINARY OCTAHEDRAL register F ∈ 2O = (24 FCC orientations)×Z2
+    — a finite subgroup of SU(2) containing i,j,k.  Plaquette
+    circuits apply generator updates to F; π-lift has order 4
+    (the flush rule, correct) and cross-plane anticommutation
+    falls out of group arithmetic for free — no authored
+    composition rule.  Single-particle 4π spinor structure
+    achievable; still per-site, still not the multi-body book.
   - *Litmus #5 — bond fate under separation* (the locality
     boundary): dies → strictly local CA, LHV; copies/migrates
     to members → factorizable, still LHV; persists across
