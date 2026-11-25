@@ -486,11 +486,22 @@ a non-factorizable degree of freedom rather than scale alone.
     falls out of buffer semantics for free ("do these two
     histories share a buffer?"). Opposite-sheet co-occupies
     without neutralization; same-sheet contends/deflects.
+  - *Axis structure*: axis-indexed LOADING, one SHARED sheet
+    buffer — a circuit in the xy plane loads via the z
+    generator, xz via y, yz via x, and every generator squares
+    to the same −1 (quaternionic i²=j²=k²=−1).  Independent
+    per-axis buffers give (Z2)³ = scarPar's chirality book —
+    the wrong group, a vector record not a double cover.
   - *Litmus #5 — bond fate under separation* (the locality
     boundary): dies → strictly local CA, LHV; copies/migrates
     to members → factorizable, still LHV; persists across
     distance → explicit non-local bookkeeping — labeled as
     such, no longer a local CA.
+  - *Litmus #6 — cross-axis composition* (the group test):
+    circuit in plane P then plane Q vs reversed — the sheet
+    states must differ by the shared −1 (B_y·B_x = −B_x·B_y).
+    Anticommuting composition = quaternionic cover; commuting
+    = independent parity bits = scarPar again.
   Precedent: the charge-sign admission law already implements
   same-label-decline/opposite-admit — shells need
   opposite-sheet *co-occupancy* without neutralization.
