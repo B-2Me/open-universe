@@ -405,6 +405,26 @@ pattern downstream and forgets the route. Locality in this
 architecture is not just spatial; it is *memoryless along the
 path dimension too*.
 
+Emergent regimes are earned, not inherited from the tick
+rate. Even with a unit-hop micro-step and deep
+coarse-graining, `moore26` demonstrates that a causal cone
+cannot simply be assumed at scale: packet transport runs at
+one hop per tick while committed winding conduits support a
+~6-cell/tick phase-Jacobi channel — observed directly in the
+S = 3.373 Bell campaign and extinguished by the cut ladder —
+making the effective speed bound *medium-dependent* rather
+than an unconditional spacetime limit. Conversely,
+`vacuum-isotropy.mjs` (spread = 0 across all twelve FCC
+directions) shows that raw transport can be isotropic even
+where couplings (AXP face projections and diagonal-vs-face
+momentum pairs) remain anisotropic. Finally, coarse-graining
+unresolved micro-states yields classical statistical mechanics
+and single-particle wave-like behavior (via `vacpol` modes,
+phase Jacobi, and HBT combs), not multi-body quantum
+entanglement: distributions over per-site `NodeState[N]`
+registers factorize, so cross-subsystem interference requires
+a non-factorizable degree of freedom rather than scale alone.
+
 - Calibration status: 0.1 fm/link remains aspirational until
   two independent dimensionless ratios over-constrain the
   scale; $R \propto M^{1/3}$ packed branch measured, no
