@@ -447,16 +447,27 @@ a non-factorizable degree of freedom rather than scale alone.
   baseline) carrying three new register classes:
   - *Link trail state* (`trail_phase`, `trail_age`, `strain` on
     `e_ij`): transport modifies the medium locally; trails relax.
-  - *Sheet register* (`s ∈ {±1}`): flips on completing a signed
-    circuit around a vertex's link neighborhood (plaquette
-    winding — graph-theoretic, no angles). Authored holonomy by
-    rule; the falsifiable content is whether s survives
-    dynamics and drives `(+,−)` co-occupancy vs `(+,+)`
-    rejection + filling ladders. No −1 exchange-sign claim.
+  - *Sheet register* (`s ∈ {±1}`): a twist-buffer, not a tag —
+    flips on completing a signed circuit around a vertex's
+    link neighborhood (plaquette winding — graph-theoretic, no
+    angles); a second circuit flushes the buffer (Z2, never a
+    counter — the anyon failure mode is an accumulating
+    winding tally). Sheet identity is relative-by-construction:
+    "in buffer A" means only "same buffer as the partner" —
+    which is why rel_parity is the physical observable, not s.
+    Authored holonomy by rule; the falsifiable content is
+    whether s survives dynamics and drives `(+,−)` co-occupancy
+    vs `(+,+)` rejection + filling ladders. Interactions MUST
+    read buffer identity (same-buffer clashes, cross-buffer
+    pairs) or the buffer is bit-8 again. No −1 exchange-sign
+    claim: the buffer gives the Z2 label; the −1 is a
+    composition law over histories — a second ingredient no
+    site/link register holds.
   - *Relational bond* (`rel_parity = s_i·s_j ∈ {±1}` on `(i,j)`):
-    the first pair-property register in the architecture.
-    Opposite-sheet co-occupies without neutralization;
-    same-sheet contends/deflects.
+    the first pair-property register in the architecture —
+    falls out of buffer semantics for free ("do these two
+    histories share a buffer?"). Opposite-sheet co-occupies
+    without neutralization; same-sheet contends/deflects.
   - *Litmus #5 — bond fate under separation* (the locality
     boundary): dies → strictly local CA, LHV; copies/migrates
     to members → factorizable, still LHV; persists across
