@@ -206,6 +206,24 @@ thermal distribution. The tails track the bath temperature
 rather than the source shape, the discrete-lattice version of
 mode thermalization.
 
+### 3.4 The measured EOS boundary
+
+Two independent compression protocols failed in instructive
+ways (`eos-sweep.mjs`, `eos-well.mjs`). Momentum-kick crush
+splashes instead of squeezing (ρ collapses 256→24 while volume
+grows). An eikonal confining well leaves free-mass density
+flat at ρ ≈ 27–28 across an 8× depth sweep and across unload
+— the dilute phase is hop-slot-equilibrium-pinned with no
+density lever, while committed structure holds ρ = 256/site.
+The dilute↔committed gap is a *phase boundary*, not a
+polytropic ramp. And `fluxV` under `qPackPress` is a
+*strain-odometer*, not an elastic pressure variable: banking
+rises with confining potential at fixed ρ and *increased*
+3.47M→4.94M on unload — one-way collision memory on these
+timescales, same odometer pattern as §6.4's clock. True
+degeneracy P(ρ) needs a packed committed core against a hard
+committed wall — a Paper-2 apparatus.
+
 ## 4. Conducted Electrodynamics & Waveguide Media
 
 The substrate's circuits live on committed conduits — worn
