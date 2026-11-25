@@ -500,6 +500,21 @@ a non-factorizable degree of freedom rather than scale alone.
     falls out of group arithmetic for free — no authored
     composition rule.  Single-particle 4π spinor structure
     achievable; still per-site, still not the multi-body book.
+  - *Shell ladder = irrep dimensions*: 2O has 3 spinor irreps
+    (Γ6,Γ7 = 2D; Γ8 = 4D) — bound modes organized by irrep get
+    capacities {2,2,4} = a period-8 fermionic block WITHOUT an
+    authored shell table (Γ8 = the real j=3/2 cubic quartet).
+  - *Exclusion = group center, not a flag*: on meeting, compute
+    relative frame ΔF = F1^{-1}·F2; ΔF=+e -> identical state ->
+    blocked; ΔF=-e -> antipodal sheet -> co-occupy.  The
+    group's own center defines sameness — derived, not declared.
+  - *Relational upgrade*: put F on the BOND — rel_parity ∈ 2O
+    (48-valued joint orientation) is the first group-valued
+    non-factorizable book: relative orientation is a property
+    of the pair, not either member.
+  - *Register consolidation*: phase bit-8 + scarPar + bondPar
+    were fragments of one missing frame — the full register is
+    2Oh (orientation x sheet x handedness, 96 states).
   - *Litmus #5 — bond fate under separation* (the locality
     boundary): dies → strictly local CA, LHV; copies/migrates
     to members → factorizable, still LHV; persists across
