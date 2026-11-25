@@ -206,15 +206,51 @@ thermal distribution. The tails track the bath temperature
 rather than the source shape, the discrete-lattice version of
 mode thermalization.
 
-## 4. Conducted Electrodynamics & Waveguide Media *(stub)*
+## 4. Conducted Electrodynamics & Waveguide Media
 
-- Ohm $R = 2L$, $I \propto V$ to <0.5%; Kirchhoff parallel
-  division; `bondPar` diodes; funded EMF heat pump.
-- Ampère force (direct + ranged); Bennett pinch $F \propto I^2$
-  (log-log 2.00); Faraday + Lenz; `qIndLoad` reflected impedance.
-- `qVacPol` waves: geometry-blind on committed graphs
-  (BENT-WIRE), Y-split t = 2/3, superposition, cavity standing
-  waves 2L/c, Mach cones, int16 yield-shocks.
+The substrate's circuits live on committed conduits — worn
+lattice where winding ≥ `qCommitMin` — so every result below
+is a statement about transport through structure, not vacuum.
+
+### 4.1 Circuits
+
+Ohm's law is exact within measurement error: conduit
+resistance is linear in length, R = 2L, and current tracks
+applied potential to <0.5% — the transaction toll acting as a
+resistive element. Kirchhoff parallel current division holds:
+current splits across parallel branches in inverse proportion
+to branch resistance. `bondPar` polarization acts as a diode —
+the chirality record admits one parity of flow and blocks the
+other. A heat pump can drive current (funded EMF): thermal
+energy converts to directed transport, closing the
+thermodynamic circuit with §3.
+
+### 4.2 Magnetism & induction
+
+Conducted Ampère force: current-bearing conduits exert force
+on each other, both in direct contact and at range. The
+Bennett Z-pinch law is exact — compressive force on a
+current bundle scales F ∝ I², log-log slope 2.00, the
+self-magnetic pinch of a conducted current. Faraday induction
+runs with Lenz sign: a changing flux induces an opposing
+current, and `qIndLoad` produces reflected transformer
+impedance — a loaded secondary draws down the primary,
+matching coupled-circuit bookkeeping.
+
+### 4.3 Polarization waves (`qVacPol`)
+
+The committed medium carries a second wave register
+(flux/fluxV, discrete Laplacian wave with conjugate momentum).
+Its measured behavior is graph-blind: a 90° bend in a
+committed wire leaves the propagation bit-identical
+(BENT-WIRE) — the Laplacian reads connectivity, not Euclidean
+angle. Y-junctions split at t = 2/3 Kirchhoff-faithfully,
+waves superpose linearly, cavities support standing modes at
+2L/c, supersonic disturbances throw Cherenkov Mach cones, and
+int16 saturation produces yield-strain shocks. Every property
+of a conducted electromagnetic medium except one: it cannot
+exist where structure hasn't been committed — the medium is
+the wire.
 
 ## 5. Optical Coherence, Spectroscopy & Bound Trajectories *(stub)*
 
