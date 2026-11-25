@@ -83,7 +83,8 @@ const interferenceItems = [
     { text: 'Calibration', link: '/moore26-calibration' },
     { text: 'Findings', link: '/moore26-findings' },
     { text: 'Constants', link: '/moore26-constants' },
-    { text: 'Transaction Ledger', link: '/transaction-ledger' }
+    { text: 'Transaction Ledger', link: '/transaction-ledger' },
+    { text: 'Paper I — Lattice Ledger', link: '/moore26-paper1' }
   ]},
   { text: 'Substrate Ontology', link: '/interference/ontology' },
   { text: 'Roadmap', link: '/interference/roadmap' },
