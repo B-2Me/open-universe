@@ -165,17 +165,46 @@ precondition for calling anything else in this paper
 "emergent." An unsealed substrate can counterfeit conservation
 laws; a sealed one can only produce them honestly.
 
-## 3. Thermodynamics, Rheology & Equation of State *(stub)*
+## 3. Thermodynamics, Rheology & Equation of State
 
-- Antisymmetric pairwise conduction: $D = 9.3 \cdot
-  2^{-\text{shift}}$ cells²/tick, linear $\sigma^2(t)$.
-- `qPumpCarnot` cold-side entropy rejection: $\eta = 1 - T_c/T_h$
-  exact; isothermal perpetual-motion demon killed.
-- Open-box mass plateau $M \approx \text{flux}\times 2^\text{shift}$;
-  ~92% binary exclusion equilibrium; `qPackPress` elastic
-  rebound from banked strain (`fluxV`).
-- `qModeLedger`/`qRungShift`: source combs → geometric
-  occupation tails (temperature-tracking).
+### 3.1 Heat transport and the Second Law
+
+Heat is a per-node integer with a −1/128-per-tick local drain
+(`ev44`-tracked). Conduction is antisymmetric pairwise
+exchange across the stencil — measured diffusion constant
+D = 9.3·2^(−shift) cells²/tick with linear σ²(t) growth, a
+genuine diffusive channel rather than ballistic smearing.
+
+The authored heat-pump knob (`qPumpCarnot`) enforces the
+Carnot bound as a *cold-side entropy-rejection rule*: the pump
+must dump rejected entropy on the cold leg, and measured
+efficiency lands on η = 1 − Tc/Th exactly. The falsifying
+control: an isothermal "perpetual-motion demon" configuration
+is killed by the same rule — the substrate does not permit
+work extraction without a temperature gradient, so the Second
+Law holds as an admission constraint on transactions rather
+than a statistical tendency.
+
+### 3.2 Dissipative matter & elastic degeneracy
+
+Open-box mass equilibrium: injected flux settles to a plateau
+M ≈ flux × 2^shift — a degeneracy-pressure analog where the
+count of available hop slots sets the equilibrium density.
+Binary exclusion equilibrium saturates near 92% density (the
+discrete page-limit analog: occupied slots exclude, free slots
+accept). `qPackPress` adds elastic rebound from banked conduit
+strain (`fluxV`): compressed structure pushes back
+elastically, giving the EOS a repulsive core channel beyond
+the exclusion plateau.
+
+### 3.3 Mode statistics
+
+`qModeLedger` + `qRungShift` cascades convert authored source
+combs into temperature-tracking geometric occupation tails —
+the substrate's route from discrete emission rungs to a
+thermal distribution. The tails track the bath temperature
+rather than the source shape, the discrete-lattice version of
+mode thermalization.
 
 ## 4. Conducted Electrodynamics & Waveguide Media *(stub)*
 
