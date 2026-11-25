@@ -971,6 +971,30 @@ joint (source, dial-A, dial-B) configuration, so a global
 sparse-ledger legality constraint is inexpressible — every
 grid state handed to a local rule is legal by construction.
 
+## Transport probe — clock is work-keyed, registers are scalar-local (path-probe.mjs)
+
+Two-path discriminator on a transported bound body (demo wound
+lump + seeded uniform phase/bondPar=+127 record, momentum-kick
+driven):
+
+  - The lump's phase clock is nearly FROZEN at rest (~0.04
+    units/tick drift) and advances ~0.25-0.38 units/tick under
+    momentum-kick load — a ~15-25x acceleration. Same family as
+    the 22x congestion dilation: the bound body's clock is
+    WORK-keyed (ages under transport work), NOT velocity-keyed,
+    and it runs FASTER under load, not slower.
+  - Phase advance does NOT track distance: 0.68 cells -> dp=22.8
+    vs 8.6 cells -> dp=15.3. It tracks injected work per tick,
+    not path length.
+  - bondPar is transport-INVARIANT: 127 -> 127 across 10+ cells
+    and a diagonal (pair-6 xz) detour — pure identity record,
+    zero path signature. Sites that lose it lose bound status.
+  - No path record, no holonomy: an out-and-back leg leaves
+    nothing beyond the work cost. Registers are endpoint/
+    activity-determined — scalar-local at the register level.
+    The 720/sheet question gets no transport hook: a sheet
+    register could only ever be an authored site register here.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
