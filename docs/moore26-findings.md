@@ -926,6 +926,51 @@ wave exists only where winding committed the lattice. A second
 wave register (flux/fluxV) also lives on the same remnant —
 much slower than the phase Jacobi's ~6c and equally local.
 
+## The 720-spinor audit — the sheet bit does no work (code read)
+
+Register-level audit of the double-cover claim:
+
+  - phase is declared "bound-state phase 0-511 (double-cover)"
+    (moore26.c:137) but EVERY interaction masks &255: the
+    qPhaseGate acceptance check sits directly under the comment
+    "The 720 spinor register finally does work" — and drops
+    bit 8 with (o->phase&255) (moore26.c:3598); offer-torque
+    also masks ph&255 (4780).
+  - &511 appears only in the Jacobi sync wrap (dp>255 -> dp-511),
+    phaseA/phaseB, and phase_set's clamp. The wrap makes it
+    WORSE: on a 511-circle, phase 256 vs 0 gives dp=256->-255 —
+    the "upper sheet" is antipodal, not a same-state sign flip.
+    Bit 8 is just more angle on an odd-modulus ring.
+  - No gate/confirm/merge/arm discriminates sheets: +-sheets are
+    transaction-identical; bit 8 is felt only by the relaxation
+    pull. No harness performs a 2pi rotation -> sign-flip test;
+    no mechanic exists to carry one.
+  - Face channels ch0-5 are a 3-axis chirality record, not a
+    spinor: scarPar bit d = parity sign of the +d-side cell
+    (0x40 = "annihilation wrote this" tag); pair production
+    mints bondPar=+-127 pairs and the AXP table projects axis d
+    onto its 4 containing edge pairs (the acceptance cone). The
+    only pair records minted on separated products are bondPar
+    + cone geometry — Bertlmann-with-axes at the register level.
+
+Verdict: moore26's conserved currency is per-site scalars —
+every ledger entry is an independent tally at one address, and
+every legality rule is a function of the 26-neighborhood. The
+double-cover register exists but its sign does no work.
+
+Architecture caveat (do not chase the mirage): even a TRUE
+local 720 spinor per cell still locks S<=2. Two separated
+particles holding psi_A at address A and psi_B at address B
+are still a local hidden-variable model — the 4pi symmetry gap
+(single-particle spinor, Stern-Gerlach, fermionic exchange) is
+a DIFFERENT gap from Bell. A NodeState[N] array has two
+structural ceilings for Bell: per-cell storage can't express a
+non-factorizable relational invariant (sA+sB=0 is one object,
+not two pointers), and a free external main() can paint any
+joint (source, dial-A, dial-B) configuration, so a global
+sparse-ledger legality constraint is inexpressible — every
+grid state handed to a local rule is legal by construction.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
