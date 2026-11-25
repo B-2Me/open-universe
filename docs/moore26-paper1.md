@@ -512,6 +512,16 @@ a non-factorizable degree of freedom rather than scale alone.
     (48-valued joint orientation) is the first group-valued
     non-factorizable book: relative orientation is a property
     of the pair, not either member.
+  - *Build checks* (locked): (a) precompute the 48x48 Cayley
+    table + inv[48] from quaternion units at init — every tick
+    is O(1) integer lookup, litmus #6 is a table identity;
+    (b) litmus #5 two arms — local-trail arm passes ΔF along
+    intermediate edges (ΔF' = g1^{-1} ΔF g2, tests scrambling
+    over distance) vs non-local control holding ΔF intact —
+    measures the exact factorizability threshold; (c) separate
+    geometric degeneracy (irrep dims {2,2,4}) from occupied
+    filling — the capacity rule ΔF=+e repels / ΔF=-e pairs is
+    the dynamical observable, not the degeneracy itself.
   - *Register consolidation*: phase bit-8 + scarPar + bondPar
     were fragments of one missing frame — the full register is
     2Oh (orientation x sheet x handedness, 96 states).
