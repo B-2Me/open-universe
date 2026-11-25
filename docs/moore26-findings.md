@@ -907,6 +907,25 @@ Harnesses: script/cascade/bell-arms.mjs (Arms 1-2),
 bell-suiteA.mjs (fixed-gamma cliff + cuts), bell-suiteB.mjs
 (stratified signed-theta curve).
 
+## The idle medium DOES something — committed structure rings (vacpol-probe/modes.mjs)
+
+Follow-up on the dead-vacuum question: the undriven vacuum is
+0/0 (no ambient modes, the casimir.mjs null), but COMMITTED
+structure is a live wave medium even with zero packets. With
+qVacPol=4 the remnant conduit carries a discrete flux/fluxV
+wave with conjugate momentum — oscillatory (a flux pulse at c1
+rings +-1600 for 100+ ticks, overshooting negative and
+swinging back), propagating ~0.25 cells/tick on the 1-D chain
+(deg=2 committed nbrs, shift=4) with ~1.6%/tick resistive
+loss, and the endpoints reflect. A seeded half-sine mode
+(sin(pi*s/20)) holds a coherent spatial profile ~20-30 ticks
+then disperses into traveling disturbances — a heavily damped
+resonator, not a sharp cavity. The medium is earned, not
+ambient: uncommitted cells freeze (deg=0 -> fluxV=0), so the
+wave exists only where winding committed the lattice. A second
+wave register (flux/fluxV) also lives on the same remnant —
+much slower than the phase Jacobi's ~6c and equally local.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
