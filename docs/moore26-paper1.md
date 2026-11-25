@@ -198,21 +198,94 @@ laws; a sealed one can only produce them honestly.
 - Eikonal well + `qCore` repulsion → azimuth rings, persistent
   $L_z$; `bondTick` stratigraphy provenance.
 
-## 6. Structural Boundaries & Falsification Audits *(stub — core negative results)*
+## 6. Structural Boundaries & Falsification Audits
 
-- Bell campaign: spacelike $S = 2.000$, $\Delta_{\text{NS}} = 0$;
-  timelike wire $S = 3.373$ ($+4.2\sigma$ over Tsirelson),
-  $\Delta_{\text{NS}} = 0.686$, Regime-B tilted sawtooth; 3³
-  slab cut → $S = 2.000$ (1-cell halo carrier); Arm 2 replay
-  attenuates; 9/16 inclusive-gate marginal.
-- 720° audit: `scarPar`/`bondPar` = 3-axis chirality book;
-  `phase & 255` drops bit 8 at every gate; 511-ring makes the
-  "upper sheet" antipodal, not a sign-flip cover.
-- Casimir null ×2 (ballistic packets, dead uncommitted vacuum);
-  `qVacPol` rings only on committed structure (~0.25c, damped).
-- Speed–structure exclusion: bare mass hops at c, zero clock
-  tax; wound structure site-anchored; `localTime` dilates 22×
-  under congestion load, not velocity.
+The substrate's positive results are only as meaningful as its
+measured walls. Each audit below was run on the same binary,
+under the same harness discipline, as the laws of §2–§5 — and
+each bounds the architecture rather than a parameter.
+
+### 6.1 Bell-class carrier attribution (6-arm campaign)
+
+A six-arm campaign measured correlations on fracture-minted
+pairs under forced-outcome inclusive binning — every detector
+event counted, no postselection loophole. Results, all on one
+unmodified engine:
+
+- **Spacelike plateau (LHV)**: with timing gate off, the
+  correlation curve is a linear sawtooth, S = 2.066 (Arm 1)
+  with marginals ~0.5 — the bit-exact dt=0 arm gives the
+  discrete 9/16 inclusive-gate curve, pA = pB = 0.5625,
+  S_rot = 2.000. A local hidden-variable substrate, exactly as
+  constructed.
+- **Deterministic replay attenuates (Arm 2)**: hash-replay of
+  the emission history does not lift the ceiling — it
+  *attenuates* (S = 1.603). Deterministic shared origin is
+  not enough: chaotic mixing scrambles the shared past faster
+  than it correlates the present.
+- **Timelike bulk wire (Arms 4–5)**: arming the phase-Jacobi
+  channel (`qPhaseSync`) + offer-field torque (`qOfferTorque`)
+  opens a classical bulk signaling channel through the remnant
+  conduit. Flat at S = 2.000 for dt ≤ 4; S = 3.373 at dt = 8
+  — +10.5σ over the Bell bound, +4.2σ over Tsirelson — with
+  no-signaling violation ΔNS = 0.686 and the identity
+  S = 2 + 2q holding exactly. The rotated-frame fingerprint is
+  a tilted asymmetric sawtooth (asym = +0.313, dPB = +0.156),
+  not −cos θ.
+- **Cut ladder (Arm 6)**: a 2-cell midpoint wipe leaves a
+  partial leak (ΔNS = 0.143 — a 1-cell halo detour); a 3³
+  thick slab returns the curve to S = 2.000, ΔNS = 0 exactly.
+  The carrier is a phase-Jacobi field through live winding,
+  bracketed to a 1-cell collar. The lift is torque-gated:
+  tq = 0 flatlines at S = 2.000.
+
+Verdict: the conduit is a *classical bulk signaling wire* —
+spacelike Bell locality holds at S = 2.000 with zero
+no-signaling violation, and every violation observed is
+timelike, attributable, and severable by cutting the medium.
+
+### 6.2 The 720° audit — the sheet bit does no work
+
+`phase` is declared 0–511 "double-cover," but every
+interaction gate masks `phase & 255` — bit 8 is dropped at the
+acceptance check sitting directly under the comment claiming
+the spinor register works. The `& 511` wrap lives only in the
+Jacobi relaxation, where it makes the "upper sheet" antipodal
+(phase 256 vs 0 pulls maximally opposite) rather than a
+same-state sign flip. Face channels carry a 3-axis chirality
+book (`scarPar` bit-per-axis + `bondPar` ±127, AXP-projected
+onto 4-edge acceptance cones) — a vector record, not a
+two-valued oriented frame. No gate, confirm, or merge rule
+discriminates sheets; no 2π→sign-flip mechanic exists.
+
+### 6.3 Casimir null & the idle-medium bound
+
+The uncommitted vacuum is dead: zero ambient modes,
+`casimir.mjs` null twice — packets are ballistic, not modal,
+and volumetric refill erases any boundary shadow. Committed
+structure is a different matter: `qVacPol` runs a genuine
+discrete wave (`fluxV += Lap(flux)>>shift`) on worn cells —
+oscillatory ringing ~0.25 cells/tick, ~1.6%/tick resistive
+loss, endpoint reflection, seeded modes coherent ~20–30 ticks:
+a heavily damped resonator, strictly commitment-gated. The
+medium is earned, not ambient — a live modal medium exists,
+but only where structure committed it.
+
+### 6.4 Speed–structure exclusion & the work-keyed clock
+
+Bare mass hops at c with zero clock tax; wound structure is
+site-anchored (hopping strips winding, dwelling erodes launch
+mass). `localTime` diverges 22× under congestion load — but
+the transport probe (`path-probe.mjs`) sharpened what that
+means: a bound body's phase clock is *frozen* at rest
+(~0.04/tick) and advances ~15–25× under kick load, tracking
+injected work, not distance (0.68 cells → Δφ = 22.8 vs 8.6
+cells → Δφ = 15.3). The clock coupling accelerates under work
+rather than dilating under velocity — and `bondPar` is
+transport-invariant (127 → 127 across 10+ cells and a diagonal
+detour), with the body itself re-minted by handoffs
+downstream. No path record, no holonomy: registers are
+endpoint- and activity-determined.
 
 ## 7. Discussion: The `NodeState[N]` Wall & Paper 2 Handoff *(stub)*
 
