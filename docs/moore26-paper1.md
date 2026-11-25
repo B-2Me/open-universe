@@ -7,10 +7,9 @@ title: Paper I — The Lattice Ledger
 *Emergent Thermodynamics, Conducted Fields, Optical Coherence, and
 Structural Locality Bounds in a Strictly Local Discrete Substrate*
 
-**Status: working draft.** Every number below is commit-anchored in
-`results/` + `docs/moore26-findings.md` against `src/moore26.c`.
-Section stubs carry the measured claims; prose lands as sections
-are drafted.
+**Status: complete working draft** — abstract + §1–§7. Every
+number below is commit-anchored in `results/` +
+`docs/moore26-findings.md` against `src/moore26.c`.
 
 ---
 
@@ -34,8 +33,9 @@ $S = 3.373$ timelike with full no-signaling violation — bracketing
 the carrier as a classical 1-cell live halo; the declared "720°
 double-cover" phase register is transactionally invisible (every
 gate masks `phase & 255`); the vacuum supports ballistic packets
-but no modal Casimir structure; and proper time dilates under
-congestion load, not velocity. The result is a falsification-grade
+but no modal Casimir structure; and the bound body's clock is
+a work-odometer — it advances under transaction work, not
+velocity (uniform drift is free). The result is a falsification-grade
 account of how far a per-site local lattice can go — and exactly
 where `NodeState[N]` architectures stop.
 
@@ -375,7 +375,13 @@ cells → Δφ = 15.3). The clock coupling accelerates under work
 rather than dilating under velocity — and `bondPar` is
 transport-invariant (127 → 127 across 10+ cells and a diagonal
 detour), with the body itself re-minted by handoffs
-downstream. No path record, no holonomy: registers are
+downstream. A single-kick glide probe (`glide-probe.mjs`)
+closed the last channel: during 300 unpowered ticks of true
+coast the phase rate returns to the ±0.03/tick stationary
+floor — uniform drift is *free*. The phase register is a
+*work-odometer*, not a velocity meter: it counts work done on
+the body, and its only coupling runs the wrong direction for
+Lorentz. No path record, no holonomy: registers are
 endpoint- and activity-determined.
 
 ## 7. Discussion: The `NodeState[N]` Wall & Paper 2 Handoff
@@ -429,16 +435,13 @@ a non-factorizable degree of freedom rather than scale alone.
   two independent dimensionless ratios over-constrain the
   scale; $R \propto M^{1/3}$ packed branch measured, no
   Compton branch yet.
-- Calibration: 0.1 fm/link aspirational until a second
-  dimensionless ratio lands; $R \propto M^{1/3}$ packed branch
-  measured, no Compton branch.
 - Paper 2: co-moving bound structure, velocity-keyed dilation,
-  degeneracy EOS $P(\rho)$ — now informed by the transport probe
-  (`path-probe.mjs`): the bound body's phase clock is work-keyed
-  (frozen at rest, ~15–25× under kick load, distance-uncorrelated)
-  and `bondPar` is transport-invariant. A velocity-keyed dilation
-  would need a *new* channel — transport work is the only clock
-  coupling measured.
+  degeneracy EOS $P(\rho)$ — now informed by the transport and
+  glide probes: the bound body's clock is a work-odometer
+  (frozen at rest and in uniform coast, advanced only under
+  kick/brake work), and `bondPar` is transport-invariant. A
+  velocity-keyed dilation would need a *new* channel — no
+  motion coupling exists in any measured register.
 - Paper 3 spec — `rel-link-1` (locked): a standalone edge-first
   toy substrate (plain JS/Python, 16³–24³, moore26 untouched as
   baseline) carrying three new register classes:
