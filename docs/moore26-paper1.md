@@ -305,12 +305,26 @@ endpoint- and activity-determined.
   and `bondPar` is transport-invariant. A velocity-keyed dilation
   would need a *new* channel — transport work is the only clock
   coupling measured.
-- Paper 3 spec (scoped): authored sheet register + slot-indexed
-  modes + dissipative cascades → emergent shell filling/pairing
-  phenomenology (the chemistry of shells). Precedent exists: the
-  charge-sign admission law already implements same-label-decline/
-  opposite-admit — shells need opposite-sheet *co-occupancy*
-  without neutralization. Explicitly NOT claimed: the topological
-  −1 exchange sign, which is path-holonomic and out of
-  `NodeState[N]` reach — the transport probe found no path record
-  for any register to ride.
+- Paper 3 spec — `rel-link-1` (locked): a standalone edge-first
+  toy substrate (plain JS/Python, 16³–24³, moore26 untouched as
+  baseline) carrying three new register classes:
+  - *Link trail state* (`trail_phase`, `trail_age`, `strain` on
+    `e_ij`): transport modifies the medium locally; trails relax.
+  - *Sheet register* (`s ∈ {±1}`): flips on completing a signed
+    circuit around a vertex's link neighborhood (plaquette
+    winding — graph-theoretic, no angles). Authored holonomy by
+    rule; the falsifiable content is whether s survives
+    dynamics and drives `(+,−)` co-occupancy vs `(+,+)`
+    rejection + filling ladders. No −1 exchange-sign claim.
+  - *Relational bond* (`rel_parity = s_i·s_j ∈ {±1}` on `(i,j)`):
+    the first pair-property register in the architecture.
+    Opposite-sheet co-occupies without neutralization;
+    same-sheet contends/deflects.
+  - *Litmus #5 — bond fate under separation* (the locality
+    boundary): dies → strictly local CA, LHV; copies/migrates
+    to members → factorizable, still LHV; persists across
+    distance → explicit non-local bookkeeping — labeled as
+    such, no longer a local CA.
+  Precedent: the charge-sign admission law already implements
+  same-label-decline/opposite-admit — shells need
+  opposite-sheet *co-occupancy* without neutralization.
