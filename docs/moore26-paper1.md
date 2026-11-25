@@ -113,16 +113,57 @@ committed harness + a committed log.
 
 ---
 
-## 2. Architecture & the Sealed Conservation Ledger *(stub)*
+## 2. Architecture & the Sealed Conservation Ledger
 
-- 26-channel Moore stencil: 12 isotropic even-parity FCC
-  transport edges (ch6–17, v = 1 hop/tick, dispersion-free);
-  odd-parity ch0–5 faces + ch18–25 corners as structure.
-- Offer → incipient → confirm pipeline; `dir_bias`
-  transduction, `chain_share` routing, surplus toll.
-- Ledger seal: 99.9%+ with ev44 tracked drain, ev51/ev52
-  flux-aware heat closure, zero residual; integer clamps
-  replaced by conserving back-pressure.
+### 2.1 Geometry
+
+Each node addresses a 26-neighbor Moore stencil, split by
+parity into two functional classes. The 12 even-parity cells
+(`ch6–17`) are the FCC transport edges: packets hop one edge
+per tick along the diagonal directions — dispersion-free
+ballistic transport at v = 1 hop/tick, the substrate's only
+unconditional speed. The 14 odd-parity cells (`ch0–5` face
+axes, `ch18–25` corners) are structure-only: they carry
+winding, conduit scars, and provenance registers rather than
+transport. This parity split is what makes FCC projection
+possible — the AXP table projects each face axis onto its four
+containing edge pairs, so face-channel records (scars, pair
+production, parity books) read out onto the transport lattice
+without a collimated-axis cheat.
+
+### 2.2 The transaction pipeline
+
+All transport is negotiated, never ballistic-by-decree. An
+offer stands in the incipient register for a bounded lifetime
+(`incipTtl` ≈ 6 ticks) and transfers energy only when the
+absorber confirms — a retarded offer→incipient→confirm round
+trip, no advanced waves. Three authored routing terms shape
+the flow: `dir_bias` (transduction bias), `chain_share`
+(volumetric routing across channels), and the surplus toll
+(conserving excess-energy charge on oversubscribed hops).
+Because every hop is a two-ended settlement, "the field" and
+"the medium" are the same object: a standing offer cloud is
+literally a density of unsettled transactions, which is what
+makes the phase-torque wire of §6 physically meaningful — the
+field's coherent sum exerts torque on absorber clocks.
+
+### 2.3 Sealing the ledger
+
+The conservation claim is measured, not asserted. The engine's
+event counters (ev-series) attribute every register delta to a
+named mechanism: `ev44` tracks the −1/128-per-tick local heat
+drain explicitly rather than letting it vanish into clamps,
+and `ev51`/`ev52` close the flux↔heat exchange books. Across
+the audit harness the ledger seals to >99.9% with zero
+unattributed residual; where earlier engine versions silently
+clamped integer overflow (a leak, not a law), clamps were
+replaced by conserving back-pressure — the toll, the decline
+path, or an explicit ledger entry — so that a failed
+transaction leaves a named record instead of a lost joule.
+The seal matters beyond bookkeeping hygiene: it is the
+precondition for calling anything else in this paper
+"emergent." An unsealed substrate can counterfeit conservation
+laws; a sealed one can only produce them honestly.
 
 ## 3. Thermodynamics, Rheology & Equation of State *(stub)*
 
