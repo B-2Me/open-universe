@@ -378,14 +378,37 @@ detour), with the body itself re-minted by handoffs
 downstream. No path record, no holonomy: registers are
 endpoint- and activity-determined.
 
-## 7. Discussion: The `NodeState[N]` Wall & Paper 2 Handoff *(stub)*
+## 7. Discussion: The `NodeState[N]` Wall & Paper 2 Handoff
 
-- Per-site structs + external setting injection are
-  structurally confined to $S \le 2$: 4π single-particle
-  double-cover ≠ non-factorizable relational invariant; a free
-  `main()` can paint any joint (source, dial-A, dial-B)
-  configuration, so global sparse-ledger legality is
-  inexpressible.
+The negative results of §6 are not four unrelated nulls — they
+are four faces of one architectural fact. A substrate built as
+`NodeState[N]` — an array of per-site structs updated by local
+rules, driven by an external harness that can paint arbitrary
+configurations — has two structural ceilings that no local
+rule can escape. First, storage: every register belongs to one
+address, so a non-factorizable relational invariant (sA + sB =
+0 as a single book, not two tallies) has nowhere to live —
+which is why the spacelike plateau sits at S = 2.000 rather
+than being a parameter failure. Second, legality: a free
+`main()` can paint any joint (source, dial-A, dial-B)
+configuration, so a global sparse-ledger constraint — "some
+joint states are illegal, full stop" — cannot even be written
+down; every painted state is legal by construction. The 4π
+single-particle double-cover and the Bell ceiling are
+therefore different problems requiring different machinery,
+and the audits show which one each mechanism lacks.
+
+The transport probe sharpens the same point dynamically:
+registers survive transport (bondPar 127 → 127 across a
+detour) but carry no path record — the substrate re-mints the
+pattern downstream and forgets the route. Locality in this
+architecture is not just spatial; it is *memoryless along the
+path dimension too*.
+
+- Calibration status: 0.1 fm/link remains aspirational until
+  two independent dimensionless ratios over-constrain the
+  scale; $R \propto M^{1/3}$ packed branch measured, no
+  Compton branch yet.
 - Calibration: 0.1 fm/link aspirational until a second
   dimensionless ratio lands; $R \propto M^{1/3}$ packed branch
   measured, no Compton branch.
