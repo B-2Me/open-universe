@@ -35,6 +35,7 @@ Here is how the active substrate resolves the core quantum paradoxes.
 *   Entangled events are a single, undivided relational state in absolute anti-symmetry (perfect discrete state alignment). 
 *   Because their Phase Friction is zero, their Relational Distance is zero. In a network graph, if the friction between two nodes is zero, they are topologically adjacent. 
 *   We don't need to send faster-than-light signals across a spatial container. On the fundamental discrete substrate, the two nodes share a direct network edge. The Planck Field satisfies Bell's non-locality condition because emergent 3D spatial separation does not dictate fundamental network adjacency.
+*   **Measured constraint (`bell-arms.mjs`, results/bell/):** In the built engine this exit is narrower than advertised — zero phase friction eliminates routing *cost*, not hop *latency*, so a *static* discrete grid has no direct edges to lend. Spacelike-separated remnant detectors lock to the Bell bound exactly (S = 2.000 through the whole plateau); the substrate's nearest thing to a shared edge is a ~5–6c Jacobi phase field through live winding — timelike bulk signaling (S = 3.373, dNS = 0.686, past Tsirelson classically), severed completely by a midpoint wipe. The topological exit survives only as a *dynamic*-adjacency claim — rewiring edges, which a synchronous Euclidean lattice does not possess.
 
 ---
 
