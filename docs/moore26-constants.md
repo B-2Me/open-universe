@@ -561,3 +561,10 @@ swarm economics is a separate, longer-lived regime.
 | net parity register | packetPar = #+ minus #- (was collective sign); merges keep the count, offers sample n+/n — mixture is the state, arming is the measurement | engine change | recap-cpv rerun |
 | mixture decoherence | beam minus-frac 0.34/0.50/0.61/0.84 at asym 64/128/192/255 — real mixture, damped toward 1/2 by population dynamics | rail ring flip=255 | recap-cpv |
 | CPV under mixture | R+(a)=R-(256-a) exact; per-offer sampling gives pg=2 minority-handedness declines | same | recap-cpv |
+| remnant-conduit phase wire | fractured even-head tube (L=22): remnant cells stay node_live, Jacobi phase blip traverses 19 hops in ~4-5 ticks (~5-6c); cliff measured directly via arm-time sweep dt 0-8 | bell-suiteA arm5 |
+| offer-torque semantics | qOfferTorque is a right-shift divisor (smaller=stronger); pull=(dp*ic)>>tq per armed incipient pulls phase TOWARD armed op — op=0 is a dead zone; torque needs incips standing across a buffer swap (reads ic from next, INU/born from current) | moore26.c ~4775 |
+| outcome-only wire (Regime B) | armed offers at ANY in-window op saturate remnant phase into wrap-valley ~480-505 (&255 ~228-249) — binary "disturbed" signature, no op-sign information | bell-suiteB arm5 |
+| remnant live halo | conduit paves a ~1-cell radial live collar — a 2-cell axial midpoint cut attenuates the wire (dNS 0.386->0.143) but a 3-cubed slab severs it completely (dNS=0) | bell-suiteA arm6 cuts |
+| endpoint deafness | massive fracture endpoints refuse ALL offers (12/12 ch, catch=1, direct inject) — remnant cells are the working detectors (~19%/tick/probe arm, catch-roll channel+attempt salted) | bell step-0 |
+| Bell numbers | LHV baseline S=2.066 (9/16 inclusive gate at qPhaseGate=64, marginals 0.5625); timelike wire S=3.373 dNS=0.686 at dt=8; rotated-curve tilt asym=+0.313, S_rot<=2.00 | bell-arms/suiteA/suiteB |
+| rand_site replay hazard | moore26_clear resets qTick=0 -> identical (site,salt,tick) hash streams replay deterministically; coordinate replay attenuates S (1.603 vs 2.066) | bell-arms arm2 |

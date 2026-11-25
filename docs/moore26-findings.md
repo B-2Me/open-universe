@@ -819,6 +819,94 @@ angle (out-of-plane basis) = the first place the register
 inventory runs dry — optimal CHSH settings are coplanar so one
 circle suffices for the test.
 
+## Bell structure measured — the remnant conduit is a classical bulk wire (bell-arms.mjs)
+
+Ran it. The experiment the previous section called "THE
+EXPERIMENT" is done — six arms, one unmodified binary
+(rev=6052fa9), forced-outcome binning (eta ~ 1.0, zero dropped
+trials) closing the detection loophole.
+
+**Fixture.** Even-head saturated tube L=22, string-break ->
+two massive endpoints sharing dphi=0 exactly (unseeded). The
+drained remnant conduit stays node_live and Jacobi-relaxes
+phase at ~5-6c under qPhaseSync=1. Massive endpoints are DEAF
+(refuse all offers, 12/12 channels, qCatchGate=1) — detectors
+are remnant cells c1/c20, 19 hops apart, gated by
+qPhaseGate=64 on site.phase. Setting angles ride on packet op
+= nu*age (nu=16, age set via raw packetBorn write — exact
+after pre-wearing the ARRIVAL cell's lane, see wear-toll note
+below). Readout = credited arm: incipient>0 with
+incipOp==target on any of ~10 free FCC edge channels, first
+post-tick boundary.
+
+**Arm-by-arm verdicts** (N=200-4000/setting):
+
+| arm | carrier tested | result |
+|---|---|---|
+| 1. sync=0, jitter ON | LHV baseline (authored uniform lambda) | linear sawtooth, S=2.066 (~0.2sigma of 2.00) |
+| 2. sync=0, jitter OFF | SplitMix64 replay ('t Hooft door) | S=1.603 — replay ATTENUATES (−0.46), doesn't lift |
+| 3. sync=1, tq=2, dt=0 | spacelike remnant | exact 9/16 inclusive-gate curve, S_rot=2.000, asym=0.000 |
+| 4. sync=1, tq=0, dt=4..6 | stock-default / winding-wear | flat S=2.000, dNS=0 — lift is torque-gated, scalar wear can't beat Bell |
+| 5. sync=1, tq=2, dt sweep | timelike remnant | dt<=4 flat; dt=6: S=2.773; dt=8: **S=3.373** (+10.5sigma Bell, +4.2sigma Tsirelson), dNS=0.686 |
+| 6. midpoint interception | carrier attribution | 2-cell cut: damped (dNS 0.386->0.143); 3x3x3 slab: S=2.000, dNS=0.000 — full severance |
+
+**What it is.** A ~5-6c bulk Jacobi phase field through live
+winding — the remnant conduit — carrying an outcome-only
+binary signal (armed-offer torque pushes the wire into the
+wrap-valley ~230&255 regardless of op sign; Regime B). The
+fixed-gamma boundary quartet (48,128,176,0) blows past both
+Bell (S=3.373) and Tsirelson because it is NOT quantum — it is
+a classical hidden channel violating no-signaling by
+construction (dNS=0.686 = the flip fraction; S=2+2q exactly).
+Under uniform gamma-rotation the same wire yields the Regime-B
+tilted-sawtooth fingerprint instead of a violation: signed
++/-theta asymmetry +0.31/+0.38/+0.37 at |theta|=32/64/96,
+cusp depression E(0)=+0.75..0.81 (from +1.00), marginal drift
+dPB=+0.156, and rotated S<=2.00 (1.75-1.94 across seeds).
+Replicated identical on a second seed (asym=+0.313, dPB=+0.156).
+
+**What it is not.** Not spacelike (flat through dt=4, matching
+the 19-hop transit). Not winding-wear (Arm 4 flat — scalar
+reweighting provably can't lift S>2). Not quantum (exceeds
+Tsirelson; the curve is an alien tilted sawtooth, not
+-cos theta). Not a hash leak (Arm 2's replay channel
+attenuates). The midpoint-cut ladder — 0 attenuation, partial
+attenuation through a 1-cell radial live collar, full
+severance under a 3-cubed slab — brackets the carrier's
+cross-section exactly.
+
+**'t Hooft audit.** moore26_clear resets qTick=0, so
+rand_site(si,salt) — a SplitMix64 of site+salt+qTick — replays
+identical streams across trials unless jittered. Proven
+load-bearing: same-site/same-tick "ensembles" are literally
+the same trial. Every arm except 2 jitters
+(dx,dy,dz,dt0,settings) on an external xorshift. Arm 2's
+replay-attenuates result closes the door empirically.
+
+**Stratified-variance note.** Suite B used full-factorial
+(gamma x theta) stratified sampling, so within-cell variance
+is ~0 on the ~13 non-boundary gamma cells — the true
+SE(asym) ~ 0.09-0.13 at 2 passes, not the unstratified 0.25.
+
+**Engine findings filed alongside (post-campaign fix queue).**
+(1) Cross-buffer torque read: Phase-5 offer-torque reads
+incip count from grid_next but INU/incipBorn from
+grid_current — same-tick armed offers compute op=0 and never
+torque; only standing offers (surviving a buffer swap)
+couple. The suite's sustained-injection protocol reaches the
+intended physics around it. (2) Funded wear-toll detunes nu
+16->15 on unworn lanes (op grid shifts to 15*age); the
+exemption keys on the ARRIVAL cell's channel winding, so
+detector lanes must be pre-worn for exact settings.
+(3) Torque pulls phase TOWARD the armed op (dp=op-phi) —
+an op=0 arm is a dead zone: setting choice must carry
+nonzero op to signal.
+
+Raw telemetry: results/bell/ (per-trial JSONs + logs).
+Harnesses: script/cascade/bell-arms.mjs (Arms 1-2),
+bell-suiteA.mjs (fixed-gamma cliff + cuts), bell-suiteB.mjs
+(stratified signed-theta curve).
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —

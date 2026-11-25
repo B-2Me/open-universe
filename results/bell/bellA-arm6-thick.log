@@ -1,0 +1,5 @@
+[m26] loaded moore26.js rev=6052fa9
+arm=6 dt=8 tq=2 cut=true N=200 miss=0
+  E(48,176)=-1.000 E(48,0)=1.000 E(128,176)=1.000 E(128,0)=-1.000
+  S=2  dNS(b1)=0  dNS(b2)=0  stray=0  pA=0.495 pB=0.5
+total 551s
