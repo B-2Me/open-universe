@@ -1029,6 +1029,36 @@ eikonal well / qAttract channel pulls mass inward slowly enough
 to bank strain against a potential, not splash it.  P(rho) needs
 a well, not a hammer.
 
+## Well-confined EOS — free mass has NO density lever (eos-well.mjs)
+
+Eikonal well (qWellMode=1, hop=512) + qWellPush=12 + qAttract=128
++ qCore=3000, free-mass shell feeding a packed core, anchor mass
+stepped 512->4096 then zeroed (unload leg):
+
+  - rho is FLAT ~27-28 across all well depths in BOTH arms
+    (pp=0 and pp=8) AND after anchor removal.  A potential
+    well cannot compress free mass: diffuse-mass density is
+    set by hop-slot transport equilibrium, not confinement.
+    P(rho) for free mass is degenerate — there is no rho lever.
+  - Strain responds to WELL DEPTH, not density (pp=8):
+    sMean 801->2475->3750->4849 across 512->4096 (sublinear
+    ~x6 for x8), sMax hits the int16 rail at depth 4096
+    (pinned=1).  What the apparatus actually measures is
+    P(confining-potential) at fixed rho — refused-share work
+    scales with the well, not with packing.
+  - Banking is HYSTERETIC on unload: sSum ROSE 3.47M->4.94M
+    after the anchor was zeroed (the mass_set itself was a
+    giant refused-handoff event).  fluxV accumulates and does
+    not drain elastically on 200t — one-way strain memory,
+    not an elastic EOS on these timescales.
+  - pp=0 control: strain identically 0 — banking is the knob,
+    not the well.
+
+Dense matter lives on COMMITTED structure (wound seeds ran
+rho=256/site vs this cloud's ~28) — a real P(rho) EOS needs
+a packed committed core against an incompressible wall, not a
+potential over ballistic free mass.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
