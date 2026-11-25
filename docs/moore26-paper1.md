@@ -185,4 +185,18 @@ committed harness + a committed log.
   dimensionless ratio lands; $R \propto M^{1/3}$ packed branch
   measured, no Compton branch.
 - Paper 2: co-moving bound structure, velocity-keyed dilation,
-  degeneracy EOS $P(\rho)$.
+  degeneracy EOS $P(\rho)$ — now informed by the transport probe
+  (`path-probe.mjs`): the bound body's phase clock is work-keyed
+  (frozen at rest, ~15–25× under kick load, distance-uncorrelated)
+  and `bondPar` is transport-invariant. A velocity-keyed dilation
+  would need a *new* channel — transport work is the only clock
+  coupling measured.
+- Paper 3 spec (scoped): authored sheet register + slot-indexed
+  modes + dissipative cascades → emergent shell filling/pairing
+  phenomenology (the chemistry of shells). Precedent exists: the
+  charge-sign admission law already implements same-label-decline/
+  opposite-admit — shells need opposite-sheet *co-occupancy*
+  without neutralization. Explicitly NOT claimed: the topological
+  −1 exchange sign, which is path-holonomic and out of
+  `NodeState[N]` reach — the transport probe found no path record
+  for any register to ride.
