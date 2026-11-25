@@ -995,6 +995,22 @@ driven):
     The 720/sheet question gets no transport hook: a sheet
     register could only ever be an authored site register here.
 
+## Glide probe — uniform drift is FREE, the clock is a work-odometer (glide-probe.mjs)
+
+One kick, then 300 unpowered ticks. The lump's phase clock:
++0.75/tick during the kick window (still moving, disp 0.51),
++0.16/tick during deceleration (tracking the STOPPING work),
+then back to the +-0.03/tick stationary floor through 200
+ticks of true coast (disp ~0).  Late +-0.3-0.4 blips occur at
+ZERO displacement — internal churn, not motion.
+
+Verdict: the phase register is not a moving body's clock —
+it is an odometer of work done ON the body.  Uniform motion
+costs nothing; only acceleration/transaction events advance
+it (and advance it FASTER, not slower — opposite sign to
+Lorentz dilation).  A velocity-keyed proper time needs a new
+mechanism entirely; moore26 has no channel for it.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
