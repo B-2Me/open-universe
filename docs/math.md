@@ -122,6 +122,8 @@ The causal math discards the geometric ruler. Distance is measured purely by net
 $$D_{net}(A, B) \propto \Phi(A, B) + Impedance(A, B)$$
 If the phase friction between two entangled nodes is zero, their network distance is zero. They share a direct network edge on the fundamental discrete substrate. Emergent 3D spatial separation does not dictate fundamental network adjacency.
 
+*Measured constraint (harness `bell-arms.mjs`, results/bell/):* zero phase friction eliminates dissipation but **not** hop latency — a static FCC lattice cannot realize Wolfram-style nonlocal edges. Spacelike-separated remnant detectors lock to the Bell bound exactly ($S = 2.000$ flat through the 4-tick plateau); the residual "adjacency" is a $\sim$5–6c Jacobi phase field through live winding — timelike bulk signaling ($S = 3.373$, $\Delta_{NS} = 0.686$ past Tsirelson, classically, not quantumly), severed completely by a $3^3$-cell midpoint wipe. Network adjacency in a synchronous static grid is still bounded by $c$ = 1 link/tick.
+
 ### 6. Quantum Tunneling $\to$ Network Leakage
 An electron *in transit*, unbound flux between knots, is not a solid bullet; it is a wave of un-actualized relational potential, and an electromagnetic barrier is simply a localized zone of high relational resistance. When the potential wave hits this resistance zone, its probability amplitude decays exponentially. A fraction bleeds past the boundary because the network is porous. We replace the geometric tunneling probability ($T \approx e^{-2\gamma a}$) with a threshold actualization of network leakage:
 $$\text{Actualize}(x) \text{ where } \min \left( \sum \text{Relational Resistance} \right) \text{ reaches } FLOW\_CAP$$

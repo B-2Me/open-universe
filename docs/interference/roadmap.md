@@ -36,14 +36,17 @@ directions of the inversion. Structure scattering is
 nu-dependent (transmission dip, high-nu onset) but
 absorption-dominated — **open**: a real far-field angular
 readout for a true form factor, per-species lifetimes, and the
-Bell-class correlation test — first arm measured (epr-pair.mjs):
-born endpoint pairs anti-correlate perfectly on two observables
-(Cq=Cb=-1) on a provably severed conduit — common cause
-confirmed. Next arm: mint a shared conjugate `phase` onto the
-pair and measure the correlation function E(theta) across
-rotated reference clouds — the sphere-model prediction is
-linear (Bell-bounded); any curvature is the substrate's own
-correlation law revealing itself.
+Bell-class correlation test — **measured** (bell-arms.mjs,
+results/bell/, six arms): born endpoint pairs anti-correlate
+on a severed conduit (common cause, epr-pair.mjs); the E(theta)
+arm ran on the remnant-conduit fixture — spacelike separation
+locks to the Bell bound exactly (S=2.000 through dt=4), and
+the remnant's ~5-6c Jacobi phase wire carries an outcome-only
+timelike signal (S=3.373, dNS=0.686 at dt=8 — classical bulk
+signaling past Tsirelson, severed by a 3-cubed midpoint slab).
+The rotated-frame curve is a signed-asymmetry tilted sawtooth
+(Regime B), not -cos theta — the substrate's own correlation
+law, alien rather than quantum.
 Provenance layer added: `bondTick`/`workAge` stratigraphy
 discriminates grown vs authored vs worn structure, and the
 bare-mass relay writes a timestamped birthday trail — identity

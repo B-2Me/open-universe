@@ -166,10 +166,23 @@ object as a bubble-chamber track.
   register — spinor topology; merge-gate discrimination IS a
   projective window) but the pair never inherits an angle and
   no detector sets one. The correlation function E(theta) is
-  the open measurement — classical bound guaranteed for
-  independent local responses; exceeding it requires remnant-
-  mediated backaction, which is local and sufficient for every
-  (timelike) femtoscale observation.
+  now measured (bell-arms.mjs, results/bell/): spacelike
+  separation locks to the classical bound exactly (S=2.000
+  through dt=4, the discrete 9/16 inclusive-gate sawtooth),
+  while remnant-mediated backaction is real — a ~5-6c Jacobi
+  phase field through live conduit winding carries an
+  outcome-only signal (S=3.373, dNS=0.686 at dt=8 — past
+  Tsirelson because it is classical bulk signaling, not
+  collapse). Under rotated frames it yields a tilted-sawtooth
+  with signed theta-asymmetry, not -cos theta. Local and
+  sufficient for every timelike femtoscale observation, as
+  predicted — but the curve is alien, not quantum.
+- **No spacelike Bell violation** — static adjacency locks
+  spacelike separation to S <= 2 (flat through the full
+  plateau); timelike correlation is bulk Jacobi signaling
+  violating no-signaling, proven by midpoint severance
+  (2-cell cut attenuates, 3-cubed slab kills — the carrier is
+  a 1-cell radial live collar).
 - **No Lorentz invariance** — transport is absolute; dilation
   keys on load, not velocity.
 - **No per-species lifetimes** — decay is structure-dependent
