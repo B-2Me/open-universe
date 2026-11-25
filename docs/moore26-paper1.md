@@ -252,16 +252,42 @@ of a conducted electromagnetic medium except one: it cannot
 exist where structure hasn't been committed — the medium is
 the wire.
 
-## 5. Optical Coherence, Spectroscopy & Bound Trajectories *(stub)*
+## 5. Optical Coherence, Spectroscopy & Bound Trajectories
 
-- Action quantum: `op = nu·age mod 256`, $\lambda = 256/\nu$,
-  $h_{\text{sub}} = 256$ nu·ticks; mass-sector clock
-  $d\tau/dt = m$ exact.
-- `qMergeGate` fringes; resonant stimulated emission
-  (nu = geo_gap, ~3× gain, epoch-locked clones); ~20% emergent
-  linewidth; HBT combs + source-size inversion.
-- Eikonal well + `qCore` repulsion → azimuth rings, persistent
-  $L_z$; `bondTick` stratigraphy provenance.
+### 5.1 The action quantum
+
+Packets carry `nu` and a birth stamp; the offer phase that
+gates transactions is op = nu·age mod 256 — a discrete
+oscillator with wavelength λ = 256/nu and an action quantum
+h_sub = 256 nu·ticks. The bound-state mass sector runs the
+same clock exactly: proper-time advance per tick equals mass,
+dτ/dt = m. One register does double duty — the bound cycle's
+clock state IS the transaction filter, which is why §6.2's
+finding (the upper bit is masked at every gate) reads as a
+structural bound rather than a detail: the phase register
+performs real work, but only within a 256-cycle.
+
+### 5.2 Coherence & femtoscopy
+
+`qMergeGate` produces interference fringes between coherent
+arrivals — an authored gate whose fringe structure is measured
+rather than assumed. Stimulated emission is resonant at
+nu == geo_gap: a cavity mode clone-boosts matching arrivals
+~3×, emitting epoch-locked clones — the substrate's laser
+analog, gain included. Ensembles show ~20% emergent linewidth
+from decay drift, not authored spread. Two-particle HBT
+correlation produces real combs with source-size inversion —
+the femtoscopy observable carried through intact.
+
+### 5.3 Bound trajectories & provenance
+
+An eikonal linear well plus a repulsive hard core (`qCore`)
+produces two-zone stable orbits: azimuth-filling rings with
+persistent angular momentum Lz — the substrate's first
+geometric bound states that aren't static. `bondTick`
+stratigraphy gives provenance: formation timestamps let a
+bound body's assembly history be reconstructed from the record
+alone, without a thing-table — identity as ledger artifact.
 
 ## 6. Structural Boundaries & Falsification Audits
 
