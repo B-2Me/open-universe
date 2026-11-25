@@ -4775,8 +4775,8 @@ void moore26_tick(void){
                 if(qOfferTorque){
                     for(int c=0;c<QChannels;c++){
                         uint32_t ic=grid_next[si].incip[c];if(!ic)continue;
-                        int age=((int)(qTick&255)-(int)grid_current[si].incipBorn[c])&255;
-                        int op=(INU(&grid_current[si],c)*age)&255;
+                        int age=((int)(qTick&255)-(int)grid_next[si].incipBorn[c])&255;
+                        int op=(INU(&grid_next[si],c)*age)&255;
                         int dp=op-(int)(ph&255);
                         if(dp>128)dp-=256;if(dp<-128)dp+=256;
                         pull+=(dp*(int)ic)>>qOfferTorque;
