@@ -494,3 +494,18 @@ a non-factorizable degree of freedom rather than scale alone.
   Precedent: the charge-sign admission law already implements
   same-label-decline/opposite-admit — shells need
   opposite-sheet *co-occupancy* without neutralization.
+- Bell closing arm — `bell-internal-switch.mjs` (queued):
+  internally generated settings — chaotic quasar zones latch
+  (i,j) inside the lattice; shared-past thermalization sweep
+  T_past ∈ {0,60,180,400}; zero external dials.  Gates:
+  perturbation-replay spacelike seal (signalLeak=0), butterfly
+  flipRate∈[0.4,0.6], switch bias <1.5%, I(i:j)<0.002.
+  Deliverable: the chaos-decay ledger — log I(source:i) and
+  I(source:j) per tap class (Tap-Mass conserved vs Tap-Flux
+  chaotic): open-boundary flux transport CAN raise I(source:i)
+  from independent seeds (rise-then-decay vs T_past), but
+  bulk drift is unstructured — CHSH needs the (+,+,+,−) sign
+  table, so S≤2 is the expectation.  Protocol hooks: protect
+  the fracture fixture from thermalization erosion (log
+  sourceIntegrity at T_past); N=500 pilot = quasar
+  calibration pass first.
