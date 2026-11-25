@@ -1011,6 +1011,24 @@ it (and advance it FASTER, not slower — opposite sign to
 Lorentz dilation).  A velocity-keyed proper time needs a new
 mechanism entirely; moore26 has no channel for it.
 
+## EOS protocol null — momentum crush disrupts, does not compress (eos-sweep.mjs)
+
+Attempted P(rho) via staged isotropic momentum kicks on a wound
+ball (6 face-pair dirs, surface cells kicked inward, qPackPress=8).
+Result: the lump SPLASHES — mass 8448->3470 ejects, volume
+33->144 grows, rho collapses 256->24 instead of rising, and the
+wreckage sits in splash/accretion steady state (identical stages
+3-4).  Banked strain fires hard (sSum ~280k) but sMax saturates
+int16 at 32768 — a flat ceiling wall, not a stiffening curve:
+exactly the deadlock-masquerading-as-polytrope trap.  Peak ~
+plateau under continuous crush (no transient/plateau split).
+
+Verdict: kicks are a disruption drive, not a quasi-static
+compression.  The correct EOS apparatus is CONFINEMENT — the
+eikonal well / qAttract channel pulls mass inward slowly enough
+to bank strain against a potential, not splash it.  P(rho) needs
+a well, not a hammer.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
