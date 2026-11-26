@@ -585,7 +585,24 @@ a non-factorizable degree of freedom rather than scale alone.
     the uniform ~2%) — NO mode-ordering signature.  The
     {2,2,4} irrep ladder provably needs a bound-mode
     spectrum (energy/orbit labels), not just the frame +
-    contact rule — mode organization remains open.
+    contact rule; (d) MEASURED — the bound-mode spectrum
+    test on the 12-vertex cuboctahedral shell (perimeter
+    edges ARE FCC edges): a quaternion spinor psi_x ~ C^2
+    per site, hopping transports by the edge-pi gauge via
+    left-mult (pure-imaginary U => Hermiticity free,
+    asymmetry exactly 0).  Scalar control: degeneracies
+    {2,6,6,10} = ordinary-irrep multiplicities.  2O-gauged:
+    SIX levels ALL at complex multiplicity exactly 4
+    (24 = 6x4 — Gamma8-class spinor multiplets, none at
+    ordinary-irrep multiplicity); eigenvalues split the
+    scalar {0,2,4,6} ladder into 4+-2sqrt3-type twisted
+    values {1.268, 2, 3.268, 4.732, 6, 6.732}.  Dynamics
+    check: the local wave update on the shell resolves all
+    six lines — FFT peaks match acos(1-a*lam/2) predictions
+    within bin width.  The {2,4}-capacity structure IS
+    realized once modes are defined wave-mechanically —
+    capacity lives in the eigenmode basis, not the
+    element basis (why the fill-order probe was blind).
   - *Tick-budget coupling* (the velocity-dilation lever): if a
     body's per-tick slot budget B is shared between spatial
     hops (cost h each) and internal frame cycling, internal

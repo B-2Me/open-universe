@@ -381,6 +381,95 @@ function run(N){
   const fast=walkers.filter(w=>w.hops>T*0.8),still=walkers.filter(w=>w.hops<T*0.2);
   const dil=(still.length&&fast.length)
     ?(fast.reduce((s,w)=>s+w.age,0)/fast.length)/(still.reduce((s,w)=>s+w.age,0)/still.length):-1;
+  // ---- test 7: 2O-gauged wave modes on the cuboctahedral shell ----
+  // 12 shell vertices = the 12 FCC edge vectors; perimeter edges are
+  // pairs differing by an edge vector (cuboctahedron, 4-regular).
+  // Each site carries psi in H ~ C^2; hopping transports by GAUGE via
+  // quaternion left-mult (C-linear under right-i, so the real 48x48
+  // spectrum doubles each complex degeneracy — report complex = x/2).
+  const SHELL=EDGES.map(e=>[e[0],e[1],e[2]]);
+  const sAdj=SHELL.map(()=>[]);
+  for(let a=0;a<12;a++)for(let b=a+1;b<12;b++){
+    const d=[SHELL[b][0]-SHELL[a][0],SHELL[b][1]-SHELL[a][1],SHELL[b][2]-SHELL[a][2]];
+    const c=EDGES.findIndex(e=>e[0]===d[0]&&e[1]===d[1]&&e[2]===d[2]);
+    if(c>=0){sAdj[a].push({j:b,c});sAdj[b].push({j:a,c:c^1});}
+  }
+  const degs=sAdj.map(s=>s.length);
+  // real 4x4 matrix of quaternion left-multiplication by q
+  const Lq=q=>[
+    [q[0],-q[1],-q[2],-q[3]],
+    [q[1],q[0],-q[3],q[2]],
+    [q[2],q[3],q[0],-q[1]],
+    [q[3],-q[2],q[1],q[0]]];
+  const mkOp=(useGauge)=>{
+    const M=Array.from({length:48},()=>new Float64Array(48));
+    for(let x=0;x<12;x++){
+      for(let r=0;r<4;r++)M[4*x+r][4*x+r]=sAdj[x].length;
+      for(const {j,c} of sAdj[x]){
+        const U=Lq(useGauge?EL[GAUGE[c]]:[1,0,0,0]);
+        for(let r=0;r<4;r++)for(let s=0;s<4;s++)M[4*x+r][4*j+s]-=U[r][s];
+      }
+    }
+    return M;
+  };
+  // Jacobi eigensolver for real symmetric n x n
+  const eig=A=>{
+    const n=A.length,a=A.map(r=>Float64Array.from(r));
+    for(let sweep=0;sweep<200;sweep++){
+      let off=0;
+      for(let p=0;p<n;p++)for(let q=p+1;q<n;q++){
+        const apq=a[p][q];if(Math.abs(apq)<1e-13)continue;
+        const th=(a[q][q]-a[p][p])/(2*apq);
+        const t=th===0?1:Math.sign(th)/(Math.abs(th)+Math.sqrt(th*th+1));
+        const cs=1/Math.sqrt(t*t+1),sn=t*cs;
+        for(let k=0;k<n;k++){const akp=a[k][p],akq=a[k][q];
+          a[k][p]=cs*akp-sn*akq;a[k][q]=sn*akp+cs*akq;}
+        for(let k=0;k<n;k++){const apk=a[p][k],aqk=a[q][k];
+          a[p][k]=cs*apk-sn*aqk;a[q][k]=sn*apk+cs*aqk;}
+        off+=apq*apq;
+      }
+      if(off<1e-20)break;
+    }
+    return Array.from({length:n},(_,i)=>a[i][i]).sort((x,y)=>x-y);
+  };
+  const cluster=ev=>{const out=[];let i=0;
+    while(i<ev.length){let j=i+1;
+      while(j<ev.length&&Math.abs(ev[j]-ev[i])<1e-6*(1+Math.abs(ev[i])))j++;
+      out.push([ev.slice(i,j).reduce((s,v)=>s+v,0)/(j-i),j-i]);i=j;}
+    return out;};
+  const Msc=mkOp(false),Mga=mkOp(true);
+  // symmetry check on the gauged operator
+  let asym=0;
+  for(let i=0;i<48;i++)for(let j=0;j<48;j++)asym=Math.max(asym,Math.abs(Mga[i][j]-Mga[j][i]));
+  const evSc=cluster(eig(Msc)),evGa=cluster(eig(Mga));
+  // dynamics check: gauged wave on the shell, FFT at probe site 0
+  const alpha=0.2,T7=2048;
+  let cur=SHELL.map(()=>[rnd()-.5,rnd()-.5,rnd()-.5,rnd()-.5]);
+  let prev=cur.map(v=>v.slice());
+  const series=[];
+  for(let t=0;t<T7;t++){
+    const nxt=cur.map((psi,x)=>{
+      const acc=[4*psi[0],4*psi[1],4*psi[2],4*psi[3]];
+      for(const {j,c} of sAdj[x]){
+        const U=Lq(EL[GAUGE[c]]),pb=cur[j];
+        for(let r=0;r<4;r++){
+          let s2=0;for(let s=0;s<4;s++)s2+=U[r][s]*pb[s];
+          acc[r]-=s2;}
+      }
+      return psi.map((v,r)=>2*v-prev[x][r]-alpha*acc[r]);
+    });
+    prev=cur;cur=nxt;
+    series.push(cur[0][0]);
+  }
+  const Nf=1024,spec=[];
+  for(let k=1;k<Nf/2;k++){let re=0,im=0;
+    for(let t=0;t<Nf;t++){const w=series[t]*(0.5-0.5*Math.cos(2*Math.PI*t/Nf));
+      re+=w*Math.cos(2*Math.PI*k*t/Nf);im-=w*Math.sin(2*Math.PI*k*t/Nf);}
+    spec.push(re*re+im*im);}
+  const smax=Math.max(...spec);
+  const peaks=spec.map((v,k)=>({k,v})).filter(o=>
+    o.k>0&&o.k<spec.length-1&&o.v>0.02*smax&&o.v>=spec[o.k-1]&&o.v>=spec[o.k+1]);
+  const omOf=lam=>Math.acos(1-alpha*lam/2);   // per-tick omega from eigenvalue
   return {res,triH,triOrd:triH.map(ord),cornerOK,admits,occ,
     conduit:{sep:con6.length?con6[con6.length-1].sep:0,lastOK,maxSep,
       firstBrkT:firstBrk?firstBrk.t:-1,firstBrkSep:firstBrk?firstBrk.sep:-1,
@@ -391,6 +480,8 @@ function run(N){
       negE,totArr,resDbl,trapBlocks,
       dfTotal:[...arrivalDF.values()].reduce((s,n)=>s+n,0),
       topDF:[...arrivalDF.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8)},
+    shell7:{degs,asym,evSc,evGa,peaks,
+      omPred:evGa.map(([lam,m])=>[omOf(lam),lam,m])},
     multi,dFpairs:[...dFhist.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8),
     loopHol:[...loopHol.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12),
     blocks:walkers.reduce((s,w)=>s+w.blocks,0),
@@ -403,7 +494,7 @@ const checks=litmus6();
 let allOK=true;
 for(const c of checks){console.log(`${c.ok?'PASS':'FAIL'}  ${c.name}`);if(!c.ok)allOK=false;}
 console.log('\n--- gauge holonomies (edge-pi assignment) ---');
-const {res,triH,triOrd,cornerOK,admits,occ,conduit,shell,trap,multi,dFpairs,loopHol,blocks,dilation}=run(16);
+const {res,triH,triOrd,cornerOK,admits,occ,conduit,shell,trap,shell7,multi,dFpairs,loopHol,blocks,dilation}=run(16);
 for(const pl of['xy','xz','yz']){
   const r=res[pl];
   console.log(`${pl}-square: hol1=${r.after1} (expect -e=${NE})  hol2=${r.after2} (expect +e=0)  hol4=${r.after4}  ${r.sheetFlipAfter1&&r.restoredAfter2?'PASS':'FAIL'}`);
@@ -426,6 +517,17 @@ console.log('\n--- conduit-carried relative frame (local Litmus #5) ---');
 console.log(`pair dF0=k separated to ${conduit.sep} links; coherent ${conduit.coherentN} ticks, gaps ${conduit.gapN}, scrambled ${conduit.scrN} | first break t=${conduit.firstBrkT} sep=${conduit.firstBrkSep}`);
 console.log(`while conduit intact, transport product matched gB^-1 gA every tick (L_coh bounded by conduit lifetime, not accuracy)`);
 console.log(`last coherent: dF_cov=${conduit.dFcovLast} vs expected gA^-1 k gA=${conduit.expDFLast} | inert ruler dF_true=${conduit.dFtrueLast}`);
+console.log('\n--- cuboctahedral shell wave modes ({2,2,4} irrep test) ---');
+console.log(`shell: 12 vertices, degrees [${[...new Set(shell7.degs)]}] = cuboctahedron; gauged op asymmetry ${shell7.asym.toExponential(1)}`);
+console.log('control (U=1) eigenvalue clusters (lambda x complex-degeneracy):');
+for(const [lam,m] of shell7.evSc)console.log(`   ${lam.toFixed(4)}  x${m/2}`);
+console.log('gauged (2O edge-pi) eigenvalue clusters (lambda x complex-degeneracy):');
+for(const [lam,m] of shell7.evGa)console.log(`   ${lam.toFixed(4)}  x${m/2}`);
+const gaM=shell7.evGa.map(([,m])=>m/2);
+console.log(`gauged complex degeneracies all in {2,4}: ${gaM.every(m=>m===2||m===4)?'PASS — spinor multiplet structure':'FAIL — [ '+gaM.join(',')+' ]'}`);
+console.log('predicted mode frequencies (omega/tick = acos(1-a*lam/2), a=0.2):');
+for(const [om,lam,m] of shell7.omPred)console.log(`   w=${om.toFixed(4)}  (lam=${lam.toFixed(4)}, x${m})`);
+console.log(`FFT peaks at probe site (bin k, omega=2*pi*k/1024): [${shell7.peaks.map(o=>o.k).join(',')}] -> w=[${shell7.peaks.map(o=>(2*Math.PI*o.k/1024).toFixed(4)).join(',')}]`);
 console.log('\n--- live lattice census (64 walkers, 400 ticks, trail-following) ---');
 console.log(`multi-occupant sites: ${multi}   denied hops (dF=+e): ${blocks}`);
 console.log(`top co-occupant dF: [${dFpairs.map(([d,n])=>`${d}x${n}`).join(' ')}]`);
