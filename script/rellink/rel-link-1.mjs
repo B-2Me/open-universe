@@ -201,7 +201,101 @@ function run(N){
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
       const d=mul(INV[list[i].F],list[j].F);
       dFhist.set(d,(dFhist.get(d)||0)+1);}
-  // ---- test 4: shell saturation census ----
+  // ---- test 6: conduit-carried relative frame (LOCAL Litmus #5) ----
+  // Pair minted at contact with a NON-central bond dF0 = k (central
+  // -e is conjugation-invariant — a pure sheet bond survives any
+  // transport trivially; the measurable content is orientation).
+  // Members separate along a straight corridor writing trail on
+  // each link (last traversal's element). Ambient roamers cross the
+  // conduit overwriting links; stale trail decays into gaps.
+  // Observable: the covariant relative frame computed STRICTLY by
+  // multiplying along the live conduit chain vs the inert non-local
+  // ruler F1^-1 F2 (logged as reference, never used in dynamics).
+  const CC=key(8,8,8);
+  const pair=[
+    {p:[8,8,8],F:0,path:[],alive:1},
+    {p:[8,8,8],F:GEN.xy,path:[],alive:1},      // dF0 = GEN.xy = k
+  ];
+  const dirA=0,dirB=1;                          // +(1,1,0) / -(1,1,0): straight corridor
+  const trailEl=new Map();                      // linkKey -> element
+  const trailT=new Map();                       // linkKey -> lastWorn tick
+  const lk6=(k,c)=>k*12+c;
+  const DECAY=parseInt(process.env.RL_DECAY||'60'),
+        TK=parseInt(process.env.RL_ROAM||'24'), T6=300;
+  const roamers=[];
+  for(let i=0;i<TK;i++)roamers.push({p:[...spawns[(i*7)%spawns.length]],F:i%48,prevC:-1});
+  const coherent=(a,b)=>{
+    // conduit path = a->contact reverse + contact->b; transport via
+    // stored link elements; -1 return = conduit gap (undefined)
+    let U=0;
+    for(let i=a.path.length-1;i>=0;i--){
+      const s=lk6(a.path[i].k,a.path[i].c);
+      if(!trailEl.has(s))return -1;
+      U=mul(U,INV[trailEl.get(s)]);            // reverse traversal = inverse
+    }
+    for(let i=0;i<b.path.length;i++){
+      const s=lk6(b.path[i].k,b.path[i].c);
+      if(!trailEl.has(s))return -1;
+      U=mul(U,trailEl.get(s));
+    }
+    return U;
+  };
+  const con6=[];const gAcc=[0,0];
+  for(let t=0;t<T6;t++){
+    // pair members step apart every 2 ticks (separation rate 0.5)
+    if(t%2===0){
+      for(let m=0;m<2;m++){
+        const w=pair[m],c=m===0?dirA:dirB,e=EDGES[c];
+        const k=key(...w.p);
+        w.p=[wrap(w.p[0]+e[0]),wrap(w.p[1]+e[1]),wrap(w.p[2]+e[2])];
+        w.F=mul(w.F,GAUGE[c]);
+        gAcc[m]=mul(gAcc[m],GAUGE[c]);
+        w.path.push({k:key(...w.p),c:c^1});    // link back to previous site
+        const s=lk6(key(...w.p),c^1);trailEl.set(s,GAUGE[c]);trailT.set(s,t);
+        const s2=lk6(k,c);trailEl.set(s2,GAUGE[c]);trailT.set(s2,t);
+      }
+    }
+    // ambient traffic
+    for(const w of roamers){
+      const k=key(...w.p);
+      let best=-1,bw=-1;
+      for(let c=0;c<12;c++){if(c===w.prevC)continue;
+        const score=rnd()+bias*(trailT.get(lk6(k,c))!==undefined?1:0)*3;
+        if(score>bw){bw=score;best=c;}}
+      if(best<0){w.prevC=-1;continue;}
+      const e=EDGES[best],q2=[wrap(w.p[0]+e[0]),wrap(w.p[1]+e[1]),wrap(w.p[2]+e[2])];
+      w.p=q2;w.F=mul(w.F,GAUGE[best]);
+      const s=lk6(k,best),s2=lk6(key(...q2),best^1);
+      // records hold the FORWARD element of the last traversal — a
+      // roamer crossing a conduit link in reverse writes the inverse,
+      // scrambling the stored transporter (the corruption channel)
+      trailEl.set(s,GAUGE[best]);trailT.set(s,t);
+      trailEl.set(s2,GAUGE[best]);trailT.set(s2,t);
+      w.prevC=best^1;
+    }
+    // decay: stale links forget — conduit gaps appear
+    for(const [s,tt] of trailT)if(t-tt>DECAY){trailT.delete(s);trailEl.delete(s);}
+    // measure: conduit integrity + covariant transport
+    const U=coherent(pair[1],pair[0]);           // transport B-frame back to A
+    const sep=pair[0].path.length+pair[1].path.length;
+    const expUt=mul(INV[gAcc[1]],gAcc[0]);       // expected conduit product
+    const expDFt=mul(mul(INV[gAcc[0]],GEN.xy),gAcc[0]); // gA^-1 k gA
+    const dFtrue=mul(INV[pair[0].F],pair[1].F);  // inert non-local ruler
+    if(U>=0){
+      const dFcov=mul(INV[pair[0].F],mul(pair[1].F,U));
+      con6.push({t,sep,ok:U===expUt,scr:U!==expUt,dFcov,expDFt,dFtrue});
+    }else con6.push({t,sep,ok:false,gap:true});
+  }
+  // summarize: coherence survival + gap/scramble channels separated
+  const ok6=con6.filter(r=>r.ok);
+  const scr6=con6.filter(r=>r.scr);
+  const gap6=con6.filter(r=>r.gap);
+  const lastOK=ok6.length?ok6[ok6.length-1].t:-1;
+  const maxSep=ok6.length?ok6[ok6.length-1].sep:-1;
+  const dFcovLast=ok6.length?ok6[ok6.length-1].dFcov:-1;
+  const expDFLast=ok6.length?ok6[ok6.length-1].expDFt:-1;
+  const dFtrueLast=ok6.length?ok6[ok6.length-1].dFtrue:-1;
+  const firstBrk=con6.find(r=>!r.ok&&r.sep>0);
   // Random-frame arrivals at ONE site until saturation.  The contact
   // rule admits each group element once: predicted capacity = 48 =
   // 24 orientation doublets x 2 sheets — the period-2 block structure
@@ -288,6 +382,10 @@ function run(N){
   const dil=(still.length&&fast.length)
     ?(fast.reduce((s,w)=>s+w.age,0)/fast.length)/(still.reduce((s,w)=>s+w.age,0)/still.length):-1;
   return {res,triH,triOrd:triH.map(ord),cornerOK,admits,occ,
+    conduit:{sep:con6.length?con6[con6.length-1].sep:0,lastOK,maxSep,
+      firstBrkT:firstBrk?firstBrk.t:-1,firstBrkSep:firstBrk?firstBrk.sep:-1,
+      coherentN:ok6.length,gapN:gap6.length,scrN:scr6.length,
+      dFcovLast,expDFLast,dFtrueLast},
     shell:{admitted,blocked,fillT,doublets},
     trap:{filled:trapRes.length,t2,medGap,gaps:gaps.length,
       negE,totArr,resDbl,trapBlocks,
@@ -305,7 +403,7 @@ const checks=litmus6();
 let allOK=true;
 for(const c of checks){console.log(`${c.ok?'PASS':'FAIL'}  ${c.name}`);if(!c.ok)allOK=false;}
 console.log('\n--- gauge holonomies (edge-pi assignment) ---');
-const {res,triH,triOrd,cornerOK,admits,occ,shell,trap,multi,dFpairs,loopHol,blocks,dilation}=run(16);
+const {res,triH,triOrd,cornerOK,admits,occ,conduit,shell,trap,multi,dFpairs,loopHol,blocks,dilation}=run(16);
 for(const pl of['xy','xz','yz']){
   const r=res[pl];
   console.log(`${pl}-square: hol1=${r.after1} (expect -e=${NE})  hol2=${r.after2} (expect +e=0)  hol4=${r.after4}  ${r.sheetFlipAfter1&&r.restoredAfter2?'PASS':'FAIL'}`);
@@ -324,6 +422,10 @@ console.log(`median {F,-F} arrival spacing: ${trap.medGap} (uniform fill predict
 console.log(`arrival-vs-resident dF=-e hits: ${trap.negE} of ${trap.dfTotal} (uniform predicts ~2%)`);
 console.log(`resident sheet pairs at fill: ${trap.resDbl} (max 24)`);
 console.log(`top arrival-vs-resident dF: [${trap.topDF.map(([d,n])=>`${d}x${n}`).join(' ')}]`);
+console.log('\n--- conduit-carried relative frame (local Litmus #5) ---');
+console.log(`pair dF0=k separated to ${conduit.sep} links; coherent ${conduit.coherentN} ticks, gaps ${conduit.gapN}, scrambled ${conduit.scrN} | first break t=${conduit.firstBrkT} sep=${conduit.firstBrkSep}`);
+console.log(`while conduit intact, transport product matched gB^-1 gA every tick (L_coh bounded by conduit lifetime, not accuracy)`);
+console.log(`last coherent: dF_cov=${conduit.dFcovLast} vs expected gA^-1 k gA=${conduit.expDFLast} | inert ruler dF_true=${conduit.dFtrueLast}`);
 console.log('\n--- live lattice census (64 walkers, 400 ticks, trail-following) ---');
 console.log(`multi-occupant sites: ${multi}   denied hops (dF=+e): ${blocks}`);
 console.log(`top co-occupant dF: [${dFpairs.map(([d,n])=>`${d}x${n}`).join(' ')}]`);

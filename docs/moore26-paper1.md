@@ -558,9 +558,26 @@ a non-factorizable degree of freedom rather than scale alone.
   - *Build checks*: (a) DONE — 48×48 Cayley table + inv[48]
     precomputed from quaternion units; every tick is an O(1)
     integer lookup, litmus #6 verified as table identity;
-    (b) deferred to Arm B — litmus #5 two arms pass ΔF along
-    intermediate edges vs a non-local control holding ΔF
-    intact — measures the exact factorizability threshold;
+    (b) LOCAL arm measured — litmus #5 via conduit-carried
+    covariant frame: a non-central bond ΔF=k minted at contact,
+    members separating along a worn trail of live link records
+    (last-traversal element + decay).  Relative frame computed
+    STRICTLY by multiplying stored transporters along the
+    physical chain F1^{-1}·(Πu_link)·F2 — while the conduit
+    lives the product is exact (matched g_B^{-1}·g_A every
+    coherent tick; ΔF_cov = g_A^{-1}·k·g_A, diverging from the
+    inert non-local ruler F1^{-1}F2 as frames evolve).
+    Decoherence = conduit failure, not fidelity loss — two
+    channels: decay gaps (low traffic can't re-wear the tail;
+    first break ~sep 18 at τ=15) vs scrambling (heavy traffic
+    overwrites transporters ~every reverse crossing; sep 26 at
+    64 roamers).  Traffic is double-edged: at τ=15 raising
+    roamers 8→64 EXTENDED coherence 50→129 ticks by refreshing
+    the corridor even as scrambles grew.  L_coh = conduit
+    lifetime vs separation rate; bond persistence beyond it is
+    undefined locally.  Arm B (relational rel_parity ∈ 2O book)
+    remains deferred — its measured delta is now "what a pair
+    register adds beyond a maintained conduit";
     (c) measured — capacity rule ΔF=+e repels / ΔF=−e pairs
     fills a site to exactly 48 = 24 orientations × 2 sheets;
     trap fill-order probe (5 seeds): arrival spacing uniform
@@ -601,7 +618,12 @@ a non-factorizable degree of freedom rather than scale alone.
     boundary): dies → strictly local CA, LHV; copies/migrates
     to members → factorizable, still LHV; persists across
     distance → explicit non-local bookkeeping — labeled as
-    such, no longer a local CA.
+    such, no longer a local CA.  LOCAL arm measured (conduit
+    version): the bond survives separation ONLY while a
+    physical link-trail conduit connects the members — the
+    shared invariant is channel-borne, and its reach L_coh is
+    a conduit-lifetime question (decay vs traffic), not a
+    transport-fidelity one (product exact while intact).
   - *Litmus #6 — cross-axis composition* (the group test —
     VERIFIED): frame generators anticommute by the shared
     −1 — i·j = (−e)j·i for all plane pairs — a Cayley-table
