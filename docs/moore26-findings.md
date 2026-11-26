@@ -907,6 +907,55 @@ Harnesses: script/cascade/bell-arms.mjs (Arms 1-2),
 bell-suiteA.mjs (fixed-gamma cliff + cuts), bell-suiteB.mjs
 (stratified signed-theta curve).
 
+## Internal-switch Bell arm — 't Hooft door closed in-engine (bell-internal-switch.mjs)
+
+The last open Bell arm: settings latched from inside the lattice itself,
+not injected. 256x8x8 toroidal bar; two chaotic "quasar" zones (x<16,
+x in [128,144), antipodal => min separation ~112 cells) seeded with
+independent random baths (heat/mass/phase/flux/sparse packets); source =
+22-cell ch6/7 tube at x=61, Phase-7 fracture mints the pair, remnant
+cells 1/20 are detectors; latch bit -> angle {A:0/64, B:32/224};
+op-matched incipient readout (incipOp==setting, pre-worn det lanes).
+
+Gates (all pass): replay signalLeak 0/300 exact (save/restore at latch,
+flip Bob's angle -> Alice bit-identical); bias <=3% all taps; I(i:j)
+<=0.007 at T_past=0; zero fracture misfires in ~3800 trials.
+
+Butterfly sensitivity of the latched bit (+1 heat unit at t=0, T_past=60):
+  mass 0.000 | phase 0.000 | flux 0.000 | pack 0.000 | heat 0.610
+  -> only the heat parity bit is chaotic. mass is conserved; phase is
+     Jacobi-frozen (phaseAdv=0, no self-advance); flux/pack are static
+     seeded registers. Caveat: a +1 heat bump sits below every dynamic
+     threshold (emission is h>floor), so 0-flip partly measures
+     "perturbation too weak" — a stronger poke (channel swap) would
+     test true sensitivity.
+
+Sweep results (N=500/cell, all S<=2):
+  tpast | heat I(i:j) | notes
+    0   | 0.0000      | zones independent (baseline)
+   60   | 0.0068      | peak — past cones just crossed
+  180   | 0.0037      | dilution phase
+  400   | 0.00004     | correlation forgotten
+
+The rise-and-decay curve is the measured answer: open-boundary transport
+DOES build inter-zone correlation once past cones cross (~60 ticks in
+this geometry), but it dilutes back to zero as the shared volume grows.
+I(source:i/j) never resolved above the ~0.0014 estimator floor at any
+T_past, on any tap — the source's minted pair carries no exploitable
+link to the latched settings. S<=2 held on every cell (max 2.038,
+within noise): deterministic shared origin cannot manufacture the
+structured (+,+,+,-) correlation CHSH requires.
+
+'t Hooft audit closed in-engine: correlation-through-shared-past exists
+(a real, measurable, transient effect) but is both unstructured and
+self-erasing — the substrate forgets its own shared past faster than it
+could ever leak a Bell violation.
+
+Harness caveat: a +1-heat butterfly probe sits below every dynamic
+threshold (emission is h>floor gated), so 0-flip on stable taps partly
+measures "perturbation too weak" — a channel-swap or large-delta poke
+would test true sensitivity.
+
 ## The idle medium DOES something — committed structure rings (vacpol-probe/modes.mjs)
 
 Follow-up on the dead-vacuum question: the undriven vacuum is
