@@ -179,7 +179,7 @@ laws; a sealed one can only produce them honestly.
 Heat is a per-node integer with a −1/128-per-tick local drain
 (`ev44`-tracked). Conduction is antisymmetric pairwise
 exchange across the stencil — measured diffusion constant
-$D = 9.3 \cdot 2^{-\mathrm{shift}}\ \mathrm{cells^2/tick}$ with linear σ²(t) growth, a
+$D = 9.3 \cdot 2^{-\mathrm{shift}}\ \mathrm{cells^2/tick}$ with linear $\sigma^2(t)$ growth, a
 genuine diffusive channel rather than ballistic smearing.
 
 The authored heat-pump knob (`qPumpCarnot`) enforces the
@@ -231,6 +231,8 @@ timescales, same odometer pattern as §6.4's clock. True
 degeneracy $P(\rho)$ needs a packed committed core against a hard
 committed wall — a Paper-2 apparatus.
 
+<!-- fig:odometer -->
+
 ## 4. Conducted Electrodynamics & Waveguide Media
 
 The substrate's circuits live on committed conduits — worn
@@ -240,7 +242,7 @@ is a statement about transport through structure, not vacuum.
 ### 4.1 Circuits
 
 Ohm's law is exact within measurement error: conduit
-resistance is linear in length, R = 2L, and current tracks
+resistance is linear in length, $R = 2L$, and current tracks
 applied potential to <0.5% — the transaction toll acting as a
 resistive element. Kirchhoff parallel current division holds:
 current splits across parallel branches in inverse proportion
@@ -269,13 +271,15 @@ The committed medium carries a second wave register
 Its measured behavior is graph-blind: a 90° bend in a
 committed wire leaves the propagation bit-identical
 (BENT-WIRE) — the Laplacian reads connectivity, not Euclidean
-angle. Y-junctions split at t = 2/3 Kirchhoff-faithfully,
+angle. Y-junctions split at $t = 2/3$ Kirchhoff-faithfully,
 waves superpose linearly, cavities support standing modes at
-2L/c, supersonic disturbances throw Cherenkov Mach cones, and
+$2L/c$, supersonic disturbances throw Cherenkov Mach cones, and
 int16 saturation produces yield-strain shocks. Every property
 of a conducted electromagnetic medium except one: it cannot
 exist where structure hasn't been committed — the medium is
 the wire.
+
+<!-- fig:circuit -->
 
 ## 5. Optical Coherence, Spectroscopy & Bound Trajectories
 
@@ -350,7 +354,7 @@ unmodified engine:
   not $-\cos\theta$.
 - **Cut ladder (Arm 6)**: a 2-cell midpoint wipe leaves a
   partial leak ($\Delta_{NS} = 0.143$ — a 1-cell halo detour); a 3³
-  thick slab returns the curve to S = 2.000, $\Delta_{NS} = 0$ exactly.
+  thick slab returns the curve to $S = 2.000$, $\Delta_{NS} = 0$ exactly.
   The carrier is a phase-Jacobi field through live winding,
   bracketed to a 1-cell collar. The lift is torque-gated:
   $\mathrm{tq} = 0$ flatlines at $S = 2.000$.
@@ -359,6 +363,8 @@ Verdict: the conduit is a *classical bulk signaling wire* —
 spacelike Bell locality holds at $S = 2.000$ with zero
 no-signaling violation, and every violation observed is
 timelike, attributable, and severable by cutting the medium.
+
+<!-- fig:bell -->
 
 ### 6.2 The 720° audit — the sheet bit does no work
 
