@@ -7,7 +7,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>moore26 Engine: Register Map & Tick Rules</title>
+<title>moore26 Engine: Register Map &amp; Tick Rules</title>
 <style>
   :root {
     --bg: #0b1120; --panel: #131c2e; --edge: #25355a;
@@ -30,6 +30,8 @@
   h2 { font-size: 1.35rem; margin: 2.4rem 0 .9rem; padding-left: .7rem;
        border-left: 4px solid var(--acc); }
   h3 { font-size: 1.05rem; margin: 1.4rem 0 .5rem; color: var(--ink); }
+  h4 { font-size: .9rem; margin: 1.1rem 0 .4rem; color: var(--dim);
+       font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
   p, li { color: var(--ink); }
   p { margin-bottom: .9rem; }
   ul { margin: 0 0 1.1rem 1.4rem; }
@@ -72,6 +74,7 @@
   <div class="badges">
     <span class="badge">26-channel FCC / Moore stencil</span>
     <span class="badge">even-parity transport sub-lattice</span>
+    <span class="badge">8-phase tick</span>
     <span class="badge g">strictly conserved</span>
   </div>
 </header>
@@ -88,163 +91,378 @@ coordination cell (octahedral symmetry <code>O<sub>h</sub></code>).</p>
   <tr><td><code>18–25</code></td><td>corner/structural registers</td><td>8 corner neighbors, distance √3</td></tr>
 </table>
 <p>The 12 edge channels are the only packet-flight channels — each points at an FCC nearest neighbor.
-Bound structure (<code>winding</code>) lives on all 26 channels as <em>directed pairs</em>
-<code>(2e, 2e+1)</code> — a forward/backward ledger per axis.</p>
+Bound structure (<code>winding</code>) lives on all 26 channels as <strong>13 directed pairs</strong>
+<code>(2e, 2e+1)</code>, e&nbsp;=&nbsp;0–12 — a forward/backward ledger per axis; faces are pairs 0–2, transport
+edges pairs 3–8, corners pairs 9–12. Pair-indexed registers (<code>momentum[13]</code>,
+<code>bondDist[13]</code>) follow that numbering. <code>pairOf[26]</code> records which lane each lane
+routes through the vertex with (default <code>c^1</code>, straight pairing; a <code>qSwap</code>
+reconnection permutes it — a bend that is free in the ledger).</p>
 
 <h2>2. Node Registers</h2>
 <div class="panel">
+<h4>Bound structure &amp; records</h4>
 <table>
   <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
-  <tr><td><code>winding[26]</code></td><td>u16</td><td>committed traffic per direction — the structural ledger</td></tr>
-  <tr><td><code>dd</code></td><td>derived</td><td>signed imbalance <code>winding[2e]−winding[2e+1]</code> — circulation direction</td></tr>
-  <tr><td><code>packet[26]</code></td><td>u8</td><td>free quanta in flight per channel (count)</td></tr>
-  <tr><td><code>packetNu[26]</code></td><td>u8</td><td>packet frequency — the arm/confirm energy</td></tr>
-  <tr><td><code>packetBorn[26]</code></td><td>u8</td><td>birth tick — age for decay/phase</td></tr>
-  <tr><td><code>incip[26]</code></td><td>u8</td><td>armed incipient transactions (offered, not yet confirmed)</td></tr>
-  <tr><td><code>incipBorn[26]</code></td><td>u8</td><td>incipient age → session maturity</td></tr>
-  <tr><td><code>incipNu[26]</code></td><td>u8</td><td>incipient energy + stim flag (bit7)</td></tr>
+  <tr><td><code>winding[26]</code></td><td>u16</td><td>committed traffic per channel — the structural ledger; <code>dd = w[2e]−w[2e+1]</code> is the circulation direction</td></tr>
   <tr><td><code>mass</code></td><td>u16</td><td>parked structural mass — condensed binding</td></tr>
+  <tr><td><code>charge</code></td><td>i16</td><td>signed bound charge (+q/−q pair-able)</td></tr>
   <tr><td><code>massFlight[26]</code></td><td>u16</td><td>structural mass in transit (slugs)</td></tr>
-  <tr><td><code>charge</code></td><td>i8</td><td>parked signed charge register</td></tr>
-  <tr><td><code>chargeFlight[26]</code></td><td>i8</td><td>signed charge in transit (recoil)</td></tr>
-  <tr><td><code>heat</code></td><td>u16</td><td>thermal residue — the entropy ledger</td></tr>
-  <tr><td><code>phase</code></td><td>u8</td><td>Jacobi-relaxed scalar field (dead register — kept for compat)</td></tr>
-  <tr><td><code>bondDist[8]</code></td><td>u8</td><td>measured reach per edge pair — ACK-delivered bond memory</td></tr>
+  <tr><td><code>chargeFlight[26]</code></td><td>i8</td><td>charge quanta riding the mass flight (recoil)</td></tr>
+  <tr><td><code>momentum[13]</code></td><td>i32</td><td>structure momentum per pair — Noether charge of translation. Written only by force; drift reads but never spends it. Unbounded: v saturates at 1&nbsp;hop/tick while p diverges</td></tr>
+  <tr><td><code>bondPar</code></td><td>i8</td><td>net parity of confirmed bonds — the node's chirality record (saturating ±127), set by its first bond</td></tr>
+  <tr><td><code>scarPar</code></td><td>u8</td><td>annihilation parity record — handedness of the cancelling pair (bit6 = validity). A record, not a conductor</td></tr>
+  <tr><td><code>pairOf[26]</code></td><td>u8</td><td>through-vertex lane pairing (reconnection/bend record)</td></tr>
+  <tr><td><code>bondDist[13]</code></td><td>u8</td><td>measured reach per pair — ACK-delivered bond memory; feeds tension &amp; emitted spectra</td></tr>
+  <tr><td><code>bondTick</code></td><td>u32</td><td>tick of first successful confirm — the binding birthday; bondAge = nestedness</td></tr>
+  <tr><td><code>strainBank</code></td><td>u16</td><td>banked elastic energy on the conduit — stretch deposits, kicks withdraw, contraction drains</td></tr>
+  <tr><td><code>creep</code></td><td>i16</td><td>refused-push history; at <code>qCreepYield</code> the cell ruptures through the fatigued lane once (plastic flow)</td></tr>
 </table>
-<p class="dim">≈220&nbsp;B per node × double buffer. Vacuum cells are skipped via an 8³ chunk ledger.</p>
+<h4>Flight &amp; offers</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>packet[26]</code></td><td>u8</td><td>free quanta in flight per channel</td></tr>
+  <tr><td><code>packetNu[26]</code></td><td>u8</td><td>packet energy — the arm/confirm currency</td></tr>
+  <tr><td><code>packetBorn[26]</code></td><td>u8</td><td>birth tick — age propagates with nu</td></tr>
+  <tr><td><code>packetPar[26]</code></td><td>i8</td><td><strong>net parity</strong> (#+ minus #− quanta) — the conserved angular-momentum currency; <code>sign()</code> is the majority handedness</td></tr>
+  <tr><td><code>packetGen[26]</code></td><td>u8</td><td>causal depth — transaction-caused ancestry count (generation-resolved spectra)</td></tr>
+  <tr><td><code>incip[26]</code></td><td>u8</td><td>armed incipient transactions (offered, not yet confirmed)</td></tr>
+  <tr><td><code>incipNu[26]</code></td><td>u8</td><td>incipient energy — bit7 stim flag legacy, full mode frequency under <code>qModeLedger</code></td></tr>
+  <tr><td><code>incipBorn[26]</code></td><td>u8</td><td>offer birth tick → session maturity (<code>qIncipTtl</code>&nbsp;=&nbsp;6 expiry)</td></tr>
+  <tr><td><code>incipOp[26]</code></td><td>u8</td><td>frozen arrival-phase signature <code>op = nu·age</code> at arming — the standing offer's presented phase</td></tr>
+  <tr><td><code>incipPar[26]</code></td><td>i8</td><td>the offer's carried parity</td></tr>
+  <tr><td><code>incipGen[26]</code></td><td>u8</td><td>the offer's carried causal depth</td></tr>
+  <tr><td><code>ack[26]</code></td><td>u8</td><td>returning confirms — the ACK counts, routed back along the even sub-lattice</td></tr>
+  <tr><td><code>ackTtl[26]</code></td><td>u8</td><td>hops remaining to the emitter</td></tr>
+  <tr><td><code>ackRtt[26]</code></td><td>u8</td><td>round-trip the ACK delivers → <code>bondDist</code></td></tr>
+</table>
+<h4>Field &amp; vacuum</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>flux[3]</code></td><td>i16</td><td>signed recent charge throughput per axis — the cell's current element; decays ~1/32/tick</td></tr>
+  <tr><td><code>fluxP[3]</code></td><td>i16</td><td>last tick's flux — the dI/dt register induction reads</td></tr>
+  <tr><td><code>fluxV[3]</code></td><td>i16</td><td>polarization momentum — the vacuum wave's conjugate variable on even cells (<code>qVacPol</code>)</td></tr>
+  <tr><td><code>heat</code></td><td>u16</td><td>vacuum heat reservoir — the entropy ledger (−1/128/tick drain)</td></tr>
+  <tr><td><code>localDensity</code></td><td>u16</td><td>neighbor-sampled density — the gradient</td></tr>
+  <tr><td><code>well</code></td><td>i16</td><td>retarded mass-sourced potential: Jacobi Yukawa (default) or eikonal cone <code>V=m−hop·r</code> under <code>qWellMode</code></td></tr>
+  <tr><td><code>sat</code></td><td>u8</td><td>saturation semaphore — clamp events made neighbor-visible (flow control, decays 1/16/tick)</td></tr>
+</table>
+<h4>Clocks &amp; history</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>phase</code></td><td>u32</td><td>bound-state phase 0–511 (double-cover) — Jacobi-relaxed, the node's clock face</td></tr>
+  <tr><td><code>txnWork</code></td><td>u8</td><td>transaction events this tick — hops, arms, confirms, transfers; read by phase-advance then reset</td></tr>
+  <tr><td><code>workAge</code></td><td>u32</td><td>lifetime transaction work — the conserved effort integral (callus vs relic)</td></tr>
+  <tr><td><code>localTime</code></td><td>u32</td><td>proper time τ — unbounded integral of the node's own clock rate; the twins-paradox ledger</td></tr>
+  <tr><td><code>spent</code></td><td>u8</td><td>proper-time budget flag (<code>qPropTime</code>) — set on both sides of a mass hop; next tick's internal processes skip</td></tr>
+</table>
+<p class="dim">≈640&nbsp;B per node × double buffer. Vacuum cells are skipped via an 8³ chunk ledger;
+<code>node_off(fid)</code> resolves offsets — never hardcode them.</p>
 </div>
 
 <h2>3. Tick Pipeline</h2>
-<p>One tick executes the following local phases in order, single-buffered into <code>grid_next</code>:</p>
+<p>One tick executes the following phases in order, single-buffered into <code>grid_next</code>:</p>
+
+<div class="phase"><div class="num">0</div><div class="body">
+  <h3>Carry</h3>
+  <p>Every processed node copies current→next. The window edge is a cold bath — anonymous
+  residue on boundary cells drains before anything else runs.</p>
+</div></div>
 
 <div class="phase"><div class="num">1</div><div class="body">
-  <h3>Transport <span class="tag g">v/c = 1.00</span></h3>
-  <p>Every packet hops exactly one edge channel to its neighbor — the literal speed of light.
-  Free quanta are dispersion-free; the front advances +1 hop per tick.</p>
+  <h3>Packet flight <span class="tag g">v/c = 1.00</span></h3>
+  <p>Every packet hops exactly one edge channel — the literal speed of light, dispersion-free.
+  En route: funded per-hop wear (the nu-pool paves, <code>w≥qWornGate</code> lanes ride toll-free),
+  waveguide/paving (<code>qRailGate</code>), lensing down <code>−∇well</code> (<code>qLens</code>),
+  density decay to heat, the floor drip, local heat drain (−1/128/tick), wear relaxation, and
+  thermal re-emission (<code>h&gt;&gt;3</code> quanta with Bose bunching — modes join at channel
+  frequency; <code>qVacSpec</code> makes the spectrum geometric).</p>
+</div></div>
+
+<div class="phase"><div class="num">1b</div><div class="body">
+  <h3>Mass stream &amp; junction collide</h3>
+  <p>In-flight mass hops its channel; <strong>guided landing</strong> parks it only at structure
+  (an even cell adjacent to odd mass). Open-box boundary exports mobile flux.</p>
+</div></div>
+
+<div class="phase"><div class="num">1c</div><div class="body">
+  <h3>Mass launch &amp; conduction <span class="tag w">the force block</span></h3>
+  <p>A knot with a dominant directed edge relocates — even-cell launch, inertial hop
+  probability |p|/m saturating at c. Around the hop: <strong>contact annihilation</strong>
+  (parity-mismatched odd cells burn at <code>sign(q·bondPar)&lt;0</code>; the <code>scarPar</code>
+  record drives pair production with axial spin), junction coupling to <em>every</em> adjacent
+  massive cell (not just the face partner), charge kick/flow/diode, Ampère kick, Faraday
+  induction (<code>Δflux = flux−fluxP</code>), field force through the conduit terminus,
+  backpressure (<code>qStallLoad/qCarveLoad</code>), creep yield, par/charge cores, and the
+  transit-gate soil (<code>qTransPar/qTransGate</code>).</p>
+</div></div>
+
+<div class="phase"><div class="num">1d</div><div class="body">
+  <h3>Vacuum wave <span class="tag w">qVacPol</span></h3>
+  <p>The committed conduit lattice carries a polarization wave: discrete Laplacian →
+  <code>fluxV</code> → <code>flux</code>. Measured ~0.25 cells/tick on a degree-2 chain,
+  oscillatory at free ends, ~1.6%/tick resistive loss. Bare uncommitted vacuum carries
+  nothing (degree-0 freezes <code>fluxV</code>).</p>
 </div></div>
 
 <div class="phase"><div class="num">2</div><div class="body">
-  <h3>Arm (offer)</h3>
-  <p>A packet arriving at an even cell arms an incipient transaction if it passes the gates:
-  catch gate, on-band line match (<code>nu % line == 0</code>, <code>line = (mass + winding&gt;&gt;2)&gt;&gt;2</code>),
-  phase gate, and channel occupancy. Off-band packets fly on and eventually decay to heat
-  (<code>ev7</code>).</p>
+  <h3>Offer (arm)</h3>
+  <p>A packet arriving at an even cell arms an incipient through the gates: catch roll
+  (~1/16 on bare vacuum, deeper structure catches more), on-band line match
+  (<code>nu % line == 0</code>, <code>line = (mass + winding&gt;&gt;2)&gt;&gt;2</code>), phase gate,
+  and occupancy. Bare nodes first check <strong>pair production</strong>: opposing arrivals with
+  <code>nua+nub ≥ qFusionWall</code> fuse into mass + signed charge and launch apart.
+  A saturated node declines — the offer scatters to the freest channel (hard-core bounce)
+  or, under <code>qAttract</code>, steers toward the densest neighbor. In-flight
+  <code>qParFlip</code> can invert the carried helicity before the arm reads it.</p>
 </div></div>
 
 <div class="phase"><div class="num">3</div><div class="body">
   <h3>Confirm &amp; deposit</h3>
-  <p>Held incipients confirm (session maturity via <code>incipBorn</code>). The confirmed
-  <code>nu</code> splits three ways:</p>
+  <p>Incipients armed last tick actualize (session maturity via <code>incipBorn</code>).
+  The confirmed <code>nu</code> splits:</p>
   <ul>
-    <li><code>share = nu·vol_share&gt;&gt;8</code> — volumetric deposit onto the dominant member of
-        the top committed edges (direction-following)</li>
-    <li><code>dep = nu − share</code> — lands on the arrival pair, split by signed
-        <code>dir_bias</code> (<code>&gt;0</code> forward/travel, <code>&lt;0</code> toward the offerer)</li>
+    <li><code>dep</code> lands on the arrival pair (cap <code>mA+nu ≤ qConfirmCap=160</code>),
+        split by carried parity and signed <code>qDirBias</code> (0 = symmetric shredder)</li>
+    <li><code>share = nu·vol_share&gt;&gt;8</code> — volumetric deposit onto the top committed edges</li>
     <li><code>cnu = nu·chain_share&gt;&gt;8</code> — the chained re-offer</li>
   </ul>
+  <p>The <strong>charge-response feed</strong> <code>feed = dd·nu&gt;&gt;9</code> is redirected from the
+  biased deposit member — momentum feeds circulation without minting winding. The
+  <strong>ACK</strong> rides home on the even sub-lattice; on arrival it deposits measured reach into
+  <code>bondDist</code>, banks strain energy (<code>strainBank</code>), and fires tension/string
+  contraction kicks — and on a rail it <strong>paves</strong>: 1 winding unit redistributed onto the
+  return pair.</p>
 </div></div>
 
 <div class="phase"><div class="num">4</div><div class="body">
-  <h3>Charge-response feed <span class="tag g">conserving</span></h3>
-  <p>The dominant directed edge absorbs <code>feed = dd·nu&gt;&gt;9</code> <em>redirected from the
-  biased deposit member</em> — momentum feeds circulation without minting winding. (Pre-fix this
-  term was added on top of the deposit — the pump that drove the dimer to 7.7M.)</p>
+  <h3>Winding conduction <span class="tag g">over-pressure routing</span></h3>
+  <p>Committed circulation transfers to neighbors; a saturated core shunts excess outward —
+  the interior stays fluid rather than crystallizing at 128. Pull-model: sends are tallied
+  against <code>grid_current</code> so sweep order can't cascade.</p>
 </div></div>
 
 <div class="phase"><div class="num">5</div><div class="body">
-  <h3>Chained re-offer + surplus toll <span class="tag g">conserving</span></h3>
-  <p>The confirm re-offers a packet on the dominant-<code>dd</code> channel — the signal hops
-  node-to-node along the structure's own rail. The re-offer is funded by a <strong>surplus toll</strong>:
-  it draws only the margin <em>above</em> the pair's committed floor <code>min(a,b)</code>. The bond is
-  protected; traffic pays for traffic.</p>
+  <h3>Phase-sync &amp; proper time</h3>
+  <p>Pull-model Jacobi relaxation (~10 iters) equilibrates the phase field across the bound
+  state. The clock free-runs on spare bandwidth:
+  <code>phase += (cap − load)·qPhaseAdv</code> where <code>load = armed incipients + txnWork</code>
+  and <code>cap = qWorkCap</code> (or <code>mass·qMassCap&gt;&gt;4</code> — mass-scaled tick rate,
+  <code>dτ/dt = m·cap·adv/16</code> exact). The advance also accumulates <code>localTime</code>
+  (τ, unbounded) and <code>workAge += txnWork</code>. <code>qOfferTorque</code> lets the standing
+  offer field torque the node clock toward armed <code>op</code> phases.</p>
 </div></div>
 
 <div class="phase"><div class="num">6</div><div class="body">
   <h3>Emission (structure → radiation)</h3>
-  <p>Excited sites (level ≥ 2) shed a rung via <code>site_unwind</code>: with
-  <code>res_emit=1</code> the packet carries <code>nu = line</code> (the site's own frequency —
-  resonant emission); else <code>nu = shed&gt;&gt;1</code>. Channel pick prefers bond → dominant-dd
-  (chiral/dipole emission) → random. A mass-bearing site instead condenses winding→mass when
-  <code>mass×8 &lt; Σ committed</code>. The rule sets a <strong>1:8 nucleation floor</strong>,
-  but competing thermodynamic rates (radiation shedding vs. condensation) drive the actual
-  equilibrium to <strong>~1:3.4</strong> (188/644).</p>
+  <p><strong>Confinement gate first:</strong> bare mass without a sheltering bidirectional lane
+  (<code>w ≥ qConfine</code> both directions) evaporates at <code>mass&gt;&gt;qEvapShift</code>/1024 —
+  mass→heat is conserving. <code>spent</code> cells (<code>qPropTime</code>) that hopped skip
+  internal decay — moving clocks tick slower, linearly. Then excited sites (level ≥ 2) shed a
+  rung: with <code>res_emit</code> the packet carries <code>nu = line</code> (resonant); else
+  <code>nu = shed&gt;&gt;1</code>, parity-tagged by channel direction, and the emitter's
+  <code>dd</code> is debited by 1 per parity quantum (the spin-flip ledger). Channel pick
+  prefers bond → dominant-dd → random; the mode needs room (graded Pauli) and the local
+  density must let the product escape. Mass-bearing sites instead condense winding→mass at
+  the <strong>1:8 nucleation floor</strong> — competing rates drive equilibrium to
+  <strong>~1:3.4</strong>.</p>
 </div></div>
 
 <div class="phase"><div class="num">7</div><div class="body">
-  <h3>Macroscopic events</h3>
-  <p>String-break: a saturated &gt;128 tube of ≥12 contiguous nodes fractures at the tube head —
-  endpoints pair-produce mass + chargeFlight recoil. Mass-flight transport, charge drift, heat
-  drain (−1/128/tick) close the tick.</p>
+  <h3>Macroscopic string-break</h3>
+  <p>A saturated (<code>≥qSat</code>, symmetric) tube of ≥12 contiguous edge-pair nodes fractures
+  <strong>at the tube head only</strong> — upstream must be unsaturated, so closed rings are immune
+  unless an asymmetric cell nominates a head. Endpoints pair-produce mass + chargeFlight
+  recoil (exact 2·768+128 = 1664 ledger). Mass-flight transport, charge drift, and the tick's
+  remaining drains close it.</p>
 </div></div>
 
 <h2>4. Virtual Layer, Parity &amp; Rails</h2>
-<div class="card">
+<div class="panel">
   <h3>Standing offers (the virtual layer)</h3>
   <p><strong>Off-shell arming:</strong> the <code>nu%line</code> resonance gate moved from
   arm to confirm — a packet arms an incipient without needing the receiver's gap;
-  settling still requires a real level. Armed-but-unconfirmed offers persist ~6 ticks
-  (<code>incipBorn</code> expiry), then pay <strong>Landauer dust</strong> to <code>heat</code>
-  on erasure. The standing-offer cloud is the substrate's field.</p>
+  settling still requires a real level. Armed-but-unconfirmed offers persist
+  <code>qIncipTtl</code>&nbsp;=&nbsp;6 ticks, then pay <strong>Landauer dust</strong> to
+  <code>heat</code> on erasure. The standing-offer cloud is the substrate's field.</p>
+  <h3>The offer phase law</h3>
+  <p><code>op = nu·age mod 256</code>, frozen into <code>incipOp</code> at arming — the offer
+  carries a wavelength <code>λ = 256/nu</code> hops. Under <code>qMergeGate</code> competing
+  held pairs interfere: circular phase distance ≤48 admits, the measured knee is one ΔL=2-hop
+  step sharp (≤16 phase units at nu=8). Interference is emergent from local arbitration — no
+  authored amplitude factor.</p>
   <h3><code>eff_dd</code> — held-offer steering</h3>
   <p>Every dominance pick (emission channel, conduction imbalance, chain re-offer,
   internal routing, charge feed) reads <strong>effective dd</strong> = committed
   <code>winding</code> imbalance + parity-weighted held offers
   (<code>incip × incipNu × incipPar</code>). An unanswered offer steers routing —
   influence without answer.</p>
-  <h3>Parity currency (<code>packetPar</code>, <code>incipPar</code>)</h3>
-  <p>Emitted quanta carry ±1 parity = the sign of their channel's <code>dd</code>
-  (<code>PAR_SIGN</code>), merged by majority vote (<code>PAR_MERGE</code>). The deposit's
-  circulation direction reads the carried parity (dir_bias magnitude still sets the
-  split). Emission <strong>debits the emitter's dd by 1</strong> per parity quantum —
-  the spin-flip ledger; flight-parity is censused by <code>moore26_sum(9)</code>.
-  <code>qParFlip</code> lets a standing offer invert parity in the negotiation realm
-  (mass ↔ transaction density).</p>
-  <h3>Rails (<code>rail_gate</code>)</h3>
-  <p>A node with a dominant member ≥ <code>qRailGate</code> is a rail: arriving packets
-  skip arming AND density decay (incl. the floor drip), and are re-channeled onto the
-  dominant member — the rail can turn; the stream rides the curve. On confirm, the
-  returning <strong>ack paves the rail</strong>: 1 committed winding unit redistributed
-  from the node's freest channel onto the return pair (conserved transfer).
-  Verified: 12 packets circulate a closed {111} rail loss-free for 2000t.</p>
+  <h3>Parity currency (<code>packetPar</code>, <code>incipPar</code>, <code>bondPar</code>, <code>scarPar</code>)</h3>
+  <p>Emitted quanta carry direction parity (<code>ch&amp;1</code>); <code>packetPar</code> is the
+  <strong>net count</strong> — merges add, offers sample n+/n−, so a beam is a real mixture and
+  arming is the measurement. Emission <strong>debits the emitter's dd by 1</strong> per parity
+  quantum — the spin-flip ledger; confirmed bonds accrue <code>bondPar</code> (saturating ±127,
+  never spent); annihilation writes <code>scarPar</code>, which production replays
+  (corr(dir×bondPar) = ±1.000). <code>qParFlip</code>/<code>qParAsym</code> evolve helicity in
+  flight — the beam minus-fraction damps toward <code>asym/256</code>, and R+(a)=R−(256−a) is
+  mirror-exact (CPV lives in the asymmetric in-flight rates).</p>
+  <h3>Rails (<code>rail_gate</code>, <code>rail_sigma</code>, transit soil)</h3>
+  <p>A node with a dominant member ≥ <code>qRailGate</code> is a rail: arriving packets skip
+  arming AND density decay (incl. the floor drip) and are re-channeled onto the dominant
+  member — the rail can turn; the stream rides the curve. Confirm ACKs pave the rail
+  (conserved 1-unit redistribution). <code>qRailSigma</code> meters the crossing section —
+  streams attenuate via negotiation events, not tolls. Verified: 12 packets circulate a
+  closed {111} rail loss-free for 2000t. <code>qTransPar</code> soils the conduit with the
+  transiting lump's <code>bondPar</code>; <code>qTransGate</code> makes the soil a wall —
+  refused transits bank <code>creep</code> until yield ruptures through and flips the wall.</p>
 </div>
 
 <h2>5. Runtime Knobs</h2>
+<p>All knobs are <code>moore26_&lt;name&gt;_set</code> exports; 0 disables unless noted. Register
+pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, <code>flux_set</code>,
+<code>phase_set</code>, <code>momentum_at_set</code>, …) are apparatus, not laws.</p>
+
+<h4>Transport &amp; lanes</h4>
 <table>
-  <tr><th>Knob</th><th>Default</th><th>Measured effect (300t knot, dd)</th></tr>
-  <tr><td><code>dir_bias</code></td><td>−256</td><td><strong>master switch</strong> — dd=12 at 0 vs ~245 at ±256</td></tr>
-  <tr><td><code>chain_share</code></td><td>0</td><td>volumetric routing share; with toll: mild drag (182→78)</td></tr>
-  <tr><td><code>vol_share</code></td><td>0</td><td>volumetric deposit fraction; dilutes dd (259→25)</td></tr>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>wear_decay</code></td><td>0</td><td>committed lanes lose w&gt;&gt;N/tick (0 = permanent memory)</td></tr>
+  <tr><td><code>wearsplit</code></td><td>0</td><td>wear debit on both pair directions (2× ledger on the record)</td></tr>
+  <tr><td><code>worn_gate</code></td><td>16</td><td>lanes ≥ gate ride wear-toll-free (paved lane exemption)</td></tr>
+  <tr><td><code>arm_burst</code></td><td>1</td><td>negotiations per quantum per tick (per-attempt salted catch)</td></tr>
+  <tr><td><code>cap_base / cap_same / cap_shift</code></td><td>13 / 4 / 3</td><td>channel occupation caps</td></tr>
+  <tr><td><code>slack / tension / string</code></td><td>2 / 0 / 0</td><td>elastic laws: harmonic E=T·r²&raquo;5 vs linear σ·(reach−slack) confinement; strain banks in <code>strainBank</code></td></tr>
+  <tr><td><code>reflect</code></td><td>0</td><td>declined offers bounce to the mirror channel (2-kick recoil on refuser)</td></tr>
+  <tr><td><code>openbox / absorb</code></td><td>0 / 0</td><td>window-edge exits / absorbing shell — test boundaries</td></tr>
+</table>
+
+<h4>Negotiation &amp; confirm</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>catch_gate</code></td><td>16</td><td>arm gate; 32 starves dd (227→86 measured)</td></tr>
+  <tr><td><code>cap_gate</code></td><td>1</td><td>occupancy gate on arming</td></tr>
+  <tr><td><code>confirm_cap</code></td><td>160</td><td>arrival-edge deposit ceiling (mA+nu ≤ 160)</td></tr>
+  <tr><td><code>incip_ttl</code></td><td>6</td><td>standing-offer lifetime → Landauer dust</td></tr>
   <tr><td><code>commit_min</code></td><td>32</td><td>commitment floor; 128 kills dd entirely</td></tr>
-  <tr><td><code>catch_gate</code></td><td>8</td><td>arm gate; 32 starves dd (227→86)</td></tr>
-  <tr><td><code>confirm_cap</code></td><td>16</td><td>confirm rate cap; mild optimum at 4</td></tr>
-  <tr><td><code>fusion_wall</code></td><td>256</td><td>pair-production threshold from bare vacuum</td></tr>
-  <tr><td><code>dd_shift</code></td><td>2</td><td>dd accumulation rate (163→240)</td></tr>
-  <tr><td><code>bend_shift</code></td><td>7</td><td>impedance-gated turn cost</td></tr>
-  <tr><td><code>rad_shift</code></td><td>6</td><td>bend radiation split (ev33)</td></tr>
-  <tr><td><code>phase_gate</code></td><td>64</td><td>emission phase window</td></tr>
-  <tr><td><code>res_emit</code></td><td>0</td><td>resonant emission nu=line (spectral closure)</td></tr>
   <tr><td><code>ground_floor</code></td><td>512</td><td>ground-state floor</td></tr>
-  <tr><td><code>deflect_align</code></td><td>128</td><td>deflection alignment weight</td></tr>
-  <tr><td><code>rail_gate</code></td><td>0</td><td>waveguide threshold; 64 circulates a {111} stream</td></tr>
-  <tr><td><code>par_flip</code></td><td>0</td><td>incipient helicity-inversion rate (0-255)</td></tr>
+  <tr><td><code>dir_bias</code></td><td>0</td><td>deposit split bias ±256 — <strong>master switch</strong>: dd=12 at 0 vs ~245 at ±256</td></tr>
+  <tr><td><code>vol_share</code></td><td>0</td><td>volumetric deposit fraction; dilutes dd (259→25)</td></tr>
+  <tr><td><code>chain_share</code></td><td>0</td><td>chained re-offer fraction; mild drag with toll</td></tr>
+  <tr><td><code>spec_mem</code></td><td>0</td><td>deposit as modes at the heard nu instead of winding</td></tr>
+  <tr><td><code>bound_cond</code></td><td>0</td><td>bound conduction — an open door for the bond's own nu</td></tr>
+  <tr><td><code>align_gate</code></td><td>0</td><td>confirm requires the pair's |dd| ≥ gate</td></tr>
+  <tr><td><code>merge_gate / merge_min</code></td><td>0 / 0</td><td>phase-merge arbitration (circ dist ≤48) + mass threshold</td></tr>
+  <tr><td><code>par_gate</code></td><td>0</td><td>recapture gate — decline parity-mismatched offers</td></tr>
+</table>
+
+<h4>Fusion, products &amp; topology</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>fusion_wall</code></td><td>256</td><td>pair-production threshold (nua+nub on opposing edges, bare nodes)</td></tr>
+  <tr><td><code>recoil_law</code></td><td>4</td><td>funded species-aware confirm kick = nu&gt;&gt;N</td></tr>
+  <tr><td><code>recon / reconrad</code></td><td>0 / 0</td><td>reconnection decay on competing held pairs; annihilation radiates down the dying channel</td></tr>
+  <tr><td><code>unbound</code></td><td>0</td><td>unpaired lumps radiate — free mass needs structure</td></tr>
+  <tr><td><code>swap</code></td><td>0</td><td><code>pairOf</code> reconnection — through-routes swap tails (a bend)</td></tr>
+  <tr><td><code>launch_mode / axial_catch</code></td><td>0 / 0</td><td>mass-launch &amp; axial catch variants</td></tr>
+</table>
+
+<h4>Structure, motion &amp; walls</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>momentum</code></td><td>0</td><td>inertial push: |p|·q/256 chance per pair per tick</td></tr>
+  <tr><td><code>mass_cap</code></td><td>0</td><td>tick bandwidth ∝ mass — the Compton-ansatz dial (dτ/dt exact)</td></tr>
+  <tr><td><code>work_cap</code></td><td>32</td><td>tick work budget for phase advance</td></tr>
+  <tr><td><code>bond_age</code></td><td>0</td><td>emission refusal rises with (qTick−bondTick) — stiffness of age</td></tr>
+  <tr><td><code>bond_share / vol_route</code></td><td>0 / 0</td><td>odd-cell momentum deposit; composite hop-axis drawn ~|p|</td></tr>
+  <tr><td><code>skeleton_shift</code></td><td>0</td><td>relay handoff edge/interior split</td></tr>
+  <tr><td><code>dd_shift / bend_shift / rad_shift</code></td><td>0 / 0 / 0</td><td>dd accumulation, turn cost, bend-radiation split (ev33)</td></tr>
+  <tr><td><code>charge_shed</code></td><td>4</td><td>launches displace charge&gt;&gt;4 per event</td></tr>
+  <tr><td><code>sat</code></td><td>128</td><td>saturation threshold (tubes, cores, semaphore input)</td></tr>
+  <tr><td><code>stall_load / carve_load</code></td><td>32 / 16</td><td>backpressure: traffic stalls a mass hop / partial carve below</td></tr>
+  <tr><td><code>creep_yield</code></td><td>0</td><td>refused-push count that ruptures the lane once (plastic)</td></tr>
+  <tr><td><code>wall_stall</code></td><td>0</td><td>lane-fatigue stall on |fluxV| crossing</td></tr>
+  <tr><td><code>visc</code></td><td>0</td><td>mover momentum deposits &gt;&gt;N into the medium</td></tr>
+  <tr><td><code>break_kick</code></td><td>0</td><td>string-break endpoints get outward momentum</td></tr>
+  <tr><td><code>tubetoll</code></td><td>0</td><td>confinement pull as conduit asymmetry (ev72)</td></tr>
+</table>
+
+<h4>Charge, fields &amp; EM</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>charge_kick / charge_range</code></td><td>0 / 0</td><td>Coulomb kick between charged odd cells; range = depth along committed graph</td></tr>
+  <tr><td><code>charge_flow / charge_heat</code></td><td>0 / 0</td><td>conduction across the conduit; Joule heating k&gt;&gt;N per transfer</td></tr>
+  <tr><td><code>diode</code></td><td>0</td><td>polarized conduction — one-way charge flow</td></tr>
+  <tr><td><code>mag_kick / mag_range</code></td><td>0 / 0</td><td>Ampère law on conduit currents; ranged to first odd terminus</td></tr>
+  <tr><td><code>mag_ind / ind_load</code></td><td>0 / 0</td><td>Faraday induction from Δflux (DC-immune); funded = partner flux debited</td></tr>
+  <tr><td><code>vac_pol / pol_prop</code></td><td>0 / 0</td><td>polarization wave on committed lattice; proportional poling variant</td></tr>
+  <tr><td><code>polrad</code></td><td>0</td><td>bound charge sheds parity-matched quanta until neutral</td></tr>
+  <tr><td><code>field_react / wall_press / pack_press</code></td><td>0 / 0 / 0</td><td>Newton-3 pressure onto medium; carrier→wall pressure deposit; momentum handoff follows moved mass</td></tr>
+  <tr><td><code>trans_par / transgate</code></td><td>0 / 0</td><td>transit soil (conduit records lump bondPar); soil becomes a transit wall</td></tr>
+  <tr><td><code>parcore / chargecore</code></td><td>0 / 0</td><td>contact exclusion: like-handed / like-charged landing refused</td></tr>
+</table>
+
+<h4>Thermal &amp; vacuum</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>vac_floor / vac_rate</code></td><td>128 / 64</td><td>thermal bath floor; re-emission rate (mints h&gt;&gt;3 packets on edge channels)</td></tr>
+  <tr><td><code>vac_spec</code></td><td>0</td><td>spectral law: emitted nu in unit steps, continue-odds h·254/(h+K) — geometric, bath-set scale</td></tr>
+  <tr><td><code>mutfric / batheq</code></td><td>0 / 0</td><td>lane friction → heat; bath occupation w̄=heat&gt;&gt;N fixed point (1:1 winding↔heat, audited)</td></tr>
+  <tr><td><code>heat_pump / pump_carnot / heat_flow</code></td><td>0 / 0 / 0</td><td>bondPar-polarized battery; Carnot pump (η=1−Tc/Th measured exact); pairwise conduction</td></tr>
+  <tr><td><code>mode_ledger</code></td><td>0</td><td>incipNu = full mode frequency; off-resonant arrivals reflect whole; TTL → radiation (detailed balance)</td></tr>
+  <tr><td><code>nusplit</code></td><td>0</td><td>conservative collision repartition of nu (Gibbs route to P(nu)~exp(−nu/μ))</td></tr>
+  <tr><td><code>rung_shift</code></td><td>2</td><td>off-shell mode sheds a rung at 1/2^N per tick</td></tr>
+  <tr><td><code>evap_shift / grav_rad</code></td><td>0 / 0</td><td>bare-mass evaporation; surface-gravity multiplier (Hawking analog)</td></tr>
+  <tr><td><code>confine / confinevol</code></td><td>0 / 0</td><td>shelter protection for routed mass; baryon shelter volume rule</td></tr>
+</table>
+
+<h4>Gravity (well field)</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>well_diff / well_leak</code></td><td>104 / 10</td><td>Jacobi divisor (D=1/104) + leak (γ=2⁻¹⁰): Yukawa range ~3 cells</td></tr>
+  <tr><td><code>wellmode / welltune</code></td><td>0 / 512</td><td>0=Jacobi Yukawa; 1=eikonal cone, hop cost sets slope &amp; range</td></tr>
+  <tr><td><code>wellpush</code></td><td>0</td><td>volumetric field force: momentum += mass·slope&gt;&gt;N</td></tr>
+  <tr><td><code>lens</code></td><td>0</td><td>free-flight deflection down −∇well — gravitational lensing</td></tr>
+  <tr><td><code>attract</code></td><td>0</td><td>declined offers steer toward the densest neighbor (restoring bias)</td></tr>
+  <tr><td><code>core</code></td><td>0</td><td>repulsive core — excluded volume at/above the well threshold</td></tr>
+</table>
+
+<h4>Chirality, parity &amp; clocks</h4>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>rail_gate / rail_sigma</code></td><td>0 / 0</td><td>waveguide threshold (64 circulates {111} stream); crossing-section meter</td></tr>
+  <tr><td><code>par_flip / par_asym</code></td><td>0 / 128</td><td>in-flight helicity flip rate; forward/backward asymmetry (128 = symmetric)</td></tr>
+  <tr><td><code>phase_sync / phase_gate</code></td><td>1 / 0</td><td>Jacobi phase relaxation (10 iters); emission phase window</td></tr>
+  <tr><td><code>phase_adv</code></td><td>0</td><td>free-running clock advance on spare work headroom → localTime</td></tr>
+  <tr><td><code>offer_torque</code></td><td>0</td><td>standing-offer field torques the node clock (right-shift divisor)</td></tr>
+  <tr><td><code>proptime</code></td><td>0</td><td>proper-time budget — hopped cells skip next tick's internal decay (0.915× measured)</td></tr>
+  <tr><td><code>deflect_align</code></td><td>0</td><td>deflection alignment weight</td></tr>
+  <tr><td><code>res_emit</code></td><td>0</td><td>resonant emission nu=line (spectral closure)</td></tr>
 </table>
 
 <h2>6. Locked Constants</h2>
 <table>
   <tr><th>Constant</th><th>Value</th><th>Status</th></tr>
-  <tr><td>v/c</td><td>1.00 hop/tick</td><td>confirmed under locked rules</td></tr>
+  <tr><td>v/c</td><td>1.00 hop/tick</td><td>confirmed under locked rules — all packets, no dilation</td></tr>
+  <tr><td>offer phase law</td><td>op = nu·age mod 256; λ = 256/nu</td><td>measured exact (interferometer)</td></tr>
   <tr><td>dimer binding <span class="tag g">locked</span></td><td>+219 dd → 519 plateau</td><td>conserved (surplus toll)</td></tr>
-  <tr><td>mass:bond <span class="tag g">locked</span></td><td>≈1:3.4 (188/644)</td><td>flat 1000→5000t</td></tr>
-  <tr><td>fusion wall</td><td>256</td><td>pair-production threshold</td></tr>
-  <tr><td>string-break</td><td>≥12-node saturated tube</td><td>2·768+128=1664 exact ledger</td></tr>
+  <tr><td>mass:bond <span class="tag g">locked</span></td><td>≈1:3.4 (188/644)</td><td>flat 1000→5000t (rule floor 1:8)</td></tr>
+  <tr><td>fusion wall</td><td>256</td><td>pair-production threshold; mints mass + signed charge, launches</td></tr>
+  <tr><td>string-break</td><td>≥12-node saturated tube, head only</td><td>2·768+128 = 1664 exact ledger</td></tr>
   <tr><td>charge recoil</td><td>±8 (string-break) / ±75 (fusion)</td><td>process-dependent, not a quantum</td></tr>
+  <tr><td>mass clock rate</td><td>dτ/dt = m·cap·adv/16</td><td>exact at cap·adv=16, m=8..128</td></tr>
+  <tr><td>hop tax / dilation</td><td>0.915× / 0.750–0.751</td><td>linear in hop fraction (proptime + rel-link-1, measured)</td></tr>
+  <tr><td>twins divergence</td><td>22× under targeted congestion</td><td>localTime ledger</td></tr>
+  <tr><td>heat conduction</td><td>D = 9.3·2<sup>−shift</sup> cells²/tick</td><td>linear σ²(t); Carnot η exact</td></tr>
+  <tr><td>Einstein B</td><td>0.40 stim / line-quantum / tick</td><td>linear, intercept 0, off-resonant null</td></tr>
+  <tr><td>vacpol wave</td><td>~0.25 cells/tick on conduit</td><td>rings ±1600, ~1.6%/tick loss, endpoints reflect</td></tr>
+  <tr><td>contact burn (P/C/CP)</td><td>sign(q·bondPar)&lt;0 → 4|q| mass/60t</td><td>P,C maximal; CP preserved</td></tr>
+  <tr><td>EOS (committed wall)</td><td>P ≈ 8.97×10⁻⁵·ρ − 2.42</td><td>measured zoo; negative-intercept authored-wall boundary</td></tr>
   <tr><td>closed-box conservation <span class="tag g">audited</span></td><td>99.999% over 500t</td><td>vent=127 (designed h&gt;&gt;7 sink), dust=−5 register precision</td></tr>
 </table>
 
 <footer>
   <p>moore26.c — strictly conserved transaction ledger. See also
+  <a href="./moore26-paper1.html" style="color:var(--acc)">moore26-paper1.html</a>,
   <a href="./meso3-rules.html" style="color:var(--acc)">meso3-rules.html</a> and
-  <a href="../../transaction-ledger" style="color:var(--acc)">transaction-ledger.md</a>.</p>
+  <a href="../../moore26-constants" style="color:var(--acc)">moore26-constants.md</a>.</p>
 </footer>
 
 </div>
