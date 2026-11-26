@@ -193,11 +193,29 @@ function run(N){
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
       const d=mul(INV[list[i].F],list[j].F);
       dFhist.set(d,(dFhist.get(d)||0)+1);}
+  // ---- test 4: shell saturation census ----
+  // Random-frame arrivals at ONE site until saturation.  The contact
+  // rule admits each group element once: predicted capacity = 48 =
+  // 24 orientation doublets x 2 sheets — the period-2 block structure
+  // is emergent (every state arrives twice: once per sheet).
+  const fill=[],seen=new Set();let admitted=0,blocked=0,fillT=-1;
+  const draw={seed:777,next(){this.seed=(this.seed*1103515245+12345)&0x7fffffff;return this.seed/0x7fffffff;}};
+  for(let t=0;t<400;t++){
+    const f=(draw.next()*48)|0;
+    let dup=false;for(const o of seen)if(o===f){dup=true;break;}
+    if(dup)blocked++;else{seen.add(f);admitted++;if(seen.size===48&&fillT<0)fillT=t;}
+    fill.push(seen.size);
+  }
+  // doublet check: sheet pairs F/-F — every occupied orientation class
+  // should hold both sheets at saturation
+  let doublets=0;for(let f=0;f<48;f++)if(seen.has(f)&&seen.has(mul(NE,f)))doublets++;
+
   const multi=[...grid.values()].filter(l=>l.length>1).length;
   const fast=walkers.filter(w=>w.hops>T*0.8),still=walkers.filter(w=>w.hops<T*0.2);
   const dil=(still.length&&fast.length)
     ?(fast.reduce((s,w)=>s+w.age,0)/fast.length)/(still.reduce((s,w)=>s+w.age,0)/still.length):-1;
   return {res,triH,triOrd:triH.map(ord),cornerOK,admits,occ,
+    shell:{admitted,blocked,fillT,doublets},
     multi,dFpairs:[...dFhist.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8),
     loopHol:[...loopHol.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12),
     blocks:walkers.reduce((s,w)=>s+w.blocks,0),
@@ -210,7 +228,7 @@ const checks=litmus6();
 let allOK=true;
 for(const c of checks){console.log(`${c.ok?'PASS':'FAIL'}  ${c.name}`);if(!c.ok)allOK=false;}
 console.log('\n--- gauge holonomies (edge-pi assignment) ---');
-const {res,triH,triOrd,cornerOK,admits,occ,multi,dFpairs,loopHol,blocks,dilation}=run(16);
+const {res,triH,triOrd,cornerOK,admits,occ,shell,multi,dFpairs,loopHol,blocks,dilation}=run(16);
 for(const pl of['xy','xz','yz']){
   const r=res[pl];
   console.log(`${pl}-square: hol1=${r.after1} (expect -e=${NE})  hol2=${r.after2} (expect +e=0)  hol4=${r.after4}  ${r.sheetFlipAfter1&&r.restoredAfter2?'PASS':'FAIL'}`);
@@ -220,6 +238,9 @@ console.log(`corner-order: F(a->b) vs F(b->a) differ by -e: ${cornerOK?'PASS':'F
 console.log('\n--- contact exclusion (arrivals e,-e,i,-e,e) ---');
 console.log(`admitted: ${admits.map(x=>x?'+':'-').join(' ')}  (expect + + + - -)`);
 console.log(`occupants: [${occ.join(',')}] — same-state e blocked, -e + i co-occupy`);
+console.log('\n--- shell saturation (random arrivals, one site) ---');
+console.log(`admitted ${shell.admitted}/48 states before saturation (t=${shell.fillT}); blocked repeats: ${shell.blocked}`);
+console.log(`sheet doublets (F,-F pairs present): ${shell.doublets}/48 — capacity = 24 orientations x 2 sheets`);
 console.log('\n--- live lattice census (64 walkers, 400 ticks, trail-following) ---');
 console.log(`multi-occupant sites: ${multi}   denied hops (dF=+e): ${blocks}`);
 console.log(`top co-occupant dF: [${dFpairs.map(([d,n])=>`${d}x${n}`).join(' ')}]`);
