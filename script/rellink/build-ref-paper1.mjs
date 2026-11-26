@@ -62,12 +62,12 @@ function figOdometer(){ // §3.4/§6.4 — two one-way odometers
   sMean.forEach((s,i)=>{if(s==null)return;
     const top=160-s/6*120;
     p+=`<rect x="${X(i)-10}" y="${top}" width="20" height="${s/6*120}" fill="${V.warn}" fill-opacity=".75"/>`
-      +txt(X(i),top+12,s+'k','middle',V.ink);});
+      +txt(X(i),top+12,s+'k','middle','var(--bg)');});
   p+=depths.map((d,i)=>txt(X(i),172,d,'middle')).join('')
     +txt(390,36,'unload: sSum','end',V.bad)
     +txt(390,50,'3.47M → 4.94M','end',V.bad)
     +`<line x1="340" y1="140" x2="340" y2="60" stroke="${V.bad}" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#ah)"/>`
-    +`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 5 L3 0 L6 5 Z" fill="${V.bad}"/></marker></defs>`;
+    +`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="${V.bad}"/></marker></defs>`;
   p+='</svg>';
   const regs=[['kick',0.75,V.bad],['decel',0.16,V.warn],['coast',0.03,V.good]];
   const BW=r=>r/0.8*245;        // bar px scale — keeps value labels in frame
