@@ -66,11 +66,25 @@ function litmus6(){
 const EDGES=[[1,1,0],[-1,-1,0],[1,-1,0],[-1,1,0],
              [1,0,1],[-1,0,-1],[1,0,-1],[-1,0,1],
              [0,1,1],[0,-1,-1],[0,1,-1],[0,-1,1]];
+// edge-π gauge: direction c carries the 180°-rotation lift about ITS
+// OWN axis (c -> element (±u±v)/sqrt2).  Opposite directions are
+// automatically inverses (conj = -q), so backtracking restores F
+// for free.  Square plaquette products = group commutator [q_a,q_b]
+// = -e in every plane — the spec's "flip per circuit / flush on
+// second" falls out of hop-level composition.
+const GAUGE=[36,39,37,38, 40,43,41,42, 44,47,45,46];
 // square plaquette move programs (CCW orientation) per plane
 const PLAQ={
   xy:[[1,1,0],[-1,1,0],[-1,-1,0],[1,-1,0]],
   xz:[[1,0,1],[-1,0,1],[-1,0,-1],[1,0,-1]],
   yz:[[0,1,1],[0,-1,1],[0,-1,-1],[0,1,-1]]};
+// a {111}-family triangular plaquette (the other minimal FCC loop)
+const TRIS=[
+  [[1,1,0],[-1,0,1],[0,-1,-1]],
+  [[1,1,0],[0,-1,1],[-1,0,-1]]];
+const edgeIdx=v=>{for(let i=0;i<12;i++)if(EDGES[i][0]===v[0]&&EDGES[i][1]===v[1]&&EDGES[i][2]===v[2])return i;return -1;};
+// holonomy of a hop path = product of edge elements, left to right
+const holo=path=>{let f=0;for(const mv of path)f=mul(f,GAUGE[edgeIdx(mv)]);return f;};
 
 // ---------- walkers: position + frame + tick-budget ----------
 function run(N){
@@ -80,24 +94,26 @@ function run(N){
   const put=w=>{const k=key(...w.p);(grid.get(k)||grid.set(k,[]).get(k)).push(w);};
   const del=w=>{const k=key(...w.p);const a=grid.get(k);const i=a.indexOf(w);if(i>=0)a.splice(i,1);};
 
-  // ---- test 1: plaquette circuit sheet-flush ----
-  // walker executes CCW square in plane; each completed loop applies gen.
+  // ---- test 1: gauge holonomies — hop-composed, not scripted ----
+  // the walker's F accumulates per hop via GAUGE[edge]; a closed
+  // circuit's net update = product of its edge elements.
   const res={};
   for(const plane of['xy','xz','yz']){
-    const w={p:[4,4,4],F:0};
-    const sheets=[];
-    for(let loop=0;loop<4;loop++){
-      for(const mv of PLAQ[plane]){
-        w.p=[w.p[0]+mv[0],w.p[1]+mv[1],w.p[2]+mv[2]];
-      }
-      w.F=mul(w.F,GEN[plane]);                 // completed circuit -> generator
-      const dF=mul(INV[0],w.F);                // F0=e -> ΔF = F itself
-      sheets.push(dF);
-    }
-    res[plane]={after1:sheets[0],after2:sheets[1],after4:sheets[3],
-      period2:mul(NE,sheets[1])===sheets[0]===false && sheets[3]===0,
-      sheetFlipAfter2:sheets[1]===NE};
+    const h1=holo(PLAQ[plane]);
+    const h2=mul(h1,h1), h4=mul(h2,h2);
+    res[plane]={after1:h1,after2:h2,after4:h4,
+      sheetFlipAfter1:h1===NE,restoredAfter2:h2===0};
   }
+  // triangle family — {111} loops give a different holonomy class
+  const triH=TRIS.map(t=>holo(t));
+  const ord=g=>{let n=1,f=g;while(f!==0){f=mul(f,g);n++;if(n>16)return -1;}return n;};
+  // ---- test 1b: corner-order conjugacy ----
+  // paths a->b and b->a share start+end (diagonal around one vertex)
+  // but arrive in conjugate sheets: their frames differ by -e.
+  const a=edgeIdx([1,1,0]),b=edgeIdx([-1,1,0]);
+  const fab=mul(GAUGE[a],GAUGE[b]), fba=mul(GAUGE[b],GAUGE[a]);
+  const cornerOK=(mul(INV[fab],fba)===NE||mul(INV[fba],fab)===NE)
+    &&fab!==fba;
   // ---- test 2: exclusion at contact ----
   // three walkers onto one site: F=e (same state), F=-e (conjugate sheet),
   // F=i (different orientation) — occupancy rule: ΔF=+e blocks, else admit.
@@ -113,12 +129,79 @@ function run(N){
   const occ=[]; const admits=[];
   for(const f of inSeq){const ok=admit(f,occ);admits.push(ok);if(ok)occ.push(f);}
 
-  // ---- test 3: tick-budget dilation ----
-  // budget B=16 slots/tick shared: each hop costs h=4; internal cycle
-  // advances B-h*hops. Measure cycle rate vs hop rate.
-  const B=16,hc=4;
-  const cycle={}; for(const hr of[0,1,2,3,4])cycle[hr]=Math.max(0,B-hc*hr)/B;
-  return {res,admits,occ,cycle};
+  // ---- test 3: live lattice — trail-following walkers under budget ----
+  // Walkers hop one edge per tick (c=1).  Each hop writes trail on
+  // the traversed link; edge choice weights toward worn links —
+  // the medium's own history shepherds circuits toward closure.
+  // Exclusion runs at every arrival (contact rule, not a script).
+  // Tick-budget: hop costs h of B budget; leftover cycles 'age'.
+  const K=64, T=400, B=16, hc=4, bias=0.35;
+  const trail=new Map();                       // link -> cumulative wear
+  const lkey=(k,c)=>(k*12+c);                  // site-key x channel
+  const walkers=[];
+  for(let i=0;i<K;i++)
+    // unique sites, dense-packed in one corner; F unique per walker
+    walkers.push({p:[2+(i%(N-4)),2+(((i/(N-4))|0)%(N-4)),2+(((i/(N-4)/(N-4))|0)%(N-4))],
+      F:i%48, age:0, hops:0, blocks:0, trail8:[],
+      still:i%2===0, prevC:-1});               // half-pinned cohort
+  for(const w of walkers)put(w);
+  const dFhist=new Map();                      // co-occupant ΔF census
+  const loopHol=new Map();                     // emergent-loop holonomy census
+  let seedR=12345;const rnd=()=>{seedR=(seedR*1103515245+12345)&0x7fffffff;return seedR/0x7fffffff;};
+  for(let t=0;t<T;t++){
+    for(const w of walkers){
+      if(w.still){w.age+=1;continue;}          // pinned: full budget to internal
+      const k=key(...w.p);
+      // pick channel: cumulative link wear favored, incoming link
+      // excluded from the bonus (no authored U-turn)
+      let best=-1,bw=-1;
+      for(let c=0;c<12;c++){
+        if(c===w.prevC)continue;
+        const score=rnd()+bias*(trail.get(lkey(k,c))||0);
+        if(score>bw){bw=score;best=c;}
+      }
+      if(best<0)best=rnd()<0.5?w.prevC:rnd()*12|0; // all blocked/fallback
+      const e=EDGES[best];
+      const q=[wrap(w.p[0]+e[0]),wrap(w.p[1]+e[1]),wrap(w.p[2]+e[2])];
+      const k2=key(...q);
+      // contact exclusion: blocked if any co-occupant has ΔF=+e
+      const newF=mul(w.F,GAUGE[best]);
+      let blocked=false;
+      for(const ok_ of (grid.get(k2)||[]))
+        if(mul(INV[ok_.F],newF)===0){blocked=true;break;}
+      if(blocked){w.blocks++;w.age+=1;w.prevC=-1;continue;} // denied: full budget to internal
+      // admitted hop: move, update F, spend h budget, wear the link
+      del(w);w.p=q;w.F=newF;put(w);w.hops++;
+      trail.set(lkey(k,best),(trail.get(lkey(k,best))||0)+1);
+      trail.set(lkey(k2,best^1),(trail.get(lkey(k2,best^1))||0)+1);
+      w.prevC=best^1;                              // the return channel
+      w.age+=Math.max(0,B-hc)/B;
+      // loop census: revisiting a node inside an 8-hop window = a
+      // completed circuit; its holonomy = F_entry^-1 · F_now — read
+      // straight off the walker's own frame history, no pair table.
+      w.trail8.push({k:k2,F:w.F});if(w.trail8.length>8)w.trail8.shift();
+      const first=w.trail8.findIndex(e2=>e2.k===k2);
+      if(first>=0&&first<w.trail8.length-1){
+        const len=w.trail8.length-1-first;
+        const hol=mul(INV[w.trail8[first].F],w.F);
+        loopHol.set(`${len}:${hol}`,(loopHol.get(`${len}:${hol}`)||0)+1);
+      }
+    }
+  }
+  // co-occupant census: for every multi-occupant site, the ΔF histogram
+  for(const [,list] of grid)if(list.length>1)
+    for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+      const d=mul(INV[list[i].F],list[j].F);
+      dFhist.set(d,(dFhist.get(d)||0)+1);}
+  const multi=[...grid.values()].filter(l=>l.length>1).length;
+  const fast=walkers.filter(w=>w.hops>T*0.8),still=walkers.filter(w=>w.hops<T*0.2);
+  const dil=(still.length&&fast.length)
+    ?(fast.reduce((s,w)=>s+w.age,0)/fast.length)/(still.reduce((s,w)=>s+w.age,0)/still.length):-1;
+  return {res,triH,triOrd:triH.map(ord),cornerOK,admits,occ,
+    multi,dFpairs:[...dFhist.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8),
+    loopHol:[...loopHol.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12),
+    blocks:walkers.reduce((s,w)=>s+w.blocks,0),
+    dilation:{fastN:fast.length,stillN:still.length,rate:dil}};
 }
 
 // ---------- run ----------
@@ -126,15 +209,20 @@ console.log('=== rel-link-1 : 2O frame testbed ===');
 const checks=litmus6();
 let allOK=true;
 for(const c of checks){console.log(`${c.ok?'PASS':'FAIL'}  ${c.name}`);if(!c.ok)allOK=false;}
-console.log('\n--- plaquette circuit flush (period-2 sheet) ---');
-const {res,admits,occ,cycle}=run(16);
+console.log('\n--- gauge holonomies (edge-pi assignment) ---');
+const {res,triH,triOrd,cornerOK,admits,occ,multi,dFpairs,loopHol,blocks,dilation}=run(16);
 for(const pl of['xy','xz','yz']){
   const r=res[pl];
-  console.log(`${pl}: after 1 circuit dF=${r.after1} (=gen ${GEN[pl]})  after2 dF=${r.after2} (-e=${NE})  after4 dF=${r.after4}  sheetFlush=${r.sheetFlipAfter2?'PASS':'FAIL'}`);
+  console.log(`${pl}-square: hol1=${r.after1} (expect -e=${NE})  hol2=${r.after2} (expect +e=0)  hol4=${r.after4}  ${r.sheetFlipAfter1&&r.restoredAfter2?'PASS':'FAIL'}`);
 }
+console.log(`triangles: hols=[${triH}]  orders=[${triOrd}] (order-4: flip after 2, flush after 4 — different holonomy class than squares)`);
+console.log(`corner-order: F(a->b) vs F(b->a) differ by -e: ${cornerOK?'PASS':'FAIL'}`);
 console.log('\n--- contact exclusion (arrivals e,-e,i,-e,e) ---');
-console.log(`admitted: ${admits.map(a=>a?'+':'-').join(' ')}  (expect + + + - -)`);
+console.log(`admitted: ${admits.map(x=>x?'+':'-').join(' ')}  (expect + + + - -)`);
 console.log(`occupants: [${occ.join(',')}] — same-state e blocked, -e + i co-occupy`);
-console.log('\n--- tick-budget dilation (B=16, hop cost 4) ---');
-for(const hr in cycle)console.log(`hop_rate=${hr}/tick -> internal cycle ${(cycle[hr]*100).toFixed(0)}% (${cycle[hr].toFixed(3)})`);
+console.log('\n--- live lattice census (64 walkers, 400 ticks, trail-following) ---');
+console.log(`multi-occupant sites: ${multi}   denied hops (dF=+e): ${blocks}`);
+console.log(`top co-occupant dF: [${dFpairs.map(([d,n])=>`${d}x${n}`).join(' ')}]`);
+console.log(`emergent-loop holonomies (len:el -> count): [${loopHol.map(([k2,n])=>`${k2}x${n}`).join(' ')}]`);
+console.log(`dilation: fast(${dilation.fastN}) vs still(${dilation.stillN}) walkers -> age ratio ${dilation.rate.toFixed(3)} (theory 0.75 at B=16,h=4)`);
 console.log(`\nGROUP: ${allOK?'all litmus-6 identities hold':'FAILURES — see above'}`);
