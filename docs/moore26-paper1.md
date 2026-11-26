@@ -500,6 +500,14 @@ a non-factorizable degree of freedom rather than scale alone.
     falls out of group arithmetic for free — no authored
     composition rule.  Single-particle 4π spinor structure
     achievable; still per-site, still not the multi-body book.
+  - *Coverage ledger — the four spinor jobs*: (i) Z2 double-
+    cover: covered mechanically (frame, not tag); (ii) two-per-
+    mode pairing: covered via group-center exclusion —
+    volumetric capacity, not exchange interference; (iii)
+    continuous SU(2) rotation: partial — 24 discrete non-
+    commuting orientations, not the Bloch sphere; (iv)
+    chirality/boosts: uncovered — no Lorentz mixing on this
+    substrate class (see tick-budget lever below).
   - *Shell ladder = irrep dimensions*: 2O has 3 spinor irreps
     (Γ6,Γ7 = 2D; Γ8 = 4D) — bound modes organized by irrep get
     capacities {2,2,4} = a period-8 fermionic block WITHOUT an
@@ -522,6 +530,31 @@ a non-factorizable degree of freedom rather than scale alone.
     geometric degeneracy (irrep dims {2,2,4}) from occupied
     filling — the capacity rule ΔF=+e repels / ΔF=-e pairs is
     the dynamical observable, not the degeneracy itself.
+  - *Tick-budget coupling* (the velocity-dilation lever): if a
+    body's per-tick slot budget B is shared between spatial
+    hops (cost h each) and internal frame cycling, internal
+    rate ~ max(0, B − h·hop_rate) — motion taxes the clock,
+    the honest CA version of dilation.  moore26's glide probe
+    measured the opposite regime (drift free, phase a work-
+    odometer); rel-link-1 can choose shared bandwidth by
+    design.  Watch the floor: hop_rate ≥ B/h stalls or freezes
+    the packet — decide which before building.
+  - *Decay at the string-break scale*: moore26's Phase-7
+    fracture already fires at len ≥ 12 nodes ≈ 1.2 fm — the
+    physical QCD string-breaking band — with conserved
+    endpoint mass (drain−128)/2, recoil, and the q/qbar
+    charge signature.  Attribution check (resolved):
+    len>=12 is a literal inside a 16-step trace cap
+    (moore26.c:5599) — a tuned macro-threshold, not derived
+    from incipient reach or offer lifetime; the physics
+    (integrated saturated winding = macro-tension) is real
+    but the number is chosen.  For rel-link-1 the twist-
+    buffer analog is phase-lock rupture: a tube whose
+    round-trip buffer sync exceeds coherence time sheds
+    twist by nucleating an opposite-sheet pair mid-tube —
+    threshold string-break, not memoryless half-life
+    (exponential decay needs foam-kick metastability);
+    daughter ejection along the tube axis falls out free.
   - *Register consolidation*: phase bit-8 + scarPar + bondPar
     were fragments of one missing frame — the full register is
     2Oh (orientation x sheet x handedness, 96 states).
