@@ -81,7 +81,7 @@ endpoint land in conjugate sheets.
 
 ### Tick-budget dilation (MEASURED)
 
-Age ratio of fast (30 hops) vs still (32) populations:
+Age ratio of fast (30) vs still (32) walker populations:
 **0.751** vs theory 0.750 at B=16, h=4 — linear authored
 dilation, the CA-honest version.
 
@@ -189,3 +189,10 @@ Also recorded: `moore26`'s `phase`/`bondPar`/`scarPar`
 fragments are shards of the missing full frame — the
 consolidated register is **2Oh** (orientation × sheet ×
 handedness, 96 states) for a future engine-side build.
+Convention note for that build: adjoining inversion to 2O
+gives the crystallographic double group **O_h^D = 2O × C2**
+when P commutes with rotations and P²=+1 (splitting
+{Γ6,Γ7,Γ8} into even/odd g/u parity pairs); relativistic
+Pin±(3) lifts instead choose reflections squaring to ±1 —
+name the choice up front so the 2Oh Cayley table is
+unambiguous.
