@@ -400,7 +400,11 @@ floor — uniform drift is *free*. The phase register is a
 *work-odometer*, not a velocity meter: it counts work done on
 the body, and its only coupling runs the wrong direction for
 Lorentz. No path record, no holonomy: registers are
-endpoint- and activity-determined.
+endpoint- and activity-determined. The one motion coupling
+that does exist is authored, not emergent: `qPropTime`/`spent`
+gates internal decay on the hop flag — a kicked bare cell
+decays at 0.915× still (15% hop fraction, linear not
+Lorentzian; see §7 Paper 2 note).
 
 ## 7. Discussion: The `NodeState[N]` Wall & Paper 2 Handoff
 
@@ -465,206 +469,23 @@ a non-factorizable degree of freedom rather than scale alone.
   on the hop flag — a kicked bare cell decays at 0.915× a
   still cell (15% hop fraction, linear not Lorentzian) —
   a declared lever on decay rates, not a velocity law.
-- Paper 3 spec — `rel-link-1` (locked): a standalone edge-first
-  toy substrate (plain JS/Python, 16³–24³, moore26 untouched as
-  baseline) carrying three new register classes:
-  - *Link trail state* (`trail_phase`, `trail_age`, `strain` on
-    `e_ij`): transport modifies the medium locally; trails relax.
-  - *Sheet register* (`s ∈ {±1}`): a twist-buffer, not a tag —
-    flips on completing a signed circuit around a vertex's
-    link neighborhood (square plaquettes: −e per circuit,
-    order-2 carrier; triangles are a different holonomy
-    class — order-4, geometry-dependent); a second circuit
-    flushes the buffer (Z2, never a counter — the anyon
-    failure mode is an accumulating winding tally). Sheet
-    identity is relative-by-construction:
-    "in buffer A" means only "same buffer as the partner" —
-    which is why rel_parity is the physical observable, not s.
-    Authored holonomy by rule; the falsifiable content is
-    whether s survives dynamics and drives `(+,−)` co-occupancy
-    vs `(+,+)` rejection + filling ladders. Interactions MUST
-    read buffer identity (same-buffer clashes, cross-buffer
-    pairs) or the buffer is bit-8 again. No −1 exchange-sign
-    claim: the buffer gives the Z2 label; the −1 is a
-    composition law over histories — a second ingredient no
-    site/link register holds.
-  - *Relational bond* (`rel_parity = s_i·s_j ∈ {±1}` on `(i,j)`):
-    the first pair-property register in the architecture —
-    falls out of buffer semantics for free ("do these two
-    histories share a buffer?"). Opposite-sheet co-occupies
-    without neutralization; same-sheet contends/deflects.
-  - *Axis structure*: axis-indexed LOADING, one SHARED sheet
-    buffer — a circuit in the xy plane loads via the z
-    generator, xz via y, yz via x, and every generator squares
-    to the same −1 (quaternionic i²=j²=k²=−1).  Independent
-    per-axis buffers give (Z2)³ = scarPar's chirality book —
-    the wrong group, a vector record not a double cover.
-  - *Mechanism — the 48-state frame, edge-π gauge (built)*:
-    F ∈ 2O = (24 FCC orientations)×Z2, a finite subgroup of
-    SU(2) containing i,j,k.  Each of the 12 edge directions
-    carries its own 180°-rotation lift (dir (1,1,0) →
-    (i+j)/√2) — opposite directions are automatically
-    inverses, so backtracking restores F for free and a hop
-    is one O(1) Cayley lookup.  The two period structures
-    land on DIFFERENT carriers — they cannot share a loop:
-    square plaquettes are order-2 carriers (commutator
-    [q_a,q_b] = −e — one circuit flips the sheet, a second
-    flushes; 360°→−1, 720°→+1, the physically right spinor
-    map), while order-4 anticommutation lives on 2-hop
-    corner orderings (a→b vs b→a to the same endpoint
-    differ by −e — conjugate sheets are literally the two
-    ways around a vertex) and on {111} triangular
-    plaquettes (edge-π holonomies — a geometry-dependent
-    gauge curvature, not a uniform rule).  An order-2
-    central element commutes with everything, so asking a
-    single plaquette for both flip AND anticommutation was
-    an algebraic impossibility — the gauge assigns each
-    property to its actual carrier.  Single-particle 4π
-    spinor structure achieved; still per-site, still not
-    the multi-body book.
-  - *Coverage ledger — the four spinor jobs*: (i) Z2 double-
-    cover: covered mechanically (frame, not tag); (ii) two-per-
-    mode pairing: covered via group-center exclusion —
-    volumetric capacity, not exchange interference; (iii)
-    continuous SU(2) rotation: partial — 24 discrete non-
-    commuting orientations, not the Bloch sphere; (iv)
-    chirality/boosts: uncovered — no Lorentz mixing on this
-    substrate class (see tick-budget lever below).
-  - *Shell ladder = irrep dimensions*: 2O has 3 spinor irreps
-    (Γ6,Γ7 = 2D; Γ8 = 4D) — bound modes organized by irrep get
-    capacities {2,2,4} = a period-8 fermionic block WITHOUT an
-    authored shell table (Γ8 = the real j=3/2 cubic quartet).
-  - *Exclusion = group center, not a flag*: on meeting, compute
-    relative frame ΔF = F1^{-1}·F2; ΔF=+e -> identical state ->
-    blocked; ΔF=-e -> antipodal sheet -> co-occupy.  The
-    group's own center defines sameness — derived, not declared.
-  - *Naming convention*: mechanics in networking ontology —
-    links carry trail/wear state, lanes/slots contend, routing
-    is circuit composition.  2O/spinor vocabulary ONLY where
-    it names a falsifiable claim (period-2 circuit flip,
-    cross-plane anticommutation, group-center sameness) —
-    the group theory is the prediction, not a picture.
-  - *Scope — strictly local baseline*: the build carries NO
-    relational register.  Frames live on excitations/nodes;
-    exclusion computes ΔF = F1^{-1}F2 at the contact point
-    with zero pair bookkeeping.  Litmus #6 (anticommutation)
-    is a Cayley-table identity — needs nothing relational.
-    Arm B (deferred): put F on the BOND — rel_parity ∈ 2O
-    (48-valued joint orientation) is the first group-valued
-    non-factorizable book — run only after the local
-    baseline lands, so its measured delta IS the answer to
-    "what does a relational register add?": litmus #5's
-    separation fork belongs to Arm B.
-  - *Build checks*: (a) DONE — 48×48 Cayley table + inv[48]
-    precomputed from quaternion units; every tick is an O(1)
-    integer lookup, litmus #6 verified as table identity;
-    (b) LOCAL arm measured — litmus #5 via conduit-carried
-    covariant frame: a non-central bond ΔF=k minted at contact,
-    members separating along a worn trail of live link records
-    (last-traversal element + decay).  Relative frame computed
-    STRICTLY by multiplying stored transporters along the
-    physical chain F1^{-1}·(Πu_link)·F2 — while the conduit
-    lives the product is exact (matched g_B^{-1}·g_A every
-    coherent tick; ΔF_cov = g_A^{-1}·k·g_A, diverging from the
-    inert non-local ruler F1^{-1}F2 as frames evolve).
-    Decoherence = conduit failure, not fidelity loss — two
-    channels: decay gaps (low traffic can't re-wear the tail;
-    first break ~sep 18 at τ=15) vs scrambling (heavy traffic
-    overwrites transporters ~every reverse crossing; sep 26 at
-    64 roamers).  Traffic is double-edged: at τ=15 raising
-    roamers 8→64 EXTENDED coherence 50→129 ticks by refreshing
-    the corridor even as scrambles grew.  L_coh = conduit
-    lifetime vs separation rate; bond persistence beyond it is
-    undefined locally.  Arm B (relational rel_parity ∈ 2O book)
-    remains deferred — its measured delta is now "what a pair
-    register adds beyond a maintained conduit";
-    (c) measured — capacity rule ΔF=+e repels / ΔF=−e pairs
-    fills a site to exactly 48 = 24 orientations × 2 sheets;
-    trap fill-order probe (5 seeds): arrival spacing uniform
-    (medGap ~15±4 vs ~16 uniform; ΔF=−e channel at exactly
-    the uniform ~2%) — NO mode-ordering signature.  The
-    {2,2,4} irrep ladder provably needs a bound-mode
-    spectrum (energy/orbit labels), not just the frame +
-    contact rule; (d) MEASURED — the bound-mode spectrum
-    test on the 12-vertex cuboctahedral shell (perimeter
-    edges ARE FCC edges): a quaternion spinor psi_x ~ C^2
-    per site, hopping transports by the edge-pi gauge via
-    left-mult (pure-imaginary U => Hermiticity free,
-    asymmetry exactly 0).  Scalar control: degeneracies
-    {2,6,6,10} = ordinary-irrep multiplicities.  2O-gauged:
-    SIX levels ALL at complex multiplicity exactly 4
-    (24 = 6x4 — Gamma8-class spinor multiplets, none at
-    ordinary-irrep multiplicity); eigenvalues split the
-    scalar {0,2,4,6} ladder into 4+-2sqrt3-type twisted
-    values {1.268, 2, 3.268, 4.732, 6, 6.732}.  Dynamics
-    check: the local wave update on the shell resolves all
-    six lines — FFT peaks match acos(1-a*lam/2) predictions
-    within bin width.  13-site refinement (core vertex +
-    radial edge-pi bonds, w=2 — a core spinor is pure
-    Gamma6 by Schur, so radial coupling probes only the
-    shell's Gamma6 modes): the accidental Gamma6+Gamma7
-    degeneracies split — measured 3 doublets (Gamma6) +
-    2 pinned doublets (Gamma7 at 4+w+-2 = {4,8}) + 4
-    quartets (Gamma8 at 4+w+-(1+sqrt3), 4+w+-(sqrt3-1) —
-    all matched to 4 decimals).  26 = 3x2+2x2+4x4: the
-    full {2,2,4} ladder resolved, all 9 spectral lines
-    recovered from local tick evolution (FFT <1%).  The
-    {2,4}-capacity structure IS realized once modes are
-    defined wave-mechanically — capacity lives in the
-    eigenmode basis, not the element basis (why the
-    fill-order probe was blind).
-  - *Tick-budget coupling* (the velocity-dilation lever): if a
-    body's per-tick slot budget B is shared between spatial
-    hops (cost h each) and internal frame cycling, internal
-    rate ~ max(0, B − h·hop_rate) — motion taxes the clock,
-    the honest CA version of dilation.  moore26's glide probe
-    measured the opposite regime (drift free, phase a work-
-    odometer); rel-link-1 can choose shared bandwidth by
-    design.  Watch the floor: hop_rate ≥ B/h stalls or freezes
-    the packet — decide which before building.
-  - *Decay at the string-break scale*: moore26's Phase-7
-    fracture already fires at len ≥ 12 nodes ≈ 1.2 fm — the
-    physical QCD string-breaking band — with conserved
-    endpoint mass (drain−128)/2, recoil, and the q/qbar
-    charge signature.  Attribution check (resolved):
-    len>=12 is a literal inside a 16-step trace cap
-    (moore26.c:5599) — a tuned macro-threshold, not derived
-    from incipient reach or offer lifetime; the physics
-    (integrated saturated winding = macro-tension) is real
-    but the number is chosen.  For rel-link-1 the twist-
-    buffer analog is phase-lock rupture: a tube whose
-    round-trip buffer sync exceeds coherence time sheds
-    twist by nucleating an opposite-sheet pair mid-tube —
-    threshold string-break, not memoryless half-life
-    (exponential decay needs foam-kick metastability);
-    daughter ejection along the tube axis falls out free.
-  - *Register consolidation*: phase bit-8 + scarPar + bondPar
-    were fragments of one missing frame — the full register is
-    2Oh (orientation x sheet x handedness, 96 states).
-  - *Litmus #5 — bond fate under separation* (the locality
-    boundary): dies → strictly local CA, LHV; copies/migrates
-    to members → factorizable, still LHV; persists across
-    distance → explicit non-local bookkeeping — labeled as
-    such, no longer a local CA.  LOCAL arm measured (conduit
-    version): the bond survives separation ONLY while a
-    physical link-trail conduit connects the members — the
-    shared invariant is channel-borne, and its reach L_coh is
-    a conduit-lifetime question (decay vs traffic), not a
-    transport-fidelity one (product exact while intact).
-  - *Litmus #6 — cross-axis composition* (the group test —
-    VERIFIED): frame generators anticommute by the shared
-    −1 — i·j = (−e)j·i for all plane pairs — a Cayley-table
-    identity, all checks PASS at build.  On the lattice the
-    order-4 carrier is path ORDER around a vertex: a→b vs
-    b→a arrive at the same site in conjugate sheets
-    (ΔF = −e) — co-occupancy emerges where same-order
-    arrivals contend.  Full circuits are order-2 carriers
-    (square = −e, commutes trivially) and cannot express
-    anticommutation; commuting would mean independent
-    parity bits = scarPar again.
-  Precedent: the charge-sign admission law already implements
-  same-label-decline/opposite-admit — shells need
-  opposite-sheet *co-occupancy* without neutralization.
+- Paper 3 — `rel-link-1` local baseline (COMPLETE, frozen at
+  `be2de9a`): the standalone edge-first toy substrate (plain JS,
+  16³ FCC, moore26 untouched as baseline) was built and every
+  axis measured — 2O frame + edge-π gauge, group-center
+  exclusion saturating at 48 = 24×2, tick-budget dilation 0.751,
+  conduit-carried bonds (local Litmus #5: transport exact while
+  the link chain lives; `L_coh` a lifetime not fidelity
+  question), fill-order honest negative, and the gauged
+  wave-mode spectrum resolving the full {2,2,4} spinor-irrep
+  ladder ({2,4} shell → 3Γ6+2Γ7+4Γ8 on the 13-site ball, all
+  lines recovered from local tick evolution).  Capacity is a
+  spectral property, not a booking property; bonds are
+  channel-borne — those are the measured local answers.  Full
+  record: [rel-link-1 checkpoint](/rel-link-1-findings).
+  Arm B (relational `rel_parity ∈ 2O` book) is parked — the
+  local ceiling it would be measured against is now
+  characterized.
 - Bell closing arm — `bell-internal-switch.mjs` (CLOSED):
   internally generated settings — chaotic quasar zones latch
   (i,j) inside the lattice; shared-past thermalization sweep
