@@ -516,10 +516,23 @@ a non-factorizable degree of freedom rather than scale alone.
     relative frame ΔF = F1^{-1}·F2; ΔF=+e -> identical state ->
     blocked; ΔF=-e -> antipodal sheet -> co-occupy.  The
     group's own center defines sameness — derived, not declared.
-  - *Relational upgrade*: put F on the BOND — rel_parity ∈ 2O
+  - *Naming convention*: mechanics in networking ontology —
+    links carry trail/wear state, lanes/slots contend, routing
+    is circuit composition.  2O/spinor vocabulary ONLY where
+    it names a falsifiable claim (period-2 circuit flip,
+    cross-plane anticommutation, group-center sameness) —
+    the group theory is the prediction, not a picture.
+  - *Scope — strictly local baseline*: the build carries NO
+    relational register.  Frames live on excitations/nodes;
+    exclusion computes ΔF = F1^{-1}F2 at the contact point
+    with zero pair bookkeeping.  Litmus #6 (anticommutation)
+    is a Cayley-table identity — needs nothing relational.
+    Arm B (deferred): put F on the BOND — rel_parity ∈ 2O
     (48-valued joint orientation) is the first group-valued
-    non-factorizable book: relative orientation is a property
-    of the pair, not either member.
+    non-factorizable book — run only after the local
+    baseline lands, so its measured delta IS the answer to
+    "what does a relational register add?": litmus #5's
+    separation fork belongs to Arm B.
   - *Build checks* (locked): (a) precompute the 48x48 Cayley
     table + inv[48] from quaternion units at init — every tick
     is O(1) integer lookup, litmus #6 is a table identity;
