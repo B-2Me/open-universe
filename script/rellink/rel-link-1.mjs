@@ -401,13 +401,15 @@ function run(N){
     [q[1],q[0],-q[3],q[2]],
     [q[2],q[3],q[0],-q[1]],
     [q[3],-q[2],q[1],q[0]]];
-  const mkOp=(useGauge)=>{
-    const M=Array.from({length:48},()=>new Float64Array(48));
-    for(let x=0;x<12;x++){
-      for(let r=0;r<4;r++)M[4*x+r][4*x+r]=sAdj[x].length;
-      for(const {j,c} of sAdj[x]){
-        const U=Lq(useGauge?EL[GAUGE[c]]:[1,0,0,0]);
-        for(let r=0;r<4;r++)for(let s=0;s<4;s++)M[4*x+r][4*j+s]-=U[r][s];
+  // weighted adjacency builder; edge records {j,c,w=1}
+  const mkOp=(adj,useGauge)=>{
+    const n=adj.length;
+    const M=Array.from({length:4*n},()=>new Float64Array(4*n));
+    for(let x=0;x<n;x++){
+      for(let r=0;r<4;r++)M[4*x+r][4*x+r]=adj[x].reduce((s,o)=>s+(o.w||1),0);
+      for(const {j,c,w} of adj[x]){
+        const U=Lq(useGauge?EL[GAUGE[c]]:[1,0,0,0]),ww=w||1;
+        for(let r=0;r<4;r++)for(let s=0;s<4;s++)M[4*x+r][4*j+s]-=ww*U[r][s];
       }
     }
     return M;
@@ -437,39 +439,58 @@ function run(N){
       while(j<ev.length&&Math.abs(ev[j]-ev[i])<1e-6*(1+Math.abs(ev[i])))j++;
       out.push([ev.slice(i,j).reduce((s,v)=>s+v,0)/(j-i),j-i]);i=j;}
     return out;};
-  const Msc=mkOp(false),Mga=mkOp(true);
+  const Msc=mkOp(sAdj,false),Mga=mkOp(sAdj,true);
   // symmetry check on the gauged operator
   let asym=0;
   for(let i=0;i<48;i++)for(let j=0;j<48;j++)asym=Math.max(asym,Math.abs(Mga[i][j]-Mga[j][i]));
   const evSc=cluster(eig(Msc)),evGa=cluster(eig(Mga));
-  // dynamics check: gauged wave on the shell, FFT at probe site 0
-  const alpha=0.2,T7=2048;
-  let cur=SHELL.map(()=>[rnd()-.5,rnd()-.5,rnd()-.5,rnd()-.5]);
-  let prev=cur.map(v=>v.slice());
-  const series=[];
-  for(let t=0;t<T7;t++){
-    const nxt=cur.map((psi,x)=>{
-      const acc=[4*psi[0],4*psi[1],4*psi[2],4*psi[3]];
-      for(const {j,c} of sAdj[x]){
-        const U=Lq(EL[GAUGE[c]]),pb=cur[j];
-        for(let r=0;r<4;r++){
-          let s2=0;for(let s=0;s<4;s++)s2+=U[r][s]*pb[s];
-          acc[r]-=s2;}
-      }
-      return psi.map((v,r)=>2*v-prev[x][r]-alpha*acc[r]);
-    });
-    prev=cur;cur=nxt;
-    series.push(cur[0][0]);
+  // 13-site ball: central core vertex coupled radially to all 12 shell
+  // sites with the same edge-pi elements, weight W.  A core spinor is a
+  // pure Gamma6 by Schur — it probes only the shell's Gamma6 modes and
+  // splits the Gamma6+Gamma7 accidental degeneracies into visible
+  // dim-2 doublets vs dim-4 quartets.
+  const W=parseFloat(process.env.RL_RADIAL||'2');
+  const sAdj13=sAdj.map(s=>s.map(o=>({...o})));
+  sAdj13.push([]);
+  for(let x=0;x<12;x++){
+    const c0=edgeIdx(SHELL[x]);           // direction core->x
+    sAdj13[x].push({j:12,c:c0^1,w:W});    // x->core is -x
+    sAdj13[12].push({j:x,c:c0,w:W});
   }
-  const Nf=1024,spec=[];
-  for(let k=1;k<Nf/2;k++){let re=0,im=0;
-    for(let t=0;t<Nf;t++){const w=series[t]*(0.5-0.5*Math.cos(2*Math.PI*t/Nf));
-      re+=w*Math.cos(2*Math.PI*k*t/Nf);im-=w*Math.sin(2*Math.PI*k*t/Nf);}
-    spec.push(re*re+im*im);}
-  const smax=Math.max(...spec);
-  const peaks=spec.map((v,k)=>({k,v})).filter(o=>
-    o.k>0&&o.k<spec.length-1&&o.v>0.02*smax&&o.v>=spec[o.k-1]&&o.v>=spec[o.k+1]);
+  const ev13=cluster(eig(mkOp(sAdj13,true)));
+  // dynamics: gauged wave on a weighted adjacency, FFT at probe site 0
+  const alpha=0.2,T7=2048;
+  const wavePeaks=(adj,al)=>{
+    const n=adj.length,dg=adj.map(s=>s.reduce((t,o)=>t+(o.w||1),0));
+    let cur=adj.map(()=>[rnd()-.5,rnd()-.5,rnd()-.5,rnd()-.5]);
+    let prev=cur.map(v=>v.slice());
+    const series=[];
+    for(let t=0;t<T7;t++){
+      const nxt=cur.map((psi,x)=>{
+        const acc=[dg[x]*psi[0],dg[x]*psi[1],dg[x]*psi[2],dg[x]*psi[3]];
+        for(const {j,c,w} of adj[x]){
+          const U=Lq(EL[GAUGE[c]]),pb=cur[j],ww=w||1;
+          for(let r=0;r<4;r++){
+            let s2=0;for(let s=0;s<4;s++)s2+=U[r][s]*pb[s];
+            acc[r]-=ww*s2;}
+        }
+        return psi.map((v,r)=>2*v-prev[x][r]-al*acc[r]);
+      });
+      prev=cur;cur=nxt;
+      series.push(cur[0][0]+cur[n-1][0]);   // shell probe + core probe
+    }
+    const Nf=1024,spec=[];
+    for(let k=1;k<Nf/2;k++){let re=0,im=0;
+      for(let t=0;t<Nf;t++){const w=series[t]*(0.5-0.5*Math.cos(2*Math.PI*t/Nf));
+        re+=w*Math.cos(2*Math.PI*k*t/Nf);im-=w*Math.sin(2*Math.PI*k*t/Nf);}
+      spec.push(re*re+im*im);}
+    const smax=Math.max(...spec);
+    return spec.map((v,k)=>({k,v})).filter(o=>
+      o.k>0&&o.k<spec.length-1&&o.v>0.02*smax&&o.v>=spec[o.k-1]&&o.v>=spec[o.k+1]);
+  };
+  const peaks=wavePeaks(sAdj,0.2),peaks13=wavePeaks(sAdj13,0.1);
   const omOf=lam=>Math.acos(1-alpha*lam/2);   // per-tick omega from eigenvalue
+  const omOf13=lam=>Math.acos(1-0.1*lam/2);
   return {res,triH,triOrd:triH.map(ord),cornerOK,admits,occ,
     conduit:{sep:con6.length?con6[con6.length-1].sep:0,lastOK,maxSep,
       firstBrkT:firstBrk?firstBrk.t:-1,firstBrkSep:firstBrk?firstBrk.sep:-1,
@@ -480,8 +501,9 @@ function run(N){
       negE,totArr,resDbl,trapBlocks,
       dfTotal:[...arrivalDF.values()].reduce((s,n)=>s+n,0),
       topDF:[...arrivalDF.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8)},
-    shell7:{degs,asym,evSc,evGa,peaks,
-      omPred:evGa.map(([lam,m])=>[omOf(lam),lam,m])},
+    shell7:{degs,asym,evSc,evGa,ev13,W,peaks,peaks13,
+      omPred:evGa.map(([lam,m])=>[omOf(lam),lam,m]),
+      omPred13:ev13.map(([lam,m])=>[omOf13(lam),lam,m])},
     multi,dFpairs:[...dFhist.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8),
     loopHol:[...loopHol.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12),
     blocks:walkers.reduce((s,w)=>s+w.blocks,0),
@@ -528,6 +550,13 @@ console.log(`gauged complex degeneracies all in {2,4}: ${gaM.every(m=>m===2||m==
 console.log('predicted mode frequencies (omega/tick = acos(1-a*lam/2), a=0.2):');
 for(const [om,lam,m] of shell7.omPred)console.log(`   w=${om.toFixed(4)}  (lam=${lam.toFixed(4)}, x${m})`);
 console.log(`FFT peaks at probe site (bin k, omega=2*pi*k/1024): [${shell7.peaks.map(o=>o.k).join(',')}] -> w=[${shell7.peaks.map(o=>(2*Math.PI*o.k/1024).toFixed(4)).join(',')}]`);
+console.log(`\n--- 13-site FCC ball: core-coupled (radial w=${shell7.W}) — Gamma6 probe splits {2,2,4} ladder ---`);
+console.log('gauged eigenvalue clusters (lambda x complex-degeneracy):');
+for(const [lam,m] of shell7.ev13)console.log(`   ${lam.toFixed(4)}  x${m/2}`);
+const m13=shell7.ev13.map(([,m])=>m/2),nDbl=m13.filter(m=>m===2).length,nQuad=m13.filter(m=>m===4).length;
+console.log(`doublets (dim-2 irreps): ${nDbl} | quartets (dim-4): ${nQuad} | all in {2,4}: ${m13.every(m=>m===2||m===4)?'PASS — full {2,2,4} ladder resolved':'CHECK: '+m13.join(',')}`);
+console.log(`FFT peaks on 13-site ball: [${shell7.peaks13.map(o=>(2*Math.PI*o.k/1024).toFixed(4)).join(',')}]`);
+console.log(`predicted w: [${shell7.omPred13.map(([om])=>om.toFixed(4)).join(',')}]`);
 console.log('\n--- live lattice census (64 walkers, 400 ticks, trail-following) ---');
 console.log(`multi-occupant sites: ${multi}   denied hops (dF=+e): ${blocks}`);
 console.log(`top co-occupant dF: [${dFpairs.map(([d,n])=>`${d}x${n}`).join(' ')}]`);

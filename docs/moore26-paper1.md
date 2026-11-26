@@ -599,10 +599,20 @@ a non-factorizable degree of freedom rather than scale alone.
     values {1.268, 2, 3.268, 4.732, 6, 6.732}.  Dynamics
     check: the local wave update on the shell resolves all
     six lines — FFT peaks match acos(1-a*lam/2) predictions
-    within bin width.  The {2,4}-capacity structure IS
-    realized once modes are defined wave-mechanically —
-    capacity lives in the eigenmode basis, not the
-    element basis (why the fill-order probe was blind).
+    within bin width.  13-site refinement (core vertex +
+    radial edge-pi bonds, w=2 — a core spinor is pure
+    Gamma6 by Schur, so radial coupling probes only the
+    shell's Gamma6 modes): the accidental Gamma6+Gamma7
+    degeneracies split — measured 3 doublets (Gamma6) +
+    2 pinned doublets (Gamma7 at 4+w+-2 = {4,8}) + 4
+    quartets (Gamma8 at 4+w+-(1+sqrt3), 4+w+-(sqrt3-1) —
+    all matched to 4 decimals).  26 = 3x2+2x2+4x4: the
+    full {2,2,4} ladder resolved, all 9 spectral lines
+    recovered from local tick evolution (FFT <1%).  The
+    {2,4}-capacity structure IS realized once modes are
+    defined wave-mechanically — capacity lives in the
+    eigenmode basis, not the element basis (why the
+    fill-order probe was blind).
   - *Tick-budget coupling* (the velocity-dilation lever): if a
     body's per-tick slot budget B is shared between spatial
     hops (cost h each) and internal frame cycling, internal
