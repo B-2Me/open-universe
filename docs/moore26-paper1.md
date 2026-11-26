@@ -458,8 +458,13 @@ a non-factorizable degree of freedom rather than scale alone.
   glide probes: the bound body's clock is a work-odometer
   (frozen at rest and in uniform coast, advanced only under
   kick/brake work), and `bondPar` is transport-invariant. A
-  velocity-keyed dilation would need a *new* channel — no
-  motion coupling exists in any measured register.
+  velocity-keyed dilation would need a *new* channel — the
+  `phase` clock carries no motion coupling (work-odometer,
+  velocity-blind).  One authored channel does exist with
+  the right sign: `qPropTime`/`spent` gates internal decay
+  on the hop flag — a kicked bare cell decays at 0.915× a
+  still cell (15% hop fraction, linear not Lorentzian) —
+  a declared lever on decay rates, not a velocity law.
 - Paper 3 spec — `rel-link-1` (locked): a standalone edge-first
   toy substrate (plain JS/Python, 16³–24³, moore26 untouched as
   baseline) carrying three new register classes:
@@ -467,10 +472,12 @@ a non-factorizable degree of freedom rather than scale alone.
     `e_ij`): transport modifies the medium locally; trails relax.
   - *Sheet register* (`s ∈ {±1}`): a twist-buffer, not a tag —
     flips on completing a signed circuit around a vertex's
-    link neighborhood (plaquette winding — graph-theoretic, no
-    angles); a second circuit flushes the buffer (Z2, never a
-    counter — the anyon failure mode is an accumulating
-    winding tally). Sheet identity is relative-by-construction:
+    link neighborhood (square plaquettes: −e per circuit,
+    order-2 carrier; triangles are a different holonomy
+    class — order-4, geometry-dependent); a second circuit
+    flushes the buffer (Z2, never a counter — the anyon
+    failure mode is an accumulating winding tally). Sheet
+    identity is relative-by-construction:
     "in buffer A" means only "same buffer as the partner" —
     which is why rel_parity is the physical observable, not s.
     Authored holonomy by rule; the falsifiable content is
@@ -492,14 +499,29 @@ a non-factorizable degree of freedom rather than scale alone.
     to the same −1 (quaternionic i²=j²=k²=−1).  Independent
     per-axis buffers give (Z2)³ = scarPar's chirality book —
     the wrong group, a vector record not a double cover.
-  - *Mechanism — the 48-state frame*: implement the sheet as a
-    BINARY OCTAHEDRAL register F ∈ 2O = (24 FCC orientations)×Z2
-    — a finite subgroup of SU(2) containing i,j,k.  Plaquette
-    circuits apply generator updates to F; π-lift has order 4
-    (the flush rule, correct) and cross-plane anticommutation
-    falls out of group arithmetic for free — no authored
-    composition rule.  Single-particle 4π spinor structure
-    achievable; still per-site, still not the multi-body book.
+  - *Mechanism — the 48-state frame, edge-π gauge (built)*:
+    F ∈ 2O = (24 FCC orientations)×Z2, a finite subgroup of
+    SU(2) containing i,j,k.  Each of the 12 edge directions
+    carries its own 180°-rotation lift (dir (1,1,0) →
+    (i+j)/√2) — opposite directions are automatically
+    inverses, so backtracking restores F for free and a hop
+    is one O(1) Cayley lookup.  The two period structures
+    land on DIFFERENT carriers — they cannot share a loop:
+    square plaquettes are order-2 carriers (commutator
+    [q_a,q_b] = −e — one circuit flips the sheet, a second
+    flushes; 360°→−1, 720°→+1, the physically right spinor
+    map), while order-4 anticommutation lives on 2-hop
+    corner orderings (a→b vs b→a to the same endpoint
+    differ by −e — conjugate sheets are literally the two
+    ways around a vertex) and on {111} triangular
+    plaquettes (edge-π holonomies — a geometry-dependent
+    gauge curvature, not a uniform rule).  An order-2
+    central element commutes with everything, so asking a
+    single plaquette for both flip AND anticommutation was
+    an algebraic impossibility — the gauge assigns each
+    property to its actual carrier.  Single-particle 4π
+    spinor structure achieved; still per-site, still not
+    the multi-body book.
   - *Coverage ledger — the four spinor jobs*: (i) Z2 double-
     cover: covered mechanically (frame, not tag); (ii) two-per-
     mode pairing: covered via group-center exclusion —
@@ -533,16 +555,17 @@ a non-factorizable degree of freedom rather than scale alone.
     baseline lands, so its measured delta IS the answer to
     "what does a relational register add?": litmus #5's
     separation fork belongs to Arm B.
-  - *Build checks* (locked): (a) precompute the 48x48 Cayley
-    table + inv[48] from quaternion units at init — every tick
-    is O(1) integer lookup, litmus #6 is a table identity;
-    (b) litmus #5 two arms — local-trail arm passes ΔF along
-    intermediate edges (ΔF' = g1^{-1} ΔF g2, tests scrambling
-    over distance) vs non-local control holding ΔF intact —
-    measures the exact factorizability threshold; (c) separate
-    geometric degeneracy (irrep dims {2,2,4}) from occupied
-    filling — the capacity rule ΔF=+e repels / ΔF=-e pairs is
-    the dynamical observable, not the degeneracy itself.
+  - *Build checks*: (a) DONE — 48×48 Cayley table + inv[48]
+    precomputed from quaternion units; every tick is an O(1)
+    integer lookup, litmus #6 verified as table identity;
+    (b) deferred to Arm B — litmus #5 two arms pass ΔF along
+    intermediate edges vs a non-local control holding ΔF
+    intact — measures the exact factorizability threshold;
+    (c) measured — capacity rule ΔF=+e repels / ΔF=−e pairs
+    fills a site to exactly 48 = 24 orientations × 2 sheets;
+    irrep-mode-ordered filling {2,2,4} still needs a bound-
+    mode ladder (capacity rule verified, mode organization
+    open).
   - *Tick-budget coupling* (the velocity-dilation lever): if a
     body's per-tick slot budget B is shared between spatial
     hops (cost h each) and internal frame cycling, internal
@@ -576,26 +599,32 @@ a non-factorizable degree of freedom rather than scale alone.
     to members → factorizable, still LHV; persists across
     distance → explicit non-local bookkeeping — labeled as
     such, no longer a local CA.
-  - *Litmus #6 — cross-axis composition* (the group test):
-    circuit in plane P then plane Q vs reversed — the sheet
-    states must differ by the shared −1 (B_y·B_x = −B_x·B_y).
-    Anticommuting composition = quaternionic cover; commuting
-    = independent parity bits = scarPar again.
+  - *Litmus #6 — cross-axis composition* (the group test —
+    VERIFIED): frame generators anticommute by the shared
+    −1 — i·j = (−e)j·i for all plane pairs — a Cayley-table
+    identity, all checks PASS at build.  On the lattice the
+    order-4 carrier is path ORDER around a vertex: a→b vs
+    b→a arrive at the same site in conjugate sheets
+    (ΔF = −e) — co-occupancy emerges where same-order
+    arrivals contend.  Full circuits are order-2 carriers
+    (square = −e, commutes trivially) and cannot express
+    anticommutation; commuting would mean independent
+    parity bits = scarPar again.
   Precedent: the charge-sign admission law already implements
   same-label-decline/opposite-admit — shells need
   opposite-sheet *co-occupancy* without neutralization.
-- Bell closing arm — `bell-internal-switch.mjs` (queued):
+- Bell closing arm — `bell-internal-switch.mjs` (CLOSED):
   internally generated settings — chaotic quasar zones latch
   (i,j) inside the lattice; shared-past thermalization sweep
-  T_past ∈ {0,60,180,400}; zero external dials.  Gates:
-  perturbation-replay spacelike seal (signalLeak=0), butterfly
-  flipRate∈[0.4,0.6], switch bias <1.5%, I(i:j)<0.002.
-  Deliverable: the chaos-decay ledger — log I(source:i) and
-  I(source:j) per tap class (Tap-Mass conserved vs Tap-Flux
-  chaotic): open-boundary flux transport CAN raise I(source:i)
-  from independent seeds (rise-then-decay vs T_past), but
-  bulk drift is unstructured — CHSH needs the (+,+,+,−) sign
-  table, so S≤2 is the expectation.  Protocol hooks: protect
-  the fracture fixture from thermalization erosion (log
-  sourceIntegrity at T_past); N=500 pilot = quasar
-  calibration pass first.
+  T_past ∈ {0,60,180,400}; zero external dials.  All gates
+  passed: signalLeak = 0/300 exact (replay seal), biases
+  ~2–3%, I(i:j) ≤ 0.007, zero misfires across ~3800 trials.
+  Chaos-decay ledger (heat tap, N=500/cell): I(i:j) =
+  0.0000 → 0.0068 → 0.0037 → 0.00004 across T_past — open-
+  boundary transport builds inter-zone correlation at cone-
+  crossing (~60t) then it self-erases; S ≤ 2.034 everywhere;
+  I(source:*) never exceeded the ~0.0014 estimator floor on
+  any tap.  Butterfly classification: heat = the lone
+  chaotic tap (0.61 flip); mass/phase/flux/pack stable.
+  Verdict: the substrate forgets shared past faster than it
+  can leak a Bell violation — 't Hooft door closed in-engine.

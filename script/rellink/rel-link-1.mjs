@@ -139,9 +139,16 @@ function run(N){
   const trail=new Map();                       // link -> cumulative wear
   const lkey=(k,c)=>(k*12+c);                  // site-key x channel
   const walkers=[];
+  // spawn on ONE parity component — FCC edge hops preserve
+  // (x+y+z)%2, so mixed-parity spawns split the population into
+  // two non-interacting halves (the substrate's even-sublattice
+  // transport convention, kept for moore26 parity)
+  const spawns=[];
+  for(let z=1;z<N-1&&spawns.length<K;z++)for(let y=1;y<N-1&&spawns.length<K;y++)
+    for(let x=1;x<N-1&&spawns.length<K;x++)
+      if(((x+y+z)&1)===0)spawns.push([x,y,z]);
   for(let i=0;i<K;i++)
-    // unique sites, dense-packed in one corner; F unique per walker
-    walkers.push({p:[2+(i%(N-4)),2+(((i/(N-4))|0)%(N-4)),2+(((i/(N-4)/(N-4))|0)%(N-4))],
+    walkers.push({p:spawns[i],
       F:i%48, age:0, hops:0, blocks:0, trail8:[],
       still:i%2===0, prevC:-1});               // half-pinned cohort
   for(const w of walkers)put(w);
