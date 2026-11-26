@@ -154,7 +154,8 @@ function run(N){
   for(const w of walkers)put(w);
   const dFhist=new Map();                      // co-occupant ΔF census
   const loopHol=new Map();                     // emergent-loop holonomy census
-  let seedR=12345;const rnd=()=>{seedR=(seedR*1103515245+12345)&0x7fffffff;return seedR/0x7fffffff;};
+  let seedR=(parseInt(process.env.RL_SEED||'0')||12345);
+  const rnd=()=>{seedR=(seedR*1103515245+12345)&0x7fffffff;return seedR/0x7fffffff;};
   for(let t=0;t<T;t++){
     for(const w of walkers){
       if(w.still){w.age+=1;continue;}          // pinned: full budget to internal
@@ -217,12 +218,81 @@ function run(N){
   // should hold both sheets at saturation
   let doublets=0;for(let f=0;f<48;f++)if(seen.has(f)&&seen.has(mul(NE,f)))doublets++;
 
+  // ---- test 5: trap fill-order probe (the mode-ordering question) ----
+  // A trap site pins arrivals permanently; replacements respawn fresh.
+  // If arrival order is uniform, the capacity rule alone gives coupon-
+  // collector filling — sheet doublets land ~16 slots apart on average.
+  // Any mode-ordering shows as (a) bunching of {F,-F} arrivals, (b)
+  // an enriched ΔF=-e arrival-vs-resident channel.
+  const tk=key(8,8,8);
+  const trapRes=[],arrivalSeq=[],arrivalDF=new Map();
+  const dist2=(p,q2)=>{let d=0;for(let a=0;a<3;a++){let dd=Math.abs(p[a]-q2[a]);dd=Math.min(dd,N-dd);d+=dd*dd;}return d;};
+  const twalk=[];
+  for(let i=0;i<K;i++){
+    const p2=spawns[(i*3)%spawns.length];
+    twalk.push({p:[...p2],F:i%48,prevC:-1});
+  }
+  const att=0.6,T2=3000;
+  let t2=0,trapBlocks=0;
+  for(t2=0;t2<T2&&trapRes.length<48;t2++){
+    for(const w of twalk){
+      const k=key(...w.p);
+      let best=-1,bw=-1,bd=1e9;
+      for(let c=0;c<12;c++){
+        if(c===w.prevC)continue;
+        const e=EDGES[c],q2=[w.p[0]+e[0],w.p[1]+e[1],w.p[2]+e[2]];
+        const score=rnd()+bias*(trail.get(lkey(k,c))||0)
+          +att*(dist2(w.p,[8,8,8])-dist2(q2,[8,8,8]));
+        if(score>bw){bw=score;best=c;}
+      }
+      if(best<0)continue;
+      const e=EDGES[best],q2=[wrap(w.p[0]+e[0]),wrap(w.p[1]+e[1]),wrap(w.p[2]+e[2])];
+      const k2=key(...q2);
+      const newF=mul(w.F,GAUGE[best]);
+      if(k2===tk){
+        // trap contact: ΔF vs every resident; refuse entry on a
+        // same-state match (the walker's frame must not already
+        // sit in the trap) — the hop is denied, walker stays put
+        let dup=false;
+        for(const r of trapRes){
+          const d=mul(INV[r],newF);
+          arrivalDF.set(d,(arrivalDF.get(d)||0)+1);
+          if(d===0)dup=true;}
+        if(dup){trapBlocks++;w.prevC=-1;continue;}
+        w.p=q2;w.F=newF;
+        arrivalSeq.push(w.F);
+        trapRes.push(w.F);
+        // respawn: fresh frame on a random even-parity site
+        let sp;do{sp=spawns[(rnd()*spawns.length)|0];}while(key(...sp)===tk);
+        w.p=[...sp];w.F=(rnd()*48)|0;w.prevC=-1;
+        continue;
+      }
+      w.p=q2;w.F=newF;w.prevC=best^1;
+      trail.set(lkey(k,best),(trail.get(lkey(k,best))||0)+1);
+      trail.set(lkey(k2,best^1),(trail.get(lkey(k2,best^1))||0)+1);
+    }
+  }
+  // doublet spacing in the arrival sequence
+  const pos=new Map();arrivalSeq.forEach((f,ix)=>pos.set(f,ix));
+  let gaps=[];for(let f=0;f<48;f++)if(pos.has(f)&&pos.has(mul(NE,f)))
+    gaps.push(Math.abs(pos.get(f)-pos.get(mul(NE,f))));
+  gaps.sort((x,y)=>x-y);
+  const medGap=gaps.length?gaps[gaps.length>>1]:-1;
+  const negE=arrivalDF.get(NE)||0, totArr=arrivalSeq.length;
+  const residMulti=new Set(); // residents' sheet pairing at fill time
+  let resDbl=0;for(let i=0;i<trapRes.length;i++)for(let j=i+1;j<trapRes.length;j++)
+    if(mul(INV[trapRes[i]],trapRes[j])===NE)resDbl++;
+
   const multi=[...grid.values()].filter(l=>l.length>1).length;
   const fast=walkers.filter(w=>w.hops>T*0.8),still=walkers.filter(w=>w.hops<T*0.2);
   const dil=(still.length&&fast.length)
     ?(fast.reduce((s,w)=>s+w.age,0)/fast.length)/(still.reduce((s,w)=>s+w.age,0)/still.length):-1;
   return {res,triH,triOrd:triH.map(ord),cornerOK,admits,occ,
     shell:{admitted,blocked,fillT,doublets},
+    trap:{filled:trapRes.length,t2,medGap,gaps:gaps.length,
+      negE,totArr,resDbl,trapBlocks,
+      dfTotal:[...arrivalDF.values()].reduce((s,n)=>s+n,0),
+      topDF:[...arrivalDF.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8)},
     multi,dFpairs:[...dFhist.entries()].sort((x,y)=>y[1]-x[1]).slice(0,8),
     loopHol:[...loopHol.entries()].sort((x,y)=>y[1]-x[1]).slice(0,12),
     blocks:walkers.reduce((s,w)=>s+w.blocks,0),
@@ -235,7 +305,7 @@ const checks=litmus6();
 let allOK=true;
 for(const c of checks){console.log(`${c.ok?'PASS':'FAIL'}  ${c.name}`);if(!c.ok)allOK=false;}
 console.log('\n--- gauge holonomies (edge-pi assignment) ---');
-const {res,triH,triOrd,cornerOK,admits,occ,shell,multi,dFpairs,loopHol,blocks,dilation}=run(16);
+const {res,triH,triOrd,cornerOK,admits,occ,shell,trap,multi,dFpairs,loopHol,blocks,dilation}=run(16);
 for(const pl of['xy','xz','yz']){
   const r=res[pl];
   console.log(`${pl}-square: hol1=${r.after1} (expect -e=${NE})  hol2=${r.after2} (expect +e=0)  hol4=${r.after4}  ${r.sheetFlipAfter1&&r.restoredAfter2?'PASS':'FAIL'}`);
@@ -248,6 +318,12 @@ console.log(`occupants: [${occ.join(',')}] — same-state e blocked, -e + i co-o
 console.log('\n--- shell saturation (random arrivals, one site) ---');
 console.log(`admitted ${shell.admitted}/48 states before saturation (t=${shell.fillT}); blocked repeats: ${shell.blocked}`);
 console.log(`sheet doublets (F,-F pairs present): ${shell.doublets}/48 — capacity = 24 orientations x 2 sheets`);
+console.log('\n--- trap fill-order probe (mode-ordering question) ---');
+console.log(`filled ${trap.filled}/48 residents in ${trap.t2} ticks; arrivals ${trap.totArr}, same-state refusals ${trap.trapBlocks}`);
+console.log(`median {F,-F} arrival spacing: ${trap.medGap} (uniform fill predicts ~16 — bunching < 16 = sheet organization)`);
+console.log(`arrival-vs-resident dF=-e hits: ${trap.negE} of ${trap.dfTotal} (uniform predicts ~2%)`);
+console.log(`resident sheet pairs at fill: ${trap.resDbl} (max 24)`);
+console.log(`top arrival-vs-resident dF: [${trap.topDF.map(([d,n])=>`${d}x${n}`).join(' ')}]`);
 console.log('\n--- live lattice census (64 walkers, 400 ticks, trail-following) ---');
 console.log(`multi-occupant sites: ${multi}   denied hops (dF=+e): ${blocks}`);
 console.log(`top co-occupant dF: [${dFpairs.map(([d,n])=>`${d}x${n}`).join(' ')}]`);

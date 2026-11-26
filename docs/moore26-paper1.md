@@ -563,9 +563,12 @@ a non-factorizable degree of freedom rather than scale alone.
     intact — measures the exact factorizability threshold;
     (c) measured — capacity rule ΔF=+e repels / ΔF=−e pairs
     fills a site to exactly 48 = 24 orientations × 2 sheets;
-    irrep-mode-ordered filling {2,2,4} still needs a bound-
-    mode ladder (capacity rule verified, mode organization
-    open).
+    trap fill-order probe (5 seeds): arrival spacing uniform
+    (medGap ~15±4 vs ~16 uniform; ΔF=−e channel at exactly
+    the uniform ~2%) — NO mode-ordering signature.  The
+    {2,2,4} irrep ladder provably needs a bound-mode
+    spectrum (energy/orbit labels), not just the frame +
+    contact rule — mode organization remains open.
   - *Tick-budget coupling* (the velocity-dilation lever): if a
     body's per-tick slot budget B is shared between spatial
     hops (cost h each) and internal frame cycling, internal
