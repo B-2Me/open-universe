@@ -48,34 +48,44 @@ function figwrap(caption,...svgs){
   return `<figure class="panel" style="display:flex;flex-wrap:wrap;gap:1.6rem;align-items:flex-start">${svgs.join('')}`
     +`<figcaption style="flex-basis:100%;color:${V.dim};font-size:.82rem;margin-top:.4rem">${caption}</figcaption></figure>\n`;
 }
-function figBell(){ // §6.1 — six-arm S spectrum + internal-switch decay
-  const arms=[['LHV (dt=0)',2.066],['replay',1.603],['wire dt≤4',2.000],
-              ['wire dt=8',3.373],['slab cut',2.000]];
-  const X=s=>86+(s-1.2)/2.4*284;            // S∈[1.2,3.6] -> px
+function figOdometer(){ // §3.4/§6.4 — two one-way odometers
+  const depths=['512','1024','2048','4096','unload'],sMean=[.80,2.48,3.75,4.85,null];
+  const X=i=>60+i*70;
+  const rhoY=160-27.5/60*120;   // ρ flat line, scaled to the y=160 axis
   let p=`<svg viewBox="0 0 400 178" width="400" height="178">`
-    +txt(30,14,'S by arm — Bell bound vs Tsirelson',undefined,V.ink,10);
-  for(const[v,c]of[[2,'Bell 2'],[2*Math.SQRT2,'Tsirelson 2√2']]){
-    p+=`<line x1="${X(v)}" y1="20" x2="${X(v)}" y2="152" stroke="${c==='Bell 2'?V.warn:V.bad}" stroke-width="1" stroke-dasharray="4 3"/>`
-      +txt(X(v),164,c==='Bell 2'?'S = 2':'S = 2√2','middle',c==='Bell 2'?V.warn:V.bad);}
-  arms.forEach(([n,s],i)=>{
-    const y=30+i*26,col=s>2.828?V.bad:(s>=2?V.good:V.dim);
-    p+=txt(80,y+10,n,'end')
-      +`<rect x="86" y="${y}" width="${X(s)-86}" height="14" fill="${col}" fill-opacity=".8" rx="2"/>`
-      +txt(X(s)+6,y+10,s.toFixed(3),undefined,V.ink);});
+    +txt(30,14,'eos-well — ρ flat while strain banks',undefined,V.ink,10)
+    +`<line x1="46" y1="160" x2="380" y2="160" stroke="${V.edge}"/>`
+    +`<line x1="46" y1="160" x2="46" y2="24" stroke="${V.edge}"/>`
+    +`<rect x="46" y="${rhoY-2}" width="334" height="4" fill="${V.good}" fill-opacity=".35"/>`
+    +`<line x1="46" y1="${rhoY}" x2="380" y2="${rhoY}" stroke="${V.good}" stroke-width="1.4"/>`
+    +txt(376,rhoY-5,'ρ ≈ 27.5 free','end',V.good);
+  sMean.forEach((s,i)=>{if(s==null)return;
+    const top=160-s/6*120;
+    p+=`<rect x="${X(i)-10}" y="${top}" width="20" height="${s/6*120}" fill="${V.warn}" fill-opacity=".75"/>`
+      +txt(X(i),top+12,s+'k','middle',V.ink);});
+  p+=depths.map((d,i)=>txt(X(i),172,d,'middle')).join('')
+    +txt(390,36,'unload: sSum','end',V.bad)
+    +txt(390,50,'3.47M → 4.94M','end',V.bad)
+    +`<line x1="340" y1="140" x2="340" y2="60" stroke="${V.bad}" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#ah)"/>`
+    +`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 5 L3 0 L6 5 Z" fill="${V.bad}"/></marker></defs>`;
   p+='</svg>';
-  const tq=[[0,0],[60,.0068],[180,.0037],[400,.00004]];
-  const X2=t=>40+t/400*320, Y2=i=>150-i/.008*120;
+  const regs=[['kick',0.75,V.bad],['decel',0.16,V.warn],['coast',0.03,V.good]];
+  const BW=r=>r/0.8*245;        // bar px scale — keeps value labels in frame
+  const floorX=70+BW(0.03);
   let q=`<svg viewBox="0 0 400 178" width="400" height="178">`
-    +txt(30,14,'internal switch — heat tap I(i:j)',undefined,V.ink,10)
-    +`<line x1="40" y1="150" x2="364" y2="150" stroke="${V.edge}"/>`
-    +`<line x1="40" y1="150" x2="40" y2="24" stroke="${V.edge}"/>`
-    +`<polyline points="${tq.map(([t,i])=>`${X2(t)},${Y2(i)}`).join(' ')}" fill="none" stroke="${V.acc}" stroke-width="1.6"/>`
-    +tq.map(([t,i])=>`<circle cx="${X2(t)}" cy="${Y2(i)}" r="3" fill="${V.acc}"/>`
-      +txt(X2(t),Y2(i)-7,i||'0','middle',V.ink)).join('')
-    +tq.map(([t])=>txt(X2(t),164,'T='+t,'middle')).join('')
-    +txt(368,164,'T_past','end');
+    +txt(30,14,'glide-probe — phase rate is a work odometer',undefined,V.ink,10)
+    +`<line x1="70" y1="150" x2="70" y2="24" stroke="${V.edge}"/>`
+    +`<line x1="70" y1="150" x2="370" y2="150" stroke="${V.edge}"/>`
+    +`<line x1="${floorX}" y1="24" x2="${floorX}" y2="150" stroke="${V.good}" stroke-dasharray="3 3"/>`;
+  regs.forEach(([n,r,c],i)=>{
+    const y=40+i*36;
+    q+=txt(64,y+9,n,'end')
+      +`<rect x="70" y="${y}" width="${BW(r)}" height="16" fill="${c}" fill-opacity=".8" rx="2"/>`
+      +txt(70+BW(r)+6,y+11,'+'+r+'/tick',undefined,V.ink);});
+  q+=txt(200,168,'uniform drift = free; only work advances the clock','middle')
+    +txt(368,138,'late ±0.3–0.4 blips at zero disp = churn','end',V.dim,8);
   q+='</svg>';
-  return figwrap('Fig. 1 — Bell carrier attribution: spacelike arms bracket S = 2.000, the timelike conduit wire lifts to S = 3.373 (severable by the slab cut); the self-erasing shared past shows I(i:j) rising then decaying across T<sub>past</sub>.',
+  return figwrap('Fig. 1 — the dual-odometer boundary: eikonal confinement cannot move free-mass ρ (hop-slot pinned) while fluxV banks one-way strain (jumps on unload); the phase clock ticks only under work, settling to ±0.03/tick in true coast.',
     `<div>${p}</div>`,`<div>${q}</div>`);
 }
 function figCircuit(){ // §4 — Bennett pinch + Ohm wire profile
@@ -92,7 +102,7 @@ function figCircuit(){ // §4 — Bennett pinch + Ohm wire profile
     +`<circle cx="${lx(rev[0])}" cy="${ly(rev[1])}" r="3.4" fill="none" stroke="${V.warn}" stroke-width="1.6"/>`
     +txt(lx(4e4),172,'I','end')+txt(50,34,'|F| /tick')
     +txt(196,60,'slope = 2.00',undefined,V.good)
-    +txt(lx(rev[0])-8,ly(rev[1])+14,'reversed — still inward','end',V.warn,8);
+    +txt(lx(rev[0])+7,ly(rev[1])+12,'reversed — still inward','start',V.warn,8);
   p+='</svg>';
   const prof=[1024,853,682,511,341,170,0];
   const X=x=>46+x/6*320, Y=v=>160-v/1024*132;
@@ -102,45 +112,43 @@ function figCircuit(){ // §4 — Bennett pinch + Ohm wire profile
     +`<line x1="46" y1="160" x2="46" y2="24" stroke="${V.edge}"/>`
     +`<polyline points="${prof.map((v,x)=>`${X(x)},${Y(v)}`).join(' ')}" fill="none" stroke="${V.acc}" stroke-width="1.6"/>`
     +prof.map((v,x)=>`<circle cx="${X(x)}" cy="${Y(v)}" r="3" fill="${V.acc}"/>`).join('')
-    +txt(370,172,'x (links)','end')+txt(50,34,'V')
+    +txt(370,172,'x (links)','end')+txt(40,32,'V','end')
     +txt(210,80,'linear to ±1','middle',V.good);
   q+='</svg>';
-  return figwrap('Fig. 2 — conducted electrodynamics: the Bennett Z-pinch is I²-exact (measured log-log slope 2.00, reversal-invariant); conduit resistance is linear in length (R = 2L, <0.5%).',
+  return figwrap('Fig. 2 — conducted electrodynamics: the Bennett Z-pinch is I²-exact (measured log-log slope 2.00, reversal-invariant); conduit resistance is linear in length (R = 2L, &lt;0.5%).',
     `<div>${p}</div>`,`<div>${q}</div>`);
 }
-function figOdometer(){ // §3.4/§6.4 — two one-way odometers
-  const depths=['512','1024','2048','4096','unload'],sMean=[.80,2.48,3.75,4.85,null];
-  const X=i=>60+i*70;
+function figBell(){ // §6.1 — six-arm S spectrum + internal-switch decay
+  const arms=[['LHV (Arm 1)',2.066],['replay',1.603],['wire dt≤4',2.000],
+              ['wire dt=8',3.373],['slab cut',2.000]];
+  const X=s=>86+(s-1.2)/2.4*284;            // S∈[1.2,3.6] -> px
   let p=`<svg viewBox="0 0 400 178" width="400" height="178">`
-    +txt(30,14,'eos-well — ρ flat while strain banks',undefined,V.ink,10)
-    +`<line x1="46" y1="160" x2="380" y2="160" stroke="${V.edge}"/>`
-    +`<line x1="46" y1="160" x2="46" y2="24" stroke="${V.edge}"/>`
-    +`<rect x="46" y="${150-27.5/60*120}" width="334" height="${1.4/60*120+2}" fill="${V.good}" fill-opacity=".35"/>`
-    +`<line x1="46" y1="${150-27.5/60*120}" x2="380" y2="${150-27.5/60*120}" stroke="${V.good}" stroke-width="1.4"/>`
-    +txt(376,146-27.5/60*120,'ρ ≈ 27.5 free','end',V.good);
-  sMean.forEach((s,i)=>{if(s==null)return;
-    p+=`<rect x="${X(i)-10}" y="${150-s/6*120}" width="20" height="${s/6*120}" fill="${V.warn}" fill-opacity=".75"/>`
-      +txt(X(i),146-s/6*120,s+'k','middle',V.warn);});
-  p+=depths.map((d,i)=>txt(X(i),172,d,'middle')).join('')
-    +txt(330,54,'unload: sSum 3.47M → 4.94M ↑','middle',V.bad)
-    +`<path d="M330 60 L330 78" stroke="${V.bad}" marker-end="url(#ah)"/>`
-    +`<defs><marker id="ah" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0 0 L6 3 L0 6 Z" fill="${V.bad}"/></marker></defs>`;
+    +txt(30,14,'S by arm — Bell bound vs Tsirelson',undefined,V.ink,10)
+    +`<line x1="86" y1="152" x2="370" y2="152" stroke="${V.edge}"/>`;
+  for(const[v,c]of[[2,'Bell 2'],[2*Math.SQRT2,'Tsirelson 2√2']]){
+    p+=`<line x1="${X(v)}" y1="20" x2="${X(v)}" y2="152" stroke="${c==='Bell 2'?V.warn:V.bad}" stroke-width="1" stroke-dasharray="4 3"/>`
+      +txt(X(v),164,c==='Bell 2'?'S = 2':'S = 2√2','middle',c==='Bell 2'?V.warn:V.bad);}
+  for(const t of[1.2,1.5,2.5,3.5])
+    p+=txt(X(t),164,t===2?'':t.toFixed(1),'middle');
+  arms.forEach(([n,s],i)=>{
+    const y=30+i*26,col=s>2.828?V.bad:(s>=2?V.good:V.dim);
+    p+=txt(80,y+10,n,'end')
+      +`<rect x="86" y="${y}" width="${X(s)-86}" height="14" fill="${col}" fill-opacity=".8" rx="2"/>`
+      +txt(X(s)+6,y+10,s.toFixed(3),undefined,V.ink);});
   p+='</svg>';
-  const regs=[['kick',0.75,V.bad],['decel',0.16,V.warn],['coast',0.03,V.good]];
+  const tq=[[0,0],[60,.0068],[180,.0037],[400,.00004]];
+  const X2=t=>40+t/400*320, Y2=i=>150-i/.008*120;
   let q=`<svg viewBox="0 0 400 178" width="400" height="178">`
-    +txt(30,14,'glide-probe — phase rate is a work odometer',undefined,V.ink,10)
-    +`<line x1="70" y1="150" x2="70" y2="24" stroke="${V.edge}"/>`
-    +`<line x1="70" y1="150" x2="370" y2="150" stroke="${V.edge}"/>`
-    +`<line x1="70" y1="${150-0.03/0.8*120}" x2="370" y2="${150-0.03/0.8*120}" stroke="${V.good}" stroke-dasharray="3 3"/>`;
-  regs.forEach(([n,r,c],i)=>{
-    const y=40+i*36;
-    q+=txt(64,y+9,n,'end')
-      +`<rect x="70" y="${y}" width="${r/0.8*300}" height="16" fill="${c}" fill-opacity=".8" rx="2"/>`
-      +txt(70+r/0.8*300+6,y+11,'+'+r+'/tick',undefined,V.ink);});
-  q+=txt(200,168,'uniform drift = free; only work advances the clock','middle')
-    +txt(330,40,'late ±0.3–0.4 blips at zero disp = churn','end',V.dim,8);
+    +txt(30,14,'internal switch — heat tap I(i:j)',undefined,V.ink,10)
+    +`<line x1="40" y1="150" x2="364" y2="150" stroke="${V.edge}"/>`
+    +`<line x1="40" y1="150" x2="40" y2="24" stroke="${V.edge}"/>`
+    +`<polyline points="${tq.map(([t,i])=>`${X2(t)},${Y2(i)}`).join(' ')}" fill="none" stroke="${V.acc}" stroke-width="1.6"/>`
+    +tq.map(([t,i])=>`<circle cx="${X2(t)}" cy="${Y2(i)}" r="3" fill="${V.acc}"/>`
+      +txt(X2(t)+(i===0?8:0),Y2(i)-7,i||'0','middle',V.ink)).join('')
+    +tq.map(([t])=>txt(X2(t),164,'T='+t,'middle')).join('')
+    +txt(368,175,'T_past','end');
   q+='</svg>';
-  return figwrap('Fig. 3 — the dual-odometer boundary: eikonal confinement cannot move free-mass ρ (hop-slot pinned) while fluxV banks one-way strain (jumps on unload); the phase clock ticks only under work, settling to ±0.03/tick in true coast.',
+  return figwrap('Fig. 3 — Bell carrier attribution: spacelike arms bracket S = 2.000, the timelike conduit wire lifts to S = 3.373 (severable by the slab cut); the self-erasing shared past shows I(i:j) rising then decaying across T<sub>past</sub>.',
     `<div>${p}</div>`,`<div>${q}</div>`);
 }
 const FIGS={bell:figBell,circuit:figCircuit,odometer:figOdometer};
@@ -214,6 +222,7 @@ const page=`<!DOCTYPE html>
   .note { color: var(--dim); font-style: italic; }
   a { color: var(--acc); }
   h1 { font-size: 1.9rem; }
+  svg { max-width: 100%; height: auto; display: block; }
   hr { border: none; border-top: 1px solid var(--edge); margin: 2rem 0; }
   footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--edge);
            color: var(--dim); font-size: .85rem; }
