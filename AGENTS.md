@@ -278,6 +278,30 @@ alignment scheme changes again.
   massive cell, not just the face partner — knots near committed
   structure legitimately behave differently. Re-tune scenarios by
   eyeball if they look off; the code itself isn't stale.
+
+## bravais (next-generation engine — decided, not yet forked)
+
+- `src/bravais.c` = the 2O/2Oh frame-consolidation generation of
+  moore26 (decided; fork when that work opens — NOT for the EOS
+  apparatus campaign, which stays on stock moore26.c). Homage naming
+  convention: Auguste Bravais — the FCC even-parity transport
+  sub-lattice is literally a Bravais lattice; the engine weds it to
+  its point group. No version suffix (2o/26/96 all misread); a
+  suffix is earned only if a frame variant forks later.
+- Fork pattern: transplant proven mechanics (tick phases 0–7) onto a
+  redesigned NodeState where phase-bit8/bondPar/scarPar consolidate
+  into one 96-state frame register. moore26.c stays frozen as the
+  Paper-I-canonical reference build.
+- Naming surface: exports `bravais_*` (bravais_init/tick/node_off/
+  gitrev), wasm `docs/public/wasm/bravais/`, harnesses
+  `script/bravais/`, loader `loadBrav` (clone m26.mjs stale-guard +
+  nodeOff discipline), second emcc block in build.sh, struct
+  `BravaisState`.
+- The file's doc header MUST state the frame convention up front:
+  2Oh as Oh^D (inversion commutes, P²=+1) vs Pin±(3) lifts — the
+  choice banked in docs/rel-link-1-findings.md (Arm B boundary note).
+  Validation oracle: rel-link-1's 2O Cayley table + measured {2,2,4}
+  mode spectrum.
   ⚡ thrust tool: verified headlessly via
   `script/cascade/thrust-probe.mjs` (mirrors seedLump + the exact
   fireInject kick — momentum_at_set 3^3 block, momentum_set=255).
