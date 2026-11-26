@@ -269,7 +269,8 @@ translations live in [Nature → Substrate](/nature-translation).
 | transport clock tax | phase ~0.04/tick rest -> ~0.25-0.38/tick under kick load (15-25x), work-keyed not velocity-keyed; no distance correlation (0.68cell->22.8 vs 8.6cell->15.3) | momentum kicks, wound lump | path-probe |
 | bondPar transport | invariant 127 -> 127 across 10+ cells + diagonal detour; no path record | endpoint/identity record | path-probe |
 | free-coast clock | +-0.03/tick during unpowered drift = stationary floor; clock is work-odometer, not velocity meter | single kick + 300t glide | glide-probe |
-| bare-mass immortality | mass tax exempt: 4000 for 300t at shift=3 | qEvapShift only runs in composite-shed path | inline node |
+| bare-mass immortality | mass tax exempt: 4000 for 300t at shift=3 | qEvapShift only runs in composite-shed path — BUT: bare mass DOES decay ~1/tick saturated when confine gate is on (proptime-dilation arm); immortality holds only at confine=0 | inline node |
+| hop-tax dilation (qPropTime) | kicked/still decay = 0.915 at 15% hop fraction (naive 0.85); propTime=0 control = 1.000; linear not Lorentzian | single bare cell m=5000 evapShift=2 confine=1, saturated momentum | proptime-dilation |
 
 ## Emission constants
 

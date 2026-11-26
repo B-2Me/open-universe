@@ -1060,6 +1060,28 @@ it (and advance it FASTER, not slower — opposite sign to
 Lorentz dilation).  A velocity-keyed proper time needs a new
 mechanism entirely; moore26 has no channel for it.
 
+## Prop-time lever — hops DO tax the internal clock (proptime-dilation.mjs)
+
+The glide-probe's missing mechanism already existed, unmeasured:
+`qPropTime` marks both cells of a mass hop `spent`, and the next
+tick's internal decay (evap) is skipped — a literal hop-vs-cycle
+budget, the binary version of rel-link-1's `rate ~ B − h·hop_rate`
+tick-budget.  Single bare-mass cell (m=5000, evapShift=2 → ~1
+loss/tick saturated) under saturated momentum:
+
+  propTime=0: still=kicked loss (200 vs 200 — flag off, control arm)
+  propTime=1: kicked/still decay = 0.915 at 15% hop fraction
+              (naive prediction 0.85 — hops front-loaded as
+              momentum drains)
+  lump arm:   per-cell hop fraction ~3% -> dilation ~1 (null at
+              lump scale — the lever needs hop fraction ~1)
+
+Verdict: the authored hop-tax works as declared — a moving body's
+internal processes measurably slow, LINEAR in hop fraction, not
+Lorentzian.  First dilation with the right sign (slower under
+motion, vs phase's faster-under-work); still authored, still no
+velocity-derived gamma — a hop counter debit, not a boost law.
+
 ## EOS protocol null — momentum crush disrupts, does not compress (eos-sweep.mjs)
 
 Attempted P(rho) via staged isotropic momentum kicks on a wound
