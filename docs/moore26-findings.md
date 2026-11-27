@@ -1182,13 +1182,47 @@ Physics results (compressible arm, parCore=0):
     cycle burns the +1 sample (~40-60% mass loss per leg) while
     the -1 half drains; rho coordinates drift mid-leg.
 
+v7 refinement (constant-mass ladder, corrected drive): three
+fixture bugs were isolating the wrong physics — (a) jitter was
+injected on EVEN cells while momentum hoppers are ODD (9x denial
+rate difference: 226/t vs 26/t); (b) odd-parity wall cells painted
+-1 were an antimatter IGNITION site (Phase-1c contact burn +
+scar->pair replay) — the transGate seal only reads even-parity
+faces, so the correct wall is even-only soil plus a mass/charge
+drain; (c) the compression refilled neutral soil with unhanded
+mass that poured straight through the membrane.  With all three
+fixed and a per-stage mass top-up holding each leg's start at
+~623k:
+
+  - Stage-start density genuinely compresses rho_geo 127 -> 855
+    (h=8->4); normalized pressure P=F/A_odd is FLAT-TO-DECLINING:
+    0.565 / 0.557 / 0.541 / 0.497 / 0.404 denials/tick/site.
+    Total wall force tracks wall AREA (~0.4-0.6 denials per
+    contacting site per tick at J=64), not bulk density — and it
+    does scale with the drive (F ~ J^0.4, the thermal branch).
+  - mMax peaks at 13.8k — the u16 cap is NEVER reached under
+    isotropic agitation: the earlier "cap-pinned degeneracy
+    regime" (v4, mMax=65535) was the scan-order packing artifact
+    of the redistribution, not a real contact state.  The rising
+    P(rho) branch past equilibrium density may exist but requires
+    cap-engaged contact — unreachable before attrition eats the
+    sample.
+  - Dominant mass-loss channel is PARITY-SHEDDING, not burn:
+    agitation empties interior cells -> the engine clears their
+    bondPar -> mass re-landing on neutral soil is unhanded and
+    walks through the -1 membrane (drn0 ~500-1000/t vs drn-
+    ~300-550/t).  The membrane cannot confine mass that loses its
+    chirality; sustained drive progressively de-hands the sample.
+
 Verdict: a packed committed handed core has a COHESIVE equation of
 state — self-bound at ~160-260/occupied-cell, zero wall pressure
-until forced contact, saturating wall denials ~45-50/tick in the
-cap-limited regime.  The eos-sweep's "pack a committed core
-against a hard committed wall" is realizable exactly this way —
-a maintained chiral membrane + drain moat — and it also hands us
-an antimatter-flux meter for free.
+until forced contact, and under drive the wall pressure is a
+SURFACE/DRIVE property: ~0.5 denials/tick per contacting boundary
+site, J-scaled, bulk-density-blind.  A self-bound liquid drop
+presses only through its skin.  The eos-sweep's "pack a committed
+core against a hard committed wall" is realizable exactly this
+way — a maintained chiral membrane + drain moat — and it also
+hands us an antimatter-flux meter for free.
 
 ## Deviations from nature — observational domains only
 

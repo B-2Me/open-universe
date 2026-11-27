@@ -173,17 +173,76 @@ question from both sides.
 | (iii) continuous SU(2) rotation | partial — 24 discrete non-commuting orientations, not the Bloch sphere |
 | (iv) chirality/boosts | uncovered — no Lorentz mixing on this substrate class |
 
-## Open boundary — Arm B (parked)
+## Arm B — books vs bounds (MEASURED, rel-link-2)
 
-The single deferred item: `rel_parity ∈ 2O` on the bond — a
-48-valued joint orientation, the first group-valued
-non-factorizable book. Its question is now precise: *what does
-an authored pair register add beyond (a) a maintained conduit
-(L_coh-bounded, exact while alive) and (b) the spinor-mode
-spectrum?* For correlation read-back it would add reach past
-L_coh; for mechanics, both local arms already cover it. It
-belongs to a dedicated relational arm — the local baseline it
-would be measured against is now fully characterized.
+The deferred item ran: `rel_parity ∈ 2O` bond books and every
+readout style the substrate offers, against the Bell/CHSH bound
+under strict isolation. Harness: `script/rellink/rel-link-2.mjs`,
+sharing the frozen tables via `script/rellink/lib/rlcore.mjs`.
+Design constraint from the review: **where a joint record
+physically resides decides the outcome a priori** — an
+endpoint-resident book is shared classical randomness (LHV,
+S≤2 regardless of 48 states), a conduit-resident book is a
+carrier (bounded by L_coh). The falsification matrix measured
+each branch plus the sequential-read arms.
+
+**Cell A — the LHV orbit optimum (exact).** Joint record
+`F_B = R·F_A`, detector = compose a setting element then bin by
+a balanced 12+/12− orientation partition (body-diagonal z-sign).
+`E(δ) = mean_F out(F)·out(δ·F)` exact over all 48 frames:
+masked reads give a **trit-valued correlator {+1,−1,0}** on the
+24-orientation orbit (4+4 classes nonzero); live-sheet reads
+distinguish conjugate lifts maximally
+(`max|E(δ)−E(−δ)| = 2.0` — the discrete spinor signature).
+Exhaustive 48⁴ search: **S_max = 2.0000 for every bond and
+partition** — the LHV bound saturates but never exceeds.
+48-state local data changes nothing, as predicted.
+
+**Cell B — transport decorrelates the book.** Minted pairs
+delivered S=2.0000 at T=0 (sanity), S=0.175 after T=10
+independent walks (mean sep 6.1 links): each wing's frame picks
+up its own path holonomy, so the delivered joint statistics
+decohere — the endpoint book is unusable past mint unless a
+conduit tracks it (the L_coh point again, from the book side).
+
+**Cell C — the conduit book is a signal channel.** Outcome-
+parity stamps (`gA·i` if +, `gA·e` if −) injected at A's tip
+walk the maintained corridor at 1 link/tick. Sweeping B's read
+delay: **S = 2.0000 for every pre-arrival dt, then S = 4.0000 —
+the algebraic PR-box corner — the tick the stamp arrives**
+(argmax over the signal correlator `f(a,b)=½[out(b·u·a·i)−out(b·u·a)]`
+found a perfect corner at settings `[0,4,0,13]`). Marginals stay
+flat (dNS ≈ 0.05, noise) — an outcome-only signal, the same
+signature as moore26's remnant collar — and a severed conduit
+restores S = 2.0000. Latency = conduit length, carrier = the
+trail record itself.
+
+**Cell D — sequential element reads.** Exact over all 48 frames:
+order-sensitivity exists iff the commutator is non-central;
+**a −e commutator flips 0/48 masked reads but 48/48 live-sheet
+reads** — the carrier-split result echoing at the measurement
+layer (order-2 structure invisible at orientation level).
+Non-central commutators flip masked reads 48/48.
+
+**Cell E — the first non-commuting measurement pair.** Site
+projectors × multiplet projectors on the 13-site ball's {2,2,4}
+alphabet: `max‖[P_i,S_x]‖_F = 1.054`, sequential orders are not
+interchangeable (`|P·S ψ|²=0.0128` vs `|S·P ψ|²=0`), and an
+unrecorded site read dephases the multiplet alphabet to the
+dimension-weighted uniform {1/13, 2/13} (L1 shift 1.538).
+Projective mechanics exists — spectrally, exactly where the
+{2,2,4} capacities live.
+
+**Verdict.** The capability map: Z₂ sign → nothing; 48-state
+orientable frame → non-commutation (cell D/E) but no nonlocal
+book; conduit record → a carrier-borne PR box with flat
+marginals. The missing ingredient stands as predicted: a
+non-factorizable record with unbounded reach cannot live on a
+strictly local zero-storage substrate — that is the finding,
+not a defect. And a mechanical bonus for the EOS work: cell A's
+readout (compose setting → bin ΔF class) IS the decision
+function a group-valued membrane needs — a ΔF-class-gated wall
+is now a built primitive, not a sketch.
 
 Also recorded: `moore26`'s `phase`/`bondPar`/`scarPar`
 fragments are shards of the missing full frame — the

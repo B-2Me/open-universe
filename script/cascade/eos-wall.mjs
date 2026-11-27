@@ -2,35 +2,35 @@
  *
  * The §3.4 apparatus.  Mechanism history (all measured):
  *   - winding-fatigue wall (qWallStall): LEAKS — stall checks only
- *     the x-corner conduit; mass lands on the wall via in-plane
- *     edge hops and escapes through the unsaturated outer corner.
- *   - bondPar domain wall (qTransGate): SEALS — every hop presses
- *     ALL nonzero-component faces of v, so any landing on the shell
- *     presses a disagreeing face.  Verified: zero leak, exact
- *     conservation — BUT it is a CHIRAL membrane: it confines only
- *     lumps whose bondPar disagrees with the soil.  The scar->pair
- *     production cycle mints -1 mass inside the +1 core, and -1
- *     walks straight through the -1 wall (agreeing parity).
+ *     the x-corner conduit; mass sediments onto wall cells and
+ *     escapes through the unsaturated outer corner.
+ *   - bondPar domain wall (qTransGate): SEALS — but only via soil
+ *     on EVEN-parity cells.  The gate runs on hopping ODD cells
+ *     (matter sites) and reads the even conduit faces each hop
+ *     presses on.  Verified by parity-split: -1 on even cells alone
+ *     retains ~80% of the sample; -1 on odd cells alone ~65%.
+ *   - -1 soil on ODD cells is an ANTIMATTER IGNITION SITE: it adds
+ *     zero containment, and massFlight donations landing mass on
+ *     an odd -1 wall cell detonate Phase-1c range-2 annihilation
+ *     vs the +1 interior -> scar -> pair production -> burn loop.
+ *     (Was the 40-60%/leg mass-burn confound in v4.)
+ *   - maintenance: a +1 flight landing on a wall cell can stamp
+ *     its soil +1 (door), and wall cells must stay mass-free (an
+ *     even -1 cell holding mass>=32 signs its chargeFlight - and
+ *     burns adjacent +1 through the charged-conduit rule) — the
+ *     drain pass re-soils the shell and zeroes mass+charge on all
+ *     cells at d>=h+1 every tick.
  *
- * So the container is a selective membrane + drain moat:
- *   wall   = massless bondPar=-1 soil shell at Chebyshev h+1
- *   sample = packed handed core (mass=256/site, bondPar=+1)
- *   drain  = each tick, mass at d>=h+1 is zeroed fixture-side and
- *            counted -> the drain rate IS the antimatter flux, a
- *            pressure readout of the annihilation/production cycle.
- *   parCore=0 -> handed lumps merge on contact (compressible chiral
- *            fluid; parCore=1 would be the Pauli-rigid control).
- *   qSat=255  -> suppresses string-break minting on worn lanes.
- *
- * Pressure readout: ev81/t = transGate denial rate (refused
- * crossings ~ contact force), creep = push history, lean = |p| on
- * the boundary layer, drain = escaped/minted flux.
+ * Pressure readout: ev81 = transGate denial count — total boundary
+ * FORCE, not pressure.  P = ev81/A_odd where A_odd = odd-parity
+ * boundary hoppers at d=h = (L^3-(L-2)^3)/2, L=2h+1.  (The v4
+ * "saturation" was the wall area shrinking 2.2x under it.)
  *
  * Arms:
- *   A) J sweep at fixed h -> thermal scaling of P
- *   B) unhanded control (bondPar=0 -> leaks, drain shows it)
- *   C) parCore=1 rigid control (rho frozen, creep explodes)
- *   D) compression ladder h 8->4 -> P(rho)
+ *   A) J sweep at fixed h -> thermal scaling
+ *   B) unhanded control (leaks — chiral selectivity)
+ *   C) parCore=1 rigid control (frozen jam)
+ *   D) compression ladder h={8,7,6,5,4} -> P(rho)
  *
  * Usage: node script/cascade/eos-wall.mjs
  */
@@ -45,19 +45,24 @@ const JIT_FRAC = 0.25;
 
 const isEven = (x, y, z) => ((x + y + z) & 1) === 0;
 const cheb = (x, y, z) => Math.max(Math.abs(x - C), Math.abs(y - C), Math.abs(z - C));
+/* odd-parity hoppers on the d=h boundary shell */
+const areaOdd = (h) => (((2 * h + 1) ** 3 - (2 * h - 1) ** 3) / 2);
 
 const views = () => ({
   u16: new Uint16Array(q.wasmMemory.buffer, q._moore26_state_pointer(), NS * W * W * W / 2),
+  i16: new Int16Array(q.wasmMemory.buffer, q._moore26_state_pointer(), NS * W * W * W / 2),
   i8: new Int8Array(q.wasmMemory.buffer, q._moore26_state_pointer(), NS * W * W * W),
 });
 const mAt = (u16, i) => u16[(i * NS + OFF.mass) >> 1];
+const cAt = (i16, i) => i16[(i * NS + OFF.charge) >> 1];
 const bAt = (i8, i) => i8[i * NS + OFF.bondPar];
 
 function buildWall(hw) {
   for (let z = C - hw; z <= C + hw; z++)
   for (let y = C - hw; y <= C + hw; y++)
   for (let x = C - hw; x <= C + hw; x++)
-    if (cheb(x, y, z) === hw) q._moore26_bondpar_set(x, y, z, -1);
+    if (cheb(x, y, z) === hw && isEven(x, y, z))
+      q._moore26_bondpar_set(x, y, z, -1);
 }
 function seedCore(h, m, handed) {
   for (let z = C - h; z <= C + h; z++)
@@ -72,31 +77,29 @@ function seedCore(h, m, handed) {
   }
 }
 
-/* drain moat + maintain wall: zero every cell's mass at d>=h+1 and
- * re-assert the wall's -1 soil each tick — a +1 flight landing on a
- * wall cell would otherwise stamp the soil +1 and open a door.
- * Returns the drained mass split by parity. */
+/* drain moat + maintain wall each tick: zero mass AND charge on all
+ * cells at d>=h+1 (charge drain kills the even-wall chargeFlight
+ * burn), re-assert -1 on the shell's even cells only. */
 function drain(h) {
-  const { u16, i8 } = views();
+  const { u16, i16, i8 } = views();
   let pos = 0, neg = 0, neu = 0;
   for (let z = 0; z < W; z++) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
     const d = cheb(x, y, z);
     if (d <= h) continue;
-    const i = (z * W + y) * W + x, m = mAt(u16, i);
-    const b = bAt(i8, i);
+    const i = (z * W + y) * W + x, m = mAt(u16, i), b = bAt(i8, i);
     if (m) {
       if (b > 0) pos += m; else if (b < 0) neg += m; else neu += m;
       q._moore26_mass_set(x, y, z, 0);
     }
-    const want = d === h + 1 ? -1 : 0;
+    if (cAt(i16, i)) q._moore26_charge_set(x, y, z, 0);
+    const want = (d === h + 1 && isEven(x, y, z)) ? -1 : 0;
     if (b !== want) q._moore26_bondpar_set(x, y, z, want);
   }
   return { pos, neg, neu };
 }
 
-/* quasi-static shrink: collect moat mass (incl. the old -1 soil),
- * re-soil the wall at the new shell, redistribute claimed mass over
- * the new interior. */
+/* quasi-static shrink: collect the moat ring's mass, re-soil the
+ * wall at the new shell (even-only), redistribute over interior. */
 function shrinkWall(hOld, hNew) {
   let claimed = 0;
   for (let z = 0; z < W; z++) for (let y = 0; y < W; y++) for (let x = 0; x < W; x++) {
@@ -105,26 +108,41 @@ function shrinkWall(hOld, hNew) {
     claimed += q._moore26_mass_get(x, y, z);
     q._moore26_mass_set(x, y, z, 0);
     q._moore26_bondpar_set(x, y, z, 0);
+    q._moore26_charge_set(x, y, z, 0);
   }
   buildWall(hNew + 1);
-  let spill = claimed;
-  for (let z = C - hNew; z <= C + hNew && spill; z++)
-  for (let y = C - hNew; y <= C + hNew && spill; y++)
-  for (let x = C - hNew; x <= C + hNew && spill; x++) {
-    const m = q._moore26_mass_get(x, y, z), room = MCAP - m;
-    if (room <= 0) continue;
-    const add = Math.min(room, spill);
+  /* spread claimed mass EVENLY over the interior (share/cell) —
+   * corner-first packing (min(room,spill) in scan order) leaves a
+   * cap-loaded wedge that suppresses the coarsening transient and
+   * read as fake zero wall force at h<=7 */
+  let vol = 0;
+  for (let z = C - hNew; z <= C + hNew; z++)
+  for (let y = C - hNew; y <= C + hNew; y++)
+  for (let x = C - hNew; x <= C + hNew; x++) vol++;
+  const share = Math.ceil(claimed / vol);
+  let spill = 0;
+  for (let z = C - hNew; z <= C + hNew; z++)
+  for (let y = C - hNew; y <= C + hNew; y++)
+  for (let x = C - hNew; x <= C + hNew; x++) {
+    const m = q._moore26_mass_get(x, y, z);
+    const add = Math.min(share, MCAP - m);
     q._moore26_mass_set(x, y, z, m + add);
-    spill -= add;
+    /* cells emptied by coarsening have bondPar=0 — refilled mass
+     * must be re-handed or it leaks through the -1 wall unhanded */
+    q._moore26_bondpar_set(x, y, z, 1);
+    spill += share - add;
   }
   return spill;
 }
 
 function jitter(h, J, rng) {
+  /* ODD cells are the mass hoppers (the transGate relay runs on
+   * them; even cells are the conduit faces they press).  Verified:
+   * odd-cell jitter gives ~9x the wall denials of even-cell jitter. */
   for (let z = C - h; z <= C + h; z++)
   for (let y = C - h; y <= C + h; y++)
   for (let x = C - h; x <= C + h; x++) {
-    if (!isEven(x, y, z) || rng() > JIT_FRAC) continue;
+    if (isEven(x, y, z) || rng() > JIT_FRAC) continue;
     if (!q._moore26_mass_get(x, y, z)) continue;
     q._moore26_momentum_at_set(x, y, z, (rng() * 13) | 0, (rng() < 0.5 ? -1 : 1) * J);
   }
@@ -147,13 +165,14 @@ function meas(h) {
   for (let y = C - h; y <= C + h; y++)
   for (let x = C - h; x <= C + h; x++) {
     creep += q._moore26_creep_get(x, y, z);
-    if (cheb(x, y, z) === h)
+    if (cheb(x, y, z) === h && !isEven(x, y, z))
       for (let e = 0; e < 13; e++) {
         const p = q._moore26_momentum_at_get(x, y, z, e);
         lean += p < 0 ? -p : p;
       }
   }
-  return { mass, vol, rho: mass / boxVol, rhoCell: vol ? mass / vol : 0, mMax, neg, creep, lean };
+  return { mass, vol, rho: mass / boxVol, rhoCell: vol ? mass / vol : 0,
+           mMax, neg, creep, lean, A: areaOdd(h) };
 }
 
 let seed = 12345;
@@ -169,59 +188,98 @@ function init({ parCore = 0 } = {}) {
   q._moore26_sat_set(255);           /* suppress string-break mint */
 }
 
-function leg(h, J) {
-  let dP = 0, dN = 0, dU = 0;
-  for (let t = 0; t < T_SETTLE; t++) {
-    jitter(h, J, rng); q._moore26_tick();
-    const d = drain(h); dP += d.pos; dN += d.neg; dU += d.neu;
+function leg(h, J, settle = T_SETTLE) {
+  for (let t = 0; t < settle; t++) {
+    jitter(h, J, rng); q._moore26_tick(); drain(h);
   }
   const ev0 = Number(q._moore26_events(81));
-  dP = dN = dU = 0;
+  let dP = 0, dN = 0, dU = 0, evA = 0;
   for (let t = 0; t < T_MEAS; t++) {
     jitter(h, J, rng); q._moore26_tick();
     const d = drain(h); dP += d.pos; dN += d.neg; dU += d.neu;
+    if (t === (T_MEAS >> 1) - 1) evA = Number(q._moore26_events(81)) - ev0;
   }
   const s = meas(h);
   s.ev = (Number(q._moore26_events(81)) - ev0) / T_MEAS;
+  s.evA = evA / (T_MEAS >> 1);                    /* transient half */
+  s.evB = (Number(q._moore26_events(81)) - ev0 - evA) / (T_MEAS >> 1);
   s.dP = dP / T_MEAS; s.dN = dN / T_MEAS; s.dU = dU / T_MEAS;
   return s;
 }
 const row = (tag, s) => console.log(
   `${tag.padStart(10)} | m=${String(s.mass).padStart(7)} | rho=${s.rho.toFixed(1).padStart(6)} (cell ${s.rhoCell.toFixed(0)})` +
-  ` | ev81/t=${s.ev.toFixed(1).padStart(6)} | drain+/-/0=${s.dP.toFixed(0)}/${s.dN.toFixed(0)}/${s.dU.toFixed(0)}` +
-  ` | creep=${String(s.creep).padStart(6)} | mMax=${String(s.mMax).padStart(5)} | -in=${s.neg}`);
+  ` | F=${s.ev.toFixed(1).padStart(5)} (${s.evA.toFixed(0)}->${s.evB.toFixed(0)}) | P=F/A=${(s.ev / s.A).toFixed(4)} | lean/A=${(s.lean / s.A).toFixed(0).padStart(5)}` +
+  ` | drn+/-/0=${s.dP.toFixed(0)}/${s.dN.toFixed(0)}/${s.dU.toFixed(0)} | creep=${String(s.creep).padStart(6)} | mMax=${String(s.mMax).padStart(5)} | -in=${s.neg}`);
 
-console.log(`=== eos-wall: handed core in a chiral membrane box ===`);
-console.log(`wall=-1 soil @h+1, drain moat d>=h+1, sample=+1 m=256, transGate=1, parCore=0`);
+console.log(`=== eos-wall v7: even-soil chiral membrane box ===`);
+console.log(`-1 soil on EVEN wall cells only; drain moat (mass+charge) at d>=h+1`);
+
+const ONLY = process.argv[2];           /* e.g. 'D' skips A-C */
 
 /* ---- arm A: thermal scaling ---- */
+if (!ONLY || ONLY === 'A')
 for (const J of [64, 128, 256]) {
   init(); const h = 8; buildWall(h + 1); seedCore(h, 256, true);
   row(`A J=${J}`, leg(h, J));
 }
 
-/* ---- arm B: unhanded control -> leaks, drain catches it ---- */
-{
+/* ---- arm B: unhanded control ---- */
+if (!ONLY || ONLY === 'B') {
   init(); const h = 8; buildWall(h + 1); seedCore(h, 256, false);
   row('B unhanded', leg(h, 256));
 }
 
 /* ---- arm C: Pauli-rigid control ---- */
-{
+if (!ONLY || ONLY === 'C') {
   init({ parCore: 1 }); const h = 8; buildWall(h + 1); seedCore(h, 256, true);
   row('C pauli', leg(h, 256));
 }
 
-/* ---- arm D: compression ladder ---- */
-{
+/* top the interior back to a target mass after each shrink —
+ * constant-mass compression: rho_geo genuinely rises as the box
+ * shrinks (without it, the annihilation/drain bleed makes the
+ * ladder a decay sequence, not a compression) */
+function topUp(h, target) {
+  let have = 0, vol = 0;
+  for (let z = C - h; z <= C + h; z++)
+  for (let y = C - h; y <= C + h; y++)
+  for (let x = C - h; x <= C + h; x++) {
+    have += q._moore26_mass_get(x, y, z); vol++;
+  }
+  let deficit = target - have;
+  if (deficit <= 0) return 0;
+  let spill = deficit;
+  const share = Math.ceil(deficit / vol);
+  for (let z = C - h; z <= C + h && spill > 0; z++)
+  for (let y = C - h; y <= C + h && spill > 0; y++)
+  for (let x = C - h; x <= C + h && spill > 0; x++) {
+    const m = q._moore26_mass_get(x, y, z), room = MCAP - m;
+    if (room <= 0) continue;
+    const add = Math.min(share, room, spill);
+    q._moore26_mass_set(x, y, z, m + add);
+    q._moore26_bondpar_set(x, y, z, 1);
+    spill -= add;
+  }
+  return deficit - spill;
+}
+
+/* ---- arm D: constant-mass compression ladder — no settle after
+ * shrink: the re-collapse transient IS the compression signal for
+ * a self-bound medium (settle would hide it).  topUp restores the
+ * h=8 mass each stage so rho_geo genuinely rises ---- */
+if (!ONLY || ONLY === 'D') {
   init();
   let h = 8; buildWall(h + 1); seedCore(h, 256, true);
-  for (; h >= 4; h -= 2) {
-    const s = leg(h, 256);
+  let target = 0;
+  for (; h >= 4; h--) {
+    const s = leg(h, 256, 0);
     row(`D h=${h}`, s);
+    if (h === 8) target = s.mass;   /* lock the ladder's mass */
     if (h > 4) {
-      const spill = shrinkWall(h, h - 2);
+      const spill = shrinkWall(h, h - 1);
       if (spill) console.log(`           (spill=${spill} — interior at cap)`);
+      const added = topUp(h - 1, target);
+      if (added) console.log(`           (topup +${added} to hold m=${target})`);
     }
   }
 }
