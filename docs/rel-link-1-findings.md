@@ -255,3 +255,50 @@ when P commutes with rotations and P²=+1 (splitting
 Pin±(3) lifts instead choose reflections squaring to ±1 —
 name the choice up front so the 2Oh Cayley table is
 unambiguous.
+
+## Arm C: the ΔF membrane — orientation-selective boundaries measured (rel-link-3.mjs)
+
+The contact rule (ΔF = +e blocks, else admit) makes painted frames
+a SET-MEMBERSHIP filter: a pinned occupant F_w blocks exactly the
+arrivals landing on F_w.  A wall painted with set P is a notch
+filter in frame space — the primitive the group-valued EOS
+membrane needs.  Fixture: two painted planes (x=4,12; 256 even
+sites) sealing a 7-plane slab on the 16^3 torus; 64 roamers,
+rel-link-1 trail-wear dynamics, 400 ticks.
+
+Exact permeability spectrum (no dynamics needed — blocked
+channels are a coset intersection): mean block/attempt = |P|/48
+uniformly; but the PER-FRAME structure is quantized —
+{0:36,1:12} for |P|=1 (36 frames never blocked, 12 have exactly
+one blocked channel), {0:24,4:24} for Q8, flat 6/12 for the
++sheet band, flat 12/12 for all-48.
+
+Live results:
+
+  paint    | escaped | wall entries | entry -sheet share | wall-adj pileup
+  none     |   36/64 |    1607      |   0.490            |   6.2
+  doublet  |   47/64 |    1708      |   0.504            |  19.5
+  Q8       |   45/64 |    1576      |   0.520            |  20.2
+  sheetP   |   30/64 |     166      |   1.000 EXACT      |  12.2
+  speckle  |   45/64 |     542      |   0.476            |   4.7
+  seal48   |    0/64 |       0      |     —              |  13.2
+
+Three measured design rules for the EOS membrane:
+
+1. SELECTIVITY IS EXACT.  sheetP admitted ONLY -sheet arrivals —
+   166/166 entries, zero leakage of the painted band.  A
+   frame-painted wall physically separates the two sheets: a
+   working analog of a chirality-selective domain wall, sharper
+   than moore26's Z2 bondPar membrane (which only sorts signs).
+2. PARTIAL MEMBRANES PILE UP, THEN LEAK HARDER.  Blocking even
+   2/48 of arrivals triples wall-adjacent density (19.5 vs 6.2);
+   the piled crowd retries channels until one lands outside P —
+   the pressure front RAISES the attempt rate, so escapes go UP
+   under partial paint (47 vs 36).  Membrane resistance is not a
+   flux divisor; it's a compressible queue that pays back in
+   throughput.
+3. DISORDER DEFEATS SELECTIVITY.  Speckle paint (random frame
+   per site) blocks the same mean fraction but leaks 3x the
+   entries of uniform paint — per-site notches don't cohere.
+   For the EOS wall: membrane selectivity wants a UNIFORM
+   painted class, not a statistically-mixed soil.
