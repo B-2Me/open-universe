@@ -316,35 +316,76 @@ if(arg('mode','run')==='ens'){
   const scan=[];const oa_={},ob_={};
   for(const f of FEATS){oa_[f]=obsOf('A',f);ob_[f]=obsOf('B',f);}
   // quadruple scan: for each latch pair and each obs quadruple
-  // [a0,a1,b0,b1] (a0!=a1,b0!=b1) compute conditioned S
-  const seen=new Set();
+  // [a0,a1,b0,b1] (a0!=a1,b0!=b1) compute conditioned S plus the
+  // full counterfeit audit: cell balance |E|~0.707, setting-stream
+  // flatness P(a,b)~0.25 & I(i:j)~0, marginal flatness E[a],E[b]~0
+  const seen=new Set();const miCache={};
   for(const fa of FEATS)for(const fb of FEATS){
     const Li=featBits('A',fa),Lj=featBits('B',fb);
+    const lkey=fa+'|'+fb;
+    if(!(lkey in miCache)){
+      const is=[],js=[];
+      for(const r of rows){is.push(Li(r));js.push(Lj(r));}
+      miCache[lkey]=MI(is,js);
+    }
+    const Iij=miCache[lkey];
     for(const a0 of FEATS)for(const a1 of FEATS){
       if(a0===a1)continue;
       for(const b0 of FEATS)for(const b1 of FEATS){
         if(b0===b1)continue;
         const key=[fa,fb,a0,a1,b0,b1].join('|');
         if(seen.has(key))continue;seen.add(key);
-        const E={},nC={};
+        const E={},nC={};let sA=0,sB=0;
         for(const r of rows){
           const i=Li(r),j=Lj(r),k=i+','+j;
           const oA=i?oa_[a1](r):oa_[a0](r),oB=j?ob_[b1](r):ob_[b0](r);
-          E[k]=(E[k]||0)+oA*oB;nC[k]=(nC[k]||0)+1;
+          E[k]=(E[k]||0)+oA*oB;nC[k]=(nC[k]||0)+1;sA+=oA;sB+=oB;
         }
         if(Object.keys(E).length<4)continue;
-        let mn=1e9;for(const k in nC)mn=Math.min(mn,nC[k]);
+        let mn=1e9,dep=0;
+        for(const k in nC){mn=Math.min(mn,nC[k]);dep=Math.max(dep,Math.abs(nC[k]/N-0.25)*4);}
         if(mn<30)continue; // demand populated cells
         const e={};for(const k in E)e[k]=E[k]/nC[k];
         const S=Math.abs(e['0,0']-e['0,1'])+Math.abs(e['1,0']+e['1,1']);
-        scan.push({S,latch:[fa,fb],obs:[a0,a1,b0,b1]});
+        const mA=sA/N,mB=sB/N;
+        // Tsirelson-signature distance: |S-2.828| + per-cell balance
+        // error vs |E|=1/sqrt(2) + flatness violations (scaled so all
+        // terms are comparable)
+        let cellBal=0;for(const k in e)cellBal+=Math.abs(Math.abs(e[k])-0.7071);
+        const d=Math.abs(S-2.828)+cellBal+dep+4*Iij+Math.abs(mA)+Math.abs(mB);
+        scan.push({S,e,dep,Iij,mA,mB,d,latch:[fa,fb],obs:[a0,a1,b0,b1]});
       }
     }
   }
   scan.sort((u,v)=>v.S-u.S);
   console.log('\n=== coupling scan: conditioned S, top-10 of '+scan.length+' ===');
   for(const s of scan.slice(0,10))
-    console.log(`   S=${s.S.toFixed(3)} latch=A.${s.latch[0]},B.${s.latch[1]} obs=${JSON.stringify(s.obs)}`);
+    console.log(`   S=${s.S.toFixed(3)} latch=A.${s.latch[0]},B.${s.latch[1]} obs=${JSON.stringify(s.obs)} I(i:j)=${s.Iij.toFixed(3)} dep=${s.dep.toFixed(2)}`);
+  // ---- the counterfeit test: does ANY config pass the full audit?
+  //   |S-2.828| small, all |E|~0.707 balanced, P(a,b)~0.25,
+  //   I(i:j)~0, marginals flat ----
+  const TSB=2.828;
+  const byDist=[...scan].sort((u,v)=>u.d-v.d);
+  console.log('\n=== Tsirelson-signature scan: top-12 by audit distance ===');
+  for(const s of byDist.slice(0,12)){
+    const es=Object.entries(s.e).map(([k,v])=>`${k}:${v.toFixed(2)}`).join(' ');
+    console.log(`   d=${s.d.toFixed(2)} S=${s.S.toFixed(3)} I(i:j)=${s.Iij.toFixed(3)} dep=${s.dep.toFixed(2)} mA=${s.mA.toFixed(2)} mB=${s.mB.toFixed(2)} latch=A.${s.latch[0]},B.${s.latch[1]} obs=${JSON.stringify(s.obs)} | ${es}`);
+  }
+  const pass=scan.filter(s=>Math.abs(s.S-TSB)<0.12&&
+    Object.values(s.e).every(v=>Math.abs(Math.abs(v)-0.707)<0.2)&&
+    s.dep<0.15&&s.Iij<0.02&&Math.abs(s.mA)<0.15&&Math.abs(s.mB)<0.15);
+  console.log(`\n   COUNTERFEIT VERDICT: ${pass.length}/${scan.length} configs pass `+
+    `(|S-2.828|<0.12, |E| in 0.707±0.2, dep<0.15, I(i:j)<0.02, marginals<0.15)`);
+  for(const s of pass.slice(0,5))
+    console.log(`     PASS S=${s.S.toFixed(3)} latch=A.${s.latch[0]},B.${s.latch[1]} obs=${JSON.stringify(s.obs)}`);
+  // marginal analysis: how close can conditioning get on S alone
+  // while still flat in I(i:j)? — the fingerprint frontier
+  const nearTS=scan.filter(s=>Math.abs(s.S-TSB)<0.1);
+  const flatI=scan.filter(s=>s.Iij<0.02);
+  const flatBoth=scan.filter(s=>s.Iij<0.02&&s.dep<0.15);
+  const maxSflat=flatBoth.reduce((m,s)=>Math.max(m,s.S),0);
+  console.log(`   frontier: ${nearTS.length} configs near Tsirelson | ${flatI.length} with I(i:j)<0.02 | `+
+    `max S with flat settings+cells = ${maxSflat.toFixed(3)}`);
   process.exit(0);
 }
 

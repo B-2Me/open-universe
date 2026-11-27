@@ -1323,6 +1323,20 @@ superdeterminism mechanism built out of substrate parts, not a
 bound violation: the uniform-setting orbit (the honest Bell
 number) stays <=1.84.
 
+Counterfeit audit (Tsirelson-signature scan over the same 6000
+configs): a conditioned dataset would have to fool the standard
+dashboard — S~2.828 AND all |E|~0.707 AND P(a,b)~0.25 flat AND
+I(i:j)~0 AND flat marginals.  ZERO of 6000 configs passes.
+Closest approaches sit at S~3.14 with flat settings (I(i:j)
+=0.001, dep=0.22) but broken cells (-1.00/0.77/0.70/0.66);
+configs that keep the setting stream flat cannot lift S at all
+(max S with I(i:j)<0.02 AND dep<0.15: none exist — every
+conditioned latch pair leaves P(a,b) nonuniform).  Conditioning
+can fake A violation (S up to 3.73) but never THE quantum
+signature — every counterfeit leaks into at least one pairwise
+audit: settings correlation, cell imbalance, or marginals.
+The S-scalar can lie; the four-cell structure cannot.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
