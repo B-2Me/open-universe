@@ -1264,6 +1264,65 @@ core against a hard committed wall" is realizable exactly this
 way — a maintained chiral membrane + drain moat — and it also
 hands us an antimatter-flux meter for free.
 
+## Setting-source coupling — the remnant latch lifts S to 3.73, and it is ALL conditioning (bell-remnant-switch.mjs)
+
+Forked bell-internal-switch into a physical-coupling ladder:
+instead of latching detector settings off a sub-threshold
+chaotic tap, the settings climb a ladder of lattice-borne
+records — and a new exact-ensemble mode (`--mode=ens`) replaced
+the inherited outcome channel after discovering it was
+saturated by construction.
+
+Apparatus findings (three, each load-bearing):
+
+  - The inherited burst/readDet outcome channel is SATURATED:
+    arm_burst injects packets whose armed ops match the queried
+    op by construction, so A*B = +1 on every trial, every E cell
+    = +1.000 exactly, S = 2 regardless of settings.  The old
+    "S <= 2.038" was this saturation, not a measured bound — no
+    coupling mechanism could move it.
+  - The painted 22-cell tube remnant is PERSISTENT, not
+    transient: 14 live cells, mass 640, stable >=120 ticks — the
+    string-break mints two product lumps (x~68-71 / x~76-78)
+    that contract around the fracture gap.  (An earlier
+    all-zero census was a raw-read bug — NodeState reads need
+    state_pointer+si*NSZ+off, not heap offset 0.)
+  - The remnant's varying DOF at the fixed detector cells is
+    ONE scalar per wing (painted-pair winding); incipient field
+    empty; side-channel deposits zero.  But the WING AGGREGATES
+    of the two product lumps carry a real joint record: mass
+    corr(A,B)=0.73, lump spread corr=0.76, cell count corr=0.53
+    — the fracture's mass-split is the shared past.
+
+Instrument: outcome = median-split sign of a wing feature
+(m, n, w, mx, sp — mass, cell count, winding, max-cell mass,
+spread); settings select WHICH feature each wing reads.  Exact
+ensemble over N=2000 stochastic-paint fractures (tsettle=20).
+
+Measured ladder (same lambda-ensemble, all audits):
+
+  uniform-setting LHV orbit:  S_max = 1.842  (the remnant's
+    joint record does not even saturate the classical bound)
+  rand latch (external dial): S = 1.860   I(i:j)=0.000  dep=0.03
+  carrier latch (src winding bits): 1.749  I(i:j)=0.000 dep=0.04
+  remnant latch (A.sp x B.sp):  S = 2.374   I(i:j)=0.322
+    I(latch:lambda)=0.67/0.99  dep=0.844
+  remnant2 latch (A.m x B.n):   S = 2.364   I(i:j)=0.437  dep=1.07
+  full scan (25 latch pairs x 400 obs quadruples, cells>=30):
+    S_max = 3.732  at latch=(A.m,B.mx), obs=[m,mx | mx,sp]
+
+The lift mechanism is attribution-clean: conditioned
+subensembles diverge (E("0,1") collapses 0.94 -> 0.55 because
+that cell's latch selects a decorrelated lambda-class), while
+I(src:settings)=0 on every external arm.  Nothing signals —
+outcomes are functions of lambda only; the S-lift IS the
+measurement-dependence channel (Hall-style: S <= 2+4*dep,
+dep~0.8-1.1 observed).  A near-algebraic S=3.73 is reachable by
+latching settings from the pair's own registers — the
+superdeterminism mechanism built out of substrate parts, not a
+bound violation: the uniform-setting orbit (the honest Bell
+number) stays <=1.84.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
