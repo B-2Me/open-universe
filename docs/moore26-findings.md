@@ -1082,6 +1082,46 @@ Lorentzian.  First dilation with the right sign (slower under
 motion, vs phase's faster-under-work); still authored, still no
 velocity-derived gamma — a hop counter debit, not a boost law.
 
+## Clock shear — the dilation lives in a forward gradient, and the "object" is a wave (clock-shear.mjs)
+
+Spatially-resolved per-cell `spent` census on a wound R=3 lump
+(123 cells, m=256, w=96 on e=3..5) under the thrust-probe kick
+(momentum[3] — the (1,1,0) diagonal channel — on a 3^3 core,
+p=3200/400, threshold 255).  Binned by d=x+y offset from the
+instantaneous mass centroid, propTime=1, 40 meas ticks:
+
+  trailing body (dx -6..-2): spent/pop ~0.10-0.15
+  center       (dx -1..+1): ~0.20-0.24
+  leading edge (dx +2,+3):  ~0.28-0.35
+  vanguard     (dx +4..+17): ~0.5-1.0 (transient occupation —
+             sites host mass only while a hop-wave passes)
+
+The shear exists: leading-edge cells spend 2-3x more ticks than
+trailing cells.  But the deeper datum is WHY the gradient is
+mild inside the body — the lump does not rigidly translate.
+Mass centroid moved d~0.1 cells in 40t while a forward spray
+erodes +diag: "object in motion" on this substrate is a
+density wave passing through standing cells, every cell the
+wave touches paying the spend.  Interior cells DO spend
+(10-22%) — the debit is a per-cell ledger with a forward
+profile, not a skin-tax with a free-riding core.
+
+Decay consequence (bare lump, same geometry, confine=1/
+evapShift=2, propTime A/B): body-region decays 159 (propTime=1)
+vs 163 (propTime=0) — ~2.5% suppression matching the measured
+hop fractions (~230 body spent-ticks x ~5% draw skip).  The
+spatial signature is real but weak: per-cell hop fraction in a
+"crawling" lump caps at ~0.35, so the shear is measurable in
+the register but small in the readout — the lump null was a
+hop-fraction statement, now spatially resolved.
+
+Apparatus notes: a kick-ALL protocol (p on every lump cell)
+does not produce a faster object — it SPRAYS: every cell
+hopping at p/m~1 dissolves the body into an ~80-cell diagonal
+wake, centroid pinned mid-trail.  Coherent impulse and rigid
+transport are both absent; momentum-bearing waves are the only
+translation the matter lattice has.
+
 ## EOS protocol null — momentum crush disrupts, does not compress (eos-sweep.mjs)
 
 Attempted P(rho) via staged isotropic momentum kicks on a wound
