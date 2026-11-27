@@ -389,6 +389,116 @@ if(arg('mode','run')==='ens'){
   process.exit(0);
 }
 
+// ---- mode=dir: covariant instrument ----
+// Wing winding VECTORS correlate (y,z ~0.62-0.65) — each lump
+// carries a direction, shared through the fracture.  Outcome =
+// sign(w_vec . axis), settings = the 13 unique FCC directions
+// (3 faces + 6 edges + 4 corners).  Face-vs-edge = exactly 45deg
+// — the projection geometry that could pin |E|=1/sqrt(2).
+if(arg('mode','run')==='dir'){
+  const K=+arg('n',2000),TSD=+arg('tsettle',20);
+  const h8=()=>new Uint8Array(m.wasmMemory.buffer);
+  const sp2=()=>m._moore26_state_pointer();
+  const rdB=(x,y,z,f,c=0)=>h8()[sp2()+si(x,y,z)*NSZ+OFF[f]+c];
+  const V26=[];for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++)for(let dz=-1;dz<=1;dz++)
+    if(dx||dy||dz)V26.push([dx,dy,dz]);
+  const AX=[[1,0,0],[0,1,0],[0,0,1],[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],
+            [0,1,1],[0,1,-1],[1,1,1],[1,1,-1],[1,-1,1],[-1,1,1]];
+  const an=AX.map(v=>{const n=Math.hypot(...v);return v.map(x=>x/n);});
+  const rows=[];
+  for(let t=0;t<K;t++){
+    m._moore26_clear();
+    const ends=frac();if(ends<2){t--;continue;}
+    for(let s=0;s<TSD;s++)T();
+    const v={A:[0,0,0],B:[0,0,0]};
+    for(let x=40;x<110;x++)for(let y=0;y<H;y++)for(let z=0;z<D;z++){
+      if(rdB(x,y,z,'mass')<=0)continue;
+      const w=x<=71.5?'A':'B';
+      for(let c=0;c<26;c++){const wi=rdB(x,y,z,'winding',c);
+        for(let a=0;a<3;a++)v[w][a]+=wi*V26[c][a];}
+    }
+    rows.push(v);
+  }
+  const N=rows.length;
+  const dot=(u,a)=>u[0]*a[0]+u[1]*a[1]+u[2]*a[2];
+  // full 13x13 correlator tensor on the ensemble
+  const Et=[];
+  for(let i=0;i<13;i++){Et[i]=[];for(let j=0;j<13;j++){
+    let s=0;for(const r of rows)s+=Math.sign(dot(r.A,an[i])||1)*Math.sign(dot(r.B,an[j])||1);
+    Et[i][j]=s/N;}}
+  const ang=(i,j)=>Math.acos(Math.max(-1,Math.min(1,an[i][0]*an[j][0]+an[i][1]*an[j][1]+an[i][2]*an[j][2])))*180/Math.PI;
+  console.log(`=== dir: ${N} samples — correlator vs relative angle ===`);
+  const byAng={};
+  for(let i=0;i<13;i++)for(let j=0;j<13;j++){
+    const a=Math.round(ang(i,j));(byAng[a]=byAng[a]||[]).push(Et[i][j]);}
+  for(const a of Object.keys(byAng).sort((x,y)=>x-y)){
+    const v=byAng[a],mu=v.reduce((s,x)=>s+x,0)/v.length;
+    console.log(`   ${a}deg: E mean=${mu.toFixed(3)} range [${Math.min(...v).toFixed(2)},${Math.max(...v).toFixed(2)}] n=${v.length}`);}
+  // max-S quadruple over axis settings (uniform-setting orbit)
+  let best={S:0};
+  for(let a0=0;a0<13;a0++)for(let a1=0;a1<13;a1++){if(a0===a1)continue;
+    for(let b0=0;b0<13;b0++)for(let b1=0;b1<13;b1++){if(b0===b1)continue;
+      const S=Math.abs(Et[a0][b0]-Et[a0][b1])+Math.abs(Et[a1][b0]+Et[a1][b1]);
+      if(S>best.S)best={S,cfg:[a0,a1,b0,b1],angs:[ang(a0,a1),ang(b0,b1),ang(a0,b0),ang(a0,b1),ang(a1,b0),ang(a1,b1)].map(x=>x.toFixed(0))};}}
+  console.log(`   axis-orbit: max S=${best.S.toFixed(4)} at axes ${JSON.stringify(best.cfg)} relAngles=${JSON.stringify(best.angs)}`);
+  // covariant latch scan: i=sign(wA.l), j=sign(wB.l') for all
+  // latch-axis pairs; conditioned S on each obs quadruple +
+  // counterfeit audit.  Per (la,lb): partition rows into the four
+  // (i,j) groups ONCE and accumulate per-group sign-product and
+  // marginal matrices (13x13 + 13 + 13) — every obs quadruple is
+  // then four lookups, not a row sweep.
+  const sgnA=rows.map(r=>an.map(a=>Math.sign(dot(r.A,a)||1)));
+  const sgnB=rows.map(r=>an.map(a=>Math.sign(dot(r.B,a)||1)));
+  const bitA=sgnA.map(s=>s.map(v=>v>0?1:0)),bitB=sgnB.map(s=>s.map(v=>v>0?1:0));
+  const QUADS=[];for(let a0=0;a0<13;a0++)for(let a1=0;a1<13;a1++){if(a0===a1)continue;
+    for(let b0=0;b0<13;b0++)for(let b1=0;b1<13;b1++){if(b0===b1)continue;QUADS.push([a0,a1,b0,b1]);}}
+  const scan=[];
+  for(let la=0;la<13;la++)for(let lb=0;lb<13;lb++){
+    // partition + accumulate group statistics
+    const gp=[];for(let g=0;g<4;g++){gp.push({n:0,
+      P:Array.from({length:13},()=>new Float64Array(13)),
+      sA:new Float64Array(13),sB:new Float64Array(13)});}
+    const is=[],js=[];
+    for(let r=0;r<N;r++){
+      const i=bitA[r][la],j=bitB[r][lb],g=gp[2*i+j];
+      is.push(i);js.push(j);g.n++;
+      for(let a=0;a<13;a++){const sa=sgnA[r][a];g.sA[a]+=sa;
+        for(let b=0;b<13;b++)g.P[a][b]+=sa*sgnB[r][b];}
+      for(let b=0;b<13;b++)g.sB[b]+=sgnB[r][b];
+    }
+    const Iij=MI(is,js);
+    let dep=0;for(const g of gp)dep=Math.max(dep,Math.abs(g.n/N-0.25)*4);
+    if(gp.some(g=>g.n<30))continue;
+    for(const [a0,a1,b0,b1] of QUADS){
+      const e={'0,0':gp[0].P[a0][b0]/gp[0].n,'0,1':gp[1].P[a0][b1]/gp[1].n,
+               '1,0':gp[2].P[a1][b0]/gp[2].n,'1,1':gp[3].P[a1][b1]/gp[3].n};
+      const S=Math.abs(e['0,0']-e['0,1'])+Math.abs(e['1,0']+e['1,1']);
+      // marginals: E[alpha] = weighted mean of group marginal sums
+      const mA=(gp[0].sA[a0]+gp[1].sA[a0]+gp[2].sA[a1]+gp[3].sA[a1])/N;
+      const mB=(gp[0].sB[b0]+gp[1].sB[b1]+gp[2].sB[b0]+gp[3].sB[b1])/N;
+      let cb=0;for(const k in e)cb+=Math.abs(Math.abs(e[k])-0.7071);
+      const d=Math.abs(S-2.828)+cb+dep+4*Iij+Math.abs(mA)+Math.abs(mB);
+      scan.push({S,e,dep,Iij,mA,mB,d,latch:[la,lb],obs:[a0,a1,b0,b1]});
+    }
+  }
+  scan.sort((u,v)=>v.S-u.S);
+  console.log(`\n=== covariant scan: ${scan.length} populated configs ===`);
+  for(const s of scan.slice(0,8))
+    console.log(`   S=${s.S.toFixed(3)} latch=A.ax${s.latch[0]},B.ax${s.latch[1]} obs=${JSON.stringify(s.obs)} I(i:j)=${s.Iij.toFixed(3)} dep=${s.dep.toFixed(2)}`);
+  const byD=[...scan].sort((u,v)=>u.d-v.d);
+  console.log('--- best Tsirelson-signature candidates ---');
+  for(const s of byD.slice(0,10)){
+    const es=Object.entries(s.e).map(([k,v])=>`${k}:${v.toFixed(2)}`).join(' ');
+    console.log(`   d=${s.d.toFixed(2)} S=${s.S.toFixed(3)} I(i:j)=${s.Iij.toFixed(3)} dep=${s.dep.toFixed(2)} mA=${s.mA.toFixed(2)} mB=${s.mB.toFixed(2)} latch=ax${s.latch[0]},ax${s.latch[1]} obs=${JSON.stringify(s.obs)} | ${es}`);}
+  const pass=scan.filter(s=>Math.abs(s.S-2.828)<0.12&&
+    Object.values(s.e).every(v=>Math.abs(Math.abs(v)-0.707)<0.2)&&
+    s.dep<0.15&&s.Iij<0.02&&Math.abs(s.mA)<0.15&&Math.abs(s.mB)<0.15);
+  console.log(`\n   COVARIANT COUNTERFEIT VERDICT: ${pass.length}/${scan.length} pass the full audit`);
+  for(const s of pass.slice(0,6))
+    console.log(`     PASS S=${s.S.toFixed(3)} latch=ax${s.latch[0]},ax${s.latch[1]} obs=${JSON.stringify(s.obs)} E=${JSON.stringify(s.e)}`);
+  process.exit(0);
+}
+
 console.log('=== bell-remnant-switch: setting-source coupling ladder ===');
 for(const tp of TPAST){
   for(const tap of tapList){

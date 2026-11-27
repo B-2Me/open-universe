@@ -1337,6 +1337,24 @@ signature — every counterfeit leaks into at least one pairwise
 audit: settings correlation, cell imbalance, or marginals.
 The S-scalar can lie; the four-cell structure cannot.
 
+Covariant arm (mode=dir): outcome = sign(w_vec . axis) on the
+wing winding vectors (which DO carry a shared direction — y,z
+components correlate 0.62-0.65 across wings; momentum vectors
+are zero), settings = the 13 FCC directions.  The measured
+angle law E(theta) is real: +0.90 at 0deg -> +0.33 at 45deg ->
+-0.41 at 90deg -> -0.98 at 135deg (roughly cos(1.2*theta),
+steeper than a projection law — and E(45deg)=0.33, NOT 0.707:
+the face-vs-edge 1/sqrt(2) conjecture is falsified here).
+Axis-setting orbit saturates S=2.0000.  Then the sharpest
+result of the campaign: covariant conditioning restores cell
+balance (all |E| ~ 0.95-1.00 — the symmetry the median splits
+lacked) but collapses the lift to max S=2.010.  The asymmetry
+WAS the mechanism — skewed scalar functions pump S; impose
+rotational fairness and conditioning loses all leverage.  The
+fingerprint and the violation are the same physics: no
+asymmetric latch, no violation.  0/24336 covariant configs pass
+the counterfeit audit — the strongest version of the null.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
