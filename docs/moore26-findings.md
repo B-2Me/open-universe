@@ -1130,6 +1130,66 @@ rho=256/site vs this cloud's ~28) — a real P(rho) EOS needs
 a packed committed core against an incompressible wall, not a
 potential over ballistic free mass.
 
+## Wall-confined EOS — committed handed core is SELF-BOUND (eos-wall.mjs)
+
+Built the §3.4 apparatus: packed handed core (m=256/site,
+bondPar=+1, wound lanes) inside a committed wall on a 64^3 box.
+The wall search was itself a measurement:
+
+  - WINDING-FATIGUE WALL (qWallStall+qWallPress) LEAKS: the stall
+    checks only the x-corner conduit of each hop, so mass lands on
+    wall cells via in-plane edge hops and exits through the
+    unsaturated outer corner — a sediment trap, not a seal (934k
+    of 1.26M piled ON the wall shell, ~100k beyond it).
+  - BONDPAR DOMAIN WALL (qTransGate=1, -1 soil shell) SEALS: every
+    hop presses ALL nonzero-component faces of its channel vector,
+    so any landing on the shell presses a disagreeing face —
+    zero leak, exact conservation, provable coverage of all 13
+    hop directions.  But it is a CHIRAL MEMBRANE: it confines only
+    lumps whose parity disagrees with the soil.  The scar->pair
+    production cycle mints -1 mass inside the +1 core and it walks
+    straight through the -1 wall (agreeing parity) — a steady
+    antimatter flux of ~160-190 mass/tick, drained and counted
+    moat-side.  Unhanded control pours through at ~4k/tick.
+  - The wall needs MAINTENANCE: a +1 massFlight landing on a wall
+    cell stamps its soil +1 and opens a door — the fixture
+    re-soils bondPar=-1 on the shell every tick.
+
+Physics results (compressible arm, parCore=0):
+
+  - The packed handed core is COHESIVE: under isotropic jitter it
+    self-coarsens into a compact blob (mMax ~8-15k, occupied-cell
+    density ~158-176 vs the 256 seed) that phase-separates from
+    vacuum and does NOT wet the walls — ev81 wall denials ~4/tick
+    and creep 0 at any J in {64,128,256}.  A liquid drop, not a
+    gas: confinement exerts no measurable pressure in the
+    self-bound regime — the P(rho) question only exists under
+    forced compression.
+  - Compression ladder (wall re-soiled 1 layer in per stage,
+    claimed mass redistributed): ev81 denials 4.5 -> 48.8 -> 42.9
+    /tick across h=8->6->4 as rho_geo 95->133->284 and occupied-cell
+    rho 158->257->553, mMax pinning the 65535 cap at h<=6.  The
+    denial rate SATURATES ~45-50/tick — bounded by the contact
+    surface, not the volume — once the u16 cap engages.  That is
+    the degeneracy regime the paper asked about: P>0 only when
+    relays are refused by full destinations.
+  - parCore=1 rigid control: frozen jam — interior creep 172728
+    (every hop refused, push history everywhere) but ev81/t=0.0:
+    the solid bears stress internally and never reaches the wall.
+    Mass conservation also best here (1.01M retained — the
+    burn/mint cycle slows when lumps can't move).
+  - Confound for quantitative work: the annihilation->scar->pair
+    cycle burns the +1 sample (~40-60% mass loss per leg) while
+    the -1 half drains; rho coordinates drift mid-leg.
+
+Verdict: a packed committed handed core has a COHESIVE equation of
+state — self-bound at ~160-260/occupied-cell, zero wall pressure
+until forced contact, saturating wall denials ~45-50/tick in the
+cap-limited regime.  The eos-sweep's "pack a committed core
+against a hard committed wall" is realizable exactly this way —
+a maintained chiral membrane + drain moat — and it also hands us
+an antimatter-flux meter for free.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
