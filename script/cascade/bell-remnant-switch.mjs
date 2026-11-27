@@ -499,6 +499,101 @@ if(arg('mode','run')==='dir'){
   process.exit(0);
 }
 
+// ---- mode=cast: the broadcast counterfeit ----
+// TRANSPORT VERDICT (measured): unrealizable on moore26 under
+// these tuners — free packets are 1-hop offers (arrive -> bind as
+// incipient or decline into heat; phase gate op=nu*age within 64
+// of site phase clips range further), winding lanes absorb
+// packets at launch and emit only sporadic ambient incipients —
+// no directed relay.  The only proven broadcast channel is the
+// conduit phase stamp (bell-suiteA: S=3.373, dNS=0.686,
+// dt-arrival-gated) which fingerprints itself in the marginal
+// audit.  The 3-bit PR-box decomposition needs a HIDDEN broadcast
+// — and the substrate books every hop as TXN_WORK, so transport
+// cannot be invisible.  Kept for reference.
+// The 3-bit decomposition, physically realized: launch s=(s1,s2,s3)
+// as packetPar bits riding the tube axis in BOTH directions (ch6 ->
+// detB, ch7 -> detA, mid-tube launch hits both dets ballistically),
+// latch i=s1 at A, j=s2 at B, outcomes alpha=s3, beta=s3^(s1*s2)
+// — PR-box form.  Full dashboard: I(i:j), P(a,b), marginals, dNS,
+// delivery fidelity, arrival times.  The one irremovable tell is
+// I(src:settings)=1 by construction — the settings are literally
+// delivered by the shared past, which IS the hypothesis.
+if(arg('mode','run')==='cast'){
+  const K=+arg('n',400),TMAX=+arg('tmax',60),SEV=arg('sever',0)==='1';
+  const h8=()=>new Uint8Array(m.wasmMemory.buffer);
+  const src=tubeCells[10];
+  const pset=(x,y,z,c,par)=>{m._moore26_packet_set(x,y,z,c,1);
+    // phase-gate-safe carrier: op=nu*age stays in-window of the
+    // site's phase while age<=64 iff op tracks -age mod256 or age;
+    // nu=1 gives op=age -> 64-hop range through phase=0 vacuum.
+    m._moore26_packet_nu_set(x,y,z,c,1);
+    m._moore26_packet_par_set(x,y,z,c,par);
+    h8()[m._moore26_state_pointer()+si(x,y,z)*NSZ+OFF.packetBorn+c]=QT&255;};
+  const trials=[];
+  let delivered=0,arrA=[],arrB=[];
+  for(let t=0;t<K;t++){
+    m._moore26_clear();
+    const ends=frac();if(ends<2){t--;continue;}
+    const s=[rnd()>0.5?1:0,rnd()>0.5?1:0,rnd()>0.5?1:0];
+    if(!SEV){
+      for(let k=0;k<3;k++){
+        pset(...src,7,s[k]?1:-1);      // -> detA on -(1,1,0)
+        pset(...src,6,s[k]?1:-1);      // -> detB on +(1,1,0)
+        T();
+      }
+    }
+    // collect the 3 arriving pars at each det
+    const gotA=[],gotB=[];let tArrA=-1,tArrB=-1;
+    for(let tt=0;tt<TMAX&&(gotA.length<3||gotB.length<3);tt++){
+      T();
+      if(gotA.length<3&&m._moore26_packet_get(...detA,7)){
+        gotA.push(h8()[m._moore26_state_pointer()+si(...detA)*NSZ+OFF.packetPar+7]>0?1:0);
+        if(tArrA<0)tArrA=tt;}
+      if(gotB.length<3&&m._moore26_packet_get(...detB,6)){
+        gotB.push(h8()[m._moore26_state_pointer()+si(...detB)*NSZ+OFF.packetPar+6]>0?1:0);
+        if(tArrB<0)tArrB=tt;}
+    }
+    if(gotA.length===3&&gotB.length===3){delivered++;arrA.push(tArrA);arrB.push(tArrB);}
+    // latch + outcomes from DELIVERED bits; severed/undelivered
+    // wings latch random noise (the carrier is the only source
+    // of shared structure)
+    const sA=gotA.length===3?gotA:[rnd()>0.5?1:0,rnd()>0.5?1:0,rnd()>0.5?1:0];
+    const sB=gotB.length===3?gotB:[rnd()>0.5?1:0,rnd()>0.5?1:0,rnd()>0.5?1:0];
+    const i=sA[0],j=sB[1];
+    const alpha=sA[2]?1:-1, beta=((sB[2]^(sB[0]&sB[1]))?1:-1);
+    trials.push({i,j,alpha,beta,ok:gotA.length===3&&gotB.length===3});
+  }
+  const N=trials.length,okN=trials.filter(t=>t.ok).length;
+  const E={},nC={};let sA_=0,sB_=0,iN=0,jN=0;
+  const mi=[],mj=[],ms=[];
+  for(const t of trials){
+    const k=t.i+','+t.j;E[k]=(E[k]||0)+t.alpha*t.beta;nC[k]=(nC[k]||0)+1;
+    sA_+=t.alpha;sB_+=t.beta;iN+=t.i;jN+=t.j;mi.push(t.i);mj.push(t.j);ms.push(t.i&1);
+  }
+  const e={};for(const k in E)e[k]=E[k]/nC[k];
+  // CHSH max over the 4 single-minus placements
+  const K4=['0,0','0,1','1,0','1,1'];let S=0;
+  for(let m4=0;m4<4;m4++){let acc=0;
+    for(let q=0;q<4;q++)acc+=(q===m4?-1:1)*(e[K4[q]]||0);
+    S=Math.max(S,Math.abs(acc));}
+  let dep=0;for(const k in nC)dep=Math.max(dep,Math.abs(nC[k]/N-0.25)*4);
+  const Iij=MI(mi,mj);
+  // dNS: max marginal shift of beta under i-flip (and alpha under j)
+  const b1=(i_v,j_v)=>{let s=0,n=0;for(const t of trials)if(t.i===i_v&&t.j===j_v){s+=t.beta;n++}return n?s/n:0;};
+  const a1=(i_v,j_v)=>{let s=0,n=0;for(const t of trials)if(t.i===i_v&&t.j===j_v){s+=t.alpha;n++}return n?s/n:0;};
+  const dNS=Math.max(Math.abs(b1(0,0)-b1(1,0)),Math.abs(b1(0,1)-b1(1,1)),
+                     Math.abs(a1(0,0)-a1(0,1)),Math.abs(a1(1,0)-a1(1,1)));
+  console.log(`=== cast: ${N} trials sever=${SEV} delivered3x3=${okN} (${(100*okN/N).toFixed(1)}%) ===`);
+  console.log(`   arrival tA median=${arrA.sort((a,b)=>a-b)[arrA.length>>1]||'-'} tB=${arrB.sort((a,b)=>a-b)[arrB.length>>1]||'-'}`);
+  console.log(`   S=${S.toFixed(3)} E=${JSON.stringify(Object.fromEntries(Object.entries(e).map(([k,v])=>[k,+v.toFixed(3)])))}`);
+  console.log(`   cells=${JSON.stringify(nC)} I(i:j)=${Iij.toFixed(4)} dep=${dep.toFixed(3)} dNS=${dNS.toFixed(3)} mA=${(sA_/N).toFixed(3)} mB=${(sB_/N).toFixed(3)}`);
+  const pass=Math.abs(S-2.828)<0.15||S>3.9;
+  console.log(`   AUDIT: settings delivered=>I(src:a,b)=1 by construction; `+
+    `counterfeit-pass = ${Object.values(e).every(v=>Math.abs(Math.abs(v)-0.707)<0.2)&&dep<0.15&&Iij<0.02&&Math.abs(sA_/N)<0.15&&Math.abs(sB_/N)<0.15}`);
+  process.exit(0);
+}
+
 console.log('=== bell-remnant-switch: setting-source coupling ladder ===');
 for(const tp of TPAST){
   for(const tap of tapList){

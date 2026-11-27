@@ -1355,6 +1355,25 @@ fingerprint and the violation are the same physics: no
 asymmetric latch, no violation.  0/24336 covariant configs pass
 the counterfeit audit — the strongest version of the null.
 
+Broadcast arm (mode=cast, transport verdict): the only remaining
+route to an audit-proof counterfeit is a HIDDEN broadcast of
+shared bits to both wings (the s1,s2,s3 PR-box decomposition —
+flat settings, flat marginals, S up to 4).  moore26 cannot
+instantiate it: free packets are 1-hop offers (arrive -> bind as
+incipient or decline into heat; the phase gate op=nu*age within
+64 of site.phase clips range further), winding lanes absorb
+launched packets and emit only sporadic ambient incipients, and
+the one proven long-range carrier — the conduit phase stamp —
+already fingerprints itself (dNS=0.686, dt-arrival-gated, ~1-bit
+stamps).  Root cause is the conservation ledger itself: every
+hop is booked as TXN_WORK, so transport cannot be invisible.
+Campaign map closes: LHV <=2.04 | remnant-conditioned <=3.73
+(setting-stream tell) | covariant <=2.01 | conduit broadcast
+<=3.37 (marginal+timetable tell) | hidden broadcast
+unrealizable — every correlation-lifting mechanism this
+substrate supports is visible in exactly the audit designed to
+catch it.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
