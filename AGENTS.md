@@ -1,5 +1,14 @@
 # Agent Notes
 
+## Failure-mode catalog
+
+`docs/engineering-patterns.md` — the taxonomy of traps extracted from
+the audit history (clamps reading as plateaus, "by construction"
+tautologies, baseline confounds, falsy-zero sentinels, stale
+provenance, absorbing states, ordering/commit bugs).  Run its
+12-point checklist before trusting a new measurement.
+
+
 ## File edits — watch line endings on Windows
 
 When writing files via Python (`open(path,'w')` etc.) on Windows, the
