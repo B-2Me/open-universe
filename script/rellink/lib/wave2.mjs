@@ -46,12 +46,15 @@ export const ANAME=['x','y','z','xy+','xy-','xz+','xz-','yz+','yz-','+++','++-',
 export const Eab=(psi,a,b)=>{
   const w=cmatvec(pairOp(sig(AN[a]),sig(AN[b])),psi);
   return w.reduce((s,x,i)=>s+x.re*psi[i].re+x.im*psi[i].im,0);};
-export const maxCHSH=E=>{let best=0;
+export const chshOn=(E,[a0,a1,b0,b1])=>
+  Math.abs(E(a0,b0)+E(a0,b1)+E(a1,b0)-E(a1,b1));
+export const argCHSH=E=>{let best=0,quad=null;
   for(let a0=0;a0<13;a0++)for(let a1=0;a1<13;a1++){if(a0===a1)continue;
     for(let b0=0;b0<13;b0++)for(let b1=0;b1<13;b1++){if(b0===b1)continue;
-      const s=Math.abs(E(a0,b0)+E(a0,b1)+E(a1,b0)-E(a1,b1));
-      if(s>best)best=s;}}
-  return best;};
+      const s=chshOn(E,[a0,a1,b0,b1]);
+      if(s>best){best=s;quad=[a0,a1,b0,b1];}}}
+  return{best,quad};};
+export const maxCHSH=E=>argCHSH(E).best;
 
 // per-wing marginal <sigma_n> over the 13-axis alphabet — the per-site
 // observable that must stay flat for a maximally-entangled bond

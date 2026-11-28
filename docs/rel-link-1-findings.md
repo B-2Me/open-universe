@@ -758,3 +758,36 @@ provenance field (packetGen-style causality tag) or wings that are
 composites whose identity IS the maintained relation — the second
 is native to the engine's ontology.  The corridor mechanism is now
 fully mechanised: parallel momentum rails ARE the matched corridor.
+
+### rel-link-11 addendum — fixed-quadruple audit + the opposing-rails corridor (Gemini's discriminators)
+
+wave2.mjs gains argCHSH (score + argmax quadruple) and chshOn
+(fixed-quadruple evaluator).  rel-link-11 adds an OPPOSING arm
+(ch6 vs ch7, head-on +v/-v) and a S_fix column: the T=0 optimal
+quadruple held fixed across all T — the true blind-detector test.
+
+GAUGE TABLE CERT (independent): all 12 reverse-edge pairs satisfy
+g_{c^1} = g_c^-1 = -g_c, every gauge element order 4 — Gemini's
+bonus symmetry premise verified on the whole table, not one pair.
+
+RESULTS (quad0 = [0,1,3,4] canonical throughout):
+  parallel rails : S_fix 2.8284 every T (u_A=u_B each hop).
+  opposing rails : S_fix 2.8284 every T — sep ballistic to 12.1
+    (torus saturation), wings at MAX separation rate, canonical
+    detectors permanently valid.  Mechanism: (U(g) x U(-g))|Psi->
+    = -(U x U)|Psi-> = -|Psi-> — the order-4 lift gives the blind
+    shield for free, no parallel-lane engineering needed.  The
+    FASTEST separation is also the BEST-SHIELDED corridor.
+  diverging rails: S_max 2.8284 flat (readout tracking recovers),
+    S_fix OSCILLATES — 0.0000 at T=1, back to 2.8284 at T>=2.
+    Deterministic mismatch h(T)=g6^T g10^-T is a fixed rotation:
+    readout-compensable, NOT invariant.  S_fix vs S_max cleanly
+    separates the two.
+  disordered     : both columns collapse (~0.01-0.5) — true mixing.
+
+Reading: the corridor requirement resolves into three regimes —
+MATCHED (canonical singlet preserved), FIXED-KNOWN mismatch
+(a single compensable basis rotation), RANDOM (unrecoverable
+ensemble mixing).  Opposing rails turn the lattice's order-4 lift
+structure into free shielding: head-on ballistic separation needs
+no detector tracking at all.

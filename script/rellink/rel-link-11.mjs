@@ -41,7 +41,7 @@
 // Usage: node script/rellink/rel-link-11.mjs   (RL_TR, RL_SEED)
 import {EDGES,GAUGE,mul} from './lib/rlcore.mjs';
 import {cm,cmatvec,pairOp,I2,u6,tprod,exch,concurrence,
-        Eab,maxCHSH,marginal} from './lib/wave2.mjs';
+        Eab,maxCHSH,argCHSH,chshOn,marginal} from './lib/wave2.mjs';
 
 let seedR=(parseInt(process.env.RL_SEED||'0')||9001);
 const rnd=()=>{seedR=(seedR*1103515245+12345)&0x7fffffff;return seedR/0x7fffffff;};
@@ -131,6 +131,7 @@ const runPair=(T,arm)=>{
   const seqA=[],seqB=[];
   for(let t=0;t<T;t++){
     if(arm==='matched'){seqA.push(6);seqB.push(6);}
+    else if(arm==='opposing'){seqA.push(6);seqB.push(7);}  // head-on +v/-v
     else if(arm==='diverging'){seqA.push(6);seqB.push(10);}
     else{let c;do{c=(rnd()*12)|0;}while(c===(seqA[t-1]^1));seqA.push(c);
          do{c=(rnd()*12)|0;}while(c===(seqB[t-1]^1));seqB.push(c);}
@@ -143,24 +144,33 @@ const runPair=(T,arm)=>{
   ledger.dissolve(id);
   return out;};
 
+const measure=(T,arm)=>{
+  const Ebar=Array.from({length:13},()=>new Float64Array(13));
+  let Csum=0,sepSum=0,mSum=0,ok=0;
+  for(let t=0;t<TR;t++){
+    const r=runPair(T,arm);if(!r)continue;ok++;
+    Csum+=concurrence(r.psi);sepSum+=r.sep;
+    for(let a=0;a<13;a++)for(let b=0;b<13;b++)Ebar[a][b]+=Eab(r.psi,a,b);
+    const mA=marginal(r.psi,'A'),mB=marginal(r.psi,'B');
+    mSum+=Math.max(...mA.map(Math.abs),...mB.map(Math.abs));}
+  for(let a=0;a<13;a++)for(let b=0;b<13;b++)Ebar[a][b]/=Math.max(ok,1);
+  return{Ebar,C:Csum/ok,sep:sepSum/ok,m:mSum/ok};};
+
 console.log('\nB. delivery — blind S_ensemble vs T (adjacency mint):');
+console.log('   S_max = CHSH maximised over the 13-axis alphabet per T;');
+console.log('   S_fix = the T=0 optimal quadruple HELD FIXED (true blind-detector test)');
 for(const [label,arm]of[['parallel rails (matched)','matched'],
+                        ['opposing rails (+v/-v) ','opposing'],
                         ['diverging rails        ','diverging'],
                         ['disordered walks       ','disordered']]){
-  console.log(`   ${label}:`);
-  console.log('     T | mean sep | C/path | S_ensemble | max|marginal|');
+  const m0=measure(0,arm);
+  const quad0=argCHSH((x,y)=>m0.Ebar[x][y]).quad;
+  console.log(`   ${label}:  quad0=[${quad0}]`);
+  console.log('     T | mean sep | C/path | S_max | S_fix | max|marginal|');
   for(const T of[0,1,2,4,8,16,32]){
-    const Ebar=Array.from({length:13},()=>new Float64Array(13));
-    let Csum=0,sepSum=0,mSum=0,ok=0;
-    for(let t=0;t<TR;t++){
-      const r=runPair(T,arm);if(!r)continue;ok++;
-      Csum+=concurrence(r.psi);sepSum+=r.sep;
-      for(let a=0;a<13;a++)for(let b=0;b<13;b++)Ebar[a][b]+=Eab(r.psi,a,b);
-      const mA=marginal(r.psi,'A'),mB=marginal(r.psi,'B');
-      mSum+=Math.max(...mA.map(Math.abs),...mB.map(Math.abs));}
-    for(let a=0;a<13;a++)for(let b=0;b<13;b++)Ebar[a][b]/=Math.max(ok,1);
-    const Sens=maxCHSH((x,y)=>Ebar[x][y]);
-    console.log(`    ${String(T).padStart(2)} | ${(sepSum/ok).toFixed(1).padStart(5)}    | ${(Csum/ok).toFixed(4)} | ${Sens.toFixed(4)}     | ${(mSum/ok).toExponential(1)}`);}
+    const mr=T===0?m0:measure(T,arm);
+    const E=(x,y)=>mr.Ebar[x][y];
+    console.log(`    ${String(T).padStart(2)} | ${mr.sep.toFixed(1).padStart(5)}    | ${mr.C.toFixed(4)} | ${maxCHSH(E).toFixed(4)} | ${chshOn(E,quad0).toFixed(4)} | ${mr.m.toExponential(1)}`);}
 }
 
 // ---------- C. audit ----------
@@ -186,6 +196,12 @@ console.log(`
   moves because the entities move themselves.  Adjacency minting
   means wings are born already-separated on parallel lanes; the
   matched corridor is then literally two momentum seeds on the
-  same rail channel (u_A=u_B per hop, no engineering).  What the
-  engine still needs: an entity provenance tag surviving hops
-  (mass is fungible — composite relation IS the identity).`);
+  same rail channel (u_A=u_B per hop, no engineering).  The
+  opposing arm tests the order-4 lift bonus: every reverse pair
+  satisfies g_rev = g^-1 = -g, so head-on separation acts on the
+  singlet as (U x U(-g))|Psi-> = -|Psi-> — fixed T=0 detectors
+  should hold 2.8284 with NO axis tracking while wings separate
+  at 2 cells/tick.  S_fix vs S_max separates true invariance from
+  readout compensation on the diverging arm.  What the engine
+  still needs: an entity provenance tag surviving hops (mass is
+  fungible — composite relation IS the identity).`);
