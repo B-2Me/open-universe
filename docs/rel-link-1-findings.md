@@ -1061,3 +1061,75 @@ Same dephasing law as bb40ff1 (S_fix canonical iff dn even);
 the fracture pair just exercises it because the creep is
 asymmetric.  This skips the crossing-shear problem entirely:
 the pair is BORN separated on the optimal shield geometry.
+
+### rel-link-12 (bravais-4): g<->u defect walls + parityU composites
+
+NEW MECHANISM — the defect site.  rel-link-9 membranes are pure
+exclusion (paint match blocks the arrival frame); a DEFECT site
+TRANSFORMS it: on landing, newF -> newF * PE where PE = (e,u) is
+the C2 inversion element (index 1) — a pure g<->u flip that leaves
+the 2O part untouched.  PE is self-inverse, so recrossing the
+same defect undoes the flip; reversibility stays exact.  Under
+--bvg=flat parity is conserved in open vacuum and flipped ONLY at
+defects — matching O_h physics where Gamma_g/Gamma_u irreps are
+conserved except at defect structure.
+
+A exact certs (no dynamics):
+  defect map F->F*PE: bijection on all 96 frames, 96/96 g<->u
+    flips, P^2=e verified.
+  Directional permeability of 2-layer composites (transit fraction
+  by output species, 1152 (F,c) arrivals each way):
+    [U|D]: L->R u-only (0.500) | R->L g-only (0.500) — SPECIES DIODE
+    [D|U]: L->R g-only         | R->L u-only         — mirror
+    [U|U]: g-only both ways (symmetric species filter)
+    [D|D]: transparent both ways (0.500/0.500)
+  A composite transmits exactly one species per direction and
+  CONVERTS it — the wall is a species valve, not a mass valve.
+
+B live diode (composite [U x=4 | D x=5] + seal96 x=12, pure-g
+seed 64, 600t): L chamber holds g ONLY (32g/0u — u never exists
+left of the wall, exact); R accumulates the converted u output
+(17g/10u) plus u residents parked on the defect plane.  Mirror
+[D|U] gives the reflected picture: R=21g/0u, u exported to L
+(7u).  The diode signature is species rectification: ungerade
+matter exists exclusively on the defect side of the membrane.
+
+C1 exact trap (bare parityU cavity, walls x=4 and x=12, 24g+24u
+seeded inside, 600t): inside-u pinned at 24/24 for the ENTIRE run
+— outside-u stays 0.  Permanent exclusion works as CONFINEMENT:
+the same paint that piles u outside a wall also forbids inside-u
+from ever landing on it.  inside-g drains slowly at wall-crossing
+rate (19 -> 14; equal-volume chambers equilibrate slowly), so the
+cavity is a one-way species membrane: transparent to g, a perfect
+trap for u.
+
+C2 species converter ([D|U]...[U|D] cavity + interior defect x=8,
+48u seeded outside): the composite admits ONLY outside-u
+(delivered inside as g), emits only inside-g (as u).  With the
+interior defect the inside population equilibrates ~1:1 g/u at
+low occupancy (~2 walkers inside steady state) — the cavity
+CONVERTS species but does not accumulate: any defect reachable by
+trapped-u also frees it (u->g->exit), so enrichment is a steady
+state, not a ratchet.  Net: outside-u depletes (45->22), inside
+carries a small mixed population.  Conservative exchange, honest
+negative on irreversible pumping.
+
+D osmotic differential (parityU partition x=8 between chambers
+{5..7}|{9..11}, seal96 ends, 48g left + 48u right, 600t):
+  face pileup g-side 2.0 vs u-side 21.3 — ~10x asymmetric
+    back-pressure across ONE membrane.
+  partition entries gerade=132 ungerade=0 — exact selectivity.
+  end populations L=27 R=69: g permeates and piles with u on the
+    confined side; u stays confined.
+
+READING: the wall vocabulary is now complete — exclusion (paint)
++ transform (defect) compose into species electronics: diodes
+(one species per direction), traps (bare U cavity = perfect
+ungerade confinement), and osmotic membranes (asymmetric species
+populations -> asymmetric face pressure).  The one thing the
+family CANNOT build is an irreversible species ratchet: PE defects
+are reciprocal by construction (P^2=e), so any defect that traps
+also frees.  A true one-way parity pump needs a non-reciprocal
+element — the natural candidate is a parity-flipping defect
+embedded in a directed field (drive bias or trail-wear
+asymmetry), which is the next arm if wanted.
