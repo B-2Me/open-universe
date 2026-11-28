@@ -26,8 +26,8 @@
 //      settings, (b) holonomy-tracked settings, (c) the ensemble.
 //   C. audit — marginals flatness of the delivered ensemble.
 //   D. the completed conversion table.
-// Usage: node script/rellink/rel-link-7.mjs [--trials=2000] [--T=32]
-import {EL,CAY,INV,mul,GEN,EDGES,GAUGE,eigVec} from './lib/rlcore.mjs';
+// Usage: node script/rellink/rel-link-7.mjs   (RL_TR=trials, RL_SEED=seed)
+import {EL,CAY,INV,mul,GEN,EDGES,GAUGE} from './lib/rlcore.mjs';
 
 // ---------- complex helpers ----------
 const cm=(re,im=0)=>({re,im});

@@ -554,3 +554,12 @@ not currently have — (1) a collision event that triggers exchange
    that keeps the joint sector alive afterward (a sparse pair-bond
    ledger, not per-site NodeState).  Everything else — the
    alphabet, the corridors, the readout — is measured working.
+
+rel-link-8 audit (post-commit): all math claims independently
+re-verified — exchange eigen-form == closed form, C(tau)=|sin4tau|
+exact; Eab readout correct (singlet E_zz=-1, E_45deg=-0.7071,
+optimal CHSH=2.8284); u x u invariance on gauge elements 2.2e-16.
+Hygiene fixes: unused eigVec import + dead lambda in exch() +
+usage comment now matches actual RL_TR/RL_SEED env interface
+(same fixes applied to rel-link-7). Full rerun reproduced all
+tables after cleanup.

@@ -22,8 +22,8 @@
 //      u x u-invariant) vs disordered (independent walks): blind
 //      S_ensemble survives 2.8284 across distance ONLY on the
 //      matched corridor — no path tracking needed.
-// Usage: node script/rellink/rel-link-8.mjs [--trials=2000]
-import {EL,EDGES,GAUGE,eigVec} from './lib/rlcore.mjs';
+// Usage: node script/rellink/rel-link-8.mjs   (RL_TR=trials, RL_SEED=seed)
+import {EL,EDGES,GAUGE} from './lib/rlcore.mjs';
 
 // ---------- complex helpers (same conventions as rel-link-7) ----------
 const cm=(re,im=0)=>({re,im});
@@ -63,7 +63,7 @@ const maxCHSH=E=>{let best=0;
 // exchange evolution: U(t) psi = e^{it}(cos 2t psi - i sin 2t SWAP psi)
 const swp=psi=>[psi[0],psi[2],psi[1],psi[3]];
 const exch=(psi,t)=>{
-  const c=Math.cos(2*t),s=Math.sin(2*t),p=e=>cm(e.re,e.im);
+  const c=Math.cos(2*t),s=Math.sin(2*t);
   const sw=swp(psi);
   return psi.map((x,i)=>{
     const re=c*x.re+s*sw[i].im;   // cos x - i sin sw
