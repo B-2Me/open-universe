@@ -231,12 +231,15 @@ const chshMax = (bi) => {
         }
       }
     }
-    return { minted, sfMin, sfMax, smMin, smMax, resid: l0 - ledger(), a };
+    const sep = Math.abs(wk(a,0)-wk(b,0)) + Math.abs(wk(a,1)-wk(b,1)) + Math.abs(wk(a,2)-wk(b,2));
+    return { minted, sfMin, sfMax, smMin, smMax, resid: l0 - ledger(), a, sep,
+             keA: wk(a, 8), keB: wk(b, 8) };
   };
 
   const rA = arm(2, 12, 13, 5, 8, 1);
-  const ok5a = rA.minted > 0 && rA.sfMin > 2.82 && rA.resid === 0;
-  console.log(`cert5a head-on spin-0: mint@t=${rA.minted} S_fix[${rA.sfMin.toFixed(4)},${rA.sfMax.toFixed(4)}] resid=${rA.resid}  ${ok5a ? 'PASS' : 'FAIL'}`);
+  const ok5a = rA.minted > 0 && rA.sfMin > 2.82 && rA.resid === 0
+            && rA.sep > 0 && rA.keA === 32 && rA.keB === 32;
+  console.log(`cert5a head-on spin-0: mint@t=${rA.minted} S_fix[${rA.sfMin.toFixed(4)},${rA.sfMax.toFixed(4)}] sep=${rA.sep} ke=${rA.keA}/${rA.keB} resid=${rA.resid}  ${ok5a ? 'PASS' : 'FAIL'}`);
 
   const rB = arm(1, 12, 13, 5, 8, 1);
   const ok5b = rB.minted > 0 && rB.smMin > 2.80 && rB.sfMin < 2.4 && rB.resid === 0;

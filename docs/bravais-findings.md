@@ -1053,7 +1053,7 @@ and native conjugate pair-birth
 (`bravais_decay`: site mass ≥ 32 → ΔF=−e doublet on opposing momentum
 channels + `bondTab` singlet, mass debited onto the wings).
 
-**Four gate certs (`src/test_bravais.c`, all green natively):**
+**Five gate certs (`src/test_bravais.c`, all green natively):**
 
 | cert | result |
 |---|---|

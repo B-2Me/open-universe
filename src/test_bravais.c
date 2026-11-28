@@ -254,9 +254,10 @@ int main(int argc,char**argv){
     }
     bravais_ledger(l1);
     int64_t resA=(l0[0]*8+l0[1]+l0[2]+l0[3])-(l1[0]*8+l1[1]+l1[2]+l1[3]);
-    int ok5a=(minted>0&&sfMin>2.82&&resA==0);
-    printf("cert5a head-on spin-0: mint@t=%d S_fix[%.4f,%.4f] resid=%lld  %s\n",
-      minted,sfMin,sfMax,(long long)resA,ok5a?"PASS":"FAIL");
+    int sepA=abs(w[a].x-w[b].x)+abs(w[a].y-w[b].y)+abs(w[a].z-w[b].z);
+    int ok5a=(minted>0&&sfMin>2.82&&resA==0&&sepA>0&&w[a].ke==32&&w[b].ke==32);
+    printf("cert5a head-on spin-0: mint@t=%d S_fix[%.4f,%.4f] sep=%d ke=%d/%d resid=%lld  %s\n",
+      minted,sfMin,sfMax,sepA,w[a].ke,w[b].ke,(long long)resA,ok5a?"PASS":"FAIL");
 
     // arm B: same geometry, raw exchange -> 50/50 sector mix
     bravais_init(N,N,N,7);bravais_exch_mode(1);
