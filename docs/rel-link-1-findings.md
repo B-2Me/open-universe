@@ -1021,3 +1021,43 @@ on the trigger side; WING INTEGRITY post-crossing is the open
 problem — thinner bodies or a gap-aligned pass geometry are the
 next candidates.  Contact menu adds a sixth state: the bound
 composite (perpendicular co-landing of same-sign triads).
+
+### decay-mint.mjs — the parent-decay Bell pair (native mint closed)
+
+PHASE-7 STRING-BREAK (moore26.c 5576+): a >=12-node saturated
+edge tube (winding[e]==winding[e^1]>=qSat, contiguous, head =
+unsaturated upstream) fractures once: drains <=64/dir/node,
+endMass=(drain-128)/2 at BOTH endpoints.  Two recoil arms by
+head sublattice:
+  EVEN head: recoil rides massFlight — quanta propagate
+    ballistically outward on +/-{1,1,0} but the endpoint mass
+    stays parked (radiation carries the recoil, bodies don't).
+  ODD head + qBreakKick: momentum[e] -=/+=(endMass>>bk) JETS,
+    opposite charge +-8, conjugate bondPar +127/-127 — the
+    engine's own q-qbar chiral pair minted as a bond record
+    ("the minted endpoint is a bond record" — moore26.c:5664).
+    bk=1 gives rk=384: daughters creep ~0.4-0.5 cell/tick.
+Odd tube = x-y=1 diagonal (all sites odd-sum); even = x=y.
+
+DECAY-MINT RUN (--odd=1 --bk=1 --ticks=48):
+  t=1: ev6 fires, tube fractures.  Endpoints minted conjugate:
+    768 mass each, p=-384/+384, c=+8/-8, b=+127/-127.  Side
+    ledger mints the canonical singlet at the same tick.
+  47 ticks of real recession on the +/-{1,1,0} rails: head
+    -6 -> -28 (22 hops, PURE ch1), tail +6 -> +23 (17 hops,
+    PURE ch0).  Zero anomalies.  sep 17 -> 72 cells.
+  S_max = 2.8284 EVERY tick — the joint sector stays maximally
+    entangled through fracture + creep.
+  S_fix ticks a clean 1.4142/2.8284 hop-parity clock: the
+    daughters creep at different rates (A 22 vs B 17 hops) so
+    dn drifts — real engine noise producing the predicted
+    u^dn (x) I one-sided rotation on a NATIVELY BORN pair.
+
+VERDICT: the full physical Bell analog is closed — parent decay
+-> engine-native conjugate mint (charge + bondPar records are
+real engine registers, not side-car fiction; the ledger only
+carries the Gamma6 state) -> opposing-rails recession -> audit.
+Same dephasing law as bb40ff1 (S_fix canonical iff dn even);
+the fracture pair just exercises it because the creep is
+asymmetric.  This skips the crossing-shear problem entirely:
+the pair is BORN separated on the optimal shield geometry.
