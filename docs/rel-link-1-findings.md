@@ -639,3 +639,36 @@ Fingerprints and verdicts:
   * Even the paint-free control shifts with parity law (mid/adj
     4.7/4.2 vs 9.0/5.0 vs 8.3/6.0) — the convention is a
     vacuum-physics decision, not just a wall detail.
+
+rel-link-10: the pair-bond ledger — executable spec for the
+engine-side joint-sector data structure (the second absence from
+the rel-link-8 emergence verdict).  lib/wave2.mjs lifts the
+Gamma6/C4 algebra shared by the harnesses.
+
+THE LEDGER: waveTab (site -> C^2, sparse free waves) + bondTab
+(id -> {psi:C^4, wA, wB, born}).  mint on co-located waves
+(psi=exch(psiA x psiB, tau=pi/8)); wing hops apply u6(g_c) to its
+side only (local unitary, C conserved); strictly 2-body cap;
+dissolve on measurement.  Engine port: bondTab is a side
+allocation keyed by node pair — NodeState needs only a handle.
+
+Measured (TR=2000, canonical sector mint + A-gauge diag(1,-i)):
+  canonical+matched   : S_ensemble=2.8284 AT EVERY T (sep->7.8),
+                        C/path=1.0000, max|marginal|<=2.2e-16
+  canonical+disordered: decays 0.10-0.28 (I/4 mixing)
+  RAW mint + matched  : suppressed — only the singlet half is
+                        u x u-invariant; the triplet half mixes
+                        toward E_trip=(a.b)/3 (observed 0.1-0.36
+                        and climbing — the sector-selection
+                        footnote running inside the ledger)
+  Cell D: same bonds -> joint-sector S=2.8284, per-site-marginal
+          readout S_proj=0.0000.  44,002 mints/dissolves, zero
+          resident — O(#bonds) memory, not O(sites).
+
+The boundary is now stated inside the data structure: S>2 happens
+exactly where the joint sector has an address.  What the ledger
+still needs from the engine to be NATIVE rather than simulated:
+(a) a wave register per carrier (the Gamma6 spinor — moore26's
+phase register is U(1), not C^2), and (b) a collision event that
+routes through the exchange term (packet coalescence is the
+candidate trigger).
