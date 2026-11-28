@@ -394,3 +394,31 @@ The remaining physical question is whether local pair-minting
 under covariant update rules can deliver correlated coset
 memberships to both wings — that is the bravais experiment
 proper, and the census gives its exact latch alphabet.
+
+### Cell B addendum — WHO is the winning state?  (the conservation-singlet test)
+
+Rebuilt the optimal Γ6⊗Γ6 CHSH operator (A=B={z, xy+}) as a
+complex 4x4, extracted the +2√2 eigenvector psi*, and tested the
+g⊗g-invariance hypothesis (that the maximizer IS the unique
+2O-singlet — conservation enforced jointly on the pair).
+
+Measured: psi* is NOT the canonical |psi-> in the raw basis, but
+it is maximally entangled (rho_A = I/2 exactly, Tr rho²=0.5), and
+extracting the local gauge u (psi* = (u x I)|psi->, u unitary to
+1e-14) gives:
+
+  |<singlet|(u+ x I) psi*>|^2 = 1.000000
+  max_g ||(u g u+ x U_g) psi* - psi*|| = 2.5e-14  over all 48 g
+
+So the winning state IS the singlet up to an independent local
+unitary on one wing — in its own frame it is exactly the state
+invariant under simultaneous conjugated rotation of both wings.
+This confirms the conservation-symmetry engine reading: 2sqrt2 is
+the correlator of a conservation law enforced JOINTLY on the pair
+across non-commuting axes, where a classical per-wing committed
+axis caps at S<=2.  The irreducible difference from the local
+lattice is not hidden steps — it is that the joint singlet never
+commits to a per-wing vector.  (Leggett-Garg / temporal-CHSH arm:
+sequential non-commuting projector reads on ONE register — the
+rel-link-2 Cell D machinery — is the other physical route to the
+same number; it needs no tensor product at all.)

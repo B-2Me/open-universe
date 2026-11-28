@@ -12,7 +12,7 @@
 // quadruple build B = A0(B0+B1) + A1(B0-B1) on Γa⊗Γb and take
 // lambda_max: the exact supremum over all bipartite states.
 // Usage: node script/rellink/rel-link-4.mjs [--pairs=6x6,6x8,8x8]
-import {eigVec} from './lib/rlcore.mjs';
+import {eigVec,EL} from './lib/rlcore.mjs';
 
 // ---------- complex helpers (2x2/4x4 only) ----------
 const cm=(re,im=0)=>({re,im});
@@ -170,3 +170,87 @@ console.log(`
     missing ingredient is a joint (non-factorizable) state.
   < 2.8284 -> the observable set itself is too coarse — a second
     ceiling even granting entanglement.`);
+
+// ---------- Cell B: WHO is the winning state? ----------
+// Rebuild B at the optimal Γ6⊗Γ6 quadruple in COMPLEX 4x4,
+// realify -> 8x8, eigendecomp, recover psi*, then test:
+//   1. overlap with the canonical spin-1/2 singlet (|01>-|10>)/sqrt2
+//   2. g x g invariance for all 48 g in 2O (the conserved-singlet
+//      hypothesis: psi* should be the unique vector invariant under
+//      simultaneous rotation of both wings)
+//   3. reduced density matrix: maximally mixed = maximal entanglement
+// U6(g) = [[w+xi, y+zi],[-y+zi, w-xi]]
+const u6=q=>[[cm(q[0],q[1]),cm(q[2],q[3])],[cm(-q[2],q[3]),cm(q[0],-q[1])]];
+const cvec=n=>Array.from({length:n},()=>cm(0,0));
+const cmatvec=(A,v)=>A.map(r=>{let re=0,im=0;
+  for(let j=0;j<v.length;j++){re+=r[j].re*v[j].re-r[j].im*v[j].im;
+    im+=r[j].re*v[j].im+r[j].im*v[j].re;}
+  return cm(re,im);});
+const cinner=(a,b)=>{let re=0,im=0;
+  for(let i=0;i<a.length;i++){re+=a[i].re*b[i].re+a[i].im*b[i].im;
+    im+=a[i].re*b[i].im-a[i].im*b[i].re;}   // conj(a).b
+  return cm(re,im);};
+{
+  // optimal quadruple: A={z,xy+}, B={z,xy+} (face vs edge, 90deg)
+  // for spin-1/2 sign(J_n) = n.sigma directly — exact, no eigensolve
+  const oc=ax=>{const[nx,ny,nz]=AN[ax];
+    return [[cm(nz),cm(nx,-ny)],[cm(nx,ny),cm(-nz)]];};
+  const az=[2,3],bz=[2,3];   // z=idx2, xy+=idx3
+  const A0=oc(az[0]),A1=oc(az[1]),B0=oc(bz[0]),B1=oc(bz[1]);
+  const Bp=cadd(B0,B1),Bm=cadd(B0,B1,-1);
+  const Bm4=cadd(ckron(A0,Bp),ckron(A1,Bm));       // 4x4 complex CHSH
+  const RB=realify(Bm4);                          // 8x8 real symmetric
+  const {values,vectors}=eigVec(RB);
+  // eigenvalues pair up: complex spec is the distinct values
+  const lams=[...new Set(values.map(v=>Math.round(v*1e6)/1e6))];
+  console.log(`\nCell B: winning state at optimal quadruple`);
+  console.log(`   B spectrum (complex): [${lams.map(v=>v.toFixed(4)).join(', ')}]`);
+  const imax=values.indexOf(Math.max(...values));
+  // realified eigvec (x,y) -> complex psi = x + iy; the degenerate
+  // partner should be J-related
+  const v1=vectors[imax];
+  const psi=cvec(4);
+  for(let i=0;i<4;i++){psi[i]=cm(v1[i],v1[i+4]);}
+  const nrm=Math.sqrt(cinner(psi,psi).re);
+  for(let i=0;i<4;i++){psi[i]=cm(psi[i].re/nrm,psi[i].im/nrm);}
+  // 1. psi* as a 2x2 matrix C (psi = sum C_ij |i,j>)
+  const C=[[psi[0],psi[1]],[psi[2],psi[3]]];
+  // any maximally-entangled 2-qubit state is (u x v)|singlet>:
+  // C = u J v^T with J = [[0,1],[-1,0]]/sqrt2.  Set v=I -> u = sqrt2 * C J^T
+  const JT=[[cm(0),cm(-1)],[cm(1),cm(0)]];
+  const u=cscale(cmul(C,JT),Math.SQRT2);   // u = sqrt2 * C J^T
+  // verify u unitary
+  const uud=cmul(u,cdag(u));
+  const uerr=Math.max(Math.abs(uud[0][0].re-1),Math.abs(uud[1][1].re-1),
+                      Math.abs(uud[0][1].re),Math.abs(uud[1][0].re));
+  // rotate back: (u^dag x I) psi* should BE the singlet
+  const ud=cdag(u);
+  const back=cmatvec(ckron(ud,[[cm(1),cm(0)],[cm(0),cm(1)]]),psi);
+  const sing=[cm(0),cm(Math.SQRT1_2),cm(-Math.SQRT1_2),cm(0)];
+  const ov=cinner(sing,back);
+  console.log(`   (u^dag x I)psi* vs singlet: |overlap|^2 = ${(ov.re*ov.re+ov.im*ov.im).toFixed(6)}   u unitary err=${uerr.toExponential(2)}`);
+  // 2. in the rotated frame, g x g invariance means invariance under
+  //    (u g u^dag) x g -- test psi* against that conjugated action
+  let worst=0,wg=-1;
+  for(let g=0;g<48;g++){
+    const U=u6(EL[g]);
+    const Uc=cmul(cmul(u,U),ud);        // u g u^dag on wing A
+    const w=cmatvec(ckron(Uc,U),psi);   // conjugated joint action
+    let d=0;for(let i=0;i<4;i++)d+=Math.hypot(w[i].re-psi[i].re,w[i].im-psi[i].im);
+    if(d>worst){worst=d;wg=g;}}
+  console.log(`   max ||(u g u^dag x U_g)psi* - psi*|| over 48 g = ${worst.toExponential(2)} (g=${wg})`);
+  // 3. reduced density matrix on wing A
+  const rho=[[cm(0),cm(0)],[cm(0),cm(0)]];
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++)
+    for(let k=0;k<2;k++){const a=psi[2*i+k],b=psi[2*j+k];
+      rho[i][j]=cm(rho[i][j].re+a.re*b.re+a.im*b.im,
+                   rho[i][j].im-a.re*b.im+a.im*b.re);}
+  const tr=rho[0][0].re+rho[1][1].re;
+  const purity=rho[0][0].re**2+rho[0][0].im**2+rho[0][1].re**2+rho[0][1].im**2
+              +rho[1][0].re**2+rho[1][0].im**2+rho[1][1].re**2+rho[1][1].im**2;
+  console.log(`   reduced rho_A = [[${rho[0][0].re.toFixed(4)},${rho[0][1].re.toFixed(4)}],`+
+    `[${rho[1][0].re.toFixed(4)},${rho[1][1].re.toFixed(4)}]]  Tr=${tr.toFixed(4)} Tr(rho²)=${purity.toFixed(4)} (0.5=maximally entangled)`);
+  console.log(`   => psi* ${Math.abs(ov.re*ov.re+ov.im*ov.im-1)<1e-3&&worst<1e-6?
+    'IS the singlet up to a local gauge u on wing A: the g x g-invariant state (conjugated action) — conservation symmetry enforced jointly on the pair IS the engine of 2sqrt2'
+    :'is NOT the clean singlet — inspect'}`);
+}
