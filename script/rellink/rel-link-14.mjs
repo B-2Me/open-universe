@@ -107,10 +107,20 @@ if(CELLS.includes('A')){
   const evHemi=eigVec(mkOp8(markHemi(sAdj))).values;
   console.log(`   hemisphere coboundary cut: max|spec-spec_flat| = ${maxDiff(evFlat,evHemi).toExponential(2)}  ${maxDiff(evFlat,evHemi)<1e-9?'PASS — pure gauge':'FAIL'}`);
   const evHemiV=eigVec(mkOp8(markHemi(sAdj),potHemi)).values;
-  console.log('   + V_u=2 on x<0 hemisphere (non-commuting barrier):');
-  const clV=showClusters(evHemiV,'');
-  const shifted=evHemiV.filter((v,i)=>Math.abs(v-evFlat[Math.min(i,evFlat.length-1)])>0.05).length;
-  console.log(`   modes shifted >0.05 vs flat ladder: ${shifted}/96 real — parity splitting present: ${shifted>0?'YES':'NO'}`);
+  // potHemi sits entirely on x<0: gauging the cut (u-swap on x>0)
+  // leaves it untouched, so cut+V_u == flat+V_u is EXPECTED ~0 —
+  // that split is the barrier's own effect, NOT defect physics.
+  const evV=eigVec(mkOp8(sAdj,potHemi)).values;
+  console.log(`   sanity cut+V_u(x<0) vs flat+V_u(x<0): max|d_spec| = ${maxDiff(evV,evHemiV).toExponential(2)}  ${maxDiff(evV,evHemiV)<1e-9?'pure gauge as expected':'FAIL'}`);
+  // STRADDLING test: V_u on y<0 exists on BOTH sides of the x>0
+  // cut — the u-swap gauge maps V_u -> V_g on one side = different
+  // operator.  cut+V vs flat+V difference = genuine [tau_x,P_u].
+  const potY=EDGES.map(e=>e[1]<0?2:0);
+  const evY=eigVec(mkOp8(sAdj,potY)).values;
+  const evHemiY=eigVec(mkOp8(markHemi(sAdj),potY)).values;
+  console.log(`   STRADDLE: V_u(y<0) flat vs +hemisphere-cut: max|d_spec| = ${maxDiff(evY,evHemiY).toFixed(6)}  ${maxDiff(evY,evHemiY)>1e-6?'NON-GAUGEABLE - real defect physics':'still gauge'}`);
+  showClusters(evY,'flat + V_u(y<0):');
+  showClusters(evHemiY,'cut  + V_u(y<0):');
 
   console.log('\nA 13-site ball (W=2):');
   const evB=eigVec(mkOp8(bAdj)).values;
@@ -223,15 +233,70 @@ function scatter(label,NX,seams,potFn,T,alpha){
   console.log(`     u-incident: R_g=${R.u.Rg.toFixed(3)} R_u=${R.u.Ru.toFixed(3)} T_g=${R.u.Tg.toFixed(3)} T_u=${R.u.Tu.toFixed(3)} (res ${R.u.res.toFixed(3)})`);
   return R;
 }
+// L*field application for the symplectic energy cert
+function Lap(adj,pot,v){
+  return adj.map((es,i)=>{
+    const o=new Float64Array(8),deg=es.reduce((s,e)=>s+(e.w||1),0);
+    for(let r=0;r<4;r++){o[r]=deg*v[i][r];o[4+r]=(deg+pot[i])*v[i][4+r];}
+    for(const {j,c,w,cut} of es){
+      const U=Lq(EL[GAUGE[c]]),ww=w||1;
+      for(let r=0;r<4;r++)for(let s2=0;s2<4;s2++){
+        const t=-ww*U[r][s2];
+        if(!cut){o[r]+=t*v[j][s2];o[4+r]+=t*v[j][4+s2];}
+        else{o[r]+=t*v[j][4+s2];o[4+r]+=t*v[j][s2];}
+      }
+    }
+    return o;
+  });
+}
 if(CELLS.includes('C')){
-  const NX=16,T=+arg('trials',1500),al=0.15;
-  const wall=x=>x===7?2:0;                  // V_u barrier on x=7 plane
-  console.log(`\nC slab ${NX}x4x4, drain boundaries, T=${T} alpha=${al}`);
-  scatter('flat (no wall)',NX,new Set(),null,T,al);
-  scatter('bare cut @7.5 only',NX,new Set([7]),null,T,al);
-  scatter('V_u barrier x=7 only',NX,new Set(),wall,T,al);
-  scatter('[V_u@7 | cut@7.5] composite',NX,new Set([7]),wall,T,al);
-  scatter('[cut@6.5 | V_u@7] composite',NX,new Set([6]),wall,T,al);
+  const NX=16,T=+arg('trials',1500);
+  console.log(`\nC slab ${NX}x4x4, drain boundaries, T=${T}`);
+  // symplectic energy cert: E=||Psi_t-Psi_{t-1}||^2 + a<Psi_t,L Psi_{t-1}>
+  {
+    const {sites,adj}=slabAdj(8,4,4,true,true,true,new Set());
+    const n=sites.length,pot=sites.map(()=>0),al=0.15;
+    let cur=sites.map(()=>Float64Array.from({length:8},()=>rnd()-.5));
+    let prev=cur.map(v=>v.slice());
+    const E=(a,b)=>{const Lb=Lap(adj,pot,b);let e=0;
+      for(let i=0;i<n;i++)for(let r=0;r<8;r++)e+=(a[i][r]-b[i][r])**2+al*a[i][r]*Lb[i][r];
+      return e;};
+    const E0=E(cur,prev);
+    for(let t=0;t<2000;t++){
+      const nxt=sites.map((_,i)=>{const o=new Float64Array(8),deg=adj[i].reduce((s,e)=>s+(e.w||1),0);
+        for(let r=0;r<4;r++){o[r]=deg*cur[i][r];o[4+r]=deg*cur[i][4+r];}
+        for(const {j,c,w,cut} of adj[i]){
+          const U=Lq(EL[GAUGE[c]]);
+          for(let r=0;r<4;r++)for(let s2=0;s2<4;s2++){const v=-U[r][s2];
+            o[r]+=v*cur[j][s2];o[4+r]+=v*cur[j][4+s2];}
+        }
+        for(let r=0;r<8;r++)o[r]=2*cur[i][r]-prev[i][r]-al*o[r];
+        return o;});
+      prev=cur;cur=nxt;
+    }
+    console.log(`   symplectic cert (periodic 8x4x4, 2000t): E_T/E_0 = ${(E(cur,prev)/E0).toFixed(6)}  ${Math.abs(E(cur,prev)/E0-1)<1e-3?'PASS':'FAIL'}`);
+  }
+  // baseline-normalized: channels divided by the flat same-incident
+  // T (the right-moving pulse); net R subtracts the backward launch.
+  const flat=scatter('flat baseline',NX,new Set(),null,T,0.15);
+  scatter('bare cut @7.5',NX,new Set([7]),null,T,0.15);
+  const norm=(r,ref,sp)=>{
+    const T0=sp===0?ref.g.Tg:ref.u.Tu,R0=sp===0?ref.g.Rg:ref.u.Ru;
+    return {Rg:(r.Rg-(sp===0?R0:0))/T0,Ru:(r.Ru-(sp===1?R0:0))/T0,
+      Tg:r.Tg/T0,Tu:r.Tu/T0};
+  };
+  console.log('   normalized to the flat right-moving pulse:');
+  for(const V of [2,12,48]){
+    const al=Math.min(0.15,3.5/(24+V));
+    const wall=x=>x===7?V:0;
+    const bar=scatter(`V_u=${V} barrier`,NX,new Set(),wall,T,al);
+    const comp1=scatter(`[V_u=${V}|cut]`,NX,new Set([7]),wall,T,al);
+    const comp2=scatter(`[cut|V_u=${V}]`,NX,new Set([6]),wall,T,al);
+    for(const [tag,r] of [['V_u bar ',bar],['[V|cut] ',comp1],['[cut|V] ',comp2]]){
+      const g=norm(r.g,flat,0),u=norm(r.u,flat,1);
+      console.log(`   V=${String(V).padStart(2)} ${tag} g-in: Rnet=${g.Rg.toFixed(3)} T_g=${g.Tg.toFixed(3)} T_u=${g.Tu.toFixed(3)} | u-in: Rnet=${u.Ru.toFixed(3)} T_u=${u.Tu.toFixed(3)} T_g=${u.Tg.toFixed(3)}`);
+    }
+  }
 }
 
 // ---------- D. cavity resonances ----------
@@ -274,9 +339,14 @@ if(CELLS.includes('D')){
     console.log(`   ${label}: peaks w=[${peaks.map(o=>(2*Math.PI*o.k/Nf).toFixed(3)).join(', ')}]`);
     return peaks.length;
   };
-  console.log(`\nD cavity [cut4.5 V_u@5 ... V_u@11 cut11.5], probe x=8 u-component:`);
-  probe('no-cavity control',new Set(),null);
-  probe('cavity          ',new Set([4,11]),x=>(x===5||x===11)?2:0);
+  // Outer cuts {4.5,11.5} are a coboundary on the open slab — pure
+  // gauge, equivalent to bare [V_u@5..V_u@11].  The DEFECT cavity
+  // puts the cut INSIDE the walls (seam 8 = x8.5): gauging it maps
+  // V_u@11 -> V_g@11, i.e. an asymmetric [V_u|V_g] cavity — genuine.
+  console.log(`\nD probe x=8 u-component:`);
+  probe('no-cavity control ',new Set(),null);
+  probe('V_u walls only    ',new Set(),x=>(x===5||x===11)?2:0);
+  probe('defect cavity     ',new Set([8]),x=>(x===5||x===11)?2:0);
 }
 
 console.log(`\nPE=${PE}  (link-defect convention: parity swap on cut crossings)`);

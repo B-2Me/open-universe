@@ -1261,9 +1261,14 @@ A. Shell + 13-site ball (real-8, exact eig):
    degeneracy x2 — the g/u copy).
    hemisphere coboundary cut: spectrum IDENTICAL, max|d|=0.00e+0
    on both shell and ball — the gauge-away claim verified bitwise.
-   +V_u=2 on the x<0 hemisphere: every doubled cluster splits —
-   48/96 real modes shift, u-sector sees the barrier, g-sector
-   untouched.  Parity splitting is real where [tau_x, P_u] != 0.
+   +V_u=2 on the x<0 hemisphere ALSO gauges away (pot sits fully
+   on one side; verified cut+V == flat+V at 0.00e+0 — its 48/96
+   mode split was the barrier's own effect, not defect physics).
+   The STRADDLING configuration is the real one: V_u on the y<0
+   hemisphere exists on both sides of the x>0 cut, so the u-swap
+   gauge maps V_u -> V_g on one side — a different operator.
+   flat+V vs cut+V now differ by max|d_spec| = 0.731 — genuinely
+   non-gaugeable [tau_x, P_u] != 0 defect physics.
 
 B. Thin torus (8x2x2 even-sublattice, 128 real dims):
    0 vs 1 seam: max|d_spec| = 2.165 — Z2 flux is REAL.
@@ -1271,27 +1276,34 @@ B. Thin torus (8x2x2 even-sublattice, 128 real dims):
    Strong cert: spec(L8, 1 seam) = spec(L_+) u spec(L_-twisted)
    to 5.2e-14 — the +-sector decomposition is exact.
 
-C. Slab scattering (16x4x4, drain boundaries, alpha=0.15, T=1500;
-   R+T+residual = 1.000 per run):
-   config                g-incident              u-incident
-   flat                  R_g .492 T_g .487       R_u .492 T_u .487
-   bare cut@7.5          R_g .492 T_u .487       R_u .492 T_g .487
-   V_u@7 only            R_g .492 T_g .487       R_u .546 T_u .428
-   [V_u@7|cut@7.5]       R_g .492 T_u .487       R_u .546 T_g .428
-   [cut@6.5|V_u@7]       R_g .546 T_u .428       R_u .491 T_g .486
-   Reading: the bare cut converts with reflection IDENTICAL to
-   flat (gaugeable — no genuine scattering).  V_u only touches u.
-   Composites give the walker diode in wave language: [V_u|cut]
-   transmits g->u freely but u must tunnel the barrier then
-   converts; [cut|V_u] transmits u->g freely but g is blocked
-   (convert -> barrier -> reconvert -> R_g).  V_u=2 is a SOFT
-   barrier (~0.43 tunnel transmission), so the blocked species
-   leaks ~43% rather than 0 — a partial wave diode.
+C. Slab scattering (16x4x4, drain boundaries, T=1500).
+   Unitarity cert (honest one): the leapfrog update conserves the
+   SYMPLECTIC energy E = ||Psi_t-Psi_{t-1}||^2 + a<Psi_t,L Psi_{t-1}>
+   — E_T/E_0 = 1.000000 on a 2000t periodic control.  (The earlier
+   R+T+res=1 was algebra, not a cert.)
+   Normalization: the cur@3/prev@4 launch splits the packet ~half
+   backward into the x=0 drain (flat R=0.49) — raw R is the
+   backward launch, not reflection.  All figures below are
+   fractions of the RIGHT-MOVING pulse (channels / flat T).
+   Blocked-species transmission vs barrier height:
+     V_u=2   T_blocked=0.887   (barrier is 1/6 of site bandwidth)
+     V_u=12  T_blocked=0.170
+     V_u=48  T_blocked=0.010   — hard-diode limit approached
+   Allowed direction stays ~0.76-1.01 transmitted with the species
+   CONVERTED at the cut (g-in -> T_u, u-in -> T_g for [V|cut];
+   mirrored for [cut|V]): the walker diode in wave language.
+   Bare cut converts with flat-identical reflection — gaugeable,
+   not a scatterer.
 
-D. Cavity [cut4.5 V_u@5 ... V_u@11 cut11.5] FFT at interior
-   u-probe vs open-slab control: 17 sharp peaks vs 12, with new
-   discrete lines (1.019, 1.068, 1.129, 1.203, 1.289, 1.350, ...)
-   — the confined interior hosts a reshaped discrete spectrum.
+D. Cavity probe (u-component FFT at interior x=8): the {4.5,11.5}
+   cuts originally placed are a coboundary on the open slab — pure
+   gauge, equivalent to bare [V_u@5..V_u@11].  The genuine DEFECT
+   cavity puts the cut INSIDE the walls (seam 8.5): gauging maps
+   V_u@11 -> V_g@11 = an asymmetric [V_u|V_g] cavity.
+   open control: 14 peaks | V_u walls only: 10 peaks |
+   defect cavity: 5 peaks (1.264, 1.350, 1.460, 1.669, 1.878) —
+   the parity-asymmetric cavity admits a much sparser discrete
+   spectrum.
 
 ### Reading
 
@@ -1300,8 +1312,9 @@ D. Cavity [cut4.5 V_u@5 ... V_u@11 cut11.5] FFT at interior
   barrier height (V_u=2 gives ~0.43 tunnel transmission, not 0 —
   the walker's hard exclusion is the V -> infinity limit).
 - bravais-4's "[U|D] transmits g->u, blocks u" maps exactly:
-  [V_u|cut] T(g->u)=0.487 vs T(u->u)=0 (all u output is
-  converted input).
+  [V_u|cut] transmits incident-g as output-u at the flat rate
+  while incident-u output is ~all converted g (T_u ~0 at
+  V_u=48).
 - A bare PE cut is a converter, not a scatterer — reflection
   changes only when the cut is stacked with the non-commuting
   barrier or closes a loop (Z2 flux).  Consistent with the
