@@ -1202,10 +1202,21 @@ output species is EXACTLY the trapped species.
   does ~20 conversions then goes quiet — the fuel supply (outside-u
   -> inside-g through the entry cuts), not the demon's appetite,
   sets the steady-state.
-- The equilibrium rho_in(u) ~0.65 at deny=0 is NOT a failure of
-  detailed balance — the cavity's U faces selectively trap u while
-  g leaks, so even ungated mixing boosts inside-u fraction.  The
-  demon pumps ON TOP of that selective-trap baseline.
+- deny=0 equilibrium is 50/50 g:u by PHASE-SPACE VOLUME — uniform
+  measure over reachable (site,frame) states: outside holds u-only
+  (48 frames/site), wall planes g-only (48), inside holds both
+  (96).  The measured 0.647 is finite-time lag on a ~17-walker
+  inside population (600t is mid-transient; conversion needs a hop
+  across the single interior cut).  The demon signal is the
+  deny-MONOTONICITY, not the absolute level.
+- At deny=1 inside-u is ABSORBING everywhere (interior cut refuses
+  it, U faces block it) — the 86% figure is a fuel-limited
+  absorbing state, not an equilibrium.
+- Caveat (funding): the deny=1 demon is isothermal and UNFUNDED —
+  interventions are metered (g->u, denied counts) but not debited
+  against any energy/heat reservoir.  Wiring the demon's refusals
+  to a heat ledger (moore26-style) is the honest completion of
+  the thermodynamic picture.
 - Honest limit: inside-u enrichment is bounded by fuel; run long
   enough and outside-u drains through admission until supply and
   trap-fraction balance.  This is a finite-reservoir pump, not a
