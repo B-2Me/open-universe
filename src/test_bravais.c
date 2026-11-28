@@ -20,7 +20,10 @@ int  bravais_seed_walker(int,int,int,int);
 void bravais_heat_range(int,int,int);
 void bravais_setheat(int,int,int,int);
 void bravais_tick(int);
-int  bravais_mint_pair(int,int,int,int,int);
+int  bravais_decay(int,int,int,int);
+int32_t bravais_convert(int,int,int,int32_t);
+void bravais_setmass(int,int,int,int);
+int32_t bravais_sitemass(int,int,int);
 double bravais_Eab(int,int,int);
 double bravais_chsh(int,const int*);
 void bravais_ledger(int64_t*);
@@ -29,7 +32,8 @@ void bravais_stats(long*);
 int  bravais_nwk(void);
 uint8_t bravais_bmul(int,int);
 uint8_t bravais_bvg(int);
-typedef struct{uint8_t x,y,z,F;int8_t prevC,rail;int32_t next,bond;}Walker;
+typedef struct{uint8_t x,y,z,F;int8_t prevC,mom;int16_t mass;
+                  int32_t next,bond;}Walker;
 const Walker*bravais_walkers(void);
 
 static int N=16;
@@ -68,9 +72,20 @@ int main(int argc,char**argv){
         init+=h;
       }
     }
-    for(int t=0;t<1000;t++)bravais_tick(0);
+    // seed mass on a quarter of the even sites
+    for(int i=0;i<N*N*N;i+=4){
+      int x=i%N,y=(i/N)%N,z=i/(N*N);
+      if(((x+y+z)&1)==0){int m=(int)((i*7919u)%61);bravais_setmass(x,y,z,m);init+=(int64_t)m*8;}
+    }
+    for(int t=0;t<1000;t++){                    // random conversions mid-run
+      bravais_tick(0);
+      int i=rand()%(N*N*N);
+      int x=i%N,y=(i/N)%N,z=i/(N*N);
+      if(((x+y+z)&1)==0)
+        bravais_convert(x,y,z,(rand()%2?1:-1)*(rand()%9));
+    }
     int64_t led[3];bravais_ledger(led);
-    int64_t resid=init-led[1]-led[2];
+    int64_t resid=init-led[0]*8-led[1]-led[2];
     printf("cert1 sealed ledger: init=%lld heat+drained=%lld resid=%lld  %s\n",
       (long long)init,(long long)(led[1]+led[2]),(long long)resid,
       resid==0?"PASS":"FAIL");
@@ -156,8 +171,9 @@ int main(int argc,char**argv){
   {
     bravais_init(N,N,N,7);
     const int QUAD0[4]={0,1,3,4};
-    int b=bravais_mint_pair(6,5,5,0,1);   // even site, rails +/-{1,1,0}
-    printf("cert4 Bell corridor (mint at (6,5,5), rails ch0/ch1):\n");
+    bravais_setmass(6,5,5,64);
+    int b=bravais_decay(6,5,5,0);         // native birth, mom ch0 vs ch1
+    printf("cert4 Bell corridor (decay mint at (6,5,5), mom ch0/ch1):\n");
     int ok=b>=0;
     for(int t=0;t<24&&ok;t++){
       bravais_tick(0);

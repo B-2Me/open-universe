@@ -87,7 +87,8 @@ static NodeState*grid=NULL;
 typedef struct {
   uint8_t x,y,z,F;
   int8_t prevC;              // channel arrived by (reverse forbidden)
-  int8_t rail;               // -1 ergodic | 0..11 pinned channel
+  int8_t mom;                // -1 rest | 0..11 momentum channel (v=p/m)
+  int16_t mass;              // carried mass (counted in the sealed ledger)
   int32_t next;              // next walker at site
   int32_t bond;              // -1 | bondTab handle
 } Walker;
@@ -155,7 +156,7 @@ void bravais_cut(int seam,int gate,int cost,int hot){
 int bravais_seed_walker(int x,int y,int z,int F){
   if(NWK>=NWKMAX)return -1;
   Walker*w=&WK[NWK];int k=IDX(x,y,z);
-  *w=(Walker){x,y,z,F,-1,-1,grid[k].head,-1};
+  *w=(Walker){x,y,z,F,-1,-1,0,grid[k].head,-1};
   grid[k].head=NWK;
   return NWK++;
 }
@@ -181,8 +182,8 @@ static void heat_phase(void){                // antisymmetric conduction
 static void walker_phase(int biasMilli){(void)biasMilli;
   for(int wi=0;wi<NWK;wi++){
     Walker*w=&WK[wi];
-    int c=w->rail>=0?w->rail:(int)(rf()*12);
-    if(w->rail<0){for(int t=0;t<12&&c==w->prevC;t++)c=(int)(rf()*12);}
+    int c=w->mom>=0?w->mom:(int)(rf()*12);
+    if(w->mom<0){for(int t=0;t<12&&c==w->prevC;t++)c=(int)(rf()*12);}
     if(c==w->prevC){w->prevC=-1;continue;}
     int nx=(w->x+EDGES[c][0]+NX)%NX,ny=(w->y+EDGES[c][1]+NY)%NY,nz=(w->z+EDGES[c][2]+NZ)%NZ;
     int k2=IDX(nx,ny,nz);
@@ -227,18 +228,44 @@ static void walker_phase(int biasMilli){(void)biasMilli;
        Bond*b=&BOND[w->bond];
        apply_u6(b,GAUGE[c],b->a==wi?0:1);}}
     continue;
-    denied: w->prevC=-1;
+    denied: w->prevC=-1;w->mom=-1;
   }
 }
 void bravais_tick(int biasMilli){heat_phase();walker_phase(biasMilli);}
 
-// ---------- pair mint (conjugate birth on opposing rails) ----------
-int bravais_mint_pair(int x,int y,int z,int railA,int railB){
-  if(NBOND>=MAXBOND)return -1;
-  int a=bravais_seed_walker(x,y,z,0),b=bravais_seed_walker(x,y,z,2*1+0);
-  // frames: A=(e,g)=0, B=(-e,g)=2 — the conjugate-sheet doublet
+// ---------- mass<->heat conversion ----------
+// conserved quantity: mass*MH_RATIO + heat (+ drained) — live-register
+// debit clamps; dm>0 converts mass->heat, dm<0 heat->mass.
+#define MH_RATIO 8
+int32_t bravais_convert(int x,int y,int z,int32_t dm){
+  int k=IDX(x,y,z);
+  if(dm>0){
+    if(grid[k].mass<dm)dm=grid[k].mass;
+    grid[k].mass-=dm;grid[k].heat+=dm*MH_RATIO;
+  }else if(dm<0){
+    int32_t need=-dm*MH_RATIO;
+    if(grid[k].heat<need){dm=-(int32_t)(grid[k].heat/MH_RATIO);need=-dm*MH_RATIO;}
+    grid[k].heat-=need;grid[k].mass+=-dm;
+  }
+  return dm;
+}
+void bravais_setmass(int x,int y,int z,int m){grid[IDX(x,y,z)].mass=m;}
+int32_t bravais_sitemass(int x,int y,int z){return grid[IDX(x,y,z)].mass;}
+
+// ---------- native conjugate pair-birth (decay mint) ----------
+// A site holding >= MPAIR mass decays into a DeltaF=-e doublet:
+// wing A (e,g)=0, wing B (-e,g)=2, opposite momentum channels (p=0),
+// bondTab singlet minted at birth.  Mass is debited onto the wings so
+// the sealed ledger never sees unattributed mass.
+#define MPAIR 32
+int bravais_decay(int x,int y,int z,int cA){
+  int k=IDX(x,y,z);
+  if(NBOND>=MAXBOND||grid[k].mass<MPAIR)return -1;
+  int a=bravais_seed_walker(x,y,z,0),b=bravais_seed_walker(x,y,z,2);
   if(a<0||b<0)return -1;
-  WK[a].rail=railA;WK[b].rail=railB;
+  grid[k].mass-=MPAIR;
+  WK[a].mass=WK[b].mass=MPAIR/2;
+  WK[a].mom=cA;WK[b].mom=cA^1;                      // +v/-v, sum p = 0
   Bond*bd=&BOND[NBOND];
   memset(bd->psi,0,sizeof bd->psi);
   bd->psi[2]=0.70710678f;bd->psi[4]=-0.70710678f;   // singlet (|01>-|10>)/sqrt2
@@ -276,7 +303,9 @@ double bravais_chsh(int bi,const int quad[4]){
 
 // ---------- audits ----------
 void bravais_ledger(int64_t out[3]){         // mass, heat, drained
-  int64_t m=0,h=0;for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
+  int64_t m=0,h=0;
+  for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
+  for(int i=0;i<NWK;i++)m+=WK[i].mass;
   out[0]=m;out[1]=h;out[2]=DRAINED;}
 int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   int n=0;for(int i=0;i<NWK;i++)

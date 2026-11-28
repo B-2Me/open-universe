@@ -1030,3 +1030,31 @@ memory-assisted (ruts freeze demand after setup; the earlier
 ergodic (continuous Carnot upkeep ~2 denials/tick forever, with
 the r=inf arm reaching the true absorbing limit).  The funded-
 demon verdict stands in both; only the cost MODEL differs.
+
+---
+
+## Engine v2 — `src/bravais.c` (M1, commit 763e8ce+)
+
+The audited JS results above compiled into a sealed C kernel — clean-room,
+not a `moore26.c` fork: `NodeState` is four registers (`mass`, `heat`,
+`wall`, `head`), each walker carries `x,y,z,F,prevC,mom,mass,bond` (~12 B),
+and the group sector lives in procedurally-built `2O`/`O_h^D` Cayley
+tables (`BVCAY[96][96]`, flat lift `BVG[c]=GAUGE[c]<<1`).
+
+**Carried invariants:** link-resident `PE` cuts (exact `P²=e`), contact
+exclusion (`ΔF=+e` blocks), `parityU` walls, exact-integer thermo core
+(`mass*8+heat+drained` sealed), link-local heat-funded demon (Carnot
+gradient across the *crossed link's own endpoints* is the fuel register),
+inertial momentum (`mom` channel, thermalizes on denial), `mass↔heat`
+conversion (ratio 8, debit-clamped), and native conjugate pair-birth
+(`bravais_decay`: site mass ≥ 32 → ΔF=−e doublet on opposing momentum
+channels + `bondTab` singlet, mass debited onto the wings).
+
+**Four gate certs (`src/test_bravais.c`, all green natively):**
+
+| cert | result |
+|---|---|
+| sealed ledger | resid **0** over 1000t w/ random bidirectional mass↔heat conversions |
+| O_h^D geometry | **0/1152** out-and-back, in-plane parity clean, square→−e, square²→+e (360°/720°) |
+| thermo demon | finite bath: 117 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
+| Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
