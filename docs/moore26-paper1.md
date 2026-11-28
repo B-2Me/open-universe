@@ -235,7 +235,7 @@ degeneracy $P(\rho)$ needs a packed committed core against a hard
 committed wall — the `eos-wall.mjs` apparatus (built; the arm
 series is in the findings).
 
-<!-- fig:odometer -->
+![**Figure 1 — Two work-odometers, no state variables.** Left: the lump phase clock advances only during acceleration/deceleration (+0.75, +0.16/tick) and floors through 200 ticks of true coast — an odometer of work done *on* the body, not a moving body's clock (`glide-probe.mjs`). Right: banked `fluxV` strain scales with well depth (sMean 801→4849 across 512→4096 anchor mass) while free-mass density pins flat at ρ≈27–28, and rises further on unload (sSum 3.47M→4.94M) — one-way collision memory, not an elastic P(ρ) (`eos-well.mjs`).](/img/moore26-odometer.svg)
 
 ## 4. Conducted Electrodynamics & Waveguide Media
 
@@ -283,7 +283,7 @@ of a conducted electromagnetic medium except one: it cannot
 exist where structure hasn't been committed — the medium is
 the wire.
 
-<!-- fig:circuit -->
+![**Figure 2 — Conducted electrodynamics.** Left: I_drain ∝ V with R=12.1 constant over an 8× potential sweep (<0.5%). Center: R=2L (dashed ideal); Kirchhoff division holds exactly at the parallel junction (85.00+63.82=148.82). Right: Bennett pinch — compressive force on a driven link, log-log slope 2.00 = F∝I², reversal-invariant (`charge-circuit.mjs --mode=ohm/parallel/pinch`, rev `6052fa9`).](/img/moore26-circuit.svg)
 
 ## 5. Optical Coherence, Spectroscopy & Bound Trajectories
 
@@ -368,7 +368,7 @@ spacelike Bell locality holds at $S = 2.000$ with zero
 no-signaling violation, and every violation observed is
 timelike, attributable, and severable by cutting the medium.
 
-<!-- fig:bell -->
+![**Figure 3 — The conduit is a classical bulk wire; conditioning is the only lever on S.** Left: measured E(θ) — arm3 control sawtooth (S=2.000), arm1 jitter carrier (S=2.066), arm5 rotated-frame fingerprint tilted asymmetric (asym=+0.313) (`results/bell/`). Right: the bell-remnant-switch conditioning ladder — the uniform-setting orbit (honest Bell number) stays S_max=1.842 < 2; latching settings off the pair's own registers lifts S to 3.732 with attribution-clean dependence (dep≈0.8–1.1, Hall bound 2+4·dep); the Tsirelson-signature audit passes 0/6000 configs — every violation is measurement-dependence, not bound violation (`bell-remnant-switch.mjs`).](/img/moore26-bell.svg)
 
 ### 6.2 The 720° audit — the sheet bit does no work
 
