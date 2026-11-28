@@ -791,3 +791,50 @@ MATCHED (canonical singlet preserved), FIXED-KNOWN mismatch
 ensemble mixing).  Opposing rails turn the lattice's order-4 lift
 structure into free shielding: head-on ballistic separation needs
 no detector tracking at all.
+
+### rel-link-11 addendum 2 — the period-2 structure + LIVE-ENGINE verification
+
+PERIOD-2 (Gemini's catch, verified): every FCC edge gauge is order
+4 (g_c^2 = -e, acting as -I in Gamma6), so ANY pair of straight
+deterministic rails snaps back to the canonical singlet on every
+EVEN tick and reproduces the T=1 rotation on every ODD tick.
+Extended T-sample on diverging rails: S_fix = 0.0000 at ALL odd
+T (1,3,5,7), 2.8284 at all even T (0,2,4,8,16,32) — the original
+powers-of-two sample had hidden the oscillation behind one odd
+point.
+
+LIVE SIDE-CAR — script/cascade/live-bond.mjs: the entity-anchored
+ledger driven by REAL moore26 locomotion.  Two walker triads (3
+odd masses + 2 committed conduits, drift+bond_share+vol_route),
+post-collision mint in a JS-side bondTab; hop channels measured
+off live triad centroids feed u6(g_c) per wing per tick.
+
+  opposing arm (A +{1,1,0}=ch0, B -{1,1,0}=ch1 — the order-4
+  reverse pair g36/g39): 30 ticks of PERFECT hop lockstep,
+  dn=0, S_fix = 2.8284 every tick while separation grew 3.6 -> 78
+  real cells.  Channels: A={0:33}, B={1:30} pure, zero anomalies.
+  At t=31 B hit the boundary wall -> dn 1,2,3 -> S_fix flipped
+  1.4142 (odd dn, one-sided rotation) <-> 2.8284 (even dn) —
+  the engine's real noise producing EXACTLY the predicted
+  hop-parity dephasing signature.
+  parallel arm (both +{1,1,0}): 20/20 lockstep, S_fix 2.8284
+  every tick, sep frozen 10.0.
+  drag arm (B parked): early ticks show the live parity
+  oscillation (dn 1->2->3, S_fix 1.4142/2.8284/1.4142) before the
+  bodies closed to <8 cells and centroid windows cross-assigned —
+  the honest limit of windowed tracking for non-separating pairs.
+
+MEASURED NEGATIVE from the same harness: member-ADJACENT birth
+scrambles the entities — neighbouring triad members coalesce
+mid-walk (395-mass fused cells, stranded debris, swapped
+allegiance) before opposite kicks can separate them.  The mint
+must therefore be a post-collision record on ALREADY-SEPARATED
+bodies — which is consistent: exchange is the missing collision
+channel, not something the ledger can borrow from member contact.
+
+Reading: the abstract corridor physics survives live transport
+intact — u6(g_c) fed by real hops, hop-parity is the ENTIRE
+dephasing spectrum, and the order-4 shield held 2.8284 across
+~80 cells of genuine separation.  Remaining engine items:
+identity robustness under close encounters (the scramble), and
+the mint channel itself.

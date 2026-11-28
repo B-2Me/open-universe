@@ -167,7 +167,7 @@ for(const [label,arm]of[['parallel rails (matched)','matched'],
   const quad0=argCHSH((x,y)=>m0.Ebar[x][y]).quad;
   console.log(`   ${label}:  quad0=[${quad0}]`);
   console.log('     T | mean sep | C/path | S_max | S_fix | max|marginal|');
-  for(const T of[0,1,2,4,8,16,32]){
+  for(const T of[0,1,2,3,4,5,7,8,16,32]){
     const mr=T===0?m0:measure(T,arm);
     const E=(x,y)=>mr.Ebar[x][y];
     console.log(`    ${String(T).padStart(2)} | ${mr.sep.toFixed(1).padStart(5)}    | ${mr.C.toFixed(4)} | ${maxCHSH(E).toFixed(4)} | ${chshOn(E,quad0).toFixed(4)} | ${mr.m.toExponential(1)}`);}
