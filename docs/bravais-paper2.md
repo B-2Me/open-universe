@@ -733,7 +733,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 | 5.2 | diode spectra; 24/24 trap; osmotic ~10× (site defects); link-defect 0/1152 (rel-link-13) | `rel-link-12.mjs`, `rel-link-13.mjs` | bravais findings §12/§13 |
 | 5.3 | gated-cut demon 83–86%; funded fuel-transient; ergodic $r{=}\infty$ → 0g/48u | `rel-link-13.mjs`, `rel-link-15.mjs` | bravais findings §13/§15 |
 | 6 | coboundary 0.00e+0; seam 2.165/5.2e-14; straddle 0.731; symplectic 1.000000; $T_{\rm blocked}$ 0.887→0.010 | `rel-link-14.mjs` | bravais findings §14 |
-| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$; BSM swap {50,50,49,51} / $S_{\rm uncond}=0.0283$ / adMeet=400(bad=0) | `src/test_bravais.c` (cert6), `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, `761dca3`, `1928ef2`, `6c4ea9f` |
+| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$; BSM swap {50,50,49,51} / $S_{\rm uncond}=0.0283$ / adMeet=400(bad=0); gauge write/heal $ke\ 64\to32\to0$ / $16\to48\to80$ / coboundary 0 visons | `src/test_bravais.c` (cert7), `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, `761dca3`, `1928ef2`, `6c4ea9f`, `c26b619` |
 
 *Build discipline:* `src/bravais.c` compiles to native
 (`gcc -O2`, `test_bravais.c`) and WASM (`createBravais` via
