@@ -1061,6 +1061,7 @@ channels + `bondTab` singlet, mass debited onto the wings).
 | O_h^D geometry | **0/1152** out-and-back, in-plane parity clean, square→−e, square²→+e (360°/720°) |
 | thermo demon | finite bath: 117 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
 | Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
+| contact exchange | co-occupancy mint (M3): spin-0 **S_fix=2.8284** every tick; raw **S_max=2.8284** w/ S_fix dips; ΔF=−e control **S_max=2.0000** — no counterfeit |
 
 **M2 physics (sealed kinetic ledger):** `ke` is the primary conserved
 register (1:1 heat units) — never recomputed as `p²/2m`, so no integer

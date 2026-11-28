@@ -107,11 +107,13 @@ int main(int argc,char**argv){
     for(int t=0;t<200;t++)bravais_tick(0);
     int64_t led[4];bravais_ledger(led);
     int64_t resid=init-led[0]*8-led[1]-led[2]-led[3];
-    printf("cert1 sealed ledger: init=%lld mass*8+heat+drained+ke=%lld resid=%lld  %s\n",
+    int thermo=(led[3]==0);              // BOTH wings thermalized:
+    printf("cert1 sealed ledger: init=%lld mass*8+heat+drained+ke=%lld resid=%lld ke=%lld  %s\n",
       (long long)init,(long long)(led[0]*8+led[1]+led[2]+led[3]),
-      (long long)resid,resid==0?"PASS":"FAIL");
-    if(resid==0)pass++;
-  }
+      (long long)resid,(long long)led[3],
+      (resid==0&&thermo)?"PASS":"FAIL");
+    if(resid==0&&thermo)pass++;          // ch1 wraps the torus into
+  }                                      // the same wall (64->0)
 
   // ================= cert 2: O_h^D geometry =================
   {

@@ -1,16 +1,26 @@
 # -*- coding: utf-8 -*-
 # Paper I figure generator — data-driven SVGs to docs/public/img/
+# Text is fully inlined (font-family/size/fill on every <text>) —
+# standalone <img>-mounted SVGs cannot rely on root inheritance or
+# page CSS in all rasterizers.
 import json, math
+
+FONT="ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace"
+
+def txt(x,y,s,fill,size=10,anchor='middle'):
+    a=f' text-anchor="{anchor}"' if anchor!='middle' else ''
+    return (f'<text x="{x}" y="{y}" fill="{fill}" font-size="{size}"'
+            f' font-family="{FONT}"{a}>{s}</text>')
 
 def axes(x0,y0,w,h,xl,yl,xticks,yticks):
     s=f'<g stroke="#30363d" stroke-width="1">'
     s+=f'<line x1="{x0}" y1="{y0+h}" x2="{x0+w}" y2="{y0+h}"/><line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0+h}"/></g>'
     for v,l in xticks:
-        s+=f'<line x1="{v}" y1="{y0+h}" x2="{v}" y2="{y0+h+4}" stroke="#30363d"/><text x="{v}" y="{y0+h+16}" fill="#8b949e" font-size="9" text-anchor="middle">{l}</text>'
+        s+=f'<line x1="{v}" y1="{y0+h}" x2="{v}" y2="{y0+h+4}" stroke="#30363d"/>'+txt(v,y0+h+16,l,'#8b949e',9)
     for v,l in yticks:
-        s+=f'<line x1="{x0-4}" y1="{v}" x2="{x0}" y2="{v}" stroke="#30363d"/><text x="{x0-8}" y="{v+3}" fill="#8b949e" font-size="9" text-anchor="end">{l}</text>'
-    s+=f'<text x="{x0+w/2}" y="{y0+h+30}" fill="#8b949e" font-size="10" text-anchor="middle">{xl}</text>'
-    s+=f'<text x="{x0-34}" y="{y0-8}" fill="#8b949e" font-size="10">{yl}</text>'
+        s+=f'<line x1="{x0-4}" y1="{v}" x2="{x0}" y2="{v}" stroke="#30363d"/>'+txt(x0-8,v+3,l,'#8b949e',9,'end')
+    s+=txt(x0+w/2,y0+h+30,xl,'#8b949e',10)
+    s+=txt(x0-34,y0-8,yl,'#8b949e',10,'start')
     return s
 
 def pline(pts,col,wd=1.5,dash=''):
@@ -22,13 +32,16 @@ def dots(pts,col,r=2.5):
     return ''.join(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{r}" fill="{col}"/>' for x,y in pts)
 
 def hdr(W,H,title):
-    s=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}" font-family="monospace"><rect width="{W}" height="{H}" fill="#0d1117" rx="8"/>'
-    s+=f'<text x="{W/2}" y="18" fill="#c9d1d9" font-size="12" text-anchor="middle">{title}</text>'
+    s=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {W} {H}"><rect width="{W}" height="{H}" fill="#0d1117" rx="8"/>'
+    s+=txt(W/2,18,title,'#c9d1d9',12)
     return s
+
+def save(name,s):
+    open(f'docs/public/img/{name}','w',encoding='utf-8',newline='').write(s+'</svg>')
 
 # ============ fig:odometer ============
 W,H=760,300
-s=hdr(W,H,'Two work-odometers, no state variables — phase clock (left) and banked strain (right)')
+s=hdr(W,H,'Two work-odometers, no state variables - phase clock (left) and banked strain (right)')
 
 # LEFT: glide-probe phase-clock rate regimes (measured rates)
 x0,y0,w,h=70,42,300,190
@@ -41,12 +54,12 @@ col='#e8a020'
 for a,b,r in seg:
     s+=pline([(a,yy(r)),(b,yy(r))],col,2)
     s+=f'<line x1="{b}" y1="{yy(r)}" x2="{b}" y2="{y0+h}" stroke="{col}" stroke-width="0.7" stroke-dasharray="2,3" opacity="0.5"/>'
-s+=f'<text x="{x0+0.05*w}" y="{yy(0.75)-8}" fill="{col}" font-size="10" text-anchor="middle">+0.75</text>'
-s+=f'<text x="{x0+0.22*w}" y="{yy(0.16)-8}" fill="{col}" font-size="10" text-anchor="middle">+0.16</text>'
-s+=f'<text x="{x0+0.66*w}" y="{yy(0.03)-10}" fill="{col}" font-size="10" text-anchor="middle">±0.03 floor (200t true coast)</text>'
-s+=f'<text x="{x0+w/2}" y="{y0+h+46}" fill="#58a6ff" font-size="9.5" text-anchor="middle">odometer of work done ON the body — uniform drift is free</text>'
+s+=txt(x0+0.05*w,yy(0.75)-8,'+0.75',col,10)
+s+=txt(x0+0.22*w,yy(0.16)-8,'+0.16',col,10)
+s+=txt(x0+0.66*w,yy(0.03)-10,'+/-0.03 floor (200t true coast)',col,10)
+s+=txt(x0+w/2,y0+h+46,'odometer of work done ON the body - uniform drift is free','#58a6ff',9.5)
 
-# RIGHT: eos-well strain vs well depth + flat rho
+# RIGHT: eos-well strain vs well depth (left axis) + flat rho (right axis 0..100)
 x0,y0,w,h=450,42,280,190
 sMean=[(512,801),(1024,2475),(2048,3750),(4096,4849)]
 def X(d): return x0+(d-256)/4096*w
@@ -55,17 +68,23 @@ s+=axes(x0,y0,w,h,'well anchor mass','sMean (banked fluxV)',
     [(X(d),str(d)) for d,_ in sMean],
     [(Y(v),str(v)) for v in (0,1600,3200,4800)])
 s+=pline([(X(d),Y(v)) for d,v in sMean],'#2a9dbb',2)+dots([(X(d),Y(v)) for d,v in sMean],'#2a9dbb',3)
-s+=f'<text x="{X(3100)}" y="{Y(4150)-10}" fill="#2a9dbb" font-size="9.5" text-anchor="middle">sMean 801→4849 (~x6 per x8)</text>'
-yr=y0+h-27.5/5200*h
-s+=f'<line x1="{x0}" y1="{yr}" x2="{x0+w}" y2="{yr}" stroke="#6a4fb0" stroke-width="1.6"/>'
-s+=f'<text x="{x0+w-4}" y="{yr-6}" fill="#6a4fb0" font-size="9.5" text-anchor="end">rho flat 27–28 — no density lever</text>'
-s+=f'<text x="{x0+w/2}" y="{y0+h+46}" fill="#58a6ff" font-size="9.5" text-anchor="middle">hysteretic: sSum 3.47M→4.94M on unload</text>'
-s+='</svg>'
-open('docs/public/img/moore26-odometer.svg','w',encoding='utf-8',newline='').write(s)
+s+=txt(X(3100),Y(4150)-10,'sMean 801 -> 4849 (~x6 per x8)','#2a9dbb',9.5)
+# dedicated rho axis on the right edge (0..100)
+xr=x0+w
+s+=f'<line x1="{xr}" y1="{y0}" x2="{xr}" y2="{y0+h}" stroke="#30363d"/>'
+def YR(r): return y0+h-r/100.0*h
+for rv in (0,50,100):
+    s+=f'<line x1="{xr}" y1="{YR(rv)}" x2="{xr+4}" y2="{YR(rv)}" stroke="#30363d"/>'+txt(xr+8,YR(rv)+3,str(rv),'#6a4fb0',9,'start')
+s+=txt(xr+34,y0-8,'rho','#6a4fb0',10,'start')
+yr=YR(27.5)
+s+=f'<line x1="{x0}" y1="{yr}" x2="{x0+w}" y2="{yr}" stroke="#6a4fb0" stroke-width="1.8"/>'
+s+=txt(x0+w-4,yr-8,'rho flat 27-28 - no density lever','#6a4fb0',9.5,'end')
+s+=txt(x0+w/2,y0+h+46,'hysteretic: sSum 3.47M -> 4.94M on unload','#58a6ff',9.5)
+save('moore26-odometer.svg',s)
 
 # ============ fig:circuit ============
 W,H=760,300
-s=hdr(W,H,'Conducted electrodynamics — Ohm, Kirchhoff, Bennett pinch')
+s=hdr(W,H,'Conducted electrodynamics - Ohm, Kirchhoff, Bennett pinch')
 
 # V-I panel (measured charge-circuit --mode=ohm --shift=1)
 x0,y0,w,h=60,42,200,190
@@ -76,7 +95,7 @@ s+=axes(x0,y0,w,h,'V','I_drain',
     [(X(v),str(v)) for v,_ in VI],
     [(Y(i),str(i)) for i in (0,60,120,180)])
 s+=pline([(X(v),Y(i)) for v,i in VI],'#e8a020',2)+dots([(X(v),Y(i)) for v,i in VI],'#e8a020',3)
-s+=f'<text x="{x0+w/2}" y="{y0+14}" fill="#e8a020" font-size="9.5" text-anchor="middle">R = 12.1 const over 8x V (&lt;0.5%)</text>'
+s+=txt(x0+w/2,y0+14,'R = 12.1 const over 8x V (<0.5%)','#e8a020',9.5)
 
 # R vs L panel
 x0,y0,w,h=320,42,200,190
@@ -88,8 +107,8 @@ s+=axes(x0,y0,w,h,'wire length L (links)','R = V/I',
     [(Y2(r),str(r)) for r in (0,6,12,18)])
 s+=pline([(X2(l),Y2(r)) for l,r in RL],'#2a9dbb',2)+dots([(X2(l),Y2(r)) for l,r in RL],'#2a9dbb',3)
 s+=pline([(X2(2),Y2(4)),(X2(8),Y2(16))],'#6a4fb0',1,'4,3')
-s+=f'<text x="{x0+w/2}" y="{y0+14}" fill="#2a9dbb" font-size="9.5" text-anchor="middle">R = 2L (dashed ideal)</text>'
-s+=f'<text x="{x0+w/2}" y="{y0+h+46}" fill="#58a6ff" font-size="9.5" text-anchor="middle">Kirchhoff: 85.00 + 63.82 = 148.82 exact</text>'
+s+=txt(x0+w/2,y0+14,'R = 2L (dashed ideal)','#2a9dbb',9.5)
+s+=txt(x0+w/2,y0+h+46,'Kirchhoff: 85.00 + 63.82 = 148.82 exact','#58a6ff',9.5)
 
 # pinch log-log panel (measured --mode=pinch --shift=1)
 x0,y0,w,h=580,42,160,190
@@ -100,26 +119,25 @@ s+=axes(x0,y0,w,h,'I (log)','pinch F (log)',
     [(X3(v),f'{int(v)}') for v,_ in PI],
     [(Y3(1e5),'1e5'),(Y3(1e7),'1e7')])
 s+=pline([(X3(i),Y3(f)) for i,f in PI],'#d2a8ff',2)+dots([(X3(i),Y3(f)) for i,f in PI],'#d2a8ff',3)
-s+=f'<text x="{x0+w/2}" y="{y0+14}" fill="#d2a8ff" font-size="9.5" text-anchor="middle">log-log slope 2.00 = I^2</text>'
-s+='</svg>'
-open('docs/public/img/moore26-circuit.svg','w',encoding='utf-8',newline='').write(s)
+s+=txt(x0+w/2,y0+14,'log-log slope 2.00 = I^2','#d2a8ff',9.5)
+save('moore26-circuit.svg',s)
 
 # ============ fig:bell ============
 W,H=760,300
-s=hdr(W,H,'The conduit is a classical bulk wire — and conditioning is the only lever on S')
+s=hdr(W,H,'The conduit is a classical bulk wire - and conditioning is the only lever on S')
 
 # left: E(theta) curves from committed results/bell JSONs
 x0,y0,w,h=70,42,320,190
 def X4(t):return x0+(t+128)/256*w
 def Y4(e):return y0+h-(e+1)/2*h
-s+=axes(x0,y0,w,h,'detuning theta (−128..128 = −π..π)','E(theta)',
+s+=axes(x0,y0,w,h,'detuning theta (-128..128 = -pi..pi)','E(theta)',
     [(X4(t),str(t)) for t in (-128,-64,0,64,128)],
     [(Y4(e),str(e)) for e in (-1,-0.5,0,0.5,1)])
 s+=f'<line x1="{x0}" y1="{Y4(0)}" x2="{x0+w}" y2="{Y4(0)}" stroke="#30363d" stroke-dasharray="2,3"/>'
 def Ecurve(fi,col,label,lx,ly):
-    d=json.load(open('results/bell/'+fi))
+    d=json.load(open('results/bell/'+fi,encoding='utf-8'))
     pts=sorted(((int(k),v) for k,v in d['E'].items()),key=lambda p:p[0])
-    return pline([(X4(t),Y4(e)) for t,e in pts],col,1.8)+dots([(X4(t),Y4(e)) for t,e in pts],col,2.5)+f'<text x="{lx}" y="{ly}" fill="{col}" font-size="9">{label}</text>'
+    return pline([(X4(t),Y4(e)) for t,e in pts],col,1.8)+dots([(X4(t),Y4(e)) for t,e in pts],col,2.5)+txt(lx,ly,label,col,9,'start')
 s+=Ecurve('bellB-arm3-dt0.json','#2a9dbb','arm3: sawtooth S=2.000 (control)',x0+8,y0+12)
 s+=Ecurve('bell-arm1.json','#e8a020','arm1: jitter carrier S=2.066',x0+8,y0+26)
 s+=Ecurve('bellB-arm5-dt8.json','#d2a8ff','arm5 dt=8: tilted asym=+0.313',x0+8,y0+40)
@@ -132,18 +150,17 @@ ymax=4.0
 def YB(v):return y0+h-v/ymax*h
 s+=f'<g stroke="#30363d"><line x1="{x0}" y1="{y0+h}" x2="{x0+w}" y2="{y0+h}"/><line x1="{x0}" y1="{y0}" x2="{x0}" y2="{y0+h}"/></g>'
 for v,l in [(0,'0'),(2,'2'),(2.828,'2.83'),(4,'4')]:
-    s+=f'<line x1="{x0-4}" y1="{YB(v)}" x2="{x0}" y2="{YB(v)}" stroke="#30363d"/><text x="{x0-8}" y="{YB(v)+3}" fill="#8b949e" font-size="9" text-anchor="end">{l}</text>'
+    s+=f'<line x1="{x0-4}" y1="{YB(v)}" x2="{x0}" y2="{YB(v)}" stroke="#30363d"/>'+txt(x0-8,YB(v)+3,l,'#8b949e',9,'end')
 s+=f'<line x1="{x0}" y1="{YB(2)}" x2="{x0+w}" y2="{YB(2)}" stroke="#6a4fb0" stroke-width="1.4" stroke-dasharray="5,3"/>'
-s+=f'<text x="{x0+w}" y="{YB(2)-4}" fill="#6a4fb0" font-size="8.5" text-anchor="end">classical S=2</text>'
+s+=txt(x0+w,YB(2)-4,'classical S=2','#6a4fb0',8.5,'end')
 s+=f'<line x1="{x0}" y1="{YB(2.828)}" x2="{x0+w}" y2="{YB(2.828)}" stroke="#f85149" stroke-width="1.2" stroke-dasharray="2,3"/>'
-s+=f'<text x="{x0+w}" y="{YB(2.828)-4}" fill="#f85149" font-size="8.5" text-anchor="end">Tsirelson 2.828</text>'
+s+=txt(x0+w,YB(2.828)-4,'Tsirelson 2.828','#f85149',8.5,'end')
 bw=w/len(bars)*0.6
 for i,(lab,v,c) in enumerate(bars):
     bx=x0+w*(i+0.5)/len(bars)-bw/2
     s+=f'<rect x="{bx:.1f}" y="{YB(v):.1f}" width="{bw:.0f}" height="{y0+h-YB(v):.1f}" fill="{c}" opacity="0.85"/>'
-    s+=f'<text x="{bx+bw/2:.1f}" y="{YB(v)-5:.1f}" fill="{c}" font-size="8.5" text-anchor="middle">{v}</text>'
-    s+=f'<text x="{bx+bw/2:.1f}" y="{y0+h+13}" fill="#8b949e" font-size="8" text-anchor="middle">{lab}</text>'
-s+=f'<text x="{x0+w/2}" y="{y0+h+30}" fill="#8b949e" font-size="9" text-anchor="middle">conditioned lift is attribution-clean (dep≈0.8–1.1); 0/6000 counterfeit</text>'
-s+='</svg>'
-open('docs/public/img/moore26-bell.svg','w',encoding='utf-8',newline='').write(s)
+    s+=txt(bx+bw/2,YB(v)-5,f'{v}',c,8.5)
+    s+=txt(bx+bw/2,y0+h+13,lab,'#8b949e',8)
+s+=txt(x0+w/2,y0+h+30,'conditioned lift is attribution-clean (dep ~0.8-1.1); 0/6000 counterfeit','#8b949e',9)
+save('moore26-bell.svg',s)
 print('wrote 3 svgs')
