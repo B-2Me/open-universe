@@ -222,10 +222,11 @@ translations live in [Nature → Substrate](/nature-translation).
 | comb peak tracks T | `nu_peak = h>>3` at h=1000→125, 2000→250 | Wien displacement at comb level; `λ_peak·h = 2048` | thermal-spectrum |
 | radiated power law P(h) | **α=1.01** (spec=0, below h=2040 clamp; frac255 10→30%, P saturates ~65081) · α=0.78 (spec=15) · α=0.84 (spec=15\|32) · α=0.85 (spec=15\|16\|32) | stiff thermostat, floor=128 rate=8, mint rate pinned 255.2/tick — P tracks ν_emit verbatim | vacspec-power |
 | Wien ratio (energy-peak) | `nu_peakE/h ≈ 0.02–0.03` under ν² mode-density arms vs nature's 2.82 | count-peak pinned ν=1; energy peak migrates 5→255 with h | vacspec-power |
-| σ(ν) line shoulder | `P_tgt−P_blk = +0.61/+0.67` at ν={32,34}, b=0 | two-bin bump bracketing geo_gap≈34, ±0.3 blank noise elsewhere — broad geometric shoulder, no δ-peak | spectro-xsec |
-| σ energy tail | `+0.83` at ν=80, `+0.27` at ν=150 (b=0); dHeat +24/+29 vs ~5 at line | capture is energy-dependent; absorbed probes thermalize to heat (dm=dw=0 always) | spectro-xsec |
-| σ drift sensitivity | pump=0 ≡ pump=1 row-for-row | σ(ν,b) insensitive to ~20% gap drift — geometric not mode-matched | spectro-xsec |
-| stim on absorption | ev17 = 0 in all 480 (ν,b) cells | incoming quanta never trigger stimulated clones | spectro-xsec |
+| σ(ν) line shoulder (ground state) | `P_tgt−P_blk = +0.61/+0.67` at ν={32,34}, b=0 | tv=509≤512 arrested object: broad geometric bump, no δ-peak; ±0.3 blank noise | spectro-xsec |
+| σ energy tail | `+0.83` at ν=80, `+0.27` at ν=150 (b=0); dHeat +24/+29 vs ~5 at line | capture is energy-dependent; ground-state probes thermalize to heat (dm=dw=0) | spectro-xsec |
+| ground-floor arrest | `tv≤512` → `site_unwind` early-return | 3-pair seed settles to windSum≈1018 → tv≈509: pump=0≡pump=1 and ev17=0 are arrest artifacts, not physics | spectro-xsec |
+| excited-state reactivity | `dm≈−2/shot, dw≈−23/shot` at tv≈738 (6 pairs @128) | probes chip mass + force unwinds; shatter events at ν={42..62} | spectro-xsec --excited |
+| stim on absorption | ev17 = 6/240 shots at b=1.41 (ν={44,48,52,58×2,80}), 0 at ground state | needs tv>512 live unwind AND spec_mem=255 (heard line held at its own nu); near-line band geo_gap±8 | spectro-xsec --excited |
 | mint saturation | h≥2040 → every emission clamps at nu=255 (single-bin spectrum) | uint8 nu ceiling — hard upper register bound | thermal-spectrum |
 | free-cooling spectral drift | bath cooling → peak slides 90→5 over 600t | spectrum tracks falling h — thermometer, not thermalizer | thermal-spectrum |
 | occupation-law verdict | **no statistical mechanics** — cascade mixes locally (sidebands ±~18 nu) but has no Boltzmann fixed point; T is a ledger variable | interpretation of the two arms | thermal-spectrum |

@@ -39,6 +39,12 @@ const SETTLE = num('settle', 45) | 0;
 const FLIGHT = num('flight', 16) | 0;
 const SHOTS = num('shots', 6) | 0;
 const BLANK = opt('blank');
+// --excited: seed above the tv>512 unwind floor (6 pairs @128 -> tv~760,
+// line ~nu=50 vs ground-state ~34) + arm spec_mem so absorbed offers
+// stand as incipient modes at their own nu (the stim path). The
+// ground-state arms below sit at tv~509 — arrested: pump arms can't
+// differ and ev17 is structurally forbidden.
+const EXCITED = opt('excited');
 const NU_LIST = opt('nus', '22,24,26,28,30,32,34,36,38,40,42,44,46,80,150')
   .split(',').map(Number);
 const Y0_LIST = opt('y0s') ? opt('y0s').split(',').map(Number)
@@ -78,6 +84,7 @@ function pinDials() {
   q._moore26_heat_flow_set(0);
   q._moore26_confine_set(0);
   q._moore26_absorb_set(0);
+  q._moore26_spec_mem_set(EXCITED ? 255 : 0);
 }
 
 let tickCount = 0;                    // mirrors qTick (init resets to 0)
@@ -86,6 +93,13 @@ const tick = () => { q._moore26_tick(); tickCount++; };
 let SNAP = null;                     // post-settle target registers
 const seedTarget = () => {
   q._moore26_mass_set(TX, TY, TZ, M);
+  if (EXCITED) {
+    for (let e = 0; e < 6; e++) {
+      q._moore26_winding_set(TX, TY, TZ, 2 * e, 128);
+      q._moore26_winding_set(TX, TY, TZ, 2 * e + 1, 128);
+    }
+    return;
+  }
   for (const [e, w] of [[3, 160], [4, 240], [5, 320]]) {
     q._moore26_winding_set(TX, TY, TZ, 2 * e, w);
     q._moore26_winding_set(TX, TY, TZ, 2 * e + 1, w);
@@ -134,6 +148,16 @@ const objWind = () => {
   let s = 0;
   for (let c = 0; c < 26; c++) s += Number(q._moore26_winding_get(TX, TY, TZ, c));
   return s;
+};
+const objTv = () => {                  // committed volume — unwind floor is tv>512
+  let tv = 0;
+  for (let e = 0; e < 13; e++) {
+    const a = Number(q._moore26_winding_get(TX, TY, TZ, 2 * e)),
+          b = Number(q._moore26_winding_get(TX, TY, TZ, 2 * e + 1));
+    const m = Math.min(a, b);
+    if (m >= 32) tv += m;              // qCommitMin
+  }
+  return tv;
 };
 const showerCensus = (h, y0) => {      // non-probe packet energy near + fwd
   let cnt = 0, E = 0;
@@ -217,11 +241,13 @@ function fold(r, t) {
 
 function sweep(pump) {
   console.log(`\n=== spectro-xsec ${BLANK ? 'VACUUM BLANK' : 'bound target'} pump=${pump} ` +
-    `(M=${M}, line~34, dials pinned, N=${N}) shots=${SHOTS}/cell ===`);
+    `(M=${M}, ${EXCITED ? 'EXCITED tv>512 spec_mem=1' : 'ground-state tv~509'}, ` +
+    `dials pinned, N=${N}) shots=${SHOTS}/cell ===`);
   console.log(' nu      b |   T   D   A   S arm drp lte stim | P_int|arr  survE  showE  dIE   dm    dw    dHeat');
   for (const y0 of Y0_LIST) {
     const b = Math.abs(TY - 4 - y0) / Math.SQRT2;
     freshColumn();
+    if (!BLANK) console.log(` -- b=${b.toFixed(2)} col: tv=${objTv()} mass=${objMass()} geo_gap=${q._moore26_geo_gap(TX, TY, TZ)}`);
     const acc = {};
     const tally = (nu) => acc[nu] || (acc[nu] = {
       T: 0, D: 0, A: 0, S: 0, arm: 0, drp: 0, lte: 0, stim: 0,

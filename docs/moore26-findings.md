@@ -1452,47 +1452,72 @@ no Stefan-Boltzmann regime anywhere; the blackbody gap
 characterized precisely.
 
 
-## sigma(nu,b) — a two-bin bump at the line, an energy tail, no mode resonance (spectro-xsec.mjs)
+## sigma(nu,b) — regime-dependent scattering: frozen ground state vs reactive excited state (spectro-xsec.mjs)
 
 xsec.mjs's P_int|arr=1.00 flat at b=0 saturated the geometric
-channel; this pass sweeps nu = {22..46 step2, 80, 150} at
-b = {0, 1.41, 2.83, 4.24} with a tagged probe and a vacuum
+channel; this pass sweeps nu with a tagged probe + vacuum
 blank.  The tag is packetGen=255 (causal depth propagates as
 max() through hops/merges; ambient photons sit shallow — probe
-and self-emission separate cleanly even AT nu=34; packetBorn
-fails, the engine restamps it to qTick in transit).
+and self-emission separate cleanly even AT the emission line;
+packetBorn fails, the engine restamps it to qTick in transit).
 
-Blank-corrected interaction excess P_tgt - P_blk, b=0:
+REGIME 1 — ground-state object (3 pairs {160,240,320},
+settle=45 -> tv=509 <= 512 ARRESTED): nu={22..46 step2,80,150}
+at b={0,1.41,2.83,4.24}.  Blank-corrected b=0 excess:
 
   nu:   22   24   26   28   30   32   34   36   38   40   42   44   46   80  150
   dP:  .00  .25  .33 -.14 -.03  .61  .67 -.16  .04 -.23 -.36  .07  .04  .83  .27
 
-  * A two-bin bump bracketing geo_gap: {32,34} at +0.61/+0.67
-    against +-0.3 blank noise elsewhere — the resonance exists
-    but is a broad geometric shoulder, not a delta peak.
-  * nu=80 exceeds the line (+0.83) and nu=150 stays positive
-    (+0.27): capture is ENERGY-dependent, not frequency-
-    matched.  dHeat scales with nu (+24/+29 at 80/150 vs ~5
-    near the line) — "absorption" is the probe thermalizing
-    into the object's heat bath.
-  * Grazing lanes (b>=1.41): no nu structure above blank floor
-    — the bump is a head-on phenomenon; the interaction needs
-    cell overlap, not mode overlap.
-  * pump=0 == pump=1 row-for-row: sigma is insensitive to the
-    ~20% gap drift — a mode-matched channel would have
-    inherited the drift linewidth; a geometric one doesn't.
-  * ev17 = 0 in all 480 cells: incoming quanta never trigger
-    stimulated clones — the object's emission is self-driven.
-  * dm=0, dw=0 in all cells: "absorbed" never lands in mass or
-    winding registers — it goes to heat only.
+  * Two-bin shoulder {32,34} at +0.61/+0.67 vs +-0.3 blank
+    noise — broad geometric bump bracketing the ~34 line, not
+    a delta peak.
+  * nu=80 exceeds the line (+0.83): capture is ENERGY-
+    dependent.  dHeat scales with nu (+24/+29 vs ~5 at the
+    line); "absorption" is probe thermalization.
+  * Grazing lanes show no nu structure — the bump is head-on
+    only (cell overlap, not mode overlap).
+  * pump=0 == pump=1 row-for-row — TRIVIALLY: at tv<=512 the
+    ground-state floor (site_unwind early-return) arrests all
+    unwind, so the "decaying" arm was already frozen.  Drift-
+    insensitivity is an arrest artifact, not a result.
+  * ev17=0 all cells — STRUCTURALLY forbidden at tv<=512 (stim
+    needs a live unwind path), so ground-state stim can't
+    fire regardless of probe nu.
+  * dm=0, dw=0 — arrested structure can't exchange either.
 
-Verdict: the object's reaction matrix is geometric capture +
-thermalization, with a modest line-frequency shoulder.  The
-mode-resonance hypothesis (delta absorption at nu == geo_gap)
-is falsified at this precision; what survives is a broad
-head-on bump plus an energy-proportional tail.
+REGIME 2 — excited object (--excited: 6 pairs @128 -> tv=764->
+738 STAYS above the floor, spec_mem=255 arms the heard-line
+incipient path; emission line migrates to geo_gap=50):
+nu={38..62 step2,80,150} at b={0,1.41}, 16 shots/cell:
+
+  * The object is REACTIVE: dm ~= -2/shot and dw ~= -23/shot
+    everywhere — probes chip mass and force unwinds (re-pin
+    restores the snapshot each shot; the deltas are per-shot
+    exchange, not drift).
+  * Shatter events occur (S at nu={42,44,48,52,54,56,62}) —
+    scattered, not line-peaked.
+  * ev17 FIRES at grazing incidence (b=1.41): stim=1 at
+    nu={44,48,52,80}, stim=2 at nu=58 — 6 clones / 240 shots,
+    clustered near the line band (geo_gap +/-8) plus one
+    high-nu outlier.  Stimulated emission on incoming quanta
+    EXISTS — but needs (a) tv>512 live unwind and (b)
+    spec_mem holding the absorbed offer at its own nu.
+    Ground-state ev17=0 was instrumental, not physical.
+  * Still no delta at nu=50: P_int noise-dominated at 16
+    shots (0.08-0.70 scatter).  No clean mode-resonance in
+    either regime — the line selects WHERE stim lands
+    (near-line band) but not WHETHER the probe interacts.
+
+Verdict: the object's reaction matrix is regime-dependent.
+Frozen ground state: geometric capture + thermalization only.
+Excited state: reactive — mass/winding exchange, shattering,
+and a real stimulated channel at near-line frequencies at
+grazing impact.  A sharp delta-resonance at geo_gap is
+falsified in both regimes at this precision.
 
 Harness traps recorded in the file header: moore26_init floors
 dims to pow2 (N=24 silently ran 16^3 — guard added), and
 mass/winding/heat are u16 registers (u8 heap reads silently
-read garbage — use the getters).
+read garbage — use the getters).  vacspec-power.mjs carried
+the same floor bug; re-run clean at 16^3 produced identical
+numbers, so its committed table stands.

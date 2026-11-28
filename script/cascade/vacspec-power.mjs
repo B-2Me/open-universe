@@ -24,7 +24,11 @@
 import { loadM26, initM26 } from '../lib/m26.mjs';
 import { opts, loadConfig } from '../lib/p3.mjs';
 const { opt, num } = opts(loadConfig());
-const N = num('n', 24) | 0;
+const N = num('n', 16) | 0;
+if ((N & (N - 1)) !== 0 || N < 8)
+  throw new Error(`N=${N} rejected — moore26_init floors dims to pow2 ` +
+    `(24 silently runs 16^3; bath()/census() writes then go OUT OF BOUNDS ` +
+    `because the getters index z*W*H+y*W+x unmasked)`);
 const HLIST = opt('h', '256,512,1024,2048,4096,8192').split(',').map(Number);
 const SPECS = opt('specs', '0,15,47,63').split(',').map(Number);
 const FLOOR = num('floor', 128) | 0;
