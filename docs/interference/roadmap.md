@@ -66,7 +66,7 @@ Which bound structures persist? Verified so far: the wound knot (dissipative equ
 
 ## Step 5: Gravity *(implemented — measured)*
 
-Mass-induced routing asymmetry — a knot subtly biasing conduction directions in its neighborhood — is the substrate's candidate mechanism for attraction at range. Now implemented: `qAttract`/`qLens`/`qCore`/`qWellMode=1` produce Jacobi-diffused eikonal potential wells (Yukawa-like λ~16 links), attraction at range, and bound orbital rings under the two-zone attract+repel requirement (orbit.mjs). **New datum:** the sidescatter halo gives a concrete deflection channel — ~42% of stream flux shepherds parallel; whether a knot's presence biases halo trajectories toward itself is now measurable with census getters.
+Mass-induced routing asymmetry — a knot subtly biasing conduction directions in its neighborhood — is the substrate's candidate mechanism for attraction at range. Now implemented: `qAttract`/`qLens`/`qCore`/`qWellMode` produce mass-sourced potential wells in two modes — `wellMode=0` Jacobi relaxation (harmonic, screened ~5×/cell, no far tail) and `wellMode=1` eikonal level-set cone (V = m − hop·r, a linear confining ramp propagating 1 cell/tick) — giving attraction at range and bound orbital rings under the two-zone attract+repel requirement (orbit.mjs). **New datum:** the sidescatter halo gives a concrete deflection channel — ~42% of stream flux shepherds parallel; whether a knot's presence biases halo trajectories toward itself is now measurable with census getters.
 
 ## Step 6: Vacuum noise spectrum *(measured — new field)*
 

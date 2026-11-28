@@ -9,7 +9,7 @@ audio: /audio/macro.mp3
 
 # The Macro-Scale
 
-At the scale of biology and chemistry, legacy models ignore the thermodynamic processing required to sustain agency and the physical grain of the vacuum itself. The following paradoxes dissolve when we map them directly to the continuous, chiral friction of the environment.
+At the scale of biology and chemistry, legacy models ignore the thermodynamic processing required to sustain agency and the physical grain of the vacuum itself. The following paradoxes dissolve when we map them directly to the continuous frictional load of the environment.
 
 ---
 
@@ -20,7 +20,7 @@ At the scale of biology and chemistry, legacy models ignore the thermodynamic pr
 *   Information is not a disembodied ghost; it is a physical, material constraint. 
 *   A biological entity is an active interface that survives by running internal models of the future to anticipate environmental threats. 
 *   When you introduce a strong prediction ("this pill will heal me"), you are not just having a weightless "thought." You are engaging the Hayles Loop. Because the organism is recursive, feeding that future-model back into the biological network as a physical input immediately alters the actualization of the endocrine and immune systems. 
-*   The placebo effect isn't a glitch. It is physical proof that we possess the agency to dynamically alter our own material trajectory through internal simulation.
+*   The placebo effect isn't a glitch. On this account it is evidence that the interface possesses the agency to dynamically alter its own material trajectory through internal simulation.
 
 ---
 
@@ -49,20 +49,20 @@ At the scale of biology and chemistry, legacy models ignore the thermodynamic pr
 ## 4. The Homochirality Paradox (Biological Amino Acids)
 **The Paradox:** Every living organism on Earth exclusively uses left-handed (L) amino acids to build proteins, and right-handed (D) sugars for DNA/RNA. When synthesized in a standard chemistry lab, the laws of continuous physics dictate that you get a perfect 50/50 "racemic" mixture. Standard science assumes life randomly flipped a coin billions of years ago and got stuck with left-handed molecules.
 
-**The Planck Field Reconciliation:** The coin isn't fair. The vacuum itself is not a symmetric void; it is a discrete ABC-stacked FCC lattice with a native screw axis. Because the physical routing geometry of the universe possesses a literal "grain," assembling a left-handed topological molecule requires slightly less thermodynamic routing effort than forcing a right-handed one against the grain of the vacuum. The baseline friction of spacetime naturally biases the biological assembly path.
+**The Planck Field Reconciliation:** The original claim here was that the coin isn't fair — that the vacuum is a discrete ABC-stacked FCC lattice with a native screw axis, so assembling a left-handed topological molecule requires slightly less thermodynamic routing effort than forcing a right-handed one against the grain of the vacuum. **The substrate's own record refutes the premise:** an FCC lattice is centrosymmetric (point group Oₕ — inversion-symmetric, achiral, no screw axis), and the measured record shows zero native chirality bias — `bondpar-census.mjs` finds pair production strictly P-symmetric (corr ±1.000, mirroring parent ordering), `chiral-select.mjs` records that the lattice itself has no preferred sign, and `chiral-gas.mjs` measures the Sakharov null (|D|/survivors = 0.04–0.10, below the 1/√N fluctuation floor). Chirality bias arises only from an *earned* or external C-odd asymmetry (a charged bath), never from the lattice's geometry. On the corrected account, homochirality needs a symmetry-breaking seed — an asymmetric bath or a chiral ancestor — not a native geometric handedness.
 
-*   **Substrate grounding (Framework-consistent):** rooted in the True-FCC lattice's native 12-port screw-axis asymmetry; lattice-induced enantiomeric excess has not been measured in nucleation runs.
+*   **Substrate grounding (Refuted by measurement):** the FCC lattice is achiral (Oₕ centrosymmetry); there is no lattice-induced enantiomeric excess to measure.
 
 ---
 
 ## 5. The Abiotic Imbalance (Deep-Space Meteorites)
 **The Paradox:** Amino acids discovered on abiotic meteorites (like the Murchison meteorite) consistently show an unexplained excess of left-handed enantiomers. Legacy astrophysics attempts to explain this away by blaming circularly polarized starlight passing through the stellar nursery where the meteorite formed.
 
-**The Planck Field Reconciliation:** This is the identical physical shadow of the chiral vacuum. This left-handed excess is not a local anomaly caused by starlight; it is a universal property of condensation. The vacuum acts as a universal topological sieve. No matter where in the cosmos abiotic molecular condensation occurs, the inherent parity-violation of the substrate will filter and bias the yield. 
+**The Planck Field Reconciliation:** The original reading attributed meteoritic left-handed excess to a universal chiral vacuum sieve. **Refuted as above** — the lattice carries no parity-violating grain, so the substrate makes no such prediction. On the corrected account, abiotic enantiomeric excess would trace to a local asymmetric source (a seeded bath, circularly polarized illumination, amplification from a small initial excess), not a universal sieve.
 
 ---
 
 ## 6. The CISS Anomaly (Vacuum-Induced Spin Polarization)
 **The Paradox:** In modern physical chemistry, the Chiral Induced Spin Selectivity (CISS) effect shows that electrons traveling through a chiral molecule (like a DNA helix) naturally align their spins. Continuous physics assumes a highly structured chiral molecule is strictly required to induce this polarization.
 
-**The Planck Field Reconciliation:** If the vacuum itself is an ABC-stacked lattice with a screw axis, you don't need a chiral molecule to polarize a beam. Because the "empty space" it propagates through actively filters electron spins along its native twist, firing a perfectly unpolarized electron beam through a highly controlled, ultra-cold vacuum chamber over a long distance will result in the beam spontaneously acquiring a measurable, non-zero spin polarization.
+**The Planck Field Reconciliation:** The original version of this section predicted vacuum spin-polarization of an unpolarized electron beam off the lattice's screw axis. **Withdrawn** — the substrate's achiral lattice cannot polarize a beam; on the corrected account CISS-type selectivity requires actual chiral structure (a helical conduit, a wound scaffold) doing the filtering, not empty vacuum.

@@ -45,7 +45,7 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 ## 4. The Chronology Paradox (The Time Travel / Grandfather Paradox)
 **The Paradox:** If you travel back in time and prevent your grandfather from meeting your grandmother, you are never born. But if you are never born, you cannot travel back in time to stop them. Block-universe physics, which treats time as a geometric spatial dimension, struggles to rule out time travel, leading to absurd logical loops.
 
-**The Planck Field Reconciliation:** The block universe treats time as a landscape you can traverse. The Planck Field proves this physically impossible.
+**The Planck Field Reconciliation:** The block universe treats time as a landscape you can traverse. On the substrate's account, traversal is physically impossible.
 *   The substrate is a **zero-storage field**. It does not maintain a cached backup of the year 1920. 
 *   In this model, "the past" is not a physical place located behind us; it is the dissipated potential that was physically overwritten to actualize the present moment. 
 *   Within a zero-storage field there is nothing to travel back to: the physical geometry of the past no longer exists.
@@ -94,7 +94,7 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 *   Over billions of light-years and trillions of discrete actualizations, this latency compounds. The wave loses energy to thermodynamic friction (redshift), and the physical distance between the front and back of the pulse physically widens due to network drag. 
 *   We aren't watching expanding space; we are watching a macroscopic video buffer. The event arrives in slow motion because it was spooled through the finite bandwidth of a discrete substrate.
 
-*   **Substrate grounding (Aspirational / framework hypothesis):** accumulated queuing latency is a mesoscale-continuum target; on the bare `planck3.c` substrate, vacuum transmission is strictly ballistic and dispersion-free.
+*   **Substrate grounding (Aspirational / framework hypothesis):** accumulated queuing latency is a mesoscale-continuum target; on the bare `planck3.c` substrate, vacuum transmission is strictly ballistic and dispersion-free. The `moore26` engine adds the linear `qPropTime` hop-tax (delayed actualization under load) and the `phase` work-odometer — lag-as-dilation is now measurable, not just hypothesized.
 
 ---
 
@@ -102,4 +102,4 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 
 The claim that space is not a cold conductive sponge, that resting mass exchanges momentum with the vacuum only through *directed radiative venting*, is measured astronomy, not conjecture. A rotating asteroid parks absorbed sunlight as surface heat (the vacuum insulates; there is no conduction), then re-radiates it anisotropically. The afternoon side is hottest; its infrared photons carry vector momentum ($p = E/c$), and the asymmetric emission acts as a continuous micro-thruster: measurably shifting orbital semi-major axes (radar on 6489 Golevka; OSIRIS-REx tracking of Bennu).
 
-On the substrate this mechanism class is expressed as transit drag parking flux as resting structure and directed emission venting it back — the radiative-recoil analog itself (asymmetric emission → knot drift) is an open experiment; see [moore26 Findings](/moore26-findings).
+On the substrate this mechanism class is expressed as transit drag parking flux as resting structure and directed emission venting it back — and the radiative-recoil analog is **measured** — asymmetric emission drives knot drift (the knots-in-motion arm recorded +1.09-cell drift; see [moore26 Findings](/moore26-findings)).

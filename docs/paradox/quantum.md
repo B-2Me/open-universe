@@ -57,7 +57,8 @@ Here is how the active substrate resolves the core quantum paradoxes.
 **The Planck Field Reconciliation:** The block universe assumes space is a passive, empty container where objects sit. 
 *   In the substrate there is no such thing as "empty space". The void is a boiling, immensely dense sea of ambient tension, vibrating at a high baseline temperature. Many nature descriptions posit the same (the zero-point field), though even that vocabulary is contested — the Casimir force is derivable without it (Jaffe 2005).
 *   When you place two plates that close together, you restrict the wavelengths of the field's baseline tension between them. Because the hot ambient tension outside the plates is stronger than the constrained tension inside, the plates are pushed together. 
-*   The Casimir Effect is the smoking gun that the vacuum is no empty stage. The model's answer and the measured one agree: an active, hot, vibrating medium.
+*   The Casimir Effect is the smoking gun that the vacuum is no empty stage.
+*   **Measured constraint:** the substrate's uncommitted vacuum is NOT that medium — `casimir.mjs` returned null twice (zero ambient modes; packets are ballistic, not modal), and the only oscillating structure lives inside committed matter (~20–30t mode lifetime). The model's vacuum-pressure picture survives here only as an *aspirational* frame; on the substrate, mode-exclusion force requires a standing cloud the bare vacuum doesn't support.
 
 ---
 
@@ -76,7 +77,8 @@ Here is how the active substrate resolves the core quantum paradoxes.
 
 **The Planck Field Reconciliation:** This is another failure of projecting spatially-biased metaphors onto the subatomic field. 
 *   The electron is not a solid bullet; it is a wave of un-actualized relational potential. The barrier is not a solid wall; it is a localized zone of high relational resistance.
-*   When the un-actualized potential wave hits the resistance zone, its probability amplitude decays exponentially. A fraction of that potential bleeds past the boundary because the network is porous.
+*   When the un-actualized potential wave hits the resistance zone, its transmission falls off. A fraction of that potential bleeds past the boundary because the network is porous.
+*   **Measured constraint:** the `+seep` arm showed the substrate's leakage channel is mass-conserving — a thickness-independent pipeline, not an attenuating one. Exponential decay with thickness requires per-stage absorptive loss; conduction does not supply it. The substrate leaks, but not with nature's tunneling law.
 *   When the field is forced to actualize the event (due to accumulating tension exceeding $FLOW\_CAP$), it selects a locus from the available potential. No "object" ever phased through a "wall": the field simply resolved the pending tension by actualizing the event in an adjacent, lower-friction locus on the far side of the barrier.
 
 ---
@@ -84,7 +86,7 @@ Here is how the active substrate resolves the core quantum paradoxes.
 ## 7. The Macro-Superposition Paradox (Schrödinger’s Cat)
 **The Paradox:** Erwin Schrödinger proposed a thought experiment: Put a cat in a sealed box with a radioactive atom that has a 50/50 chance of decaying and releasing poison. Until a human opens the box, quantum mechanics mathematically suggests the cat is simultaneously dead and alive. This led to the assumption that human consciousness is required to force reality to choose a state.
 
-**The Planck Field Reconciliation:** The paradox assumes that "measurement" requires a human mind. The Planck Field proves that the environment *is* the observer.
+**The Planck Field Reconciliation:** The paradox assumes that "measurement" requires a human mind. On the substrate's account, the environment *is* the observer.
 *   The field does not wait for a human in a lab coat to open a box. Relational friction is continuous.
 *   The radioactive atom is immediately measured by the Geiger counter. The poison gas is measured by the air molecules. The air molecules are measured by the cat's lungs. 
 *   Trillions of thermodynamic collisions happen inside that box every microsecond. Each collision is an active measurement that forces the field to actualize. The cat is never in a superposition; the relational tension of the physical environment collapsed the potential long before the human ever touched the lid.
@@ -133,7 +135,7 @@ Here is how the active substrate resolves the core quantum paradoxes.
 ## 12. The Renormalization Paradox (Infinite Self-Energy)
 **The Paradox:** In Quantum Field Theory (QFT), calculating the self-energy of an electron yields an infinite result because the foundational equations define the electron as a zero-dimensional point. To make the math match experimental reality, theorists use a process called "renormalization": manually crossing out the infinities to leave only the finite mass.
 
-**The Planck Field Reconciliation:** The mathematical infinities are not a quirky feature of nature; they are absolute proof that treating the electron as a point with zero volume is physically broken. The universe does not contain infinities. The electron is a massive, coordinated ensemble spanning roughly 10⁶¹ localized Planck volumes. The finite, real mass that physicists measure (after crossing out their infinite math) is simply the net thermodynamic tension required to sustain that localized vortex in the grid.
+**The Planck Field Reconciliation:** The mathematical infinities are not a quirky feature of nature; they are, on the substrate's account, evidence that treating the electron as a point with zero volume is broken. On this model the electron is a coordinated ensemble spanning roughly 10⁶¹ localized Planck volumes. The finite, real mass that physicists measure (after crossing out their infinite math) is simply the net thermodynamic tension required to sustain that localized vortex in the grid.
 
 ---
 
