@@ -1382,7 +1382,11 @@ what the observed phenomenology requires of any adequate
 description (not a claim about nature's internal ontology):
 
   internal state space: continuous spinor, +-1 along ANY axis
-    vs binary Z2 chirality, no projective axis
+    vs binary Z2 chirality — BUT discreteness is not the gap
+    (finite 2O is Bell-complete, rel-link-4: exact alpha=2sin
+    law reaching Tsirelson); the gap splits into per-node
+    orientability and NodeState[N] factorizability (rel-link-8:
+    S<=2 per-site vs 2sqrt2 joint-sector)
   rotational symmetry: unbroken to ~1e-18 (anisotropy searches)
     vs FCC lattice preferred directions, aliases at high p
   simultaneity: no preferred foliation observed (Lorentz tests)
@@ -1390,9 +1394,9 @@ description (not a claim about nature's internal ontology):
   spectra: continuous resonance masses/widths
     vs integer ledger quanta (mass=896) — smooth only coarse
   stochasticity: irreducibly random outcomes
-    vs rand_site deterministic hash — MORE local than nature;
-    bakes in setting-correlation (superdeterminism-like),
-    indistinguishable from inside
+    vs rand_site deterministic hash — replay ATTENUATES
+    (S=1.603, -0.46), doesn't lift: no conspiratorial
+    setting-correlation available
   correlation function: -cos(theta) in decay kinematics
     vs fixed-basis perfect anti-correlation only
   boost structure: continuous gamma, no saturation observed

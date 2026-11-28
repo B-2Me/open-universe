@@ -162,9 +162,10 @@ object as a bubble-chamber track.
   inside the classical polytope: the born-correlated endpoint
   pair (epr-pair.mjs — Cq=Cb=-1 on a provably severed conduit)
   is the singlet-look with an inspectable common cause. The
-  angular assets exist (`phase` is a double-covered 0-511
-  register — spinor topology; merge-gate discrimination IS a
-  projective window) but the pair never inherits an angle and
+  angular assets exist (`phase` is a 0-255 angle register —
+  every gate masks `&255`, and the 511-wrap makes bit 8
+  antipodal rather than a spinor sheet flip; merge-gate
+  discrimination IS a projective window) but the pair never inherits an angle and
   no detector sets one. The correlation function E(theta) is
   now measured (bell-arms.mjs, results/bell/): spacelike
   separation locks to the classical bound exactly (S=2.000

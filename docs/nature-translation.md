@@ -55,7 +55,7 @@ in these docs:
 | **form factor / diffraction** | nu-structured scattering response off wound geometry: transmission dip at nu=24, deflection onset ≥48, extent saturation at len 5. Absorption-dominated — no far-field angular pattern (dσ/dΩ) yet | formfactor.mjs |
 | **particle identity / track** | **no stored thing-state.** Relocation is a complete handoff; every vacated site writes m=1 + `bondTick` at the confirm tick — a timestamped formation trail invisible to all other registers. "The same particle" is reconstructed from local records, exactly like a bubble-chamber track | thingtrack.mjs, devage.mjs |
 | **flux quantum / quantized circulation** | **half-referent.** The committed lane is existence-quantized (exists or doesn't), and strands carry extent × density structure (~depth/cell × length) — the *form* of σ·L. Native density is an unpinned tally (peaks = seed-dependent unwind staircase). An AUTHORED bath exchange (qBathEq) now converges lane content to w̄=heat>>shift — seed-independent, bath-dependent, 1:1 conserved: a thermal-occupation κ(T) as a dial, not an emergent constant | batheq-test, thermal-forget |
-| **Planck spectrum / CMB (thermal bath spectrum)** | **half-referent, now with a real distribution.** The heat pool IS a measured forgetting pool — different injected nu spectra AND powers converge to the same bath state (thermal-forget). With qVacSpec armed, emission builds nu in unit ledger steps → a geometric/Boltzmann-like spectrum with bath-set scale: three input spectra + pure pool produce statistically identical in-flight histograms (spectral-forget). spec=15 is the DERIVED coupling: continue-odds = (h−floor)/h, mean = h/floor, zero new constants. Missing vs nature: no mode-density ν² factor; the Bose (1+n) bunching term exists (bit4, channel=mode/count=occupation) but measured null — dilute pool occupancy <<1 (correct classical limit; needs cavity). Einstein B measured separately: 0.40/quantum on a bound line | spectral-forget.mjs, bunch-test.mjs |
+| **Planck spectrum / CMB (thermal bath spectrum)** | **half-referent, now with a real distribution.** The heat pool IS a measured forgetting pool — different injected nu spectra AND powers converge to the same bath state (thermal-forget). With qVacSpec armed, emission builds nu in unit ledger steps → a geometric/Boltzmann-like spectrum with bath-set scale: three input spectra + pure pool produce statistically identical in-flight histograms (spectral-forget). spec=15 is the DERIVED coupling: continue-odds = (h−floor)/h, mean = h/floor, zero new constants. ν² mode density now exists (qVacSpec bit 5); the Bose (1+n) bunching term exists (bit4) and a self-organized condensate was measured — ring cloud@nu* grew ≈4× past the injected train before register-ceiling collapse (cavity-bunch.mjs). Einstein B measured separately: 0.40/quantum on a bound line | spectral-forget.mjs, bunch-test.mjs |
 
 ## The scale confound
 
@@ -96,13 +96,13 @@ must be *built* on resonant paths, not found in ballistic flux.
 
 **"Force" is a funded write, not a medium.** The substrate has
 exactly one demonstrated force: absorption of a packet writes ±1 on
-the body's momentum pair (funded — the packet is consumed). What it
-lacks is the whole rest of the vocabulary: no contact repulsion
-(bodies merge or annihilate, never bounce), no tension (winding
-trails don't pull taut), no field pressure (resting fields are
-vacuumed). Ballistics exist; bounce does not. Any pull-type law —
-gravity analog, Casimir analog, binding — has to be authored as a
-rule before it can be measured as a phenomenon.
+the body's momentum pair (funded — the packet is consumed). Since then three more
+have arrived as authored rules and been measured: contact
+exclusion (`qParCore`/`qChargeCore` refuse same-sign occupancy —
+standoff and co-move, still no recoil bounce), authored string
+tension (`qTubeToll`/`qString`), and field pressure
+(`qVacPol`/`qFieldReact`, `well` in node_live). Ballistics exist;
+bounce still does not.
 
 **Wavelength is an interference property.** λ = 256/nu is defined
 only where two phases meet — at the merge gate, in the record of a

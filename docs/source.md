@@ -58,7 +58,7 @@ Mass is relational inertia: a deadlocked knot of tension dense enough to complet
 * **Bridge to Old Constructs:** Traditional mechanics treats the future as a pre-computed tape waiting to be played; Popper reframes it as an open, creative horizon.
 
 ### Ilya Prigogine: Dissipative Structures & Non-Equilibrium
-* **The Thermodynamic Persistence of Form:** Classical thermodynamics focused almost exclusively on closed systems decaying into equilibrium. Prigogine (Nobel Prize in Chemistry, 1977) proved that in open systems far from equilibrium, the continuous flow of energy actually creates and maintains highly ordered, complex forms. He called these "dissipative structures." A tornado, a chemical clock, or a biological cell is not a static object; it is a form that only exists because it is actively consuming and routing thermodynamic energy.
+* **The Thermodynamic Persistence of Form:** Classical thermodynamics focused almost exclusively on closed systems decaying into equilibrium. Prigogine (Nobel Prize in Chemistry, 1977) showed that in open systems far from equilibrium, the continuous flow of energy can create and maintain highly ordered, complex forms. He called these "dissipative structures." A tornado, a chemical clock, or a biological cell is not a static object; it is a form that only exists because it is actively consuming and routing thermodynamic energy.
 * **Bridge to Old Constructs:** Legacy physics treats fundamental particles as static, isolated objects. In the Planck Field, every "particle" or "molecule" is the ultimate subatomic dissipative structure. They only maintain their physical boundary through the continuous, unbroken exertion of the grid's actualization capacity. Prigogine proves that structure and thermodynamics are not separate fields: the structure *is* the thermodynamic routing.
 
 ---
@@ -75,7 +75,7 @@ Mass is relational inertia: a deadlocked knot of tension dense enough to complet
 ## IV. Physics, Quantum Limits, and Geometry
 
 ### Max Planck & The Instrumental Turn: The Quantum of Action
-* **The Resolution Limit:** Planck discovered that thermodynamic energy exchange is quantized, establishing that reality cannot be infinitely subdivided. He proved the existence of hard natural limits (Planck length, Planck time).
+* **The Resolution Limit:** Planck discovered that thermodynamic energy exchange is quantized, establishing that reality cannot be infinitely subdivided. He established the first quantization limits — the candidates for hard natural limits (Planck length, Planck time) descend from it.
 * **The Instrumental Error:** Legacy physics did not ignore Planck’s mathematics; they simply stripped it of its physical ontology. Lacking the vocabulary of complex dynamic networks, early 20th-century physicists attempted to map a discrete, actively actualizing universe using the continuous, frictionless calculus of the 19th century. They turned his thermodynamic reality into a weightless probability tool, calculating outcomes while ignoring the absolute thermodynamic dissipation limits of the substrate.
 * **Bridge to Old Constructs:** Classical physics assumes an infinitely smooth continuum where the future can be calculated without physical friction. Planck established the literal bedrock of **The Planck Field**, showing nature operates under finite resolution and metabolic constraints.
 
@@ -84,11 +84,11 @@ Mass is relational inertia: a deadlocked knot of tension dense enough to complet
 * **Bridge to Old Constructs:** We often say "gravity pulls," but this is a macroscopic idiom. There are no invisible tethers: only relational geometry shaping the path of least resistance.
 
 ### Rolf Landauer: The Thermodynamics of Information
-* **The Physical Dissipation of Data:** In 1961, Landauer proved that information is not an abstract, mathematical ghost. The erasure or manipulation of a single bit of information carries a strict, irreducible thermodynamic dissipation requirement (heat). Information is fundamentally physical.
+* **The Physical Dissipation of Data:** In 1961, Landauer derived that information is not an abstract, mathematical ghost. The erasure or manipulation of a single bit of information carries a strict, irreducible thermodynamic dissipation requirement (heat). Information is fundamentally physical.
 * **Bridge to Old Constructs:** Legacy dualism treats human thought and memory as weightless logic running on biological architecture. Landauer establishes that cognitive agency, memory overwrite, and internal simulation are literal thermodynamic exertions. This provides the physical proof for metabolic cycle-stealing.
 
 ### Mir Faizal et al.: Undecidability & The Non-Algorithmic Horizon
-* **The Meta-Theory of Everything:** Grounded in Gödel’s incompleteness theorems, Tarski’s undefinability theorem, and Chaitin’s information-theoretic limits, Faizal et al. prove that a wholly algorithmic "Theory of Everything" is mathematically impossible. Certain facets of reality are computationally undecidable and require a non-algorithmic meta-layer.
+* **The Meta-Theory of Everything:** Grounded in Gödel’s incompleteness theorems, Tarski’s undefinability theorem, and Chaitin’s information-theoretic limits, Faizal et al. argue that a wholly algorithmic "Theory of Everything" is mathematically impossible. Certain facets of reality are computationally undecidable and require a non-algorithmic meta-layer.
 * **No Simulation:** Because any simulation of the universe must be algorithmic, the universe itself *cannot* be a simulation; it embeds non-computational content actualized directly through nature. At the fundamental Planck scale, reality does not follow a closed algorithmic loop.
 * **Reference:** [Consequences of Undecidability in Physics on the Theory of Everything (JHAP, 2025)](/library/JHAP_Volume_5_Issue_2_Pages_10-21.pdf).
 
@@ -107,7 +107,7 @@ The friction between a discrete physical reality and continuous, frictionless ma
 *   **Bridge to Old Constructs:** Legacy physics treats the universe as a geometric container where objects move. Digital physics aligns perfectly with the Planck Field, recognizing that the universe is a finite processing engine where spatial translation and causal actualization are literal computational events.
 
 ### Gregory Chaitin: Algorithmic Information Theory
-*   **The Uncomputable Substrate:** Chaitin proved that mathematics is fundamentally limited by uncomputability and algorithmic randomness. He demonstrated that nature isn't running a neat, closed algebraic equation; the bedrock contains irreducible, non-algorithmic noise. 
+*   **The Uncomputable Substrate:** Chaitin proved that mathematics is fundamentally limited by uncomputability and algorithmic randomness — supporting the view that nature's bedrock may contain irreducible, non-algorithmic noise rather than a neat, closed algebraic equation. 
 *   **Bridge to Old Constructs:** Simulation theorists assume a higher-level server is running the universe on standard code. Chaitin’s work mathematically proves that you cannot simulate the raw, uncomputable friction of the physical substrate on an algorithmic architecture.
 
 ---
@@ -130,7 +130,7 @@ The friction between a discrete physical reality and continuous, frictionless ma
 Institutional physics remains largely trapped in the gravity of legacy architectures, specifically standard General Relativity and String Theory, both of which rely on the continuous, infinitely divisible mathematics of the Block Universe. However, a vanguard of physicists and mathematicians has spent decades independently breaking away from that substance ontology. We do not invent new physics; we act as **systems integrators**, utilizing their mathematical breakthroughs to validate the mechanics of the field while ruthlessly auditing the philosophical dead-ends that occasionally trap them.
 
 ### Grigory Volovik: Superfluid Vacuum Theory
-* **What We Integrate:** Volovik mathematically proved that the collective behavior of a quantum fluid (like Helium-3 at near-absolute zero) natively reproduces both the Standard Model of particle physics and General Relativity. Space is not an empty void; it is a fluid-like medium, and particles are topological vortices within that medium. Light waves are simply sound waves traveling through the substrate.
+* **What We Integrate:** Volovik modeled how the collective behavior of a quantum fluid (like Helium-3 at near-absolute zero) can reproduce key structures of both the Standard Model of particle physics and General Relativity. Space is not an empty void; it is a fluid-like medium, and particles are topological vortices within that medium. Light waves are simply sound waves traveling through the substrate.
 * **Where We Detach:** Volovik primarily applies these principles as emergent macroscopic behavior of quantum liquids. We push this framework to the ultimate bedrock, mapping his fluid dynamics and vortex topological structures directly to the discrete computational network grid. 
 
 ### Tony Skyrme: Topological Solitons (Skyrmions)
@@ -138,7 +138,7 @@ Institutional physics remains largely trapped in the gravity of legacy architect
 * **Where We Detach:** Standard Skyrmion theory is traditionally applied over a continuous background field. We integrate the concept of topological stability (the knot) but apply it over a fundamentally discrete network grid, treating mass as the thermodynamic processing cost of maintaining that knot.
 
 ### Giacomo Mauro D'Ariano et al.: Quantum Cellular Automata
-* **What We Integrate:** D’Ariano, Perinotti, and Bisio successfully derived Dirac and Maxwell’s equations from a **Quantum Cellular Automaton (QCA)**. They proved mathematically that you can generate the speed of light, electromagnetism, and Lorentz invariance entirely from discrete local update rules on a lattice, with zero spacetime geometry assumed as an input. Crucially, their math proves that Lorentz invariance is not a fundamental bedrock law; it is an emergent, macroscopic illusion that breaks down at extreme Planck-scale energies.
+* **What We Integrate:** D’Ariano, Perinotti, and Bisio successfully derived Dirac and Maxwell’s equations from a **Quantum Cellular Automaton (QCA)**. They derived the speed of light, electromagnetism, and Lorentz invariance entirely from discrete local update rules on a lattice, with zero spacetime geometry assumed as an input. Crucially, their construction shows Lorentz invariance can be an emergent, macroscopic approximation rather than a bedrock law — one that breaks down at extreme Planck-scale energies.
 * **Where We Detach:** D'Ariano’s rules operate on unitary quantum states (amplitudes/superposition). The Planck Field operates one layer deeper, on definitive classical actualizations, pushing the QCA model down to the ontological bedrock.
 
 ### Gerard 't Hooft: The Cellular Automaton Interpretation
@@ -151,11 +151,11 @@ Institutional physics remains largely trapped in the gravity of legacy architect
 * **Where We Detach:** Smolin attempts to explain the tuning of physical constants by proposing "Cosmological Natural Selection." We reject this. The Planck Field does not require cosmic Darwinism; the fundamental constants are simply the baseline thermodynamic friction and relational constraints of the field's memoryless medium.
 
 ### Carlo Rovelli: Relational Actualization
-* **What We Integrate:** We integrate his **Relational Quantum Mechanics (RQM)** and **Loop Quantum Gravity (LQG)**. A locus does not possess a velocity or position in a vacuum; it only actualizes physical properties at the exact moment of interaction with another boundary. Furthermore, his math proves that the Planck length is a hard structural grain, not a smooth continuum.
+* **What We Integrate:** We integrate his **Relational Quantum Mechanics (RQM)** and **Loop Quantum Gravity (LQG)**. A locus does not possess a velocity or position in a vacuum; it only actualizes physical properties at the exact moment of interaction with another boundary. Furthermore, his framework argues that the Planck length is a hard structural grain, not a smooth continuum.
 * **Where We Detach:** We reject Rovelli's **Thermal Time Hypothesis**. He argues that at the fundamental Planck scale, time does not exist, and that the flow of time is merely a macroscopic illusion born of entropy. If the field is an actively precipitating substrate resolving relational tension, then causal sequence is bedrock. Claiming the Planck scale is timeless simply smuggles the static Block Universe back in through the quantum back door.
 
 ### Erik Verlinde: Thermodynamic Gravity
-* **What We Integrate:** We fully integrate Verlinde’s proof of **Entropic Gravity**. He demonstrates that gravity is an emergent thermodynamic phenomenon. When matter interacts, it shifts the entanglement entropy of the surrounding boundary, generating a displacement force. By treating gravity as an entropic consequence of information distribution across the field, Verlinde naturally accounts for galactic rotation curves, rendering invisible "Dark Matter" physically redundant.
+* **What We Integrate:** We fully integrate Verlinde’s **Entropic Gravity** proposal. He argues that gravity is an emergent thermodynamic phenomenon. When matter interacts, it shifts the entanglement entropy of the surrounding boundary, generating a displacement force. By treating gravity as an entropic consequence of information distribution across the field, Verlinde naturally accounts for galactic rotation curves, rendering invisible "Dark Matter" physically redundant.
 * **Where We Detach:** Verlinde remains intellectually tethered to the formalisms of high-energy string theory. Specifically holographic idealized screens. He treats boundary information as an abstract mathematical projection. Per Landauer's Principle, information is not an abstract concept; it is an embodied, material state-change requiring literal thermodynamic dissipation.
 
 ### Stephen Wolfram: The Discrete Network
@@ -193,6 +193,6 @@ The table above is the philosophical translation. The table below is the *empiri
 | **Quantum Collapse** | "Observation collapses the wave function." | **Offer Saturation → Irreversible Confirm:** an offer→incipient→confirm negotiation resolves the instant capacity binds — measurement is a transaction, not an observer. |
 | **Quantum Phase** | "A complex number ψ rotating in Hilbert space." | **Relative Arrival Timing + Internal Clocks:** timing offsets mod τ across converging paths; structural registers carry phase, no complex numbers. |
 | **Chemical Bonding** | "Shared electron pairs in a potential well." | **Shared-Rail Binding:** two bound circulations sharing a persistent waveguide — the meson demo's bridge topology. |
-| **Forces (Gravity)** | "Invisible pushes and pulls at a distance." | **Routing Asymmetry:** mass-induced gradients steer moving flux; stationary mass is structurally blind — proposed, not yet implemented. |
+| **Forces (Gravity)** | "Invisible pushes and pulls at a distance." | **Routing Asymmetry + Eikonal Wells:** mass-induced gradients steer moving flux — implemented and measured (`qAttract`/`qLens`/`qCore`/`qWellMode`: Yukawa-like wells, bound orbital rings). |
 | **Light Speed vs. Sound Speed** | "Two wave speeds 10⁶ apart." | **Link Speed vs. Dense-Medium Relay:** light is raw link throughput at `c`; conduction through bound structure is a slower relay. |
-| **Electromagnetism** | "An invisible vector field in space." | **Signed Offer Economics:** charge biases transaction acceptance — same-sign declines, opposite-sign binds; a local gate measured, a `1/r²` field still open. |
+| **Electromagnetism** | "An invisible vector field in space." | **Signed Offer Economics:** charge biases transaction acceptance — same-sign declines, opposite-sign binds; conducted Coulomb measured (`qChargeKick`/`qChargeRange`/`qChargeFlow` — Kirchhoff-exact, Ohm's law, diodes, Faraday induction); a vacuum-radiated `1/r²` field remains open. |

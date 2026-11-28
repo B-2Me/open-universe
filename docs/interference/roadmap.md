@@ -12,9 +12,9 @@ The substrate is a cellular automaton — **Computationally Irreducible**: no al
 
 The deviation audit in [Moore26 Findings](/moore26-findings) is the honest scorecard this roadmap is measured against. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology) — this page is only the current engine's frontier.
 
-## Step 1: Charge range — a field, not a jam *(open, narrowed)*
+## Step 1: Charge range — a field, not a jam *(conducted channel built)*
 
-Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law.
+Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law. **Update (moore26):** conducted charge transport now exists — `qChargeKick`/`qChargeRange`/`qChargeFlow` drive a conducted Coulomb with Kirchhoff-exact circuits, Ohm's law, diodes, and Faraday induction (charge-circuit.mjs, paper1 §4.1–4.2). A vacuum-radiated `1/r²` field remains open; the conduction channel closed.
 
 ## Step 1b: Interference — phase arbitration *(measured — authored law)*
 
@@ -52,9 +52,9 @@ discriminates grown vs authored vs worn structure, and the
 bare-mass relay writes a timestamped birthday trail — identity
 is reconstructed from local records, not stored.
 
-## Step 2: Knots in motion — *(measured, appetite-bound)*
+## Step 2: Knots in motion — *(measured — free flight exists)*
 
-Resolved in moore26: radiative recoil works — `dd`-biased emission books momentum to `massFlight`, and the knot translates (`+1.09` winding-centroid drift/2000t, `rev=f6af469`). The honest limit: the knot decelerates as it accretes (ramjet ceiling, `v→0` as mass grows) — no sustained ballistic regime exists under isotropic flux. Free-flight `v` remains the open piece.
+Resolved in moore26: radiative recoil works — `dd`-biased emission books momentum to `massFlight`, and the knot translates (`+1.09` winding-centroid drift/2000t, `rev=f6af469`). The honest limit: the knot decelerates as it accretes (ramjet ceiling, `v→0` as mass grows) — no sustained ballistic regime exists under isotropic flux. **Update (moore26):** free flight arrived — inertial `v = p/m` locomotion plus cruising composite walkers (momentum-kicked triads hold ~1 cell/tick ballistic trajectories for 30+ ticks; live-bond.mjs, decay-mint.mjs).
 
 ## Step 3: Lorentz structure *(measured: congestion-keyed, not velocity)*
 
@@ -64,9 +64,9 @@ The proper-time mechanism now exists: `localTime` (τ) integrates each node's un
 
 Which bound structures persist? Verified so far: the wound knot (dissipative equilibrium), the ring (topologically protected rail), the flux tube (conductor until it fractures). Open: the Hopf-link topology, the chiral-pair lifetime, whether multi-knot bound states hold under sustained flux — the zoo, measured rather than seeded.
 
-## Step 5: Gravity *(proposed, unimplemented)*
+## Step 5: Gravity *(implemented — measured)*
 
-Mass-induced routing asymmetry — a knot subtly biasing conduction directions in its neighborhood — is the substrate's candidate mechanism for attraction at range. Not implemented; the honest test is whether ambient packets deflect toward a stationary knot by `δθ ∝ mass`. **New datum:** the sidescatter halo gives a concrete deflection channel — ~42% of stream flux shepherds parallel; whether a knot's presence biases halo trajectories toward itself is now measurable with census getters.
+Mass-induced routing asymmetry — a knot subtly biasing conduction directions in its neighborhood — is the substrate's candidate mechanism for attraction at range. Now implemented: `qAttract`/`qLens`/`qCore`/`qWellMode=1` produce Jacobi-diffused eikonal potential wells (Yukawa-like λ~16 links), attraction at range, and bound orbital rings under the two-zone attract+repel requirement (orbit.mjs). **New datum:** the sidescatter halo gives a concrete deflection channel — ~42% of stream flux shepherds parallel; whether a knot's presence biases halo trajectories toward itself is now measurable with census getters.
 
 ## Step 6: Vacuum noise spectrum *(measured — new field)*
 
