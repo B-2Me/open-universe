@@ -68,7 +68,7 @@ $V_u: 2 \to 48$).
 
 The arc ends in compiled code: `bravais.c` — a clean-room Engine
 v2 (not a `moore26` fork) carrying a sealed
-`mass·8 + heat + drained + ke` ledger at `resid = 0`, exact
+`mass·8 + heat + drained + ke + gauge_E` ledger at `resid = 0`, exact
 relativistic kinematics on a deterministic fractional-budget
 accumulator, mass-defect pair-birth at $v \approx 0.66c$, and the
 live $S_{\text{fix}}: 2.8284 \to 1.4142$ wall-thermalization
@@ -576,7 +576,7 @@ Measured:
 ## 7. Engine v2 — `bravais.c` and Dirac's Belt
 
 The audited arc compiles into a sealed kernel. `src/bravais.c` is
-clean-room — `NodeState` = {mass, heat, wall, head}, walkers ≈24 B
+clean-room — `NodeState` = {mass, heat, wall, defect, head}, walkers ≈24 B
 {`x,y,z,F,prevC,dir,mass,ke,acc,bond`}, group sector in
 procedurally-built `BVCAY[96][96]` Cayley tables with the flat
 lift `BVG[c] = GAUGE[c]<<1`.

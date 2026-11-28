@@ -538,9 +538,9 @@ int main(int argc,char**argv){
     // NOTE: past this checkpoint B's harvested ke (80>=32) re-excites
     // fresh links — the healed energy writes geometry again.
     int chk5=(v5==0&&w[bb].ke==80&&res5==0);
-    printf("cert7c write/heal: A ke=%d dir=%d visons 4->%d->%d->%d  "
+    printf("cert7c write/heal: A ke=%d dir=%d visons %d->%d->%d->%d  "
            "B par=%d ke=%d resid=%lld  %s\n",
-      w[a].ke,w[a].dir,v2,v4,v5,(w[bb].F&1),w[bb].ke,(long long)res5,
+      w[a].ke,w[a].dir,v2,v3,v4,v5,(w[bb].F&1),w[bb].ke,(long long)res5,
       (chk2&&chk3&&chk4&&chk5)?"PASS":"FAIL");
     int ok7c=(chk2&&chk3&&chk4&&chk5);
 

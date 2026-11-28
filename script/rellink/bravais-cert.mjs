@@ -437,7 +437,7 @@ const chshMax = (bi) => {
   const res5 = li - ledger();
   const chk5 = v5 === 0 && wk(bw, 8) === 80 && res5 === 0;
   const ok7c = chk2 && chk3 && chk4 && chk5;
-  console.log(`cert7c write/heal: A ke=${wk(aw, 8)} dir=${wk(aw, 5)} visons ${v2}->${v4}->${v5}  B par=${wk(bw, 3) & 1} ke=${wk(bw, 8)} resid=${res5}  ${ok7c ? 'PASS' : 'FAIL'}`);
+  console.log(`cert7c write/heal: A ke=${wk(aw, 8)} dir=${wk(aw, 5)} visons ${v2}->${v3}->${v4}->${v5}  B par=${wk(bw, 3) & 1} ke=${wk(bw, 8)} resid=${res5}  ${ok7c ? 'PASS' : 'FAIL'}`);
 
   // 7d: ergodic gas + painted vison cluster + heat, 200t sealed audit.
   B._bravais_init(N, N, N, 7);
