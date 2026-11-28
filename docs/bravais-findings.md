@@ -1172,3 +1172,53 @@ Wired as the third Dirac's Belt instrument (`swap` scenario): herald
 badge reads `Phi+/Phi-/Psi+/Psi-`, sparkline `S_fix(A,D)` jumps
 0->2.8284 on Psi- heralds, `fire` redeals the roll, `wall` seals
 wing-A's path post-herald.
+
+
+---
+
+## M5 — dynamic Z2 gauge backreaction: matter writes the gauge field
+
+`src/bravais.c` + `src/test_bravais.c` cert7 + `script/rellink/bravais-cert.mjs`
+
+The one-way arrow closes: link defects are no longer harness-painted
+(`CUTS[]`) but a **per-link Z2 gauge field** that walkers write and
+read.  `NodeState` gains `uint16_t defect` (bits 0..11, one per FCC
+edge); `toggle_link` flips `(u,c)` and `(v,c^1)` together so P^2=e is
+an invariant by construction.  Energy lives in **plaquette flux**, not
+raw link bits: `EDGE_TRI[12][4][2]` gives each edge's 4 triangular
+plaquettes (the 4 common FCC neighbors, EDGES[c]+EDGES[c2]==EDGES[c1]),
+each frustrated triangle (W_tri=-1) is a vison carrying E_VISON=8 rest
+units.  Toggling a link maps v_before -> 4-v_before, so
+dE = (4-2*v_before)*E_VISON in {-4,-2,0,+2,+4}*8 exactly.
+
+Causal crossing order in walker_phase: (1) transit READ — a set bit on
+the crossed link applies `newF = BVCAY[newF][PE]` (g<->u parity flip,
+same insertion as a painted cut); (2) backreact WRITE after landing —
+excitation (dE>0) allowed iff w->ke>=dE, debits ke and parks at ke=0;
+neutral flips free; relaxation (dE<0) credits |dE| into walker ke
+(inertial) or landing-site heat (ergodic).  Ledger gains column 4:
+`mass*8 + heat + drained + ke + n_visons*E_VISON` — resid==0 across
+writes, heals, thermalization, and conduction.  Exact count:
+`bravais_visons()` sums triangle flux over even sites /6 (3 edges x 2
+orientations per triangle).
+
+cert7 results (7/7 native + wasm, identical):
+
+- **cert7a** reversibility: 0/1152 out-and-back failures across a
+  randomly toggled defect field — link P^2=e holds under arbitrary
+  dynamic configurations.
+- **cert7b** coboundary: toggling all 12 links around one site raises
+  visons mid-sequence (max=16) and returns to EXACTLY 0 — Z2 gauge
+  invariance falls out of the plaquette ledger, not asserted.
+- **cert7c** write/heal: A(ke=64,m=12) writes a 4-vison ring per
+  crossing (ke 64->32->0, parked dir=-1), visons 4->8; trailing
+  B(ke=16) reads A's wake — parity flips g->u on the defected-link
+  transit — heals BOTH rings (ke 16->48->80), visons 8->4->0,
+  resid==0.  Bonus dynamic observed: B's harvested ke>=32 immediately
+  re-excites fresh links — the healed energy writes geometry again.
+- **cert7d** sealed audit: 24 ergodic walkers + painted vison cluster
+  + heat conduction, 200 ticks, resid==0 across all 5 columns.
+
+New scalar exports: `bravais_gauge_mode`, `bravais_link_flip`,
+`bravais_link_get`, `bravais_visons`; `bravais_ledger`/`_ledger_get`
+now 5-column (gaugeE at index 4).

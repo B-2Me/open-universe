@@ -581,8 +581,8 @@ clean-room — `NodeState` = {mass, heat, wall, head}, walkers ≈24 B
 procedurally-built `BVCAY[96][96]` Cayley tables with the flat
 lift `BVG[c] = GAUGE[c]<<1`.
 
-**Sealed physics.** `mass·8 + heat + drained + ke` closes at
-`resid = 0` — `ke` is a primary conserved register (never
+**Sealed physics.** `mass·8 + heat + drained + ke + gauge_E` closes
+at `resid = 0` — `ke` is a primary conserved register (never
 recomputed as $p^2/2m$: no truncation leak). Inertial kinematics
 uses a deterministic 16.16 fractional accumulator
 (`acc += rate`, hop at ≥65536) with the exact relativistic rate
@@ -600,7 +600,7 @@ $ke \to \mathrm{heat}$ 1:1 at the collision site — the
 falsifiable $\Delta\mathrm{heat} = 32$ observable — and parks the
 wing ($\mathrm{dir} = -1$) into ergodicity.
 
-**Six gate certs, green on both architectures** (native
+**Seven gate certs, green on both architectures** (native
 `test_bravais.c` and the Node WASM driver `bravais-cert.mjs` —
 trajectories bit-identical):
 
@@ -612,6 +612,7 @@ trajectories bit-identical):
 | Bell corridor | $S_{\rm fix} = 2.8284$ sub-luminally incl. torus lap; wall stall → $\Delta\mathrm{heat} = 32$, $S \to 1.4142$ |
 | contact exchange | co-occupancy mint (M3): spin-0 arm $S_{\rm fix} = 2.8284$ every tick; raw arm $S_{\max} = 2.8284$ w/ $S_{\rm fix}$ dipping to 0; perpendicular arm period-oscillating $S_{\rm fix}$ at constant $S_{\max}$; $\Delta F=-e$ control $S_{\max} = 2.0000$ — no counterfeit |
 | Bell swap | co-occupancy BSM (M4): 200/200 swaps, outcomes **{50,50,49,51}**, every branch $S_{\max}=2.8284$, $\Psi^-$ pins $S_{\rm fix}=2.8284$; herald-blind $S_{\rm uncond}=0.0283$; separable input $S_{\max}=2.0000$; antipodal A,D crossings all same-bond (**adMeet=400, bad=0**); post-swap stall $\Delta\mathrm{heat}=32$, $S\to1.4142$ |
+| gauge backreaction | dynamic $\mathbb{Z}_2$ links (M5): **0/1152** out-and-back under toggled defects; coboundary returns to **0 visons** exactly; write/heal chain — A $ke\ 64\to32\to0$ writes two 4-vison rings, trailing B reads the wake ($g\to u$), heals both $ke\ 16\to48\to80$; 200t ergodic+cluster audit **resid=0** on the 5-column ledger |
 
 The M3 mint is **triggered, not debited**: an unbonded walker landing
 on a site holding another unbonded walker (past the $\Delta F=+e$
@@ -638,7 +639,7 @@ wing sits in the odd slot) and contracted against the Bell
 projectors, $\Psi^{(k)}_{AD} = M\,(K^{(k)})^{*}\,N$ with branch
 weights $p_k = \lVert\Psi^{(k)}\rVert_F^2$ — one herald $k$ is
 rolled by the engine `rf()`, the normalized outer state re-bonds
-the never-meeting wings $A{\leftrightarrow}D$, and $B,C$ return
+the never-meet-as-separate-pairs wings $A{\leftrightarrow}D$, and $B,C$ return
 to the unbonded pool. Dissolved slots recycle through an
 `active`/`bsm`-tagged `bondAlloc()`, a `b_1 \neq b_2` guard skips
 same-bond wrap re-collisions, and zero energy moves so the sealed
@@ -648,6 +649,27 @@ herald-blind mixture washes to $S_{\rm uncond}=0.0283$ — the
 no-signaling guard certifies the swap carries nothing without the
 classical 2-bit herald — and a separable input stays separable,
 certifying the projection mints no counterfeit entanglement.
+
+The M5 extension (`bravais_gauge_mode`) closes the last one-way
+arrow: link defects are no longer harness-painted but a **per-link
+$\mathbb{Z}_2$ gauge field** that walkers write and read — matter
+writes geometry, geometry steers matter. `NodeState` carries a
+12-bit `defect` mask mirrored on both endpoints of each link so
+$P^2=e$ is an invariant by construction. Energy lives in plaquette
+flux, not link bits: every FCC edge borders 4 triangular plaquettes
+(`EDGE_TRI`), each frustrated triangle is a vison with
+$E_v = 8$ rest units, and a link toggle gives the exact integer law
+$\Delta E = (4 - 2 v_{\rm before})\,E_v \in \{-4,-2,0,+2,+4\}E_v$.
+Crossings read the field on transit (a set bit applies $PE$: $g
+\leftrightarrow u$) and backreact after landing — excitation debits
+walker `ke` (parking at 0), relaxation credits it back 1:1.
+cert7a–d: **0/1152** out-and-back under arbitrary toggles;
+coboundary flips return to **0 visons** exactly (gauge invariance
+falls out of the ledger, not asserted); a $ke=64$ writer slows
+$64\to32\to0$ minting two 4-vison rings while a trailing $ke=16$
+walker reads the wake, flips parity, and heals both for
+$16\to48\to80$; and the 200-tick ergodic+cluster audit holds
+`resid=0` on the five-column ledger.
 
 ![**Figure 3 — Kernel Bell instrumentation, all live engine data.** Left: cert4's stall clock — $S_{\rm fix}$ holds 2.8284 through the torus lap and drops to the dephased 1.4142 level on wall stall ($\Delta$heat=32). Center: cert5's contact-mint arms — spin-0 pins $S_{\rm fix}=2.8284$, raw exchange holds $S_{\max}=2.8284$ with $S_{\rm fix}$ dips to 0, perpendicular transport oscillates at constant $S_{\max}$, and the $\Delta F=-e$ control stays separable at 2.0000. Right: cert6's BSM heralds {50,50,49,51} over 200 trials with herald-blind $S_{\rm uncond}=0.0283$ — no signaling without the classical herald.](/img/bravais-bell.svg)
 
@@ -672,7 +694,7 @@ jumping $0 \to 2.8284$ on $\Psi^-$ heralds).
   coherent A↔B exchange (bravais findings, `dca13c9` arm).
 - **Non-local correlation transport** — *closed (M4, cert6)*:
   a four-outcome Bell-state measurement on the meeting wings
-  re-bonds the never-meeting outer wings at $S_{\max}=2.8284$,
+  re-bonds the outer wings (which never meet as separate pairs) at $S_{\max}=2.8284$,
   with a live `b_1\neq b_2` guard under antipodal torus
   recrossing (adMeet=400, bad=0) and a herald-blind
   $S_{\rm uncond}=0.0283$ no-signaling bound.

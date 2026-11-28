@@ -33,6 +33,7 @@ static const uint8_t GAUGE[12]={36,39,37,38,40,43,41,42,44,47,45,46};
 static uint8_t BVG[12];                          // flat lift GAUGE[c]<<1
 #define PE 1
 #define PAR(f) ((f)&1)
+static uint8_t EDGE_TRI[12][4][2];   // M5: per-edge 4 plaquette pairs (c1,c2)
 
 static void build_groups(void){
   const double S2=0.70710678118654752,H=0.5;
@@ -71,6 +72,17 @@ static void build_groups(void){
     BVCAY[a][b]=(CAY[a>>1][b>>1]<<1)|((a^b)&1);}
   for(int a=0;a<96;a++)BVINV[a]=(INV[a>>1]<<1)|(a&1);
   for(int c=0;c<12;c++)BVG[c]=GAUGE[c]<<1;      // flat lift (bvcore: BVG=GAUGE<<1)
+  // M5: 4 triangular plaquettes per FCC edge.  For directed edge
+  // u -c-> v the third vertex is w = u + EDGES[c1] = v + EDGES[c2],
+  // i.e. EDGES[c] + EDGES[c2] == EDGES[c1]; exactly 4 common
+  // neighbors -> 4 (c1,c2) pairs per edge.
+  for(int c=0;c<12;c++){int n=0;
+    for(int c1=0;c1<12&&n<4;c1++)for(int c2=0;c2<12;c2++){
+      int ok=1;
+      for(int d=0;d<3;d++)
+        if(EDGES[c][d]+EDGES[c2][d]!=EDGES[c1][d]){ok=0;break;}
+      if(ok){EDGE_TRI[c][n][0]=(uint8_t)c1;EDGE_TRI[c][n][1]=(uint8_t)c2;
+             n++;break;}}}
 }
 
 // ---------- lattice ----------
@@ -80,6 +92,7 @@ static int NX,NY,NZ,NSITES;
 typedef struct {
   int32_t mass,heat;         // sealed thermo registers (exact integer)
   uint8_t wall;              // 0 none | 1 parityU | 2 seal
+  uint16_t defect;           // M5: per-link Z2 defect bits, one per FCC edge c
   int32_t head;              // occupant list head (walker idx), -1
 } NodeState;
 static NodeState*grid=NULL;
@@ -183,6 +196,63 @@ void bravais_heat_range(int x0,int x1,int T){
   for(int i=0;i<NSITES;i++){int x=i%NX;
     if(x>=x0&&x<=x1)grid[i].heat=T;}}
 
+// ---------- M5: dynamic Z2 gauge field ----------
+// A per-link defect bit d_e in {0,1}, mirrored on both endpoints:
+// (u,c) <-> (v=u+EDGES[c], c^1), so link reversibility P^2=e is an
+// invariant by construction.  Energy lives in PLAQUETTE flux, not in
+// raw link bits: each frustrated triangle (W_tri = product of the 3
+// edge signs = -1) is a vison carrying E_VISON rest units.  Every FCC
+// edge borders exactly 4 triangles (EDGE_TRI), so toggling a link maps
+// v_before -> 4 - v_before and dE = (4-2*v_before)*E_VISON — the
+// coboundary set (all 12 links around one site) flips every triangle
+// twice -> dE = 0: exact Z2 gauge invariance falls out of the ledger.
+static int GAUGE_MODE=0;               // 0 read-only | 1 backreaction
+static int E_VISON=8;                  // vison rest energy (heat units)
+void bravais_gauge_mode(int mode,int evison){
+  GAUGE_MODE=mode;if(evison>0)E_VISON=evison;}
+
+static void toggle_link(int k,int c){
+  grid[k].defect^=(uint16_t)(1u<<c);
+  int x=k%NX,y=(k/NX)%NY,z=k/(NX*NY);
+  int nx=(x+EDGES[c][0]+NX)%NX,ny=(y+EDGES[c][1]+NY)%NY,
+      nz=(z+EDGES[c][2]+NZ)%NZ;
+  grid[IDX(nx,ny,nz)].defect^=(uint16_t)(1u<<(c^1));}
+int bravais_link_flip(int x,int y,int z,int c){
+  if(c<0||c>=12)return -1;
+  int k=IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ);
+  toggle_link(k,c);
+  return (grid[k].defect>>c)&1;}
+int bravais_link_get(int x,int y,int z,int c){
+  if(c<0||c>=12)return -1;
+  return (grid[IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ)].defect>>c)&1;}
+
+// frustrated triangles (0..4) incident on directed link (k,c)
+static int link_visons(int k,int c){
+  int x=k%NX,y=(k/NX)%NY,z=k/(NX*NY);
+  int nx=(x+EDGES[c][0]+NX)%NX,ny=(y+EDGES[c][1]+NY)%NY,
+      nz=(z+EDGES[c][2]+NZ)%NZ;
+  int j=IDX(nx,ny,nz),v=0;
+  for(int ti=0;ti<4;ti++){
+    int c1=EDGE_TRI[c][ti][0],c2=EDGE_TRI[c][ti][1];
+    v+=((grid[k].defect>>c)^(grid[k].defect>>c1)^(grid[j].defect>>c2))&1;}
+  return v;}
+// exact global vison count: each triangle has 3 edges x 2 orientations
+// = 6 directed incidences, so the raw sum is 6*n_visons.
+int bravais_visons(void){
+  int64_t s=0;
+  for(int i=0;i<NSITES;i++){
+    int x=i%NX,y=(i/NX)%NY,z=i/(NX*NY);
+    if(((x+y+z)&1)!=0)continue;
+    for(int c=0;c<12;c++){
+      int nx=(x+EDGES[c][0]+NX)%NX,ny=(y+EDGES[c][1]+NY)%NY,
+          nz=(z+EDGES[c][2]+NZ)%NZ;
+      int j=IDX(nx,ny,nz);
+      for(int ti=0;ti<4;ti++){
+        int c1=EDGE_TRI[c][ti][0],c2=EDGE_TRI[c][ti][1];
+        s+=((grid[i].defect>>c)^(grid[i].defect>>c1)
+           ^(grid[j].defect>>c2))&1;}}}
+  return (int)(s/6);}
+
 
 
 #define MH_RATIO 8
@@ -257,17 +327,37 @@ static void walker_phase(int biasMilli){(void)biasMilli;
         if(prePar)U2G++;else G2U++;
         break;}
     }
+    // M5: dynamic defect read during transit — a set bit on the
+    // crossed link toggles species parity (g<->u), same PE insertion
+    // as a painted cut but bit-addressable per link.
+    int k1=IDX(w->x,w->y,w->z);
+    if(grid[k1].defect&(1u<<c))newF=BVCAY[newF][PE];
     // walls + contact exclusion
     if(grid[k2].wall==2||(grid[k2].wall==1&&PAR(newF)==1))goto denied;
     for(int o=grid[k2].head;o>=0;o=WK[o].next)
       if(WK[o].F==newF)goto denied;
-    {int k1=IDX(w->x,w->y,w->z);
+    {
      if(grid[k1].head==wi)grid[k1].head=w->next;
      else{int o=grid[k1].head;while(o>=0&&WK[o].next!=wi)o=WK[o].next;
           if(o>=0)WK[o].next=w->next;}
      w->x=nx;w->y=ny;w->z=nz;w->F=newF;
      w->next=grid[k2].head;grid[k2].head=wi;
      w->prevC=c^1;
+     // M5 backreaction: matter writes the gauge field.  After landing,
+     // the crossed link toggles with the exact plaquette energy cost
+     // booked against the walker (excitation debits ke and may park
+     // it; relaxation credits ke for inertial wings or site heat for
+     // ergodic ones; dE==0 is a free pure-gauge move).
+     if(GAUGE_MODE==1){
+       int vb=link_visons(k1,c);           // 0..4 frustrated now
+       int dE=(4-2*vb)*E_VISON;
+       if(dE<=0||w->ke>=dE){
+         toggle_link(k1,c);
+         if(dE>0){w->ke-=dE;
+           if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+         else if(dE<0){
+           if(w->dir>=0)w->ke+=-dE;
+           else grid[k2].heat+=-dE;}}}
      if(w->bond>=0){                       // wing transport u6(g_c)
        Bond*b=&BOND[w->bond];
        apply_u6(b,GAUGE[c],b->a==wi?0:1);}
@@ -439,7 +529,8 @@ void bravais_wset(int i,int field,int v){
   if(i<0||i>=NWK)return;
   Walker*w=&WK[i];
   switch(field){
-    case 3:w->F=(uint8_t)v;break; case 5:w->dir=(int8_t)v;break;
+    case 3:w->F=(uint8_t)v;break; case 4:w->prevC=(int8_t)v;break;
+    case 5:w->dir=(int8_t)v;break;
     case 6:w->mass=(int16_t)v;break; case 8:w->ke=v;break;
     case 9:w->acc=(uint32_t)v;break;
   }
@@ -503,11 +594,12 @@ double bravais_chsh4(int bi,int a0,int a1,int b0,int b1){
   const int q[4]={a0,a1,b0,b1};return bravais_chsh(bi,q);}
 
 // ---------- audits ----------
-void bravais_ledger(int64_t out[4]){         // mass, heat, drained, ke
+void bravais_ledger(int64_t out[5]){         // mass, heat, drained, ke, gaugeE
   int64_t m=0,h=0,k=0;
   for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
   for(int i=0;i<NWK;i++){m+=WK[i].mass;k+=WK[i].ke;}
-  out[0]=m;out[1]=h;out[2]=DRAINED;out[3]=k;}
+  out[0]=m;out[1]=h;out[2]=DRAINED;out[3]=k;
+  out[4]=(int64_t)bravais_visons()*E_VISON;}
 int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   int n=0;for(int i=0;i<NWK;i++)
     if(WK[i].x>=x0&&WK[i].x<=x1&&PAR(WK[i].F)==par)n++;
@@ -527,8 +619,8 @@ int bravais_walker_get(int i,int field){
 void bravais_stats(int64_t out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
 double bravais_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
   return (i>=0&&i<5)?(double)v[i]:-1;}
-double bravais_ledger_get(int what){int64_t l[4];bravais_ledger(l);
-  return (what>=0&&what<4)?(double)l[what]:0.0;}
+double bravais_ledger_get(int what){int64_t l[5];bravais_ledger(l);
+  return (what>=0&&what<5)?(double)l[what]:0.0;}
 void bravais_setheat(int x,int y,int z,int T){grid[IDX(x,y,z)].heat=T;}
 int bravais_siteheat(int x,int y,int z){return grid[IDX(x,y,z)].heat;}
 int bravais_nwk(void){return NWK;}

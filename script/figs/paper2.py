@@ -156,7 +156,7 @@ for i,(lab,v,c) in enumerate(arms):
         s+=f'<rect x="{bx-bw/2:.1f}" y="{YS(2.8284):.1f}" width="{bw:.0f}" height="{YS(0.6)-YS(2.8284):.1f}" fill="{c}" opacity="0.2"/>'
         s+=txt(bx,YS(2.9),'S_fix osc','#2a9dbb',8)
     elif v==0.0:
-        s+=f'<rect x="{bx-bw/2:.1f}" y="{YS(0):.1f}" width="{bw:.0f}" height="{YS(0)-YS(2.8284):.1f}" fill="{c}" opacity="0.25"/>'
+        s+=f'<rect x="{bx-bw/2:.1f}" y="{YS(2.8284):.1f}" width="{bw:.0f}" height="{YS(0)-YS(2.8284):.1f}" fill="{c}" opacity="0.25"/>'
         s+=txt(bx,YS(0)-6,'dips to 0',c,8)
         s+=txt(bx,YS(2.8284)-6,'S_max 2.8284',c,8)
     else:

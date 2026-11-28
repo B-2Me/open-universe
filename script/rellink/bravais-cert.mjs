@@ -1,10 +1,10 @@
 // bravais-cert.mjs — WASM parity cert for Engine v2.
-// Runs the exact five gate certs from src/test_bravais.c against the
+// Runs the exact six gate certs from src/test_bravais.c against the
 // compiled createBravais module: sealed ledger resid=0, 0/1152
 // link-defect geometry, heat-funded demon transient + isothermal
-// control, the decay-minted Bell corridor S_fix=2.8284, and the M3
+// control, the decay-minted Bell corridor S_fix=2.8284, the M3
 // contact-exchange mint (spin-0 vs raw vs perpendicular vs dF=-e
-// anti-counterfeit control).
+// anti-counterfeit control), and the M4 heralded entanglement swap.
 //   node script/rellink/bravais-cert.mjs
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -70,7 +70,8 @@ let pass = 0;
   B._bravais_decay(2, 3, 3, 0);
   for (let t = 0; t < 200; t++) B._bravais_tick(0);
   const tot = B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
-            + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
+            + B._bravais_ledger_get(2) + B._bravais_ledger_get(3)
+            + B._bravais_ledger_get(4);
   const resid = init - tot;
   const thermo = B._bravais_ledger_get(3) === 0;   // BOTH wings: ch1 wraps
                                           // the torus into the same wall (64->0)
@@ -207,7 +208,8 @@ const chshMax = (bi) => {
   const QUAD0 = [0, 1, 3, 4];
   const wk = (i, f) => B._bravais_walker_get(i, f);
   const ledger = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
-                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
+                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3)
+                     + B._bravais_ledger_get(4);
   const arm = (mode, bx, by, bz, bF, bdir) => {
     B._bravais_init(N, N, N, 7);
     B._bravais_exch_mode(mode);
@@ -264,7 +266,8 @@ const chshMax = (bi) => {
   const QUAD0 = [0, 1, 3, 4];
   const wk = (i, f) => B._bravais_walker_get(i, f);
   const ledger = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
-                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
+                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3)
+                     + B._bravais_ledger_get(4);
   const TR = 200;
   const outc = [0, 0, 0, 0];
   let swapped = 0, residBad = 0, nE = 0, adMeet = 0, adMeetBad = 0;
@@ -364,5 +367,99 @@ const chshMax = (bi) => {
   if (ok6a && ok6b && ok6c && ok6d) pass++;
 }
 
-console.log(`\n=== ${pass}/6 certs PASS (wasm) ===`);
-process.exit(pass === 6 ? 0 : 1);
+// ================= cert 7: M5 dynamic Z2 gauge backreaction =================
+// Plaquette-vison energy law: per-link defect bits, 4 triangles per
+// FCC edge, E_VISON=8 per frustrated triangle.  Matter writes the
+// field (ke debit), the field steers matter (parity flip on transit),
+// and gauge invariance falls out of the ledger (coboundary = 0).
+{
+  const wk = (i, f) => B._bravais_walker_get(i, f);
+  const ledger = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
+                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3)
+                     + B._bravais_ledger_get(4);
+
+  // 7a: 0/1152 out-and-back under a randomly toggled defect field.
+  B._bravais_init(N, N, N, 7);
+  B._bravais_gauge_mode(0, 8);
+  for (let i = 0; i < 64; i++) {
+    const x = (rnd() * N) | 0, y = (rnd() * N) | 0, z = (rnd() * N) | 0,
+          c = (rnd() * 12) | 0;
+    if ((x + y + z) % 2 === 0) B._bravais_link_flip(x, y, z, c);
+  }
+  const a7 = B._bravais_seed_walker(4, 5, 5, 0);
+  let bad7a = 0;
+  for (let F = 0; F < 96; F++) for (let c = 0; c < 12; c++) {
+    B._bravais_wset(a7, 3, F); B._bravais_wset(a7, 5, c); B._bravais_wset(a7, 6, 0);
+    B._bravais_wset(a7, 8, 8); B._bravais_wset(a7, 9, 0); B._bravais_wset(a7, 4, -1);
+    const x0 = wk(a7, 0), y0 = wk(a7, 1), z0 = wk(a7, 2);
+    B._bravais_tick(0);
+    B._bravais_wset(a7, 5, c ^ 1); B._bravais_wset(a7, 4, -1);
+    B._bravais_tick(0);
+    if (wk(a7, 0) !== x0 || wk(a7, 1) !== y0 || wk(a7, 2) !== z0 || wk(a7, 3) !== F) bad7a++;
+  }
+  const ok7a = bad7a === 0;
+  console.log(`cert7a defect reversibility: out-and-back fails=${bad7a}/1152  ${ok7a ? 'PASS' : 'FAIL'}`);
+
+  // 7b: coboundary — all 12 links around one site, visons 0 at the end.
+  B._bravais_init(N, N, N, 7);
+  B._bravais_gauge_mode(0, 8);
+  let vMax = 0;
+  for (let c = 0; c < 12; c++) {
+    B._bravais_link_flip(8, 8, 6, c);
+    const v = B._bravais_visons(); if (v > vMax) vMax = v;
+  }
+  const vEnd = B._bravais_visons();
+  const ok7b = vMax > 0 && vEnd === 0;
+  console.log(`cert7b coboundary: visons max=${vMax} mid-seq, end=${vEnd} (expect 0)  ${ok7b ? 'PASS' : 'FAIL'}`);
+
+  // 7c: A writes rings (ke 64->32->0 park), B reads the wake (g->u),
+  //     heals both (ke 16->48->80), visons 8->4->0, resid==0.
+  B._bravais_init(N, N, N, 7);
+  B._bravais_gauge_mode(1, 8);
+  const aw = B._bravais_seed_walker(4, 5, 5, 0);
+  const bw = B._bravais_seed_walker(3, 4, 5, 0);
+  B._bravais_wset(aw, 5, 0); B._bravais_wset(aw, 6, 12); B._bravais_wset(aw, 8, 64);
+  B._bravais_wset(bw, 5, 0); B._bravais_wset(bw, 6, 12); B._bravais_wset(bw, 8, 16);
+  const li = ledger();
+  B._bravais_tick(0); B._bravais_tick(0);          // A writes ring1
+  const v2 = B._bravais_visons();
+  const chk2 = v2 === 4 && B._bravais_ledger_get(4) === 32
+             && wk(aw, 8) === 32 && wk(aw, 5) === 0;
+  B._bravais_tick(0);                              // A writes ring2, parks
+  const v3 = B._bravais_visons();
+  const chk3 = v3 === 8 && wk(aw, 8) === 0 && wk(aw, 5) === -1;
+  B._bravais_wset(aw, 5, 0); B._bravais_wset(aw, 4, -1); B._bravais_wset(aw, 9, 0); // freeze A
+  B._bravais_tick(0);                              // B heals ring1 (g->u)
+  const v4 = B._bravais_visons();
+  const chk4 = v4 === 4 && (wk(bw, 3) & 1) === 1 && wk(bw, 8) === 48;
+  B._bravais_tick(0); B._bravais_tick(0);          // B heals ring2 -> 0
+  const v5 = B._bravais_visons();
+  const res5 = li - ledger();
+  const chk5 = v5 === 0 && wk(bw, 8) === 80 && res5 === 0;
+  const ok7c = chk2 && chk3 && chk4 && chk5;
+  console.log(`cert7c write/heal: A ke=${wk(aw, 8)} dir=${wk(aw, 5)} visons ${v2}->${v4}->${v5}  B par=${wk(bw, 3) & 1} ke=${wk(bw, 8)} resid=${res5}  ${ok7c ? 'PASS' : 'FAIL'}`);
+
+  // 7d: ergodic gas + painted vison cluster + heat, 200t sealed audit.
+  B._bravais_init(N, N, N, 7);
+  B._bravais_gauge_mode(1, 8);
+  seedRangeU(B, 24, 4, 11);
+  B._bravais_heat_range(0, 7, 4096);
+  for (let i = 0; i < 12; i++) {
+    const x = 2 + ((rnd() * 12) | 0), y = (rnd() * N) | 0, z = (rnd() * N) | 0;
+    if ((x + y + z) % 2 === 0) B._bravais_link_flip(x, y, z, (rnd() * 12) | 0);
+  }
+  const ld0 = ledger();
+  let resBad = 0;
+  for (let t = 0; t < 200; t++) {
+    B._bravais_tick(0);
+    if (t % 20 === 0 || t === 199) { if (ld0 !== ledger()) resBad++; }
+  }
+  const ok7d = resBad === 0;
+  console.log(`cert7d sealed audit: 200t ergodic+cluster residBad=${resBad}  visons=${B._bravais_visons()} gaugeE=${B._bravais_ledger_get(4)}  ${ok7d ? 'PASS' : 'FAIL'}`);
+
+  B._bravais_gauge_mode(0, 8);
+  if (ok7a && ok7b && ok7c && ok7d) pass++;
+}
+
+console.log(`\n=== ${pass}/7 certs PASS (wasm) ===`);
+process.exit(pass === 7 ? 0 : 1);
