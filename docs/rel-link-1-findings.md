@@ -563,3 +563,49 @@ Hygiene fixes: unused eigVec import + dead lambda in exch() +
 usage comment now matches actual RL_TR/RL_SEED env interface
 (same fixes applied to rel-link-7). Full rerun reproduced all
 tables after cleanup.
+
+rel-link-8 addendum (Gemini's catch, verified): the raw exchange
+mint produces a 50/50 singlet-triplet superposition — |01> =
+(|Psi+>+|Psi->)/sqrt2 and H=sigma.sigma conserves S^2, so unitary
+exchange CANNOT mint a pure S=0 state from a product state.
+Verified: minted |Psi> decomposes |triplet|^2 = |singlet|^2 =
+0.500000 exactly.  Dynamical consequence measured in Cell C: the
+raw minted state breaks the blind-corridor shield (u x u rotates
+the triplet component, S_ensemble ~1.0); only after a local gauge
+to the canonical singlet does matched-lane delivery hold 2.8284.
+So: unitary exchange supplies the C=1 entanglement; spin-0 sector
+selection (AFM ground-state relaxation or a conserved S=0
+fracture) supplies the u x u invariance.  Two different
+mechanisms, two different absences in the engine.
+
+rel-link-9 (bravais-3): ΔF membranes on O_h^D = 2O x C2 (96 els).
+PORT CONVENTION: BVG[c] = (GAUGE[c], c&1) — the 12 FCC channels
+are 6 inversion pairs, the reversed edge is P-conjugate, so odd
+channels carry ungerade transport; out-and-back along one edge
+nets holonomy P.  g/u parity is a Z2 transport-winding variable,
+not a painted label.  GAUGE elements sit on alternating sheets
+(even c +sheet, odd c -sheet) — two quadrants reachable per hop.
+
+A2 orthogonality certs (exact, 96F x 12c, no dynamics):
+  sheetM : (+,g)=0.000 (+,u)=0.000 | (-,g)=1.000 (-,u)=1.000
+  parityU: (+,g)=0.000 (+,u)=1.000 | (-,g)=0.000 (-,u)=1.000
+  classF : 0.042 in all four quadrants (rotation-class only)
+  joint quadrants each hit their own cell 1.000, others 0.000
+  — zero cross-talk between the three gate axes, exact.
+
+B live lattice (T=400, K=64, sealed two-wall slab):
+  regression lock: sheetM entry census [96,98,0,0] — 100%
+  painted-band rejection; parityU [45,0,65,0] — zero ungerade
+  transmission.  speckle96 leaks uniformly [330,314,296,317] —
+  uniform-vs-disordered contrast holds on both new gates.
+  escapes/64: none 38, classF 49, sheetM 25, parityU 22,
+  quadrants 28-36, speckle 43, seal96 0.
+
+C EOS pileup (wall-adjacent / mid-slab density):
+  none 4.2/4.7 (flat), classF 11.0/1.7 (4-el notch: retry churn),
+  sheetM 7.0/10.6 (mid-heavy — re-channels state not walker),
+  parityU 12.5/13.1, Qsm_g 12.7/5.4, Qsp_u 13.3/6.3,
+  Qsm_u 13.0/8.6, speckle 8.5/9.8, seal96 14.0/3.5.
+  The three 24-el quadrants sustain near-identical back-pressure
+  (12.7-13.3 adj) — same-size paint, same EOS mechanics,
+  independent of which quantum number is gated.
