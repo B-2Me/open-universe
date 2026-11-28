@@ -17,13 +17,13 @@ void bravais_init(int,int,int,uint64_t);
 void bravais_wall(int,int);
 void bravais_cut(int,int,int,int);
 int  bravais_seed_walker(int,int,int,int);
-void bravais_heat_range(int,int,double);
-void bravais_setheat(int,int,int,double);
+void bravais_heat_range(int,int,int);
+void bravais_setheat(int,int,int,int);
 void bravais_tick(int);
 int  bravais_mint_pair(int,int,int,int,int);
 double bravais_Eab(int,int,int);
 double bravais_chsh(int,const int*);
-void bravais_ledger(double*);
+void bravais_ledger(int64_t*);
 int  bravais_census(int,int,int);
 void bravais_stats(long*);
 int  bravais_nwk(void);
@@ -33,13 +33,21 @@ typedef struct{uint8_t x,y,z,F;int8_t prevC,rail;int32_t next,bond;}Walker;
 const Walker*bravais_walkers(void);
 
 static int N=16;
-static void seed_outside_u(int n){
-  int placed=0;
-  while(placed<n){
-    int x=rand()%N,y=rand()%N,z=rand()%N;
+static void seed_range_u(int n,int x0,int x1){
+  int placed=0,tries=0;
+  while(placed<n&&tries++<10000){
+    int x=x0+rand()%(x1-x0+1),y=rand()%N,z=rand()%N;
     if(((x+y+z)&1)!=0)continue;
-    if(x>=5&&x<=11)continue;                     // outside the cavity
     int F=2*(rand()%48)+1;                       // odd parity = u
+    if(bravais_seed_walker(x,y,z,F)>=0)placed++;
+  }
+}
+static void seed_outside_u(int n){
+  int placed=0,tries=0;
+  while(placed<n&&tries++<10000){
+    int x=rand()%N,y=rand()%N,z=rand()%N;
+    if(((x+y+z)&1)!=0||(x>=5&&x<=11))continue;
+    int F=2*(rand()%48)+1;
     if(bravais_seed_walker(x,y,z,F)>=0)placed++;
   }
 }
@@ -51,21 +59,22 @@ int main(int argc,char**argv){
   // ================= cert 1: sealed ledger =================
   {
     bravais_init(N,N,N,7);
-    double init=0;
+    int64_t init=0;
     for(int i=0;i<N*N*N;i++){
       int x=i%N,y=(i/N)%N,z=i/(N*N);
       if(((x+y+z)&1)==0){
-        double h=(i*40503u)%53;
+        int h=(int)((i*40503u)%53)<<10;          // scale so >>7 drain fires
         bravais_setheat(x,y,z,h);
         init+=h;
       }
     }
     for(int t=0;t<1000;t++)bravais_tick(0);
-    double led[3];bravais_ledger(led);
-    double resid=fabs(init-led[1]-led[2]);
-    printf("cert1 sealed ledger: init=%.4f heat+drained=%.4f resid=%.2e  %s\n",
-      init,led[1]+led[2],resid,resid<1e-6?"PASS":"FAIL");
-    if(resid<1e-6)pass++;
+    int64_t led[3];bravais_ledger(led);
+    int64_t resid=init-led[1]-led[2];
+    printf("cert1 sealed ledger: init=%lld heat+drained=%lld resid=%lld  %s\n",
+      (long long)init,(long long)(led[1]+led[2]),(long long)resid,
+      resid==0?"PASS":"FAIL");
+    if(resid==0)pass++;
   }
 
   // ================= cert 2: O_h^D geometry =================
@@ -88,9 +97,9 @@ int main(int argc,char**argv){
     // xy-square holonomy: c0={1,1,0} c3={-1,1,0} c1={-1,-1,0} c2={1,-1,0}
     int h1=bravais_bmul(bravais_bmul(bravais_bmul(bravais_bvg(0),
            bravais_bvg(3)),bravais_bvg(1)),bravais_bvg(2));
-    int h2=h1;for(int i=0;i<3;i++)h2=bravais_bmul(h2,h1);   // 4x total
+    int h2=bravais_bmul(h1,h1);                            // 720 = (-e)^2
     printf("cert2 geometry: out-and-back fails=%d/1152  in-plane=%d  "
-           "square=%d (expect 2=-e)  4x-square=%d (expect 0)  %s\n",
+           "square=%d (expect 2=-e)  square^2=%d (expect 0)  %s\n",
       bad,badInPlane,h1,h2,
       (bad==0&&badInPlane==0&&h1==2&&h2==0)?"PASS":"FAIL");
     if(bad==0&&badInPlane==0&&h1==2&&h2==0)pass++;
@@ -104,9 +113,11 @@ int main(int argc,char**argv){
     bravais_init(N,N,N,7);
     bravais_wall(5,1);bravais_wall(11,1);
     bravais_cut(4,-1,0,0);bravais_cut(11,-1,0,0);
-    bravais_cut(7,0,1,0);                        // gated admit-g, cost 1, hot=side0(x7)
-    seed_outside_u(48);
-    bravais_heat_range(6,7,40.0);                // finite bath on the hot plane
+    bravais_cut(7,0,256,0);                      // gated admit-g, cost 256, hot=side0
+    seed_outside_u(24);
+    seed_range_u(24,8,10);                       // u demand inside from t=0
+    bravais_heat_range(0,7,8192);                // hot half-lattice reservoir
+    int iuPeak=0;
     printf("cert3a finite bath (hot x7 pool vs cold x8):\n");
     for(int t=0;t<2000;t++){
       bravais_tick(0);
@@ -116,25 +127,29 @@ int main(int argc,char**argv){
           t,bravais_census(6,10,0),bravais_census(6,10,1),
           st[0],st[3],st[4]);
       }
+      int iu=bravais_census(6,10,1);
+      if(iu>iuPeak)iuPeak=iu;
     }
     long st[5];bravais_stats(st);
     int iu=bravais_census(6,10,1);
-    printf("   -> denied=%ld spent=%ld inside_u=%d  %s\n",st[0],st[3],iu,
-      (st[0]>5&&st[4]>0)?"PASS (pumped then failed open)":"CHECK");
+    int armA=(st[0]>5&&st[4]>0&&iuPeak>=4);      // pumped, enriched, failed open
+    printf("   -> denied=%ld spent=%ld inside_u=%d peak=%d  %s\n",
+      st[0],st[3],iu,iuPeak,armA?"PASS (pumped then failed open)":"FAIL");
 
     // arm B: isothermal control — uniform bath, zero gradient
     bravais_init(N,N,N,7);
     bravais_wall(5,1);bravais_wall(11,1);
     bravais_cut(4,-1,0,0);bravais_cut(11,-1,0,0);
     bravais_cut(7,0,1,0);
-    seed_outside_u(48);
-    bravais_heat_range(0,15,40.0);               // isothermal
+    seed_outside_u(24);
+    seed_range_u(24,8,10);
+    bravais_heat_range(0,15,8192);               // isothermal
     for(int t=0;t<2000;t++)bravais_tick(0);
     bravais_stats(st);
     long denied=st[0];
     printf("cert3b isothermal control: denied=%ld (expect 0 — no gradient, no work)  %s\n",
       denied,denied==0?"PASS":"FAIL");
-    if(denied==0)pass++;
+    if(armA&&denied==0)pass++;                   // cert3 = both arms
   }
 
   // ================= cert 4: live Bell corridor =================

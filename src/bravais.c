@@ -30,7 +30,7 @@ static const int8_t EDGES[12][3]={
   {1,0,1},{-1,0,-1},{1,0,-1},{-1,0,1},
   {0,1,1},{0,-1,-1},{0,1,-1},{0,-1,1}};
 static const uint8_t GAUGE[12]={36,39,37,38,40,43,41,42,44,47,45,46};
-static uint8_t BVG[12];                          // 2*GAUGE[c]+(c&1)
+static uint8_t BVG[12];                          // flat lift GAUGE[c]<<1
 #define PE 1
 #define PAR(f) ((f)&1)
 
@@ -78,7 +78,7 @@ static int NX,NY,NZ,NSITES;
 #define IDX(x,y,z) (((z)*NY+(y))*NX+(x))
 
 typedef struct {
-  double mass,heat;          // sealed thermo registers
+  int32_t mass,heat;         // sealed thermo registers (exact integer)
   uint8_t wall;              // 0 none | 1 parityU | 2 seal
   int32_t head;              // occupant list head (walker idx), -1
 } NodeState;
@@ -93,7 +93,7 @@ typedef struct {
 } Walker;
 static Walker*WK=NULL;
 static int NWK,NWKMAX;
-static double DRAINED;
+static int64_t DRAINED;
 static long DENIED,G2U,U2G,SPENT,FAILOPEN;
 
 // cuts on x+0.5 seams: seam s = boundary between x=s and x=s+1
@@ -159,41 +159,23 @@ int bravais_seed_walker(int x,int y,int z,int F){
   grid[k].head=NWK;
   return NWK++;
 }
-void bravais_heat_range(int x0,int x1,double T){
+void bravais_heat_range(int x0,int x1,int T){
   for(int i=0;i<NSITES;i++){int x=i%NX;
     if(x>=x0&&x<=x1)grid[i].heat=T;}}
 
-// per-cut heat pools: sums of site heat on the two adjacent planes
-static void cut_pools(int seam,double out[2]){
-  out[0]=out[1]=0;
-  int x2=seam+1<NX?seam+1:0;
-  for(int z=0;z<NZ;z++)for(int y=0;y<NY;y++){
-    if(((seam+y+z)&1)==0)out[0]+=grid[IDX(seam,y,z)].heat;
-    if(((x2+y+z)&1)==0)out[1]+=grid[IDX(x2,y,z)].heat;}
-}
-// debit cost from hottest even site on side `side` of seam, credit
-// the coldest on the other side — sealed transfer through the gate.
-static void pool_xfer(int seam,int hotSide,double cost){
-  int xa=hotSide?seam+1:seam; if(xa>=NX)xa-=NX;
-  int xb=hotSide?seam:seam+1; if(xb>=NX)xb-=NX;
-  int hi=-1,ci=-1;double hmax=-1e18,cmin=1e18;
-  for(int z=0;z<NZ;z++)for(int y=0;y<NY;y++){
-    if(((xa+y+z)&1)==0&&grid[IDX(xa,y,z)].heat>hmax){hmax=grid[IDX(xa,y,z)].heat;hi=IDX(xa,y,z);}
-    if(((xb+y+z)&1)==0&&grid[IDX(xb,y,z)].heat<cmin){cmin=grid[IDX(xb,y,z)].heat;ci=IDX(xb,y,z);}}
-  if(hi>=0&&ci>=0){grid[hi].heat-=cost;grid[ci].heat+=cost;}
-}
+
 
 // ---------- tick phases ----------
-static double DRAINED=0;
 static void heat_phase(void){                // antisymmetric conduction
   for(int i=0;i<NSITES;i++){
     int x=i%NX,y=(i/NX)%NY,z=i/(NX*NY);
     for(int c=0;c<12;c++){
       int nx=(x+EDGES[c][0]+NX)%NX,ny=(y+EDGES[c][1]+NY)%NY,nz=(z+EDGES[c][2]+NZ)%NZ;
       int j=IDX(nx,ny,nz);if(j<=i)continue;
-      double dq=(grid[i].heat-grid[j].heat)*0.0625;
+      int64_t d=(int64_t)grid[i].heat-grid[j].heat;
+      int32_t dq=(int32_t)(d/16);                  // trunc-to-0: antisymmetric
       grid[i].heat-=dq;grid[j].heat+=dq;}
-    {double dq=grid[i].heat/128.0;grid[i].heat-=dq;DRAINED+=dq;}
+    {int32_t dq=grid[i].heat>>7;grid[i].heat-=dq;DRAINED+=dq;}
   }
 }
 static void walker_phase(int biasMilli){(void)biasMilli;
@@ -211,10 +193,17 @@ static void walker_phase(int biasMilli){(void)biasMilli;
       for(int ci=0;ci<NCUT;ci++)if(CUTS[ci].seam==seam){
         int prePar=PAR(newF);
         if(CUTS[ci].gate>=0&&prePar!=CUTS[ci].gate){
-          double pools[2];cut_pools(seam,pools);
-          int h=CUTS[ci].hot;
-          if(pools[h]-pools[h^1]>=CUTS[ci].cost){       // Carnot: gradient funds the refusal
-            pool_xfer(seam,h,CUTS[ci].cost);
+          // link-local Carnot gate: the crossed link's own two
+          // endpoints are the heat pools (strictly local, and the
+          // hot endpoint must hold >= cost so it can't underflow).
+          int self=IDX(w->x,w->y,w->z);
+          int srcOnLowSide=(w->x==seam);               // crossing 7<->8
+          int khot=(srcOnLowSide^CUTS[ci].hot)?self:k2; // side0=x=seam
+          int kcold=(khot==self)?k2:self;
+          if(grid[khot].heat-grid[kcold].heat>=CUTS[ci].cost
+             &&grid[khot].heat>=CUTS[ci].cost){
+            grid[khot].heat-=CUTS[ci].cost;            // debit hot end
+            grid[kcold].heat+=CUTS[ci].cost;           // credit cold end
             DENIED++;SPENT+=CUTS[ci].cost;
             w->prevC=-1;goto denied;}
           FAILOPEN++;
@@ -286,8 +275,8 @@ double bravais_chsh(int bi,const int quad[4]){
              +bravais_Eab(bi,quad[1],quad[2])-bravais_Eab(bi,quad[1],quad[3]));}
 
 // ---------- audits ----------
-void bravais_ledger(double out[3]){          // mass, heat, drained
-  double m=0,h=0;for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
+void bravais_ledger(int64_t out[3]){         // mass, heat, drained
+  int64_t m=0,h=0;for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
   out[0]=m;out[1]=h;out[2]=DRAINED;}
 int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   int n=0;for(int i=0;i<NWK;i++)
@@ -295,8 +284,8 @@ int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   return n;}
 const Walker*bravais_walkers(void){return WK;}
 void bravais_stats(long out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
-void bravais_setheat(int x,int y,int z,double T){grid[IDX(x,y,z)].heat=T;}
-double bravais_siteheat(int x,int y,int z){return grid[IDX(x,y,z)].heat;}
+void bravais_setheat(int x,int y,int z,int T){grid[IDX(x,y,z)].heat=T;}
+int bravais_siteheat(int x,int y,int z){return grid[IDX(x,y,z)].heat;}
 int bravais_nwk(void){return NWK;}
 const double*bravais_EL(int i){return EL[i];}
 uint8_t bravais_bmul(int a,int b){return BVCAY[a][b];}
