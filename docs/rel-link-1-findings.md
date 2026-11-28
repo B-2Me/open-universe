@@ -885,3 +885,47 @@ The live-engine picture is now: transport law verified (u6(g_c)
 on real hops, order-4 shield, hop-parity dephasing spectrum);
 entity identity via member provenance works while bodies stay
 unfused; the mint still needs a sourced interaction channel.
+
+### chiral-collide.mjs + live-bond bath arms — the contact channel and the decoherence map
+
+CHIRAL COLLISION (script/cascade/chiral-collide.mjs, parcore ON,
+members bondpar_set):
+  headon par=0:    fusion reproduces (1152-mass brick).
+  headon same-sign: STILL FUSES — ev76=0.  The exclusion only
+    refuses a hop landing on an OCCUPIED same-sign cell; head-on
+    members co-land on cells that are empty at decision time
+    (simultaneous arrival beats the occupancy check).
+  headon opposite:  range-2 face-axis annihilation fires — both
+    triads burn to m=0 (matter/antimatter scar channel).
+  PARKED TARGET (A driven into stationary B, same-sign): THE
+    NON-DESTRUCTIVE CHANNEL — 5 ev76 refusals reshape the
+    interface, then sep locks at 2.1 and the pair CO-MOVES: two
+    intact triads in sustained contact, momentum transferred
+    through the refusal interface (A pushes B), masses shedding
+    gently 588/594 -> 561/567.  A persistent two-body contact
+    state — exactly the site a mint could fire from.
+
+DECOHERENCE ARMS on the bonded opposing pair (live-bond):
+  packet bath (t=0 seed): evaporates in 1 tick — packets are
+    1-hop offers (144e7b6), nothing survives to interact.
+  heat bath 200 slab (sustained, ~40 pack/tick re-emission in
+    corridor): ZERO deflection — identical 24/24 lockstep table.
+  mutfric=128 / batheq=4 couplings on: identical again — no
+    ambient coupling reaches a locked-in hop or the momentum
+    reservoir.  Ambient medium is TRANSPARENT to bonded walkers.
+  LUMP obstacle (R3 m256 w96 committed lump centered on A's
+    diagonal): CAPTURE — A's bondPar=0 members merge freely into
+    the lump (mass balloons to 1874), wing stalls at 7 hops,
+    dn runs to -23 while B cruises — and S_fix ticks a perfect
+    1.4142/2.8284 parity clock every step.  Structural
+    decoherence exists but as absorption, not scattering.
+    (parcore + same-sign bondPar on the lump is the follow-on:
+    exclusion should turn capture into deflection.)
+
+READING: the engine's two-body contact menu is complete —
+fuse (bondPar=0 or simultaneous co-landing), annihilate
+(opposite sign), exclude+co-move (same-sign sequential
+occupancy), or ghost (grazing lanes).  Only the excluded
+contact state is both non-destructive AND interactive.  The
+decoherence spectrum for transport: hop-parity stalls at
+structural events only; ambient traffic contributes nothing.

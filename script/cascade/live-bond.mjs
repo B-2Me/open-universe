@@ -26,7 +26,26 @@
 //   par   A: +{1,1,0}   B: +{1,1,0}   (parallel, same heading)
 //   drag  A: +{1,1,0}   B: no kick    (one wing parked — dephasing)
 //
-// Usage: node script/cascade/live-bond.mjs [--arm=opp] [--ticks=40]
+// --bath=N: ambient heat bath — heat=N seeded in the corridor
+// slab (x in [20,44], y in [22,40], z in [30,34]) at t=0.  Heat
+// persists and thermal re-emission (vac_floor/vac_rate) mints
+// packets continuously — a SUSTAINED bath.  (A one-shot packet
+// seed evaporates in one tick — packets are 1-hop offers, the
+// 144e7b6 verdict.)  Tests whether ambient negotiation traffic
+// knocks a bonded pair off its pure channels or injects dn
+// jitter (decoherence, not minting).
+//
+// --mutfric=N / --batheq=N: couple the bath to structure — bath
+// heat dissipates winding lanes 1:1 (conduit erosion) and/or
+// two-way detailed-balance lane exchange.  Without these the
+// bath mints packets that never touch locked-in mass (measured:
+// ~40 pack/tick in the corridor, zero deflection).
+//
+// --lump=cx,cy: seed a stationary wound lump (R=3, m=256, wind
+// w=96) in A's flight path — the structural-obstacle decoherence
+// test (ambient baths are transparent; a committed lump is not).
+//
+// Usage: node script/cascade/live-bond.mjs [--arm=opp] [--ticks=40] [--bath=200] [--mutfric=64] [--lump=33,38]
 import {loadM26, initM26} from '../lib/m26.mjs';
 import {EDGES, GAUGE} from '../rellink/lib/rlcore.mjs';
 import {cm,cmatvec,pairOp,I2,u6,tprod,exch,concurrence,
@@ -35,7 +54,11 @@ import {cm,cmatvec,pairOp,I2,u6,tprod,exch,concurrence,
 const ARG=Object.fromEntries(process.argv.slice(2).map(s=>{
   const[k,v]=s.replace(/^--/,'').split('=');return[k,v??'1'];}));
 const ARM=ARG.arm||'opp', TICKS=parseInt(ARG.ticks||'40');
+const BATH=parseInt(ARG.bath||'0');
+const MUTFRIC=parseInt(ARG.mutfric||'0'), BATHEQ=parseInt(ARG.batheq||'0');
+const LUMP=(ARG.lump||'').split(',').map(Number);   // [cx,cy] or []
 const W=64, C=W/2;
+let bseed=7777;const brnd=()=>{bseed=(bseed*1103515245+12345)&0x7fffffff;return bseed/0x7fffffff;};
 const QUAD0=[0,1,3,4];                    // canonical T=0 quadruple
 const TAU=Math.PI/8;
 
@@ -45,6 +68,8 @@ q._moore26_momentum_set(255);
 q._moore26_bond_share_set(1);
 q._moore26_vol_route_set(1);
 q._moore26_phase_adv_set(4);
+if(MUTFRIC)q._moore26_mutfric_set(MUTFRIC);
+if(BATHEQ)q._moore26_batheq_set(BATHEQ);
 
 // ---------- seed two x-elongated walkers, 6-cell member gap ----------
 // A centre (25,30), B centre (35,30): A.right (27,30) to B.left
@@ -60,6 +85,23 @@ const seedWalker=(cx,cy,dir)=>{
   return mem;};
 const dirA=1, dirB=ARM==='opp'?-1:ARM==='par'?1:0;
 const memA=seedWalker(25,30,dirA), memB=seedWalker(35,30,dirB);
+// ambient heat bath in the flight corridor (decoherence arm)
+if(BATH>0){
+  for(let z=30;z<35;z++)for(let y=22;y<41;y++)for(let x=20;x<45;x++)
+    q._moore26_heat_set(x,y,z,BATH);
+  console.log(`bath: heat=${BATH} seeded in corridor slab (re-emission mints packets above vac_floor)`);}
+// stationary wound lump in A's path (structural obstacle arm)
+if(LUMP.length===2){
+  const[lx,ly]=LUMP;let n=0;
+  for(let dz=-3;dz<=3;dz++)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
+    if(dx*dx+dy*dy+dz*dz>9)continue;
+    const x=lx+dx,y=ly+dy,z=C+dz;
+    if(x<0||y<0||z<0||x>=W||y>=W||z>=W)continue;
+    q._moore26_mass_set(x,y,z,256);
+    for(let e=3;e<6;e++){q._moore26_winding_set(x,y,z,2*e,96);
+                         q._moore26_winding_set(x,y,z,2*e+1,96);}
+    n++;}
+  console.log(`lump: ${n} cells seeded at (${lx},${ly},${C})`);}
 
 // ---------- wing tracker: per-member provenance ----------
 // Windowed centroids cross-assign under close approach (drag arm).
