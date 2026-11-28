@@ -1,6 +1,6 @@
 #!/bin/bash
 
-mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/
+mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/bravais/
 
 # Stamp engines with the revision that last touched planck.c — the
 # physics provenance. Stamping the deploy HEAD would churn the displayed
@@ -842,4 +842,43 @@ if emcc link3_perf.c   -DGIT_REV=\"$GIT_REV\"   -O3   -s WASM=1   -s MODULARIZE=
     echo "link3_perf compiled successfully."
 else
     echo "Error: link3_perf compilation failed!"
+fi
+
+# --- bravais: Engine v2 — the sealed O_h^D lattice ---
+# Clean-room kernel (not a moore26 fork): uint8_t frame in 2O x C2 with
+# 96x96 BVCAY/BVINV, link-resident PE cuts, parityU walls, exact-integer
+# thermo core, link-local heat-funded demon, and a sparse bondTab with
+# u6(g_c) wing transport.  Scalar-only API (walker_get fields, ledger_get,
+# stat_get) so wasm32 never sees the struct layout.
+BRAVAIS_REV=$(git log -1 --format=%h -- bravais.c 2>/dev/null || echo "$GIT_REV")
+if emcc bravais.c   -DGIT_REV=\"$BRAVAIS_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s EXPORT_NAME="'createBravais'"   -s EXPORTED_FUNCTIONS="[
+    '_bravais_init',
+    '_bravais_tick',
+    '_bravais_wall',
+    '_bravais_cut',
+    '_bravais_seed_walker',
+    '_bravais_heat_range',
+    '_bravais_setheat',
+    '_bravais_siteheat',
+    '_bravais_setmass',
+    '_bravais_sitemass',
+    '_bravais_convert',
+    '_bravais_decay',
+    '_bravais_Eab',
+    '_bravais_chsh',
+    '_bravais_census',
+    '_bravais_nwk',
+    '_bravais_walker_get',
+    '_bravais_bmul',
+    '_bravais_bvg',
+    '_bravais_ledger_get',
+    '_bravais_stat_get',
+    '_bravais_gitrev',
+    '_malloc',
+    '_free'
+  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/bravais/bravais.js; then
+    echo "bravais (Engine v2) compiled successfully."
+else
+    echo "Error: bravais compilation failed!"
+    exit 1
 fi

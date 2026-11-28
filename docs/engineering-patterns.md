@@ -1,5 +1,21 @@
 # Engineering Patterns — the failure-mode catalog
 
+## Pre-commit audit gate
+
+Run these five checks before trusting any new measurement:
+
+1. **Flat plateau at 2^n?** → check for register clamps (Pattern 1).
+2. **Cert passes at 1.000 / exact bound?** → verify the identity isn't
+   forced by normalization or seed setup (Pattern 2).
+3. **Nonzero control baseline?** → subtract/check control-arm leakage
+   and gauge equivalence (Pattern 3).
+4. **0 doing double duty?** → separate sentinel flags from zero-valued
+   physical states (Pattern 6).
+5. **Cross-module or cross-arch boundary?** → check lift conventions,
+   buffer order, and wasm32 type widths (Patterns 7, 8, 11).
+
+---
+
 A taxonomy of failure modes extracted from ~200 audit/fix commits across
 the `moore26`, `rel-link-1`, `bravais`, and `meso3i` archives.  Each entry:
 the trap, the tell, real instances, and the countermeasure that survived.

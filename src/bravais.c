@@ -1,4 +1,4 @@
-// bravais.c — Engine v2 kernel (M0): the sealed O_h^D lattice.
+// bravais.c — Engine v2 kernel (M1): the sealed O_h^D lattice.
 //
 // Clean-room build.  NOT a moore26.c fork — only the primitives
 // that survived the JS audit:
@@ -87,7 +87,11 @@ static NodeState*grid=NULL;
 typedef struct {
   uint8_t x,y,z,F;
   int8_t prevC;              // channel arrived by (reverse forbidden)
-  int8_t mom;                // -1 rest | 0..11 momentum channel (v=p/m)
+  int8_t mom;                // -1 rest | 0..11 ballistic channel-lock:
+                               // unit-speed persistence set by birth kicks,
+                               // cleared (thermalized) on denial.  True
+                               // sub-luminal v=p/m inertia + kinetic->heat
+                               // booking is deferred to M2.
   int16_t mass;              // carried mass (counted in the sealed ledger)
   int32_t next;              // next walker at site
   int32_t bond;              // -1 | bondTab handle
@@ -137,7 +141,7 @@ static void apply_u6(Bond*b,int g,int wing){
 }
 
 // ---------- API ----------
-void bravais_init(int nx,int ny,int nz,uint64_t seed){
+void bravais_init(int nx,int ny,int nz,uint32_t seed){
   build_groups();
   NX=nx;NY=ny;NZ=nz;NSITES=NX*NY*NZ;
   free(grid);free(WK);
@@ -260,7 +264,7 @@ int32_t bravais_sitemass(int x,int y,int z){return grid[IDX(x,y,z)].mass;}
 #define MPAIR 32
 int bravais_decay(int x,int y,int z,int cA){
   int k=IDX(x,y,z);
-  if(NBOND>=MAXBOND||grid[k].mass<MPAIR)return -1;
+  if(NBOND>=MAXBOND||NWK+2>NWKMAX||grid[k].mass<MPAIR)return -1;
   int a=bravais_seed_walker(x,y,z,0),b=bravais_seed_walker(x,y,z,2);
   if(a<0||b<0)return -1;
   grid[k].mass-=MPAIR;
@@ -312,10 +316,28 @@ int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
     if(WK[i].x>=x0&&WK[i].x<=x1&&PAR(WK[i].F)==par)n++;
   return n;}
 const Walker*bravais_walkers(void){return WK;}
-void bravais_stats(long out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
+// field: 0=x 1=y 2=z 3=F 4=prevC 5=mom 6=mass 7=bond
+int bravais_walker_get(int i,int field){
+  if(i<0||i>=NWK)return -1;
+  const Walker*w=&WK[i];
+  switch(field){
+    case 0:return w->x; case 1:return w->y; case 2:return w->z;
+    case 3:return w->F; case 4:return w->prevC; case 5:return w->mom;
+    case 6:return w->mass; case 7:return w->bond;
+  }
+  return -1;}
+void bravais_stats(int64_t out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
+int64_t bravais_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
+  return (i>=0&&i<5)?v[i]:-1;}
+double bravais_ledger_get(int what){int64_t l[3];bravais_ledger(l);
+  return (what>=0&&what<3)?(double)l[what]:0.0;}
 void bravais_setheat(int x,int y,int z,int T){grid[IDX(x,y,z)].heat=T;}
 int bravais_siteheat(int x,int y,int z){return grid[IDX(x,y,z)].heat;}
 int bravais_nwk(void){return NWK;}
 const double*bravais_EL(int i){return EL[i];}
+#ifndef GIT_REV
+#define GIT_REV "nogit"
+#endif
+const char*bravais_gitrev(void){return GIT_REV;}
 uint8_t bravais_bmul(int a,int b){return BVCAY[a][b];}
 uint8_t bravais_bvg(int c){return BVG[c];}

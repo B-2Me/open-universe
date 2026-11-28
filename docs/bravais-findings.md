@@ -1045,8 +1045,11 @@ tables (`BVCAY[96][96]`, flat lift `BVG[c]=GAUGE[c]<<1`).
 exclusion (`ΔF=+e` blocks), `parityU` walls, exact-integer thermo core
 (`mass*8+heat+drained` sealed), link-local heat-funded demon (Carnot
 gradient across the *crossed link's own endpoints* is the fuel register),
-inertial momentum (`mom` channel, thermalizes on denial), `mass↔heat`
-conversion (ratio 8, debit-clamped), and native conjugate pair-birth
+inertial momentum (`mom` — a **ballistic channel-lock** register:
+unit-speed persistence set by birth kicks, thermalized to rest on
+denial; true sub-luminal `v=p/m` inertia and kinetic→heat booking are
+deferred to M2), `mass↔heat` conversion (ratio 8, debit-clamped), and
+native conjugate pair-birth
 (`bravais_decay`: site mass ≥ 32 → ΔF=−e doublet on opposing momentum
 channels + `bondTab` singlet, mass debited onto the wings).
 
@@ -1058,3 +1061,12 @@ channels + `bondTab` singlet, mass debited onto the wings).
 | O_h^D geometry | **0/1152** out-and-back, in-plane parity clean, square→−e, square²→+e (360°/720°) |
 | thermo demon | finite bath: 117 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
 | Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
+
+**M1.1 ABI (wasm-ready):** `bravais_init(uint32_t seed)`, `int64_t`
+stat/ledger surface with scalar getters (`bravais_ledger_get`,
+`bravais_stat_get`, `bravais_walker_get` — no struct punning crosses
+the wasm boundary), `bravais_gitrev()` `-DGIT_REV` provenance stamp,
+and `createBravais` wired in `src/build.sh` →
+`docs/public/wasm/bravais/`.  `cert3a` hardened to `iuPeak>24 &&
+iu<iuPeak` (active enrichment above the seed, then fail-open decay)
+and `cert1` exercises carried walker mass through a live decay.

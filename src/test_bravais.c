@@ -13,7 +13,7 @@
 #include <math.h>
 #include <stdint.h>
 
-void bravais_init(int,int,int,uint64_t);
+void bravais_init(int,int,int,uint32_t);
 void bravais_wall(int,int);
 void bravais_cut(int,int,int,int);
 int  bravais_seed_walker(int,int,int,int);
@@ -28,7 +28,9 @@ double bravais_Eab(int,int,int);
 double bravais_chsh(int,const int*);
 void bravais_ledger(int64_t*);
 int  bravais_census(int,int,int);
-void bravais_stats(long*);
+void bravais_stats(int64_t*);
+int64_t bravais_stat_get(int);
+const char*bravais_gitrev(void);
 int  bravais_nwk(void);
 uint8_t bravais_bmul(int,int);
 uint8_t bravais_bvg(int);
@@ -84,10 +86,14 @@ int main(int argc,char**argv){
       if(((x+y+z)&1)==0)
         bravais_convert(x,y,z,(rand()%2?1:-1)*(rand()%9));
     }
+    // exercise carried walker mass: one decay mid-run, wings hold MPAIR
+    bravais_setmass(2,3,3,64);init+=(int64_t)64*8;
+    bravais_decay(2,3,3,0);
+    for(int t=0;t<200;t++)bravais_tick(0);
     int64_t led[3];bravais_ledger(led);
     int64_t resid=init-led[0]*8-led[1]-led[2];
-    printf("cert1 sealed ledger: init=%lld heat+drained=%lld resid=%lld  %s\n",
-      (long long)init,(long long)(led[1]+led[2]),(long long)resid,
+    printf("cert1 sealed ledger: init=%lld mass*8+heat+drained=%lld resid=%lld  %s\n",
+      (long long)init,(long long)(led[0]*8+led[1]+led[2]),(long long)resid,
       resid==0?"PASS":"FAIL");
     if(resid==0)pass++;
   }
@@ -137,7 +143,7 @@ int main(int argc,char**argv){
     for(int t=0;t<2000;t++){
       bravais_tick(0);
       if(t%500==0||t==1999){
-        long st[5];bravais_stats(st);
+        int64_t st[5];bravais_stats(st);
         printf("  t=%4d inside=%dg/%du  denied=%ld spent=%ld failopen=%ld\n",
           t,bravais_census(6,10,0),bravais_census(6,10,1),
           st[0],st[3],st[4]);
@@ -145,9 +151,11 @@ int main(int argc,char**argv){
       int iu=bravais_census(6,10,1);
       if(iu>iuPeak)iuPeak=iu;
     }
-    long st[5];bravais_stats(st);
+    int64_t st[5];bravais_stats(st);
     int iu=bravais_census(6,10,1);
-    int armA=(st[0]>5&&st[4]>0&&iuPeak>=4);      // pumped, enriched, failed open
+    int armA=(st[0]>5&&st[4]>0&&iuPeak>24&&iu<iuPeak);
+                                       // real enrichment above the 24-u seed
+                                       // followed by fail-open decay
     printf("   -> denied=%ld spent=%ld inside_u=%d peak=%d  %s\n",
       st[0],st[3],iu,iuPeak,armA?"PASS (pumped then failed open)":"FAIL");
 
