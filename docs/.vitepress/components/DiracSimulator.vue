@@ -90,6 +90,7 @@ onUnmounted(() => {
               <select data-scenario title="Scenario">
                 <option value="turnstile" selected>turnstile</option>
                 <option value="belt">the belt</option>
+                <option value="swap">swap</option>
               </select>
             </div>
           </div>
@@ -99,8 +100,8 @@ onUnmounted(() => {
               <button data-ignite title="Heat x<8 to 8192 — arm the Carnot gradient (turnstile)"><span class="g">☀</span><span class="l">ignite</span></button>
               <button data-iso title="Uniform 8192 bath — the demon does zero work isothermal"><span class="g">≈</span><span class="l">iso</span></button>
               <button data-cool title="Drain all heat"><span class="g">❄</span><span class="l">cool</span></button>
-              <button data-fire title="Mass-defect pair-birth (belt)"><span class="g">⌖</span><span class="l">fire</span></button>
-              <button data-wall title="Seal wing-A's path — ke→heat Δ=32 (belt)"><span class="g">◼</span><span class="l">wall</span></button>
+              <button data-fire title="Mass-defect pair-birth (belt) / redeal herald (swap)"><span class="g">⌖</span><span class="l">fire</span></button>
+              <button data-wall title="Seal wing-A's path — ke→heat Δ=32 (belt/swap)"><span class="g">◼</span><span class="l">wall</span></button>
             </div>
           </div>
         </div>

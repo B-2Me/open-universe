@@ -113,10 +113,20 @@ static double rf(void){return (xr()>>11)*(1.0/9007199254740992.0);}
 
 // ---------- bondTab (C^4 pair sector) ----------
 #define MAXBOND 64
-typedef struct{float psi[8];int32_t a,b;}Bond;   // [re,im]x4
+typedef struct{float psi[8];int32_t a,b;int32_t active,bsm;}Bond; // [re,im]x4
 static Bond BOND[MAXBOND];
 static int NBOND;
+static int SWAP_MODE=0;              // 0 off | 1 BSM entanglement swap
+static int BSMLAST=-1,BSMN[4];       // herald record: last outcome + counts
 static int mint_contact(int ai,int bi);
+static int swap_contact(int wiB,int wiC);
+static int bond_alloc(void){
+  int i;
+  for(i=0;i<NBOND;i++)if(!BOND[i].active)break;
+  if(i==NBOND){if(NBOND>=MAXBOND)return -1;i=NBOND++;}
+  BOND[i].active=1;BOND[i].bsm=-1;
+  return i;
+}
 
 // complex 2x2 ops (u6 spinor rep)
 static void u6(int g,float M[8]){
@@ -149,6 +159,10 @@ void bravais_init(int nx,int ny,int nz,uint32_t seed){
   NWKMAX=4096;WK=calloc(NWKMAX,sizeof(Walker));NWK=0;
   for(int i=0;i<NSITES;i++)grid[i].head=-1;
   NCUT=0;NBOND=0;RNG=seed?seed:1;
+  for(int i=0;i<10;i++)xr();           // warm the xorshift state — the
+                                      // first draws from small seeds are
+                                      // low-entropy (BSM rolls read ~0)
+  BSMLAST=-1;BSMN[0]=BSMN[1]=BSMN[2]=BSMN[3]=0;
   DRAINED=0;DENIED=G2U=U2G=SPENT=FAILOPEN=0;
 }
 void bravais_setwall(int x,int y,int z,int type){grid[IDX(x,y,z)].wall=type;}
@@ -262,7 +276,13 @@ static void walker_phase(int biasMilli){(void)biasMilli;
      // through with zero shear (dir/ke/acc untouched).
      if(EXCH_MODE&&w->bond<0)
        for(int o=grid[k2].head;o>=0;o=WK[o].next)
-         if(o!=wi&&WK[o].bond<0){mint_contact(o,wi);break;}}
+         if(o!=wi&&WK[o].bond<0){mint_contact(o,wi);break;}
+     // M4: BSM swap — bonded arriver meets an occupant bonded on a
+     // DIFFERENT pair.  b1!=b2 guard skips same-bond wing re-collisions.
+     if(SWAP_MODE&&w->bond>=0)
+       for(int o=grid[k2].head;o>=0;o=WK[o].next)
+         if(o!=wi&&WK[o].bond>=0&&WK[o].bond!=w->bond){
+           swap_contact(wi,o);break;}}
     continue;
     denied:
       // inelastic thermalization: lost kinetic books 1:1 into local
@@ -304,7 +324,6 @@ static void spinor_of(int F,float s[4]){
   s[2]=(float)-q[2];s[3]=(float)q[3];
 }
 static int mint_contact(int ai,int bi){
-  if(NBOND>=MAXBOND)return -1;
   Walker*A=&WK[ai],*B=&WK[bi];
   float sa[4],sb[4];spinor_of(A->F,sa);spinor_of(B->F,sb);
   float psi[8]={0};
@@ -327,12 +346,91 @@ static int mint_contact(int ai,int bi){
       psi[2*(i*2+j)+1]=(t1i-p2r)*IS;
     }
   }
-  Bond*bd=&BOND[NBOND];
+  int slot=bond_alloc();
+  if(slot<0)return -1;
+  Bond*bd=&BOND[slot];
   memcpy(bd->psi,psi,sizeof psi);
-  bd->a=ai;bd->b=bi;A->bond=B->bond=NBOND;
-  return NBOND++;
+  bd->a=ai;bd->b=bi;A->bond=B->bond=slot;
+  return slot;
 }
 void bravais_exch_mode(int m){EXCH_MODE=m;}
+void bravais_swap_mode(int m){SWAP_MODE=m;}
+int bravais_last_bsm(void){return BSMLAST;}
+int bravais_bsm_get(int k){return (k>=0&&k<4)?BSMN[k]:-1;}
+int bravais_bond_get(int bi,int what){
+  if(bi<0||bi>=NBOND)return -1;
+  switch(what){
+    case 0:return BOND[bi].active;case 1:return BOND[bi].a;
+    case 2:return BOND[bi].b;case 3:return BOND[bi].bsm;}
+  return -1;}
+
+// ---------- M4: BSM entanglement swap ----------
+// Two bonded walkers B(b1, partner A) and C(b2, partner D) co-occupy.
+// Project (B,C) onto Bell state |chi_k> = sum K[k]_bc |b>|c>; the outer
+// pair collapses to Psi_AD = M K* N (2x2 complex matrix contraction),
+// outcome weight p_k = ||Psi||_F^2.  One k is rolled from {p_k} via
+// rf() (the herald), Psi_k normalized, and stored in a bond linking
+// A<->D.  B,C return to bond=-1; zero energy moves, so the sealed
+// ledger residual stays exactly 0.
+// extract 2x2 matrix [wing0,wing1] from bond psi; w0a = wing0 is slot a
+static void mat_of(const Bond*b,int w0a,float M[8]){
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int src=w0a?i*2+j:j*2+i;
+    M[2*(i*2+j)]=b->psi[2*src];M[2*(i*2+j)+1]=b->psi[2*src+1];}
+}
+static void cmul2(const float A[8],const float B[8],float R[8]){
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    float re=0,im=0;
+    for(int k=0;k<2;k++){
+      float ar=A[2*(i*2+k)],ai=A[2*(i*2+k)+1];
+      float br=B[2*(k*2+j)],bi_=B[2*(k*2+j)+1];
+      re+=ar*br-ai*bi_;im+=ar*bi_+ai*br;}
+    R[2*(i*2+j)]=re;R[2*(i*2+j)+1]=im;}
+}
+// Bell projector matrices (all real): Phi+ I, Phi- sz, Psi+ sx, Psi- isy
+#define BS2 0.70710678f
+static const float BELLK[4][8]={
+  {BS2,0,0,0, 0,0,BS2,0},{BS2,0,0,0, 0,0,-BS2,0},
+  {0,0,BS2,0, BS2,0,0,0},{0,0,BS2,0, -BS2,0,0,0}};
+static int swap_contact(int wiB,int wiC){
+  int bi1=WK[wiB].bond,bi2=WK[wiC].bond;
+  Bond*b1=&BOND[bi1],*b2=&BOND[bi2];
+  int wiA=b1->a==wiB?b1->b:b1->a;
+  int wiD=b2->a==wiC?b2->b:b2->a;
+  float M[8],N[8],T[8],Pk[4][8],pk[4]={0},tot=0;
+  mat_of(b1,b1->a==wiA,M);           // M indexed [A,B]
+  mat_of(b2,b2->a==wiC,N);           // N indexed [C,D]
+  for(int k=0;k<4;k++){
+    cmul2(M,BELLK[k],T);cmul2(T,N,Pk[k]);
+    for(int i=0;i<4;i++)pk[k]+=Pk[k][2*i]*Pk[k][2*i]+Pk[k][2*i+1]*Pk[k][2*i+1];
+    tot+=pk[k];}
+  if(tot<1e-9f)return -1;
+  double r=rf()*tot;int k=0;
+  while(k<3&&r>pk[k]){r-=pk[k];k++;}
+  int slot=bond_alloc();if(slot<0)return -1;
+  float nrm=1.f/sqrtf(pk[k]);
+  Bond*bd=&BOND[slot];
+  for(int i=0;i<8;i++)bd->psi[i]=Pk[k][i]*nrm;
+  bd->a=wiA;bd->b=wiD;bd->bsm=k;
+  WK[wiB].bond=WK[wiC].bond=-1;
+  WK[wiA].bond=WK[wiD].bond=slot;
+  b1->active=0;b2->active=0;
+  BSMLAST=k;BSMN[k]++;
+  return slot;
+}
+// separable-control mint: bond ai-bi with the plain product of the
+// wings' current frame spinors (C=0 by construction).
+int bravais_bond_product(int ai,int bi){
+  if(ai<0||ai>=NWK||bi<0||bi>=NWK||ai==bi)return -1;
+  int slot=bond_alloc();if(slot<0)return -1;
+  float sa[4],sb[4];spinor_of(WK[ai].F,sa);spinor_of(WK[bi].F,sb);
+  Bond*bd=&BOND[slot];
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    bd->psi[2*(i*2+j)]  =sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1];
+    bd->psi[2*(i*2+j)+1]=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j];}
+  bd->a=ai;bd->b=bi;WK[ai].bond=WK[bi].bond=slot;
+  return slot;
+}
 // debug/cert walker-field writer (scalar ABI)
 void bravais_wset(int i,int field,int v){
   if(i<0||i>=NWK)return;
@@ -355,18 +453,20 @@ void bravais_wset(int i,int field,int v){
 #define MPAIR 32
 int bravais_decay(int x,int y,int z,int cA){
   int k=IDX(x,y,z);
-  if(NBOND>=MAXBOND||NWK+2>NWKMAX||grid[k].mass<MPAIR)return -1;
+  if(NWK+2>NWKMAX||grid[k].mass<MPAIR)return -1;
   int a=bravais_seed_walker(x,y,z,0),b=bravais_seed_walker(x,y,z,2);
   if(a<0||b<0)return -1;
   grid[k].mass-=MPAIR;
   WK[a].mass=WK[b].mass=12;
   WK[a].ke=WK[b].ke=32;
   WK[a].dir=cA;WK[b].dir=cA^1;                      // +v/-v, sum p = 0
-  Bond*bd=&BOND[NBOND];
+  int slot=bond_alloc();
+  if(slot<0)return -1;
+  Bond*bd=&BOND[slot];
   memset(bd->psi,0,sizeof bd->psi);
   bd->psi[2]=0.70710678f;bd->psi[4]=-0.70710678f;   // singlet (|01>-|10>)/sqrt2
-  bd->a=a;bd->b=b;WK[a].bond=WK[b].bond=NBOND;
-  return NBOND++;
+  bd->a=a;bd->b=b;WK[a].bond=WK[b].bond=slot;
+  return slot;
 }
 // E_ab on bond psi with 13-axis alphabet
 static void sigm(const double n[3],float M[8]){

@@ -16,6 +16,10 @@
  *     wings keep the dn=0 lockstep; seal one wing's path and watch its
  *     ke=32 book 1:1 into site heat as S drops to 1.4142 — the live
  *     hop-parity clock.
+ *   SWAP — cert6 live: two decay pairs on the same diagonal rail.  The
+ *     inner wings meet head-on at (8,9,5); a Bell-state measurement
+ *     heralds one of {Phi+,Phi-,Psi+,Psi-} and re-bonds the OUTER wings
+ *     A<->D — which never meet.  Psi- heralds pin S_fix at 2.8284.
  *   LEDGER — mass*8+heat+drained+ke vs init+injected: user actions are
  *     boundary work and are metered into `injected`; the resid stays 0.
  *
@@ -181,11 +185,12 @@ export async function initDiracSimulator(root, opts = {}) {
     + wasm._bravais_ledger_get(2) + wasm._bravais_ledger_get(3);
 
   // ---------- scenario state ----------
+  const BELL = ['Φ⁺', 'Φ⁻', 'Ψ⁺', 'Ψ⁻'];
   const st = {
     scenario: 'turnstile',
     t: 0, running: true,
     initLedger: 0, injected: 0,
-    bond: -1, wallDropped: false, stalled: false,
+    bond: -1, bsm: -1, wallDropped: false, stalled: false,
     stallPos: [8, 7, 5],
     pulse: 0, pulsePos: [8, 7, 5],
     sHist: [], iuHist: [],
@@ -204,9 +209,10 @@ export async function initDiracSimulator(root, opts = {}) {
 
   function applyScenario(s) {
     st.scenario = s;
-    st.t = 0; st.bond = -1; st.wallDropped = false; st.stalled = false;
+    st.t = 0; st.bond = -1; st.bsm = -1; st.wallDropped = false; st.stalled = false;
     st.pulse = 0; st.sHist.length = 0; st.iuHist.length = 0; st.injected = 0;
     wasm._bravais_init(N, N, N, 7);
+    wasm._bravais_swap_mode(0);
     if (s === 'turnstile') {
       wasm._bravais_wall(5, 1); wasm._bravais_wall(11, 1);
       wasm._bravais_cut(4, -1, 0, 0); wasm._bravais_cut(11, -1, 0, 0);
@@ -222,6 +228,11 @@ export async function initDiracSimulator(root, opts = {}) {
       });
       wasm._bravais_heat_range(0, 7, 8192);  // Carnot gradient armed
       say('turnstile — gradient armed: demon cut at x=7.5 admits g, refuses u while funded');
+    } else if (s === 'swap') {
+      wasm._bravais_swap_mode(1);
+      wasm._bravais_setmass(4, 5, 5, 64); wasm._bravais_decay(4, 5, 5, 1);
+      wasm._bravais_setmass(12, 13, 5, 64); wasm._bravais_decay(12, 13, 5, 1);
+      say('swap — two pairs on one rail; inner wings collide at (8,9,5) for the BSM');
     } else {
       wasm._bravais_setmass(6, 5, 5, 64);
       st.bond = wasm._bravais_decay(6, 5, 5, 0);
@@ -245,11 +256,17 @@ export async function initDiracSimulator(root, opts = {}) {
     iso()    { if (st.scenario === 'turnstile') meter(() => wasm._bravais_heat_range(0, 15, 8192));
                say('isothermal bath — the demon does zero work without a gradient'); },
     cool()   { meter(() => wasm._bravais_heat_range(0, 15, 0)); say('bath drained'); },
-    fire()   { if (st.scenario === 'belt' && st.bond < 0)
+    fire()   { if (st.scenario === 'swap') { applyScenario('swap'); say('redeal — new herald roll'); }
+               else if (st.scenario === 'belt' && st.bond < 0)
                  meter(() => { wasm._bravais_setmass(6, 5, 5, 64);
                                st.bond = wasm._bravais_decay(6, 5, 5, 0); });
                else say('pair already live'); },
-    wall()   { if (st.scenario === 'belt' && !st.wallDropped) {
+    wall()   { if ((st.scenario === 'belt' || st.scenario === 'swap') && !st.wallDropped) {
+                 if (st.scenario === 'swap') {
+                   if (st.bond < 0) { say('no swapped bond yet — wait for the herald'); return; }
+                   const ax = wasm._bravais_walker_get(0, 0), ay = wasm._bravais_walker_get(0, 1);
+                   st.stallPos = [(ax - 4 + 16) % 16, (ay - 4 + 16) % 16, 5];
+                 }
                  wasm._bravais_setwall(...st.stallPos, 2); st.wallDropped = true;
                  say('seal wall in wing-A\'s path — watch ke→heat book Δ=32 and S drop'); } },
   };
@@ -426,7 +443,7 @@ export async function initDiracSimulator(root, opts = {}) {
     const W = spark.width, H = spark.height;
     stx.clearRect(0, 0, W, H);
     stx.strokeStyle = '#22304a'; stx.strokeRect(0.5, 0.5, W - 1, H - 1);
-    if (st.scenario === 'belt' && st.sHist.length > 1) {
+    if ((st.scenario === 'belt' || st.scenario === 'swap') && st.sHist.length > 1) {
       stx.strokeStyle = '#59d98c'; stx.beginPath();
       st.sHist.forEach((v, i) => {
         const sx = 2 + i * (W - 4) / 60, sy = H - 3 - Math.min(1, v / 3) * (H - 6);
@@ -434,7 +451,8 @@ export async function initDiracSimulator(root, opts = {}) {
       });
       stx.stroke();
       stx.fillStyle = '#5a6480'; stx.font = '9px monospace';
-      stx.fillText('S_fix', 3, 9);
+      stx.fillText(st.scenario === 'swap' && st.bsm >= 0
+        ? `S_fix(A,D) ${BELL[st.bsm]}` : 'S_fix', 3, 9);
     } else if (st.scenario === 'turnstile' && st.iuHist.length > 1) {
       const mx = Math.max(8, ...st.iuHist);
       stx.strokeStyle = '#f0a13c'; stx.beginPath();
@@ -451,12 +469,26 @@ export async function initDiracSimulator(root, opts = {}) {
   // ---------- frame loop ----------
   function tickOnce() {
     wasm._bravais_tick(0); st.t++;
-    // thermalization detector (belt): wing A parks at the seal wall
-    if (st.scenario === 'belt' && st.bond >= 0 && st.wallDropped && !st.stalled
-        && wasm._bravais_walker_get(0, 5) < 0) {
+    // thermalization detector (belt/swap): wing A parks at the seal wall
+    if ((st.scenario === 'belt' || st.scenario === 'swap') && st.wallDropped
+        && !st.stalled && wasm._bravais_walker_get(0, 5) < 0) {
       st.stalled = true; st.pulse = 90;
       st.pulsePos = [wasm._bravais_walker_get(0, 0), wasm._bravais_walker_get(0, 1)];
       say('wing-A thermalized — ke=32 booked into site heat (Δ=32), hop parity broken', 5000);
+    }
+    // swap herald: the tick B,C co-occupy, last_bsm flips >= 0 and A,D
+    // pick up the swapped bond — neither wing ever met the other.
+    if (st.scenario === 'swap') {
+      if (st.bond < 0 && wasm._bravais_last_bsm() >= 0) {
+        st.bsm = wasm._bravais_last_bsm();
+        st.bond = wasm._bravais_walker_get(0, 7);   // wing-A's new handle
+        st.pulse = 90;
+        say(`BSM herald ${BELL[st.bsm]} — A,D bonded without ever meeting`
+            + (st.bsm === 3 ? ' (Ψ⁻ — S_fix pins at 2.8284)' : ''), 6000);
+      }
+      st.sHist.push(st.bond >= 0
+        ? wasm._bravais_chsh4(st.bond, 0, 1, 3, 4) : 0);
+      if (st.sHist.length > 60) st.sHist.shift();
     }
     if (st.scenario === 'belt' && st.bond >= 0) {
       st.sHist.push(wasm._bravais_chsh4(st.bond, 0, 1, 3, 4));
@@ -525,6 +557,13 @@ export async function initDiracSimulator(root, opts = {}) {
       tele += ` · inside ${wasm._bravais_census(6, 10, 0)}g/${wasm._bravais_census(6, 10, 1)}u`
             + ` · refused ${wasm._bravais_stat_get(0)} failopen ${wasm._bravais_stat_get(4)}`
             + ` · spent ${wasm._bravais_stat_get(3)}`;
+    } else if (st.scenario === 'swap') {
+      const S = st.sHist.length ? st.sHist[st.sHist.length - 1] : 0;
+      tele += st.bond >= 0
+        ? ` · herald ${BELL[st.bsm]} · S_fix(A,D)=${S.toFixed(4)}`
+          + ` · ke=${wasm._bravais_walker_get(0, 8)}/${wasm._bravais_walker_get(3, 8)}`
+          + (st.wallDropped ? ` · wall${st.stalled ? ' HIT' : ' armed'}` : '')
+        : ' · wings inbound — BSM at (8,9,5)';
     } else if (st.bond >= 0) {
       const S = st.sHist.length ? st.sHist[st.sHist.length - 1] : 0;
       tele += ` · S_fix=${S.toFixed(4)} · ke=${wasm._bravais_walker_get(0, 8)}/${wasm._bravais_walker_get(1, 8)}`

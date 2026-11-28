@@ -12,6 +12,7 @@
 #include <stdlib.h>
 #include <math.h>
 #include <stdint.h>
+#include <string.h>
 
 void bravais_init(int,int,int,uint32_t);
 void bravais_wall(int,int);
@@ -23,6 +24,11 @@ void bravais_setheat(int,int,int,int);
 int bravais_siteheat(int,int,int);
 void bravais_tick(int);
 void bravais_exch_mode(int);
+void bravais_swap_mode(int);
+int bravais_last_bsm(void);
+int bravais_bsm_get(int);
+int bravais_bond_get(int,int);
+int bravais_bond_product(int,int);
 void bravais_wset(int,int,int);
 int  bravais_decay(int,int,int,int);
 int32_t bravais_convert(int,int,int,int32_t);
@@ -324,6 +330,123 @@ int main(int argc,char**argv){
     if(ok5a&&ok5b&&ok5c&&ok5d)pass++;
   }
 
-  printf("\n=== %d/5 certs PASS ===\n",pass);
-  return pass==5?0:1;
+  // ================= cert 6: M4-Bell entanglement swap =================
+  // Two decay pairs on the y-x==1 diagonal: inner wings B,C collide at
+  // (8,9,5); the BSM transfers the bond to outer wings A,D.  Outer wings
+  // on the wrap rail re-collide at h=4/h=12 but the b1!=b2 guard blocks
+  // re-swaps.  Heralded: all 4 outcomes ~uniform, each -> S_max=2.8284;
+  // herald-blind: E_ab averages to 0 (no signaling without the 2-bit
+  // herald).  Separable input -> separable output (anti-counterfeit).
+  {
+    const int QUAD0[4]={0,1,3,4};
+    const int TR=200;
+    int outc[4]={0},swapped=0,residBad=0;
+    double smMin=99,sf3Min=99,Esum[13][13];int nE=0;
+    memset(Esum,0,sizeof Esum);
+    for(int tr=0;tr<TR;tr++){
+      bravais_init(N,N,N,7+tr);bravais_swap_mode(1);
+      bravais_setmass(4,5,5,64);bravais_decay(4,5,5,1);    // A->ch1 B->ch0
+      bravais_setmass(12,13,5,64);bravais_decay(12,13,5,1);// C->ch1 D->ch0
+      int64_t l0[4],l1[4];bravais_ledger(l0);
+      const Walker*w=bravais_walkers();
+      int did=-1;
+      for(int t=0;t<24;t++){
+        bravais_tick(0);
+        if(did<0&&bravais_last_bsm()>=0)did=t;
+        if(did>=0&&bravais_last_bsm()==3){
+          double s=bravais_chsh(w[0].bond,QUAD0);if(s<sf3Min)sf3Min=s;}
+      }
+      if(did<0)continue;
+      swapped++;
+      int k=bravais_last_bsm();outc[k]++;
+      int ad=w[0].bond;                     // swapped A<->D bond handle
+      double sm=chsh_max(ad);if(sm<smMin)smMin=sm;
+      for(int a=0;a<13;a++)for(int b=0;b<13;b++)Esum[a][b]+=bravais_Eab(ad,a,b);
+      nE++;
+      bravais_ledger(l1);
+      if((l0[0]*8+l0[1]+l0[2]+l0[3])!=(l1[0]*8+l1[1]+l1[2]+l1[3]))residBad++;
+    }
+    // cert6a: swap fires every trial, outcomes ~uniform, every branch
+    // maximally entangled, Psi- branch pins S_fix on canonical quad.
+    int ok6a=(swapped==TR&&outc[0]>=30&&outc[1]>=30&&outc[2]>=30&&outc[3]>=30
+              &&smMin>2.82&&sf3Min>2.82&&residBad==0);
+    printf("cert6a heralded swap:  swapped=%d/%d  k={%d,%d,%d,%d}  S_maxMin=%.4f  S_fix(k3)Min=%.4f  residBad=%d  %s\n",
+      swapped,TR,outc[0],outc[1],outc[2],outc[3],smMin,sf3Min,residBad,
+      ok6a?"PASS":"FAIL");
+
+    // cert6b: herald-blind no-signaling — ensemble-averaged correlator
+    // must wash to ~0; S_uncond <= 0.25.
+    double Ebar[13][13],sun=0;
+    for(int a=0;a<13;a++)for(int b=0;b<13;b++)Ebar[a][b]=Esum[a][b]/nE;
+    for(int a0=0;a0<13;a0++)for(int a1=0;a1<13;a1++)
+    for(int b0=0;b0<13;b0++)for(int b1=0;b1<13;b1++){
+      double s=fabs(Ebar[a0][b0]+Ebar[a0][b1]+Ebar[a1][b0]-Ebar[a1][b1]);
+      if(s>sun)sun=s;}
+    int ok6b=(nE==TR&&sun<=0.25);
+    printf("cert6b herald-blind:   S_uncond=%.4f over %d trials (expect ~0.0000, <=0.25)  %s\n",
+      sun,nE,ok6b?"PASS":"FAIL");
+
+    // cert6c: separable input — pair1 bond replaced by the wing-spinor
+    // product (C=0); every outcome must stay separable.
+    double smMax=0;int swC=0;
+    for(int tr=0;tr<TR;tr++){
+      bravais_init(N,N,N,7+tr);bravais_swap_mode(1);
+      bravais_setmass(4,5,5,64);bravais_decay(4,5,5,1);
+      bravais_bond_product(0,1);            // overwrite pair1: separable
+      bravais_setmass(12,13,5,64);bravais_decay(12,13,5,1);
+      const Walker*w=bravais_walkers();
+      int did=-1;
+      for(int t=0;t<24;t++){
+        bravais_tick(0);
+        if(did<0&&bravais_last_bsm()>=0)did=t;}
+      if(did<0)continue;
+      swC++;
+      double sm=chsh_max(w[0].bond);if(sm>smMax)smMax=sm;
+    }
+    int ok6c=(swC==TR&&smMax<=2.001);
+    printf("cert6c separable ctl:  swapped=%d/%d  S_maxMax=%.4f (expect <=2.001 — no counterfeit)  %s\n",
+      swC,TR,smMax,ok6c?"PASS":"FAIL");
+
+    // cert6d: post-swap wall stall on a k=3 branch — outer wing A hits a
+    // seal wall on the wrap rail -> dheat=32, S_fix 2.8284 -> ~1.4142.
+    int ok6d=0;
+    for(int tr=0;tr<60&&!ok6d;tr++){
+      bravais_init(N,N,N,7+tr);bravais_swap_mode(1);
+      bravais_setmass(4,5,5,64);bravais_decay(4,5,5,1);
+      bravais_setmass(12,13,5,64);bravais_decay(12,13,5,1);
+      const Walker*w=bravais_walkers();
+      int did=-1;
+      for(int t=0;t<24;t++){
+        bravais_tick(0);
+        if(did<0&&bravais_last_bsm()>=0)did=t;
+      }
+      if(did<0||bravais_last_bsm()!=3)continue;
+      // A rides ch1 (-1,-1,0) from (4,5,5): post-swap it is near the
+      // wrap; seal its path ahead and let it stall.
+      int ax=w[0].x,ay=w[0].y;
+      int wx=(ax-4+16)%16,wy=(ay-4+16)%16;   // 4 hops ahead on ch1
+      bravais_setwall(wx,wy,5,2);
+      int h0=bravais_siteheat((wx+1)%16,(wy+1)%16,5);
+      long dh=-1;double sAfter=-1;int stalled=0;
+      for(int t=0;t<30;t++){
+        bravais_tick(0);
+        if(w[0].dir<0&&!stalled){stalled=1;
+          dh=bravais_siteheat((wx+1)%16,(wy+1)%16,5)-h0;}
+        if(stalled&&sAfter<0){double sv=bravais_chsh(w[0].bond,QUAD0);
+          if(fabs(sv-2.828427)>1e-3)sAfter=sv;}
+      }
+      ok6d=(stalled&&dh==32&&sAfter>1.0&&sAfter<2.0);
+      if(ok6d)
+        printf("cert6d wall stall:     k=3, stall@A dheat=%ld S_fix->%.4f  %s\n",
+          dh,sAfter,"PASS");
+      else
+        printf("cert6d wall stall:     tr=%d stalled=%d dheat=%ld S_after=%.4f  FAIL\n",
+          tr,stalled,dh,sAfter);
+    }
+    bravais_swap_mode(0);
+    if(ok6a&&ok6b&&ok6c&&ok6d)pass++;
+  }
+
+  printf("\n=== %d/6 certs PASS ===\n",pass);
+  return pass==6?0:1;
 }

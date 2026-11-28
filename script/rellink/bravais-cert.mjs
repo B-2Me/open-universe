@@ -257,5 +257,105 @@ const chshMax = (bi) => {
   if (ok5a && ok5b && ok5c && ok5d) pass++;
 }
 
-console.log(`\n=== ${pass}/5 certs PASS (wasm) ===`);
-process.exit(pass === 5 ? 0 : 1);
+// ================= cert 6: M4-Bell entanglement swap =================
+// Two decay pairs on the y-x==1 diagonal: inner wings B,C collide at
+// (8,9,5); the BSM transfers the bond to outer wings A,D.
+{
+  const QUAD0 = [0, 1, 3, 4];
+  const wk = (i, f) => B._bravais_walker_get(i, f);
+  const ledger = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
+                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
+  const TR = 200;
+  const outc = [0, 0, 0, 0];
+  let swapped = 0, residBad = 0, nE = 0;
+  let smMin = 99, sf3Min = 99;
+  const Esum = Array.from({ length: 13 }, () => new Float64Array(13));
+  for (let tr = 0; tr < TR; tr++) {
+    B._bravais_init(N, N, N, 7 + tr); B._bravais_swap_mode(1);
+    B._bravais_setmass(4, 5, 5, 64); B._bravais_decay(4, 5, 5, 1);
+    B._bravais_setmass(12, 13, 5, 64); B._bravais_decay(12, 13, 5, 1);
+    const l0 = ledger();
+    let did = -1;
+    for (let t = 0; t < 24; t++) {
+      B._bravais_tick(0);
+      if (did < 0 && B._bravais_last_bsm() >= 0) did = t;
+      if (did >= 0 && B._bravais_last_bsm() === 3) {
+        const s = B._bravais_chsh4(wk(0, 7), ...QUAD0); if (s < sf3Min) sf3Min = s;
+      }
+    }
+    if (did < 0) continue;
+    swapped++;
+    outc[B._bravais_last_bsm()]++;
+    const ad = wk(0, 7);
+    const sm = chshMax(ad); if (sm < smMin) smMin = sm;
+    for (let a = 0; a < 13; a++) for (let b = 0; b < 13; b++)
+      Esum[a][b] += B._bravais_Eab(ad, a, b);
+    nE++;
+    if (l0 !== ledger()) residBad++;
+  }
+  const ok6a = swapped === TR && outc.every(c => c >= 30)
+            && smMin > 2.82 && sf3Min > 2.82 && residBad === 0;
+  console.log(`cert6a heralded swap:  swapped=${swapped}/${TR}  k={${outc}}  S_maxMin=${smMin.toFixed(4)}  S_fix(k3)Min=${sf3Min.toFixed(4)}  residBad=${residBad}  ${ok6a ? 'PASS' : 'FAIL'}`);
+
+  let sun = 0;
+  for (let a0 = 0; a0 < 13; a0++) for (let a1 = 0; a1 < 13; a1++)
+  for (let b0 = 0; b0 < 13; b0++) for (let b1 = 0; b1 < 13; b1++) {
+    const s = Math.abs(Esum[a0][b0]/nE + Esum[a0][b1]/nE
+                     + Esum[a1][b0]/nE - Esum[a1][b1]/nE);
+    if (s > sun) sun = s;
+  }
+  const ok6b = nE === TR && sun <= 0.25;
+  console.log(`cert6b herald-blind:   S_uncond=${sun.toFixed(4)} over ${nE} trials (expect ~0.0000, <=0.25)  ${ok6b ? 'PASS' : 'FAIL'}`);
+
+  let smMax = 0, swC = 0;
+  for (let tr = 0; tr < TR; tr++) {
+    B._bravais_init(N, N, N, 7 + tr); B._bravais_swap_mode(1);
+    B._bravais_setmass(4, 5, 5, 64); B._bravais_decay(4, 5, 5, 1);
+    B._bravais_bond_product(0, 1);
+    B._bravais_setmass(12, 13, 5, 64); B._bravais_decay(12, 13, 5, 1);
+    let did = -1;
+    for (let t = 0; t < 24; t++) {
+      B._bravais_tick(0);
+      if (did < 0 && B._bravais_last_bsm() >= 0) did = t;
+    }
+    if (did < 0) continue;
+    swC++;
+    const sm = chshMax(wk(0, 7)); if (sm > smMax) smMax = sm;
+  }
+  const ok6c = swC === TR && smMax <= 2.001;
+  console.log(`cert6c separable ctl:  swapped=${swC}/${TR}  S_maxMax=${smMax.toFixed(4)} (expect <=2.001 — no counterfeit)  ${ok6c ? 'PASS' : 'FAIL'}`);
+
+  let ok6d = false;
+  for (let tr = 0; tr < 60 && !ok6d; tr++) {
+    B._bravais_init(N, N, N, 7 + tr); B._bravais_swap_mode(1);
+    B._bravais_setmass(4, 5, 5, 64); B._bravais_decay(4, 5, 5, 1);
+    B._bravais_setmass(12, 13, 5, 64); B._bravais_decay(12, 13, 5, 1);
+    let did = -1;
+    for (let t = 0; t < 24; t++) {
+      B._bravais_tick(0);
+      if (did < 0 && B._bravais_last_bsm() >= 0) did = t;
+    }
+    if (did < 0 || B._bravais_last_bsm() !== 3) continue;
+    const ax = wk(0, 0), ay = wk(0, 1);
+    const wx = (ax - 4 + 16) % 16, wy = (ay - 4 + 16) % 16;
+    B._bravais_setwall(wx, wy, 5, 2);
+    const hx = (wx + 1) % 16, hy = (wy + 1) % 16;
+    const h0 = B._bravais_siteheat(hx, hy, 5);
+    let dh = -1, sAfter = -1, stalled = false;
+    for (let t = 0; t < 30; t++) {
+      B._bravais_tick(0);
+      if (wk(0, 5) < 0 && !stalled) { stalled = true; dh = B._bravais_siteheat(hx, hy, 5) - h0; }
+      if (stalled && sAfter < 0) {
+        const sv = B._bravais_chsh4(wk(0, 7), ...QUAD0);
+        if (Math.abs(sv - 2.828427) > 1e-3) sAfter = sv;
+      }
+    }
+    ok6d = stalled && dh === 32 && sAfter > 1.0 && sAfter < 2.0;
+    console.log(`cert6d wall stall:     tr=${tr} stalled=${stalled} dheat=${dh} S_after=${sAfter.toFixed(4)}  ${ok6d ? 'PASS' : 'FAIL'}`);
+  }
+  B._bravais_swap_mode(0);
+  if (ok6a && ok6b && ok6c && ok6d) pass++;
+}
+
+console.log(`\n=== ${pass}/6 certs PASS (wasm) ===`);
+process.exit(pass === 6 ? 0 : 1);

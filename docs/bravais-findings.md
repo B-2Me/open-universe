@@ -1053,15 +1053,16 @@ and native conjugate pair-birth
 (`bravais_decay`: site mass ≥ 32 → ΔF=−e doublet on opposing momentum
 channels + `bondTab` singlet, mass debited onto the wings).
 
-**Five gate certs (`src/test_bravais.c`, all green natively):**
+**Six gate certs (`src/test_bravais.c`, all green natively):**
 
 | cert | result |
 |---|---|
 | sealed ledger | resid **0** over 1000t w/ random bidirectional mass↔heat conversions |
 | O_h^D geometry | **0/1152** out-and-back, in-plane parity clean, square→−e, square²→+e (360°/720°) |
-| thermo demon | finite bath: 117 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
+| thermo demon | finite bath: 111 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
 | Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
 | contact exchange | co-occupancy mint (M3): spin-0 **S_fix=2.8284** every tick; raw **S_max=2.8284** w/ S_fix dips; ΔF=−e control **S_max=2.0000** — no counterfeit |
+| Bell swap | co-occupancy BSM (M4): 4 outcomes **{50,50,49,51}**/200, every branch **S_max=2.8284**, Ψ⁻ pins **S_fix=2.8284**; herald-blind **S_uncond=0.0283** |
 
 **M2 physics (sealed kinetic ledger):** `ke` is the primary conserved
 register (1:1 heat units) — never recomputed as `p²/2m`, so no integer
@@ -1108,3 +1109,57 @@ leaves it separable at `S_max=2.0000` exactly — no counterfeit
 entanglement minted.  `resid=0` throughout (exchange moves zero
 mass/ke).  Bit-identical native<->wasm including mint tick.  New
 scalar exports: `bravais_exch_mode`, `bravais_wset`.
+
+
+**M4-Bell — entanglement swapping (`SWAP_MODE`, cert6, 6/6 certs):**
+Two walkers bonded on DIFFERENT pairs co-occupying a site trigger a
+Bell-state measurement (BSM): the pair states are read as 2x2 complex
+matrices `M[A,B]`, `N[C,D]` (transposed when the meeting wing sits in
+the odd slot), contracted against all four Bell projectors
+`Psi_AD^(k) = M (K^(k))* N` with branch weights `p_k = ||Psi^(k)||_F^2`.
+One herald `k in {Phi+,Phi-,Psi+,Psi-}` is rolled from `{p_k}` via the
+engine `rf()`, `Psi^(k)` normalized and stored in a `bondTab` slot
+linking the never-meeting outer wings A,D; B,C return to `bond=-1` and
+the two consumed bonds recycle via an `active` flag on `Bond` (slot
+reuse — no `MAXBOND` leak).  Same-bond re-collision (wings of one pair
+wrapping the torus) is skipped by a `b1 != b2` guard.  Zero energy
+moves, so `resid == 0` holds through the swap.
+
+Geometry: pair1 `(A,B)` decays at (4,5,5), pair2 `(C,D)` at (12,13,5),
+both `cA=1` — inner wings B,C collide head-on at (8,9,5) at t=6 (the
+same deterministic-hop rendezvous as cert5), outer wings A,D recede on
+the wrap rail.  cert6a (200 trials): swap fires 200/200, outcome counts
+`{50,50,49,51}` — `p_k` is exactly 1/4 per branch for two-singlets
+input and the sampled distribution matches; EVERY branch lands a
+maximally entangled A,D pair (`S_maxMin=2.8284`), and the k=3 (Psi-)
+branches pin `S_fix=2.8284` on the canonical quadruple across all
+post-swap ticks — entanglement transferred across non-interacting
+wings by local contact rules only.  cert6b (Pattern #2 no-signaling
+guard): the herald-blind ensemble average `bar(E)_ab` washes to
+`S_uncond=0.0283` — without the 2-bit classical herald from the
+meeting site the swap carries zero signal (the four Bell-branch
+correlators sum to exactly 0, preserved under identical local
+transport).  cert6c anti-counterfeit: pair1 replaced by a separable
+product bond (`bravais_bond_product`, C=0) — every outcome stays
+separable `S_maxMax=2.0000`; the BSM projection mints no counterfeit
+entanglement from unentangled input.  cert6d wall stall: on a k=3
+branch, sealing outer wing A's path post-swap books `dheat=32` and
+`S_fix(A,D)` drops `2.8284 -> 1.4142` — the cert4 dephasing signature
+reproduced on a swapped pair.
+
+Two instrumentation catches of note: (1) the outcome roll was the
+FIRST `rf()` draw in inertial-only scenarios — the xorshift state
+leaves small seeds low-entropy on early draws, so every herald read
+k=0; `bravais_init` now warms the RNG 10 draws (a latent early-draw
+bias fix — any scenario that draws rf() before ergodic mixing was
+equally affected).  (2) `MAXBOND` slot accounting: `Bond` gains
+`active`/`bsm` fields and all mint paths share `bond_alloc()` so
+dissolved slots recycle.
+
+New scalar exports: `bravais_swap_mode`, `bravais_last_bsm`,
+`bravais_bsm_get`, `bravais_bond_get`, `bravais_bond_product`.
+Bit-identical native<->wasm (same `k` histogram `{50,50,49,51}`).
+Wired as the third Dirac's Belt instrument (`swap` scenario): herald
+badge reads `Phi+/Phi-/Psi+/Psi-`, sparkline `S_fix(A,D)` jumps
+0->2.8284 on Psi- heralds, `fire` redeals the roll, `wall` seals
+wing-A's path post-herald.
