@@ -609,3 +609,33 @@ C EOS pileup (wall-adjacent / mid-slab density):
   The three 24-el quadrants sustain near-identical back-pressure
   (12.7-13.3 adj) — same-size paint, same EOS mechanics,
   independent of which quantum number is gated.
+
+rel-link-9 BVG A/B (Gemini's reversibility catch — confirmed):
+link reversibility U(-v)=U(v)^-1 requires paired FCC edges to
+share the parity bit; BVG[c]=(GAUGE[c],c&1) gave paired edges
+OPPOSITE parity -> out-and-back nets P, not e (cert: BROKEN
+12/12 edges).  --bvg flag added; both uniform lifts are exact.
+  c1   : parity ratchet (b9a2999 table, kept for reproduction)
+  allp : (GAUGE[c],1) — Z2 flux vacuum, hop always flips g/u
+  flat : (GAUGE[c],0) — flat vacuum, parity conserved (NEW DEFAULT)
+
+Fingerprints and verdicts:
+  * Cell A: parityU spectrum goes granular {6:96} under c1 to
+    binary {0:48,12:48} under both uniform lifts — same 0.500
+    mean, all-or-nothing per frame under uniform parity.
+  * sheetM's mid-heavy profile is GENUINE wall geometry, not
+    ratchet artifact: persists under allp (mid 10.2).  It inverts
+    under flat (adj 20.7) — the parity law reaches the sheet
+    sector only through the walker-walker contact term (96-el
+    equality), so single-particle sheet blocking is parity-blind
+    while many-body pileup is convention-sensitive.
+  * Under flat, parityU becomes a permanent-exclusion species
+    filter: ungerade walkers can NEVER enter (entries [567,0,
+    580,0] all gerade) and pile to adj=32.7 — the strongest EOS
+    back-pressure of any wall tested, exceeding seal96's 13.6.
+    Matches O_h physics (Gamma_g/u conserved in open vacuum,
+    flipped only at defects) -> flat is the baseline; allp kept
+    as the Z2-flux-vacuum alternative.
+  * Even the paint-free control shifts with parity law (mid/adj
+    4.7/4.2 vs 9.0/5.0 vs 8.3/6.0) — the convention is a
+    vacuum-physics decision, not just a wall detail.

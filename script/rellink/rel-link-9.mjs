@@ -4,14 +4,11 @@
 // PORT CONVENTIONS (the 96-element upgrade):
 //   * walker frame F in 0..95 = (g,p): g = 2O part (F>>1), p = g/u
 //     parity (F&1).  Element product via BVCAY (bvcore).
-//   * edge gauge lift BVG[c] = (GAUGE[c], c&1): the 12 FCC channels
-//     are 6 inversion pairs — the reverse edge c^1 is P-conjugate
-//     (v -> -v under spatial inversion), so odd channels carry
-//     ungerade transport.  An out-and-back along one edge gives net
-//     holonomy P, not e: parity is a Z2 winding observable of the
-//     transport history, not a painted label.  GAUGE elements sit on
-//     alternating sheets (even c +sheet, odd c -sheet), so per hop
-//     only two (sheet,parity) quadrants are reachable.
+//   * edge gauge lift BVG[c] = (GAUGE[c], p_c) — selectable via
+//     --bvg (see the register block).  Link reversibility requires
+//     paired edges to share the parity bit; the default is flat
+//     vacuum (parity conserved).  GAUGE elements sit on alternating
+//     sheets (even c +sheet, odd c -sheet).
 //   * contact rule unchanged: blocked iff some occupant o has
 //     o.F^-1 · newF = e — i.e. newF equals a painted frame.
 //
@@ -23,6 +20,13 @@
 //   Qsm_g/Qsp_u/Qsm_u          — the (-e,+1)/(+e,-1)/(-e,-1)
 //            joint (sheet,parity) quadrants               (24 els ea)
 //   speckle96 / seal96 controls.
+//   NOTE: the parity law reaches the sheet sector ONLY through the
+//   walker-walker contact term (96-el equality) — single-particle
+//   sheet blocking is parity-blind.  A/B (bvg=c1/allp/flat):
+//   sheetM mid-heavy profile persists under allp (10.2 mid) so it
+//   is genuine wall geometry, not ratchet artifact; under flat it
+//   inverts to adj-heavy 20.7 (frozen-parity walkers accumulate at
+//   the wall instead of churning through).
 //
 // Cells:
 //   A. exact permeability spectra (no dynamics): per-paint block
@@ -36,9 +40,9 @@
 //   C. pileup — wall-adjacent vs mid-slab density per wall type:
 //      EOS back-pressure across the four gate structures.
 //
-// Usage: node script/rellink/rel-link-9.mjs [--trials=400]  (RL_SEED)
+// Usage: node script/rellink/rel-link-9.mjs [--trials=400] [--bvg=c1|allp|flat|pair:X]  (RL_SEED)
 import {NE,EDGES,GAUGE,sheetBit,partner} from './lib/rlcore.mjs';
-import {bmul} from './lib/bvcore.mjs';
+import {bmul,BVINV} from './lib/bvcore.mjs';
 
 let seedR=(parseInt(process.env.RL_SEED||'0')||777);
 const rnd=()=>{seedR=(seedR*1103515245+12345)&0x7fffffff;return seedR/0x7fffffff;};
@@ -46,7 +50,35 @@ const arg=(k,d)=>{const a=process.argv.find(a=>a.startsWith('--'+k+'='));
   return a?a.slice(k.length+3):d;};
 
 // ---------- the 96-element register ----------
-const BVG=GAUGE.map((g,c)=>(g<<1)|(c&1));         // edge lifts
+// BVG variants — the reversibility catch (Gemini):
+//   link reversibility U(-v)=U(v)^-1 requires paired edges to
+//   share the parity bit (BVINV[(g,p)]=(g^-1,p)).  c&1 gives paired
+//   edges opposite parity -> out-and-back nets P, not e: a broken
+//   vacuum ratchet.  --bvg= selects the lift:
+//     flat  : (GAUGE[c], 0)     — flat vacuum (DEFAULT): parity a
+//                                 conserved species label; only
+//                                 defects/walls flip g/u.  Matches
+//                                 O_h physics (Gamma_g/Gamma_u
+//                                 irreps conserved in open vacuum)
+//                                 and turns the parity wall into a
+//                                 permanent-exclusion species filter
+//                                 (adj pileup 32.7, entries gerade-
+//                                 only).
+//     allp  : (GAUGE[c], 1)     — Z2 flux vacuum: every hop flips
+//                                 g/u, every 3-edge FCC triangle
+//                                 carries parity flux P; the parity
+//                                 wall alternates open/closed per
+//                                 walker tick.
+//     c1    : (GAUGE[c], c&1)   — parity ratchet: BROKEN link
+//                                 reversibility (out-and-back nets
+//                                 P).  Kept only to reproduce the
+//                                 b9a2999 table.
+//     pair:X: parity = bit c>>1 of 6-bit pattern X (per axis-pair)
+const bvgMode=arg('bvg','flat');
+const pairPat=bvgMode.startsWith('pair:')?parseInt(bvgMode.slice(5),2):-1;
+const pbit=c=>bvgMode==='allp'?1:bvgMode==='flat'?0:
+  pairPat>=0?((pairPat>>(c>>1))&1):(c&1);
+const BVG=GAUGE.map((g,c)=>(g<<1)|pbit(c));
 const sh=e=>sheetBit(e>>1);                      // ±1 sheet of 2O part
 const pr=e=>e&1;                                 // g/u parity
 const oc=e=>{const g=e>>1;return Math.min(g,partner(g));}; // O-class id
@@ -69,8 +101,11 @@ const SETS={
 };
 
 console.log('=== rel-link-9 : ΔF membranes on O_h^D = 2O x C2 ===');
-console.log(`BVG quadrants: {${['++','+-','-+','--'].map((q,i)=>
-  `${q}:${BVG.filter(e=>quad(e)===i).length}`).join(' ')}} — per hop only two quadrants reachable`);
+// reversibility cert: U(-v) must equal U(v)^-1 — paired edges
+// share the parity bit.  c&1 violates it (net P per backtrack).
+let revBad=0;for(let c=0;c<12;c++)if(BVG[c^1]!==BVINV[BVG[c]])revBad++;
+console.log(`BVG mode=${bvgMode}  quadrants: {${['++','+-','-+','--'].map((q,i)=>
+  `${q}:${BVG.filter(e=>quad(e)===i).length}`).join(' ')}}  reversibility: ${revBad?'BROKEN ('+revBad+'/12 edges)':'exact (U_-v=U_v^-1)'}`);
 
 // ---------- A. exact permeability spectrum ----------
 console.log('\nA exact block fraction |{c: F·BVG[c] in P}|/12 per paint set:');
@@ -187,7 +222,7 @@ arrivals of either parity, the g/u band never touches gerade
 arrivals of either sheet — exact zero cross-talk.  The joint
 quadrants give a same-size (24-el) three-way comparison for EOS
 pileup: pure sheet flip (-e,+1), pure parity flip (+e,-1), and
-the double inversion (-e,-1).  Parity being a transport winding
-(BVG[c]=(GAUGE[c],c&1)) means walkers churn between g and u
-sectors en route — a parity wall filters a dynamical variable,
-not a conserved label.`);
+the double inversion (-e,-1).  Under the default flat vacuum
+parity is a conserved species label — the g/u wall is a permanent-
+exclusion filter (ungerade walkers pile at the boundary); the
+--bvg=allp flux vacuum turns it into a per-tick alternating gate.`);
