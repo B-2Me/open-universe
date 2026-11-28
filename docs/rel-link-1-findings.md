@@ -706,3 +706,55 @@ Reading: the kinematic map works; both dynamical gates are
 closed on the vortex-lump carrier — w is a rigid vector under
 transport, and bound lumps don't collide.  The next probe is a
 MOBILE wound species (walker/glide) or lump+packet-bath overlap.
+
+---
+
+## rel-link-11 : entity-anchored pair bonds (the category fix)
+
+Harness `script/rellink/rel-link-11.mjs` (RL_TR=2000, canonical mint).
+
+THE ANCHOR FIX: every prior harness keyed the bond on coordinates
+`(siteA, siteB)` — but sites don't move and winding can't hop.
+moore26's own architecture names the alternative: the walker triad
+is "a relation, not a transported object" — composite identity
+persists while cells turn over.  So `bondTab : (entityA, entityB)
+-> {psi, born}`; the record NEVER moves — the entities move
+themselves and the wings stay referenced by handle.
+
+THE MINT — adjacency, not co-location: exchange is nearest-neighbor.
+Two wave-bearing members on ADJACENT sites bond; wings are born
+already-separated on parallel lanes.  This also gives the corridor
+its clean physical form: two entities on parallel rails hopping the
+SAME channel accrue u_A = u_B exactly every hop — the matched
+corridor is literally two momentum seeds on parallel lanes, no
+engineering.
+
+A. mobility cert: triad walks a 32-hop rail in lockstep — member
+   span invariant 2.83, range 11.3 links, identity persistent.
+
+B. delivery (sep | S_ensemble):
+   parallel rails (matched u_A=u_B per hop):  2.8284 at every T
+     (sep frozen at the 1.4 lane offset — wings travel together).
+   diverging rails (fixed ch6 vs ch10): sep -> 11.4 ballistically,
+     S = 2.8284 at every T — but NOTE this is a DETERMINISTIC gauge
+     mismatch: every trial yields the same (u^t x v^t)|Psi-> — a
+     pure rotated maximally-entangled state the axis-optimised
+     readout always recovers (2O permutes the axis alphabet).
+     Fixed mismatch is readout-compensable; random is not.
+   disordered walks (independent random channels): S collapses
+     0.49 -> 0.07 -> ~0.2 as the one-sided unitary orbit mixes;
+     sep grows diffusively to 10.4.
+
+C. the representational boundary, entity-anchored edition:
+   T=16 parallel rails: joint-sector S = 2.8284; SAME bonds read
+   by per-site marginals: S_proj = 0.0000.  Marginals flat to
+   ~1e-16 — no per-site leakage.  44,000 mint/dissolve cycles,
+   zero resident — O(#bonds).
+
+Reading: the ledger's remaining hard requirement is entity
+IDENTITY surviving hops — mass in NodeState is fungible (no ID
+register; allegiance is provenance only).  Options: a lightweight
+provenance field (packetGen-style causality tag) or wings that are
+composites whose identity IS the maintained relation — the second
+is native to the engine's ontology.  The corridor mechanism is now
+fully mechanised: parallel momentum rails ARE the matched corridor.

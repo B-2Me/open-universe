@@ -198,3 +198,77 @@ for (const [label, axB] of [['aligned (+z,+z)', [0,0,1]], ['anti-aligned (+z,-z)
     console.log(`     ${String(t).padStart(3)} | (${wA}) | (${wB}) | ${ww} | ${eA2.M} ${eB2.M} | (${wM})`);
   }
 }
+
+// ---------- D. the walker arm — a genuinely mobile composite ----------
+// moore26's deep constraint: committed winding can't hop — the
+// exoskeleton is stationary medium.  What MOVES is mass + phase +
+// bonds.  The walker (bonded triad: three odd masses linked by
+// committed conduits, drift + bond_share + vol_route) carries a
+// SHAPE axis — its inertia principal direction — plus bound phase.
+// Gate question restated for a mobile carrier: does the body's
+// axis hold/precess under its own locomotion, and what does its
+// clock do?  (w here = shape axis, an unoriented line — SO(3)/Z2.)
+console.log('\nD. walker arm — mobile composite (shape axis + gamma):');
+q._moore26_init(W, W, W);
+q._moore26_momentum_set(255);
+q._moore26_bond_share_set(1);
+q._moore26_vol_route_set(1);
+q._moore26_phase_adv_set(PADV);
+{
+  const cx = C - 7, cy = Math.max(2, C - 8), cz = C;
+  const members = [[cx-2, cy, cz], [cx, cy, cz], [cx+2, cy, cz]];
+  for (const [kx, ky, kz] of [[cx-1, cy, cz], [cx+1, cy, cz]])
+    for (let c = 6; c < 18; c++) q._moore26_winding_set(kx, ky, kz, c, 64);
+  for (const [x, y, z] of members) {
+    q._moore26_mass_set(x, y, z, 200);
+    q._moore26_momentum_at_set(x, y, z, 3, 3200);
+  }
+  console.log(`   walker seeded at cx=${cx}: 3 masses + 2 conduits`);
+  // shape-axis extraction: principal axis of the mass covariance
+  const shapeAxis = (cx0, cy0, cz0, RR) => {
+    let M = 0, rbar = [0,0,0]; const cells = [];
+    for (let dz = -RR; dz <= RR; dz++) for (let dy = -RR; dy <= RR; dy++) for (let dx = -RR; dx <= RR; dx++) {
+      const x = cx0+dx, y = cy0+dy, z = cz0+dz;
+      if (x<1||y<1||z<1||x>=W-1||y>=W-1||z>=W-1) continue;
+      const m = q._moore26_mass_get(x, y, z);
+      if (m > 0) { cells.push([x,y,z,m]); M += m;
+        rbar[0]+=x*m; rbar[1]+=y*m; rbar[2]+=z*m; }
+    }
+    if (!M || cells.length < 2) return null;
+    rbar = rbar.map(v=>v/M);
+    const I = [[0,0,0],[0,0,0],[0,0,0]];
+    for (const [x,y,z] of cells) {
+      const r = [x-rbar[0], y-rbar[1], z-rbar[2]];
+      for (let i=0;i<3;i++) for (let j=0;j<3;j++) I[i][j] += r[i]*r[j];
+    }
+    // power iteration for the largest eigvec (elongation axis)
+    let v = [1, 0.3, 0.2];
+    for (let k = 0; k < 40; k++) {
+      const nv = [0,0,0];
+      for (let i=0;i<3;i++) for (let j=0;j<3;j++) nv[i]+=I[i][j]*v[j];
+      const n = norm(nv); v = nv.map(x=>x/n);
+    }
+    return { axis: v, rbar, M, n: cells.length };
+  };
+  let wcx = cx, wcy = cy, wcz = cz;
+  const wprobe = t => {
+    const s = shapeAxis(Math.round(wcx), Math.round(wcy), Math.round(wcz), 12);
+    if (!s) { console.log(`   t=${t}  walker gone`); return; }
+    wcx = s.rbar[0]; wcy = s.rbar[1]; wcz = s.rbar[2];
+    // gamma over the body's cells
+    let cs = 0, sn = 0, M = 0;
+    for (let dz = -6; dz <= 6; dz++) for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) {
+      const x = Math.round(s.rbar[0])+dx, y = Math.round(s.rbar[1])+dy, z = Math.round(s.rbar[2])+dz;
+      if (x<0||y<0||z<0||x>=W||y>=W||z>=W) continue;
+      const m = q._moore26_mass_get(x, y, z); if (!m) continue;
+      const ph = q._moore26_phase_get(x, y, z) & 511;
+      const ang = ph * (2*Math.PI/256); cs += m*Math.cos(ang); sn += m*Math.sin(ang); M += m;
+    }
+    const g = M ? Math.atan2(sn, cs) : 0;
+    console.log(`   t=${String(t).padStart(3)}  axis=(${s.axis.map(v=>v.toFixed(2)).join(',')})  c=(${s.rbar.map(v=>v.toFixed(1)).join(',')})  g=${g.toFixed(2)}  M=${s.M}  cells=${s.n}`);
+  };
+  for (let t = 0; t <= 60; t += 10) {
+    for (let k = 0; k < (t ? 10 : 0); k++) q._moore26_tick();
+    wprobe(t);
+  }
+}
