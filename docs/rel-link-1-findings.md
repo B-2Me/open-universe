@@ -459,3 +459,59 @@ test.  The two mechanisms partition cleanly:
   spatial:  joint conservation across WINGS (the g x g singlet) —
             needs the tensor product; unreachable by local rules
             (factorizability bound S <= 2, rel-link-2 Cell A)
+
+## Arm G: bravais-2 — the entangling-gate census + mint/separate/audit (rel-link-7.mjs)
+
+The time->space conversion theorem tested end-to-end: temporal
+correlator -> spatial correlator costs exactly one non-factorizable
+two-site gate plus coherent transport.
+
+GATE CENSUS on Gamma6 x Gamma6 (C^4 pair space):
+
+  Class I [V, U_g x U_g]=0: the commutant span{I,SWAP} =
+    span{P_singlet, P_triplet} contains the unitary family
+    V(phi)=cos(phi/2)I+i sin(phi/2)SWAP — Heisenberg exchange /
+    sqrt-SWAP.  Measured: covariance err 0.00e+0 on all 48 g,
+    unitarity exact, C(phi)=|sin phi| on |01> reaching C=1.0000 at
+    phi=pi/2.  (Corrects the earlier claim: only the REAL commutant
+    basis {+-I,+-SWAP} is non-entangling; the full unitary family
+    contains the single most natural strictly-covariant entangler.)
+  Class II classical-frame control: separable by construction
+    (every component a product -> cq mixture, C=0).  Entangles only
+    if the frame itself is a coherent wave.
+  Class III projector-conditioned (P_z-split on A x {e,j}-lift on
+    B): C sweeps 0 -> 1.0000 as the A-wing input tilts to theta=90deg
+    — entangles whenever the projector split is balanced and the
+    lifts are orthogonal.
+
+MINT -> SEPARATE -> DELIVER (pair-level joint wave Psi_AB in C^4,
+transported by local hop operators U(g_c)xI / IxU(g_c) along
+independent lane walks; TR=2000, T=0..32):
+
+  per-path concurrence = 1.0000 at every T (local unitaries cannot
+    untangle)
+  S_fixed (13-axis readout): 2.8284 INVARIANT at every T — the
+    transport holonomies live in 2O, and 2O conjugation permutes
+    WITHIN the 13-axis alphabet (O is exactly its symmetry group),
+    so the optimal quadruple always lands back on a measurable
+    axis.  Gauge scrambling is confined to the alphabet's own
+    symmetry — a substrate-specific shield, better than predicted.
+  S_tracked (holonomy-compensated readout): 2.8284 exact,
+    inverse-construction residual ~1e-15.
+  S_ensemble (orbit-mixed): collapses to ~0.08-0.36 by T=1 —
+    rho_bar -> I/4; the decoherence is real at ensemble level.
+  audit: delivered marginals |2P(A_z+)-1| max = 2.66e-15 —
+    EXACTLY flat; for the first time an S>2 pair passes the
+    dashboard legitimately, because the state genuinely is not
+    factorizable.
+
+VERDICT — the conversion works: the substrate's covariant gate
+family contains real entanglers (sqrt-SWAP at C=1; Class-III
+projector lifts at C=1), and lane transport delivers an
+audit-clean Tsirelson pair at any T — either by path tracking or
+(for this alphabet) by the axis set's own 2O-covariance.  The
+CS trade denominated: one non-factorizable two-site gate +
+coherent transport = the joint state.  What remains outside every
+measured mechanism: minting the pair WITHOUT a gate — i.e.
+emergence of the joint state from vacuum dynamics rather than an
+applied isometry.
