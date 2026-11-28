@@ -45,6 +45,11 @@ const BLANK = opt('blank');
 // ground-state arms below sit at tv~509 — arrested: pump arms can't
 // differ and ev17 is structurally forbidden.
 const EXCITED = opt('excited');
+// --noprobe: no-probe control — identical jitter/flight/rePin schedule,
+// zero probe injected. Measures the excited target's SPONTANEOUS
+// background (self-unwind dm/dw, self-stim ev17) so probe-driven
+// reactions can be separated from the target's own drift.
+const NOPROBE = opt('noprobe');
 const NU_LIST = opt('nus', '22,24,26,28,30,32,34,36,38,40,42,44,46,80,150')
   .split(',').map(Number);
 const Y0_LIST = opt('y0s') ? opt('y0s').split(',').map(Number)
@@ -180,9 +185,11 @@ function shot(y0, nu, jitter) {
   const iE0 = incipE(h0), m0 = objMass(), w0 = objWind(), ht0 = nearHeat();
   const sh0 = showerCensus(h0, y0);
   const e17a = ev(q, 17);
-  q._moore26_packet_set(6, y0, TZ, 6, 1);
-  q._moore26_packet_nu_set(6, y0, TZ, 6, nu);
-  heap()[IDX(6, y0, TZ) + og + 6] = 255;   // gen-tag the probe
+  if (!NOPROBE) {
+    q._moore26_packet_set(6, y0, TZ, 6, 1);
+    q._moore26_packet_nu_set(6, y0, TZ, 6, nu);
+    heap()[IDX(6, y0, TZ) + og + 6] = 255;   // gen-tag the probe
+  }
   const lo = Math.max(2, nu * 0.6), hi = nu * 1.6;
   let seen = false, fwdSeen = false;
   for (let t = 0; t < FLIGHT; t++) {
@@ -241,7 +248,7 @@ function fold(r, t) {
 
 function sweep(pump) {
   console.log(`\n=== spectro-xsec ${BLANK ? 'VACUUM BLANK' : 'bound target'} pump=${pump} ` +
-    `(M=${M}, ${EXCITED ? 'EXCITED tv>512 spec_mem=1' : 'ground-state tv~509'}, ` +
+    `(M=${M}, ${EXCITED ? 'EXCITED tv>512 spec_mem=1' : 'ground-state tv~509'}${NOPROBE ? ' NO-PROBE CONTROL' : ''}, ` +
     `dials pinned, N=${N}) shots=${SHOTS}/cell ===`);
   console.log(' nu      b |   T   D   A   S arm drp lte stim | P_int|arr  survE  showE  dIE   dm    dw    dHeat');
   for (const y0 of Y0_LIST) {

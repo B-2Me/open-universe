@@ -225,8 +225,8 @@ translations live in [Nature → Substrate](/nature-translation).
 | σ(ν) line shoulder (ground state) | `P_tgt−P_blk = +0.61/+0.67` at ν={32,34}, b=0 | tv=509≤512 arrested object: broad geometric bump, no δ-peak; ±0.3 blank noise | spectro-xsec |
 | σ energy tail | `+0.83` at ν=80, `+0.27` at ν=150 (b=0); dHeat +24/+29 vs ~5 at line | capture is energy-dependent; ground-state probes thermalize to heat (dm=dw=0) | spectro-xsec |
 | ground-floor arrest | `tv≤512` → `site_unwind` early-return | 3-pair seed settles to windSum≈1018 → tv≈509: pump=0≡pump=1 and ev17=0 are arrest artifacts, not physics | spectro-xsec |
-| excited-state reactivity | `dm≈−2/shot, dw≈−23/shot` at tv≈738 (6 pairs @128) | probes chip mass + force unwinds; shatter events at ν={42..62} | spectro-xsec --excited |
-| stim on absorption | ev17 = 6/240 shots at b=1.41 (ν={44,48,52,58×2,80}), 0 at ground state | needs tv>512 live unwind AND spec_mem=255 (heard line held at its own nu); near-line band geo_gap±8 | spectro-xsec --excited |
+| excited unwind background | `dm≈−1.8/shot, dw≈−19/shot` SPONTANEOUS at tv≈738 (no-probe control, 280 shots) | probe-specific excess only dm~−0.3, dw~−3 — "reactivity" is mostly self-unwind | spectro-xsec --excited --noprobe |
+| stim on absorption | ev17 = 6/240 probe shots at b=1.41 (ν={44,48,52,58×2,80}) vs **0/280** no-probe | genuinely probe-driven (P≈0.001); needs tv>512 + spec_mem=255; near-line band geo_gap±8 | spectro-xsec --excited |
 | mint saturation | h≥2040 → every emission clamps at nu=255 (single-bin spectrum) | uint8 nu ceiling — hard upper register bound | thermal-spectrum |
 | free-cooling spectral drift | bath cooling → peak slides 90→5 over 600t | spectrum tracks falling h — thermometer, not thermalizer | thermal-spectrum |
 | occupation-law verdict | **no statistical mechanics** — cascade mixes locally (sidebands ±~18 nu) but has no Boltzmann fixed point; T is a ledger variable | interpretation of the two arms | thermal-spectrum |

@@ -1488,32 +1488,39 @@ at b={0,1.41,2.83,4.24}.  Blank-corrected b=0 excess:
 REGIME 2 — excited object (--excited: 6 pairs @128 -> tv=764->
 738 STAYS above the floor, spec_mem=255 arms the heard-line
 incipient path; emission line migrates to geo_gap=50):
-nu={38..62 step2,80,150} at b={0,1.41}, 16 shots/cell:
+nu={38..62 step2,80,150} at b={0,1.41}, 16 shots/cell, PLUS a
+no-probe control (same rePin + tick schedule, zero probe —
+280 shots, the Pattern-3 baseline the first pass lacked):
 
-  * The object is REACTIVE: dm ~= -2/shot and dw ~= -23/shot
-    everywhere — probes chip mass and force unwinds (re-pin
-    restores the snapshot each shot; the deltas are per-shot
-    exchange, not drift).
-  * Shatter events occur (S at nu={42,44,48,52,54,56,62}) —
-    scattered, not line-peaked.
-  * ev17 FIRES at grazing incidence (b=1.41): stim=1 at
-    nu={44,48,52,80}, stim=2 at nu=58 — 6 clones / 240 shots,
-    clustered near the line band (geo_gap +/-8) plus one
-    high-nu outlier.  Stimulated emission on incoming quanta
-    EXISTS — but needs (a) tv>512 live unwind and (b)
-    spec_mem holding the absorbed offer at its own nu.
-    Ground-state ev17=0 was instrumental, not physical.
-  * Still no delta at nu=50: P_int noise-dominated at 16
-    shots (0.08-0.70 scatter).  No clean mode-resonance in
-    either regime — the line selects WHERE stim lands
-    (near-line band) but not WHETHER the probe interacts.
+  * dm ~= -2 and dw ~= -23 per shot looked probe-driven —
+    the no-probe control reads dm ~= -1.8, dw ~= -19: the
+    "reactivity" is the target's own spontaneous unwind.
+    Probe-specific structure excess is only dm ~-0.3,
+    dw ~-3, small vs the background.
+  * ev17 = 0 in all 280 NO-PROBE shots vs 6/240 probe shots —
+    the stimulated clones are GENUINELY probe-driven
+    (P ~= 0.001 under the spontaneous-rate null), at grazing
+    incidence (b=1.41) only: stim=1 at nu={44,48,52,80},
+    stim=2 at nu=58 — a near-line band geo_gap +/-8, not the
+    strict delta resonance.mjs's isolated geometry implied;
+    the offer lands on surface cells whose local gap spreads
+    around the center value.
+  * Shatter events (S at nu={42..62}) sit within the
+    background shower fluctuation — real events, but not
+    probe-energy-distinguishable at this census precision.
+  * Still no delta in P_int at nu=50 (0.08-0.70 scatter at
+    16 shots) — no clean mode-resonance in EITHER regime;
+    the line selects where stim lands, not whether the
+    probe interacts.
 
-Verdict: the object's reaction matrix is regime-dependent.
-Frozen ground state: geometric capture + thermalization only.
-Excited state: reactive — mass/winding exchange, shattering,
-and a real stimulated channel at near-line frequencies at
-grazing impact.  A sharp delta-resonance at geo_gap is
-falsified in both regimes at this precision.
+Verdict: ground state = geometric capture + thermalization
+(arrested registers); excited state = spontaneous unwind
+background PLUS a real probe-driven stim channel that fires
+only at grazing incidence on near-line frequencies.  The
+sharp delta-resonance at geo_gap is falsified in both
+regimes; the verified physics is a band-broadened
+stimulated-capture window, not a mode-locked absorption
+line.
 
 Harness traps recorded in the file header: moore26_init floors
 dims to pow2 (N=24 silently ran 16^3 — guard added), and
