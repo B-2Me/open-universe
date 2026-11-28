@@ -71,7 +71,7 @@ v2 (not a `moore26` fork) carrying a sealed
 `mass·8 + heat + drained + ke` ledger at `resid = 0`, exact
 relativistic kinematics on a deterministic fractional-budget
 accumulator, mass-defect pair-birth at $v \approx 0.66c$, and the
-live `S_{\text{fix}}: 2.8284 \to 1.4142$ wall-thermalization
+live $S_{\text{fix}}: 2.8284 \to 1.4142$ wall-thermalization
 clock — bit-identical across native C and WASM, and mounted as
 the browser instrument **Dirac's Belt**. What the second sheet
 buys is exact symmetry structure; what it still cannot buy is a
@@ -399,7 +399,7 @@ Decoherence arms: ambient medium is **transparent** (packet bath
 evaporates in 1t; heat-200 slab zero deflection; mutfric/batheq
 couplings identical). Structural events are the only dephasers —
 and they arrive as *absorption*, not scattering: the lump
-captures wing A (mass 507→1874), the wing stalls at 7 hops,
+captures wing A (lump mass ~582→1874), the wing stalls at 7 hops,
 $dn \to -23$ — while $S_{\rm fix}$ ticks a perfect parity clock
 throughout.
 
@@ -417,7 +417,7 @@ is **born separated on the optimal shield geometry**. Phase-7
 string-break (a ≥12-node saturated tube fracturing once) mints
 conjugate endpoints: on the odd-sublattice diagonal with
 `qBreakKick`, the fracture produces the engine's own $q\bar q$
-pair — 768 mass each, $p = \mp 384/+384$, charge $\pm 8$,
+pair — 768 mass each, $p = -384/+384$, charge $\pm 8$,
 bondPar $\pm 127$ — real engine registers, not side-car fiction.
 
 47 ticks of real recession on the ±{1,1,0} rails: head −6→−28
@@ -454,12 +454,13 @@ seal96.
 
 ### 5.2 Defect walls and composites (rel-link-12)
 
-Defects promoted to **links** (the site convention broke
-reversibility — defect fired on one leg only — and mixed
-in-plane parity spuriously): a cut on the $x{+}0.5$ interface
-applies $PE$ on any crossing; out-and-back nets $P^2 = e$
-**exactly — 0/1152 failures**, in-plane hops untouched. A true
-$Z_2$ domain wall.
+rel-link-12 ran the passive suite on *site* defects (PE applied
+on landing); rel-link-13 then **promoted defects to links** —
+the site convention broke reversibility (the defect fired on
+one leg only) and mixed in-plane parity spuriously. On the
+$x{+}0.5$ interface a cut applies $PE$ on any crossing;
+out-and-back nets $P^2 = e$ **exactly — 0/1152 failures**,
+in-plane hops untouched. A true $Z_2$ domain wall.
 
 Composites give species electronics with exact transit spectra:
 
@@ -653,7 +654,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 | 4.2 | self-negotiation census; six-state contact menu; bath transparency | `incip-probe.mjs`, `chiral-collide.mjs`, `live-bond.mjs` bath arms | bravais findings |
 | 4.3 | Phase-7 conjugate mint; 47t recession; $S_{\max}=2.8284$ every tick | `decay-mint.mjs`, `src/moore26.c` fracture block | bravais findings §decay-mint |
 | 5.1 | BVG c1 broken 12/12; flat/allp exact; parityU permanent filter | `rel-link-9.mjs --bvg` | bravais findings §9 |
-| 5.2 | link-defect 0/1152; diode spectra; 24/24 trap; osmotic ~10× | `rel-link-12.mjs` | bravais findings §12 |
+| 5.2 | diode spectra; 24/24 trap; osmotic ~10× (site defects); link-defect 0/1152 (rel-link-13) | `rel-link-12.mjs`, `rel-link-13.mjs` | bravais findings §12/§13 |
 | 5.3 | gated-cut demon 83–86%; funded fuel-transient; ergodic $r{=}\infty$ → 0g/48u | `rel-link-13.mjs`, `rel-link-15.mjs` | bravais findings §13/§15 |
 | 6 | coboundary 0.00e+0; seam 2.165/5.2e-14; straddle 0.731; symplectic 1.000000; $T_{\rm blocked}$ 0.887→0.010 | `rel-link-14.mjs` | bravais findings §14 |
 | 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth | `src/test_bravais.c`, `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666` |
