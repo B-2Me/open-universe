@@ -20,7 +20,7 @@ replaces continuous field equations with local, integer-based
 causal transactions.
 
 Through closed-box ledger auditing, the substrate conserves energy
-to 99.999% over 500 ticks: all fractional routing truncations are
+to >99.9% over 500 ticks: all fractional routing truncations are
 explicitly booked as thermodynamic entropy (`heat`) and the sole
 exit channel is a designed per-node radiation vent (`h>>7`, 127
 units — the physical entropy sink). The remaining ±5-unit residual
@@ -80,9 +80,12 @@ directly.
 
 <iframe src="https://www.youtube.com/embed/ach9JLGs2Yc" title="Visualizing the Nucleus" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
 
-**The neutrino — beta decay and the parity question.** The process
-whose handedness asymmetry the substrate doesn't reproduce yet —
-the deviation audit's open `P`-violation item.
+**The neutrino — beta decay and the parity question.** The handedness
+asymmetry is now measured, not open: `chiral-burn.mjs` reads maximal
+`P` and `C` violation with joint `CP` preserved in contact
+annihilation, and `recap-cpv.mjs` measures `CP` violation in mixing
+under `qParAsym`. What remains open is the *neutrino sector itself*
+— a light, weakly-coupled remnant species.
 [Transcript](/refs/visualizing-the-neutrino)
 
 ## Reference measurements

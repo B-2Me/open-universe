@@ -33,15 +33,15 @@ needs curve/systematics; **open** = not yet attempted.
 
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
-| total cross-section σ_tot | transmission vs target thickness | interaction probability vs impact parameter b | **partial**: capture disk on bare mass; bound-object σ(b) = current chase |
-| elastic σ / dσ/dΩ | scattering at fixed E | probe survives, deflected — channel-resolved | open — xsec harness |
+| total cross-section σ_tot | transmission vs target thickness | interaction probability vs impact parameter b | **partial**: capture disk on bare mass; `xsec.mjs` b-scan run; bound-object σ(b) = current chase |
+| elastic σ / dσ/dΩ | scattering at fixed E | probe survives, deflected — channel-resolved | partial — `xsec.mjs` b-scan disk run |
 | absorption σ_abs | transmission loss | probe deposits into structure (resonant whole-capture) | **done** once: nu=34 → 100% capture |
 | inelastic/fragmentation σ | shower products, missing energy | above-gap shattering → soft shower | **done** once: nu=150 → ~119×nu≈5 |
-| excitation function σ(E) | beam-energy sweep, resonances | σ(nu) sweep → absorption peak at nu=line | open — the resonance curve (predicted peak) |
+| excitation function σ(E) | beam-energy sweep, resonances | σ(nu) sweep → absorption peak at nu=line | partial — `xsec.mjs` b=0 nu-scan run |
 | threshold behavior | σ onset vs E | capture vs shatter vs transmit boundary in nu | partial — qualitative only |
 | multiplicity ⟨n⟩ vs E | shower counting | emitted-shower quanta per absorbed probe | partial — one point (150→119) |
-| fusion/merge σ | compound-nucleus formation | two bound objects at overlapping wells → merger | open — needs object-object collision |
-| elastic differential dσ/dΩ | angular scans | outgoing channel/angle vs b | open — channel census per event |
+| fusion/merge σ | compound-nucleus formation | two bound objects at overlapping wells → merger | **done (contact menu)**: `chiral-collide.mjs` mapped the six-state two-body contact table — fuse, annihilate, co-move, standoff, ghost, bound-composite |
+| elastic differential dσ/dΩ | angular scans | outgoing channel/angle vs b | partial — contact-menu census per event (`chiral-collide`); b-differential channel map open |
 
 ## D. Medium/transport observables (what flight THROUGH matter does)
 
@@ -50,7 +50,7 @@ needs curve/systematics; **open** = not yet attempted.
 | nuclear attenuation length | beam dump depth | beam survival vs penetration depth | **done**: capture disk + density-tax profiles |
 | stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | open |
 | refraction/lensing | phase shifts | qLens deflection vs b | **done** post-fix: 273 bends, sign-correct |
-| Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | **done (null)**: front = exactly 1 edge-hop/tick on bare vacuum AND carved lanes — nothing propagates ahead of quanta; v_g=1 confirmed as the causal cone, not just a ceiling |
+| Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | **done (measured on medium)**: packet front on bare vacuum/carved lanes = exactly 1 edge-hop/tick (v_g=1 is the causal cone) — BUT `strain-cherenkov` measured a real Mach cone on a `qVacPol` sheet (~30° vs arcsin(0.43)=25.5° at c=0.43), and `qPhaseSync` carries a ~5–6c Jacobi phase wire (`bell-suiteA`). The effective speed bound is medium-dependent, not universal |
 
 ## F. String/confinement observables (the flux-tube sector)
 

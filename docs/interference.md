@@ -22,25 +22,25 @@ To understand how biological interference physically works, we must address the 
 
 This assumes a frictionless, perfectly scalable universe. But when we measure physical reality, we discover the **Separation of Scales**, which physically destroys determinism as it moves up to the macroscopic world.
 
-*   **Stochasticity as Ignorance:** There is no actual randomness in a cup of water; every molecule follows strict, deterministic relational actualization. "Noise" is simply a mathematical confession of scale limitation: a bookkeeping blur where we draw a box around the finer layer, ignore its internal details, and label the resulting statistical friction as randomness. Brownian motion is the exact boundary line where the unwritten microscopic substrate leaks up and physically nudges the observable world.
+*   **Stochasticity as Ignorance:** On the substrate's account there is no actual randomness in a cup of water — every molecule follows strict, deterministic relational actualization, and "noise" is a mathematical confession of scale limitation: a bookkeeping blur where we draw a box around the finer layer, ignore its internal details, and label the resulting statistical friction as randomness. Whether nature's bottom layer is truly deterministic is an open question (the substrate *models* determinism; it cannot prove nature shares it); Brownian motion is, on this account, the boundary line where the microscopic substrate leaks up and nudges the observable world.
 *   **The Memory Wipe:** Microscopic actualizations vibrate billions of times per second (femtoseconds), while macroscopic structures respond on sluggish timescales (milliseconds). Because the lower layer actualizes millions of times faster, it completely dissipates its history between each macro-shift. This temporal gap prevents feedback vortices. The universe cannot maintain a perfect chain of dominos because the lower-level substrate is constantly overwriting its own relational geometry.
-*   **The Biological Swerve:** Because the deterministic chain is physically broken by this memory wipe, living organisms have the latency required to utilize recursive feedback loops. By simulating our own futures and feeding those predictions back into our neural architecture as new inputs, we intentionally alter our own trajectories. We are not falling dominos; we are active, metabolic engines constantly swerving against the drift.
+*   **The Biological Swerve:** Because — on this account — the deterministic chain is physically broken by the memory wipe, living organisms have the latency required to utilize recursive feedback loops. By simulating our own futures and feeding those predictions back into our neural architecture as new inputs, we intentionally alter our own trajectories. We are not falling dominos; we are active, metabolic engines constantly swerving against the drift.
 
 ---
 
 ## The Engine
 
-The current substrate — `moore26`, the 26-register Moore/FCC engine
+The current substrate — `moore26`, the 26-channel Moore/FCC engine
 at `0.1 fm` per node — and its measured record:
 
-*   **[Moore26 Substrate](/moore26-substrate)**: the engine architecture. What a node actually stores (26 registers: winding, mass, charge, heat, packet populations, transaction fields), how the offer→incipient→confirm handshake negotiates each tick, and how the phase-by-phase ledger keeps the books auditable.
+*   **[Moore26 Substrate](/moore26-substrate)**: the engine architecture. What a node actually stores (a 38-field `NodeState`: winding, mass, charge, heat, packet populations, transaction fields, provenance registers), how the offer→incipient→confirm handshake negotiates each tick, and how the phase-by-phase ledger keeps the books auditable.
 *   **[Moore26 Findings](/moore26-findings)**: the measured record, verdict-first. The deviation audit (where the substrate matches nature's *measurements* and where it honestly stops), the calibrated mass spectrum (`M ≈ flux × 2^shift`), the charge law under congestion, pair production, string-break with charged recoil, the optical layer (stimulated emission with real gain, phase-coherent clones, ensemble linewidth from decay drift, femtoscopy correlation combs with source-size inversion), the deviation-age stratigraphy, and the `~0.1%` sealed-ledger audit.
 *   **[Substrate Ontology](/interference/ontology)**: the current engine's Map and Compass — what exists (deviation, quanta, bound structure, granular time, per-tick chance, provenance registers) and which way the loops run (transactions, emission, the stimulated branch, decay, accretion, the relay). Mass = confined frequency; identity = a reconstructed trail.
 *   **[Transaction Ledger](/transaction-ledger)**: the mechanics of the transaction layer — how raw flux negotiates into bound structure, the virtual layer of held offers, and the rails that carry committed topology.
 
 ## The Program
 
-*   **[Predictive Roadmap](/interference/roadmap)**: the open frontier, honestly framed — the anchors the engine can still reach (charge range, far-field diffraction, per-species lifetimes, the Bell-class scar correlation, knots-in-motion, Lorentz structure, the species census, gravity) and the bridges it can't.
+*   **[Predictive Roadmap](/interference/roadmap)**: the open frontier, honestly framed — the anchors the engine can still reach (far-field diffraction, per-species lifetimes, Lorentz structure, the species census, a radiated force law) and the bridges it can't — charge conduction, cruising knots, the Bell-correlation program, and eikonal-well gravity are already built and measured.
 *   **[Why Simulate](/interference/usefulness)**: the case for a discrete wind tunnel — where continuous calculus fails (finite bandwidth, routing friction, topological phase-locking) and what a computationally irreducible substrate is actually good for.
 *   **[Build & Validate](/interference/reproduce)**: run the measurements yourself — the `script/cascade/` moore26 harnesses (open-box spectrum, closed-box plateau, the ledger audit) first, the archived engine recipes below.
 

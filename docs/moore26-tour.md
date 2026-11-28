@@ -210,15 +210,15 @@ rebounding — same fixture, one knob).
 
 | idea | status | still worth it? |
 |---|---|---|
-| **Emission-law measurement** — run the thermal re-emitter over a sweep of `h` and record power-vs-h and the packet-nu spectrum | Not built | **Yes — the natural next experiment.** Before shaping a black body, measure what the emitter actually does. If it mints a clean power law, that's a new substrate constant and a candidate scale-pinning relation. |
-| **Planck/Stefan-Boltzmann grounding** — does any T⁴-like law or ν³/(e^{ν/T}−1) spectrum emerge? | Untried, depends on the above | Only meaningful *after* the emission law is measured. At 0.1fm/node the relevant temperatures are GeV-scale — quark-gluon territory — a defensible regime, but the spectrum must be measured, not asserted. |
+| **Emission-law measurement** — run the thermal re-emitter over a sweep of `h` and record power-vs-h and the packet-nu spectrum | **Done** — `thermal-spectrum.mjs`; `spectral-forget.mjs` measured a log-linear ν envelope identical to ~0.1% across 3 input spectra | The emitted envelope is measured — the open piece is a T⁴-style power law from mint statistics (see Planck grounding row). |
+| **Planck/Stefan-Boltzmann grounding** — does any T⁴-like law or ν³/(e^{ν/T}−1) spectrum emerge? | Partially built — `qVacSpec` bits 4/5 add the `(1+n)` bunching factor and the ν² mode-density factor (3 independent walks); `cavity-bunch.mjs` measured a 4× self-organized condensate | The spectral pieces now exist as authored arms; the open question is whether the *envelope* lands Planck-shaped. At 0.1fm/node the relevant temperatures are GeV-scale — quark-gluon territory — a defensible regime, but the spectrum must be measured, not asserted. |
 | **Entropy audit** — running ledger of total entropy production (drain + conduction irreversibility), verify ≥0 every tick | Not built | **Yes — cheap and deep.** Would promote the second law from "enforced at the pump" to "measured invariant of the whole tick". |
 | **Unpinned engine round-trip** — finite hot block, Joule return, drain tithe per cycle: real closed-loop efficiency | Not built | Yes — the pinned-bath runs bleed ~250K/tick sideways through raw stencil conduction (no insulation exists). A closed loop measures round-trip η honestly. |
 | **Thermal insulation fixture** — a cell type or flag that refuses heat transfer | Not built | Useful plumbing for all the above: the bath leak is currently bigger than the engine's draw. |
 | **Melting** — heat above a threshold damages winding/mass | Considered, not tried | The phase-transition version of the heat clamp; relevant if any scenario approaches 65535 heat. Conduction already made saturation rare. |
-| **Degeneracy EOS curve P(ρ)** — banked strain vs compression depth | Now measurable (qPackPress exists) | **Yes — the follow-up that turns the prototype into a law.** Does banked strain grow linearly, quadratically, as a power? That curve *is* the substrate's degeneracy equation of state. |
+| **Degeneracy EOS curve P(ρ)** — banked strain vs compression depth | **Done** — `eos-sweep` / `eos-well` / `eos-wall` ran the compression sweep (eos-wall arm series) | Measured; the curve's functional form is in the record. |
 | **Hawking-style spectrum** — emitted-packet energies vs surface gravity (qGravRad) | Radiation exists; spectrum unmeasured | Same order of business: measure the spectrum before naming it. |
-| **1/r² force law** — charge-kick or gravity-routing strength vs distance | Never measured | Important and unproven. If either decays as an inverse square over a few cells, that's a genuine emergent force law — and a scale-pinning candidate. |
+| **1/r² force law** — charge-kick or gravity-routing strength vs distance | Partially superseded — `charge-kick`/`charge-flow` measured conducted Coulomb (Kirchhoff-exact, Ohm's law, diodes); `lensing`/`orbit`/`qWellMode` measured Yukawa-like eikonal wells and bound orbital rings | The inverse-square vacuum law is still unproven — what exists is *conducted* force (along committed structure) and *well* gravity (eikonal routing), not a radiated 1/r² field. |
 | **Relay-level degeneracy hook** — density-dependent refusal inside the mass relay itself | Attempted twice, reverted twice | Superseded by qPackPress — the strain-bank route works and is better physics. Closed, unless the EOS curve demands more. |
 
 ## What could this predict, if the mechanics are right?
@@ -259,15 +259,19 @@ experiment program exists to find out which.
   fine-structure?), the mass↔proper-time rate (a Compton
   relation), or a structural ratio matching a measured nature
   ratio.
-- **What does not yet resemble nature**: the radiation has no
-  spectrum (linear in `h`, single energy — not Planck); no 1/r²
-  force law is measured for anything; temperature is a register,
+- **What does not yet resemble nature**: the radiation spectrum is
+  only partially assembled (the default emitter is linear in `h`,
+  single energy — `qVacSpec` now supplies the `(1+n)` bunching and
+  ν² mode-density pieces, and `spectral-forget` measured a
+  log-linear envelope, but no Planck-shaped law yet); no 1/r²
+  force law is measured for anything (conducted Coulomb and
+  eikonal wells exist; a radiated field does not); temperature is a register,
   not a Boltzmann average — there is no microscopic statistics,
   so no `S = k ln Ω` entropy, and the second law is enforced
   structurally rather than emergent statistically; degeneracy
   pressure is a page-limit wall plus an authored elastic knob,
   not an emergent ρ^5/3.
-- **What does resemble**: conservation to 99.999%+; c emergent;
+- **What does resemble**: conservation to >99.9%; c emergent;
   diffusion exact; Carnot bound emergent with the right *form*
   (`1 − Tc/Th` read off native registers); an exclusion
   equilibrium; elastic recoil from stored compression;

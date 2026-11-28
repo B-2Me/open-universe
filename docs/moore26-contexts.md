@@ -21,7 +21,7 @@ switches — they are emergent attractors set by other mechanics
 |---|---|---|
 | commit (min pair ≥ 32) | bidirectional accumulated traffic | ≥3 pairs = resonant body; 1-2 pairs = lane (no stim, no body physics) |
 | site_unwind (shed weakest pair) | ANY cell — but product differs: even→packet radiation, odd→conserved rewinding | same unwind is RADIATION on one lattice, redistribution on the other — parity splits the meaning |
-| capacitor (mass⇄winding band) | mint must persist (structure lattice) AND outpace distributed erosion | pump on even (mint→emission); on odd it's maintenance funding — the lw=4·mass band is UNREACHABLE because erosion dilutes all pairs while mint lands on one |
+| capacitor (mass⇄winding band) | mint must persist (structure lattice) AND outpace distributed erosion | pump on even (mint→emission); on odd it's maintenance funding — the lw=4·mass band was unreachable under the per-cell gate (erosion dilutes all pairs while mint lands on one); **resolved by capgate=2** — composite-neighborhood evaluation, see pattern #4 |
 | mass tax (ev43, radiative) | bare unsheltered mass | confine > pinning floor (~190) → never engages → treated-as-bare by accident |
 | ground floor (tv≥512) | protects committed volume | pins de-excitation mid-ladder; 3-pair objects equilibrate ~1022 (≈2×floor) |
 | erosion/dress dilution | every wound cell sheds weakest pair → balanced min drifts to ~170-190 | the pinning floor is the effective threshold — every authored gate ≥190 is silently dead |
@@ -31,7 +31,7 @@ switches — they are emergent attractors set by other mechanics
 | mechanic | licensed context | inversion |
 |---|---|---|
 | momentum/recoil | booked per-pair on the RECEIVING cell | recoil on even conduits can't become motion (odd cells hop, even don't) |
-| mass hops (eff_dd) | mass follows winding gradient | sealed mass parks → ring/lane degeneracy (route closure no longer differentiates) |
+| mass hops (eff_dd) | mass follows winding gradient | sealed mass parks → ring/lane degeneracy (route closure no longer differentiates). Update: inertial `v = p/m` locomotion now exists alongside gradient hops — cruising composite walkers (momentum[]-driven triads) are the measured counter-example to 'sealed mass only parks' |
 | stim (nu==gap→clone+recoil) | resonator (≥3 pairs) + armed in-band offer + spec_mem + funding (released≥nu) | lane: no stim; range: contact-only (quanta thermalize ~2-8 cells); under-funded: transmits, no gain (population-inversion analog) |
 | string tension | stretched committed tube | bank drains via restoration kicks — force exists only while bank is funded |
 | occupation repartition | crowded channels redistribute nu | driven/precipitating medium — not yet the equilibrium Boltzmann analog |

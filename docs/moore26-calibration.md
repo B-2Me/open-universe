@@ -64,16 +64,39 @@ calibration hangs off it.
 Assume the aspirational scale and watch what falls out:
 
 ```
-ℏc = 197.3 MeV·fm = 1973 MeV·link
-→ 1 nu ≈ 7.7 MeV          (256 nu·link = 1973 MeV·link)
-→ proton rest energy (938 MeV) ≈ 122 nu
+hc = 2π·ℏc = 1239.8 MeV·fm = 12398 MeV·link
+→ 1 nu ≈ 48.4 MeV         (256 nu·link = 12398 MeV·link)
+→ proton rest energy (938 MeV) ≈ 19.4 nu
 ```
 
-A proton is a ~122-nu packet — comfortably inside the `nu ≤ 255`
+(The match is against `hc`, not `ℏc` — the substrate's phase law
+`op = nu·age (mod 256)` counts the FULL cycle, so `E·λ = 256 nu·link`
+corresponds to `E·λ = hc`. An earlier draft of this section matched
+against `ℏc` and underreported the nu scale by 2π.)
+
+A proton is a ~19-nu packet — comfortably inside the `nu ≤ 255`
 register. The tick: `0.1 fm/c ≈ 3.3×10⁻²⁵ s`. These are
 *consequences of one guess*, not independent confirmations. The
 point of writing them down: **one clean dimensionless match would
 make all of them real at once.**
+
+**The over-constraint, measured.** Two anchors already exist and
+they disagree — a clean quantitative answer to the scale question
+before any new experiment. The string-break anchor
+(`σ = 64 u/link` drained over `r_break = 12` links) against the
+action anchor gives a unit-free ratio:
+
+```
+substrate:  σ·r_break² / (h_sub·c) = 64·12² / 256 = 36
+nature:     σ·r² / (hc) ≈ (0.9 GeV/fm)·(1.2 fm)² / (1.24 GeV·fm) ≈ 1.05
+```
+
+The substrate's strings carry ~34× more tension-energy relative to
+their action quantum than QCD's — a real structural mismatch, not
+a unit error: the sealed ledger prices fracture work at order-`h_sub`
+per link-pair, while nature prices it near one quantum of action.
+Any single-constant scale match must therefore pick which anchor
+to believe; a two-anchor match is ruled out at current constants.
 
 ## Temperature at wavelength scale — resolved three ways
 
@@ -118,6 +141,17 @@ nature-addressable authored constant in the engine. Related gap:
 radiated power is `P ∝ T` (mint rate constant, quantum ∝ h),
 not `σT⁴`. The Wien displacement direction is right; the power law
 and peak position are not — both live in one shift and one rate.
+
+*Update — the `qVacSpec` spectral arms now exist:* `spec&15=15`
+replaces the authored shift with a derived floor-coupling
+(`odds (h−vacFloor)/h`, zero new constants); bit 4 adds the
+`(1+n)` bunching factor (the Bose final-state term); bit 5 sums
+3 independent walks — the `ν²` mode-density factor that IS the
+three spatial dimensions (Planck photon-count shape, dilute
+limit). The point-map diagnosis above remains the default-mode
+record; the spectral mode turns the "one shift, one rate" gap
+into measurable pieces — see `spectral-forget.mjs` and the
+`cavity-bunch.mjs` 4× self-organized condensate.
 
 ## Structural ratios — the only honest comparisons
 
@@ -243,9 +277,9 @@ unit conventions; ratios between measured outputs are physics.**
 
 | # | measurement | harness cost | payoff |
 |---|---|---|---|
-| 1 | knot R(m) curve — Compton vs packed scaling | small (census on existing knot fixtures) | the leading 0.1fm candidate |
-| 2 | mass-sector de Broglie: does a mass `m` cell carry a phase clock at `m/ħ_sub`? | medium (new probe on localTime/phase) | unifies or splits the two actions |
-| 3 | emission P(h) power law + spectrum shape | small (seeded-bath sweep on ev51) | characterizes the blackbody gap precisely |
+| ~~1~~ | ~~knot R(m) curve~~ — **DONE** (knot-radius.mjs): packed branch only, `R∝M^⅓`; no Compton `R·m=const` — the size-energy tie lives in the bond (`nu·L² = const`) | — | negative for the Compton branch; redirected to bond spectrum |
+| ~~2~~ | ~~mass-sector de Broglie~~ — **DONE** (debroglie.mjs): `dτ/dt = m` exactly — actions unify at register level; coherence under load remains open | — | two-action test resolved |
+| 3 | emission P(h) power law + spectrum shape — now under `qVacSpec` (bunching + ν² mode density arms live) | small (seeded-bath sweep on ev51) | characterizes the blackbody gap precisely |
 | 4 | charge force vs separation at L>1 | medium | first candidate 1/L² law |
 | 5 | second stable species mass ratio | large (needs spectroscopy first) | m_p/m_e analog |
 
