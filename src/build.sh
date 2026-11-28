@@ -1,6 +1,6 @@
 #!/bin/bash
 
-mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/bravais/
+mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/belt/
 
 # Stamp engines with the revision that last touched planck.c — the
 # physics provenance. Stamping the deploy HEAD would churn the displayed
@@ -878,7 +878,7 @@ if emcc bravais.c   -DGIT_REV=\"$BRAVAIS_REV\"   -O3   -s WASM=1   -s MODULARIZE
     '_bravais_gitrev',
     '_malloc',
     '_free'
-  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/bravais/bravais.js; then
+  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/belt/bravais.js; then
     echo "bravais (Engine v2) compiled successfully."
 else
     echo "Error: bravais compilation failed!"

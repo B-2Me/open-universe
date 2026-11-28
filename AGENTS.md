@@ -302,7 +302,7 @@ alignment scheme changes again.
   into one 96-state frame register. moore26.c stays frozen as the
   Paper-I-canonical reference build.
 - Naming surface: exports `bravais_*` (bravais_init/tick/node_off/
-  gitrev), wasm `docs/public/wasm/bravais/`, harnesses
+  gitrev), wasm `docs/public/wasm/belt/`, harnesses
   `script/bravais/`, loader `loadBrav` (clone m26.mjs stale-guard +
   nodeOff discipline), second emcc block in build.sh, struct
   `BravaisState`.

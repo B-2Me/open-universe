@@ -8,6 +8,7 @@ import HopfionViewer from '../components/HopfionViewer.vue'
 import FrictionReplay from '../components/FrictionReplay.vue'
 import EmberSimulator from '../components/EmberSimulator.vue'
 import CascadeSimulator from '../components/CascadeSimulator.vue'
+import DiracSimulator from '../components/DiracSimulator.vue'
 
 export default {
   extends: DefaultTheme,
@@ -20,5 +21,6 @@ export default {
     app.component('FrictionReplay', FrictionReplay);
     app.component('EmberSimulator', EmberSimulator);
     app.component('CascadeSimulator', CascadeSimulator);
+    app.component('DiracSimulator', DiracSimulator);
   }
 }

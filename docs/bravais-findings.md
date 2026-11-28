@@ -1082,6 +1082,6 @@ stat/ledger surface with scalar getters (`bravais_ledger_get`,
 `bravais_stat_get`, `bravais_walker_get` — no struct punning crosses
 the wasm boundary), `bravais_gitrev()` `-DGIT_REV` provenance stamp,
 and `createBravais` wired in `src/build.sh` →
-`docs/public/wasm/bravais/`.  `cert3a` hardened to `iuPeak>24 &&
+`docs/public/wasm/belt/`.  `cert3a` hardened to `iuPeak>24 &&
 iu<iuPeak` (active enrichment above the seed, then fail-open decay)
 and `cert1` exercises carried walker mass through a live decay.

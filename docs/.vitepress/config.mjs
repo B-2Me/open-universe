@@ -24,6 +24,7 @@ const readingOrder = [
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Roadmap', link: '/interference/roadmap' },
   { text: "Cartan's Cascade", link: '/cascade-demo' },
+  { text: "Dirac's Belt", link: '/dirac-demo' },
   { text: 'Moore26 Findings', link: '/moore26-findings' },
   { text: 'Moore26 Constants', link: '/moore26-constants' },
   { text: 'Moore26 Substrate', link: '/moore26-substrate' },
@@ -98,6 +99,7 @@ const interferenceItems = [
 // The active instrument first; milestone builds preserved underneath.
 const instrumentItems = [
   { text: "Cartan's Cascade · Flagship", link: '/cascade-demo' },
+  { text: "Dirac's Belt · Engine v2", link: '/dirac-demo' },
   { text: "Joule's Mill · Milestone", link: '/mill-demo' },
   { text: "Yarkovsky's Ember · Milestone", link: '/ember-demo' },
   { text: "Hopf's Loom · Milestone", link: '/loom-demo' },

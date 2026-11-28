@@ -8,7 +8,7 @@ import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { createRequire } from 'node:module';
 
-const DIR = join(process.cwd(), 'docs/public/wasm/bravais');
+const DIR = join(process.cwd(), 'docs/public/wasm/belt');
 
 async function loadBravais(file = 'bravais.js') {
   const require = createRequire(import.meta.url);
