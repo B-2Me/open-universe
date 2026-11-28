@@ -1008,3 +1008,25 @@ OPEN, reverting to an ungated link-defect (detailed balance).
 - Work->gain is measurable: ln(rho_in/rho_out) per token spent
   = ~0.006-0.007 in the sustained arms; negative or ~0 when
   funding is marginal — the rel-link answer to a Carnot budget.
+
+### Ergodic control (bias=0) — memory-assisted vs gas confinement
+
+The results above ride on undecaying trail-wear (bias=0.35):
+once interior ruts form (trail >= 3 deterministically wins the
+edge draw), trapped-u stops finding the cut — demand collapses
+after a one-time setup cost.  With bias=0 (true ergodic gas)
+the picture is a different, stricter physics:
+
+| arm | bias=0 result |
+|---|---|
+| B (H=30) | cut traffic never stops — g2u/u2g crossings accumulate LINEARLY forever (~2950 by t=2000); inside sloshes at mixing |
+| C r=0.5 | burns 1016 tokens and still can't hold enrichment (rho_in=0.500) — upkeep is PROPORTIONAL to cut bombardment, not a threshold |
+| C r=2 | partial: rho_in=0.750 at 3987 tokens |
+| C r=inf | inside = 0g/48u — rho_in=1.000: with unlimited funding the demon drains the ENTIRE reservoir (all 48 walkers end trapped-u, 13398 cumulative refusals) |
+
+READING: two confinement regimes, cleanly separated —
+memory-assisted (ruts freeze demand after setup; the earlier
+"threshold" was a rut-formation boundary, not a thermal one) and
+ergodic (continuous Carnot upkeep ~2 denials/tick forever, with
+the r=inf arm reaching the true absorbing limit).  The funded-
+demon verdict stands in both; only the cost MODEL differs.

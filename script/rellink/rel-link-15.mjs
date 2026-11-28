@@ -50,7 +50,7 @@ const evenSites=(x0,x1)=>{const s=[];for(let z=0;z<N;z++)for(let y=0;y<N;y++)
   for(let x=x0;x<=x1;x++)if(((x+y+z)&1)===0)s.push([x,y,z]);return s;};
 
 // walls [{x,role}]; cuts Map boundary->{gated,gate,deny,H,cost,refuel,Hmax}
-function runFunded({walls,cuts,seeds,T,bias=0.35,logEvery=100,label}){
+function runFunded({walls,cuts,seeds,T,bias=+arg('bias',0.35),logEvery=100,label}){
   const wallRole=new Map();
   for(const {x,role} of walls)for(let z=0;z<N;z++)for(let y=0;y<N;y++)
     if(((x+y+z)&1)===0)wallRole.set(key(x,y,z),role);
@@ -69,7 +69,7 @@ function runFunded({walls,cuts,seeds,T,bias=0.35,logEvery=100,label}){
   }
   for(const w of walkers)put(w);
   const trail=new Map();const lk=(k,c)=>k*12+c;
-  const stats={g2u:0,denied:0,spent:0,ungatedPass:0};
+  const stats={g2u:0,u2g:0,denied:0,spent:0,ungatedPass:0};
   const snap=()=>{let ig=0,iu=0,ou=0;
     for(const w of walkers){const x=w.p[0],s=pr(w.F);
       if(x>=6&&x<=10)(s?iu++:ig++);else if(x!==5&&x!==11&&s)ou++;}
@@ -104,7 +104,8 @@ function runFunded({walls,cuts,seeds,T,bias=0.35,logEvery=100,label}){
             }else{stats.ungatedPass++;}      // gate failed open
           }
           newF=bmul(newF,PE);
-          if(ct.gated)stats.g2u++;
+          if(ct.gated&&pr(newF)!==ct.gate)stats.u2g++;   // u crossed -> converted
+          else if(ct.gated)stats.g2u++;                  // g crossed -> converted
         }
       }
       let blocked=false;
@@ -118,7 +119,7 @@ function runFunded({walls,cuts,seeds,T,bias=0.35,logEvery=100,label}){
     }
     if(logEvery&&(t%logEvery===0||t===T-1)){
       const s=snap(),H=[...cuts.values()].find(c=>c.gated)?.H;
-      console.log(`   t=${String(t).padStart(4)}  inside=${s.ig}g/${s.iu}u  outside_u=${s.ou}  H=${H===Infinity?'inf':H.toFixed(1)}  denied=${stats.denied} spent=${stats.spent} failopen=${stats.ungatedPass}`);
+      console.log(`   t=${String(t).padStart(4)}  inside=${s.ig}g/${s.iu}u  outside_u=${s.ou}  H=${H===Infinity?'inf':H.toFixed(1)}  g2u=${stats.g2u} u2g=${stats.u2g} denied=${stats.denied} spent=${stats.spent} failopen=${stats.ungatedPass}`);
       hist.push({t,...s,H});
     }
   }
