@@ -267,7 +267,7 @@ const chshMax = (bi) => {
                      + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
   const TR = 200;
   const outc = [0, 0, 0, 0];
-  let swapped = 0, residBad = 0, nE = 0;
+  let swapped = 0, residBad = 0, nE = 0, adMeet = 0, adMeetBad = 0;
   let smMin = 99, sf3Min = 99;
   const Esum = Array.from({ length: 13 }, () => new Float64Array(13));
   for (let tr = 0; tr < TR; tr++) {
@@ -279,6 +279,12 @@ const chshMax = (bi) => {
     for (let t = 0; t < 24; t++) {
       B._bravais_tick(0);
       if (did < 0 && B._bravais_last_bsm() >= 0) did = t;
+      // antipodal wrap: A,D co-occupy post-swap only — every crossing
+      // must be same-bond (b1!=b2 guard under live fire)
+      if (wk(0, 0) === wk(3, 0) && wk(0, 1) === wk(3, 1) && wk(0, 2) === wk(3, 2)) {
+        adMeet++;
+        if (did < 0 || wk(0, 7) < 0 || wk(0, 7) !== wk(3, 7)) adMeetBad++;
+      }
       if (did >= 0 && B._bravais_last_bsm() === 3) {
         const s = B._bravais_chsh4(wk(0, 7), ...QUAD0); if (s < sf3Min) sf3Min = s;
       }
@@ -294,8 +300,9 @@ const chshMax = (bi) => {
     if (l0 !== ledger()) residBad++;
   }
   const ok6a = swapped === TR && outc.every(c => c >= 30)
-            && smMin > 2.82 && sf3Min > 2.82 && residBad === 0;
-  console.log(`cert6a heralded swap:  swapped=${swapped}/${TR}  k={${outc}}  S_maxMin=${smMin.toFixed(4)}  S_fix(k3)Min=${sf3Min.toFixed(4)}  residBad=${residBad}  ${ok6a ? 'PASS' : 'FAIL'}`);
+            && smMin > 2.82 && sf3Min > 2.82 && residBad === 0
+            && adMeet > 0 && adMeetBad === 0;
+  console.log(`cert6a heralded swap:  swapped=${swapped}/${TR}  k={${outc}}  S_maxMin=${smMin.toFixed(4)}  S_fix(k3)Min=${sf3Min.toFixed(4)}  residBad=${residBad}  adMeet=${adMeet}(bad=${adMeetBad})  ${ok6a ? 'PASS' : 'FAIL'}`);
 
   let sun = 0;
   for (let a0 = 0; a0 < 13; a0++) for (let a1 = 0; a1 < 13; a1++)

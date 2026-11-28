@@ -1062,7 +1062,7 @@ channels + `bondTab` singlet, mass debited onto the wings).
 | thermo demon | finite bath: 111 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
 | Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
 | contact exchange | co-occupancy mint (M3): spin-0 **S_fix=2.8284** every tick; raw **S_max=2.8284** w/ S_fix dips; ΔF=−e control **S_max=2.0000** — no counterfeit |
-| Bell swap | co-occupancy BSM (M4): 4 outcomes **{50,50,49,51}**/200, every branch **S_max=2.8284**, Ψ⁻ pins **S_fix=2.8284**; herald-blind **S_uncond=0.0283** |
+| Bell swap | co-occupancy BSM (M4): 4 outcomes **{50,50,49,51}**/200, every branch **S_max=2.8284**, Ψ⁻ pins **S_fix=2.8284**; herald-blind **S_uncond=0.0283**; antipodal A,D crossings all same-bond (**adMeet=400, bad=0**) |
 
 **M2 physics (sealed kinetic ledger):** `ke` is the primary conserved
 register (1:1 heat units) — never recomputed as `p²/2m`, so no integer
@@ -1119,7 +1119,8 @@ the odd slot), contracted against all four Bell projectors
 `Psi_AD^(k) = M (K^(k))* N` with branch weights `p_k = ||Psi^(k)||_F^2`.
 One herald `k in {Phi+,Phi-,Psi+,Psi-}` is rolled from `{p_k}` via the
 engine `rf()`, `Psi^(k)` normalized and stored in a `bondTab` slot
-linking the never-meeting outer wings A,D; B,C return to `bond=-1` and
+linking the outer wings A,D (which never meet as separate pairs); B,C
+return to `bond=-1` and
 the two consumed bonds recycle via an `active` flag on `Bond` (slot
 reuse — no `MAXBOND` leak).  Same-bond re-collision (wings of one pair
 wrapping the torus) is skipped by a `b1 != b2` guard.  Zero energy
@@ -1128,7 +1129,15 @@ moves, so `resid == 0` holds through the swap.
 Geometry: pair1 `(A,B)` decays at (4,5,5), pair2 `(C,D)` at (12,13,5),
 both `cA=1` — inner wings B,C collide head-on at (8,9,5) at t=6 (the
 same deterministic-hop rendezvous as cert5), outer wings A,D recede on
-the wrap rail.  cert6a (200 trials): swap fires 200/200, outcome counts
+the wrap rail.  Antipodal subtlety (Gemini audit): A,D DO co-occupy —
+at (0,1,5) on the swap tick itself (wi=3's move, an instant AFTER
+wi=2's B,C swap linked them) and again at (8,9,5) ~t18 — but every
+crossing is post-bond and same-bond, so they never meet as separate
+pairs.  cert6a counts the crossings (`adMeet>0`, 400 over 200 trials)
+and asserts each is guarded (`adMeetBad==0`) — the `b1!=b2` guard is
+exercised under live fire, not just assumed.
+
+cert6a (200 trials): swap fires 200/200, outcome counts
 `{50,50,49,51}` — `p_k` is exactly 1/4 per branch for two-singlets
 input and the sampled distribution matches; EVERY branch lands a
 maximally entangled A,D pair (`S_maxMin=2.8284`), and the k=3 (Psi-)

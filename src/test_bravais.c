@@ -332,15 +332,18 @@ int main(int argc,char**argv){
 
   // ================= cert 6: M4-Bell entanglement swap =================
   // Two decay pairs on the y-x==1 diagonal: inner wings B,C collide at
-  // (8,9,5); the BSM transfers the bond to outer wings A,D.  Outer wings
-  // on the wrap rail re-collide at h=4/h=12 but the b1!=b2 guard blocks
-  // re-swaps.  Heralded: all 4 outcomes ~uniform, each -> S_max=2.8284;
+  // (8,9,5); the BSM transfers the bond to outer wings A,D.  The outer
+  // wings DO co-occupy on the antipodal wrap rail (t=6 at (0,1,5) and
+  // ~t18 back at (8,9,5)) — but always post-swap, on the SAME swapped
+  // bond: they never meet as separate pairs, and every crossing is a
+  // live-fire exercise of the b1!=b2 guard (adMeet>0, adMeetBad==0).
+  // Heralded: all 4 outcomes ~uniform, each -> S_max=2.8284;
   // herald-blind: E_ab averages to 0 (no signaling without the 2-bit
   // herald).  Separable input -> separable output (anti-counterfeit).
   {
     const int QUAD0[4]={0,1,3,4};
     const int TR=200;
-    int outc[4]={0},swapped=0,residBad=0;
+    int outc[4]={0},swapped=0,residBad=0,adMeet=0,adMeetBad=0;
     double smMin=99,sf3Min=99,Esum[13][13];int nE=0;
     memset(Esum,0,sizeof Esum);
     for(int tr=0;tr<TR;tr++){
@@ -353,6 +356,13 @@ int main(int argc,char**argv){
       for(int t=0;t<24;t++){
         bravais_tick(0);
         if(did<0&&bravais_last_bsm()>=0)did=t;
+        // antipodal wrap: A,D DO co-occupy — first at the swap tick
+        // itself (wi=3's move, post-swap) then at (8,9,5) ~t18.  Every
+        // co-occupancy must be same-bond (the b1!=b2 guard under live
+        // fire) — they never meet as separate pairs.
+        if(w[0].x==w[3].x&&w[0].y==w[3].y&&w[0].z==w[3].z){
+          adMeet++;
+          if(did<0||w[0].bond<0||w[0].bond!=w[3].bond)adMeetBad++;}
         if(did>=0&&bravais_last_bsm()==3){
           double s=bravais_chsh(w[0].bond,QUAD0);if(s<sf3Min)sf3Min=s;}
       }
@@ -368,11 +378,15 @@ int main(int argc,char**argv){
     }
     // cert6a: swap fires every trial, outcomes ~uniform, every branch
     // maximally entangled, Psi- branch pins S_fix on canonical quad.
+    // adMeet counts the antipodal A,D wrap co-occupancies — every one
+    // must be a post-swap same-bond crossing (guard exercised, never
+    // a separate-pair meeting).
     int ok6a=(swapped==TR&&outc[0]>=30&&outc[1]>=30&&outc[2]>=30&&outc[3]>=30
-              &&smMin>2.82&&sf3Min>2.82&&residBad==0);
-    printf("cert6a heralded swap:  swapped=%d/%d  k={%d,%d,%d,%d}  S_maxMin=%.4f  S_fix(k3)Min=%.4f  residBad=%d  %s\n",
+              &&smMin>2.82&&sf3Min>2.82&&residBad==0
+              &&adMeet>0&&adMeetBad==0);
+    printf("cert6a heralded swap:  swapped=%d/%d  k={%d,%d,%d,%d}  S_maxMin=%.4f  S_fix(k3)Min=%.4f  residBad=%d  adMeet=%d(bad=%d)  %s\n",
       swapped,TR,outc[0],outc[1],outc[2],outc[3],smMin,sf3Min,residBad,
-      ok6a?"PASS":"FAIL");
+      adMeet,adMeetBad,ok6a?"PASS":"FAIL");
 
     // cert6b: herald-blind no-signaling — ensemble-averaged correlator
     // must wash to ~0; S_uncond <= 0.25.

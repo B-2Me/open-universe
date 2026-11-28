@@ -19,7 +19,9 @@
  *   SWAP — cert6 live: two decay pairs on the same diagonal rail.  The
  *     inner wings meet head-on at (8,9,5); a Bell-state measurement
  *     heralds one of {Phi+,Phi-,Psi+,Psi-} and re-bonds the OUTER wings
- *     A<->D — which never meet.  Psi- heralds pin S_fix at 2.8284.
+ *     A<->D — which never meet as separate pairs (their antipodal wrap
+ *     crossings are always post-swap, guarded by b1!=b2).  Psi- heralds
+ *     pin S_fix at 2.8284.
  *   LEDGER — mass*8+heat+drained+ke vs init+injected: user actions are
  *     boundary work and are metered into `injected`; the resid stays 0.
  *
@@ -483,7 +485,7 @@ export async function initDiracSimulator(root, opts = {}) {
         st.bsm = wasm._bravais_last_bsm();
         st.bond = wasm._bravais_walker_get(0, 7);   // wing-A's new handle
         st.pulse = 90;
-        say(`BSM herald ${BELL[st.bsm]} — A,D bonded without ever meeting`
+        say(`BSM herald ${BELL[st.bsm]} — A,D bonded; they never met as separate pairs`
             + (st.bsm === 3 ? ' (Ψ⁻ — S_fix pins at 2.8284)' : ''), 6000);
       }
       st.sHist.push(st.bond >= 0

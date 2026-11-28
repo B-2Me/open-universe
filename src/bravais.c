@@ -422,6 +422,9 @@ static int swap_contact(int wiB,int wiC){
 // wings' current frame spinors (C=0 by construction).
 int bravais_bond_product(int ai,int bi){
   if(ai<0||ai>=NWK||bi<0||bi>=NWK||ai==bi)return -1;
+  if(WK[ai].bond>=0)BOND[WK[ai].bond].active=0;
+  if(WK[bi].bond>=0&&WK[bi].bond!=WK[ai].bond)
+    BOND[WK[bi].bond].active=0;
   int slot=bond_alloc();if(slot<0)return -1;
   float sa[4],sb[4];spinor_of(WK[ai].F,sa);spinor_of(WK[bi].F,sb);
   Bond*bd=&BOND[slot];
