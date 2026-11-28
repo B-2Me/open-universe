@@ -515,3 +515,42 @@ coherent transport = the joint state.  What remains outside every
 measured mechanism: minting the pair WITHOUT a gate — i.e.
 emergence of the joint state from vacuum dynamics rather than an
 applied isometry.
+
+## Arm H: the emergence test — dynamics mints the pair (rel-link-8.mjs)
+
+Class I's sqrt-SWAP is not an authored gate: V(phi) =
+exp(i(phi/2)(SWAP-I)) is continuous-time Heisenberg exchange, the
+UNIQUE 2O-covariant nearest-neighbor interaction (sigma_i·sigma_j
+= 2 SWAP - I).  This arm tests whether the emergence gap is
+dynamical or representational.
+
+A. exchange collision |01> under H=sigma.sigma for contact time tau:
+   U(tau)=e^{it}(cos2t I - i sin2t SWAP); measured C(tau)=|sin 4tau|
+   exactly -> C=1.0000 at tau=pi/8.  The singlet is minted by a
+   single collision, unauthored.
+
+B. the representation boundary — identical collision, two engines:
+   per-site registers (project to marginals): S_proj <= 1.9142
+   (drops to 0.0000 at C=1 — the marginal of a maximally-entangled
+   state is I/2, leaving NO joint information per site);
+   joint-sector bond kept: S_joint reaches 2.8284 at tau=pi/8.
+   The boundary between S<=2 and S=2sqrt2 is representational,
+   not dynamical — measured, not argued.
+
+C. corridor arm — blind S_ensemble vs transport structure
+   (independent spatial paths, engineered vs random holonomy,
+   TR=2000, canonical-singlet mint):
+   matched corridor u_A=u_B: S_ensemble = 2.8284 AT EVERY T
+   (mean sep 0 -> 7.9 links) — the singlet's u x u invariance
+   delivers blind, untracked Tsirelson across arbitrary separation
+   on parallel-transport lanes.
+   disordered corridor: S_ensemble collapses to 0.06-0.39 —
+   ensemble mixing is real when holonomies differ.
+
+EMERGENCE VERDICT: the substrate needs exactly two things it does
+not currently have — (1) a collision event that triggers exchange
+   (the 2O-covariant 2-body term exists uniquely; the engine has
+   no Γ6-wave collision channel yet), and (2) a data structure
+   that keeps the joint sector alive afterward (a sparse pair-bond
+   ledger, not per-site NodeState).  Everything else — the
+   alphabet, the corridors, the readout — is measured working.
