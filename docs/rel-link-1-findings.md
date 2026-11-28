@@ -1230,3 +1230,80 @@ matter — the demon's conversion rate is fuel-limited, not
 capacity-limited.  Sweeping interior-cut deny against seeded
 outside-u concentration gives the full work->concentration curve
 in the same harness.
+
+
+---
+
+## rel-link-14 — O_h^D spectral defect scattering (bravais-6)
+
+`script/rellink/rel-link-14.mjs` (`--cell=ABCD` `--trials` `RL_SEED`)
+
+The gauged wave sector promoted to the full parity group: each site
+carries a parity bispinor Psi_x = (psi_g, psi_u) in C^2 x C^2
+(real-8).  Vacuum edges transport U_6(g_c) (x) I_2; defect CUT edges
+(the rel-link-13 x+0.5 convention) transport U_6(g_c) (x) tau_x —
+a parity swap on crossing.
+
+### The gauge caveat (verified, drives the design)
+
+In the psi_± = (psi_g ± psi_u)/sqrt2 basis every edge is +1 on
+psi_+ and ±1 on psi_-, so a cut-set that is a COBOUNDARY is pure
+gauge (flip psi_- sign on one side).  Physical content needs:
+(a) odd seams around a closed cycle — genuine Z2 holonomy; or
+(b) a NON-COMMUTING barrier V·|u><u| ([tau_x, |u><u|] != 0): the
+sign-flip that gauges the cut away maps V_u -> V_g on one side —
+a different operator, so cut-vs-barrier ORDER is physical.
+
+### Results
+
+A. Shell + 13-site ball (real-8, exact eig):
+   flat: rel-link-1's gauged ladder doubled exactly (each complex
+   degeneracy x2 — the g/u copy).
+   hemisphere coboundary cut: spectrum IDENTICAL, max|d|=0.00e+0
+   on both shell and ball — the gauge-away claim verified bitwise.
+   +V_u=2 on the x<0 hemisphere: every doubled cluster splits —
+   48/96 real modes shift, u-sector sees the barrier, g-sector
+   untouched.  Parity splitting is real where [tau_x, P_u] != 0.
+
+B. Thin torus (8x2x2 even-sublattice, 128 real dims):
+   0 vs 1 seam: max|d_spec| = 2.165 — Z2 flux is REAL.
+   0 vs 2 seams: max|d_spec| = 0.00e+0 — P^2=e restored.
+   Strong cert: spec(L8, 1 seam) = spec(L_+) u spec(L_-twisted)
+   to 5.2e-14 — the +-sector decomposition is exact.
+
+C. Slab scattering (16x4x4, drain boundaries, alpha=0.15, T=1500;
+   R+T+residual = 1.000 per run):
+   config                g-incident              u-incident
+   flat                  R_g .492 T_g .487       R_u .492 T_u .487
+   bare cut@7.5          R_g .492 T_u .487       R_u .492 T_g .487
+   V_u@7 only            R_g .492 T_g .487       R_u .546 T_u .428
+   [V_u@7|cut@7.5]       R_g .492 T_u .487       R_u .546 T_g .428
+   [cut@6.5|V_u@7]       R_g .546 T_u .428       R_u .491 T_g .486
+   Reading: the bare cut converts with reflection IDENTICAL to
+   flat (gaugeable — no genuine scattering).  V_u only touches u.
+   Composites give the walker diode in wave language: [V_u|cut]
+   transmits g->u freely but u must tunnel the barrier then
+   converts; [cut|V_u] transmits u->g freely but g is blocked
+   (convert -> barrier -> reconvert -> R_g).  V_u=2 is a SOFT
+   barrier (~0.43 tunnel transmission), so the blocked species
+   leaks ~43% rather than 0 — a partial wave diode.
+
+D. Cavity [cut4.5 V_u@5 ... V_u@11 cut11.5] FFT at interior
+   u-probe vs open-slab control: 17 sharp peaks vs 12, with new
+   discrete lines (1.019, 1.068, 1.129, 1.203, 1.289, 1.350, ...)
+   — the confined interior hosts a reshaped discrete spectrum.
+
+### Reading
+
+- The wave sector confirms the walker mechanics at the level of
+  unitary scattering: species diodes are real but SOFT at finite
+  barrier height (V_u=2 gives ~0.43 tunnel transmission, not 0 —
+  the walker's hard exclusion is the V -> infinity limit).
+- bravais-4's "[U|D] transmits g->u, blocks u" maps exactly:
+  [V_u|cut] T(g->u)=0.487 vs T(u->u)=0 (all u output is
+  converted input).
+- A bare PE cut is a converter, not a scatterer — reflection
+  changes only when the cut is stacked with the non-commuting
+  barrier or closes a loop (Z2 flux).  Consistent with the
+  walker picture where P^2=e makes isolated defects
+  thermodynamically invisible.
