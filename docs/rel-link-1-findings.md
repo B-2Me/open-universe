@@ -1309,8 +1309,9 @@ D. Cavity probe (u-component FFT at interior x=8): the {4.5,11.5}
 
 - The wave sector confirms the walker mechanics at the level of
   unitary scattering: species diodes are real but SOFT at finite
-  barrier height (V_u=2 gives ~0.43 tunnel transmission, not 0 —
-  the walker's hard exclusion is the V -> infinity limit).
+  barrier height (blocked-species T = 0.887 at V_u=2, 0.170 at
+  V_u=12, 0.010 at V_u=48 — the walker's hard exclusion is the
+  V -> infinity limit).
 - bravais-4's "[U|D] transmits g->u, blocks u" maps exactly:
   [V_u|cut] transmits incident-g as output-u at the flat rate
   while incident-u output is ~all converted g (T_u ~0 at
