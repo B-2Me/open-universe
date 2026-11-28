@@ -1417,3 +1417,82 @@ So the honest asymmetry is narrower: every process is present
 gap is in what the engine can register, not in its laws — and
 whether that gap is fundamental or merely descriptive is what
 the ledger/emergence program is trying to find out.
+
+
+## qVacSpec power law — spectral channels bend the spectrum, not the exponent (vacspec-power.mjs)
+
+Stiff-thermostat bath (uniform H re-seeded every 4t, floor=128
+rate=8) at H = {256..8192}, measuring minted-nu flux (ev51/tick),
+mint rate (ev10/tick), and the in-flight nu histogram.  All four
+arms hold mint rate pinned at 255.2/tick — P(h) tracks nu_emit
+verbatim, so the power law is entirely the emitted-quantum
+envelope:
+
+  spec=0  (point map nu=h>>3):  alpha=1.01 — exactly P ~ h
+    below the h=2040 ceiling; frac255 10%->30% and P saturates
+    ~65081 flat once the u8 register clamps (Pattern-1 wall,
+    quantified not assumed).
+  spec=15 (derived floor walk, mean nu=h/floor): alpha=0.78 —
+    SUB-LINEAR.  nu_emit grows 2.99->46 over the same 32x h.
+  spec=47 (+bit5, sum-of-3-walks nu^2 mode density): alpha=0.84,
+    nu_emit to 130.6.  Count-peak pinned at nu=1 (geometric
+    majority) but the ENERGY peak nu.P(nu) migrates 5->255 —
+    the Wien-analog structure: a peaked spectrum whose maximum
+    moves with temperature.
+  spec=63 (+bit4 (1+n) Bose bunching): alpha=0.85 — bunching
+    redistributes the mode occupation but does not bend the
+    exponent (stimulated joins recycle existing nu).
+
+Wien ratios nu_peakE/h ~= 0.02-0.03 under the mode-density arms
+(vs nature's 2.82 — off by two orders, expected: h is a heat
+ledger register, not a thermodynamic T).  Verdict: the qVacSpec
+channels generate the right SPECTRAL SHAPES (nu^2 peak,
+stimulated joining) but the power law stays sub-linear-unity —
+no Stefan-Boltzmann regime anywhere; the blackbody gap
+characterized precisely.
+
+
+## sigma(nu,b) — a two-bin bump at the line, an energy tail, no mode resonance (spectro-xsec.mjs)
+
+xsec.mjs's P_int|arr=1.00 flat at b=0 saturated the geometric
+channel; this pass sweeps nu = {22..46 step2, 80, 150} at
+b = {0, 1.41, 2.83, 4.24} with a tagged probe and a vacuum
+blank.  The tag is packetGen=255 (causal depth propagates as
+max() through hops/merges; ambient photons sit shallow — probe
+and self-emission separate cleanly even AT nu=34; packetBorn
+fails, the engine restamps it to qTick in transit).
+
+Blank-corrected interaction excess P_tgt - P_blk, b=0:
+
+  nu:   22   24   26   28   30   32   34   36   38   40   42   44   46   80  150
+  dP:  .00  .25  .33 -.14 -.03  .61  .67 -.16  .04 -.23 -.36  .07  .04  .83  .27
+
+  * A two-bin bump bracketing geo_gap: {32,34} at +0.61/+0.67
+    against +-0.3 blank noise elsewhere — the resonance exists
+    but is a broad geometric shoulder, not a delta peak.
+  * nu=80 exceeds the line (+0.83) and nu=150 stays positive
+    (+0.27): capture is ENERGY-dependent, not frequency-
+    matched.  dHeat scales with nu (+24/+29 at 80/150 vs ~5
+    near the line) — "absorption" is the probe thermalizing
+    into the object's heat bath.
+  * Grazing lanes (b>=1.41): no nu structure above blank floor
+    — the bump is a head-on phenomenon; the interaction needs
+    cell overlap, not mode overlap.
+  * pump=0 == pump=1 row-for-row: sigma is insensitive to the
+    ~20% gap drift — a mode-matched channel would have
+    inherited the drift linewidth; a geometric one doesn't.
+  * ev17 = 0 in all 480 cells: incoming quanta never trigger
+    stimulated clones — the object's emission is self-driven.
+  * dm=0, dw=0 in all cells: "absorbed" never lands in mass or
+    winding registers — it goes to heat only.
+
+Verdict: the object's reaction matrix is geometric capture +
+thermalization, with a modest line-frequency shoulder.  The
+mode-resonance hypothesis (delta absorption at nu == geo_gap)
+is falsified at this precision; what survives is a broad
+head-on bump plus an energy-proportional tail.
+
+Harness traps recorded in the file header: moore26_init floors
+dims to pow2 (N=24 silently ran 16^3 — guard added), and
+mass/winding/heat are u16 registers (u8 heap reads silently
+read garbage — use the getters).
