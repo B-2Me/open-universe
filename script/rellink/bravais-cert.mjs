@@ -64,14 +64,16 @@ let pass = 0;
   }
   // M2: decay + seal wall -> live KE->heat thermalization inside the audit
   B._bravais_setmass(2, 3, 3, 64); init += 64 * 8;
-  B._bravais_setwall(4, 3, 3, 2); B._bravais_setwall(4, 4, 3, 2);
+  B._bravais_setwall(4, 5, 3, 2);            // ON wing-A's y-x==1 diagonal
   B._bravais_decay(2, 3, 3, 0);
   for (let t = 0; t < 200; t++) B._bravais_tick(0);
   const tot = B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
             + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
   const resid = init - tot;
-  console.log(`cert1 sealed ledger: init=${init} mass*8+heat+drained+ke=${tot} resid=${resid}  ${resid === 0 ? 'PASS' : 'FAIL'}`);
-  if (resid === 0) pass++;
+  const thermo = B._bravais_ledger_get(3) === 0;   // BOTH wings: ch1 wraps
+                                          // the torus into the same wall (64->0)
+  console.log(`cert1 sealed ledger: init=${init} mass*8+heat+drained+ke=${tot} resid=${resid} ke=${B._bravais_ledger_get(3)}  ${(resid === 0 && thermo) ? 'PASS' : 'FAIL'}`);
+  if (resid === 0 && thermo) pass++;
 }
 
 // ================= cert 2: O_h^D geometry =================

@@ -1037,13 +1037,13 @@ demon verdict stands in both; only the cost MODEL differs.
 
 The audited JS results above compiled into a sealed C kernel — clean-room,
 not a `moore26.c` fork: `NodeState` is four registers (`mass`, `heat`,
-`wall`, `head`), each walker carries `x,y,z,F,prevC,mom,mass,bond` (~12 B),
+`wall`, `head`), each walker carries `x,y,z,F,prevC,dir,mass,ke,acc,bond` (~24 B),
 and the group sector lives in procedurally-built `2O`/`O_h^D` Cayley
 tables (`BVCAY[96][96]`, flat lift `BVG[c]=GAUGE[c]<<1`).
 
 **Carried invariants:** link-resident `PE` cuts (exact `P²=e`), contact
 exclusion (`ΔF=+e` blocks), `parityU` walls, exact-integer thermo core
-(`mass*8+heat+drained` sealed), link-local heat-funded demon (Carnot
+(`mass*8+heat+drained+ke` sealed), link-local heat-funded demon (Carnot
 gradient across the *crossed link's own endpoints* is the fuel register),
 inertial kinematics (`dir` channel + sealed `ke` register + 16.16
 fractional accumulator — hop rate from exact relativistic

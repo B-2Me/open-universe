@@ -91,7 +91,7 @@ int main(int argc,char**argv){
     // exercise carried mass + KE: decay, then a seal wall forces
     // live KE->heat thermalization mid-run
     bravais_setmass(2,3,3,64);init+=(int64_t)64*8;
-    bravais_setwall(4,3,3,2);bravais_setwall(4,4,3,2);
+    bravais_setwall(4,5,3,2);                 // ON wing-A's y-x==1 diagonal
     bravais_decay(2,3,3,0);
     for(int t=0;t<200;t++)bravais_tick(0);
     int64_t led[4];bravais_ledger(led);
