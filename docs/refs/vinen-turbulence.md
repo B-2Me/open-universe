@@ -5,7 +5,7 @@
 Bose-Einstein Condensation", Phys. Rev. Lett. **137**, 193403 (2026).
 Cavendish Laboratory, Cambridge. DOI: 10.1103/lywd-gjg9.
 [PDF](/library/vinen-turbulence_lywd-gjg9.pdf) ·
-[Extracted text](/library/lywd-gjg9-extracted.md)*
+[Extracted text](/library/lywd-gjg9-extracted.txt)*
 
 ## What was measured
 

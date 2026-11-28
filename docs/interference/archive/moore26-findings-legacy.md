@@ -454,7 +454,7 @@ bifurcation knob, not a dial.
 
 ## Radiation
 
-- Bend luminosity: threshold onset `<rate 2`, scales `326→1787`
+- Bend luminosity: threshold onset `&lt;rate 2`, scales `326→1787`
   at `rate 2→8`, saturates `1853` with `dd` washout at `rate 16`
 - Overdrive doesn't break the knot — it bloats (`vol +100%`),
   direction washes out, structure survives
@@ -895,7 +895,7 @@ the node phase toward their born-ops, weighted by nu — the TIQM
 clock torque (derived, not an authored amplitude factor). Required
 incip TTL ~24 so a multi-component cloud exists at all.
 
-CW two-arm sweep, corr=<oA*oB> vs dphi=nu*16, 80-tick windows:
+CW two-arm sweep, corr=&lt;oA*oB> vs dphi=nu*16, 80-tick windows:
   torque=4:  dphi=128 -> -0.20 | dphi=0 -> +0.08
   torque=0:  dphi=128 -> -0.21 | dphi=0 -> +0.09   (identical)
 
@@ -1154,7 +1154,7 @@ WARM BATH (nu~30, lambda~8.5 cells — geometric shadowing regime):
   d=4: depletion 4.1%   d=8: 1.2%   d=12: 2.8%
   non-monotonic, near the no-plate baseline (23.85/width)
 
-COLD LONG-LAMBDA BATH (nu~4, lambda~64 cells — mode regime d<lambda):
+COLD LONG-LAMBDA BATH (nu~4, lambda~64 cells — mode regime d&lt;lambda):
   d=4: 0.5%   d=8: 0.3%   d=12: -0.1%   — flat null
 
 VERDICT: no measurable Casimir-like depletion in either regime.
@@ -2186,7 +2186,7 @@ speed) which re-deposits on landing.
 — pay=min(k,|p|) on the launch axis, exhaust carries implicit
 momentum, landing re-deposits. Recondensed knot identical under
 both laws (conservation through the wave now consistent).
-Shortfall when |p|<k documented — can't spend drive it lacks.
+Shortfall when |p|&lt;k documented — can't spend drive it lacks.
 
 **Topographic wake (measured):** under the law, each hop writes
 winding+1 on the crossed conduit's transit-direction member — the
@@ -5147,7 +5147,7 @@ carries a mixed-frequency inventory, like a parton distribution.
 - The bound ring carries persistent angular momentum: L_z = -3896
   measured, maintained 60+t — chirality is a conserved record.
 - ISOTROPIC tangent seeding still self-organizes: random tangents
-  collapse to the bound radius <r>=3.9 with a coherent net L
+  collapse to the bound radius &lt;r>=3.9 with a coherent net L
   (~4400 -> 3200, stable direction). This is the substrate's
   "why planar orbits" answer: radial trajectories hit the core or
   escape; tangential trajectories persist. The bound fraction IS
@@ -5814,7 +5814,7 @@ below. Mass-dependent resonance bands — an artifact, not a
 spectrum. Fixed both call sites: `(rand&255)<(ed>>2)` honors the
 intended /1024 law with the real 8-bit draw and saturates
 naturally at ed>=1024. All other masked draws audited clean —
-their RHS is bounded tuners (qReflect,qLens,dens<=255, occ<qSat).
+their RHS is bounded tuners (qReflect,qLens,dens<=255, occ&lt;qSat).
 Secondary find in the same audit: emission costs Newton III
 recoil — every emitted packet pays mass-- -> massFlight[c^1]++,
 which lands at catch-sites or annihilates to radiation. That
@@ -6088,7 +6088,7 @@ The two mechanics changes landed: (a) p follows the moved mass
 fraction k/m on every hop — now ALWAYS proportional (the legacy
 full-p handoff is gone; qPackPress keeps only its conduit dep
 deposit); (b) hop probability = |p|*255/mass, saturating at the
-transport rate. Consequence: massive bodies reach v<<c under
+transport rate. Consequence: massive bodies reach v<&lt;c under
 finite drive (v=p/m*c as the transport rule), only saturated
 p sits at c; +p/-p mergers cancel — inelastic collision.
 
@@ -6132,7 +6132,7 @@ p decays quadratically 64->21->11->8 while hopping ever rarer
 (8*255/2048<1) and the lump parks mid-grid at (25,27) — four
 cells short of the wall — for 3000+ ticks. Ledger exact to
 the end: p_residual 8 + ev73 56 = 64. So the fraction-per-
-crossing tax can never drain the last momentum (tax<p for
+crossing tax can never drain the last momentum (tax&lt;p for
 p<2^VISC anyway) but the lattice's own velocity quantum can:
 below |p|*255/m = 1 there is no resolvable hop, and a frozen
 body keeps a residual "rest momentum" p_floor ~ m/255 — which
@@ -7480,7 +7480,7 @@ construction, nothing to converge TO. The fix follows the same
 pattern that gave qBathEq its fixed point: replace the register-map
 with a unit-step process. qVacSpec rebuilds emitted nu one ledger
 unit at a time — the unit IS the action quantum (the step size) —
-each unit continuing with odds p = h*254/(h+K), K = 1<<qVacSpec.
+each unit continuing with odds p = h*254/(h+K), K = 1<&lt;qVacSpec.
 K is the ONE authored constant in the law (the bath-emission
 coupling — the ħ/k_B-role). P(nu) comes out geometric: a real
 Boltzmann-like spectrum whose scale is bath-set, funded by the

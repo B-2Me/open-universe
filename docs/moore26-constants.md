@@ -4,7 +4,7 @@ audio: /audio/moore26-constants.mp3
 ---
 
 <ClientOnly>
-  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+  &lt;StickyAudioPlayer :audioSrc="$frontmatter.audio" />
 </ClientOnly>
 
 # Moore26 Constants Catalog
@@ -247,7 +247,7 @@ translations live in [Nature → Substrate](/nature-translation).
 | photoevaporation | node mass -1 per confirm (64->63) | debited from node mass; massless can't eject | inline node |
 | spectral impedance | line~mass>>2; mass=1000 -> line~252 > nu_max 127 | heavy structure reflects ordinary quanta | inline node |
 | hop wear | winding+1 on transit member per hop | 31 worn channels per 60t coast | inline node |
-| launch debit | pay=min(k,|p|) on launch axis | never binds: k~p>>2<p, winding path unreachable | inline node |
+| launch debit | pay=min(k,|p|) on launch axis | never binds: k~p>>2&lt;p, winding path unreachable | inline node |
 | beam shadow | ~6% downstream attenuation (203/217) | nu=140 beam, 4000-mass knot, 50t | inline node |
 | surf speed | ~1 cell/tick, knot rides beam front | radiation sailing, mass conserved | inline node |
 | wake shielding | downstream knot 100% shadowed -> sweep-merge (m=8000) | two knots in series on beam | inline node |
@@ -298,7 +298,7 @@ translations live in [Nature → Substrate](/nature-translation).
 | Le Sage drift from mutual shadow (1-node bodies, fog bath) | **below noise** at 400t — real per-quantum but ~100x diluted isotropically; needs scale |
 | knot hop-rate on its own worn rail | **null** — identical trajectory virgin vs pre-worn; rail selectivity acts on flux spectrum only |
 | standing flame from a directional feed | **negative** — fed knots surf or disperse; the persistent locus is the collision SITE (heat spot), not a knot |
-| launch shortfall (drive-reservoir starvation) | **vacuous** — p-driven launch self-funds (k<p always); winding-driven path unreachable under current gates |
+| launch shortfall (drive-reservoir starvation) | **vacuous** — p-driven launch self-funds (k&lt;p always); winding-driven path unreachable under current gates |
 | Casimir-like effect | **null x2** — inert vacuum (unseeded); seeded bath shows no gap depletion in shadowing OR long-lambda regimes (d=4-12, <=0.5% vs noise) — mechanism diagnosed: volumetric sources + radiative equilibrium + ballistic packets = no boundary-shaped spectrum |
 
 | wall strain-stall (breach-counter order) | **null at this scale** — record-only deposits correct/conserving (no charge-jam, flux identical to baseline) but stall=16 never bites: ~5 escaper transits across ~80 conduit faces can't charge any wall to threshold before the wire stabilizes at 7 cells |
@@ -401,7 +401,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | constituent count null | bound ring lump count is congestion-driven: cnt=8/40 -> one coherent ring; cnt=120 -> 50-78 fragments. No stable constituent number | orbit.mjs + inline clump census |
 | mixed-nu bound object | ring seeded nu=32/64/96 keeps all three peaks 60+t (blend harmonics ~52-55) — orbiting packets preserve quantum identity, no intra-cloud thermalization | orbit.mjs nu census |
 | persistent circulation | bound ring carries L_z=-3896 sustained 60+t; antiparallel channel imbalance 920:401, 1155:266 — directed flow, not soup | orbit.mjs channel census |
-| orbital order from isotropy | random-tangent shell seeding collapses to <r>=3.9 with coherent net L~4400->3200: radial trajectories die at the core, tangential persist — the bound fraction IS the circulating fraction | orbit.mjs isotropic arm |
+| orbital order from isotropy | random-tangent shell seeding collapses to &lt;r>=3.9 with coherent net L~4400->3200: radial trajectories die at the core, tangential persist — the bound fraction IS the circulating fraction | orbit.mjs isotropic arm |
 | T_eff non-monotonic | occupation slope: T_eff=10.0 @ h=2000, 7.9 @ h=4000 (32^3) — ladder ensemble adapts with mass, T leaks into structure | inline T_eff sweep |
 | evaporation->line transition | emitted spectrum (r>4): h=1000 -> soft tail peak nu~4-5 slope -0.108; h=3000 -> LINE at nu=16-18 = ladder gap | the fm thermometer is spectral shape, not slope — evaporation vs characteristic emission | inline evaporation probe |
 | emission-line law | line photon escapes only for 4*mass < loop_winding < 8*mass; emitted nu = geo_gap = (weakest_committed_w>>2)*2/L^2 | spectro.mjs, res_emit=1 |
@@ -509,7 +509,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | qBathEq cold immunity | T=0: zero events, lanes frozen at seed (300/512 unchanged over 900t) | cold arm | batheq |
 | sealed-bath timescale | unheated bath dies on the −1/128 drain (33.5M→2M in 600t) before lanes converge — pinning needs a maintained reservoir | closed arm | batheq |
 | heat pool forgetting | bath self-boils to just below vac_floor then goes dark: 3 nu spectra × 2 powers + seed H=1024 ALL converge to h≈61 @ vac_rate=8 — forgets spectrum shape AND power. Emitted nu = delta(h>>3): a point map, NOT a Planck distribution | thermal-forget.mjs, 600t feed + 300t quiet | forget |
-| qVacSpec spectral law | emitted nu built in unit steps, continue-odds p=h·254/(h+K), K=1<<qVacSpec → geometric P(nu), bath-set scale. THE unit is the action quantum; K the ONE authored constant | src/moore26.c re-emission block | spectral |
+| qVacSpec spectral law | emitted nu built in unit steps, continue-odds p=h·254/(h+K), K=1<&lt;qVacSpec → geometric P(nu), bath-set scale. THE unit is the action quantum; K the ONE authored constant | src/moore26.c re-emission block | spectral |
 | spectral envelope (measured) | H=2048 K=256: mean=5.8-5.9, log-linear decay 7698/2264/1629/1194/673/492 per 4-nu bin — IDENTICAL to ~0.1% across 3 input spectra + pure pool (feed absorbed to ~25/3000 survivors) | thermostat bath, vac_rate=8 | spectral-forget.mjs |
 | point-map control | delta at ~250, 9999/9999 in spike, 0 envelope; ev51=313M vs spectral 12.4M (~25x gentler) | same bath, vacSpec=0 | spectral-forget.mjs |
 | qVacSpec=15 derived law | continue-odds (h−vacFloor)/h — floor IS the coupling, zero new constants. Predicted mean = h/floor; measured in-flight 13.0 @H=2048 (pred 16), 19.9 @H=4096 (pred 32) — tracks after ~0.7 survival attenuation | thermostat bath | derived-spec arm |
