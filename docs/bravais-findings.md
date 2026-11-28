@@ -1223,3 +1223,76 @@ cert7 results (7/7 native + wasm, identical):
 New scalar exports: `bravais_gauge_mode`, `bravais_link_flip`,
 `bravais_link_get`, `bravais_visons`; `bravais_ledger`/`_ledger_get`
 now 5-column (gaugeE at index 4).
+
+
+---
+
+## M5 phenomenology — Bell-gauge decoupling, wake-surfing, vison annealing
+
+`script/rellink/bravais-gauge.mjs` (wasm, rev 6c4ea9f+)
+
+### ARM A — Bell pair across a defect corridor (wing-A rail, decay mint)
+
+| arm | parFlips | wing-A ke | S_fix range | S_max |
+|---|---|---|---|---|
+| A1 read-only PE transit (mode 0, 4 painted links) | 4 | 32 (untouched) | **2.8284 – 2.8284** | 2.8284 |
+| A2 backreact excite (mode 1, fresh links) | 0 | 32→0 parked @t1 | 2.8284 → **0.0000** | 2.8284 |
+| A3 backreact heal (mode 1, 4 painted rings) | 4 | +32/ring then re-spent → 0 @t11 | 2.8284 → **0.0000** | 2.8284 |
+
+- **Prediction confirmed**: PE is central in O_h^D — a read-only
+  defect flips species parity on transit with ZERO spinor dephasing
+  (A1: 4 parity flips, S_fix pinned 2.8284).  Gauge defects change
+  WHAT a walker is (g/u), not what its spinor says.
+- **Gauge-recoil dephasing is real and needs no wall**: A2's wing
+  parks on its first fresh-link write; the free wing keeps
+  transporting and S_fix drifts through 1.4142 all the way to 0 —
+  deeper than the wall-stall snapshot because the park is permanent
+  and the observation window is longer.  S_max stays 2.8284 in every
+  arm: basis drift (lockstep loss), never decoherence.
+- **A3 is the closed loop on a Bell pair**: heal-harvest (+32/ring)
+  accelerates the wing, breaks dn=0, and the harvested ke re-excites
+  fresh links downstream until the tank empties — the matter↔gauge
+  exchange loop running on an entangled entity.
+
+### ARM B — wake-surf cross-section (writer ke=64 → 2 rings; surfer ke=16)
+
+| dir / lateral offset | peak ke | parFlips | net |
+|---|---|---|---|
+| co-prop on-axis (off=0) | **80** | 2 | +64 harvested, then re-spent on fresh links (ke 80→16, 8 new visons) |
+| co-prop off=1..3 | 16 | 0 | zero interaction |
+| counter-prop on-axis (off=0) | **80** | 2 | identical — healing is direction-blind (mirrored bits) |
+| counter-prop off=1..3 | 16 | 0 | zero interaction |
+
+**The wake is exactly one rail wide.**  A vison corridor is a
+link-addressable medium: only walkers whose trajectory shares the
+defected edges exchange energy/parity; a single (1,-1,0) perpendicular
+step is already outside the cross-section.  Direction doesn't matter
+— co-prop and counter-prop surfers harvest identically because the
+defect bit is mirrored on both endpoints.
+
+### ARM C — ergodic vison annealing (12-flip cluster, v0=28)
+
+| rho (ergodic walkers) | n_v trajectory | t_half |
+|---|---|---|
+| 0 | 28 forever (frozen — no spontaneous decay) | >300 |
+| 8 | 28→24 in 300t | >300 |
+| 24 | 28→12, t_half=255 | 255 |
+| 48 | 28→16 plateau | >300 |
+
+**The anneal plateaus at a kinetic-selection floor, not a thermal
+one.**  Ergodic walkers sit at ke=0, so a link can only toggle when
+dE <= 0 — i.e. v_before >= 2 (v=2 is a free flip, v>=3 heals into
+site heat).  Defected links stranded at v_before = 1 (cost +16) or
+v_before = 0 (+32) are absorbing for the ergodic gas — the residue
+(~12-16 visons here) is a **threshold-pinned floor set by the
+cluster's local frustration topology**, not Boltzmann
+n_v ~ exp(-4E_v/T).  Higher rho anneals FASTER to the floor but
+cannot go below it; the v=2 free channel lets the residue slosh
+around the floor rather than freeze to a unique state.
+
+**Thermal-excitation arm (honest negative)**: T=32768 bath, zero
+walkers, 200 ticks — 0 visons minted.  The heat -> gauge_E channel
+is CLOSED: backreaction is matter-keyed (walker ke), and heat alone
+cannot write geometry.  The one-way direction is
+ke -> vison -> (ke|heat); there is no thermal route back into the
+gauge field.
