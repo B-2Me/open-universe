@@ -975,3 +975,49 @@ from either interface as a CONTACT trigger; a full
 mint->separate->audit cycle needs an externally supplied recoil
 or a different launch geometry that deflects (angled-launch
 launcher remains the open seed problem).
+
+### chiral-collide --geo=cross — the perpendicular crossing + native ev76 mint
+
+SUBLATTICE RULE (new engine mechanics): walker members must sit
+on the ODD x+y+z FCC sublattice — edge connectivity lives on one
+parity.  Members on even-sum sites never launch (parked drain
+~11/tick).  With C=32 even: cx+cy must be odd.  (18,18) and
+bsh=±1 (cx=17/19 for a y-elongated triad) all parked — the rule
+confirmed on three independent broken seeds.
+
+ROTATED SEED: a y-elongated triad (members cx,cy-2/0/+2, conduits
+cy±1) DOES cruise on momentum pair 4 — the perpendicular axis.
+Pair-4 dir=+1 moves the body toward the crossing as designed.
+The earlier glance failure was the unrotated x-triad on pair 4.
+
+CROSS RESULTS (par=same, parcore on; A pair3 +{1,1,0} from
+(18,19), B pair4 y-elongated, timed crossing ~t=13):
+  bsh=0:  ev76 x3 transient (t=13-15), MINT at t=13.  B escapes
+    CLEANLY on its perpendicular lane (17/17 post-contact hops);
+    A stalls — only 3 hops in 17 ticks, members tangled on
+    co-landed crossing debris (tracker mA inflates on merged
+    cells).  sep regrows 2.1 -> 19.3.  Partial separation:
+    one intact receding wing, one degraded.
+  bsh=2:  ev76 x1, MINT at t=13, then BOUND COMPOSITE — the two
+    triads co-land into a fused 6-member body that CO-MOVES
+    (sep locked 0.9, combined mass ~1070, both "moving" every
+    tick).  A new contact state: fuse-cruise, not fuse-freeze.
+  bsh=-2: ev76=0 — tangled pass-through.  sep dips to 1.1 then
+    regrows to 9.1; co-landing at the crossing scrambles member
+    provenance without firing the refusal.
+  Mint trigger verified: in every arm where both wings launch
+    and refusal fires, mint lands at first ev76 tick; post-mint
+    S_max = 2.8284 held through the entire window — the joint
+    sector survives real contact.  S_fix shows the expected
+    parity/channel structure under one-sided transport.
+
+VERDICT: the ev76-triggered native mint is PROVEN — a real
+engine contact event can fire the ledger allocation.  But the
+clean 1-tick transient -> intact-separation scenario does not
+materialize: two 5-cell-wide triads crossing at 90deg always
+tangle (co-landed debris stall, bound composite, or zero-refusal
+tangled pass).  Mint -> separate -> audit is mechanically closed
+on the trigger side; WING INTEGRITY post-crossing is the open
+problem — thinner bodies or a gap-aligned pass geometry are the
+next candidates.  Contact menu adds a sixth state: the bound
+composite (perpendicular co-landing of same-sign triads).
