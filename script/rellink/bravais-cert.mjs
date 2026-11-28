@@ -1,8 +1,10 @@
 // bravais-cert.mjs — WASM parity cert for Engine v2.
-// Runs the exact four gate certs from src/test_bravais.c against the
+// Runs the exact five gate certs from src/test_bravais.c against the
 // compiled createBravais module: sealed ledger resid=0, 0/1152
 // link-defect geometry, heat-funded demon transient + isothermal
-// control, and the decay-minted Bell corridor S_fix=2.8284.
+// control, the decay-minted Bell corridor S_fix=2.8284, and the M3
+// contact-exchange mint (spin-0 vs raw vs perpendicular vs dF=-e
+// anti-counterfeit control).
 //   node script/rellink/bravais-cert.mjs
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -190,5 +192,67 @@ function seedOutsideU(b, n) {
   if (ok4) pass++;
 }
 
-console.log(`\n=== ${pass}/4 certs PASS (wasm) ===`);
-process.exit(pass === 4 ? 0 : 1);
+// ================= cert 5: native contact exchange (M3) =================
+const chshMax = (bi) => {
+  let best = 0;
+  for (let a0 = 0; a0 < 13; a0++) for (let a1 = 0; a1 < 13; a1++)
+  for (let b0 = 0; b0 < 13; b0++) for (let b1 = 0; b1 < 13; b1++) {
+    const s = Math.abs(B._bravais_Eab(bi, a0, b0) + B._bravais_Eab(bi, a0, b1)
+                     + B._bravais_Eab(bi, a1, b0) - B._bravais_Eab(bi, a1, b1));
+    if (s > best) best = s;
+  }
+  return best;
+};
+{
+  const QUAD0 = [0, 1, 3, 4];
+  const wk = (i, f) => B._bravais_walker_get(i, f);
+  const ledger = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
+                     + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
+  const arm = (mode, bx, by, bz, bF, bdir) => {
+    B._bravais_init(N, N, N, 7);
+    B._bravais_exch_mode(mode);
+    const a = B._bravais_seed_walker(4, 5, 5, 0);
+    const b = B._bravais_seed_walker(bx, by, bz, bF);
+    B._bravais_wset(a, 5, 0); B._bravais_wset(a, 6, 12); B._bravais_wset(a, 8, 32);
+    B._bravais_wset(b, 5, bdir); B._bravais_wset(b, 6, 12); B._bravais_wset(b, 8, 32);
+    const l0 = ledger();
+    let minted = -1, sfMin = 99, sfMax = 0, smMin = 99, smMax = 0;
+    for (let t = 0; t < 24; t++) {
+      B._bravais_tick(0);
+      if (minted < 0 && wk(b, 7) >= 0) minted = t;
+      if (minted >= 0) {
+        const s = B._bravais_chsh4(wk(a, 7), ...QUAD0);
+        if (s < sfMin) sfMin = s;
+        if (s > sfMax) sfMax = s;
+        if (t % 4 === 0) {
+          const sm = chshMax(wk(a, 7));
+          if (sm < smMin) smMin = sm;
+          if (sm > smMax) smMax = sm;
+        }
+      }
+    }
+    return { minted, sfMin, sfMax, smMin, smMax, resid: l0 - ledger(), a };
+  };
+
+  const rA = arm(2, 12, 13, 5, 8, 1);
+  const ok5a = rA.minted > 0 && rA.sfMin > 2.82 && rA.resid === 0;
+  console.log(`cert5a head-on spin-0: mint@t=${rA.minted} S_fix[${rA.sfMin.toFixed(4)},${rA.sfMax.toFixed(4)}] resid=${rA.resid}  ${ok5a ? 'PASS' : 'FAIL'}`);
+
+  const rB = arm(1, 12, 13, 5, 8, 1);
+  const ok5b = rB.minted > 0 && rB.smMin > 2.80 && rB.sfMin < 2.4 && rB.resid === 0;
+  console.log(`cert5b head-on raw:      mint@t=${rB.minted} S_fixMin=${rB.sfMin.toFixed(4)} S_maxMin=${rB.smMin.toFixed(4)} resid=${rB.resid}  ${ok5b ? 'PASS' : 'FAIL'}`);
+
+  const rC = arm(2, 4, 13, 5, 8, 2);
+  const ok5c = rC.minted > 0 && rC.smMin > 2.80 && rC.sfMax - rC.sfMin > 0.5 && rC.resid === 0;
+  console.log(`cert5c perpendicular:    mint@t=${rC.minted} S_fix[${rC.sfMin.toFixed(4)},${rC.sfMax.toFixed(4)}] S_maxMin=${rC.smMin.toFixed(4)} resid=${rC.resid}  ${ok5c ? 'PASS' : 'FAIL'}`);
+
+  const rD = arm(1, 12, 13, 5, 2, 1);
+  const ok5d = rD.minted > 0 && rD.smMax < 2.001;
+  console.log(`cert5d dF=-e control:    mint@t=${rD.minted} S_max=${rD.smMax.toFixed(4)} (expect <=2.001 — no counterfeit)  ${ok5d ? 'PASS' : 'FAIL'}`);
+
+  B._bravais_exch_mode(0);
+  if (ok5a && ok5b && ok5c && ok5d) pass++;
+}
+
+console.log(`\n=== ${pass}/5 certs PASS (wasm) ===`);
+process.exit(pass === 5 ? 0 : 1);

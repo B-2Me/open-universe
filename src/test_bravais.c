@@ -22,6 +22,8 @@ void bravais_heat_range(int,int,int);
 void bravais_setheat(int,int,int,int);
 int bravais_siteheat(int,int,int);
 void bravais_tick(int);
+void bravais_exch_mode(int);
+void bravais_wset(int,int,int);
 int  bravais_decay(int,int,int,int);
 int32_t bravais_convert(int,int,int,int32_t);
 void bravais_setmass(int,int,int,int);
@@ -41,6 +43,15 @@ typedef struct{uint8_t x,y,z,F;int8_t prevC,dir;int16_t mass;int32_t ke;
 const Walker*bravais_walkers(void);
 
 static int N=16;
+// CHSH argmax over the 13-axis alphabet (S_max readout)
+static double chsh_max(int bi){
+  double best=0;
+  for(int a0=0;a0<13;a0++)for(int a1=0;a1<13;a1++)
+  for(int b0=0;b0<13;b0++)for(int b1=0;b1<13;b1++){
+    double s=fabs(bravais_Eab(bi,a0,b0)+bravais_Eab(bi,a0,b1)
+                 +bravais_Eab(bi,a1,b0)-bravais_Eab(bi,a1,b1));
+    if(s>best)best=s;}
+  return best;}
 static void seed_range_u(int n,int x0,int x1){
   int placed=0,tries=0;
   while(placed<n&&tries++<10000){
@@ -219,6 +230,97 @@ int main(int argc,char**argv){
     if(ok4)pass++;
   }
 
-  printf("\n=== %d/4 certs PASS ===\n",pass);
-  return pass==4?0:1;
+  // ================= cert 5: native contact exchange (M3) =================
+  // Head-on pair on the y-x==1 diagonal meeting at (8,9,5): identical
+  // accumulator schedule -> synchronous hops -> co-occupancy mint on
+  // the second arriver.  F at mint = seed F (g^4=e over 4 hops).
+  {
+    const int QUAD0[4]={0,1,3,4};
+    int64_t l0[4],l1[4];
+    // arm A: orthogonal frames (F=0 vs F=8 -> |01>), spin-0 projected
+    bravais_init(N,N,N,7);bravais_exch_mode(2);
+    int a=bravais_seed_walker(4,5,5,0),b=bravais_seed_walker(12,13,5,8);
+    bravais_wset(a,5,0);bravais_wset(a,6,12);bravais_wset(a,8,32);
+    bravais_wset(b,5,1);bravais_wset(b,6,12);bravais_wset(b,8,32);
+    bravais_ledger(l0);
+    const Walker*w=bravais_walkers();
+    int minted=-1;double sfMin=99,sfMax=0;
+    for(int t=0;t<24;t++){
+      bravais_tick(0);
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0){double s=bravais_chsh(w[a].bond,QUAD0);
+        if(s<sfMin)sfMin=s;
+        if(s>sfMax)sfMax=s;}
+    }
+    bravais_ledger(l1);
+    int64_t resA=(l0[0]*8+l0[1]+l0[2]+l0[3])-(l1[0]*8+l1[1]+l1[2]+l1[3]);
+    int ok5a=(minted>0&&sfMin>2.82&&resA==0);
+    printf("cert5a head-on spin-0: mint@t=%d S_fix[%.4f,%.4f] resid=%lld  %s\n",
+      minted,sfMin,sfMax,(long long)resA,ok5a?"PASS":"FAIL");
+
+    // arm B: same geometry, raw exchange -> 50/50 sector mix
+    bravais_init(N,N,N,7);bravais_exch_mode(1);
+    a=bravais_seed_walker(4,5,5,0);b=bravais_seed_walker(12,13,5,8);
+    bravais_wset(a,5,0);bravais_wset(a,6,12);bravais_wset(a,8,32);
+    bravais_wset(b,5,1);bravais_wset(b,6,12);bravais_wset(b,8,32);
+    bravais_ledger(l0);w=bravais_walkers();
+    minted=-1;sfMin=99;double smMin=99;
+    for(int t=0;t<24;t++){
+      bravais_tick(0);
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0){double s=bravais_chsh(w[a].bond,QUAD0);
+        if(s<sfMin)sfMin=s;
+        if(t%4==0){double sm=chsh_max(w[a].bond);if(sm<smMin)smMin=sm;}}
+    }
+    bravais_ledger(l1);
+    int64_t resB=(l0[0]*8+l0[1]+l0[2]+l0[3])-(l1[0]*8+l1[1]+l1[2]+l1[3]);
+    int ok5b=(minted>0&&smMin>2.80&&sfMin<2.4&&resB==0);
+    printf("cert5b head-on raw:      mint@t=%d S_fixMin=%.4f S_maxMin=%.4f resid=%lld  %s\n",
+      minted,sfMin,smMin,(long long)resB,ok5b?"PASS":"FAIL");
+
+    // arm C: perpendicular crossing ch0 vs ch2 -> diverging rails
+    bravais_init(N,N,N,7);bravais_exch_mode(2);
+    a=bravais_seed_walker(4,5,5,0);b=bravais_seed_walker(4,13,5,8);
+    bravais_wset(a,5,0);bravais_wset(a,6,12);bravais_wset(a,8,32);
+    bravais_wset(b,5,2);bravais_wset(b,6,12);bravais_wset(b,8,32);
+    bravais_ledger(l0);w=bravais_walkers();
+    minted=-1;sfMin=99;sfMax=0;smMin=99;
+    for(int t=0;t<24;t++){
+      bravais_tick(0);
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0){double s=bravais_chsh(w[a].bond,QUAD0);
+        if(s<sfMin)sfMin=s;
+        if(s>sfMax)sfMax=s;
+        if(t%4==0){double sm=chsh_max(w[a].bond);if(sm<smMin)smMin=sm;}}
+    }
+    bravais_ledger(l1);
+    int64_t resC=(l0[0]*8+l0[1]+l0[2]+l0[3])-(l1[0]*8+l1[1]+l1[2]+l1[3]);
+    int ok5c=(minted>0&&smMin>2.80&&sfMax-sfMin>0.5&&resC==0);
+    printf("cert5c perpendicular:    mint@t=%d S_fix[%.4f,%.4f] S_maxMin=%.4f resid=%lld  %s\n",
+      minted,sfMin,sfMax,smMin,(long long)resC,ok5c?"PASS":"FAIL");
+
+    // arm D: anti-counterfeit control — dF=-e same-ray pair, mode 1.
+    // Mint must FIRE (contact happened) but the SWAP-symmetric product
+    // is separable: S_max <= 2.
+    bravais_init(N,N,N,7);bravais_exch_mode(1);
+    a=bravais_seed_walker(4,5,5,0);b=bravais_seed_walker(12,13,5,2);
+    bravais_wset(a,5,0);bravais_wset(a,6,12);bravais_wset(a,8,32);
+    bravais_wset(b,5,1);bravais_wset(b,6,12);bravais_wset(b,8,32);
+    w=bravais_walkers();
+    minted=-1;double smD=0;
+    for(int t=0;t<24;t++){
+      bravais_tick(0);
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0&&t%4==0){double sm=chsh_max(w[a].bond);if(sm>smD)smD=sm;}
+    }
+    int ok5d=(minted>0&&smD<2.001);
+    printf("cert5d dF=-e control:    mint@t=%d S_max=%.4f (expect <=2.001 — no counterfeit)  %s\n",
+      minted,smD,ok5d?"PASS":"FAIL");
+
+    bravais_exch_mode(0);
+    if(ok5a&&ok5b&&ok5c&&ok5d)pass++;
+  }
+
+  printf("\n=== %d/5 certs PASS ===\n",pass);
+  return pass==5?0:1;
 }

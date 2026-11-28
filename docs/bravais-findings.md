@@ -1085,3 +1085,25 @@ and `createBravais` wired in `src/build.sh` →
 `docs/public/wasm/belt/`.  `cert3a` hardened to `iuPeak>24 &&
 iu<iuPeak` (active enrichment above the seed, then fail-open decay)
 and `cert1` exercises carried walker mass through a live decay.
+
+
+**M3 — native contact exchange (`EXCH_MODE`, cert5, 5/5 certs):**
+Two unbonded walkers co-occupying a site mint a `bondTab` pair from
+the frame-read spinor `|psi(F)> = U6(F>>1)|0>` — `walker_phase` fires
+the mint on the *second arriver*; both wings keep `dir`/`ke`/`acc`
+and separate shear-free (single-site O_h^D entities — the moore26
+triad-shear failure is structurally absent).  Modes: 0=off
+(bit-identical legacy), 1=raw `U(tau=pi/8)` Heisenberg exchange
+(50/50 sector mix), 2=spin-0 projection (canonical singlet — the
+conserved-S^2 selection moore26 got from fracture).  cert5 arms:
+head-on orthogonal frames mint at t=6 — spin-0 locks `S_fix=2.8284`
+every tick; raw holds `S_max=2.8284` while `S_fix` dips to 0
+(triplet half rotates under the corridor's (U_g x U_-g));
+perpendicular crossing holds `S_max=2.8284` with deterministic
+period-oscillating `S_fix` (the JS diverging-rails signature, now
+native).  Anti-counterfeit control: `dF=-e` arrivals carry the SAME
+ray (`U6(-g)=-U6(g)`) — product is SWAP-symmetric triplet, exchange
+leaves it separable at `S_max=2.0000` exactly — no counterfeit
+entanglement minted.  `resid=0` throughout (exchange moves zero
+mass/ke).  Bit-identical native<->wasm including mint tick.  New
+scalar exports: `bravais_exch_mode`, `bravais_wset`.

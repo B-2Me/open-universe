@@ -98,6 +98,7 @@ static Walker*WK=NULL;
 static int NWK,NWKMAX;
 static int64_t DRAINED;
 static int64_t DENIED,G2U,U2G,SPENT,FAILOPEN;
+static int EXCH_MODE=0;              // 0 off | 1 raw exchange | 2 spin-0
 
 // cuts on x+0.5 seams: seam s = boundary between x=s and x=s+1
 #define MAXCUT 8
@@ -115,6 +116,7 @@ static double rf(void){return (xr()>>11)*(1.0/9007199254740992.0);}
 typedef struct{float psi[8];int32_t a,b;}Bond;   // [re,im]x4
 static Bond BOND[MAXBOND];
 static int NBOND;
+static int mint_contact(int ai,int bi);
 
 // complex 2x2 ops (u6 spinor rep)
 static void u6(int g,float M[8]){
@@ -254,7 +256,13 @@ static void walker_phase(int biasMilli){(void)biasMilli;
      w->prevC=c^1;
      if(w->bond>=0){                       // wing transport u6(g_c)
        Bond*b=&BOND[w->bond];
-       apply_u6(b,GAUGE[c],b->a==wi?0:1);}}
+       apply_u6(b,GAUGE[c],b->a==wi?0:1);}
+     // M3: contact exchange — the arriver mints with the first
+     // unbonded occupant.  Single-site O_h^D walkers mint and pass
+     // through with zero shear (dir/ke/acc untouched).
+     if(EXCH_MODE&&w->bond<0)
+       for(int o=grid[k2].head;o>=0;o=WK[o].next)
+         if(o!=wi&&WK[o].bond<0){mint_contact(o,wi);break;}}
     continue;
     denied:
       // inelastic thermalization: lost kinetic books 1:1 into local
@@ -282,6 +290,59 @@ int32_t bravais_convert(int x,int y,int z,int32_t dm){
 }
 void bravais_setmass(int x,int y,int z,int m){grid[IDX(x,y,z)].mass=m;}
 int32_t bravais_sitemass(int x,int y,int z){return grid[IDX(x,y,z)].mass;}
+
+// ---------- M3: native contact exchange mint ----------
+// An unbonded walker landing on a site occupied by another unbonded
+// walker (past the DeltaF=+e exclusion) mints a bondTab pair.  The
+// Gamma6 spinor is read natively off the frame: |psi(F)> = U6(F>>1)|0>.
+// Conjugate-sheet arrivals (dF=-e) carry the SAME ray up to sign ->
+// the product is SWAP-symmetric (triplet sector), exchange leaves it
+// separable: the built-in anti-counterfeit control.
+static void spinor_of(int F,float s[4]){
+  const double*q=EL[F>>1];
+  s[0]=(float)q[0];s[1]=(float)q[1];
+  s[2]=(float)-q[2];s[3]=(float)q[3];
+}
+static int mint_contact(int ai,int bi){
+  if(NBOND>=MAXBOND)return -1;
+  Walker*A=&WK[ai],*B=&WK[bi];
+  float sa[4],sb[4];spinor_of(A->F,sa);spinor_of(B->F,sb);
+  float psi[8]={0};
+  if(EXCH_MODE==2){
+    // spin-0 projection: singlet weight s = <psi-|a b>
+    float sr=(sa[0]*sb[2]-sa[1]*sb[3])-(sa[2]*sb[0]-sa[3]*sb[1]);
+    float si=(sa[0]*sb[3]+sa[1]*sb[2])-(sa[2]*sb[1]+sa[3]*sb[0]);
+    if(sr*sr+si*si<1e-6f)return -1;       // no singlet sector to mint
+    psi[2]=0.70710678f;psi[4]=-0.70710678f;
+  }else{
+    // raw U(tau=pi/8) Heisenberg exchange, global phase dropped:
+    //   psi'[ij] = (a_i b_j - i a_j b_i)/sqrt2
+    const float IS=0.70710678f;
+    for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+      float t1r=sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1];
+      float t1i=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j];
+      float p2r=sa[2*j]*sb[2*i]-sa[2*j+1]*sb[2*i+1];
+      float p2i=sa[2*j]*sb[2*i+1]+sa[2*j+1]*sb[2*i];
+      psi[2*(i*2+j)]  =(t1r+p2i)*IS;
+      psi[2*(i*2+j)+1]=(t1i-p2r)*IS;
+    }
+  }
+  Bond*bd=&BOND[NBOND];
+  memcpy(bd->psi,psi,sizeof psi);
+  bd->a=ai;bd->b=bi;A->bond=B->bond=NBOND;
+  return NBOND++;
+}
+void bravais_exch_mode(int m){EXCH_MODE=m;}
+// debug/cert walker-field writer (scalar ABI)
+void bravais_wset(int i,int field,int v){
+  if(i<0||i>=NWK)return;
+  Walker*w=&WK[i];
+  switch(field){
+    case 3:w->F=(uint8_t)v;break; case 5:w->dir=(int8_t)v;break;
+    case 6:w->mass=(int16_t)v;break; case 8:w->ke=v;break;
+    case 9:w->acc=(uint32_t)v;break;
+  }
+}
 
 // ---------- native conjugate pair-birth (decay mint) ----------
 // A site holding >= MPAIR mass decays into a DeltaF=-e doublet:

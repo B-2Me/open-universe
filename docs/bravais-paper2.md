@@ -606,6 +606,23 @@ trajectories bit-identical):
 | $O_h^D$ geometry | **0/1152** out-and-back; square→−e, square²→+e |
 | funded demon | finite bath: 117 refusals, inside-u peak 30, fail-open; isothermal: **0** denials |
 | Bell corridor | $S_{\rm fix} = 2.8284$ sub-luminally incl. torus lap; wall stall → $\Delta\mathrm{heat} = 32$, $S \to 1.4142$ |
+| contact exchange | co-occupancy mint (M3): spin-0 arm $S_{\rm fix} = 2.8284$ every tick; raw arm $S_{\max} = 2.8284$ w/ $S_{\rm fix}$ dipping to 0; perpendicular arm period-oscillating $S_{\rm fix}$ at constant $S_{\max}$; $\Delta F=-e$ control $S_{\max} = 2.0000$ — no counterfeit |
+
+The M3 mint is **triggered, not debited**: an unbonded walker landing
+on a site holding another unbonded walker (past the $\Delta F=+e$
+exclusion) mints a `bondTab` pair from the product spinor — read
+natively off the frames as $|\psi(F)\rangle = U_6(F{\gg}1)|0\rangle$.
+Mode 1 applies raw $U(\tau=\pi/8)$ exchange (the measured 50/50
+sector mix); mode 2 projects onto the singlet — the conserved-$S^2$
+selection that moore26 obtained from fracture. Both wings keep
+`dir`/`ke`/`acc` and separate with zero shear — the triad failure
+that defeated every moore26 crossing geometry is structural absence
+here, because a walker *is* a single-site $O_h^D$ entity. The
+$\Delta F=-e$ arm is the anti-counterfeit control: conjugate arrivals
+carry the *same ray* up to sign, the product is SWAP-symmetric
+(triplet sector), exchange leaves it separable at $S_{\max}=2.0000$
+exactly — the channel mints only genuine orthogonal-frame
+entanglement.
 
 **Dirac's Belt** mounts the kernel in the browser (WASM,
 `createBravais`, scalar-only ABI, `gitrev` provenance stamp): two
@@ -616,17 +633,18 @@ wall, watch $S_{\rm fix}$ and the parity clock run live).
 
 ### Open items carried forward
 
-- **Mint emergence in compiled code**: the C kernel mints pairs by
-  debit (`bravais_decay`), not by triggered exchange — the
-  ev76-refusal contact trigger and the packet-bath bridging
-  offer remain the two measured-but-unported channels.
-- **Spin-0 sector selection**: exchange mints a 50/50
-  singlet–triplet mixture; the canonical singlet needs a
-  conserved-$S^2$ selection mechanism (fracture supplies it on
-  moore26; the C equivalent is open).
-- **Entity provenance under contact**: member-level tracking
-  survives unfused bodies; the tangle problem at perpendicular
-  crossings is measured but unsolved.
+- **Mint emergence in compiled code** — *closed (M3, cert5)*:
+  co-occupancy now triggers exchange natively (`bravais_exch_mode`),
+  spin-0 projection supplies the conserved-$S^2$ sector selection,
+  and the $\Delta F=-e$ same-ray control certifies no counterfeit
+  entanglement. The packet-bath bridging offer stays closed by
+  measurement — packets are 1-hop offers, wrong topology for
+  coherent A↔B exchange (bravais findings, `dca13c9` arm).
+- **Entity provenance under contact** — *closed in the C kernel*:
+  single-site $O_h^D$ walkers mint and separate shear-free with
+  identity by construction (`bondTab` handles). The moore26
+  triad-shear tangle that motivated the question is a property of
+  multi-cell entities on that substrate, not of the kernel.
 - **Calibration**: no dimensionful anchors claimed — the
   kinematics is exact in lattice units; the `E_0 = 8·m` ratio is
   an authored constant awaiting a second independent scale.
@@ -657,7 +675,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 | 5.2 | diode spectra; 24/24 trap; osmotic ~10× (site defects); link-defect 0/1152 (rel-link-13) | `rel-link-12.mjs`, `rel-link-13.mjs` | bravais findings §12/§13 |
 | 5.3 | gated-cut demon 83–86%; funded fuel-transient; ergodic $r{=}\infty$ → 0g/48u | `rel-link-13.mjs`, `rel-link-15.mjs` | bravais findings §13/§15 |
 | 6 | coboundary 0.00e+0; seam 2.165/5.2e-14; straddle 0.731; symplectic 1.000000; $T_{\rm blocked}$ 0.887→0.010 | `rel-link-14.mjs` | bravais findings §14 |
-| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth | `src/test_bravais.c`, `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666` |
+| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$ | `src/test_bravais.c` (cert5), `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, M3 |
 
 *Build discipline:* `src/bravais.c` compiles to native
 (`gcc -O2`, `test_bravais.c`) and WASM (`createBravais` via

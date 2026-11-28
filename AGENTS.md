@@ -105,7 +105,7 @@ docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
   dual painted-mask BFS — knot allegiance is load-time provenance, the
   6-byte node has no ID register. Run:
   `node script/collide.mjs --config=config/collide-matrix.json`.
-  Results → logs/collide-<name>.json + collide-results.json.
+  Results → logs/collide-&lt;name&gt;.json + collide-results.json.
 - `script/vtk.mjs` — shared sparse VTK exporter (ASCII POLYDATA point
   cloud, live cells only): quanta / tension / painted (1=A, 2=B, 0
   accreted) / flow_vector (spin port → unit FCC vector). Wire with
