@@ -1377,7 +1377,9 @@ catch it.
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
-each row is a measured/observable difference:
+each row is a measured/observable difference. Left column =
+what the observed phenomenology requires of any adequate
+description (not a claim about nature's internal ontology):
 
   internal state space: continuous spinor, +-1 along ANY axis
     vs binary Z2 chirality, no projective axis
@@ -1398,9 +1400,16 @@ each row is a measured/observable difference:
   flavor: 3 families, CKM mixing, complex delta_CP
     vs one real asym dial — rate phenomenology only
 
-The deviations collapse to one root cause: nature's internal
-states are continuous and orientable; ours are binary. Every row
-above is discreteness of internal state space or of spacetime —
-not missing processes. The processes are all present (pair
-production, arbitration, ledger, phase evolution); the gap is
-registers, not laws.
+The deviations share one shape: every adequate *description* of
+the observations demands continuous internal registers —
+orientable spinor axes, foliation-free simultaneity, continuous
+spectra — while the engine's are binary and integer-quantized.
+Whether nature itself carries continuous registers is exactly
+the open question this substrate probes (measured outcomes are
+always discrete clicks; continuity is a property of the
+formalism, not an observed fact — like the continuity of time).
+So the honest asymmetry is narrower: every process is present
+(pair production, arbitration, ledger, phase evolution); the
+gap is in what the engine can register, not in its laws — and
+whether that gap is fundamental or merely descriptive is what
+the ledger/emergence program is trying to find out.
