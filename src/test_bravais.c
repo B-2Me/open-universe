@@ -29,7 +29,7 @@ double bravais_chsh(int,const int*);
 void bravais_ledger(int64_t*);
 int  bravais_census(int,int,int);
 void bravais_stats(int64_t*);
-int64_t bravais_stat_get(int);
+double bravais_stat_get(int);
 const char*bravais_gitrev(void);
 int  bravais_nwk(void);
 uint8_t bravais_bmul(int,int);
@@ -171,7 +171,7 @@ int main(int argc,char**argv){
     bravais_stats(st);
     long denied=st[0];
     printf("cert3b isothermal control: denied=%ld (expect 0 — no gradient, no work)  %s\n",
-      denied,denied==0?"PASS":"FAIL");
+      (long long)denied,denied==0?"PASS":"FAIL");
     if(armA&&denied==0)pass++;                   // cert3 = both arms
   }
 

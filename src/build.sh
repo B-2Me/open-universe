@@ -866,6 +866,7 @@ if emcc bravais.c   -DGIT_REV=\"$BRAVAIS_REV\"   -O3   -s WASM=1   -s MODULARIZE
     '_bravais_decay',
     '_bravais_Eab',
     '_bravais_chsh',
+    '_bravais_chsh4',
     '_bravais_census',
     '_bravais_nwk',
     '_bravais_walker_get',

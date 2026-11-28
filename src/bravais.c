@@ -99,7 +99,7 @@ typedef struct {
 static Walker*WK=NULL;
 static int NWK,NWKMAX;
 static int64_t DRAINED;
-static long DENIED,G2U,U2G,SPENT,FAILOPEN;
+static int64_t DENIED,G2U,U2G,SPENT,FAILOPEN;
 
 // cuts on x+0.5 seams: seam s = boundary between x=s and x=s+1
 #define MAXCUT 8
@@ -304,6 +304,8 @@ double bravais_Eab(int bi,int a,int b){
 double bravais_chsh(int bi,const int quad[4]){
   return fabs(bravais_Eab(bi,quad[0],quad[2])+bravais_Eab(bi,quad[0],quad[3])
              +bravais_Eab(bi,quad[1],quad[2])-bravais_Eab(bi,quad[1],quad[3]));}
+double bravais_chsh4(int bi,int a0,int a1,int b0,int b1){
+  const int q[4]={a0,a1,b0,b1};return bravais_chsh(bi,q);}
 
 // ---------- audits ----------
 void bravais_ledger(int64_t out[3]){         // mass, heat, drained
@@ -327,8 +329,8 @@ int bravais_walker_get(int i,int field){
   }
   return -1;}
 void bravais_stats(int64_t out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
-int64_t bravais_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
-  return (i>=0&&i<5)?v[i]:-1;}
+double bravais_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
+  return (i>=0&&i<5)?(double)v[i]:-1;}
 double bravais_ledger_get(int what){int64_t l[3];bravais_ledger(l);
   return (what>=0&&what<3)?(double)l[what]:0.0;}
 void bravais_setheat(int x,int y,int z,int T){grid[IDX(x,y,z)].heat=T;}
