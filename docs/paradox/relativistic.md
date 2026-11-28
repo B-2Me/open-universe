@@ -80,7 +80,7 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 *   **Gravity (General Relativity):** A massive body is a dense tension knot. A node adjacent to it is bombarded by extreme relational data, acting like a computational DDoS attack. The local grid must dedicate massive bandwidth simply to resolve the crushing environmental tension, starving the internal processing budget.
 *   Time didn't "stretch" like a fabric. The internal actualization rate of the object simply dropped because its finite processing bandwidth was maxed out fighting gravity or routing data.
 
-*   **Substrate grounding (prototype measurement, since retracted):** continuous intermediate velocities (0 < v < 1) need mesoscale multi-speed channels, but the substrate enforces the extreme binary boundary of the vector budget ($C_{\max}^2 = C_s^2 + C_i^2$) exactly: on the single-spin engine, free flux allocated 100% of bandwidth to spatial translation (v=1, no internal clock), while bound breathers allocated 100% to internal cycling (τ=4, v=0).
+*   **Substrate grounding (prototype measurement, since retracted):** continuous intermediate velocities (0 < v < 1) need mesoscale multi-speed channels, but the substrate enforces the extreme binary boundary of the vector budget ($C_{\max}^2 = C_s^2 + C_i^2$) exactly: on the single-spin engine, free flux allocated 100% of bandwidth to spatial translation (v=1, no internal clock), while bound breathers allocated 100% to internal cycling (τ=4, v=0). On `moore26` two lag mechanisms are now measurable with opposite signs: `qPropTime` slows internal decay linearly with hop fraction (~0.915× — the dilation direction), while the `phase` work-odometer ticks *faster* under kick/transaction work (~15–25×) and stays flat during uniform coast — a work-accrual clock, not a dilated one.
 
 ---
 
@@ -94,7 +94,7 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 *   Over billions of light-years and trillions of discrete actualizations, this latency compounds. The wave loses energy to thermodynamic friction (redshift), and the physical distance between the front and back of the pulse physically widens due to network drag. 
 *   We aren't watching expanding space; we are watching a macroscopic video buffer. The event arrives in slow motion because it was spooled through the finite bandwidth of a discrete substrate.
 
-*   **Substrate grounding (Aspirational / framework hypothesis):** accumulated queuing latency is a mesoscale-continuum target; on the bare `planck3.c` substrate, vacuum transmission is strictly ballistic and dispersion-free. The `moore26` engine adds the linear `qPropTime` hop-tax (delayed actualization under load) and the `phase` work-odometer — lag-as-dilation is now measurable, not just hypothesized.
+*   **Substrate grounding (Aspirational / framework hypothesis):** accumulated queuing latency is a mesoscale-continuum target; on the bare `planck3.c` substrate, vacuum transmission is strictly ballistic and dispersion-free.
 
 ---
 

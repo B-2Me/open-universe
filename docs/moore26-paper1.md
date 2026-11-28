@@ -135,7 +135,7 @@ ballistic transport at $v = 1$ hop/tick, the substrate's only
 unconditional speed. The 14 face and corner channels (`ch0–5`,
 `ch18–25`) are structure-only: they carry
 winding, conduit scars, and provenance registers rather than
-transport. This parity split is what makes FCC projection
+transport. This channel-class split is what makes FCC projection
 possible — the AXP table projects each face axis onto its four
 containing edge pairs, so face-channel records (scars, pair
 production, parity books) read out onto the transport lattice
