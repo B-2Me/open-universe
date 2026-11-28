@@ -55,7 +55,7 @@ Here is how the active substrate resolves the core quantum paradoxes.
 **The Paradox:** If you take two uncharged metal plates, place them in a perfect vacuum, and move them incredibly close together, a mysterious force pushes them together. Classical physics assumes that a vacuum is completely empty. If there is nothing between the plates, where is the physical push coming from?
 
 **The Planck Field Reconciliation:** The block universe assumes space is a passive, empty container where objects sit. 
-*   In the substrate there is no such thing as "empty space". The void is a boiling, immensely dense sea of ambient tension, vibrating at a high baseline temperature. Real physics finds the same: the vacuum hums with zero-point energy.
+*   In the substrate there is no such thing as "empty space". The void is a boiling, immensely dense sea of ambient tension, vibrating at a high baseline temperature. Many nature descriptions posit the same (the zero-point field), though even that vocabulary is contested — the Casimir force is derivable without it (Jaffe 2005).
 *   When you place two plates that close together, you restrict the wavelengths of the field's baseline tension between them. Because the hot ambient tension outside the plates is stronger than the constrained tension inside, the plates are pushed together. 
 *   The Casimir Effect is the smoking gun that the vacuum is no empty stage. The model's answer and the measured one agree: an active, hot, vibrating medium.
 
@@ -64,7 +64,7 @@ Here is how the active substrate resolves the core quantum paradoxes.
 ## 5. The Precision Paradox (Heisenberg's Uncertainty Principle)
 **The Paradox:** In quantum mechanics, the more precisely you measure a particle's position, the less precisely you can know its momentum. Legacy physics treats this as an irritating veil of ignorance: assuming the particle *actually* has a precise speed and location, but nature is hiding the numbers from our instruments.
 
-**The Planck Field Reconciliation:** Nature isn't hiding the numbers; the numbers don't exist, because infinite precision requires infinite thermodynamic capacity.
+**The Planck Field Reconciliation:** In the substrate, nature isn't hiding the numbers — the numbers don't exist, because infinite precision would require infinite thermodynamic capacity. Whether nature itself has unwritten digits to hide is the hidden-variable question; the substrate's answer is that they aren't written anywhere.
 *   Position and momentum are mutually exclusive relational constraints competing for the same finite processing bandwidth. 
 *   To actualize an infinitely sharp spatial boundary (exact position), the local grid must dedicate its entire bandwidth to resolving routing impedance. To actualize a perfectly smooth trajectory (exact momentum), it must channel continuous flux.
 *   The field is strictly bound by the absolute vector budget constraint: $C_{max}^2 = C_s^2 + C_i^2$. If spatial routing ($C_s$) is maximized to define a hard boundary, internal kinetic state updates ($C_i$) must mathematically approach zero. The Uncertainty Principle is not a failure of our microscopes; it is the absolute thermodynamic capacity limit of the substrate.

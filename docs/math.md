@@ -33,7 +33,7 @@ Consider water beading from a faucet. If you model the falling droplet using cla
 
 In the physical world, your kitchen sink does not create a singularity. Water is quantized into discrete H₂O molecules (~0.28 nm wide). The neck cannot narrow to zero volume; it narrows to the width of a single molecule, where continuous differential calculus breaks down, and the droplet cleanly snaps away.
 
-General Relativity's singularities (at black hole centers and the Big Bang) are the exact same mathematical artifact. They only exist because continuous calculus assumes spacetime is an infinitely divisible sheet, forcing the math to divide by zero. The moment space has a discrete floor at the Planck scale, zero volume is physically impossible, density has a finite ceiling, and the "singularity" vanishes into a state of maximum discrete packing.
+General Relativity's singularities (at black hole centers and the Big Bang) may be the same kind of mathematical artifact — on the substrate's account, they appear only because continuous calculus assumes spacetime is an infinitely divisible sheet, forcing the math to divide by zero. If space has a discrete floor at the Planck scale, zero volume is impossible, density has a finite ceiling, and the "singularity" becomes a state of maximum discrete packing.
 
 ## The Mechanics of Computation: Transition, Friction, and Limits
 
@@ -102,7 +102,7 @@ In a deterministic thermodynamic grid, stochasticity is merely a mathematical co
 $$\text{If } Q_{pending} \ge FLOW\_CAP, \text{ then } \text{Actualize}(x, t)$$
 
 ### 3. Heisenberg Uncertainty $\to$ The Vector Budget
-The Heisenberg Uncertainty Principle ($\Delta x \Delta p \ge \frac{\hbar}{2}$) assumes the particle *has* an exact speed and location, but nature is hiding the numbers. Nature isn't hiding the numbers; infinite precision requires infinite thermodynamic capacity.
+The Heisenberg Uncertainty Principle ($\Delta x \Delta p \ge \frac{\hbar}{2}$) assumes the particle *has* an exact speed and location, but nature is hiding the numbers. In the substrate, nature isn't hiding the numbers — there are none to hide: infinite precision would require infinite thermodynamic capacity.
 
 Position and momentum are mutually exclusive relational constraints competing for the same finite processing bandwidth. To actualize an infinitely sharp spatial boundary (exact position), the local grid must dedicate its entire bandwidth to resolving routing impedance. To actualize a perfectly smooth trajectory (exact momentum), it must channel continuous flux. We replace the geometric uncertainty inequality with the absolute vector budget constraint:
 $$C_{max}^2 = C_s^2 + C_i^2$$

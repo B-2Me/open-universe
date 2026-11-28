@@ -125,7 +125,7 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
   * Carlo Rovelli, *"Relational Quantum Mechanics"*, *International Journal of Theoretical Physics* 35, 1637–1678 (1996)
   * Carlo Rovelli, *Helgoland: Making Sense of the Quantum Revolution* (2021)
 * **The Breakthrough (Where We Agree):**  
-  Rovelli directly attacked the foundation of substance ontology: the assumption that reality is composed of independent "substances" possessing static, intrinsic properties while floating inside a passive spatial container. Rovelli proved that physical variables have no meaning in isolation; an electron has no definite velocity, position, or spin until it interacts with another physical system. Reality is an active web of relations, not a warehouse of objects.
+  Rovelli directly attacked the foundation of substance ontology: the assumption that reality is composed of independent "substances" possessing static, intrinsic properties while floating inside a passive spatial container. Rovelli argued that physical variables have no meaning in isolation; on his reading, an electron has no definite velocity, position, or spin until it interacts with another physical system — reality as an active web of relations, not a warehouse of objects.
 * **The Point of Divergence (Where We Disagree):**  
   Rovelli’s relational interpretation often veers into epistemic anti-realism. In RQM, physical reality is described as relative "information" exchanged between arbitrary observers, without defining an underlying causal mechanics. By refusing to specify what the substrate is, RQM leaves causality floating in an ethereal void.
 * **The Planck Field Realization:**  
