@@ -312,6 +312,28 @@ from decay drift, not authored spread. Two-particle HBT
 correlation produces real combs with source-size inversion —
 the femtoscopy observable carried through intact.
 
+The emission-side campaign closes the section with two honest
+limits. Under a stiff bath, the minted-$\nu$ flux follows the
+authored map, not thermodynamics (`vacspec-power.mjs`): the raw
+point map $\nu = h{\gg}3$ gives $\alpha = 1.01$ exactly, while the
+spectral-channel arms (derived floor walk, $\nu^2$ mode density,
+Bose $(1{+}n)$ bunching) bend the spectrum — a Wien-analog energy
+peak that migrates $5 \to 255$ against a count peak pinned at
+$\nu = 1$, at ratio $\nu_{\rm peakE}/h \sim 0.02\text{–}0.03$ —
+but hold the exponent sub-linear at $0.78\text{–}0.85$: correct
+shapes, no Stefan–Boltzmann regime. The scattering side
+(`spectro-xsec.mjs`) splits sharply by regime: a ground-state
+object settled below the `site_unwind` floor ($tv = 509 \le 512$)
+is frozen — flat drift-insensitivity and zero stimulated capture
+are arrest artifacts, not physics — while an excited object held
+above it ($tv \approx 738$, $\mathrm{geo\_gap} = 50$) shows a genuine
+probe-driven stimulated-capture channel: `ev17` clones $6/240$
+probe shots vs $0/280$ no-probe control ($P \approx 0.001$),
+grazing-incidence only, on a near-line band $\mathrm{geo\_gap}\pm8$
+rather than the strict $\delta(\nu)$ the isolated-cavity geometry
+predicted. The line selects *where* stim lands, not whether the
+probe interacts.
+
 ### 5.3 Bound trajectories & provenance
 
 An eikonal linear well plus a repulsive hard core (`qCore`)
@@ -550,6 +572,8 @@ fine-grained registry; this table maps sections to their source.
 | 4.3 | committed-medium wave ~0.4 cells/tick, damped resonator | `charge-circuit.mjs --mode=wavevac`, `vacpol-probe.mjs`, `vacpol-modes.mjs` | findings §vacpol |
 | 5.1 | $\mathrm{op}=\nu\cdot\mathrm{age}\bmod 256$; $d\tau/dt=m$ | `phaseclock.mjs`, `epochclock.mjs` | constants |
 | 5.2 | fringes; $\nu=\mathrm{geo\_gap}$ stimulated ×3; ~20% linewidth; HBT combs | `fringes.mjs`, `stim-inject.mjs`, `coherence.mjs`, `hbt.mjs` | findings |
+| 5.2 | $\alpha=1.01$ point map vs 0.78–0.85 spectral channels; Wien ratio ~0.02–0.03 | `vacspec-power.mjs` | findings §qVacSpec |
+| 5.2 | $tv\le512$ arrest vs excited grazing ev17=6/240 probe vs 0/280 no-probe | `spectro-xsec.mjs --excited`, `--noprobe` | findings §sigma |
 | 5.3 | two-zone orbits, $L_z$, `bondTick` provenance | `orbit.mjs`, `ringclock.mjs` | findings |
 | 6.1 | $S=2.066/1.603/3.373$; $\Delta_{NS}=0.686$; cut ladder | `bell-arms.mjs`, `bell-suiteA.mjs`, `bell-suiteB.mjs` | findings §bell |
 | 6.1 | internal-switch: transport correlation 0→0.0068→0.0037→0.00004; $S\le2.034$ reads the saturated `arm_burst` channel ($A\cdot B=+1$ by construction — not a bound) | `bell-internal-switch.mjs` | commit `660a588` |

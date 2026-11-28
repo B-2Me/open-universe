@@ -181,6 +181,8 @@ the gauged operator — realized exactly, invisible to
 element-basis walkers. The negative and positive results close
 the same question from both sides.
 
+![**Figure 1 — The {2,2,4} ladder and the species diode.** Left: the 13-site ball spectrum resolves 3Γ6 + 2Γ7 + 4Γ8 = 26 modes (5 doublets + 4 quartets), versus the scalar control's ordinary-irrep degeneracies {2,6,6,10} (`rel-link-1.mjs` wave arm). Right: blocked-species transmission T_blocked collapses 0.887 → 0.170 → 0.010 as V_u runs 2 → 12 → 48 — a soft-to-hard species diode that is open (T=1.000) for the g species (`rel-link-14.mjs`).](/img/bravais-spectrum.svg)
+
 ### 2.4 Books vs. bounds (rel-link-2) and the ΔF membrane (rel-link-3)
 
 The falsification matrix on relational books is exact:
@@ -517,6 +519,8 @@ Memory-assisted confinement is capital; ergodic confinement is
 continuous Carnot upkeep. The funded-demon verdict stands in
 both — only the cost model differs.
 
+![**Figure 2 — The funded demon.** Left: the H=30 fuel transient — inside-u spikes to 13 while funded, the tank empties, and the trap relaxes to ~6g/11u mixing (`rel-link-15.mjs` arm B). Right: sustained ρ_in versus refuel rate r on the two confinement regimes — memory-assisted (bias=0.35, ruts freeze demand) saturates at 4g/20u for r≥0.5 while marginal r=0.1 burns 219 tokens for zero gain; the ergodic arm (bias=0) needs r=∞ to reach the absorbing 0g/48u limit.](/img/bravais-demon.svg)
+
 ## 6. Gauged $O_h^D$ Wave Scattering (rel-link-14)
 
 The wave sector at full parity: parity bispinor
@@ -596,7 +600,7 @@ $ke \to \mathrm{heat}$ 1:1 at the collision site — the
 falsifiable $\Delta\mathrm{heat} = 32$ observable — and parks the
 wing ($\mathrm{dir} = -1$) into ergodicity.
 
-**Five gate certs, green on both architectures** (native
+**Six gate certs, green on both architectures** (native
 `test_bravais.c` and the Node WASM driver `bravais-cert.mjs` —
 trajectories bit-identical):
 
@@ -604,9 +608,10 @@ trajectories bit-identical):
 |---|---|
 | sealed ledger | resid **0** over conversions + live decay + wall thermalization |
 | $O_h^D$ geometry | **0/1152** out-and-back; square→−e, square²→+e |
-| funded demon | finite bath: 117 refusals, inside-u peak 30, fail-open; isothermal: **0** denials |
+| funded demon | finite bath: 111 refusals, inside-u peak 30, fail-open; isothermal: **0** denials |
 | Bell corridor | $S_{\rm fix} = 2.8284$ sub-luminally incl. torus lap; wall stall → $\Delta\mathrm{heat} = 32$, $S \to 1.4142$ |
 | contact exchange | co-occupancy mint (M3): spin-0 arm $S_{\rm fix} = 2.8284$ every tick; raw arm $S_{\max} = 2.8284$ w/ $S_{\rm fix}$ dipping to 0; perpendicular arm period-oscillating $S_{\rm fix}$ at constant $S_{\max}$; $\Delta F=-e$ control $S_{\max} = 2.0000$ — no counterfeit |
+| Bell swap | co-occupancy BSM (M4): 200/200 swaps, outcomes **{50,50,49,51}**, every branch $S_{\max}=2.8284$, $\Psi^-$ pins $S_{\rm fix}=2.8284$; herald-blind $S_{\rm uncond}=0.0283$; separable input $S_{\max}=2.0000$; antipodal A,D crossings all same-bond (**adMeet=400, bad=0**); post-swap stall $\Delta\mathrm{heat}=32$, $S\to1.4142$ |
 
 The M3 mint is **triggered, not debited**: an unbonded walker landing
 on a site holding another unbonded walker (past the $\Delta F=+e$
@@ -624,12 +629,37 @@ carry the *same ray* up to sign, the product is SWAP-symmetric
 exactly — the channel mints only genuine orthogonal-frame
 entanglement.
 
+The M4-Bell extension (`bravais_swap_mode`) is the same trigger,
+one level up: two walkers bonded on *different* pairs co-occupying
+a site undergo a full four-outcome Bell-state measurement on the
+meeting wing pair $(B,C)$. Both pair states are read as $2\times2$
+complex matrices $M_{AB}$, $N_{CD}$ (transposed when the meeting
+wing sits in the odd slot) and contracted against the Bell
+projectors, $\Psi^{(k)}_{AD} = M\,(K^{(k)})^{*}\,N$ with branch
+weights $p_k = \lVert\Psi^{(k)}\rVert_F^2$ — one herald $k$ is
+rolled by the engine `rf()`, the normalized outer state re-bonds
+the never-meeting wings $A{\leftrightarrow}D$, and $B,C$ return
+to the unbonded pool. Dissolved slots recycle through an
+`active`/`bsm`-tagged `bondAlloc()`, a `b_1 \neq b_2` guard skips
+same-bond wrap re-collisions, and zero energy moves so the sealed
+ledger is untouched. Over 200 trials every branch lands a
+maximally entangled $A,D$ pair with uniform heralds, the
+herald-blind mixture washes to $S_{\rm uncond}=0.0283$ — the
+no-signaling guard certifies the swap carries nothing without the
+classical 2-bit herald — and a separable input stays separable,
+certifying the projection mints no counterfeit entanglement.
+
+![**Figure 3 — Kernel Bell instrumentation, all live engine data.** Left: cert4's stall clock — $S_{\rm fix}$ holds 2.8284 through the torus lap and drops to the dephased 1.4142 level on wall stall ($\Delta$heat=32). Center: cert5's contact-mint arms — spin-0 pins $S_{\rm fix}=2.8284$, raw exchange holds $S_{\max}=2.8284$ with $S_{\rm fix}$ dips to 0, perpendicular transport oscillates at constant $S_{\max}$, and the $\Delta F=-e$ control stays separable at 2.0000. Right: cert6's BSM heralds {50,50,49,51} over 200 trials with herald-blind $S_{\rm uncond}=0.0283$ — no signaling without the classical herald.](/img/bravais-bell.svg)
+
 **Dirac's Belt** mounts the kernel in the browser (WASM,
-`createBravais`, scalar-only ABI, `gitrev` provenance stamp): two
+`createBravais`, scalar-only ABI, `gitrev` provenance stamp): three
 live instruments — the turnstile (demon cavity with an ignite/
 isothermal/cool bath and metered boundary injections so the HUD's
-`resid` stays honest at 0) and the belt (fire a pair, drop a seal
-wall, watch $S_{\rm fix}$ and the parity clock run live).
+`resid` stays honest at 0), the belt (fire a pair, drop a seal
+wall, watch $S_{\rm fix}$ and the parity clock run live), and the
+swap (two pairs on one rail, a $\Phi^\pm/\Psi^\pm$ herald badge the
+tick the inner wings collide, and $S_{\rm fix}(A,D)$ sparkline
+jumping $0 \to 2.8284$ on $\Psi^-$ heralds).
 
 ### Open items carried forward
 
@@ -640,6 +670,12 @@ wall, watch $S_{\rm fix}$ and the parity clock run live).
   entanglement. The packet-bath bridging offer stays closed by
   measurement — packets are 1-hop offers, wrong topology for
   coherent A↔B exchange (bravais findings, `dca13c9` arm).
+- **Non-local correlation transport** — *closed (M4, cert6)*:
+  a four-outcome Bell-state measurement on the meeting wings
+  re-bonds the never-meeting outer wings at $S_{\max}=2.8284$,
+  with a live `b_1\neq b_2` guard under antipodal torus
+  recrossing (adMeet=400, bad=0) and a herald-blind
+  $S_{\rm uncond}=0.0283$ no-signaling bound.
 - **Entity provenance under contact** — *closed in the C kernel*:
   single-site $O_h^D$ walkers mint and separate shear-free with
   identity by construction (`bondTab` handles). The moore26
@@ -675,7 +711,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 | 5.2 | diode spectra; 24/24 trap; osmotic ~10× (site defects); link-defect 0/1152 (rel-link-13) | `rel-link-12.mjs`, `rel-link-13.mjs` | bravais findings §12/§13 |
 | 5.3 | gated-cut demon 83–86%; funded fuel-transient; ergodic $r{=}\infty$ → 0g/48u | `rel-link-13.mjs`, `rel-link-15.mjs` | bravais findings §13/§15 |
 | 6 | coboundary 0.00e+0; seam 2.165/5.2e-14; straddle 0.731; symplectic 1.000000; $T_{\rm blocked}$ 0.887→0.010 | `rel-link-14.mjs` | bravais findings §14 |
-| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$ | `src/test_bravais.c` (cert5), `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, `761dca3` |
+| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$; BSM swap {50,50,49,51} / $S_{\rm uncond}=0.0283$ / adMeet=400(bad=0) | `src/test_bravais.c` (cert6), `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, `761dca3`, `1928ef2`, `6c4ea9f` |
 
 *Build discipline:* `src/bravais.c` compiles to native
 (`gcc -O2`, `test_bravais.c`) and WASM (`createBravais` via
