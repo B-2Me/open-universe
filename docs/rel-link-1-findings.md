@@ -838,3 +838,50 @@ dephasing spectrum, and the order-4 shield held 2.8284 across
 ~80 cells of genuine separation.  Remaining engine items:
 identity robustness under close encounters (the scramble), and
 the mint channel itself.
+
+### live-bond addendum — member-provenance tracker + the incipient-layer probe (incip-probe.mjs)
+
+TRACKER UPGRADE (windowed centroids -> per-member provenance):
+the drag arm's scrambled numbers were a TRACKER ARTIFACT, not
+physics.  Each member can only sit still or move exactly one
+edge per tick, so follow the argmax-mass cell over {last} u
+{last+edge}; wing hop = majority vote of member deltas.
+Under it the drag arm reads cleanly: B parked (0 hops, mass
+exactly 600 — no momentum => no shedding), A walks pure ch0,
+sep grows smoothly, and the one-sided u^dn rotation produces
+a PERFECT parity oscillation: S_fix alternates 1.4142/2.8284
+on every single tick as dn ticks 1..20, zero misses.
+opp arm reproduces identically (30-tick lockstep, wall stall).
+par arm: 16/16 lockstep, both wings pure ch0.
+
+NEGATIVE on conduit-graph tracking: seeded conduits carry
+bondPar=0 — the register marks CONFIRMED bonds only (they are
+created by the negotiation layer, not by winding seeds), so
+bond-graph identity is unavailable at seed time.
+
+INCIPIENT PROBE (script/cascade/incip-probe.mjs — three
+geometries, per-member tracking + field census):
+  Census result on every geometry: incipient traffic is
+  STRICTLY SELF-negotiation — each walker projects exactly 6
+  forward offers on the move channel (one per member, c6),
+  armed and consumed inside the tick: incipOp=0 always
+  (op = nu*age; nothing ages => no phase signature to read).
+  pack=0 throughout — cruising walkers shed mass, not packets.
+  ZERO bridging offers between wings in any geometry.
+  apart/pass: zero interaction — adjacent-lane passes go
+  through each other's region like ghosts (t=6-8 crossing,
+  masses unaffected, no stragglers).
+  headon: symmetric member-pair fusion at contact (193+193 ->
+  384 frozen cells), momenta cancel, composite dies — the
+  collision channel for walkers is coalescence, not exchange.
+
+VERDICT (both observables negative for the walker-driven case):
+the mint trigger cannot piggyback cruising locomotion — the
+negotiation layer mediates each body's OWN moves only.  A
+bridging incipient needs ambient offers sourced at the other
+body — i.e. a PACKET BATH, which is the next probe.
+
+The live-engine picture is now: transport law verified (u6(g_c)
+on real hops, order-4 shield, hop-parity dephasing spectrum);
+entity identity via member provenance works while bodies stay
+unfused; the mint still needs a sourced interaction channel.

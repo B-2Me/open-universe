@@ -61,22 +61,42 @@ const seedWalker=(cx,cy,dir)=>{
 const dirA=1, dirB=ARM==='opp'?-1:ARM==='par'?1:0;
 const memA=seedWalker(25,30,dirA), memB=seedWalker(35,30,dirB);
 
-// ---------- wing tracker: triad mass-centroid in a +-4 window ----------
-// Disjoint windows from birth (gap 6 > halfwidth 4).  Identity =
-// the mass body — the window re-centres on the measured centroid
-// each tick, so tracking survives complete cell turnover.
-const track=last=>{
-  const[lx,ly,lz]=last.map(Math.round);let M=0,sx=0,sy=0,sz=0;
-  for(let dz=-4;dz<=4;dz++)for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){
-    const x=lx+dx,y=ly+dy,z=lz+dz;
-    if(x<0||y<0||z<0||x>=W||y>=W||z>=W)continue;
-    const m=q._moore26_mass_get(x,y,z);
-    if(m>=40){M+=m;sx+=x*m;sy+=y*m;sz+=z*m;}}
-  return M?{pos:[sx/M,sy/M,sz/M],M}:null;};
-const snap=p=>p.map(v=>Math.round(v));
+// ---------- wing tracker: per-member provenance ----------
+// Windowed centroids cross-assign under close approach (drag arm).
+// Identity instead = each member's maintained position: a member
+// can only sit still or move exactly one edge per tick, so follow
+// the argmax-mass cell over {last} u {last+edge for all 12 edges}.
+// Members stay 2 cells apart in lockstep — searches anchored on
+// separate last-positions can't claim each other's cells unless a
+// genuine coalescence happens (which we flag, not hide).
+// Wing hop channel = majority vote of member deltas.
+const followMember=last=>{
+  let best=last.slice(),bm=q._moore26_mass_get(last[0],last[1],last[2]);
+  for(let c=0;c<12;c++){
+    const np=[last[0]+EDGES[c][0],last[1]+EDGES[c][1],last[2]+EDGES[c][2]];
+    if(np[0]<0||np[1]<0||np[2]<0||np[0]>=W||np[1]>=W||np[2]>=W)continue;
+    const m=q._moore26_mass_get(np[0],np[1],np[2]);
+    if(m>bm){bm=m;best=np;}}
+  return{pos:best,M:bm};};
 const edgeOf=d=>{for(let c=0;c<12;c++)
   if(EDGES[c][0]===d[0]&&EDGES[c][1]===d[1]&&EDGES[c][2]===d[2])return c;
   return -1;};
+// track a wing: follow each member, vote the hop channel
+const trackWing=mems=>{
+  let M=0,vote={},pos=[0,0,0],scramble=false;
+  for(const m of mems){
+    const f=followMember(m.pos);M+=f.M;
+    const d=[f.pos[0]-m.pos[0],f.pos[1]-m.pos[1],f.pos[2]-m.pos[2]];
+    const c=edgeOf(d);
+    if(d[0]||d[1]||d[2])vote[c>=0?c:'x']=(vote[c>=0?c:'x']||0)+1;
+    m.pos=f.pos;
+    for(let k=0;k<3;k++)pos[k]+=f.pos[k];}
+  pos=pos.map(v=>v/mems.length);
+  // majority channel (undefined 'x' = anomalous member move)
+  let top=null,topn=0;for(const k in vote)if(vote[k]>topn){top=k;topn=vote[k];}
+  const chan=(topn===mems.length&&top!=='x'&&top!==null)?+top
+            :(topn===0?-2:-1);        // -2 = all still, -1 = disagreement
+  return{pos,M,chan,vote,scramble};};
 
 // ---------- the side-car bond ledger ----------
 const g=[[cm(1),cm(0)],[cm(0),cm(0,-1)]];
@@ -89,30 +109,25 @@ const wing=(side,ch)=>{
   bond.psi=cmatvec(side==='A'?pairOp(U,I2):pairOp(I2,U),bond.psi);
   bond['chan'+side][ch]=(bond['chan'+side][ch]||0)+1;};
 
-let pA=snap(memA[1]),pB=snap(memB[1]);     // centres: whole-triad anchors
+const wingA=memA.map(p=>({pos:[...p]})), wingB=memB.map(p=>({pos:[...p]}));
 console.log('=== live-bond: entity-anchored ledger on live moore26 ===');
-console.log(`arm=${ARM}  A ${dirA>0?'+':'-'}{1,1,0} @(${pA})  B ${dirB>0?'+':dirB<0?'-':'0'}{1,1,0} @(${pB})`);
+console.log(`arm=${ARM}  A ${dirA>0?'+':'-'}{1,1,0} @(${memA[1]})  B ${dirB>0?'+':dirB<0?'-':'0'}{1,1,0} @(${memB[1]})`);
 console.log('t=0  post-collision mint: canonical singlet in side ledger (C=1.000)');
-console.log('   t |   sep | hops A/B | dn | stall | carrier mA/mB | S_fix | S_max | maxMarg');
+console.log('   t |   sep | hops A/B | dn | stall | mass A/B | S_fix | S_max | maxMarg');
 
 for(let t=1;t<=TICKS;t++){
   q._moore26_tick();
-  const tA=track(pA),tB=track(pB);
-  for(const[side,tr,pp]of[['A',tA,pA],['B',tB,pB]]){
-    if(!tr){bond['stall'+side]++;continue;}
-    const np=snap(tr.pos);
-    const d=[np[0]-pp[0],np[1]-pp[1],np[2]-pp[2]];
-    const c=edgeOf(d);
-    if(c>=0){wing(side,c);bond['hops'+side]++;}
-    else if(d[0]||d[1]||d[2])bond['anom'+side]++;
-    else bond['stall'+side]++;
-    pp[0]=np[0];pp[1]=np[1];pp[2]=np[2];}
+  const tA=trackWing(wingA),tB=trackWing(wingB);
+  for(const[side,tr]of[['A',tA],['B',tB]]){
+    if(tr.chan>=0){wing(side,tr.chan);bond['hops'+side]++;}
+    else if(tr.chan===-1)bond['anom'+side]++;
+    else bond['stall'+side]++;}
   const dn=bond.hopsA-bond.hopsB;
-  const sep=tA&&tB?Math.hypot(tA.pos[0]-tB.pos[0],tA.pos[1]-tB.pos[1],tA.pos[2]-tB.pos[2]):-1;
+  const sep=Math.hypot(tA.pos[0]-tB.pos[0],tA.pos[1]-tB.pos[1],tA.pos[2]-tB.pos[2]);
   const E=(a,b)=>Eab(bond.psi,a,b);
   const mA=marginal(bond.psi,'A'),mB=marginal(bond.psi,'B');
   const mx=Math.max(...mA.map(Math.abs),...mB.map(Math.abs));
-  console.log(`  ${String(t).padStart(2)} | ${sep.toFixed(1).padStart(5)} | ${bond.hopsA}/${bond.hopsB}     | ${String(dn).padStart(2)} | ${bond.stallA+bond.stallB}     | ${(tA?tA.M:0).toFixed(0)}/${(tB?tB.M:0).toFixed(0)}        | ${chshOn(E,QUAD0).toFixed(4)} | ${maxCHSH(E).toFixed(4)} | ${mx.toExponential(1)}`);
+  console.log(`  ${String(t).padStart(2)} | ${sep.toFixed(1).padStart(5)} | ${bond.hopsA}/${bond.hopsB}     | ${String(dn).padStart(2)} | ${bond.stallA+bond.stallB}     | ${tA.M.toFixed(0)}/${tB.M.toFixed(0)}      | ${chshOn(E,QUAD0).toFixed(4)} | ${maxCHSH(E).toFixed(4)} | ${mx.toExponential(1)}`);
 }
 console.log(`\nfinal: hops A=${bond.hopsA} (${JSON.stringify(bond.chanA)})  B=${bond.hopsB} (${JSON.stringify(bond.chanB)})  anomalies ${bond.anomA}+${bond.anomB}`);
 console.log('reading: S_fix tracks hop-parity — even nA-nB keeps');
