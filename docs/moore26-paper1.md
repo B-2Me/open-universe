@@ -7,6 +7,8 @@ title: Paper I — The Lattice Ledger
 *Emergent Thermodynamics, Conducted Fields, Optical Coherence, and
 Structural Locality Bounds in a Strictly Local Discrete Substrate*
 
+**[Download PDF](/preprints/paper1-moore26.pdf)**
+
 **Status: complete working draft** — abstract + §1–§7. Every
 number below is commit-anchored in `results/` +
 `docs/moore26-findings.md` against `src/moore26.c`.

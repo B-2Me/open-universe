@@ -399,3 +399,40 @@ html.dark .sync-text.active {
    narrow screens (iPhone Safari) — fixed-width attrs clamped */
 .vp-doc iframe { max-width: 100%; }
 .vp-doc iframe[src*="youtube"] { width: 100%; aspect-ratio: 16 / 9; height: auto; }
+
+/* ---------------------------------------------------
+   Print — paper pages export cleanly to PDF: drop all
+   app chrome, force a light palette (the theme is dark),
+   and keep figures/tables/headings unbroken.
+--------------------------------------------------- */
+@media print {
+  .VPNav, .VPNavScreen, .VPSidebar, .VPDocFooter, .VPBackToTop,
+  .VPLocalNav, .aside-container, .VPDoc .aside, .VPFlyout,
+  .edit-info, .pager, .dirac-dock, .dirac-gizmo, .dirac-graph,
+  .dirac-uitoggle, .dirac-copy, .dirac-status,
+  #local-search, .DocSearch { display: none !important; }
+  :root {
+    --vp-c-bg: #ffffff !important;
+    --vp-c-bg-alt: #ffffff !important;
+    --vp-c-bg-soft: #f4f4f5 !important;
+    --vp-c-text-1: #1a1a1a !important;
+    --vp-c-text-2: #3c3c43 !important;
+    --vp-c-text-3: #6a6a70 !important;
+    --vp-c-divider: #d8d8dd !important;
+    --vp-c-brand-1: #1a5fd7 !important;
+    --vp-code-bg: #f4f4f5 !important;
+    --vp-code-color: #1a1a1a !important;
+  }
+  html, body { background: #fff !important; color: #1a1a1a !important; }
+  .VPContent { padding: 0 !important; }
+  .VPContent.has-sidebar { padding-left: 0 !important; padding-right: 0 !important; }
+  .VPDoc { padding: 0 !important; }
+  .VPDoc .container, .VPDoc .content, .VPDoc .content-container {
+    max-width: none !important; margin: 0 !important; padding: 0 !important;
+  }
+  .vp-doc h1, .vp-doc h2, .vp-doc h3 { break-after: avoid; }
+  .vp-doc table { font-size: 11px; }
+  .vp-doc img, .vp-doc svg, figure { break-inside: avoid; }
+  .vp-doc pre { white-space: pre-wrap; }
+  a { color: inherit; text-decoration: none; }
+}

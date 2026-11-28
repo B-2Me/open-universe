@@ -8,6 +8,8 @@ title: Paper II — The Second Sheet
 Species Electronics, and a Sealed Engine v2 — the Measured Arc from the
 `NodeState[N]` Wall to `bravais.c`*
 
+**[Download PDF](/preprints/paper2-bravais.pdf)**
+
 **Status: complete working draft** — abstract + §1–§7 + manifest.
 Every number below is commit-anchored in `script/rellink/`,
 `script/cascade/`, `docs/rel-link-1-findings.md`,
