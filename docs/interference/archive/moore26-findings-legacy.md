@@ -454,7 +454,7 @@ bifurcation knob, not a dial.
 
 ## Radiation
 
-- Bend luminosity: threshold onset `&lt;rate 2`, scales `326→1787`
+- Bend luminosity: threshold onset `<rate 2`, scales `326→1787`
   at `rate 2→8`, saturates `1853` with `dd` washout at `rate 16`
 - Overdrive doesn't break the knot — it bloats (`vol +100%`),
   direction washes out, structure survives
@@ -6088,7 +6088,7 @@ The two mechanics changes landed: (a) p follows the moved mass
 fraction k/m on every hop — now ALWAYS proportional (the legacy
 full-p handoff is gone; qPackPress keeps only its conduit dep
 deposit); (b) hop probability = |p|*255/mass, saturating at the
-transport rate. Consequence: massive bodies reach v<&lt;c under
+transport rate. Consequence: massive bodies reach v&lt;&lt;c under
 finite drive (v=p/m*c as the transport rule), only saturated
 p sits at c; +p/-p mergers cancel — inelastic collision.
 
@@ -7480,7 +7480,7 @@ construction, nothing to converge TO. The fix follows the same
 pattern that gave qBathEq its fixed point: replace the register-map
 with a unit-step process. qVacSpec rebuilds emitted nu one ledger
 unit at a time — the unit IS the action quantum (the step size) —
-each unit continuing with odds p = h*254/(h+K), K = 1<&lt;qVacSpec.
+each unit continuing with odds p = h*254/(h+K), K = 1&lt;&lt;qVacSpec.
 K is the ONE authored constant in the law (the bath-emission
 coupling — the ħ/k_B-role). P(nu) comes out geometric: a real
 Boltzmann-like spectrum whose scale is bath-set, funded by the

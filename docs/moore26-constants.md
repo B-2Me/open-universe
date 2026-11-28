@@ -4,7 +4,7 @@ audio: /audio/moore26-constants.mp3
 ---
 
 <ClientOnly>
-  &lt;StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
 </ClientOnly>
 
 # Moore26 Constants Catalog
@@ -509,7 +509,7 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | qBathEq cold immunity | T=0: zero events, lanes frozen at seed (300/512 unchanged over 900t) | cold arm | batheq |
 | sealed-bath timescale | unheated bath dies on the −1/128 drain (33.5M→2M in 600t) before lanes converge — pinning needs a maintained reservoir | closed arm | batheq |
 | heat pool forgetting | bath self-boils to just below vac_floor then goes dark: 3 nu spectra × 2 powers + seed H=1024 ALL converge to h≈61 @ vac_rate=8 — forgets spectrum shape AND power. Emitted nu = delta(h>>3): a point map, NOT a Planck distribution | thermal-forget.mjs, 600t feed + 300t quiet | forget |
-| qVacSpec spectral law | emitted nu built in unit steps, continue-odds p=h·254/(h+K), K=1<&lt;qVacSpec → geometric P(nu), bath-set scale. THE unit is the action quantum; K the ONE authored constant | src/moore26.c re-emission block | spectral |
+| qVacSpec spectral law | emitted nu built in unit steps, continue-odds p=h·254/(h+K), K=1&lt;&lt;qVacSpec → geometric P(nu), bath-set scale. THE unit is the action quantum; K the ONE authored constant | src/moore26.c re-emission block | spectral |
 | spectral envelope (measured) | H=2048 K=256: mean=5.8-5.9, log-linear decay 7698/2264/1629/1194/673/492 per 4-nu bin — IDENTICAL to ~0.1% across 3 input spectra + pure pool (feed absorbed to ~25/3000 survivors) | thermostat bath, vac_rate=8 | spectral-forget.mjs |
 | point-map control | delta at ~250, 9999/9999 in spike, 0 envelope; ev51=313M vs spectral 12.4M (~25x gentler) | same bath, vacSpec=0 | spectral-forget.mjs |
 | qVacSpec=15 derived law | continue-odds (h−vacFloor)/h — floor IS the coupling, zero new constants. Predicted mean = h/floor; measured in-flight 13.0 @H=2048 (pred 16), 19.9 @H=4096 (pred 32) — tracks after ~0.7 survival attenuation | thermostat bath | derived-spec arm |
