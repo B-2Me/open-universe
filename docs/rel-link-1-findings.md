@@ -360,3 +360,37 @@ that lives in neither wing is precisely a non-product state; no
 per-site register — 48, 96, or a full local wave — can hold it.
 For bravais: do not re-measure spacelike CHSH on local 2Oh
 registers — it stays ≤2 by architecture, not by alphabet.
+
+## Arm E: bravais-1 — the O_h^D register and its covariant latch census (rel-link-5.mjs, bvcore.mjs)
+
+The fork's substrate: 96 elements (g,p) with g in 2O, p in {0,1},
+product (g,p)(h,q) = (gh, p xor q) — P=(e,1) verified central,
+P²=+e.  Order census: o1:1 o2:3 o3:8 o4:36 o6:24 o8:24; 113
+subgroups (|2|:3 |3|:4 |4|:19 |6|:12 |8|:31 |12|:12 |16|:19
+|24|:5 |32|:3 |48|:3); 16 element conjugacy classes
+(1x4, 6x6, 8x4, 12x2).  g/u split: every 2O irrep doubles into
+(Γk, s=±1) with P -> s·I — parity gating independent of
+orientation and sheet, as designed.
+
+The covariant latch census (subgroup cosets + parity + sheet +
+conjugacy classes — the restricted family Gemini's criterion
+mandates, since arbitrary 96-element subsets encode the audit-
+proof 3-bit counterfeit trivially):
+
+  index-2 subgroups: EXACTLY 3 binary coset partitions —
+    {2T x C2 / chi-kernel lift, 2O x {0} (parity-even), chi-p
+    diagonal} — and all three pairs are mutually INDEPENDENT.
+  index-8 subgroups: 12 order-12 subgroups each partition the
+    register into 8 equal cosets — 3 clean bits in ONE covariant
+    readout.
+  joint refinement: 12 triples of covariant partitions reach
+    exactly 8 equal cells of 12 elements.
+
+Verdict — the restriction does NOT remove the capacity: the
+(s1,s2,s3) bit budget exists inside the covariant family (two
+independent constructions).  The moore26 lesson relocates one
+level deeper: register expressibility != dynamical realizability.
+The remaining physical question is whether local pair-minting
+under covariant update rules can deliver correlated coset
+memberships to both wings — that is the bravais experiment
+proper, and the census gives its exact latch alphabet.
