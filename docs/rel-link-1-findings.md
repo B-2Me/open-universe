@@ -422,3 +422,40 @@ commits to a per-wing vector.  (Leggett-Garg / temporal-CHSH arm:
 sequential non-commuting projector reads on ONE register — the
 rel-link-2 Cell D machinery — is the other physical route to the
 same number; it needs no tensor product at all.)
+
+## Arm F: the temporal arm — 2sqrt2 on ONE local register (rel-link-6.mjs)
+
+The conservation-symmetry engine splits into two physical
+mechanisms, and this arm measures the temporal one: LG4 (4-time
+Leggett-Garg / temporal CHSH) — sequential dichotomic reads
+sign(J_n) on a SINGLE multiplet wave, collapse update between
+reads.  Sequence z -> xz+ -> x -> xz- (45/45/45/135 deg), 40k
+trials per ordered pair.
+
+  A. algebra: E_ij = a_i·a_j exactly -> LG4 = 2.8284 (prediction)
+  B. Gamma6 wave, simulated projective sequence:
+     E = [0.7116, 0.7069, 0.7098, -0.7089] -> LG4 = 2.8373
+     — the projective 2sqrt2 REPRODUCED on one local register.
+  C. classical control (non-invasive reads of a pre-existing
+     frame): LG4 = 2.0000 mean, per-sample max = 2 — the
+     macrorealist bound holds exactly.
+  D. invasiveness audit: mean |P(A3|read A2) - P(A3|no read)|
+     = 0.2652 != 0 — the intervening read genuinely mutates the
+     register; the violation mechanism is the mutation itself.
+  E. Gamma8 (spin-3/2, sign(J_n) on a 4-dim wave):
+     E ~ +-0.53 -> LG4 = 2.1215 — above macrorealism, below
+     Tsirelson (the sign read on j=3/2 is not a clean 2-level cut).
+
+Verdict: S = 2sqrt2 IS reproducible with purely local data and
+local rules — but only in the TEMPORAL reading: the conserved
+register interrogated at non-commuting times.  It is
+contextuality (Leggett-Garg violation via projective
+invasiveness), not nonlocality — cell D's nonzero mutation is the
+quantitative fingerprint distinguishing it from a spatial Bell
+test.  The two mechanisms partition cleanly:
+
+  temporal: joint conservation over TIME on one register —
+            present natively in the multiplet sector (2.84 ~ 2sqrt2)
+  spatial:  joint conservation across WINGS (the g x g singlet) —
+            needs the tensor product; unreachable by local rules
+            (factorizability bound S <= 2, rel-link-2 Cell A)
