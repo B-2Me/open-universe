@@ -672,3 +672,37 @@ still needs from the engine to be NATIVE rather than simulated:
 phase register is U(1), not C^2), and (b) a collision event that
 routes through the exchange term (packet coalescence is the
 candidate trigger).
+
+spinor-map (moore26 -> Gamma6 mapping study, first pass):
+Gemini's kinematic correction applied — the C2 manifold is a bound
+lump's (w-hat in S2, gamma in 720deg cover), NOT per-site
+phase x parity x sheet (abelian bits can't rotate continuously).
+
+Extraction: w = L/|L| over lump cells (L = sum (r-rbar) x v_cell,
+v_cell = net winding directedness); g = mass-weighted circular
+mean of phase[] (0-511).  Seed: vortex-textured R=3 ball (mass
+256, directed winding on the edge channel nearest axis x r).
+
+A. extraction VALIDATED: vortex lump holds w=(0,0,1.000) exactly,
+   |L|=53760 stable 120t, |V|=0 (pure circulation).  gamma needs
+   qPhaseAdv on (default off — the bound clock is dormant): with
+   phase_adv=4, g advances (-0.49 -> -0.39/20t quiet).
+
+B. transport gate — NEGATIVE for this carrier: under face/edge
+   kicks w translates RIGIDLY (1-w.w' <= 0.001, disp ~0.4-0.5/60t);
+   gamma advances by internal clock, not holonomy (dg advances
+   even at disp=0).  No spinor-transport signature: the lump's
+   internal frame does not respond to translation direction.
+
+C. collision gate — BLOCKED: adjacent vortex pairs (sep 8,
+   aligned AND anti-aligned) are completely inert for 100t —
+   masses frozen, axes frozen, no merge/annihilate/exchange.
+   Pure bound lumps have no active collision channel; moore26
+   interaction runs through the packet/incipient layer, which
+   these bodies don't source.  Gate B needs either a mobile
+   species carrier or packet-mediated overlap.
+
+Reading: the kinematic map works; both dynamical gates are
+closed on the vortex-lump carrier — w is a rigid vector under
+transport, and bound lumps don't collide.  The next probe is a
+MOBILE wound species (walker/glide) or lump+packet-bath overlap.
