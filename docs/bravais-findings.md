@@ -1033,7 +1033,7 @@ demon verdict stands in both; only the cost MODEL differs.
 
 ---
 
-## Engine v2 — `src/bravais.c` (M1, commit 763e8ce+)
+## Engine v2 — `src/bravais.c` (M2, commit 91bc666+)
 
 The audited JS results above compiled into a sealed C kernel — clean-room,
 not a `moore26.c` fork: `NodeState` is four registers (`mass`, `heat`,
@@ -1045,11 +1045,11 @@ tables (`BVCAY[96][96]`, flat lift `BVG[c]=GAUGE[c]<<1`).
 exclusion (`ΔF=+e` blocks), `parityU` walls, exact-integer thermo core
 (`mass*8+heat+drained` sealed), link-local heat-funded demon (Carnot
 gradient across the *crossed link's own endpoints* is the fuel register),
-inertial momentum (`mom` — a **ballistic channel-lock** register:
-unit-speed persistence set by birth kicks, thermalized to rest on
-denial; true sub-luminal `v=p/m` inertia and kinetic→heat booking are
-deferred to M2), `mass↔heat` conversion (ratio 8, debit-clamped), and
-native conjugate pair-birth
+inertial kinematics (`dir` channel + sealed `ke` register + 16.16
+fractional accumulator — hop rate from exact relativistic
+`v = sqrt(ke(ke+2E0))/(ke+E0)`; denials thermalize `ke→heat` 1:1 at
+the collision site), `mass↔heat` conversion (ratio 8, debit-clamped),
+and native conjugate pair-birth
 (`bravais_decay`: site mass ≥ 32 → ΔF=−e doublet on opposing momentum
 channels + `bondTab` singlet, mass debited onto the wings).
 
@@ -1061,6 +1061,21 @@ channels + `bondTab` singlet, mass debited onto the wings).
 | O_h^D geometry | **0/1152** out-and-back, in-plane parity clean, square→−e, square²→+e (360°/720°) |
 | thermo demon | finite bath: 117 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
 | Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
+
+**M2 physics (sealed kinetic ledger):** `ke` is the primary conserved
+register (1:1 heat units) — never recomputed as `p²/2m`, so no integer
+truncation leak (Pattern 1).  Mass-defect birth: `bravais_decay` debits
+32 site mass (=256 units) into 2×(mass=12→96 rest + ke=32) per wing —
+exact 256 closure launching both wings at `v≈0.66c`.  The deterministic
+accumulator keeps equal-mass wings on an identical hop schedule
+(`dn=0` Bell lockstep at any sub-luminal speed — bit-identical
+native↔wasm trajectories), and inelastic denials convert `ke→heat`
+with a falsifiable `Δheat==32` wall-heating observable.  cert4's
+stall arm measures the live hop-parity clock: sealed-wall stall drops
+`S` from 2.8284 to **1.4142** as the free wing continues — the
+`S_fix↔2.8284` dephasing signature observed in the JS live-bond
+harnesses, now native in C.  cert3 is untouched (ergodic walkers sit
+at `ke=0` — zero thermalization contamination).
 
 **M1.1 ABI (wasm-ready):** `bravais_init(uint32_t seed)`, `int64_t`
 stat/ledger surface with scalar getters (`bravais_ledger_get`,

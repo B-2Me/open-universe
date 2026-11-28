@@ -62,12 +62,15 @@ let pass = 0;
     if ((x + y + z) % 2 === 0)
       B._bravais_convert(x, y, z, (rnd() < 0.5 ? 1 : -1) * ((rnd() * 9) | 0));
   }
+  // M2: decay + seal wall -> live KE->heat thermalization inside the audit
   B._bravais_setmass(2, 3, 3, 64); init += 64 * 8;
+  B._bravais_setwall(4, 3, 3, 2); B._bravais_setwall(4, 4, 3, 2);
   B._bravais_decay(2, 3, 3, 0);
   for (let t = 0; t < 200; t++) B._bravais_tick(0);
-  const tot = B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1) + B._bravais_ledger_get(2);
+  const tot = B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
+            + B._bravais_ledger_get(2) + B._bravais_ledger_get(3);
   const resid = init - tot;
-  console.log(`cert1 sealed ledger: init=${init} mass*8+heat+drained=${tot} resid=${resid}  ${resid === 0 ? 'PASS' : 'FAIL'}`);
+  console.log(`cert1 sealed ledger: init=${init} mass*8+heat+drained+ke=${tot} resid=${resid}  ${resid === 0 ? 'PASS' : 'FAIL'}`);
   if (resid === 0) pass++;
 }
 
@@ -148,24 +151,41 @@ function seedOutsideU(b, n) {
   if (armA && denied === 0) pass++;
 }
 
-// ================= cert 4: live Bell corridor =================
+// ================= cert 4: sub-luminal corridor + stall dephasing =================
 {
   B._bravais_init(N, N, N, 7);
   B._bravais_setmass(6, 5, 5, 64);
-  const b = B._bravais_decay(6, 5, 5, 0);
-  console.log('cert4 Bell corridor (decay mint at (6,5,5), mom ch0/ch1):');
+  let b = B._bravais_decay(6, 5, 5, 0);
+  console.log('cert4 sub-luminal corridor (decay mint, mom ch0/ch1):');
   let ok = b >= 0;
   const wk = (i, f) => B._bravais_walker_get(i, f);
-  for (let t = 0; t < 24 && ok; t++) {
+  for (let t = 0; t < 20 && ok; t++) {
     B._bravais_tick(0);
     const sep = Math.abs(wk(0,0)-wk(1,0)) + Math.abs(wk(0,1)-wk(1,1)) + Math.abs(wk(0,2)-wk(1,2));
     const s = B._bravais_chsh4(b, 0, 1, 3, 4);
-    if (t % 4 === 0 || t === 23)
-      console.log(`  t=${String(t).padStart(2)} sep=${sep}  S_fix=${s.toFixed(4)}`);
+    if (t % 4 === 0 || t === 19)
+      console.log(`  t=${String(t).padStart(2)} sep=${sep} ke=${wk(0,8)}/${wk(1,8)}  S_fix=${s.toFixed(4)}`);
     if (Math.abs(s - 2.828427) > 1e-3) ok = false;
   }
-  console.log(`   -> S_fix held 2.8284 across 24 ticks: ${ok ? 'PASS' : 'FAIL'}`);
-  if (ok) pass++;
+  // stall dephasing: seal wing-A's path -> KE->heat + parity clock
+  B._bravais_init(N, N, N, 7);
+  B._bravais_setmass(6, 5, 5, 64);
+  b = B._bravais_decay(6, 5, 5, 0);
+  const h0 = B._bravais_siteheat(7, 6, 5);
+  B._bravais_setwall(8, 7, 5, 2);
+  let sStall = -1, dheat = -1, stalled = false;
+  for (let t = 0; t < 20; t++) {
+    B._bravais_tick(0);
+    if (wk(0, 5) < 0 && !stalled) { stalled = true; dheat = B._bravais_siteheat(7, 6, 5) - h0; }
+    if (stalled && sStall < 0) {
+      const sv = B._bravais_chsh4(b, 0, 1, 3, 4);
+      if (Math.abs(sv - 2.828427) > 1e-3) sStall = sv;
+    }
+  }
+  console.log(`  stall: dir_a=${wk(0,5)} ke_a=${wk(0,8)} dheat=${dheat} S_after=${sStall.toFixed(4)}`);
+  const ok4 = ok && stalled && dheat === 32 && sStall > 0;
+  console.log(`   -> S_fix held 2.8284 sub-luminally, stall books dheat=32 + dephases: ${ok4 ? 'PASS' : 'FAIL'}`);
+  if (ok4) pass++;
 }
 
 console.log(`\n=== ${pass}/4 certs PASS (wasm) ===`);

@@ -1,4 +1,4 @@
-// bravais.c — Engine v2 kernel (M1): the sealed O_h^D lattice.
+// bravais.c — Engine v2 kernel (M2): the sealed O_h^D lattice.
 //
 // Clean-room build.  NOT a moore26.c fork — only the primitives
 // that survived the JS audit:
@@ -87,12 +87,10 @@ static NodeState*grid=NULL;
 typedef struct {
   uint8_t x,y,z,F;
   int8_t prevC;              // channel arrived by (reverse forbidden)
-  int8_t mom;                // -1 rest | 0..11 ballistic channel-lock:
-                               // unit-speed persistence set by birth kicks,
-                               // cleared (thermalized) on denial.  True
-                               // sub-luminal v=p/m inertia + kinetic->heat
-                               // booking is deferred to M2.
-  int16_t mass;              // carried mass (counted in the sealed ledger)
+  int8_t dir;                // -1 ergodic | 0..11 inertial channel
+  int16_t mass;              // carried mass -> rest energy E0 = mass*MH_RATIO
+  int32_t ke;                // kinetic energy, 1:1 heat units (sealed ledger)
+  uint32_t acc;              // fixed-point hop accumulator (16.16)
   int32_t next;              // next walker at site
   int32_t bond;              // -1 | bondTab handle
 } Walker;
@@ -151,6 +149,7 @@ void bravais_init(int nx,int ny,int nz,uint32_t seed){
   NCUT=0;NBOND=0;RNG=seed?seed:1;
   DRAINED=0;DENIED=G2U=U2G=SPENT=FAILOPEN=0;
 }
+void bravais_setwall(int x,int y,int z,int type){grid[IDX(x,y,z)].wall=type;}
 void bravais_wall(int x,int type){          // paint a whole x-plane
   for(int z=0;z<NZ;z++)for(int y=0;y<NY;y++)
     if(((x+y+z)&1)==0)grid[IDX(x,y,z)].wall=type;
@@ -160,7 +159,7 @@ void bravais_cut(int seam,int gate,int cost,int hot){
 int bravais_seed_walker(int x,int y,int z,int F){
   if(NWK>=NWKMAX)return -1;
   Walker*w=&WK[NWK];int k=IDX(x,y,z);
-  *w=(Walker){x,y,z,F,-1,-1,0,grid[k].head,-1};
+  *w=(Walker){x,y,z,F,-1,-1,0,0,0,grid[k].head,-1};
   grid[k].head=NWK;
   return NWK++;
 }
@@ -169,6 +168,20 @@ void bravais_heat_range(int x0,int x1,int T){
     if(x>=x0&&x<=x1)grid[i].heat=T;}}
 
 
+
+#define MH_RATIO 8
+// hop rate in 16.16 fixed point from exact relativistic kinematics:
+//   v = sqrt(ke(ke+2E0))/(ke+E0),  E0 = mass*MH_RATIO.
+// ke=0 -> v=0 (parked/ergodic);  m=0,ke>0 -> v=1 (luminal, no div0);
+// high ke -> smooth c=1 asymptote.  No clamps needed.
+static uint32_t hop_rate(const Walker*w){
+  if(w->ke<=0)return 0;
+  double E0=(double)w->mass*MH_RATIO;
+  double E=(double)w->ke+E0;
+  double v=sqrt((double)w->ke*((double)w->ke+2.0*E0))/E;
+  if(v>1.0)v=1.0;                       // fp safety at the luminal limit
+  return (uint32_t)(v*65536.0);
+}
 
 // ---------- tick phases ----------
 static void heat_phase(void){                // antisymmetric conduction
@@ -186,8 +199,19 @@ static void heat_phase(void){                // antisymmetric conduction
 static void walker_phase(int biasMilli){(void)biasMilli;
   for(int wi=0;wi<NWK;wi++){
     Walker*w=&WK[wi];
-    int c=w->mom>=0?w->mom:(int)(rf()*12);
-    if(w->mom<0){for(int t=0;t<12&&c==w->prevC;t++)c=(int)(rf()*12);}
+    // inertial: deterministic fractional accumulator (16.16) —
+    // equal ke/mass wings share an identical schedule, so symmetric
+    // pairs hold dn=0 (the Bell lockstep) at ANY sub-luminal speed.
+    int c;
+    if(w->dir>=0){
+      w->acc+=hop_rate(w);
+      if(w->acc<65536)continue;
+      w->acc-=65536;
+      c=w->dir;
+    }else{
+      c=(int)(rf()*12);
+      for(int t=0;t<12&&c==w->prevC;t++)c=(int)(rf()*12);
+    }
     if(c==w->prevC){w->prevC=-1;continue;}
     int nx=(w->x+EDGES[c][0]+NX)%NX,ny=(w->y+EDGES[c][1]+NY)%NY,nz=(w->z+EDGES[c][2]+NZ)%NZ;
     int k2=IDX(nx,ny,nz);
@@ -232,7 +256,11 @@ static void walker_phase(int biasMilli){(void)biasMilli;
        Bond*b=&BOND[w->bond];
        apply_u6(b,GAUGE[c],b->a==wi?0:1);}}
     continue;
-    denied: w->prevC=-1;w->mom=-1;
+    denied:
+      // inelastic thermalization: lost kinetic books 1:1 into local
+      // collision-site heat, then the walker goes ergodic.
+      grid[IDX(w->x,w->y,w->z)].heat+=w->ke;
+      w->ke=0;w->dir=-1;w->acc=0;w->prevC=-1;
   }
 }
 void bravais_tick(int biasMilli){heat_phase();walker_phase(biasMilli);}
@@ -240,7 +268,6 @@ void bravais_tick(int biasMilli){heat_phase();walker_phase(biasMilli);}
 // ---------- mass<->heat conversion ----------
 // conserved quantity: mass*MH_RATIO + heat (+ drained) — live-register
 // debit clamps; dm>0 converts mass->heat, dm<0 heat->mass.
-#define MH_RATIO 8
 int32_t bravais_convert(int x,int y,int z,int32_t dm){
   int k=IDX(x,y,z);
   if(dm>0){
@@ -261,6 +288,9 @@ int32_t bravais_sitemass(int x,int y,int z){return grid[IDX(x,y,z)].mass;}
 // wing A (e,g)=0, wing B (-e,g)=2, opposite momentum channels (p=0),
 // bondTab singlet minted at birth.  Mass is debited onto the wings so
 // the sealed ledger never sees unattributed mass.
+// mass-defect closure: debit 32 mass (=256 heat-units) into
+// 2 x (mass=12 -> 96 rest + ke=32) per wing = 2*128 = 256 exactly.
+// Birth speed v = sqrt(32*224)/128 ~ 0.66c — sub-luminal cruise.
 #define MPAIR 32
 int bravais_decay(int x,int y,int z,int cA){
   int k=IDX(x,y,z);
@@ -268,8 +298,9 @@ int bravais_decay(int x,int y,int z,int cA){
   int a=bravais_seed_walker(x,y,z,0),b=bravais_seed_walker(x,y,z,2);
   if(a<0||b<0)return -1;
   grid[k].mass-=MPAIR;
-  WK[a].mass=WK[b].mass=MPAIR/2;
-  WK[a].mom=cA;WK[b].mom=cA^1;                      // +v/-v, sum p = 0
+  WK[a].mass=WK[b].mass=12;
+  WK[a].ke=WK[b].ke=32;
+  WK[a].dir=cA;WK[b].dir=cA^1;                      // +v/-v, sum p = 0
   Bond*bd=&BOND[NBOND];
   memset(bd->psi,0,sizeof bd->psi);
   bd->psi[2]=0.70710678f;bd->psi[4]=-0.70710678f;   // singlet (|01>-|10>)/sqrt2
@@ -308,31 +339,32 @@ double bravais_chsh4(int bi,int a0,int a1,int b0,int b1){
   const int q[4]={a0,a1,b0,b1};return bravais_chsh(bi,q);}
 
 // ---------- audits ----------
-void bravais_ledger(int64_t out[3]){         // mass, heat, drained
-  int64_t m=0,h=0;
+void bravais_ledger(int64_t out[4]){         // mass, heat, drained, ke
+  int64_t m=0,h=0,k=0;
   for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
-  for(int i=0;i<NWK;i++)m+=WK[i].mass;
-  out[0]=m;out[1]=h;out[2]=DRAINED;}
+  for(int i=0;i<NWK;i++){m+=WK[i].mass;k+=WK[i].ke;}
+  out[0]=m;out[1]=h;out[2]=DRAINED;out[3]=k;}
 int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   int n=0;for(int i=0;i<NWK;i++)
     if(WK[i].x>=x0&&WK[i].x<=x1&&PAR(WK[i].F)==par)n++;
   return n;}
 const Walker*bravais_walkers(void){return WK;}
-// field: 0=x 1=y 2=z 3=F 4=prevC 5=mom 6=mass 7=bond
+// field: 0=x 1=y 2=z 3=F 4=prevC 5=dir 6=mass 7=bond 8=ke 9=acc
 int bravais_walker_get(int i,int field){
   if(i<0||i>=NWK)return -1;
   const Walker*w=&WK[i];
   switch(field){
     case 0:return w->x; case 1:return w->y; case 2:return w->z;
-    case 3:return w->F; case 4:return w->prevC; case 5:return w->mom;
-    case 6:return w->mass; case 7:return w->bond;
+    case 3:return w->F; case 4:return w->prevC; case 5:return w->dir;
+    case 6:return w->mass; case 7:return w->bond; case 8:return w->ke;
+    case 9:return (int)w->acc;
   }
   return -1;}
 void bravais_stats(int64_t out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
 double bravais_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
   return (i>=0&&i<5)?(double)v[i]:-1;}
-double bravais_ledger_get(int what){int64_t l[3];bravais_ledger(l);
-  return (what>=0&&what<3)?(double)l[what]:0.0;}
+double bravais_ledger_get(int what){int64_t l[4];bravais_ledger(l);
+  return (what>=0&&what<4)?(double)l[what]:0.0;}
 void bravais_setheat(int x,int y,int z,int T){grid[IDX(x,y,z)].heat=T;}
 int bravais_siteheat(int x,int y,int z){return grid[IDX(x,y,z)].heat;}
 int bravais_nwk(void){return NWK;}

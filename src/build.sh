@@ -855,6 +855,7 @@ if emcc bravais.c   -DGIT_REV=\"$BRAVAIS_REV\"   -O3   -s WASM=1   -s MODULARIZE
     '_bravais_init',
     '_bravais_tick',
     '_bravais_wall',
+    '_bravais_setwall',
     '_bravais_cut',
     '_bravais_seed_walker',
     '_bravais_heat_range',
