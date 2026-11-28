@@ -929,3 +929,49 @@ occupancy), or ghost (grazing lanes).  Only the excluded
 contact state is both non-destructive AND interactive.  The
 decoherence spectrum for transport: hop-parity stalls at
 structural events only; ambient traffic contributes nothing.
+
+### chiral-collide parity arms + chiral-lump flyby — contact menu completed
+
+ODD-GAP HEAD-ON (chiral-collide --bsh=N, B shifted along the
+diagonal to flip initial-gap parity):
+  gap closes 2 cells/tick, so:
+  EVEN initial gap (bsh=+2): fusion reproduces — 1146-mass brick,
+    ev76=0.  Both wings aim at the same EMPTY midpoint cell;
+    destination occupancy reads 0 at decision time.
+  ODD initial gap (bsh=±1): MUTUAL EXCLUSION STANDOFF — at contact
+    each wing aims at the other's OCCUPIED same-sign cell, ev76
+    fires ~6 refusals EVERY tick in perpetuity (160 total over
+    24t), sep locks at 1.4, masses frozen 579/579.  No bounce, no
+    deflection, no fusion: two intact triads deadlocked a cell
+    apart, pressing into the refusal interface forever.  The
+    standoff is a second sustained-contact state (alongside
+    moving->parked co-move) — but symmetric and self-perpetuating,
+    so head-on cannot complete a mint->separate loop either.
+GLANCING ARM (--geo=glance, B on momentum pair 4 = {-1,1,0}):
+  unresolved negative — pair-4 momentum_at_set never launched B
+  (dissolved in place ~9/tick).  The walker seed recipe is
+  axis-specific (x-elongated triad + conduit pair); an angled
+  launcher needs a re-oriented triad geometry, not just a
+  different pair index.
+
+CHIRAL LUMP FLYBY (live-bond --lump=33,38 --lpar=1: bondPar+1 on
+lump AND walkers, parcore on — the proposed scattering arm):
+  NOT scattering.  lpar-probe.mjs member dump: A's leading members
+  land on lump surface cells (m=256) at t=6, ev76 climbs to 160,
+  all three members converge onto lump cells and mass ACCRETES
+  507->753 while the wing stays parked on the surface.  Verdict:
+  refusal-mediated capture — slower and under continuous exclusion
+  pressure vs the clean par=0 absorb (no ev76), but still capture.
+  qParCore on an obstacle does not produce channel-bending
+  deflection; the walker sticks.
+
+CONTACT MENU (final): fuse (bondPar=0, or even-parity co-landing),
+annihilate (opposite sign, range-2 face-axis), co-move contact
+(same-sign sequential occupancy), standoff (same-sign odd-gap
+mutual refusal), ghost (grazing lanes).  The two non-destructive
+contact states (co-move, standoff) are both perpetual — no
+native mechanism separates the wings afterward.  A mint can fire
+from either interface as a CONTACT trigger; a full
+mint->separate->audit cycle needs an externally supplied recoil
+or a different launch geometry that deflects (angled-launch
+launcher remains the open seed problem).

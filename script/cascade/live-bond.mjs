@@ -75,22 +75,27 @@ if(BATHEQ)q._moore26_batheq_set(BATHEQ);
 // A centre (25,30), B centre (35,30): A.right (27,30) to B.left
 // (33,30) — non-adjacent, non-interacting at birth.  The mint is
 // the side-ledger's post-collision record.
-const seedWalker=(cx,cy,dir)=>{
+const seedWalker=(cx,cy,dir,bp)=>{
   const mem=[[cx-2,cy,C],[cx,cy,C],[cx+2,cy,C]];
   for(const kx of[cx-1,cx+1])
     for(let c=6;c<18;c++) q._moore26_winding_set(kx,cy,C,c,64);
   for(const [x,y,z] of mem){
     q._moore26_mass_set(x,y,z,200);
-    q._moore26_momentum_at_set(x,y,z,3,3200*dir);}
+    q._moore26_momentum_at_set(x,y,z,3,3200*dir);
+    if(bp)q._moore26_bondpar_set(x,y,z,bp);}
   return mem;};
 const dirA=1, dirB=ARM==='opp'?-1:ARM==='par'?1:0;
-const memA=seedWalker(25,30,dirA), memB=seedWalker(35,30,dirB);
+const LPAR=parseInt(ARG.lpar||'0');
+if(LPAR)q._moore26_parcore_set(1);
+const memA=seedWalker(25,30,dirA,LPAR||0), memB=seedWalker(35,30,dirB,LPAR||0);
 // ambient heat bath in the flight corridor (decoherence arm)
 if(BATH>0){
   for(let z=30;z<35;z++)for(let y=22;y<41;y++)for(let x=20;x<45;x++)
     q._moore26_heat_set(x,y,z,BATH);
   console.log(`bath: heat=${BATH} seeded in corridor slab (re-emission mints packets above vac_floor)`);}
 // stationary wound lump in A's path (structural obstacle arm)
+// --lpar=±1: bondPar on the lump's cells + parcore — same-sign
+// turns free-merge capture into excluded-contact deflection.
 if(LUMP.length===2){
   const[lx,ly]=LUMP;let n=0;
   for(let dz=-3;dz<=3;dz++)for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++){
@@ -100,8 +105,9 @@ if(LUMP.length===2){
     q._moore26_mass_set(x,y,z,256);
     for(let e=3;e<6;e++){q._moore26_winding_set(x,y,z,2*e,96);
                          q._moore26_winding_set(x,y,z,2*e+1,96);}
+    if(LPAR)q._moore26_bondpar_set(x,y,z,LPAR);
     n++;}
-  console.log(`lump: ${n} cells seeded at (${lx},${ly},${C})`);}
+  console.log(`lump: ${n} cells seeded at (${lx},${ly},${C}) bondPar=${LPAR}`);}
 
 // ---------- wing tracker: per-member provenance ----------
 // Windowed centroids cross-assign under close approach (drag arm).
