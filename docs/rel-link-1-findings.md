@@ -256,6 +256,21 @@ Pin±(3) lifts instead choose reflections squaring to ±1 —
 name the choice up front so the 2Oh Cayley table is
 unambiguous.
 
+**CONVENTION LOCKED (pre-bravais): O_h^D = 2O × C2.**  P is
+central, P²=+1, orientation/sheet/parity independently
+gateable — the ΔF-membrane work showed class-membership is
+the operative gating register, and the separable shard
+structure mirrors moore26's bondPar/scarPar.  Pin± remains a
+possible later group-map swap if reflection-squared=−1 is
+ever earned by the ledger; it is not the fork's baseline.
+Two cautions carried into bravais: (a) 96 states/site is
+still a CLASSICAL bit budget — joint states stay Cartesian
+products, spacelike CHSH on local registers stays ≤2
+(Cell A bound is architectural, not alphabetic); (b) latch
+rules on 2Oh must be restricted to covariant group/coset
+operations — arbitrary 96-element indicator subsets encode
+the audit-proof 3-bit counterfeit trivially.
+
 ## Arm C: the ΔF membrane — orientation-selective boundaries measured (rel-link-3.mjs)
 
 The contact rule (ΔF = +e blocks, else admit) makes painted frames
@@ -302,3 +317,46 @@ Three measured design rules for the EOS membrane:
    entries of uniform paint — per-site notches don't cohere.
    For the EOS wall: membrane selectivity wants a UNIFORM
    painted class, not a statistically-mixed soil.
+
+## Arm D: the Γ⊗Γ benchmark — the alphabet is Bell-complete (rel-link-4.mjs)
+
+Question: granting a bipartite joint state Ψ ∈ Γa ⊗ Γb of two
+multiplet systems, does the substrate's NATIVE observable alphabet
+reach Tsirelson?  Method (exact, no state search): for dichotomic
+axis observables O_n = sign(J_n) built from the irreps' own spin
+generators (Γ6/Γ7 = spin-1/2, Γ8 = spin-3/2), the CHSH operator
+B = A0(B0+B1) + A1(B0-B1) obeys B² = 4I − [A0,A1]⊗[B0,B1], so
+||B|| = sqrt(4 + α_A·α_B) with α = commutator spectral norm —
+the norm depends only on each wing's own axis pair.  The 13 FCC
+axes were scanned per wing per irrep (realified reps, Jacobi
+eigendecomp, max|O²−I| ≤ 1.4e-15 verified).
+
+Measured commutator angle laws (QM spin-1/2 reference 2sin θ):
+
+  Γ6/Γ7:  α(θ) = 2sinθ EXACTLY at every binned angle
+          (45deg: 1.4142/1.4142; 90deg: 2.0000/2.0000; n=78 pairs)
+          max α = 2.0000 at face-vs-edge (e.g. z, xy+), 90deg.
+  Γ8:     INVERTED law — α peaks at 45deg/135deg (1.9961),
+          1.86-1.95 across the diagonals, and FALLS to 1.0000 at
+          90deg.  max α = 1.9961 at [y, xy-] (135deg).
+
+Max CHSH (supremum over all bipartite states):
+
+  Γ6⊗Γ6   2.8284  = 2√2 exactly  — BELL-COMPLETE
+  Γ7⊗Γ7   2.8284  = 2√2 (Γ7 is Γ6's operator family + sign twist)
+  Γ6⊗Γ8   2.8270  deficit 0.0014
+  Γ8⊗Γ8   2.8257  deficit 0.0028  (α_max=1.9961 < 2 caps it)
+
+Verdict: the {2,2,4} spectral sector reproduces quantum-strength
+correlation EXACTLY on the spin-1/2 multiplets — the FCC
+face-vs-edge axes natively contain the optimal 90deg commutator
+config.  Combined with rel-link-2's factorized bound (S≤2 on
+local registers), this pins the entire gap between the substrate
+and QM at ONE coordinate: joint-state factorizability.  Not
+projective structure (present, exact), not observable angle law
+(present, exact), not conditioning strength (measured, 3.73 on
+moore26) — only the tensor product itself.  "Shared knowledge"
+that lives in neither wing is precisely a non-product state; no
+per-site register — 48, 96, or a full local wave — can hold it.
+For bravais: do not re-measure spacelike CHSH on local 2Oh
+registers — it stays ≤2 by architecture, not by alphabet.
