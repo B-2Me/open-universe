@@ -1,10 +1,11 @@
 // bravais-cert.mjs — WASM parity cert for Engine v2.
-// Runs the exact six gate certs from src/test_bravais.c against the
+// Runs the exact seven gate certs from src/test_bravais.c against the
 // compiled createBravais module: sealed ledger resid=0, 0/1152
 // link-defect geometry, heat-funded demon transient + isothermal
 // control, the decay-minted Bell corridor S_fix=2.8284, the M3
 // contact-exchange mint (spin-0 vs raw vs perpendicular vs dF=-e
-// anti-counterfeit control), and the M4 heralded entanglement swap.
+// anti-counterfeit control), and the M4 heralded entanglement swap, and the M5 dynamic Z2 gauge
+// backreaction (write/heal, coboundary, sealed 5-column audit).
 //   node script/rellink/bravais-cert.mjs
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';

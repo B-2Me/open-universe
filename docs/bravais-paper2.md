@@ -671,17 +671,40 @@ walker reads the wake, flips parity, and heals both for
 $16\to48\to80$; and the 200-tick ergodic+cluster audit holds
 `resid=0` on the five-column ledger.
 
+The phenomenology campaign `bravais-gauge.mjs` (`51423f4`) then
+measured the coupled field dynamically. Bell–gauge decoupling is
+exact: since $PE$ is central in $O_h^D$, read-only defect crossings
+flip parity four times with $S_{\rm fix}$ pinned at 2.8284, while
+kinetic-recoil arms dephase without any wall — a parked wing wanders
+off-rail ergodically and $S_{\rm fix}$ drifts to **0.0000** with
+$S_{\max}=2.8284$ throughout (basis drift, never decoherence). The
+wake is exactly one rail wide and direction-blind: co- and
+counter-propagating on-axis surfers harvest the full $+64$ `ke` and
+flip parity twice, while one perpendicular $(1,-1,0)$ step falls
+outside the cross-section entirely. Ergodic annealing plateaus at
+12–16 visons — **zero-temperature Glauber arrest**: `ke=0` walkers
+can only flip links bordering $v_{\rm before}\ge2$ triangles, so
+defected links at $v_{\rm before}\le1$ are absorbing and the residue
+locks into local minima where every link has $\Delta E\ge+16$. The
+heat$\to$gauge$_E$ channel is provably closed — a $T=32768$ bath
+mints zero visons in 200 ticks; backreaction is matter-only.
+
 ![**Figure 3 — Kernel Bell instrumentation, all live engine data.** Left: cert4's stall clock — $S_{\rm fix}$ holds 2.8284 through the torus lap and drops to the dephased 1.4142 level on wall stall ($\Delta$heat=32). Center: cert5's contact-mint arms — spin-0 pins $S_{\rm fix}=2.8284$, raw exchange holds $S_{\max}=2.8284$ with $S_{\rm fix}$ dips to 0, perpendicular transport oscillates at constant $S_{\max}$, and the $\Delta F=-e$ control stays separable at 2.0000. Right: cert6's BSM heralds {50,50,49,51} over 200 trials with herald-blind $S_{\rm uncond}=0.0283$ — no signaling without the classical herald.](/img/bravais-bell.svg)
 
 **Dirac's Belt** mounts the kernel in the browser (WASM,
-`createBravais`, scalar-only ABI, `gitrev` provenance stamp): three
+`createBravais`, scalar-only ABI, `gitrev` provenance stamp): four
 live instruments — the turnstile (demon cavity with an ignite/
 isothermal/cool bath and metered boundary injections so the HUD's
 `resid` stays honest at 0), the belt (fire a pair, drop a seal
-wall, watch $S_{\rm fix}$ and the parity clock run live), and the
+wall, watch $S_{\rm fix}$ and the parity clock run live), the
 swap (two pairs on one rail, a $\Phi^\pm/\Psi^\pm$ herald badge the
 tick the inner wings collide, and $S_{\rm fix}(A,D)$ sparkline
-jumping $0 \to 2.8284$ on $\Psi^-$ heralds).
+jumping $0 \to 2.8284$ on $\Psi^-$ heralds), and **the wake**
+(the dynamic $\mathbb{Z}_2$ field: a $ke=64$ writer sheds rings
+and parks, a $ke=16$ surfer reads the wake and harvests
+$16\to48\to80$, and a `cluster`/`gas` pair drops vison seeds and
+anneals them onto the kinetic floor — with `visons` and
+`gauge_E` live in the HUD's five-column `resid=0`).
 
 ### Open items carried forward
 
@@ -733,7 +756,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 | 5.2 | diode spectra; 24/24 trap; osmotic ~10× (site defects); link-defect 0/1152 (rel-link-13) | `rel-link-12.mjs`, `rel-link-13.mjs` | bravais findings §12/§13 |
 | 5.3 | gated-cut demon 83–86%; funded fuel-transient; ergodic $r{=}\infty$ → 0g/48u | `rel-link-13.mjs`, `rel-link-15.mjs` | bravais findings §13/§15 |
 | 6 | coboundary 0.00e+0; seam 2.165/5.2e-14; straddle 0.731; symplectic 1.000000; $T_{\rm blocked}$ 0.887→0.010 | `rel-link-14.mjs` | bravais findings §14 |
-| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$; BSM swap {50,50,49,51} / $S_{\rm uncond}=0.0283$ / adMeet=400(bad=0); gauge write/heal $ke\ 64\to32\to0$ / $16\to48\to80$ / coboundary 0 visons | `src/test_bravais.c` (cert7), `script/rellink/bravais-cert.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, `761dca3`, `1928ef2`, `6c4ea9f`, `c26b619` |
+| 7 | resid=0; 0/1152; demon/stall certs; $v\approx0.66c$ birth; contact mint $S_{\max}=2.8284$ / control $2.0000$; BSM swap {50,50,49,51} / $S_{\rm uncond}=0.0283$ / adMeet=400(bad=0); gauge write/heal $ke\ 64\to32\to0$ / $16\to48\to80$ / coboundary 0 visons; gauge phenomenology — Bell–gauge decoupling exact, one-rail wake, Glauber arrest floor, heat channel closed | `src/test_bravais.c` (cert7), `script/rellink/bravais-cert.mjs`, `script/rellink/bravais-gauge.mjs` | commits `fe037d2`, `9e96225`, `91bc666`, `761dca3`, `1928ef2`, `6c4ea9f`, `c26b619`, `51423f4` |
 
 *Build discipline:* `src/bravais.c` compiles to native
 (`gcc -O2`, `test_bravais.c`) and WASM (`createBravais` via

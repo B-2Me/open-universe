@@ -59,11 +59,11 @@ onUnmounted(() => {
     <div class="dirac-stage">
       <canvas class="dirac-canvas" aria-label="Dirac's Belt — bravais Engine v2 lattice renderer"></canvas>
       <div class="dirac-overlay-tl">
-        <div class="dirac-hud" data-hud title="t = ticks · resid = sealed-ledger residual (should be 0) · inside = walkers in the demon cavity · refused/failopen = demon counter · spent = heat spent on refusals · S_fix = Bell readout · ke = wing kinetic registers">booting…</div><button class="dirac-copy" data-copy title="Copy telemetry" aria-label="Copy telemetry">⧉</button>
+        <div class="dirac-hud" data-hud title="t = ticks · resid = sealed 5-column ledger residual (should be 0) · inside = walkers in the demon cavity · refused/failopen = demon counter · spent = heat spent on refusals · S_fix = Bell readout · ke = walker kinetic registers · visons/gaugeE = Z2 gauge-field registers (wake) · wr/sf = writer/surfer">booting…</div><button class="dirac-copy" data-copy title="Copy telemetry" aria-label="Copy telemetry">⧉</button>
         <div class="dirac-status" data-status></div>
       </div>
       <button class="dirac-uitoggle" data-fs title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
-      <canvas class="dirac-graph" data-graph width="150" height="52" title="Turnstile: inside-u census history · Belt: S_fix(t) — 2.8284 quantum ceiling, 1.4142 parity flip"></canvas>
+      <canvas class="dirac-graph" data-graph width="150" height="52" title="Turnstile: inside-u census history · Belt/Swap: S_fix(t) — 2.8284 ceiling, 1.4142 parity flip · Wake: vison count (anneal falls to the kinetic floor)"></canvas>
     </div>
     <div class="dirac-dock">
       <canvas class="dirac-gizmo" data-gizmo width="64" height="64" title="Orientation — double-click to reset view"></canvas>
@@ -91,6 +91,7 @@ onUnmounted(() => {
                 <option value="turnstile" selected>turnstile</option>
                 <option value="belt">the belt</option>
                 <option value="swap">swap</option>
+                <option value="wake">the wake</option>
               </select>
             </div>
           </div>
@@ -102,6 +103,8 @@ onUnmounted(() => {
               <button data-cool title="Drain all heat"><span class="g">❄</span><span class="l">cool</span></button>
               <button data-fire title="Mass-defect pair-birth (belt) / redeal herald (swap)"><span class="g">⌖</span><span class="l">fire</span></button>
               <button data-wall title="Seal wing-A's path — ke→heat Δ=32 (belt/swap)"><span class="g">◼</span><span class="l">wall</span></button>
+              <button data-cluster title="Drop a 12-link vison cluster (wake)"><span class="g">⚡</span><span class="l">cluster</span></button>
+              <button data-gas title="Release an ergodic walker gas — anneals visons onto their kinetic floor (wake)"><span class="g">🫧</span><span class="l">gas</span></button>
             </div>
           </div>
         </div>

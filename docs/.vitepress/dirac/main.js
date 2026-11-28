@@ -22,8 +22,15 @@
  *     A<->D — which never meet as separate pairs (their antipodal wrap
  *     crossings are always post-swap, guarded by b1!=b2).  Psi- heralds
  *     pin S_fix at 2.8284.
- *   LEDGER — mass*8+heat+drained+ke vs init+injected: user actions are
- *     boundary work and are metered into `injected`; the resid stays 0.
+ *   THE WAKE — cert7 live: the dynamic Z2 gauge field.  A ke=64 writer
+ *     sheds 4-vison rings per crossing and parks; a ke=16 surfer reads
+ *     the wake (g->u parity flip), harvests both rings (16->48->80),
+ *     and re-excites fresh links downstream.  `cluster` drops a
+ *     12-link vison seed, `gas` releases an ergodic annealer — watch
+ *     visons fall onto their kinetic floor while heat ticks up 1:1.
+ *   LEDGER — mass*8+heat+drained+ke+gaugeE vs init+injected: user
+ *     actions are boundary work and are metered into `injected`; the
+ *     resid stays 0.
  *
  * Rendering parity note: bravais has no packed volume channel (scalar
  * ABI only by design) — the JS packs an RGBA8 site texture per frame:
@@ -184,7 +191,8 @@ export async function initDiracSimulator(root, opts = {}) {
                [1,0,-1],[-1,0,1],[0,1,1],[0,-1,-1],[0,1,-1],[0,-1,1]];
   const ledgerTotal = () =>
     wasm._bravais_ledger_get(0) * 8 + wasm._bravais_ledger_get(1)
-    + wasm._bravais_ledger_get(2) + wasm._bravais_ledger_get(3);
+    + wasm._bravais_ledger_get(2) + wasm._bravais_ledger_get(3)
+    + wasm._bravais_ledger_get(4);
 
   // ---------- scenario state ----------
   const BELL = ['Φ⁺', 'Φ⁻', 'Ψ⁺', 'Ψ⁻'];
@@ -195,7 +203,8 @@ export async function initDiracSimulator(root, opts = {}) {
     bond: -1, bsm: -1, wallDropped: false, stalled: false,
     stallPos: [8, 7, 5],
     pulse: 0, pulsePos: [8, 7, 5],
-    sHist: [], iuHist: [],
+    sHist: [], iuHist: [], vHist: [],
+    parFlips: 0, parPrev: -1,
     heatMarks: [],      // cut adjacency painted into vol.b
   };
 
@@ -213,9 +222,20 @@ export async function initDiracSimulator(root, opts = {}) {
     st.scenario = s;
     st.t = 0; st.bond = -1; st.bsm = -1; st.wallDropped = false; st.stalled = false;
     st.pulse = 0; st.sHist.length = 0; st.iuHist.length = 0; st.injected = 0;
+    st.vHist.length = 0; st.parFlips = 0; st.parPrev = -1;
     wasm._bravais_init(N, N, N, 7);
     wasm._bravais_swap_mode(0);
-    if (s === 'turnstile') {
+    wasm._bravais_gauge_mode(s === 'wake' ? 1 : 0, 8);
+    if (s === 'wake') {
+      // cert7c geometry live: writer ahead on ch0 sheds rings and
+      // parks; the ke=16 surfer reads the wake (g->u), harvests
+      // 16->48->80, and re-excites fresh links downstream.
+      const a = wasm._bravais_seed_walker(4, 5, 5, 0);
+      const b = wasm._bravais_seed_walker(3, 4, 5, 0);
+      wasm._bravais_wset(a, 5, 0); wasm._bravais_wset(a, 6, 12); wasm._bravais_wset(a, 8, 64);
+      wasm._bravais_wset(b, 5, 0); wasm._bravais_wset(b, 6, 12); wasm._bravais_wset(b, 8, 16);
+      say('wake — ke=64 writer ahead of a ke=16 surfer on ch0: watch the wake light up');
+    } else if (s === 'turnstile') {
       wasm._bravais_wall(5, 1); wasm._bravais_wall(11, 1);
       wasm._bravais_cut(4, -1, 0, 0); wasm._bravais_cut(11, -1, 0, 0);
       wasm._bravais_cut(7, 0, 256, 0);      // gated admit-g, cost 256, hot = x<=7 side
@@ -271,6 +291,22 @@ export async function initDiracSimulator(root, opts = {}) {
                  }
                  wasm._bravais_setwall(...st.stallPos, 2); st.wallDropped = true;
                  say('seal wall in wing-A\'s path — watch ke→heat book Δ=32 and S drop'); } },
+    // wake: random-walk 12 localized link flips — bypasses the ke rule,
+    // so the minted gauge_E is metered as boundary work (resid stays 0)
+    cluster() { if (st.scenario !== 'wake') return;
+                meter(() => {
+                  let x = 4 + ((rng() * 8) | 0), y = 4 + ((rng() * 8) | 0), z = 4 + ((rng() * 8) | 0);
+                  for (let i = 0; i < 12; i++) {
+                    const c = (rng() * 12) | 0;
+                    wasm._bravais_link_flip(x, y, z, c);
+                    x = (x + EDX[c][0] + N) % N; y = (y + EDX[c][1] + N) % N; z = (z + EDX[c][2] + N) % N;
+                  }
+                });
+                say(`vison cluster dropped — visons=${wasm._bravais_visons()}; release the gas to anneal`); },
+    gas() { if (st.scenario !== 'wake') return;
+            let n = 0;
+            for (let i = 0; i < 24; i++) if (seedWalker(0, N - 1, (rng() * 96) | 0)) n++;
+            say(`ergodic gas released — ${n} massless walkers annealing the cluster`); },
   };
 
   // ---------- volume pack (JS-side RGBA8 — scalar ABI only) ----------
@@ -288,6 +324,11 @@ export async function initDiracSimulator(root, opts = {}) {
         if (x === 7) vol[i + 2] = 200;                                // gated cut 7.5
       } else if (st.wallDropped && x === st.stallPos[0] && y === st.stallPos[1] && z === st.stallPos[2]) {
         vol[i + 1] = 255;
+      }
+      if (st.scenario === 'wake') {          // defected-link count -> blue
+        let nb = 0;
+        for (let c = 0; c < 12; c++) nb += wasm._bravais_link_get(x, y, z, c);
+        if (nb) vol[i + 2] = Math.min(255, 85 + nb * 85);
       }
     }
     const nwk = wasm._bravais_nwk();
@@ -399,7 +440,8 @@ export async function initDiracSimulator(root, opts = {}) {
   bind('[data-spin]', 'click', () => { ui.orbit = !ui.orbit; setTog('[data-spin]', ui.orbit); });
   bind('[data-scenario]', 'change', e => applyScenario(e.target.value));
   for (const [sel, a] of [['[data-ignite]', 'ignite'], ['[data-iso]', 'iso'], ['[data-cool]', 'cool'],
-                          ['[data-fire]', 'fire'], ['[data-wall]', 'wall']])
+                          ['[data-fire]', 'fire'], ['[data-wall]', 'wall'],
+                          ['[data-cluster]', 'cluster'], ['[data-gas]', 'gas']])
     bind(sel, 'click', () => actions[a] && actions[a]());
   bind('[data-colormode]', 'change', e => { ui.colorMode = +e.target.value; });
   bind('[data-zcenter]', 'input', e => { ui.zCenter = +e.target.value; });
@@ -465,6 +507,16 @@ export async function initDiracSimulator(root, opts = {}) {
       stx.stroke();
       stx.fillStyle = '#5a6480'; stx.font = '9px monospace';
       stx.fillText('inside-u', 3, 9);
+    } else if (st.scenario === 'wake' && st.vHist.length > 1) {
+      const mx = Math.max(4, ...st.vHist);
+      stx.strokeStyle = '#9d7bff'; stx.beginPath();
+      st.vHist.forEach((v, i) => {
+        const sx = 2 + i * (W - 4) / 120, sy = H - 3 - (v / mx) * (H - 6);
+        i ? stx.lineTo(sx, sy) : stx.moveTo(sx, sy);
+      });
+      stx.stroke();
+      stx.fillStyle = '#5a6480'; stx.font = '9px monospace';
+      stx.fillText('visons', 3, 9);
     }
   }
 
@@ -499,6 +551,15 @@ export async function initDiracSimulator(root, opts = {}) {
     if (st.scenario === 'turnstile' && st.t % 4 === 0) {
       st.iuHist.push(wasm._bravais_census(6, 10, 1));
       if (st.iuHist.length > 120) st.iuHist.shift();
+    }
+    if (st.scenario === 'wake') {
+      const F = wasm._bravais_walker_get(1, 3);
+      if (st.parPrev >= 0 && F >= 0 && (F & 1) !== (st.parPrev & 1)) st.parFlips++;
+      if (F >= 0) st.parPrev = F;
+      if (st.t % 4 === 0) {
+        st.vHist.push(wasm._bravais_visons());
+        if (st.vHist.length > 120) st.vHist.shift();
+      }
     }
   }
 
@@ -566,6 +627,10 @@ export async function initDiracSimulator(root, opts = {}) {
           + ` · ke=${wasm._bravais_walker_get(0, 8)}/${wasm._bravais_walker_get(3, 8)}`
           + (st.wallDropped ? ` · wall${st.stalled ? ' HIT' : ' armed'}` : '')
         : ' · wings inbound — BSM at (8,9,5)';
+    } else if (st.scenario === 'wake') {
+      tele += ` · visons=${wasm._bravais_visons()} gaugeE=${wasm._bravais_ledger_get(4)}`
+            + ` · wr/ke=${wasm._bravais_walker_get(0, 8)}`
+            + ` · sf/ke=${wasm._bravais_walker_get(1, 8)}(${st.parFlips} flips)`;
     } else if (st.bond >= 0) {
       const S = st.sHist.length ? st.sHist[st.sHist.length - 1] : 0;
       tele += ` · S_fix=${S.toFixed(4)} · ke=${wasm._bravais_walker_get(0, 8)}/${wasm._bravais_walker_get(1, 8)}`
