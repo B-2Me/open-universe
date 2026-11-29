@@ -861,19 +861,15 @@ onUnmounted(() => {
   .cascade-stage { flex: 1; min-height: 200px; }
 }
 
-/* real 44px targets only where fingers live */
+/* compact belt-style targets where fingers live — the 44px/16px iOS
+   sizes left no room for labels inside the dock (selects don't zoom on
+   focus, so the 16px rule only inflated the chrome) */
 @media (pointer: coarse) {
   .cascade-grp-row > button, .cascade-dock select, .cascade-uitoggle {
-    min-width: 44px;
-    min-height: 44px;
+    min-width: 40px;
+    min-height: 34px;
   }
-  /* iOS Safari force-zooms the page when a focused form control's
-     font-size is under 16px — selects must read 16 on touch, and the
-     fixed widths grow to keep the bigger text from truncating */
-  .cascade-dock select { font-size: 16px; }
-  .cascade-field select[data-preset]   { width: 140px; }
-  .cascade-field select[data-colormode] { width: 100px; }
-  .cascade-field select[data-scenario]  { width: 118px; }
+  .cascade-dock select { font-size: 12px; font-family: monospace; }
   .cascade-sliders input[type='range'] { width: 90px; height: 40px; }
   .cascade-sliders input[type='range']::-webkit-slider-thumb { margin-top: -5px; }
 }
@@ -929,17 +925,12 @@ onUnmounted(() => {
     justify-content: center;
     overflow-x: visible;                        /* no sideways scroll lane */
   }
-  .grp-presets .cascade-grp-row > em { display: none; }   /* label eats a row's worth of space */
-  .cascade-field select[data-preset]   { width: 104px; }
-  .cascade-field select[data-colormode] { width: 82px; }
-  .cascade-field select[data-scenario]  { width: 92px; }
-  /* bigger touch targets — the stacked layout already shares the
-     on-dot with the icon row globally */
+  /* group labels eat a row's worth of space on phones (belt does the same) */
+  .cascade-grp-row > em { display: none; }
   .cascade-grp-row > button {
-    min-height: 44px;
-    padding: 4px 9px;
+    padding: 5px 7px;
   }
-  .cascade-grp-row > button .g { font-size: 17px; }
+  .cascade-grp-row > button .g { font-size: 14px; }
   .cascade-grp-row > button .l { font-size: 8px; letter-spacing: 0.05em; }
   /* accordion chips inside the presets row stay horizontal chips —
      the row's stacked-button rules would otherwise inflate them */
@@ -963,8 +954,7 @@ onUnmounted(() => {
   }
   .cascade-field { gap: 4px; }
   .cascade-field > span { font-size: 9px; }
-  /* tighter select padding — the iOS 16px font needs every px
-     of text room it can get inside the fixed widths */
+  /* tighter select padding — keep the custom arrow room, trim the rest */
   .cascade-dock select { padding: 0 12px 0 5px; }
 }
 
