@@ -55,7 +55,7 @@ const m4 = {
   },
   rotX(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; },
   rotY(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
-  translate(x, y, z) { return [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]; },
+  translate(x, y, z) { return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]; },
 };
 
 const VERT = `#version 300 es
@@ -376,7 +376,7 @@ export async function initBeltSimulator(root, opts = {}) {
 
   // ---------- camera ----------
   const cen = N / 2 - 0.5;
-  const cam = { yaw: 0.7, pitch: 0.45, dist: 34, cx: cen, cy: cen, cz: cen };
+  const cam = { yaw: 0.7, pitch: 0.45, dist: 22, cx: cen, cy: cen, cz: cen };
   const tgt = { ...cam };
   const ui = {
     zCenter: N >> 1, zThick: N, ghostAlpha: 0.08, depthSlice: false,
@@ -585,12 +585,12 @@ export async function initBeltSimulator(root, opts = {}) {
     gl.viewport(0, 0, canvas.width, canvas.height);
     const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw);
     const cph = Math.cos(cam.pitch), sph = Math.sin(cam.pitch);
-    const off = [cam.dist * syw * cph, cam.dist * sph, cam.dist * cyw * cph];
-    const eye = [cam.cx + off[0], cam.cy + off[1], cam.cz + off[2]];
-    const vd = [-off[0] / cam.dist, -off[1] / cam.dist, -off[2] / cam.dist];
+    const eye = [cam.cx + syw * cph * cam.dist, cam.cy - sph * cam.dist, cam.cz + cyw * cph * cam.dist];
+    const vd = [-syw * cph, sph, -cyw * cph];
     const proj = m4.persp(0.9, canvas.width / Math.max(1, canvas.height), 0.5, 400);
-    const view = m4.mul(m4.translate(-eye[0], -eye[1], -eye[2]),
-      m4.mul(m4.rotY(-cam.yaw), m4.rotX(cam.pitch)));
+    const view = m4.mul(m4.translate(0, 0, -cam.dist),
+      m4.mul(m4.rotX(cam.pitch), m4.mul(m4.rotY(cam.yaw),
+        m4.translate(-cam.cx, -cam.cy, -cam.cz))));
     const mvp = m4.mul(proj, view);
 
     gl.uniformMatrix4fv(U.u_mvp, false, mvp);

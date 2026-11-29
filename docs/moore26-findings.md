@@ -23,10 +23,10 @@ chirality replay measured P-SYMMETRIC (corr ±1.000 per parent
 ordering; pooled corr=0 IS the symmetry — mirrors cancel) — see
 the archive's P-census section for the harness detail.
 
-*Convention: this page carries the **current** campaign only. When
+<!-- Convention: this page carries the **current** campaign only. When
 an arc concludes, its sections move to the campaign archive — don't
 keep appending legacy in place. If the page outgrows a single
-campaign, it becomes an overview with per-campaign sections.*
+campaign, it becomes an overview with per-campaign sections. -->
 
 ## The P-violation is found: the annihilation rule is P-x, C-x, CP-preserving
 
