@@ -220,6 +220,7 @@ export async function initBeltSimulator(root, opts = {}) {
 
   function applyScenario(s) {
     st.scenario = s;
+    vol.fill(0);   // wipe decay trails from the previous scenario
     st.t = 0; st.bond = -1; st.bsm = -1; st.wallDropped = false; st.stalled = false;
     st.pulse = 0; st.sHist.length = 0; st.iuHist.length = 0; st.injected = 0;
     st.vHist.length = 0; st.parFlips = 0; st.parPrev = -1;
@@ -310,26 +311,34 @@ export async function initBeltSimulator(root, opts = {}) {
   };
 
   // ---------- volume pack (JS-side RGBA8 — scalar ABI only) ----------
+  // Persistent buffer with exponential decay: fresh marks overwrite,
+  // stale marks fade over ~15 frames — kills the per-frame fill(0)
+  // strobe (teleporting walkers, near-qmin heat sites popping in/out).
   const vol = new Uint8Array(N * N * N * 4);
+  const DECAY = 0.84;
   function packVolume() {
-    vol.fill(0);
     for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
       if ((x + y + z) & 1) continue;
       const i = ((z * N + y) * N + x) * 4;
+      let r = 0, g = 0, b = 0;
       const h = wasm._bravais_siteheat(x, y, z);
-      vol[i] = h > 8160 ? 255 : h >> 5;
+      r = h > 8160 ? 255 : h >> 5;
       if (st.scenario === 'turnstile') {
-        if (x === 5 || x === 11) vol[i + 1] = 255;                    // U walls
-        if (x === 4 || x === 11) vol[i + 2] = 64;                     // ungated cuts 4.5/11.5
-        if (x === 7) vol[i + 2] = 200;                                // gated cut 7.5
+        if (x === 5 || x === 11) g = 255;                             // U walls
+        if (x === 4 || x === 11) b = 64;                              // ungated cuts 4.5/11.5
+        if (x === 7) b = 200;                                         // gated cut 7.5
       } else if (st.wallDropped && x === st.stallPos[0] && y === st.stallPos[1] && z === st.stallPos[2]) {
-        vol[i + 1] = 255;
+        g = 255;
       }
       if (st.scenario === 'wake') {          // defected-link count -> blue
         let nb = 0;
         for (let c = 0; c < 12; c++) nb += wasm._bravais_link_get(x, y, z, c);
-        if (nb) vol[i + 2] = Math.min(255, 85 + nb * 85);
+        if (nb) b = Math.min(255, 85 + nb * 85);
       }
+      vol[i]     = Math.max(r, vol[i] * DECAY);
+      vol[i + 1] = Math.max(g, vol[i + 1] * DECAY);
+      vol[i + 2] = Math.max(b, vol[i + 2] * DECAY);
+      vol[i + 3] = vol[i + 3] * DECAY;         // walkers: fade-only; fresh marks below
     }
     const nwk = wasm._bravais_nwk();
     for (let i = 0; i < nwk; i++) {
@@ -337,7 +346,8 @@ export async function initBeltSimulator(root, opts = {}) {
             z = wasm._bravais_walker_get(i, 2), F = wasm._bravais_walker_get(i, 3);
       if (x < 0) continue;
       const j = ((z * N + y) * N + x) * 4;
-      vol[j + 3] = (F & 1) ? 255 : 128;
+      const a = (F & 1) ? 255 : 128;
+      if (a > vol[j + 3]) vol[j + 3] = a;
     }
     return vol;
   }
@@ -573,7 +583,7 @@ export async function initBeltSimulator(root, opts = {}) {
     cam.pitch += (tgt.pitch - cam.pitch) * k;
     cam.dist += (tgt.dist - cam.dist) * k;
 
-    if (ui.running) for (let i = 0; i < 4; i++) tickOnce();
+    if (ui.running) for (let i = 0; i < 2; i++) tickOnce();
 
     // volume upload
     const v = packVolume();
