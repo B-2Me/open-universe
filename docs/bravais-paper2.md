@@ -497,7 +497,7 @@ equilibrator into a single-link Maxwell demon:
   metered but not debited — an open Second-Law loophole.
 
 rel-link-15 closes it with a **fuel register**: each refusal
-debits `cost`; $H < $ cost fails the gate open. Results:
+debits `cost`; $H < \mathrm{cost}$ fails the gate open. Results:
 
 - $H=5$, cost 1: exactly 5 refusals then fail-open — PASS.
 - $H=30$: transient spike to 13u, then decay to ~6g/11u mixing —
@@ -643,7 +643,7 @@ weights $p_k = \lVert\Psi^{(k)}\rVert_F^2$ — one herald $k$ is
 rolled by the engine `rf()`, the normalized outer state re-bonds
 the never-meet-as-separate-pairs wings $A{\leftrightarrow}D$, and $B,C$ return
 to the unbonded pool. Dissolved slots recycle through an
-`active`/`bsm`-tagged `bondAlloc()`, a `b_1 \neq b_2` guard skips
+`active`/`bsm`-tagged `bondAlloc()`, a $b_1 \neq b_2$ guard skips
 same-bond wrap re-collisions, and zero energy moves so the sealed
 ledger is untouched. Over 200 trials every branch lands a
 maximally entangled $A,D$ pair with uniform heralds, the
@@ -720,7 +720,7 @@ anneals them onto the kinetic floor — with `visons` and
 - **Non-local correlation transport** — *closed (M4, cert6)*:
   a four-outcome Bell-state measurement on the meeting wings
   re-bonds the outer wings (which never meet as separate pairs) at $S_{\max}=2.8284$,
-  with a live `b_1\neq b_2` guard under antipodal torus
+  with a live $b_1 \neq b_2$ guard under antipodal torus
   recrossing (adMeet=400, bad=0) and a herald-blind
   $S_{\rm uncond}=0.0283$ no-signaling bound.
 - **Entity provenance under contact** — *closed in the C kernel*:
@@ -748,7 +748,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 | 2.4 | $S_{\max}=2.0000$ exact; PR-corner 4.0000 on arrival; 166/166 selectivity; pileup 6.2→19.5 | `rel-link-2.mjs`, `rel-link-3.mjs` | rel-link-1 findings Arms B/C |
 | 2.5 | $\alpha(\theta)=2\sin\theta$; $\Gamma_6{\otimes}\Gamma_6=2.8284$ | `rel-link-4.mjs` | rel-link-1 findings Arm D |
 | 3.1 | $LG_4=2.8373$ projective vs 2.0000 classical; invasiveness 0.2652 | `rel-link-6.mjs` | bravais findings Arm F |
-| 3.2 | $\sqrt{\mathrm{SWAP}}$ C=1; exchange $C=|\sin4\tau|$; $S_{\rm proj}\to0.0000$; 50/50 sector mix | `rel-link-7.mjs`, `rel-link-8.mjs` | bravais findings Arms G/H |
+| 3.2 | $\sqrt{\mathrm{SWAP}}$ C=1; exchange $C=\lvert\sin4\tau\rvert$; $S_{\rm proj}\to0.0000$; 50/50 sector mix | `rel-link-7.mjs`, `rel-link-8.mjs` | bravais findings Arms G/H |
 | 3.3 | entity anchor; opposing-rail shield; period-2 $S_{\rm fix}$ | `rel-link-10.mjs`, `rel-link-11.mjs`, `lib/wave2.mjs` | bravais findings §11 |
 | 3.4 | 78-cell live lockstep; hop-parity clock; provenance tracker | `script/cascade/live-bond.mjs` | bravais findings §11 addendum |
 | 4.1 | vortex-lump extraction OK, both gates closed | `script/cascade/spinor-map.mjs` | bravais findings §spinor-map |

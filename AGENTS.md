@@ -295,6 +295,26 @@ alignment scheme changes again.
   Wake (`docs/.vitepress/wake/`) — it's the archived 2D planck.c
   milestone.
 
+## Preprint PDF export
+
+Frozen preprints live in `docs/public/preprints/` (committed,
+served by the site). To regenerate: `npx vitepress build docs`,
+serve `docs/.vitepress/dist/` over HTTP (papers are client-rendered;
+file:// won't typeset), then drive Edge headless — **must be invoked
+via PowerShell `&`**, Git Bash calls exit silently (GUI stub):
+
+```powershell
+& 'C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe' `
+  --headless=new --disable-gpu --user-data-dir=$env:TEMP\edgepdf `
+  --no-pdf-header-footer --virtual-time-budget=20000 `
+  --print-to-pdf=<out.pdf> http://localhost:<port>/<page>.html
+```
+
+MathJax-3 emits inline SVG (vector, no fonts needed); the
+`@media print` block in `docs/.vitepress/theme/custom.css` drops
+nav/sidebar chrome and forces the light palette. `python -c` is
+unreliable on this box (stub shim) — write scripts to files.
+
 ## bravais (next-generation engine — decided, not yet forked)
 
 - `src/bravais.c` = the 2O/2Oh frame-consolidation generation of

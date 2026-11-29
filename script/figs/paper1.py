@@ -8,7 +8,7 @@ import json, math
 FONT="ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace"
 
 def txt(x,y,s,fill,size=10,anchor='middle'):
-    a=f' text-anchor="{anchor}"' if anchor!='middle' else ''
+    a=f' text-anchor="{anchor}"'
     return (f'<text x="{x}" y="{y}" fill="{fill}" font-size="{size}"'
             f' font-family="{FONT}"{a}>{s}</text>')
 
@@ -95,7 +95,7 @@ s+=axes(x0,y0,w,h,'V','I_drain',
     [(X(v),str(v)) for v,_ in VI],
     [(Y(i),str(i)) for i in (0,60,120,180)])
 s+=pline([(X(v),Y(i)) for v,i in VI],'#e8a020',2)+dots([(X(v),Y(i)) for v,i in VI],'#e8a020',3)
-s+=txt(x0+w/2,y0+14,'R = 12.1 const over 8x V (<0.5%)','#e8a020',9.5)
+s+=txt(x0+w/2,y0+14,'R = 12.1 const over 8x V (&lt;0.5%)','#e8a020',9.5)
 
 # R vs L panel
 x0,y0,w,h=320,42,200,190

@@ -7,7 +7,7 @@ import math
 FONT="ui-monospace,SFMono-Regular,Menlo,Consolas,'Courier New',monospace"
 
 def txt(x,y,s,fill,size=10,anchor='middle'):
-    a=f' text-anchor="{anchor}"' if anchor!='middle' else ''
+    a=f' text-anchor="{anchor}"'
     return (f'<text x="{x}" y="{y}" fill="{fill}" font-size="{size}"'
             f' font-family="{FONT}"{a}>{s}</text>')
 
