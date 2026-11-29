@@ -1296,3 +1296,30 @@ is CLOSED: backreaction is matter-keyed (walker ke), and heat alone
 cannot write geometry.  The one-way direction is
 ke -> vison -> (ke|heat); there is no thermal route back into the
 gauge field.
+
+## Holonomy — the substrate's Rauch-Werner (`script/rellink/holonomy.mjs`)
+
+The double cover measured dynamically: a massless probe (v=1, one
+hop/tick, steered via `dir`) carries its frame around a closed
+triangular plaquette — legs `[c, c2, c1^1]` with
+`EDGES[c]+EDGES[c2]=EDGES[c1]`.  `w->F` right-multiplies by `BVG[c]`
+per hop plus a central `PE` insertion per defected link crossed, so a
+lap accumulates exactly the plaquette's Z2 flux into `PAR(F)`.
+
+| arm | setup | parFlips | F end | verdict |
+|---|---|---|---|---|
+| A | clean plaquette, 1 lap | 0 | 90 (even) | no sheet flip |
+| B | vison (painted leg-1 link), 1 lap | 1 | 91 = 90*PE | **EXACT** — PE central, vison inserts the center element |
+| C | vison, 2 laps | 2 | 2 (even) | **4pi period** — one lap flips, two restore |
+| D | vison, reversed loop | 1 | 93 | Z2 achiral — both senses flip |
+| E | out-and-back on painted edge | 2 | — | even (can't fake a vison); reverse-forbidden skip observed |
+
+**The lift is structure, not decoration.**  `F_B == F_A·PE` exactly —
+the vison is the double-cover center element transported into the
+frame, the same −1 a neutron picks up under one full rotation.  Two
+laps restore the sheet (the 4pi period).  Complements cert7a-c: the
+link reversibility and coboundary audits showed the gauge field is
+consistent; this shows matter *reads* it as a spinor connection.
+
+Measured: wasm rev 6c4ea9f, N=16, GAUGE_MODE=0 (read-only transport —
+fixed background, no backreaction), plaquette u=(8,8,8) legs [0,11,5].

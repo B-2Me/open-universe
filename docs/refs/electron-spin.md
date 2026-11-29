@@ -52,9 +52,8 @@ integral.
    angular-momentum channel — a coherent frame-alignment pulse would
    have to park its recoil in `ke`/`heat`, and nothing currently
    audits that transfer.
-2. **The 4π period.** `PAR(f)` gives the substrate its two sheets;
-   no experiment has yet carried a frame around a vison loop and
-   checked which sheet it lands on.
+2. ~~The 4π period~~ — **measured** (`holonomy`, below): one vison
+   lap flips the sheet, two restore it.
 3. **The g analog.** g = 2.00231930436 is measured to 13 digits —
    the 0.1% excess is self-field dressing (Schwinger α/2π). A walker
    is dressed by its own incipient/heat cloud in the same spirit; no
@@ -80,20 +79,21 @@ integral.
 - **Einstein–de Haas recoil** → `ke`/`heat` channels — the ledger
   closes but has no dedicated AM register (open).
 
-## Proposed experiment: `holonomy`
+## Measured: `holonomy` — the substrate's Rauch–Werner
 
-The substrate's Rauch–Werner. Seed a probe walker and drive it on a
-closed loop around a plaquette, reading `PAR(f)` at return:
+`script/rellink/holonomy.mjs` (wasm rev 6c4ea9f). A massless probe
+(1 hop/tick, steered `dir`) carried around a closed triangular
+plaquette; `PAR(F)` read per landing:
 
-1. Loop around **vacuum**: expect no sheet flip.
-2. Loop around a **seeded vison**: expect a flip — the π-flux is the
-   double-cover center; one lap = one −1.
-3. Loop around the same vison **twice**: expect no net flip — the 4π
-   period measured, if the gauge transport composition is honest.
+| arm | result |
+|---|---|
+| clean plaquette, 1 lap | 0 flips — sheet held |
+| vison plaquette, 1 lap | 1 flip — `F_end == F_clean·PE` **exactly**; the vison inserts the center element |
+| vison plaquette, 2 laps | 2 flips → sheet restored — **the 4π period** |
+| reversed loop | still flips (Z2 is achiral) |
+| out-and-back on painted edge | even — can't fake a vison |
 
-Controls: loop sense (reversed holonomy should still flip — Z2 has no
-inverse distinction), off-plaquette detours, and an unseeded plaquette
-threaded by the same walk count (rules out path-length effects). If
-lap 2 flips the wrong way, the u6(g_c) transport doesn't compose
-faithfully around the defect and the frame lift is decoration, not
-structure.
+The verdict the video leaves structural, the substrate makes
+dynamical: traversing a π-flux **is** the −1 of a full rotation —
+one lap flips the sheet, two restore it. The frame lift is the
+connection matter actually reads, not decoration.
