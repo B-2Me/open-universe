@@ -287,6 +287,13 @@ alignment scheme changes again.
   massive cell, not just the face partner — knots near committed
   structure legitimately behave differently. Re-tune scenarios by
   eyeball if they look off; the code itself isn't stale.
+- Sim/demo template convention: **Cartan's Cascade** is the
+  reference for all new 3D instruments (single-file WebGL2
+  instanced-billboard pipeline, orbit camera, slice slab,
+  dock/HUD). Dirac's Belt (`docs/.vitepress/dirac/main.js`)
+  already follows it. Do NOT scaffold new sims off Langevin's
+  Wake (`docs/.vitepress/wake/`) — it's the archived 2D planck.c
+  milestone.
 
 ## bravais (next-generation engine — decided, not yet forked)
 
