@@ -156,9 +156,9 @@ void main() {
 const N = 16;
 const rand = s => () => (s = (s * 1103515245 + 12345) & 0x7fffffff) / 0x80000000;
 
-export async function initDiracSimulator(root, opts = {}) {
+export async function initBeltSimulator(root, opts = {}) {
   const wasmUrl = opts.wasmUrl || '/wasm/belt/bravais.js';
-  const canvas = root.querySelector('canvas.dirac-canvas');
+  const canvas = root.querySelector('canvas.belt-canvas');
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   const hud = root.querySelector('[data-hud]');
   if (!gl) { hud.textContent = 'WebGL2 unavailable'; return () => {}; }
@@ -453,7 +453,7 @@ export async function initDiracSimulator(root, opts = {}) {
     say(ui.depthSlice ? 'depth slice — slab follows the camera' : 'z-slice');
   });
   bind('[data-fs]', 'click', () => {
-    const st2 = root.querySelector('.dirac-stage');
+    const st2 = root.querySelector('.belt-stage');
     if (!document.fullscreenElement) st2?.requestFullscreen?.();
     else document.exitFullscreen?.();
   });
@@ -648,7 +648,7 @@ export async function initDiracSimulator(root, opts = {}) {
   // context loss → ask the Vue shell to reboot the whole pipeline
   canvas.addEventListener('webglcontextlost', e => {
     e.preventDefault();
-    root.dispatchEvent(new Event('dirac:reinit'));
+    root.dispatchEvent(new Event('belt:reinit'));
   });
 
   return () => {

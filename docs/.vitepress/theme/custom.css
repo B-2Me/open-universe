@@ -408,8 +408,8 @@ html.dark .sync-text.active {
 @media print {
   .VPNav, .VPNavScreen, .VPSidebar, .VPDocFooter, .VPBackToTop,
   .VPLocalNav, .aside-container, .VPDoc .aside, .VPFlyout,
-  .edit-info, .pager, .dirac-dock, .dirac-gizmo, .dirac-graph,
-  .dirac-uitoggle, .dirac-copy, .dirac-status,
+  .edit-info, .pager, .belt-dock, .belt-gizmo, .belt-graph,
+  .belt-uitoggle, .belt-copy, .belt-status,
   #local-search, .DocSearch { display: none !important; }
   :root {
     --vp-c-bg: #ffffff !important;

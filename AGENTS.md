@@ -290,7 +290,7 @@ alignment scheme changes again.
 - Sim/demo template convention: **Cartan's Cascade** is the
   reference for all new 3D instruments (single-file WebGL2
   instanced-billboard pipeline, orbit camera, slice slab,
-  dock/HUD). Dirac's Belt (`docs/.vitepress/dirac/main.js`)
+  dock/HUD). Dirac's Belt (`docs/.vitepress/belt/main.js`)
   already follows it. Do NOT scaffold new sims off Langevin's
   Wake (`docs/.vitepress/wake/`) — it's the archived 2D planck.c
   milestone.

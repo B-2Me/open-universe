@@ -3,14 +3,14 @@ title: Dirac's Belt
 description: Engine v2 live — the sealed O_h^D lattice. A heat-funded parity demon and a mass-defect Bell pair, running in your browser with a conservation ledger that never leaves zero.
 outline: false
 layout: page
-pageClass: dirac-page
+pageClass: belt-page
 ---
 
 <ClientOnly>
-  <DiracSimulator />
+  <BeltSimulator />
 </ClientOnly>
 
-<div class="dirac-doc vp-doc">
+<div class="belt-doc vp-doc">
 
 # Dirac's Belt
 

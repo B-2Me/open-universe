@@ -766,7 +766,7 @@ baseline) and `docs/bravais-findings.md` (the running monograph).
 trajectories** — the deterministic accumulator makes parity a
 verification, not a hope. The WASM driver refuses stale artifacts
 (mtime guard + `bravais_gitrev()` stamp). The browser instrument
-(`docs/.vitepress/dirac/main.js`) reads scalars only — no struct
+(`docs/.vitepress/belt/main.js`) reads scalars only — no struct
 punning crosses the boundary.
 
 *Adjacent record:* the 12-pattern failure-mode taxonomy that this
