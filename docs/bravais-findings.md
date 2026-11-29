@@ -1420,3 +1420,58 @@ not derived — the substrate now supports a Zeeman channel, but
 whether a g-analog ratio falls out of it needs the plaquette-
 holonomy direction coupling (the sigma.B version) before the
 "gyromagnetic" claim is earned.
+
+## The sigma.B term — defected links as Stern-Gerlach analyzers (`script/rellink/zeeman-sg.mjs`, GAUGE_MODE=3)
+
+The honest Zeeman channel: a defected link's field direction is its
+own transport axis n(c) = (q3,q2,q1) of EL[GAUGE[c]] — the axis
+u6(GAUGE[c]) itself precesses about, so the readout projector
+commutes with transport.  On a defected-link crossing a bonded wing
+gets its slot projectively read on n(c): Born weight (1+-<sigma_n>)/2
+picks the outcome, the bond's new zE register records +-MU (books
+the delta into `internal`), psi collapses to the rank-1 product
+|+-n>|−n>, and an unaffordable anti-aligned outcome refuses the hop
+— the field-gradient force, now on the actual C4 spinor.
+
+Channel axes: c0->(0,1,1)/sqrt2, c2->(0,-1,1)/sqrt2 (orthogonal),
+c4->(1,0,1)/sqrt2 (60 deg) — enough spread for the sequential-
+analyzer experiment.
+
+Measured (MU=8, N=16):
+
+| arm | result |
+|---|---|
+| S1 collapse signature | post-readout Eab = -(a.n)(b.n) over all 169 axis pairs, maxErr 9.1e-8 — exact rank-1 product along the link axis, resid=0 |
+| S2 Born on singlets | aligned 189/400 = 0.47 (~0.5), sum_resid=0 |
+| S3 same axis (c0->c0) | repeat = 1.000 — the analyzer has memory |
+| S3 orthogonal (c0->c2) | repeat = 0.512 (~0.5) |
+| S3 60 deg (c0->c4) | repeat = 0.775 (~cos^2 30deg = 0.75), P(al2|al1)=0.772 — the conditional Born law on the bond's spinor |
+| S4 bounce (ke=4<MU=8) | crossed 90/bounced 110; bond left uncollapsed on every bounce (110/110), resid=0 |
+
+This is the strongest spin-structure measurement so far: not just
+two-valuedness, but the full projective-measurement package —
+collapse, Born statistics, analyzer memory, and the cos^2(theta/2)
+conditional law — emergent from transport + the Z2 defect field
+acting on the bond's own spinor.  zE is the bond's alignment-energy
+register; `internal` now = MU*(#u-parity) + sum(zE).
+
+## The seeding confound — a harness-side RNG trap (fixed in-engine)
+
+The 60-deg arm initially read 0.53 instead of 0.75 while every
+per-trial diagnostic was correct.  Root cause: xorshift64 is a
+GF(2)-LINEAR map — draw #k is linear in the seed, so an ensemble
+re-initialized with consecutive seeds (5000+r, ~8 varying bits)
+sees each draw position take only ~256 distinct values across runs.
+Draw #12 happened to land bimodal at the extremes (188/24/188 vs
+uniform ~100/200/100), quietly distorting every probability except
+0.5 and degenerate 0/1 — which is why S2/S3-orthog/same-axis/S4
+all passed while the one arm needing a genuine 0.75 failed.
+
+Warmup can't fix it — linearity is exact at every depth.  Fix:
+hash the seed through fmix64 (murmur3 finalizer) before seeding
+the xorshift state in bravais_init.  Consecutive seeds now give
+0.775 on the 60-deg arm, and all other arms are unchanged within
+statistics.  LESSON for every ensemble harness in the suite: per-
+run re-init with consecutive seeds is only safe post-fmix; any
+non-degenerate probability measurement on an older build needs
+hashed seeds (r*2654435761) as a workaround.

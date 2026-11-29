@@ -25,3 +25,4 @@ logs/
 # smatrix build outputs
 src/smatrix/smatrix.exe
 src/smatrix/*.obj
+.scratch/

@@ -20,7 +20,6 @@
 #include <stdlib.h>
 #include <string.h>
 #include <math.h>
-
 // ---------- 2O tables (built at init, rlcore recipe) ----------
 static double EL[48][4];
 static uint8_t CAY[48][48], INV[48];
@@ -126,7 +125,8 @@ static double rf(void){return (xr()>>11)*(1.0/9007199254740992.0);}
 
 // ---------- bondTab (C^4 pair sector) ----------
 #define MAXBOND 64
-typedef struct{float psi[8];int32_t a,b;int32_t active,bsm;}Bond; // [re,im]x4
+typedef struct{float psi[8];int32_t a,b;int32_t active,bsm;
+  int32_t zE;}Bond;                  // [re,im]x4 + Zeeman register
 static Bond BOND[MAXBOND];
 static int NBOND;
 static int SWAP_MODE=0;              // 0 off | 1 BSM entanglement swap
@@ -137,7 +137,7 @@ static int bond_alloc(void){
   int i;
   for(i=0;i<NBOND;i++)if(!BOND[i].active)break;
   if(i==NBOND){if(NBOND>=MAXBOND)return -1;i=NBOND++;}
-  BOND[i].active=1;BOND[i].bsm=-1;
+  BOND[i].active=1;BOND[i].bsm=-1;BOND[i].zE=0;
   return i;
 }
 
@@ -163,6 +163,45 @@ static void apply_u6(Bond*b,int g,int wing){
   }
 }
 
+// ---------- M7: spinor Zeeman (Stern-Gerlach analyzer) ----------
+// A defected link is an S-G analyzer whose field axis is the link's
+// own transport axis n = (q3,q2,q1) of EL[GAUGE[c]] — u6 embeds the
+// quaternion as i*(q1 sz + q2 sy + q3 sx), so the Bloch-space axis is
+// the reversed component triple.  A bonded wing crossing gets its
+// slot projectively read on n: P+- = (I +- sigma_n)/2 with Born
+// weight (1+-s)/2, s = <psi|sigma_n(slot)|psi>.  u6(GAUGE[c]) itself
+// rotates about this same axis, so the projector commutes with wing
+// transport — reading the incoming or landed spinor is equivalent.
+static void sigm(const double n[3],float M[8]);       // fwd (Eab block)
+static double slot_proj(const Bond*b,int slot,const double n[3]){
+  float M[8];sigm(n,M);double s=0;
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    float ar=b->psi[2*(i*2+j)],ai=b->psi[2*(i*2+j)+1];
+    for(int k=0;k<2;k++){
+      int vi=slot?(i*2+k):(k*2+j);        // sigma acts on summed idx
+      int ui=slot?j:i;                    // sigma's row index
+      float sr=M[2*(ui*2+k)],si=M[2*(ui*2+k)+1];
+      float br=b->psi[2*vi],bi_=b->psi[2*vi+1];
+      s+=(ar*sr+ai*si)*br-(ar*si-ai*sr)*bi_;}}
+  return s;}
+static void project_slot(Bond*b,int slot,const double n[3],int plus){
+  float M[8];sigm(n,M);float P[8];
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int r=i*2+j;
+    P[2*r]  =0.5f*((i==j?1.f:0.f)+(plus?M[2*r]:-M[2*r]));
+    P[2*r+1]=0.5f*(plus?M[2*r+1]:-M[2*r+1]);}
+  float o[8];memcpy(o,b->psi,sizeof o);double nrm=0;
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int r=i*2+j;float re=0,im=0;
+    for(int k=0;k<2;k++){
+      int pr,pc,vi;
+      if(!slot){pr=i;pc=k;vi=k*2+j;}else{pr=j;pc=k;vi=i*2+k;}
+      re+=P[2*(pr*2+pc)]*o[2*vi]-P[2*(pr*2+pc)+1]*o[2*vi+1];
+      im+=P[2*(pr*2+pc)]*o[2*vi+1]+P[2*(pr*2+pc)+1]*o[2*vi];}
+    b->psi[2*r]=re;b->psi[2*r+1]=im;nrm+=re*re+im*im;}
+  if(nrm>1e-12){float s=(float)(1.0/sqrt(nrm));
+    for(int i=0;i<8;i++)b->psi[i]*=s;}}
+
 // ---------- API ----------
 void bravais_init(int nx,int ny,int nz,uint32_t seed){
   build_groups();
@@ -172,6 +211,11 @@ void bravais_init(int nx,int ny,int nz,uint32_t seed){
   NWKMAX=4096;WK=calloc(NWKMAX,sizeof(Walker));NWK=0;
   for(int i=0;i<NSITES;i++)grid[i].head=-1;
   NCUT=0;NBOND=0;RNG=seed?seed:1;
+  RNG^=RNG>>33;RNG*=0xff51afd7ed558ccdull;   // fmix64: xorshift is GF(2)-
+  RNG^=RNG>>33;RNG*=0xc4ceb9fe1a85ec53ull;  // linear, so draw k stays linear
+  RNG^=RNG>>33;RNG|=1;                      // in the seed — consecutive seeds
+                                            // give correlated/quantized draw
+                                            // streams no warmup can fix
   for(int i=0;i<10;i++)xr();           // warm the xorshift state — the
                                       // first draws from small seeds are
                                       // low-entropy (BSM rolls read ~0)
@@ -208,8 +252,10 @@ void bravais_heat_range(int x0,int x1,int T){
 // twice -> dE = 0: exact Z2 gauge invariance falls out of the ledger.
 static int GAUGE_MODE=0;               // 0 read-only | 1 backreaction
                                        // 2 = mode1 + Zeeman species gap
+                                       // 3 = mode1 + S-G spinor readout
 static int E_VISON=8;                  // vison rest energy (heat units)
-static int MU=0;                       // g<->u internal gap (Zeeman channel)
+static int MU=0;                       // Zeeman quantum: g<->u gap (m2)
+                                       // | bond zE step (m3)
 void bravais_gauge_mode(int mode,int evison){
   GAUGE_MODE=mode;if(evison>0)E_VISON=evison;}
 void bravais_gauge_mu(int mu){MU=mu;}
@@ -348,6 +394,23 @@ static void walker_phase(int biasMilli){(void)biasMilli;
     //   can't enter the field (the energetic Stern-Gerlach force).
     if(GAUGE_MODE==2&&(grid[k1].defect&(1u<<c))&&PAR(newF)
        &&w->ke<MU)goto denied;
+    // M7 spinor Zeeman: the defected link reads the crossing wing's
+    // slot on its own transport axis n.  The outcome (+ aligned /
+    // - anti-aligned) is Born-rolled on the slot's <sigma_n>, and the
+    // bond's zE register tracks stored alignment energy — the delta
+    // books into the internal column.  Refusal when the anti-aligned
+    // state is unaffordable = the field-gradient force.
+    int sgD=0,sgZn=0,sgSl=0,sgOn=0;double sgN[3]={0,0,0};
+    if(GAUGE_MODE==3&&w->bond>=0&&(grid[k1].defect&(1u<<c))){
+      Bond*b=&BOND[w->bond];
+      const double*q=EL[GAUGE[c]];
+      sgN[0]=q[3];sgN[1]=q[2];sgN[2]=q[1];
+      sgSl=(b->a==wi)?0:1;
+      double s=slot_proj(b,sgSl,sgN);
+      sgZn=(rf()<(1.0+s)*0.5)?-MU:MU;
+      sgD=sgZn-b->zE;
+      if(sgD>0&&w->ke<sgD)goto denied;
+      sgOn=1;}
     // walls + contact exclusion
     if(grid[k2].wall==2||(grid[k2].wall==1&&PAR(newF)==1))goto denied;
     for(int o=grid[k2].head;o>=0;o=WK[o].next)
@@ -385,6 +448,15 @@ static void walker_phase(int biasMilli){(void)biasMilli;
      if(w->bond>=0){                       // wing transport u6(g_c)
        Bond*b=&BOND[w->bond];
        apply_u6(b,GAUGE[c],b->a==wi?0:1);}
+     if(sgOn){                             // M7: collapse + zE book
+       Bond*b=&BOND[w->bond];
+       project_slot(b,sgSl,sgN,sgZn<0);    // aligned iff zE target -MU
+       b->zE=sgZn;
+       if(sgD>0){w->ke-=sgD;
+         if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+       else if(sgD<0){
+         if(w->dir>=0)w->ke+=-sgD;
+         else grid[k2].heat+=-sgD;}}
      // M3: contact exchange — the arriver mints with the first
      // unbonded occupant.  Single-site O_h^D walkers mint and pass
      // through with zero shear (dir/ke/acc untouched).
@@ -475,8 +547,11 @@ int bravais_bond_get(int bi,int what){
   if(bi<0||bi>=NBOND)return -1;
   switch(what){
     case 0:return BOND[bi].active;case 1:return BOND[bi].a;
-    case 2:return BOND[bi].b;case 3:return BOND[bi].bsm;}
+    case 2:return BOND[bi].b;case 3:return BOND[bi].bsm;
+    case 4:return BOND[bi].zE;}
   return -1;}
+double bravais_bond_psi(int bi,int i){   // debug/cert readout [re,im]x4
+  return (bi>=0&&bi<NBOND&&i>=0&&i<8)?(double)BOND[bi].psi[i]:0.0;}
 
 // ---------- M4: BSM entanglement swap ----------
 // Two bonded walkers B(b1, partner A) and C(b2, partner D) co-occupy.
@@ -624,8 +699,11 @@ void bravais_ledger(int64_t out[6]){  // mass,heat,drained,ke,gaugeE,internal
   for(int i=0;i<NWK;i++){m+=WK[i].mass;k+=WK[i].ke;u+=PAR(WK[i].F);}
   out[0]=m;out[1]=h;out[2]=DRAINED;out[3]=k;
   out[4]=(int64_t)bravais_visons()*E_VISON;
-  out[5]=u*MU;}                        // M6: species-gap register —
-  // derived state, can't drift: u-parity walkers each carry MU
+  int64_t z=0;
+  for(int i=0;i<NBOND;i++)if(BOND[i].active)z+=BOND[i].zE;
+  out[5]=(GAUGE_MODE==2?u*MU:0)+z;}    // M6 species gap (derived state,
+  // can't drift: u-parity walkers each carry MU — only charged in
+  // mode 2) + M7 bond alignment registers (stored zE per active bond)
 int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   int n=0;for(int i=0;i<NWK;i++)
     if(WK[i].x>=x0&&WK[i].x<=x1&&PAR(WK[i].F)==par)n++;

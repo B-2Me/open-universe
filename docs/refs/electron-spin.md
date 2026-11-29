@@ -175,3 +175,32 @@ Honest status: MU is an inserted parameter, not a derived constant.
 The substrate now supports the channel; the earned version needs the
 plaquette-holonomy direction coupling (`σ·B` on the bond's own axis)
 before calling the ratio "gyromagnetic."
+
+## Measured: `zeeman-sg` — the σ·B version, analyzers and the Born law
+
+`script/rellink/zeeman-sg.mjs` (`GAUGE_MODE=3`, wasm rev sg-rngfix).
+The directional coupling the mode-2 status called for: a defected
+link's field axis is its own transport axis `n̂(c) = (q3,q2,q1)` of
+`EL[GAUGE[c]]` — the same axis `u6(GAUGE[c])` precesses about, so
+readout commutes with transport. A crossing bonded wing gets its
+slot projectively read on `n̂(c)`: Born weight `(1±⟨σ_n⟩)/2`, the
+bond's `zE` register takes ∓MU (booked into `internal`), ψ collapses
+to the rank-1 product, and an unaffordable anti-aligned outcome
+refuses the hop — the full S–G apparatus, on the bond's own C⁴
+spinor rather than a species label.
+
+- **Collapse exact**: post-readout Eab = `−(a·n̂)(b·n̂)` over all 169
+  axis pairs, maxErr 9e-8
+- **Born rule**: 0.47 on singlets (s=0 → 50/50)
+- **Analyzer memory**: same-axis repeat = 1.000; orthogonal = 0.512
+- **The cos²(θ/2) law**: 60° sequential arm repeats at 0.775
+  (want ~0.75) — conditional Born statistics on the bond's spinor
+- **Field-gradient force**: ke=4<MU=8 anti-aligned rolls bounce; the
+  bond is left uncollapsed on every bounce — measurement happens
+  *on* the crossing, not before the go/no-go
+
+Along the way the run caught a real substrate bug: xorshift64 is
+GF(2)-linear, so ensemble harnesses re-initialized with consecutive
+seeds see correlated/quantized draw streams at late positions —
+the 0.53 anomaly was the harness, not the physics. Fixed by hashing
+the seed through fmix64 in `bravais_init`.

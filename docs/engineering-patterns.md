@@ -78,6 +78,7 @@ The "signal" lives in the control, or the reference itself is broken.
 | coboundary cut spectra = 0.00e+0 | gauge-trivial defect — measuring nothing (hemisphere cut, coboundary cavity) |
 | `V_u=2` "barrier" | 1/6 of FCC site bandwidth — sub-scale the whole time |
 | matched-α normalization | dividing a slow-α run by a fast-α flat baseline |
+| S3-c4 repeat = 0.53 vs Born 0.75 | xorshift64 is GF(2)-linear — consecutive seeds (5000+r) leave draw #k linear in the seed: draw #12 was bimodal at extremes across the ensemble. Every arm insensitive to a non-degenerate probability (0.5, 0/1) passed; only the genuine 0.75 exposed it. fmix64 seed hash in `bravais_init` |
 
 **Tell:** nonzero "signal" on the control configuration; or a result
 that survives only because the wrong thing was gauged away.
@@ -242,3 +243,8 @@ Recurring, cheap to prevent:
    register it also spends? (P9)
 10. Can the settled state be perturbed back — or is it absorbing? (P10)
 11. Are conventions imported from one source, or re-derived? (P11)
+12. For ensemble runs re-seeded per trial: is draw entropy actually
+    uniform at every stream position? Linear RNGs (xorshift) keep
+    draw #k linear in the seed — consecutive seeds quantize the
+    ensemble's draws. Hash seeds or verify the marginal at the
+    position your statistic reads. (P3)
