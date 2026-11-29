@@ -237,12 +237,17 @@ static int link_visons(int k,int c){
     v+=((grid[k].defect>>c)^(grid[k].defect>>c1)^(grid[j].defect>>c2))&1;}
   return v;}
 // exact global vison count: each triangle has 3 edges x 2 orientations
-// = 6 directed incidences, so the raw sum is 6*n_visons.
+// = 6 directed incidences, so the raw sum is 6*n_visons.  ALL sites
+// must be scanned: every EDGES vector has even coordinate-sum, so
+// parity(x+y+z) is hop-invariant — the lattice is TWO disconnected
+// FCC sublattices, each with its own triangles.  Skipping odd-parity
+// sites (an earlier version did) makes half the gauge field invisible
+// to the ledger's gauge_E column — mints on the odd sublattice read
+// as phantom energy loss in the sealed audit.
 int bravais_visons(void){
   int64_t s=0;
   for(int i=0;i<NSITES;i++){
     int x=i%NX,y=(i/NX)%NY,z=i/(NX*NY);
-    if(((x+y+z)&1)!=0)continue;
     for(int c=0;c<12;c++){
       int nx=(x+EDGES[c][0]+NX)%NX,ny=(y+EDGES[c][1]+NY)%NY,
           nz=(z+EDGES[c][2]+NZ)%NZ;

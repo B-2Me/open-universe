@@ -11,10 +11,10 @@ and the substrate has a candidate register for nearly every verdict.*
 
 | experiment | measured verdict | substrate analog | status |
 |---|---|---|---|
-| Einstein–de Haas 1915 + Barnett | magnetizing a rod makes it rotate; AM conserved; moment per unit L is 2× the orbital ratio | the 5-column ledger (mass·8 + heat + drained + ke + gauge_E) closes at resid = 0 — but no AM column | ledger exists; AM bookkeeping unmeasured |
+| Einstein–de Haas 1915 + Barnett | magnetizing a rod makes it rotate; AM conserved; moment per unit L is 2× the orbital ratio | no AM column exists because there is no separate AM observable: an internal flip IS a gauge operation — crossing a defected link PE-flips the frame AND toggles the link, booking `dE=(4−2vb)·E_VISON` into ke (inertial) or landing-site heat (ergodic — the "rod" absorbing recoil) | **measured** (`align-audit`): 12-flip batch, Δke=+384 / Δgauge_E=−384, resid=0 |
 | Stern–Gerlach 1922 | beam splits into exactly 2 lines — a two-valuedness, not a smear | `PAR(f)=f&1` splits the 96-state frame into two sheets; walker species g/u (gerade/ungerade); the demon's species-gated cut at x=7.5 is a working S–G analog — admits g, refuses u | by construction; turnstile scenario demonstrates it live |
-| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | gauge_E ledger + EDGE_TRI plaquette coupling: a frame state in a vison field should shift energy by its orientation — no g measured | unmeasured — the spectral probes (vacspec/spectro-xsec) exist on the moore26 side |
-| Thomas precession ½ | geometric phase: orbiting the nucleus retro-precesses the spin at half the field rate | wing hops conjugate the joint state by `u6(g_c)` — gauge transport on a curved path accumulates holonomy | mechanism exists; rate unmeasured |
+| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | **no Zeeman term exists** — all 96 frame states are energy-degenerate in the ledger (F never prices in), so there is no orientation-energy coupling to take a ratio of | not applicable — honest residual gap (see below) |
+| Thomas precession ½ | geometric phase: orbiting the nucleus retro-precesses the spin at half the field rate | wing hops conjugate the joint state by `u6(g_c)` — gauge transport on a curved path accumulates holonomy | **measured** (`precession`): π spinor rotation per hop, rep-exact to 3e-7 |
 | Rauch–Werner 1975–78 | spinor period is 4π: counts repeat at 716.8°±3.8, not 360° | the frame group IS a double cover — O_h^D = 2O × C2; a spatial 2π lifts to a non-identity element, only 4π closes | structural; the −1 sheet-flip itself unmeasured (proposed experiment below) |
 
 ## The lift that the algebra demands
@@ -47,18 +47,20 @@ integral.
 
 ## What the transcript exposes as unmeasured
 
-1. **The AM column.** Einstein–de Haas is a bookkeeping experiment:
-   align the spins, the bulk counter-rotates. Our ledger has no
-   angular-momentum channel — a coherent frame-alignment pulse would
-   have to park its recoil in `ke`/`heat`, and nothing currently
-   audits that transfer.
+1. ~~The AM column~~ — **measured** (`align-audit`, below): an
+   internal flip is already a gauge operation; the recoil books
+   exactly into `ke↔gauge_E` (inertial) or `heat↔gauge_E` (ergodic —
+   the rod's share). No sixth column needed — the audit even caught
+   the counter missing the odd-sublattice gauge field (fixed).
 2. ~~The 4π period~~ — **measured** (`holonomy`, below): one vison
    lap flips the sheet, two restore it.
-3. **The g analog.** g = 2.00231930436 is measured to 13 digits —
-   the 0.1% excess is self-field dressing (Schwinger α/2π). A walker
-   is dressed by its own incipient/heat cloud in the same spirit; no
-   effective gyromagnetic ratio has been computed, so there's nothing
-   to compare.
+3. ~~The g analog~~ — **partially measured** (`precession`, below):
+   the kinematic half of g=2 is rep-exact — the bond spinor
+   transports by exactly u6(GAUGE[c]) per hop (π per link, all 169
+   Eab pairs to 3e-7, bare anomaly = 0; dressing perturbs the
+   trajectory, not the law). The dynamical half is genuinely absent:
+   with no Zeeman term there is no orientation energy for a moment
+   to act on — g in the literal sense is unmeasurable in this engine.
 
 ## Substrate mappings (bravais + moore26)
 
@@ -76,8 +78,9 @@ integral.
   around a knot — AM without a rotor.
 - **Pauli exclusion** → group-center contact exclusion (dF=+e blocks):
   two walkers cannot share the contact state.
-- **Einstein–de Haas recoil** → `ke`/`heat` channels — the ledger
-  closes but has no dedicated AM register (open).
+- **Einstein–de Haas recoil** → `ke↔gauge_E` (inertial) /
+  `heat↔gauge_E` (ergodic) — internal flips are gauge operations;
+  the recoil is the vison ledger itself (measured, resid=0).
 
 ## Measured: `holonomy` — the substrate's Rauch–Werner
 
@@ -97,3 +100,62 @@ The verdict the video leaves structural, the substrate makes
 dynamical: traversing a π-flux **is** the −1 of a full rotation —
 one lap flips the sheet, two restore it. The frame lift is the
 connection matter actually reads, not decoration.
+
+## Measured: `align-audit` — the Einstein–de Haas ledger
+
+`script/rellink/align-audit.mjs` (wasm rev c26b619-visfix).
+A batch of internal flips driven coherently: 4 massless probes
+crossed painted defect corridors in GAUGE_MODE=1 — each crossing
+PE-flips the frame AND heals the crossed link (vb=4 → −32 gauge_E,
++32 ke):
+
+| arm | result |
+|---|---|
+| A read-only control | 12 flips, ledger untouched — flips are free when the field can't write back |
+| B inertial batch | 12 flips → Δke **+384** / Δgauge_E **−384** exactly, resid=0 — the recoil is gauge-booked 1:1 |
+| C spend-back | harvested +96 then re-minted −96 on the clean rail beyond — nets to zero, resid=0 |
+| D ergodic | wanderer heals book +32 to landing-site **heat** — the rod's share of the recoil — while mints debit ke; resid=0 |
+
+The E-dH answer: the substrate has no AM column *because it doesn't
+need one* — the internal state change is not a rotor, it's a gauge
+transition, and its recoil is the vison rest-energy ledger. Ergodic
+matter (the "bulk") absorbs it as local heat; inertial matter absorbs
+it as acceleration. Both columns audited closed.
+
+**Caught a real audit bug**: the first arm-D run showed resid=−128 —
+the probe traced it to `bravais_visons()` scanning only even-parity
+sites. Every EDGES vector has even coordinate-sum, so hops preserve
+x+y+z parity: the lattice is **two disconnected FCC sublattices** and
+every triangle lives in one of them. Painted links and walkers on the
+odd sublattice had a gauge field the ledger's gauge_E column couldn't
+see — the dynamics were conserved, the counter was blind. Fixed (the
+/6 incidence count is correct over all sites); wasm rev
+`c26b619-visfix`.
+
+## Measured: `precession` — spinor transport rate (the g-analog)
+
+`script/rellink/precession.mjs` (wasm rev c26b619-visfix).
+`GAUGE[c]` is the π-rotation about each edge's own axis in the 2O
+lift (u6 maps quaternion `(q3,q2,q1)→(x,y,z)`). A lone riding wing
+(parked partner) conjugates the bond by u6(GAUGE[c]) per hop; Eab
+tomography over all 13×13 axis pairs vs `−(Rⁿa)·b`:
+
+| arm | result |
+|---|---|
+| P1 bare, c0 | maxErr ~3e-7 for 8 hops — **rep-exact, zero anomalous term**; axis (0,1,1)/√2 pinned (E(7,7)=−1); U²=−I at 2 hops, U⁴=+I at 4 |
+| P2 lockstep | symmetric wings: pinned to 3e-7 — (U⊗−U)|singlet⟩=−|singlet⟩, phase only |
+| P3 direction | c4 rotates about (1,0,1)/√2 — the connection is direction-dependent, not universal |
+| P4 dressed | backreaction on: heals accelerate the massive wing (ke 32→128, schedule shifts) but Eab-vs-hop-count stays 3e-7 — **dressing perturbs the trajectory, not the transport law**; resid=0 |
+
+The g-factor translation: what the substrate *has* is the kinematic
+half of Dirac's result — the two-component wave and its exact
+transport law. The bond spinor rotates π per link crossed (the −1
+after two hops is a global phase on the bond — correctly invisible
+to Eab; the discrete sheet flip lives on F, measured in `holonomy`).
+Backreaction plays the Schwinger-dressing role but books into
+kinematics (ke, schedule), leaving the law rep-exact.
+
+What it doesn't have: a Zeeman term. Frame orientation never prices
+into the ledger, so there is no magnetic-moment-vs-AM ratio to
+compute — g literal stays an honest "not applicable" rather than a
+failed measurement.

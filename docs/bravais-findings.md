@@ -1323,3 +1323,63 @@ consistent; this shows matter *reads* it as a spinor connection.
 
 Measured: wasm rev 6c4ea9f, N=16, GAUGE_MODE=0 (read-only transport —
 fixed background, no backreaction), plaquette u=(8,8,8) legs [0,11,5].
+
+## Alignment recoil audit — the substrate's Einstein-de Haas (`script/rellink/align-audit.mjs`)
+
+The electron-spin analysis left an open bookkeeping question: the
+ledger has no angular-momentum column, so where does the recoil of a
+coherent internal-state flip land?  Answer: an internal flip IS a
+gauge operation.  Crossing a defected link PE-flips the frame AND
+toggles the link with `dE=(4-2vb)*E_VISON` booked against the
+carrier — the recoil is the vison ledger itself.
+
+| arm | setup | result |
+|---|---|---|
+| A | mode 0 (read-only), 4 walkers x 3-link corridors | 12 parFlips, dLedger=0 — flips are free when the field can't write back |
+| B | mode 1, same corridors | 12 flips -> dke=+384, dgauge_E=-384 exactly (12 heals x 32), resid=0 |
+| C | one walker: corridor then clean rail | harvests +96, re-mints -96 as it rides on (3 mints, parks when broke), net dLedger=0, resid=0 |
+| D | ergodic wanderer (dir=-1) in a painted forest | heals credit +32 to landing-site HEAT (the rod's share); mints debit ke; resid=0 |
+
+**No sixth column needed.**  There is no separate AM observable at
+the lattice level — internal-state changes are gauge transitions
+whose recoil is the vison rest-energy ledger: ke<->gauge_E for
+inertial matter (it accelerates), heat<->gauge_E for ergodic matter
+(the body warms).  The audit caught a REAL counter bug on the first
+run: resid=-128 traced to `bravais_visons()` scanning only
+even-parity sites — but every EDGES vector has even coordinate-sum,
+so parity(x+y+z) is hop-invariant and the lattice is **two
+disconnected FCC sublattices**, each holding its own triangles.
+Odd-sublattice visons were invisible to gauge_E — the dynamics were
+conserved, the counter was blind.  Fixed; wasm rev c26b619-visfix.
+
+## Spinor transport rate — the g-analog (`script/rellink/precession.mjs`)
+
+`GAUGE[c]` is the pi-rotation about each edge's own axis in the 2O
+lift (EL[36]=(0,S2,S2,0) for c0; u6 embeds (q3,q2,q1)->(x,y,z)).
+A bond wing conjugates psi by u6(GAUGE[c]) per hop — measured by
+parking one wing and riding the other, scanning all 169 Eab axis
+pairs against `-(R^n a).b`:
+
+| arm | result |
+|---|---|
+| P1 bare, A rides c0 | maxErr ~3e-7 over 8 hops — rep-exact, **zero anomalous term**.  E(0,0) alternates -1/+1 (pi per hop, SO3 period 2); axis-invariant E(7,7)=-1; U^2=-I at 2 hops, U^4=+I at 4 |
+| P2 lockstep control | both wings ride: pinned at 3e-7 — (U x -U)|singlet> = -|singlet>, phase only (differential transport, not tick noise) |
+| P3 direction | A rides c4 -> axis swaps to (1,0,1)/sqrt2 — the connection, not a universal rotation |
+| P4 dressed | mode 1, painted rail: heals accelerate the massive wing (ke 32->128->32, hop schedule shifts 0,1,2,2,3,4,5,6) but Eab-vs-hop-count stays 3e-7 — **the dressing perturbs the trajectory, not the transport law**; resid=0 |
+
+The kinematic half of the g-analog is exact: spinor transport is the
+rep, no bare anomaly.  The substrate's dressing (self-field
+backreaction) plays the Schwinger-correction role but books into
+kinematics — ke and hop schedule — leaving the law untouched.
+
+Honest residual: **no Zeeman term exists** — all 96 frame states are
+energy-degenerate (F never enters the ledger), so there is no
+orientation-energy for a magnetic moment to act on.  g in the
+literal mu/L sense is not measurable in this engine; what's
+measurable — the transport law — is rep-exact.
+
+Side observations recorded for harness authors: ergodic walkers
+(dir=-1) hop EVERY tick with no accumulator gate — "parked"
+(ke=0 -> dir=-1) means diffusive, not frozen; and parity(x+y+z)
+never changes under hopping, so even/odd sublattice matter never
+mixes (contact exclusion, bonds, exchange all act per-sublattice).
