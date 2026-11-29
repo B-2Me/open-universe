@@ -83,14 +83,16 @@ void main() {
   int x = id % u_nx;
   int y = (id / u_nx) % u_ny;
   int z = id / u_nxy;
-  if (((x + y + z) & 1) != 0) {          // structural vacuum — never occupied
-    gl_Position = vec4(0.0, 0.0, 2.0, 1.0); v_color = vec4(0.0); return;
-  }
   vec4 rg = texelFetch(u_vol, ivec3(x, y, z), 0);
   float ht  = rg.r * 255.0;   // heat>>5
   float wl  = rg.g * 255.0;   // wall flag
   float ct  = rg.b * 255.0;   // cut mark: 64=ungated 200=gated
   float wk  = rg.a * 255.0;   // 128=g walker 255=u walker
+  // odd-parity = structural vacuum (never occupied) — but JS-side wall/
+  // cut/defect marks may legitimately mark them for full-density planes
+  if (((x + y + z) & 1) != 0 && (wl + ct + wk + ht) == 0.0) {
+    gl_Position = vec4(0.0, 0.0, 2.0, 1.0); v_color = vec4(0.0); return;
+  }
   float d = max(max(ht, wl), max(ct * 0.5, wk));
   v_uv = a_corner;
   if (d < u_qmin) {
@@ -149,7 +151,8 @@ void main() {
   vec2 p = abs(v_uv);
   float hex = max(p.x * 0.866 + p.y * 0.5, p.y);
   if (hex > 1.0) discard;
-  float a = 1.0 - smoothstep(0.72, 0.96, hex);
+  float a = 1.0 - smoothstep(0.55, 1.0, hex);   // soft edge — perimeter pixels
+                                               // don't snap as dots drift under orbit
   frag = vec4(v_color.rgb * v_color.a * a, 1.0);
 }`;
 
@@ -315,14 +318,17 @@ export async function initBeltSimulator(root, opts = {}) {
   // stale marks fade over ~15 frames — kills the per-frame fill(0)
   // strobe (teleporting walkers, near-qmin heat sites popping in/out).
   const vol = new Uint8Array(N * N * N * 4);
-  const DECAY = 0.84;
+  const DECAY = 0.9;
   function packVolume() {
     for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
-      if ((x + y + z) & 1) continue;
+      const even = !((x + y + z) & 1);
       const i = ((z * N + y) * N + x) * 4;
       let r = 0, g = 0, b = 0;
-      const h = wasm._bravais_siteheat(x, y, z);
-      r = h > 8160 ? 255 : h >> 5;
+      if (even) {
+        const h = wasm._bravais_siteheat(x, y, z);
+        r = h > 8160 ? 255 : h >> 5;
+      }
+      // walls/cuts mark BOTH parities — the structural planes render solid
       if (st.scenario === 'turnstile') {
         if (x === 5 || x === 11) g = 255;                             // U walls
         if (x === 4 || x === 11) b = 64;                              // ungated cuts 4.5/11.5
@@ -335,7 +341,9 @@ export async function initBeltSimulator(root, opts = {}) {
         for (let c = 0; c < 12; c++) nb += wasm._bravais_link_get(x, y, z, c);
         if (nb) b = Math.min(255, 85 + nb * 85);
       }
-      vol[i]     = Math.max(r, vol[i] * DECAY);
+      // heat via EMA (both edges smoothed — ambient field shouldn't twinkle);
+      // walls/cuts/defects via max-decay trails
+      vol[i]     = vol[i] + (r - vol[i]) * 0.25;
       vol[i + 1] = Math.max(g, vol[i + 1] * DECAY);
       vol[i + 2] = Math.max(b, vol[i + 2] * DECAY);
       vol[i + 3] = vol[i + 3] * DECAY;         // walkers: fade-only; fresh marks below
@@ -390,7 +398,7 @@ export async function initBeltSimulator(root, opts = {}) {
   const tgt = { ...cam };
   const ui = {
     zCenter: N >> 1, zThick: N, ghostAlpha: 0.08, depthSlice: false,
-    colorMode: 0, size: 0.028, qmin: 6, orbit: true, running: true,
+    colorMode: 0, size: 0.09, qmin: 6, orbit: true, running: true,
   };
   canvas.addEventListener('contextmenu', e => e.preventDefault());
 
@@ -574,16 +582,26 @@ export async function initBeltSimulator(root, opts = {}) {
   }
 
   let raf = 0, alive = true, frames = 0, fpsT = performance.now(), fps = 0;
+  let tickAcc = 0, lastT = performance.now();
   function frame() {
     if (!alive) return;
     raf = requestAnimationFrame(frame);
-    if (ui.orbit && !pointers.size) tgt.yaw += 0.0022;
+    const tnow = performance.now();
+    const dtMs = Math.min(250, tnow - lastT); lastT = tnow;
+    if (ui.orbit && !pointers.size) tgt.yaw += 0.0008;
     const k = 0.18;
     cam.yaw += (tgt.yaw - cam.yaw) * k;
     cam.pitch += (tgt.pitch - cam.pitch) * k;
     cam.dist += (tgt.dist - cam.dist) * k;
 
-    if (ui.running) for (let i = 0; i < 2; i++) tickOnce();
+    // ~25 ticks/s — a walker crosses the lattice in ~0.6s, trackable pace
+    // (fixed ticks/frame ran ~190/s = motion too fast to read, pure strobe)
+    if (ui.running) {
+      tickAcc += dtMs;
+      let n = 0;
+      while (tickAcc >= 40 && n < 6) { tickOnce(); tickAcc -= 40; n++; }
+      if (tickAcc >= 40) tickAcc = 0;
+    }
 
     // volume upload
     const v = packVolume();
