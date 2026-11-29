@@ -1475,3 +1475,37 @@ statistics.  LESSON for every ensemble harness in the suite: per-
 run re-init with consecutive seeds is only safe post-fmix; any
 non-degenerate probability measurement on an older build needs
 hashed seeds (r*2654435761) as a workaround.
+
+## The DERIVED coupling — mu_eff = the link's own rest-energy content (`script/rellink/zeeman-derived.mjs`, GAUGE_MODE=4)
+
+Where does a non-authored Zeeman scale live?  The only field energy
+a crossing ever sees is the link's own flip cost dE = (4-2*vb)*E_VISON
+— so the gap rides on it:  mu_eff = |dE|, read live per crossing.
+The Zeeman splitting is now PROPORTIONAL TO LOCAL FIELD STRENGTH —
+a frustrated-bath link (vb=2) is a dead analyzer while an isolated
+defect (vb=4) splits maximally at 4*E_VISON.  And a NEW predicate
+fell out for free: a zero-strength field can't resolve a spin, so
+vb=2 links skip the readout entirely (no collapse, no zE, free
+passage) — measurement requires the field to hold energy.
+
+Measured (E_VISON=8, N=16):
+
+| arm | result |
+|---|---|
+| D1 isolated link | vb=4 -> mu_eff=32 derived; zE=+-32, collapse exact (maxErr 9e-8), resid=0 |
+| D2 threshold | ke=31 -> crossed 100/200 (aligned rolls only); ke=33 -> 200/200 — the wall sits at the DERIVED 32, not an authored 8 |
+| D3 dead analyzer | vb=2 -> no readout: |E|^2=3.0 = transported singlet (full-rank, unmeasured), zE=0, passage completely free (dE=0 too) |
+| D4 conversion | vb=4 then vb=3 sequential: zE -32 -> +16, delta books (dL=[0,0,0,-64,+16,+48], resid=0 — incl. the OTHER wing's clean-hop mint +32/-4visons, mode>=1 toggles EVERY crossed link) |
+| D5 statistics | Born 0.482, memory 1.000, orthog 0.512, 60deg 0.775 — identical to mode 3: probabilities don't see the scale |
+
+What is and isn't derived now: the SCALE is the field's own
+(|4-2vb|*E_VISON — no parameter), and its field-strength
+proportionality is the right physics shape.  The remaining authored
+piece is the functional form (|4-2vb| chosen over e.g. vb*E_VISON)
+and the readout mechanism itself (the projector on n(c)) — the
+energy scale is no longer a free number.
+
+Process note: the mode>=1 backreaction toggles EVERY crossed link,
+not just defected ones — a clean crossing mints 4 visons (-32 ke).
+D4's ledger only reconciled once the bystander wing's clean-hop
+mint was counted: "uninvolved" matter still writes the field.

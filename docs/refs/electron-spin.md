@@ -204,3 +204,21 @@ GF(2)-linear, so ensemble harnesses re-initialized with consecutive
 seeds see correlated/quantized draw streams at late positions —
 the 0.53 anomaly was the harness, not the physics. Fixed by hashing
 the seed through fmix64 in `bravais_init`.
+
+## Measured: `zeeman-derived` — the coupling falls out of the field
+
+`script/rellink/zeeman-derived.mjs` (`GAUGE_MODE=4`, rev sg-derived).
+The remaining "inserted parameter" answer: the only field energy a
+crossing sees is the link's own flip cost `dE = (4−2vb)·E_VISON`, so
+`GAUGE_MODE=4` derives the gap as `mu_eff = |dE|` — read live per
+crossing. The Zeeman splitting is proportional to local field
+strength, and a new predicate follows for free: a vb=2
+(energetically neutral) link **can't resolve a spin at all** — the
+readout is skipped, the singlet passes through transported but
+unmeasured (|E|²=3, full rank). Measurement requires the field to
+hold energy. All statistics unchanged (Born 0.48, memory 1.0,
+cos²30° ≈ 0.775) — probabilities don't see the scale.
+
+The last authored pieces: the functional form `|4−2vb|` (a choice
+among field-strength measures) and the readout mechanism itself —
+the energy scale is no longer a free number.

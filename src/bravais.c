@@ -253,9 +253,13 @@ void bravais_heat_range(int x0,int x1,int T){
 static int GAUGE_MODE=0;               // 0 read-only | 1 backreaction
                                        // 2 = mode1 + Zeeman species gap
                                        // 3 = mode1 + S-G spinor readout
+                                       // 4 = mode3, gap DERIVED: mu_eff =
+                                       //     |(4-2vb)*E_VISON| — the link's
+                                       //     own rest-energy content (vb=2
+                                       //     neutral links read free)
 static int E_VISON=8;                  // vison rest energy (heat units)
 static int MU=0;                       // Zeeman quantum: g<->u gap (m2)
-                                       // | bond zE step (m3)
+                                       // | bond zE step (m3; m4 derives)
 void bravais_gauge_mode(int mode,int evison){
   GAUGE_MODE=mode;if(evison>0)E_VISON=evison;}
 void bravais_gauge_mu(int mu){MU=mu;}
@@ -285,6 +289,9 @@ static int link_visons(int k,int c){
     int c1=EDGE_TRI[c][ti][0],c2=EDGE_TRI[c][ti][1];
     v+=((grid[k].defect>>c)^(grid[k].defect>>c1)^(grid[j].defect>>c2))&1;}
   return v;}
+int bravais_link_visons(int x,int y,int z,int c){
+  if(c<0||c>=12)return -1;
+  return link_visons(IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ),c);}
 // exact global vison count: each triangle has 3 edges x 2 orientations
 // = 6 directed incidences, so the raw sum is 6*n_visons.  ALL sites
 // must be scanned: every EDGES vector has even coordinate-sum, so
@@ -401,16 +408,20 @@ static void walker_phase(int biasMilli){(void)biasMilli;
     // books into the internal column.  Refusal when the anti-aligned
     // state is unaffordable = the field-gradient force.
     int sgD=0,sgZn=0,sgSl=0,sgOn=0;double sgN[3]={0,0,0};
-    if(GAUGE_MODE==3&&w->bond>=0&&(grid[k1].defect&(1u<<c))){
+    if(GAUGE_MODE>=3&&w->bond>=0&&(grid[k1].defect&(1u<<c))){
       Bond*b=&BOND[w->bond];
       const double*q=EL[GAUGE[c]];
       sgN[0]=q[3];sgN[1]=q[2];sgN[2]=q[1];
       sgSl=(b->a==wi)?0:1;
-      double s=slot_proj(b,sgSl,sgN);
-      sgZn=(rf()<(1.0+s)*0.5)?-MU:MU;
-      sgD=sgZn-b->zE;
-      if(sgD>0&&w->ke<sgD)goto denied;
-      sgOn=1;}
+      int sgMu=MU;
+      if(GAUGE_MODE==4){int vb=link_visons(k1,c);
+        sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
+      if(sgMu>0){                            // vb=2 neutral: a zero-
+        double s=slot_proj(b,sgSl,sgN);      // strength field can't
+        sgZn=(rf()<(1.0+s)*0.5)?-sgMu:sgMu;  // resolve a spin — skip
+        sgD=sgZn-b->zE;
+        if(sgD>0&&w->ke<sgD)goto denied;
+        sgOn=1;}}
     // walls + contact exclusion
     if(grid[k2].wall==2||(grid[k2].wall==1&&PAR(newF)==1))goto denied;
     for(int o=grid[k2].head;o>=0;o=WK[o].next)
