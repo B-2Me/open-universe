@@ -1,0 +1,532 @@
+https://youtu.be/j1mlHEyvEfA
+[00:00:00] Right now, as you watch this, invisible
+[00:00:02] waves are passing straight through your
+[00:00:03] body. Radio signals from a tower
+[00:00:06] kilometers away.
+[00:00:07] Wi-Fi from the router in the next room.
+[00:00:09] Signals from satellites high above the
+[00:00:11] earth.
+[00:00:12] Even the light hitting your eyes right
+[00:00:13] now, the light that lets you see this
+[00:00:15] screen is the same kind of wave. [music]
+[00:00:17] And here's the wild part. Every single
+[00:00:19] one of them is explained by just four
+[00:00:21] equations. Four short lines of maths
+[00:00:24] written down more than 150 years ago by
+[00:00:26] a Scottish physicist named James Clerk
+[00:00:28] Maxwell. These four equations are behind
+[00:00:30] your phone, your fridge, the electricity
+[00:00:32] in your walls, the motor in your ceiling
+[00:00:34] fan, and the screen in your hand.
+[00:00:37] Many physicists call them one of the
+[00:00:38] most beautiful ideas humans have ever
+[00:00:40] had. But if you've ever seen them in a
+[00:00:42] textbook, they probably looked like
+[00:00:44] this. Upside down triangles, strange
+[00:00:47] little crosses, Greek letters
+[00:00:48] everywhere. It looks impossible. Most of
+[00:00:51] us memorized them for an exam and forgot
+[00:00:53] them a week later. Nobody ever showed us
+[00:00:55] what they actually mean or why they
+[00:00:56] matter so much. So here's my promise. By
+[00:00:59] the end of this video, you'll be able to
+[00:01:01] look at all four equations and read each
+[00:01:03] one like a simple sentence in plain
+[00:01:05] English. No heavy maths, just pictures,
+[00:01:08] everyday examples, and one big idea at a
+[00:01:10] time.
+[00:01:11] And stay till the end because one tiny
+[00:01:13] correction Maxwell made to just one of
+[00:01:15] these equations led to a discovery so
+[00:01:18] huge that it changed how we understand
+[00:01:20] light itself. Before we touch a single
+[00:01:22] equation, we need just two ideas,
+[00:01:24] charges and fields. Get these two and
+[00:01:27] everything else clicks into place. Let's
+[00:01:29] start with charge. You've already felt
+[00:01:31] it. Rub a balloon on your hair and it
+[00:01:33] sticks to the wall.
+[00:01:34] Pull off a wool sweater on a dry winter
+[00:01:36] day and you hear tiny crackles.
+[00:01:39] Touch a metal door handle and get a
+[00:01:40] little shock. That's electric charge at
+[00:01:42] work.
+[00:01:43] Charge comes in two types, positive and
+[00:01:46] negative.
+[00:01:47] Opposite charges pull toward each other.
+[00:01:49] Same charges push each other away. Every
+[00:01:51] atom has positive protons in its center
+[00:01:53] and negative electrons around the
+[00:01:55] outside. Usually the two balance out
+[00:01:57] perfectly. But rubbing the balloon moves
+[00:02:00] some
+[00:02:00] from your hair onto the balloon. Now the
+[00:02:02] balloon has a little extra negative
+[00:02:04] charge, and your hair has a little extra
+[00:02:06] positive charge, so they attract. Now
+[00:02:09] the second idea, the field. Here's a
+[00:02:11] question that puzzled scientists for
+[00:02:13] centuries. How does the balloon pull on
+[00:02:15] your hair without even touching it?
+[00:02:17] What's reaching across that empty gap?
+[00:02:19] The answer is that every charge spreads
+[00:02:21] an invisible influence into the space
+[00:02:22] around it. We call that influence the
+[00:02:25] electric field. Think of it like the
+[00:02:26] smell of perfume in a room. The bottle
+[00:02:28] sits in one spot, but you can sense it
+[00:02:31] everywhere. It's strongest close to the
+[00:02:32] bottle and fainter far away.
+[00:02:35] Michael Faraday, a brilliant English
+[00:02:37] scientist who never studied advanced
+[00:02:38] maths, found a simple way to draw these
+[00:02:40] invisible fields. He drew lines. We call
+[00:02:43] them field lines, and they're going to
+[00:02:45] be our best friend for the rest of this
+[00:02:47] video. Here are the rules for reading
+[00:02:48] field lines.
+[00:02:50] The arrows show which way a positive
+[00:02:52] charge would be pushed. Where the lines
+[00:02:53] are packed close together, the field is
+[00:02:55] strong. Where they spread apart, the
+[00:02:57] field is weak. And electric field lines
+[00:03:00] always start on positive charges and end
+[00:03:02] on negative charges. Magnets have
+[00:03:04] fields, too. Sprinkle iron filings
+[00:03:06] around a bar magnet, and they line up
+[00:03:08] into beautiful curves running from the
+[00:03:10] north end to the south end. That's the
+[00:03:12] magnetic field made visible. So now we
+[00:03:14] have two fields, the electric field,
+[00:03:17] which we write as the letter E, and the
+[00:03:19] magnetic field, which we write as the
+[00:03:21] letter B. Maxwell's four equations are
+[00:03:23] simply the rules these two fields must
+[00:03:25] follow. Two of the equations describe
+[00:03:27] how fields spread out from things. The
+[00:03:29] other two describe how fields swirl
+[00:03:30] around things. And as you'll see, the
+[00:03:32] swirling ones are where the real magic
+[00:03:34] happens. Here's the first equation.
+[00:03:36] Let's translate it, one piece at a time.
+[00:03:39] The E is our electric field. The
+[00:03:41] upside-down triangle with a dot after it
+[00:03:43] is called divergence. It sounds scary,
+[00:03:46] but it asks just one simple question. At
+[00:03:48] this spot, is the field flowing out or
+[00:03:51] flowing in?
+[00:03:52] On the other side, the Greek letter rho
+[00:03:54] stands for how much charge is packed
+[00:03:56] into that spot. And epsilon naught is
+[00:03:58] just a fixed number from nature. It
+[00:04:00] tells us how easily electric fields form
+[00:04:02] in empty space. You can think of it as a
+[00:04:03] conversion factor that turns charge into
+[00:04:05] field. So the whole equation says this.
+[00:04:08] Electric field flows out of positive
+[00:04:10] charge and into negative charge, and the
+[00:04:12] amount of flow matches the amount of
+[00:04:14] charge. Picture a fountain in a park.
+[00:04:16] Water gushes out of it and spreads in
+[00:04:18] every direction. A positive charge is a
+[00:04:20] fountain of electric field.
+[00:04:22] A negative charge is the opposite, a
+[00:04:24] drain where the field flows in and
+[00:04:25] disappears. Now here's a neat trick to
+[00:04:28] see this law in action. Imagine wrapping
+[00:04:30] a charge inside a soap bubble, any size,
+[00:04:32] any shape. Now count how many field
+[00:04:34] lines poke out through the bubble skin.
+[00:04:36] Make the bubble bigger, and the same
+[00:04:38] lines still poke through. Squish it into
+[00:04:40] a weird shape, and you still count the
+[00:04:42] same number. The count depends only on
+[00:04:44] how much charge is inside. Put in double
+[00:04:46] the charge, and you count double the
+[00:04:48] lines. What if the charge sits outside
+[00:04:50] the bubble? Then every line that enters
+[00:04:52] on one side leaves on the other side.
+[00:04:55] One in, one out. They cancel, and the
+[00:04:57] total is zero. The bubble only feels the
+[00:05:00] charge that's inside it. This simple
+[00:05:02] counting rule hides something beautiful.
+[00:05:04] As the bubble grows, its surface area
+[00:05:06] grows too. Double the radius, and the
+[00:05:08] area becomes four times bigger. The same
+[00:05:11] number of lines now spread over four
+[00:05:12] times the surface, so they're four times
+[00:05:14] thinner. That means the field is four
+[00:05:16] times weaker. This is the famous inverse
+[00:05:18] square law of electric force, and it
+[00:05:20] falls straight out of Maxwell's first
+[00:05:22] equation. Now a real-world example. Have
+[00:05:24] you heard that a car is one of the
+[00:05:26] safest places to be in a lightning
+[00:05:27] storm? Gauss's law helps explain why. On
+[00:05:30] a metal object, extra charge pushes
+[00:05:32] itself apart until it all sits on the
+[00:05:34] outside surface. Draw a bubble inside
+[00:05:37] the metal body, and there's no charge
+[00:05:38] inside it. A metal shell like this
+[00:05:41] guards the space inside from outside
+[00:05:42] electric fields. We call it a Faraday
+[00:05:44] cage. It's the same reason your phone
+[00:05:46] often loses signal inside a metal lift,
+[00:05:49] and why a microwave oven has a metal
+[00:05:50] mesh in its door. So equation one in a
+[00:05:53] single sentence.
+[00:05:54] Charges are the sources of electric
+[00:05:56] field, and the field flowing out of any
+[00:05:58] closed bubble tells you exactly how much
+[00:06:00] charge is inside. Equation two looks
+[00:06:03] almost the same as equation
+[00:06:04] Same upside-down triangle, same dot. But
+[00:06:07] now the letter is B, the magnetic field.
+[00:06:10] And on the left side, there's no charge,
+[00:06:12] no constant, nothing, just zero. So it
+[00:06:15] says the magnetic field never flows out
+[00:06:17] of a point and never flows into a point.
+[00:06:19] There are no magnetic fountains and
+[00:06:21] there are no magnetic drains. Let's test
+[00:06:23] this with our soap bubble. Put a bubble
+[00:06:25] around the north end of a bar magnet.
+[00:06:27] Sure, field lines come out of the north
+[00:06:29] pole, but follow them. They curve all
+[00:06:31] the way around and go into the south
+[00:06:33] pole. Then they travel back through the
+[00:06:34] inside of the magnet to the north pole
+[00:06:36] again. Magnetic field lines are closed
+[00:06:38] loops. They have no starting point and
+[00:06:40] no ending point. So every line that
+[00:06:42] leaves the bubble also comes back into
+[00:06:44] it. Count them up and you always get
+[00:06:46] zero every time for any bubble anywhere
+[00:06:49] in the universe. Here's a strange
+[00:06:51] consequence. Take a bar magnet and snap
+[00:06:53] it in half. You might expect a north
+[00:06:55] piece and a south piece. You don't get
+[00:06:57] that. You get two smaller magnets, each
+[00:06:59] with its own north and its own south.
+[00:07:02] Keep cutting all the way down to single
+[00:07:04] atoms, and each atom is still a tiny
+[00:07:06] magnet with two ends. That's because
+[00:07:08] magnetism comes from moving and spinning
+[00:07:09] electrons, and that kind of motion
+[00:07:11] naturally makes loops, not single
+[00:07:13] points.
+[00:07:14] A lone north pole or a lone south pole
+[00:07:16] would be called a magnetic monopole.
+[00:07:18] Scientists have searched for them for
+[00:07:20] decades in cosmic rays from space, in
+[00:07:22] rocks brought back from the moon, and in
+[00:07:24] giant particle colliders. None has ever
+[00:07:27] been confirmed. If you ever found one,
+[00:07:29] this equation would need rewriting, and
+[00:07:31] you'd probably win a Nobel Prize. You
+[00:07:33] live inside an example of this law.
+[00:07:36] Earth itself is a giant magnet. Its
+[00:07:38] field lines come out of the southern
+[00:07:39] half of the planet, loop out through
+[00:07:41] space, and go back in near the north.
+[00:07:43] That's why a compass needle points
+[00:07:45] north. This looping shield also bends
+[00:07:47] the charged particles streaming from the
+[00:07:49] sun and guides some of them toward the
+[00:07:51] poles, where they glow as the northern
+[00:07:53] and southern lights. Equation two in one
+[00:07:55] sentence. Magnetic field lines always
+[00:07:57] form closed loops, so magnets always
+[00:08:00] come with both a north and a south.
+[00:08:02] So far, these two equations describe
+[00:08:04] fields that just sit there. Charges sit
+[00:08:06] still and make electric fields. Magnets
+[00:08:08] sit still and make magnetic fields.
+[00:08:10] Electricity and magnetism look like two
+[00:08:12] separate stories, but the next two
+[00:08:14] equations are where those stories crash
+[00:08:16] into each other, where things start to
+[00:08:18] move.
+[00:08:19] And that's exactly how electricity
+[00:08:20] reaches your home. In 1831, Michael
+[00:08:23] Faraday did a beautifully simple
+[00:08:24] experiment. He took a coil of wire and
+[00:08:27] connected it to a meter that detects
+[00:08:29] electric current. Then he pushed a
+[00:08:31] magnet into the coil. The needle jumped.
+[00:08:34] He held the magnet still inside the
+[00:08:35] coil. The needle dropped back to zero.
+[00:08:38] Then he pulled the magnet out. The
+[00:08:40] needle jumped again, but the other way.
+[00:08:42] A magnet sitting still does nothing, but
+[00:08:44] a moving magnet, a changing magnetic
+[00:08:46] field, creates electricity. That
+[00:08:49] discovery is equation three. On the
+[00:08:51] left, we have our upside down triangle
+[00:08:53] again, but this time with a cross
+[00:08:55] instead of a dot. This is called curl.
+[00:08:57] Divergence asked, is the field flowing
+[00:08:59] out? Curl asks a different question. Is
+[00:09:02] the field swirling around? Here's an
+[00:09:04] easy way to picture it. Drop a tiny
+[00:09:06] paddle wheel into a river. If the water
+[00:09:08] pushes one side of the wheel harder than
+[00:09:10] the other, the wheel starts to spin. The
+[00:09:12] faster it spins, the bigger the curl at
+[00:09:14] that spot. On the right side, the curly
+[00:09:17] D's just mean change in. So this part
+[00:09:19] reads the change in the magnetic field
+[00:09:21] over time. In other words, how fast is
+[00:09:23] the magnetic field changing? Put it all
+[00:09:25] together, and equation three says a
+[00:09:28] changing magnetic field creates a
+[00:09:30] swirling electric field around it. That
+[00:09:32] swirling electric field pushes electrons
+[00:09:34] around a loop of wire, and electrons
+[00:09:36] moving around a loop is an electric
+[00:09:38] current. No battery needed. Now notice
+[00:09:40] the minus sign. It's tiny, but it shows
+[00:09:43] nature's personality. The minus sign
+[00:09:45] means the electricity created always
+[00:09:47] fights the change that made it. Push the
+[00:09:49] north pole of a magnet into a coil, and
+[00:09:51] the current in the coil makes its own
+[00:09:53] north pole facing the magnet, pushing it
+[00:09:56] back. This is called Lenz's law. You can
+[00:09:58] see it in an amazing experiment.
+[00:10:00] Drop a strong magnet down a copper pipe.
+[00:10:03] Copper isn't magnetic, yet the magnet
+[00:10:05] falls in slow motion. As it falls, its
+[00:10:07] changing field creates swirling currents
+[00:10:09] in the copper. Those currents make their
+[00:10:11] own magnetic fields, which push up
+[00:10:13] against the falling magnet. And why does
+[00:10:15] nature behave this way?
+[00:10:16] If the sign were a plus, a small change
+[00:10:19] would create electricity that boosted
+[00:10:20] the change, which would create even more
+[00:10:22] electricity forever. You'd get free
+[00:10:25] energy out of nothing. The minus sign is
+[00:10:27] how nature keeps its accounts balanced.
+[00:10:29] Now for the big real-world payoff.
+[00:10:31] Almost all the electricity you use comes
+[00:10:33] from this one equation. In a power
+[00:10:35] plant, whether it burns coal, uses water
+[00:10:38] falling through a dam, or catches the
+[00:10:40] wind with a turbine, the main job is the
+[00:10:42] same. Spin a magnet near coils of wire.
+[00:10:45] The changing magnetic field drives a
+[00:10:47] current, and that current travels
+[00:10:48] through power lines all the way to your
+[00:10:50] home. You'll find it in smaller places,
+[00:10:52] too. A bicycle dynamo spins a little
+[00:10:55] magnet as you pedal, and the lamp glows.
+[00:10:57] An induction cooktop sends a rapidly
+[00:10:59] changing current through a coil under
+[00:11:00] the glass. The changing magnetic field
+[00:11:03] reaches the steel pan and creates
+[00:11:05] swirling currents inside its base, which
+[00:11:07] heat the pan directly.
+[00:11:09] And a wireless phone charger uses a coil
+[00:11:11] in the pad to make a changing magnetic
+[00:11:12] field, while a coil inside your phone
+[00:11:15] catches it and turns it back into
+[00:11:16] current. Equation three in one sentence.
+[00:11:20] A changing magnetic field creates a
+[00:11:22] swirling electric field, and that's how
+[00:11:24] we make electricity. Our last equation
+[00:11:26] starts with a happy accident. In 1820, a
+[00:11:29] Danish scientist named Hans Christian
+[00:11:31] Oersted was giving a lecture. He
+[00:11:33] switched on a current in a wire, and a
+[00:11:35] compass needle sitting nearby suddenly
+[00:11:37] swung sideways. Electric current was
+[00:11:39] making a magnetic field. It looks long,
+[00:11:41] but you already know most of it. On the
+[00:11:43] left, curl of B. That's the magnetic
+[00:11:45] field swirling around. On the right, the
+[00:11:48] first part has J, which means electric
+[00:11:50] current, the flow of charge. And mu
+[00:11:53] naught is another fixed number from
+[00:11:55] nature. It tells us how easily magnetic
+[00:11:57] fields form in empty space. So the first
+[00:12:00] half says an electric current creates a
+[00:12:02] swirling magnetic field around it.
+[00:12:04] Here's a handy trick. Point your right
+[00:12:07] thumb along the current. Your fingers
+[00:12:08] curled away the magnetic field swirls.
+[00:12:11] Now wrap that wire into a coil, and all
+[00:12:13] those little rings stack up into one
+[00:12:14] strong field. That's an electromagnet.
+[00:12:17] Scrapyard cranes use giant
+[00:12:18] electromagnets to lift cars, and every
+[00:12:21] electric motor uses this idea. In your
+[00:12:23] ceiling fan, your mixer grinder, or an
+[00:12:25] electric scooter,
+[00:12:27] current creates a magnetic field that
+[00:12:29] pushes against magnets, and that push
+[00:12:32] makes the motor spin.
+[00:12:33] Even the speaker in your phone works
+[00:12:35] this way. A changing current in a tiny
+[00:12:37] coil pushes against a magnet. The coil
+[00:12:40] shakes a thin cone back and forth, and
+[00:12:42] that shaking air is the sound you hear.
+[00:12:44] For about 40 years, this first half was
+[00:12:46] the whole equation. It was called
+[00:12:48] Ampere's Law. Then Maxwell found a
+[00:12:50] problem with it. Picture a capacitor.
+[00:12:53] It's just two metal plates with a small
+[00:12:54] gap between them, connected to a
+[00:12:56] battery, and current flows along the
+[00:12:58] wire as charge piles up on the plates.
+[00:13:01] But no current crosses the gap. Nothing
+[00:13:03] flows across that empty space. Now draw
+[00:13:05] a loop around the wire. Stretch a flat
+[00:13:07] imaginary sheet across that loop like
+[00:13:09] the skin of a drum. Current passes
+[00:13:11] through the sheet, so Ampere's Law says
+[00:13:13] there's a magnetic field around the
+[00:13:15] loop. Fine. But now stretch the sheet
+[00:13:17] into a bag, bulging out so it passes
+[00:13:19] through the gap between the plates. Same
+[00:13:21] loop, but no current passes through the
+[00:13:23] bag. So now Ampere's Law says there's no
+[00:13:25] magnetic field. One loop, two different
+[00:13:28] answers. That can't be right. Here's
+[00:13:30] where Maxwell's genius kicks in. He
+[00:13:32] noticed that as charge piles up on the
+[00:13:34] plates, the electric field in the gap
+[00:13:36] grows stronger. The gap has a changing
+[00:13:38] electric field. So Maxwell added a new
+[00:13:40] term to the equation. This one. This new
+[00:13:43] term says a changing electric field also
+[00:13:46] creates a swirling magnetic field, just
+[00:13:48] like a current does. Maxwell called it
+[00:13:50] the displacement current. Now both the
+[00:13:52] flat sheet and the bag give the same
+[00:13:54] answer, and the maths makes sense again.
+[00:13:56] At the time, there was no experiment
+[00:13:58] that showed this term directly. Maxwell
+[00:14:00] added it because the equations needed it
+[00:14:02] to fit together. So the complete
+[00:14:04] equation four says electric currents and
+[00:14:06] changing electric fields both create
+[00:14:08] swirling magnetic fields. Now put
+[00:14:10] equations three and four side by side. A
+[00:14:13] changing magnetic field makes a swirling
+[00:14:15] electric field. A changing electric
+[00:14:17] field makes a swirling magnetic field.
+[00:14:19] They're mirror images of each other, and
+[00:14:21] that mirror is about to give us
+[00:14:22] something incredible. Here's what
+[00:14:24] Maxwell realized. Imagine you wiggle a
+[00:14:26] charge up and down. That makes a
+[00:14:27] changing electric field. By equation
+[00:14:29] four, that changing electric field
+[00:14:31] creates a swirling magnetic field. But
+[00:14:33] that magnetic field is also changing. So
+[00:14:36] by equation three, it creates a swirling
+[00:14:38] electric field just a little further
+[00:14:39] away, which is changing too. So it
+[00:14:42] creates a new magnetic field even
+[00:14:43] further out, and on and on. The two
+[00:14:46] fields keep creating each other,
+[00:14:48] leapfrogging forward through space. And
+[00:14:50] here's the amazing part. Once this
+[00:14:52] starts, it doesn't need wires or charges
+[00:14:55] or even air. It carries itself. It's a
+[00:14:57] wave made of electricity and magnetism,
+[00:15:00] an electromagnetic wave. Think about a
+[00:15:02] Mexican wave in a cricket stadium.
+[00:15:04] Nobody runs around the ground. Each
+[00:15:05] person just stands up when the person
+[00:15:07] beside them stands up. Yet the wave
+[00:15:09] travels all the way around the stadium.
+[00:15:11] An electromagnetic wave is like that.
+[00:15:13] The fields at each spot just rise and
+[00:15:15] fall, and the wave races forward. That's
+[00:15:18] also how sunlight reaches us across
+[00:15:19] about 150 million kilometers of empty
+[00:15:22] space. There's no air out there, no
+[00:15:24] wires, nothing at all. The wave carries
+[00:15:26] itself the whole way, and the trip takes
+[00:15:28] about 8 minutes. Then Maxwell did
+[00:15:30] something brilliant. Using his
+[00:15:32] equations, he worked out how fast this
+[00:15:34] wave should travel. The speed depends on
+[00:15:36] just two numbers, epsilon naught and mu
+[00:15:38] naught, the two constants we met
+[00:15:40] earlier.
+[00:15:41] Both were measured in labs using simple
+[00:15:43] things like batteries, magnets, and
+[00:15:45] wires. He did the calculation. The
+[00:15:47] answer came out to about 300,000
+[00:15:49] kilometers every second. And scientists
+[00:15:51] had already measured another speed that
+[00:15:53] was almost exactly the same, the speed
+[00:15:55] of light. That can't be a coincidence.
+[00:15:57] Maxwell concluded that light itself is
+[00:15:59] an electromagnetic wave. Electricity,
+[00:16:02] magnetism, and light, three things
+[00:16:04] people thought were completely separate
+[00:16:06] turned out to be one single thing, and
+[00:16:08] his equations predicted more. They
+[00:16:09] allowed waves much longer and much
+[00:16:11] shorter than visible light. In 1887, the
+[00:16:14] German physicist Heinrich Hertz made a
+[00:16:16] spark jump across one metal loop and saw
+[00:16:19] a tiny spark leap across a second loop
+[00:16:21] on the other side of his lab. Invisible
+[00:16:23] waves had crossed the room. Those were
+[00:16:25] radio waves. And in 1895 in Kolkata,
+[00:16:29] Jagadish Chandra Bose used even shorter
+[00:16:31] waves to ring a bell at a distance
+[00:16:32] through walls.
+[00:16:34] Today we know the whole family, radio
+[00:16:36] waves, microwaves, infrared, visible
+[00:16:38] light, ultraviolet, X-rays, and gamma
+[00:16:41] rays. They're all the same wave. The
+[00:16:43] only difference is the wavelength. Your
+[00:16:45] Wi-Fi signal and the color red are the
+[00:16:47] same thing, just stretched differently.
+[00:16:49] The story didn't stop there. Maxwell's
+[00:16:51] equations say light always travels at
+[00:16:53] one fixed speed, but fixed compared to
+[00:16:55] what? A young Albert Einstein couldn't
+[00:16:57] stop thinking about that question. It
+[00:16:59] led him to his theory of special
+[00:17:01] relativity in 1905. Einstein even kept
+[00:17:04] pictures of Faraday and Maxwell on his
+[00:17:05] study wall beside Isaac Newton. Here's
+[00:17:08] one last surprise. Maxwell never
+[00:17:10] actually wrote four neat equations. His
+[00:17:12] original 1865 paper used about 20
+[00:17:15] equations written in a much clumsier
+[00:17:17] style. Years later, a self-taught
+[00:17:19] English engineer named Oliver Heaviside
+[00:17:21] rewrote them in the short form we've
+[00:17:23] used today. So the four lines you just
+[00:17:25] learned are really a team effort. So
+[00:17:27] let's read all four equations one last
+[00:17:29] time like sentences. One, charges are
+[00:17:32] fountains and drains of electric field.
+[00:17:34] Two, magnetic field lines always loop,
+[00:17:36] so there are no lonely magnetic poles.
+[00:17:39] Three, a changing magnetic field creates
+[00:17:41] a swirling electric field. That's how we
+[00:17:43] make electricity.
+[00:17:45] Four, currents and changing electric
+[00:17:47] fields create swirling magnetic fields.
+[00:17:49] That's how motors spin. Put them
+[00:17:51] together and they give you light, radio,
+[00:17:54] Wi-Fi, and every signal passing through
+[00:17:55] your body right now. Not bad at all for
+[00:17:58] four short lines of maths that began
+[00:18:00] with one curious Scotsman more than 150
+[00:18:03] years ago. If this finally made
+[00:18:04] Maxwell's equations click, share it with
+[00:18:07] one friend who was ever scared of
+[00:18:08] physics. Tell me in the comments which
+[00:18:10] equation you'd like me to go even deeper
+[00:18:12] on. And if you want to keep going, the
+[00:18:14] next video is waiting for you right here
+[00:18:15] on screen.

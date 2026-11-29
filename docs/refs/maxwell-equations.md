@@ -1,8 +1,9 @@
 # Maxwell's Equations — The Propagation Question
 
 *Video transcript (YouTube j1mlHEyvEfA) — plain-English walkthrough
-of the four equations. Source not archived (transcript inline in
-conversation). The physics content is standard; what matters here
+of the four equations. Source archived at
+[/library/raw-j1mlHEyvEfA.txt](/library/raw-j1mlHEyvEfA.txt).
+The physics content is standard; what matters here
 is the mapping audit it provoked.*
 
 ## The four laws → substrate registers

@@ -1,0 +1,1421 @@
+https://youtu.be/B0JzlbPL7EE
+[00:00:00] Every textbook draws the electron like
+[00:00:02] this. A tiny ball of charge spinning on
+[00:00:04] its axis with an arrow for spin up or
+[00:00:07] spin down.
+[00:00:08] Two measured facts sit behind that
+[00:00:10] picture.
+[00:00:11] The electron is a small magnet as a
+[00:00:13] spinning charge would be.
+[00:00:15] And it carries angular momentum, the
+[00:00:17] amount of rotation an object has and can
+[00:00:19] pass on to other things.
+[00:00:21] The second fact was shown in 1915 when
+[00:00:24] Einstein and Wander de Haas hung an iron
+[00:00:26] rod on a thread and magnetized it.
+[00:00:29] The rod started to twist.
+[00:00:31] Lining up the electrons inside changed
+[00:00:33] their angular momentum.
+[00:00:35] The total angular momentum of the rod
+[00:00:36] and its electrons can't change, so the
+[00:00:39] rod itself had to rotate the opposite
+[00:00:41] way to make up the difference.
+[00:00:43] So far the picture holds up.
+[00:00:45] But if the electron really is a spinning
+[00:00:47] ball, we can work out how fast it has to
+[00:00:49] spin.
+[00:00:50] We know how much angular momentum it
+[00:00:52] carries and physicists in the 1920s had
+[00:00:54] a good idea of its size, a ball about
+[00:00:57] three times as wide as a proton.
+[00:00:59] For that ball to carry half of h-bar,
+[00:01:01] its surface would have to move at about
+[00:01:03] 100 times the speed of light.
+[00:01:05] Nothing can move faster than light, so
+[00:01:08] whatever the electron is, it can't be a
+[00:01:10] ball spinning on its axis.
+[00:01:12] So if nothing in the electron goes
+[00:01:13] round, where does its angular momentum
+[00:01:16] come from? And why do physicists still
+[00:01:18] call it spin?
+[00:01:20] The first clue came from that iron rod.
+[00:01:22] It did twist, but only about half as far
+[00:01:25] as Einstein expected.
+[00:01:27] Seven years later, a beam of silver
+[00:01:29] atoms sent through a magnet split
+[00:01:30] cleanly in two when it should have
+[00:01:32] spread out.
+[00:01:33] And in 1925, two students in Leiden,
+[00:01:36] George Uhlenbeck and Samuel Goudsmit,
+[00:01:38] proposed the obvious explanation, an
+[00:01:41] electron that really spins.
+[00:01:43] They were told it would break the speed
+[00:01:44] of light.
+[00:01:46] So we'll begin with that rod and follow
+[00:01:48] the clues [clears throat] as they came
+[00:01:49] up to the equation Paul Dirac wrote in
+[00:01:51] 1928.
+[00:01:53] It gives the electron its spin with
+[00:01:54] nothing going round.
+[00:01:56] Then we'll check each of those steps
+[00:01:57] ourselves with real numbers and
+[00:01:59] [clears throat] where the electron's
+[00:02:00] angular momentum actually comes from.
+[00:02:03] In Berlin, in 1915, nobody had heard of
+[00:02:06] spin.
+[00:02:07] Einstein wanted to settle a question a
+[00:02:09] century old. Why is iron magnetic?
+[00:02:13] André-Marie Ampère had guessed that
+[00:02:15] every tiny particle of iron holds a loop
+[00:02:17] of electric current, a small magnet of
+[00:02:19] its own, and that magnetizing iron
+[00:02:22] simply lines the loops up.
+[00:02:24] By Einstein's time, the loops had a
+[00:02:26] likely cause, electrons orbiting inside
+[00:02:29] each atom.
+[00:02:30] But nobody had ever shown that the loops
+[00:02:32] were really there.
+[00:02:33] Einstein saw a way to test it.
+[00:02:36] An electron going round is not only a
+[00:02:38] current,
+[00:02:39] it is also a mass going round. So each
+[00:02:41] loop carries angular momentum as well as
+[00:02:43] a magnetic moment.
+[00:02:45] Magnetize a piece of iron and the loops
+[00:02:47] swing into line, their angular momentum
+[00:02:49] with them.
+[00:02:51] But angular momentum is conserved. A
+[00:02:53] piece of iron at rest has none in total,
+[00:02:55] and nothing outside it has twisted it.
+[00:02:58] So if the loops were real and the iron
+[00:03:00] were free to rotate, it would have to
+[00:03:02] turn the other way, carrying exactly the
+[00:03:04] angular momentum the loops gained, so
+[00:03:06] that the total stays at zero.
+[00:03:09] With the Dutch physicist Wander de Haas,
+[00:03:11] he built the test.
+[00:03:12] The turn was far too small to see, but a
+[00:03:15] rod on a thread twists back and forth by
+[00:03:17] itself slowly like a pendulum.
+[00:03:20] So they ran the coil's current back and
+[00:03:22] forth, flipping the iron's magnetism in
+[00:03:24] time with that swing, the way you push a
+[00:03:26] child on a swing.
+[00:03:28] Each push added a little more until the
+[00:03:30] rod rocked far enough to measure.
+[00:03:33] Einstein even knew how far it should
+[00:03:35] turn.
+[00:03:36] In an orbit, the magnetic moment grows
+[00:03:38] with the electron's charge, its speed,
+[00:03:40] and the orbit's radius.
+[00:03:42] The angular momentum grows with its
+[00:03:44] mass, the same speed, and the same
+[00:03:46] radius.
+[00:03:47] Speed the orbit up or widen it, and both
+[00:03:50] grow together, so their ratio never
+[00:03:52] changes.
+[00:03:53] It is set by the charge and the mass
+[00:03:55] alone, and from it Einstein worked out
+[00:03:58] how far the rod should turn.
+[00:04:00] Their rod seemed to turn by just that
+[00:04:02] amount within its errors.
+[00:04:04] Einstein was convinced Ampere's currents
+[00:04:07] were real and they were electrons going
+[00:04:09] round.
+[00:04:10] The match didn't last.
+[00:04:12] Their own two runs had not agreed. One
+[00:04:15] landed on Einstein's number, the other
+[00:04:17] well short of it, and they had trusted
+[00:04:19] the one that matched.
+[00:04:20] That same year in America, Samuel
+[00:04:23] Barnett tried the mirror image.
+[00:04:25] If lining up the electrons turns a rod,
+[00:04:27] turning a rod should line up the
+[00:04:29] electrons. He spun an iron rod fast and
+[00:04:32] it became slightly magnetized.
+[00:04:35] Over the next few years, others repeated
+[00:04:37] Einstein's experiment with more care.
+[00:04:39] Both kinds of experiment gave the same
+[00:04:41] number and it wasn't Einstein's.
+[00:04:44] The rod turned only about half as far as
+[00:04:46] he had worked out.
+[00:04:47] With so many careful runs agreeing, a
+[00:04:50] factor of two was no measuring error.
+[00:04:53] The half had a plain meaning.
+[00:04:55] They knew how strongly the iron was
+[00:04:57] magnetized, so they knew how much
+[00:04:59] magnetic moment the electrons had lined
+[00:05:01] up.
+[00:05:02] With an orbit's fixed ratio, that much
+[00:05:04] magnetic moment comes with a set amount
+[00:05:06] of angular momentum, say 10 units. So
+[00:05:09] the rod should take 10 units the other
+[00:05:11] way.
+[00:05:12] It took about five.
+[00:05:14] The electrons had made the same magnet
+[00:05:16] with only half the angular momentum.
+[00:05:18] So each unit of their angular momentum
+[00:05:20] carried twice the magnetic moment an
+[00:05:22] orbit could give.
+[00:05:24] No orbit can do that because its ratio
+[00:05:26] is set by the charge and the mass alone,
+[00:05:28] whatever its size or speed.
+[00:05:30] Something in the electron wasn't
+[00:05:32] behaving like an orbit.
+[00:05:34] A rod blends the electrons of countless
+[00:05:36] atoms into one measurement.
+[00:05:38] To find out what was going on, someone
+[00:05:40] had to look at the magnet of a single
+[00:05:42] atom.
+[00:05:43] Otto Stern in Frankfurt found a way to
+[00:05:45] do that, though the question he set out
+[00:05:47] to answer was a different one.
+[00:05:50] In Niels Bohr's model of the atom, an
+[00:05:52] electron's orbit can only carry angular
+[00:05:54] momentum in whole multiples of h-bar,
+[00:05:57] Planck's constant divided by 2 pi.
+[00:05:59] That rule had already explained the
+[00:06:01] light from hydrogen,
+[00:06:02] but a stranger claim came with it, and
+[00:06:05] that was the one Stern wanted to test.
+[00:06:07] The orbit's angular momentum is an arrow
+[00:06:10] standing straight out of the orbit's
+[00:06:11] plane.
+[00:06:12] Put the atom in a magnetic field, and
+[00:06:14] the field gives that arrow a direction
+[00:06:16] to be measured against. How much of it
+[00:06:18] points along the field?
+[00:06:20] Arnold Sommerfeld, building on Bohr's
+[00:06:22] model, gave the answer that sounded so
+[00:06:25] strange.
+[00:06:26] That part two could only be a whole
+[00:06:28] multiple of h-bar, m * h-bar, with m a
+[00:06:31] whole number.
+[00:06:33] He called it space quantization.
+[00:06:35] We'll take an orbit with two h-bar of
+[00:06:37] angular momentum because it shows more
+[00:06:39] orientations than one.
+[00:06:41] In Bohr's picture, pointing straight
+[00:06:43] along the field gives the full two
+[00:06:45] h-bar.
+[00:06:46] Lean the arrow to 60° and the part along
+[00:06:48] the field is exactly one h-bar.
+[00:06:51] Lying across the field gives zero, and
+[00:06:53] leaning on round gives -1, then -2.
+[00:06:57] Anywhere in between, the part along the
+[00:06:59] field would be a fraction of h-bar. So,
+[00:07:02] by space quantization, the arrow can
+[00:07:04] only take these five orientations.
+[00:07:07] We might expect the field to swing the
+[00:07:08] arrow into line, the way it swings a
+[00:07:10] compass needle.
+[00:07:12] It doesn't.
+[00:07:13] The orbit carries angular momentum, so
+[00:07:15] the field's torque turns the arrow
+[00:07:17] sideways instead, and it circles round
+[00:07:19] the field's direction, the way a tilted
+[00:07:21] spinning top circles round the vertical.
+[00:07:24] As it goes round, its angle to the field
+[00:07:26] stays the same, and so does its part
+[00:07:28] along the field.
+[00:07:30] How an atom would come to sit at one of
+[00:07:31] those angles in the first place, nobody
+[00:07:33] could say. Even Einstein puzzled over
+[00:07:36] it.
+[00:07:36] But the rule was clear, and since the
+[00:07:38] orbit's magnetic moment, the small
+[00:07:40] magnet a circling charge makes, lies
+[00:07:42] along the same line as its arrow, an
+[00:07:45] atom's magnetic moment could only point
+[00:07:47] in a few set directions, too.
+[00:07:49] Many physicists took this as a quirk of
+[00:07:51] the mathematics, not something real
+[00:07:53] atoms do.
+[00:07:54] Stern meant to find out.
+[00:07:57] His first problem was how to sort atoms
+[00:07:59] by the way their magnetic moments
+[00:08:00] pointed.
+[00:08:01] An ordinary magnet wouldn't do it.
+[00:08:04] In an even field, the two ends of a
+[00:08:05] plain bar magnet are pulled equally in
+[00:08:07] opposite directions, so it only twists.
+[00:08:10] Stern's answer was to shape one pole
+[00:08:13] into a sharp edge.
+[00:08:14] Near the edge, the field is stronger, so
+[00:08:16] the end of a small magnet nearer the
+[00:08:18] edge feels the bigger pole, and the
+[00:08:20] whole magnet is pushed.
+[00:08:22] Pointing towards the edge, it's pushed
+[00:08:24] up. Pointing away, it's pushed down.
+[00:08:27] Lying on its side with both ends at the
+[00:08:29] same height, it goes straight through.
+[00:08:31] And tilted part of the way, it's pushed
+[00:08:33] part of the way.
+[00:08:35] His second problem was what to send
+[00:08:37] through it.
+[00:08:38] Bare electrons were no use.
+[00:08:40] An electron carries a charge, and a
+[00:08:42] magnet pushes sideways on any moving
+[00:08:44] charge, harder the faster it goes.
+[00:08:47] For an electron as fast as one boiled
+[00:08:49] out of a hot oven, that push is hundreds
+[00:08:51] of thousands of times stronger than the
+[00:08:53] push on its tiny magnetic moment.
+[00:08:56] And electrons in a beam move at many
+[00:08:58] different speeds, so each would be
+[00:08:59] pushed by a different amount, and the
+[00:09:01] beam would smear out on its own, hiding
+[00:09:03] the push Stern wanted to see.
+[00:09:06] He chose silver.
+[00:09:08] A silver atom has no overall charge, so
+[00:09:10] that sideways push is gone.
+[00:09:12] [snorts] 46 of its 47 electrons sit in
+[00:09:15] closed shells whose magnetic moments
+[00:09:17] cancel, so the atom's magnetic moment is
+[00:09:20] that of one electron, the outermost one.
+[00:09:23] The plan was to heat silver in an oven,
+[00:09:25] let a narrow beam of its atoms out
+[00:09:27] through slits, send it between the
+[00:09:29] poles, and catch it on a glass plate.
+[00:09:32] The plate would decide.
+[00:09:34] If the atom's magnetic moments could
+[00:09:35] point any way at all, every tilt would
+[00:09:38] turn up. Every push between fully up and
+[00:09:40] fully down would happen, and the beam
+[00:09:43] would spread into a smear.
+[00:09:45] If Bohr was right, it would land in a
+[00:09:47] few separate lines.
+[00:09:49] Stern built the experiment with Walther
+[00:09:51] Gerlach.
+[00:09:52] In the early runs, hours of beam left a
+[00:09:54] deposit too thin to see.
+[00:09:57] As Stern told it years later, the silver
+[00:09:59] only showed up after the sulfur in the
+[00:10:01] smoke from this cheap cigar turned it
+[00:10:02] black.
+[00:10:04] In February 1922, Gerlach looked at a
+[00:10:06] new plate.
+[00:10:08] There was no smear.
+[00:10:10] The trace had split into an upper line
+[00:10:12] and a lower line with a gap between
+[00:10:14] them.
+[00:10:15] Across the middle of the plate, every
+[00:10:16] atom had been pushed either fully up or
+[00:10:18] fully down, and none landed in between.
+[00:10:22] Bohr's model gave Silver's outer
+[00:10:24] electron an orbit with angular momentum
+[00:10:26] h bar.
+[00:10:27] Then m can be 1, 0, or -1, the arrow up,
+[00:10:31] sideways, or down, three orientations.
+[00:10:35] The Bohr had already ruled out the
+[00:10:36] sideways orientation.
+[00:10:38] An orbit with its arrow sideways would
+[00:10:40] lie in a plane containing the field's
+[00:10:41] direction, and he judged that such an
+[00:10:43] orbit couldn't be stable.
+[00:10:45] That left exactly two, up and down.
+[00:10:49] So Stern and Gerlach took the result as
+[00:10:51] proof, and they congratulated Bohr.
+[00:10:53] Atoms' magnetic moments really do point
+[00:10:56] only in set directions.
+[00:10:58] But the match was a coincidence.
+[00:11:00] Bohr's reason for removing the sideways
+[00:11:02] orientation was wrong, and what was
+[00:11:04] pointing up or down wasn't the orbit at
+[00:11:06] all.
+[00:11:06] It was something in the electron itself,
+[00:11:09] the same thing that had made Einstein's
+[00:11:10] rod turn only half as far.
+[00:11:13] Nobody knew that yet. What was that
+[00:11:15] something?
+[00:11:16] The answer came out of the light of
+[00:11:18] atoms, from a puzzle that had been
+[00:11:20] sitting there for a quarter of a
+[00:11:21] century.
+[00:11:23] In 1896, Pieter Zeeman put a flame
+[00:11:26] colored by sodium between the poles of a
+[00:11:28] strong magnet.
+[00:11:29] The yellow light it gave out spread
+[00:11:31] wider in the spectrum.
+[00:11:32] Hendrik Lorentz explained it within
+[00:11:34] weeks.
+[00:11:35] Suppose the light comes from a small
+[00:11:37] charge circling inside the atom.
+[00:11:39] A magnetic field speeds up a charge
+[00:11:41] circling one way and slows down one
+[00:11:43] circling the other way, while one moving
+[00:11:45] along the field isn't changed.
+[00:11:48] Faster circling gives light of a higher
+[00:11:50] frequency, slower gives lower, and the
+[00:11:52] unchanged one stays where it was.
+[00:11:54] So one line should become three, evenly
+[00:11:57] spaced.
+[00:11:58] A year later, with a sharper instrument
+[00:12:00] and the blue light of cadmium, Zeeman
+[00:12:02] saw exactly that.
+[00:12:04] Sodium itself held two puzzles, and the
+[00:12:07] first was there even without a magnet.
+[00:12:09] Seen sharply enough, its yellow light
+[00:12:11] isn't one line but two, close together,
+[00:12:14] at 589.0
+[00:12:16] and 589.6
+[00:12:18] nanometers.
+[00:12:19] Sodium has one electron outside its
+[00:12:21] closed inner shells, and its yellow
+[00:12:23] light comes from that electron dropping
+[00:12:25] from a higher energy to a lower one.
+[00:12:28] In Bohr's picture of orbits from 1913,
+[00:12:31] the orbit it drops from has one energy,
+[00:12:33] so the drop should give one line.
+[00:12:36] Sodium gave two.
+[00:12:38] The other puzzle came in the magnet.
+[00:12:40] Lorentz's circling charge gives three
+[00:12:42] lines, evenly spaced, one Lorentz unit
+[00:12:45] apart, as spectroscopists call that
+[00:12:47] spacing, which grows in proportion to
+[00:12:49] the field.
+[00:12:50] Sodium's line at 589.6 split into four,
+[00:12:54] and its line at 589.0 into six at thirds
+[00:12:57] of a Lorentz unit, not Lorentz's even
+[00:12:59] three.
+[00:13:01] In 1907, Carl Runge had noticed that
+[00:13:03] lines like these always fall at simple
+[00:13:05] fractions of the Lorentz unit, Runge's
+[00:13:07] rule, but nobody knew why.
+[00:13:10] Splittings like these became known as
+[00:13:11] the anomalous Zeeman effect.
+[00:13:14] In the early 1920s, Alfred Landé found a
+[00:13:17] rule that predicted every one of these
+[00:13:19] splittings,
+[00:13:20] but he could make it work only by giving
+[00:13:21] some part of the atom twice the magnetic
+[00:13:23] moment an orbit would have for its
+[00:13:25] angular momentum, the same factor of two
+[00:13:28] the rod experiments had found.
+[00:13:30] No orbit has that, and nobody then
+[00:13:32] thought an electron could carry anything
+[00:13:34] beyond its orbit, so Landé put it in the
+[00:13:36] atom's core, the inner electrons in
+[00:13:38] their closed shells.
+[00:13:40] That was a strange place for it.
+[00:13:42] Closed shells were thought to be
+[00:13:43] complete with everything in them
+[00:13:45] canceling, as Stern assumed for silver.
+[00:13:48] But the core was the only part left, and
+[00:13:50] given an angular momentum and that
+[00:13:52] doubled magnetic moment, it could make
+[00:13:54] both the pair and the strange
+[00:13:55] splittings.
+[00:13:57] At the end of 1924, Wolfgang Pauli, age
+[00:14:00] 24, tested that idea.
+[00:14:03] In a heavy atom, the innermost electrons
+[00:14:05] move fast at a large fraction of the
+[00:14:07] speed of light, and at those speeds,
+[00:14:09] relativity changes how much magnetic
+[00:14:11] moment a moving charge has for its
+[00:14:13] angular momentum.
+[00:14:15] So if the core carried the doubled
+[00:14:17] magnetic moment, the patterns should
+[00:14:19] shift from light atoms to heavy ones.
+[00:14:22] They don't.
+[00:14:23] The closed shells cancel after all, and
+[00:14:25] a core that carries nothing can't make
+[00:14:27] the pair either.
+[00:14:28] The outer electron, far out and slow,
+[00:14:31] escapes that test. So both puzzles had
+[00:14:34] to belong to it.
+[00:14:35] And the pair says what that electron
+[00:14:37] must have.
+[00:14:38] It drops from one orbit, yet the light
+[00:14:40] comes out at two energies.
+[00:14:42] So the electron must carry something
+[00:14:44] extra with exactly two possible values
+[00:14:47] that shifts its energy slightly up or
+[00:14:49] down.
+[00:14:50] Pauli called it a two-valuedness that
+[00:14:52] can't be described classically, and he
+[00:14:54] refused to give it a picture.
+[00:14:57] Others did.
+[00:14:58] Early in 1925, a young physicist, Ralph
+[00:15:01] Kronig, suggested the picture of
+[00:15:03] physicist reaches for first, a tiny
+[00:15:05] spinning ball turning one way or the
+[00:15:07] other.
+[00:15:09] As Kronig later told it, Pauli said it
+[00:15:11] was very clever but had nothing to do
+[00:15:13] with reality.
+[00:15:14] Kronig dropped the idea and never
+[00:15:16] published it.
+[00:15:17] That autumn in Leiden, two of Paul
+[00:15:19] Ehrenfest's students, George Uhlenbeck
+[00:15:22] and Samuel Goudsmit, had the same idea.
+[00:15:25] They gave the electron an angular
+[00:15:26] momentum of its own and made Pauli's two
+[00:15:29] values its two orientations along a
+[00:15:31] field.
+[00:15:32] They kept space quantization spacing of
+[00:15:34] one h-bar, but let go of whole numbers
+[00:15:37] as Lande's splittings had already done.
+[00:15:39] With nothing to favor up over down, the
+[00:15:42] two must sit evenly either side of zero,
+[00:15:44] and one h-bar apart and centered on zero
+[00:15:47] puts them at plus half of h-bar and
+[00:15:49] minus half of h-bar.
+[00:15:51] They also gave this angular momentum a
+[00:15:53] magnetic moment, and they made it twice
+[00:15:55] what an orbit has for the same angular
+[00:15:57] momentum because Lande's splittings
+[00:15:59] demanded the doubling.
+[00:16:01] Why the electron should have it, nobody
+[00:16:03] could yet say.
+[00:16:04] With those two pieces, the pair comes
+[00:16:06] apart.
+[00:16:07] Look at the atom from the electron's
+[00:16:09] point of view.
+[00:16:10] From there, it's the charged nucleus
+[00:16:12] that circles round, and a circling
+[00:16:14] charge makes a magnetic field pointing
+[00:16:16] the same way as the angular momentum.
+[00:16:19] The electron's magnetic moment can point
+[00:16:21] with that field or against it.
+[00:16:23] Its charge is negative, so its magnetic
+[00:16:25] moment points opposite its own angular
+[00:16:27] momentum.
+[00:16:28] With the field means its angular
+[00:16:30] momentum points against the orbits, and
+[00:16:32] against the field means the two point
+[00:16:34] the same way.
+[00:16:35] With the field, its energy is a little
+[00:16:37] lower. Against it, a little higher.
+[00:16:40] So the one orbit becomes two energies to
+[00:16:42] drop from.
+[00:16:43] The lower one makes the smaller drop and
+[00:16:45] the longer wavelength, 589.6.
+[00:16:48] The higher one gives 589.0.
+[00:16:52] Now the splittings in the name atomic
+[00:16:54] physics still uses.
+[00:16:56] Start with what we already had, the
+[00:16:57] orbit's angular momentum in whole
+[00:16:59] multiples of h bar.
+[00:17:01] Today it's written L counted in h bar.
+[00:17:04] In sodium's two upper levels, L is one.
+[00:17:08] In its bottom level, the outer electron
+[00:17:09] has no orbital angular momentum, so L is
+[00:17:12] zero.
+[00:17:13] The new piece is the one Uhlenbeck and
+[00:17:15] Goudsmit had just added, the electron's
+[00:17:17] own angular momentum, half of h bar.
+[00:17:21] It's written S and its two orientations
+[00:17:23] are Pauli's two values.
+[00:17:25] Together they make the atom's total
+[00:17:27] angular momentum, J.
+[00:17:29] They add as arrows. With S along L, J is
+[00:17:33] three halves. With S against L, it's a
+[00:17:35] half.
+[00:17:36] S against L is the lower energy of the
+[00:17:38] pair, so J of a half is the 589.6 level
+[00:17:42] and J of three halves is the 589.0
+[00:17:45] level.
+[00:17:46] In the bottom level, L is zero, so J is
+[00:17:48] just S, a half.
+[00:17:51] In a magnetic field, J's part along the
+[00:17:53] field is Sommerfeld's M, now written MJ,
+[00:17:57] and space quantization lets it run from
+[00:17:59] plus J to minus J, one h bar apart.
+[00:18:02] With MJ above zero, the level's magnetic
+[00:18:05] moment points against the field, so its
+[00:18:07] energy is lifted. Below zero, it's
+[00:18:09] lowered.
+[00:18:10] By how much?
+[00:18:12] A magnetic moment in a field has its
+[00:18:14] energy shifted by its moment along the
+[00:18:16] field times the field.
+[00:18:18] An orbit carrying one h bar has a moment
+[00:18:20] of one Bohr magneton, the electron's
+[00:18:23] charge times h-bar over twice its mass,
+[00:18:26] the ratio the Rod experiments expected.
+[00:18:28] So for each h-bar of an orbit's angular
+[00:18:30] momentum along the field, its energy
+[00:18:33] moves by one Bohr magneton times the
+[00:18:35] field.
+[00:18:36] That's the Lorentz unit, the spacing of
+[00:18:38] Lorentz's three lines.
+[00:18:40] One more rule, true in every atom,
+[00:18:42] decides which jumps give lines.
+[00:18:45] The light given out in a jump carries
+[00:18:47] away one h-bar of angular momentum, and
+[00:18:49] that h-bar can point along the field,
+[00:18:52] against it, or across it.
+[00:18:54] Angular momentum along the field is
+[00:18:55] conserved. So in a jump, MJ goes up one,
+[00:18:59] down one, or stays the same.
+[00:19:01] A jump that changed it by two would need
+[00:19:03] the light to carry two h-bar along the
+[00:19:05] field, and it can't.
+[00:19:07] With an orbit alone, each step in M
+[00:19:09] moves the energy by one Lorentz unit, up
+[00:19:12] one, unchanged, or down one.
+[00:19:15] The bottom level with L of zero doesn't
+[00:19:17] move.
+[00:19:18] So a jump gives out light with one
+[00:19:20] Lorentz unit more energy, the same, or
+[00:19:22] one less.
+[00:19:24] Whatever the levels, every step is one
+[00:19:26] Lorentz unit, and the rule allows only
+[00:19:28] these three changes. So orbits always
+[00:19:30] give three even lines, Lorentz's result.
+[00:19:34] The electron's own angular momentum
+[00:19:36] breaks that because its half of h-bar
+[00:19:38] brings a whole Bohr magneton, twice an
+[00:19:40] orbit's share.
+[00:19:42] The number of Bohr magnetons a level has
+[00:19:44] for each h-bar along the field is
+[00:19:46] Lande's G, and each orientation moves by
+[00:19:49] MJ times G times the Lorentz unit.
+[00:19:52] For an orbit, G is one.
+[00:19:54] It's the same for every orientation in a
+[00:19:56] level, so we can find it from the
+[00:19:58] simplest one.
+[00:19:59] In the 589.0 level, take MJ at three
+[00:20:03] halves.
+[00:20:04] The only way to make three halves along
+[00:20:05] the field is one from L and a half from
+[00:20:08] S, both along it.
+[00:20:10] The magnetic moment is one Bohr magneton
+[00:20:12] from L and one from S, two.
+[00:20:15] Two Bohr magnetons for three halves of
+[00:20:17] h-bar. G is four thirds.
+[00:20:20] In the bottom level, only S counts. One
+[00:20:22] Bohr magneton for half of H bar and g is
+[00:20:25] two.
+[00:20:26] In the 589.6 level, J is only a half,
+[00:20:29] and MJ of a half can be made two ways. L
+[00:20:32] along the field with S against it or L
+[00:20:35] with no part along the field and S along
+[00:20:37] it.
+[00:20:38] Both give half of H bar.
+[00:20:40] Quantum mechanics makes the level a mix
+[00:20:41] of the two. Two parts the first to one
+[00:20:44] part the second.
+[00:20:45] In the first, L's Bohr magneton and S's
+[00:20:48] point opposite ways and cancel. In the
+[00:20:50] second, S gives one.
+[00:20:52] On average, that's a third of a Bohr
+[00:20:54] magneton for half of H bar. So g is two
+[00:20:57] thirds.
+[00:20:58] So each level's orientation sit a
+[00:21:00] different distance apart. Four thirds of
+[00:21:02] a Lorentz unit per step for the 589.0
+[00:21:05] level, two for the bottom level, and two
+[00:21:07] thirds for the 589.6 level.
+[00:21:11] Now follow one jump.
+[00:21:13] The 589.0 level with MJ of three halves
+[00:21:16] is lifted by three halves times four
+[00:21:18] thirds, two Lorentz units.
+[00:21:21] It drops to the bottom level with MJ of
+[00:21:23] a half lifted by a half times two, one
+[00:21:26] Lorentz unit.
+[00:21:27] So this jump gives out one Lorentz unit
+[00:21:29] more energy than it would without the
+[00:21:31] field, and its line sits one Lorentz
+[00:21:33] unit to the short wavelength side.
+[00:21:36] J of three halves has four values of MJ
+[00:21:39] from plus three halves to minus three
+[00:21:41] halves, and J of a half has two.
+[00:21:43] Every jump that changes MJ by at most
+[00:21:46] one gives a line. Six from the 589.0
+[00:21:49] level and four from the 589.6 level.
+[00:21:53] Work each one out the same way and they
+[00:21:55] land at simple fractions of the Lorentz
+[00:21:57] unit exactly where they were measured.
+[00:22:00] Runge's rule now had a reason.
+[00:22:02] Ehrenfest liked the idea, sent it off to
+[00:22:04] be published, and told his students to
+[00:22:06] show it to Lorentz.
+[00:22:08] Lorentz took it seriously and did the
+[00:22:09] sum we did at the start.
+[00:22:11] For a ball as small as an electron was
+[00:22:13] thought to be to carry half of H bar,
+[00:22:16] its surface would have to move far
+[00:22:17] faster than light.
+[00:22:19] The students asked Ehrenfest to withdraw
+[00:22:21] their note, but it had already gone.
+[00:22:23] His answer stayed with Ehrenbeck. They
+[00:22:25] were both young enough to be able to
+[00:22:27] afford a stupidity.
+[00:22:28] So the spinning electron went into print
+[00:22:31] with Lorentz's objection unanswered. And
+[00:22:33] before long, physicists were calling the
+[00:22:35] electron's own angular momentum by one
+[00:22:37] short word, spin.
+[00:22:40] Lorentz's objection still stood, but it
+[00:22:42] was an argument about a picture and the
+[00:22:44] spinning electron's numbers seemed to
+[00:22:46] work.
+[00:22:47] Then came a problem with the numbers
+[00:22:48] themselves, and it was worse.
+[00:22:51] The spinning electron explained why
+[00:22:53] there are two energies.
+[00:22:55] The next question was how far apart they
+[00:22:56] are.
+[00:22:57] That depends on how strongly the field
+[00:22:59] acts on the electron's magnetic moment.
+[00:23:02] Like the orbits in Stern's magnet, it
+[00:23:04] precesses round the field's direction.
+[00:23:06] And the faster this precession, the
+[00:23:08] farther [clears throat] apart the two
+[00:23:09] energies are.
+[00:23:11] For most atoms, that rate couldn't be
+[00:23:12] worked out exactly because the inner
+[00:23:14] electrons screen the nucleus.
+[00:23:16] Hydrogen has no inner electrons, and its
+[00:23:19] lines come in close pairs, too. So there
+[00:23:21] it could be.
+[00:23:22] Soon after Uhlenbeck and Goudsmit's idea
+[00:23:24] came out late in 1925, Werner Heisenberg
+[00:23:28] told Goudsmit the bad news.
+[00:23:30] Where the gap could be worked out
+[00:23:31] properly, as in hydrogen, the spinning
+[00:23:34] electron put the two energies twice as
+[00:23:36] far apart as they were measured.
+[00:23:38] Not roughly wrong, wrong by exactly a
+[00:23:41] factor of two.
+[00:23:42] The pair had been the spinning
+[00:23:43] electron's best success, and in the one
+[00:23:46] atom where it could be checked properly,
+[00:23:48] it failed.
+[00:23:50] Early in 1926, a young English
+[00:23:52] physicist, Llewellyn Thomas, found what
+[00:23:55] everyone had missed.
+[00:23:56] To get the field, we pictured the atom
+[00:23:58] from the electron as if the electron
+[00:24:00] stood still.
+[00:24:02] It doesn't.
+[00:24:03] It's going round the nucleus, so its
+[00:24:05] direction of motion changes all the
+[00:24:07] time.
+[00:24:08] In relativity, two changes of velocity
+[00:24:10] in different directions don't add up to
+[00:24:12] just a new velocity. They leave a small
+[00:24:15] rotation as well.
+[00:24:16] Round a whole orbit, those small
+[00:24:18] rotations add up. So the electron
+[00:24:20] angular momentum, carried round with it,
+[00:24:23] slowly turns the opposite way to the
+[00:24:25] orbit.
+[00:24:26] This is now called Thomas
+[00:24:29] For the electron, Thomas worked out that
+[00:24:31] this extra precession goes against the
+[00:24:33] fields at exactly half its rate.
+[00:24:36] What's left is half the precession, so
+[00:24:38] half the gap, and the predicted energies
+[00:24:40] landed right on the measured ones.
+[00:24:43] The spinning electron's worst failure
+[00:24:45] had become a check it passed.
+[00:24:47] This halving is about the gap only. The
+[00:24:49] electron's magnetic moment stays doubled
+[00:24:52] as before.
+[00:24:53] With the twice too wide gap gone, so was
+[00:24:56] the strongest objection. And in March
+[00:24:58] 1926, Pauli, who had told Kronig the
+[00:25:01] idea had nothing to do with reality,
+[00:25:03] wrote to Bohr that he surrendered.
+[00:25:05] He accepted the electron's angular
+[00:25:07] momentum of half of h-bar and its
+[00:25:10] doubled magnetic moment.
+[00:25:12] What he never accepted was the spinning
+[00:25:14] ball.
+[00:25:15] The new quantum mechanics changed what
+[00:25:17] Stern's plate meant, too.
+[00:25:19] Bohr had put its two lines down to the
+[00:25:21] orbit of Silver's outer electron.
+[00:25:23] In 1926, Erwin Schrödinger gave quantum
+[00:25:26] mechanics its wave equation, which
+[00:25:28] describes each electron as a wave, a
+[00:25:31] cloud around the nucleus.
+[00:25:33] In it, Silver's 46 inner electrons
+[00:25:35] cancel in their closed shells, and its
+[00:25:38] outer electron sits in a round cloud
+[00:25:40] with no orbital angular momentum at all.
+[00:25:43] Nothing in its orbit circles, so nothing
+[00:25:45] in its orbit could point up or down.
+[00:25:48] The two lines came from the electron
+[00:25:49] itself.
+[00:25:51] Stern and Gerlach had been looking at
+[00:25:52] spin in 1922, three years before anyone
+[00:25:55] proposed it.
+[00:25:57] Silver still has 46 other electrons, so
+[00:26:00] in 1927, Fips and Taylor tried the
+[00:26:03] simplest atom of all.
+[00:26:05] Hydrogen has just one electron in the
+[00:26:07] same kind of round cloud and no others.
+[00:26:10] The beam of hydrogen split cleanly in
+[00:26:12] two.
+[00:26:14] That same year, Pauli wrote spin into
+[00:26:16] Schrödinger's equation, making the Pauli
+[00:26:18] equation.
+[00:26:19] He gave the electron's wave two
+[00:26:21] components at every point, spin up and
+[00:26:23] spin down.
+[00:26:25] But his equation couldn't say why the
+[00:26:27] electron magnetic moment is doubled or
+[00:26:29] produced Thomas's half.
+[00:26:31] He had to write both in by hand.
+[00:26:34] In 1928, Paul Dirac looked for an
+[00:26:36] equation for the electron that agreed
+[00:26:38] with relativity, which Schrödinger's
+[00:26:40] doesn't.
+[00:26:41] He wasn't looking for spin at all,
+[00:26:42] though Thomas's half had already shown
+[00:26:44] that relativity mattered here.
+[00:26:46] But when he worked out what his equation
+[00:26:48] says about an electron moving slowly
+[00:26:50] compared with light, the two parts came
+[00:26:52] out of it, and so did the doubled
+[00:26:54] magnetic moment, and so did Thomas's
+[00:26:56] half. None of them put in.
+[00:26:59] How an equation can require them is
+[00:27:01] something we'll work through later.
+[00:27:03] So by 1928, the rules of spin were
+[00:27:05] settled, and one equation
+[00:27:07] [clears throat] produced all of them.
+[00:27:09] But that equation describes a wave, not
+[00:27:11] a ball that turns.
+[00:27:13] Is anything in the electron turning at
+[00:27:14] all?
+[00:27:16] The first thing to check is Lorentz's
+[00:27:17] calculation with today's numbers.
+[00:27:20] He asked how fast a ball the size of an
+[00:27:22] electron would have to spin.
+[00:27:24] We'll also ask it the other way around.
+[00:27:26] How big would the electron have to be to
+[00:27:28] spin slower than light?
+[00:27:30] Both questions need the same thing, the
+[00:27:32] angular momentum of a spinning object.
+[00:27:35] Take the simplest shape that spins, a
+[00:27:37] thin ring of mass M and radius R with
+[00:27:40] its rim moving at speed V.
+[00:27:42] A ball is just many rings stacked
+[00:27:44] together, so once we understand one
+[00:27:46] ring, we can build a ball from them.
+[00:27:48] The ring's angular momentum is its mass
+[00:27:50] times the speed of its rim times its
+[00:27:52] radius.
+[00:27:54] It's the same kind of angular momentum
+[00:27:55] Einstein's rod carried as it turned.
+[00:27:58] A heavier ring carries more angular
+[00:28:00] momentum, and so does a faster one or a
+[00:28:02] wider one.
+[00:28:03] So if we know the electron's angular
+[00:28:05] momentum, its mass and its size, then
+[00:28:08] for a given shape, there's only one
+[00:28:09] speed its surface can have, and we can
+[00:28:11] work it out.
+[00:28:13] We'll start with the electron angular
+[00:28:14] momentum.
+[00:28:15] H-bar itself is tiny, about 1 * 10 to
+[00:28:18] the -34 Joule seconds.
+[00:28:21] The beams and the spectra give the
+[00:28:23] electron's angular momentum along a
+[00:28:24] field, half of that, up or down.
+[00:28:27] Its whole angular momentum is a little
+[00:28:29] larger, about 0.87 of h-bar, which would
+[00:28:32] only make the speed higher. So, we'll
+[00:28:34] take the smaller number, half of h bar.
+[00:28:36] Why it's a half, we'll see later.
+[00:28:39] Next, we need its size.
+[00:28:41] Lorentz used the classical electron
+[00:28:43] radius, and this is where it comes from.
+[00:28:45] Squeeze a charge into a smaller and
+[00:28:47] smaller ball, and the energy stored in
+[00:28:49] its electric field grows.
+[00:28:51] At about 2.8 * 10 to the -15 m, that
+[00:28:54] energy roughly equals the electron's
+[00:28:56] whole mass energy, mc squared.
+[00:28:59] This size is called the classical
+[00:29:01] electron radius, and it's about three
+[00:29:03] times as wide as a proton.
+[00:29:05] Now we can do the calculation.
+[00:29:07] We'll start with the ring because it's
+[00:29:09] the most favorable shape. With all its
+[00:29:11] mass at the rim, it carries the most
+[00:29:13] angular momentum for the least speed.
+[00:29:15] Angular momentum is mass * speed *
+[00:29:18] radius. So, the speed is the angular
+[00:29:20] momentum divided by the mass and the
+[00:29:22] radius.
+[00:29:23] With half of h bar, the electron's mass
+[00:29:26] and the classical radius, the rim would
+[00:29:28] have to move at 2 * 10 to the 10 m per
+[00:29:31] second.
+[00:29:32] That's 69 times the speed of light.
+[00:29:35] Couldn't relativity help?
+[00:29:36] Near the speed of light, a moving
+[00:29:38] thing's momentum grows without limit,
+[00:29:40] but only because its energy grows, too.
+[00:29:43] The electron has only its own mass
+[00:29:45] energy to spend. So, the most momentum
+[00:29:47] its rim can carry is its mass * the
+[00:29:49] speed of light, and that's still 69
+[00:29:51] times too little.
+[00:29:53] A real ball is worse.
+[00:29:55] Some of its mass sits nearer the axis
+[00:29:57] where it carries less angular momentum,
+[00:29:59] so the surface has to move faster to
+[00:30:01] make up for it.
+[00:30:02] With the mass spread over a thin shell,
+[00:30:04] the speed is 103 times the speed of
+[00:30:07] light, the figure from the start of the
+[00:30:08] video.
+[00:30:09] Through a solid ball, it's 171.
+[00:30:13] Now let's turn the question round.
+[00:30:15] How big would even the ring have to be
+[00:30:17] for its rim to stay below the speed of
+[00:30:19] light?
+[00:30:20] The speed falls as the ring grows, so we
+[00:30:22] can set it equal to c and solve for the
+[00:30:24] radius.
+[00:30:25] The answer is 1.9 * 10 to the -13 m.
+[00:30:30] That 's about 26 times the radius of a
+[00:30:32] uranium nucleus, one of the largest
+[00:30:34] nuclei there is.
+[00:30:36] And real electron is far smaller than
+[00:30:38] that.
+[00:30:39] Electrons collided at the highest
+[00:30:41] energies we can reach show no sign of
+[00:30:43] any size down to below 10 to the minus
+[00:30:45] 18 m.
+[00:30:47] spin slower than light, the ring would
+[00:30:49] need to be about 200,000 times bigger
+[00:30:51] than the electron can be.
+[00:30:53] So Lorentz was right. No spinning ball
+[00:30:56] the electron could be carries its
+[00:30:58] angular momentum.
+[00:30:59] But the rod experiments left a second
+[00:31:01] puzzle.
+[00:31:02] For its angular momentum, the electron
+[00:31:04] has twice the magnetic moment a circling
+[00:31:06] charge would have.
+[00:31:08] Why twice?
+[00:31:09] Before asking why twice, we should check
+[00:31:12] that it really is twice.
+[00:31:14] In 1915, everyone expected circling
+[00:31:16] charges to have a fixed ratio of
+[00:31:18] magnetic moment to angular momentum, the
+[00:31:20] gyromagnetic ratio.
+[00:31:22] To see where that fixed ratio comes
+[00:31:24] from, we'll give our ring a charge Q.
+[00:31:27] A spinning charged ring does two things
+[00:31:29] at once.
+[00:31:30] It carries angular momentum, and because
+[00:31:33] charge going round is an electric
+[00:31:34] current, it's a magnet.
+[00:31:36] A current loop is a magnet whose
+[00:31:38] magnetic moment is the current times the
+[00:31:40] area it encloses.
+[00:31:42] The current is how much charge passes a
+[00:31:44] point each second.
+[00:31:45] The whole charge Q passes once per trip
+[00:31:48] round, and a trip takes the distance
+[00:31:50] round, 2 pi r, divided by the speed v.
+[00:31:54] The area is pi r squared.
+[00:31:56] Multiplying them, the magnetic moment
+[00:31:58] comes to a half QVR.
+[00:32:01] Now divide by the angular momentum, MVR.
+[00:32:04] The speed and the radius cancel, leaving
+[00:32:06] Q over 2 M, which is why the rod
+[00:32:09] experiment's prediction didn't depend on
+[00:32:11] the size of the electron's orbits.
+[00:32:13] A ball is just rings, so a ball whose
+[00:32:16] charge is spread the same way as its
+[00:32:17] mass has exactly the same ratio.
+[00:32:21] For the electron, Q is the size of its
+[00:32:23] charge, E, and M, its mass.
+[00:32:26] So a spinning ball carrying half of
+[00:32:28] h-bar would have a magnetic moment of E
+[00:32:30] over 2 M times h-bar over 2.
+[00:32:34] Now the measurement.
+[00:32:35] The silver beam gives the electron's
+[00:32:37] magnetic moment directly because a
+[00:32:39] silver atom's magnetic moment is its one
+[00:32:41] outer electrons, as we saw.
+[00:32:43] In Stern's magnet, the push on each atom
+[00:32:46] is its magnetic moment times the field
+[00:32:48] gradient, how fast the field changes
+[00:32:50] from bottom to top.
+[00:32:52] The gradient was measured and so was how
+[00:32:54] long the atoms spend in the magnet.
+[00:32:56] So the distance between the two lines on
+[00:32:58] the plate tells us how hard each atom
+[00:33:00] was pushed and that gives its magnetic
+[00:33:02] moment.
+[00:33:03] Stern and Gerlach got about EH bar over
+[00:33:06] 2M, one Bohr magneton, 9.27 * 10 to the
+[00:33:10] -24 joules per tesla.
+[00:33:13] The spinning ball gave half of this, so
+[00:33:15] the electron's magnetic moment really is
+[00:33:17] twice as large.
+[00:33:19] This ratio, the electron's actual
+[00:33:21] magnetic moment compared with the
+[00:33:22] spinning ball value, is Lande's G for
+[00:33:25] the electron alone, two as in sodium's
+[00:33:28] bottom level.
+[00:33:29] So the factor of two the Rod experiments
+[00:33:31] found is real.
+[00:33:33] A spinning ball fails on both counts. It
+[00:33:35] would have to move faster than light and
+[00:33:37] even then G would be one.
+[00:33:39] Why twice? No spinning ball can tell us.
+[00:33:42] The answer will come from Dirac's
+[00:33:43] equation.
+[00:33:45] And there's one more fact no ball
+[00:33:46] explains.
+[00:33:47] Why is the electron's angular momentum
+[00:33:49] along a field half of H bar?
+[00:33:52] A half is strange because every orbit in
+[00:33:55] an atom comes in whole units of H bar.
+[00:33:58] To see where the whole units come from,
+[00:34:00] picture an electron's wave going round
+[00:34:01] an atom.
+[00:34:03] At each point round the circle, the wave
+[00:34:05] has a phase, an arrow that turns as we
+[00:34:07] move along, the same turning arrow from
+[00:34:09] our video on imaginary numbers.
+[00:34:12] In 1924, Louis de Broglie proposed that
+[00:34:14] every electron is a wave like this and
+[00:34:17] he tied the phase to momentum.
+[00:34:19] How fast the phase turns as we move
+[00:34:21] along in radians per meter is the wave
+[00:34:23] number and the momentum is H bar times
+[00:34:26] the wave number.
+[00:34:28] Now suppose the phase makes M full turns
+[00:34:30] in one trip round a circle of radius R.
+[00:34:33] One trip is 2 pi R meters and M turns
+[00:34:37] are 2 pi M radians. So the wave number
+[00:34:40] is M over r.
+[00:34:41] The momentum is mh bar over r, and
+[00:34:44] angular momentum is momentum times
+[00:34:46] radius, so the radius cancels. The
+[00:34:49] angular momentum about the circle's axis
+[00:34:51] is mh bar.
+[00:34:53] stops m from being any number?
+[00:34:56] one turn per trip, the phase comes back
+[00:34:58] exactly where it started, and the wave
+[00:35:00] joins up with itself.
+[00:35:01] With one and a half, it comes back
+[00:35:03] pointing the opposite way, so at the
+[00:35:05] same point, the wave would have two
+[00:35:07] different values.
+[00:35:08] A wave has one value at each point, so
+[00:35:11] only whole numbers are allowed.
+[00:35:13] Choose the axis along Stern's field, and
+[00:35:15] an orbit's angular momentum along the
+[00:35:17] field comes in whole multiples of h bar.
+[00:35:20] That's Sommerfeld's m, still called the
+[00:35:22] magnetic quantum number. An orbit is a
+[00:35:24] wave going round in space, and it has to
+[00:35:27] meet itself.
+[00:35:28] Quantum mechanics adds a second rule,
+[00:35:30] and it doesn't need a circle at all. The
+[00:35:32] theory proves it from how rotations
+[00:35:34] about different axes combine, so it
+[00:35:36] holds for any angular momentum.
+[00:35:38] An angular momentum with quantum number
+[00:35:40] j or l for an orbit can show along any
+[00:35:44] axis every value from jh bar up to jh
+[00:35:47] bar down, one h bar apart and no others.
+[00:35:51] That's 2j + 1 values, each making its
+[00:35:54] own line on Stern's plate.
+[00:35:56] For an orbit, an l of 0 gives one line
+[00:35:59] straight through the middle. One gives
+[00:36:01] three, two gives five.
+[00:36:03] An orbit's top value, lh bar, is a whole
+[00:36:06] multiple of h bar, so its count is
+[00:36:08] always odd. It can never make two lines.
+[00:36:11] Silver's outer electron sits in a round
+[00:36:13] cloud, the same in every direction, so
+[00:36:16] its phase doesn't turn round any axis. l
+[00:36:19] is 0, and its orbit alone would give one
+[00:36:21] line.
+[00:36:22] Silver gave two.
+[00:36:24] Two lines mean two values, and the
+[00:36:26] second rule says how they must sit, one
+[00:36:29] h bar apart evenly either side of zero.
+[00:36:32] The only place for them is half of h bar
+[00:36:34] up and half of h bar down.
+[00:36:37] That's where Uhlenbeck and Goudsmit's
+[00:36:38] half comes from.
+[00:36:40] It doesn't break the whole number rule
+[00:36:42] because that rule came from a wave's
+[00:36:44] turning around a circle in space, and
+[00:36:46] the electron's own angular momentum
+[00:36:48] isn't turning around anything. Its cloud
+[00:36:50] can be perfectly round.
+[00:36:52] It lives in the two components Pauli
+[00:36:54] gave the electron's wave at every point,
+[00:36:56] spin up and spin down.
+[00:36:59] A half changes what a rotation does.
+[00:37:02] Rotate an orbit's pattern about its axis
+[00:37:04] by some angle.
+[00:37:05] At any fixed point, the arrow we now
+[00:37:07] find there is the one that sat that
+[00:37:09] angle behind it, and the phase makes m
+[00:37:12] turns in a full circle. So the phase
+[00:37:14] there has shifted by m times the angle.
+[00:37:17] In quantum mechanics, that's what
+[00:37:18] angular momentum along an axis means for
+[00:37:21] anything. m units of h bar means that
+[00:37:23] rotating about that axis shifts the
+[00:37:25] phase m times as far as the rotation.
+[00:37:29] So take an electron whose spin points
+[00:37:30] along the field with m of a half and
+[00:37:33] rotate it about that axis.
+[00:37:35] Rotate it a quarter of the way around,
+[00:37:37] and its phase shifts by an eighth of a
+[00:37:39] turn.
+[00:37:40] Rotate it all the way round, 360°
+[00:37:43] and the phase shifts by only 180, half a
+[00:37:45] turn, a factor of minus one.
+[00:37:48] One full rotation multiplies the
+[00:37:50] electron's wave by minus one.
+[00:37:53] Surely a full rotation has to bring it
+[00:37:55] back.
+[00:37:56] For an orbit, it does. Its phase is
+[00:37:58] spread round a circle in space, and a
+[00:38:00] full rotation lands every point on
+[00:38:02] itself, so the wave at each point must
+[00:38:04] return.
+[00:38:05] The electron's half isn't spread round
+[00:38:07] any circle.
+[00:38:09] A full rotation brings its cloud back
+[00:38:11] exactly as it was and changes only the
+[00:38:13] sign of its whole wave, the same
+[00:38:15] everywhere, so no point is left with two
+[00:38:17] values.
+[00:38:18] It takes two full rotations, 720°
+[00:38:22] to bring the wave back.
+[00:38:23] That's what physicists mean by spin one
+[00:38:25] half.
+[00:38:27] Can we see that minus sign?
+[00:38:30] An electron rotated once looks exactly
+[00:38:32] like one that wasn't because an overall
+[00:38:34] sign changes no measurement on it alone.
+[00:38:37] A sign shows only when a wave meets a
+[00:38:39] copy of itself.
+[00:38:41] Split the wave along two paths and bring
+[00:38:43] them back together.
+[00:38:44] In step, they add. With one flipped,
+[00:38:47] they cancel.
+[00:38:48] So the test is to rotate the spin on one
+[00:38:51] path only.
+[00:38:53] A magnetic field can do the rotating.
+[00:38:55] The spin precesses round the field's
+[00:38:57] direction at a steady rate, Larmor
+[00:38:59] precession. So the longer the particle
+[00:39:01] spends in the field, the further its
+[00:39:03] spin is rotated.
+[00:39:05] Electrons are hard to use because
+[00:39:06] they're charged and every stray field
+[00:39:08] pushes them around.
+[00:39:10] Neutrons have no charge, yet they have a
+[00:39:12] magnetic moment and the same spin 1/2.
+[00:39:16] In 1975, two teams, one in Austria led
+[00:39:19] by Helmut Rauch and one in the United
+[00:39:21] States led by Samuel Werner, built
+[00:39:23] neutron interferometers, each cut from a
+[00:39:26] single perfect crystal of silicon, which
+[00:39:28] splits a neutron beam in two and brings
+[00:39:30] it back together.
+[00:39:32] On one path, a coil's field rotated the
+[00:39:34] neutron's spin by an angle the
+[00:39:36] experimenters could set.
+[00:39:38] If one full rotation brought the neutron
+[00:39:40] back, the counts would repeat every 360
+[00:39:42] degrees.
+[00:39:44] Instead, they took 720 degrees to
+[00:39:46] repeat.
+[00:39:47] By 1978, Rauch's team had measured the
+[00:39:50] period as 716.8
+[00:39:52] degrees, give or take 3.8, 720 within
+[00:39:56] the error.
+[00:39:58] So the half is real and measured, not as
+[00:40:00] anything spinning, but as how a wave
+[00:40:02] answers a rotation.
+[00:40:04] One claim from 1928 is left, that
+[00:40:07] Dirac's equation produced the electron's
+[00:40:09] spin and its g of 2 without being told
+[00:40:12] to.
+[00:40:13] How can an equation require them?
+[00:40:15] Start with the equation everyone was
+[00:40:17] using for the electron in 1927,
+[00:40:20] Schrödinger's.
+[00:40:21] It describes the electron by one wave
+[00:40:24] with one value at each point. So on its
+[00:40:26] own, it has no room for two values.
+[00:40:29] That wasn't what bothered Dirac.
+[00:40:31] His objection was that it treats time
+[00:40:33] and space differently.
+[00:40:35] In quantum mechanics, energy becomes a
+[00:40:37] rate of change of the wave in time and
+[00:40:40] momentum a rate of change across space.
+[00:40:43] The energy of motion is p squared over 2
+[00:40:46] m. So Schrödinger's equation takes one
+[00:40:48] rate of change in time, but a rate of
+[00:40:50] change taken twice in space.
+[00:40:53] But relativity says time and space mix.
+[00:40:56] What one observer calls time, another
+[00:40:58] partly calls space. And in the same way,
+[00:41:01] it ties energy to momentum.
+[00:41:03] equation that treats them so differently
+[00:41:05] can't be right for a fast electron. And
+[00:41:08] electrons in atoms are fast. In
+[00:41:10] hydrogen, close to 1% of the speed of
+[00:41:12] light, and deep inside the heaviest
+[00:41:14] atoms, over half.
+[00:41:17] An equation with rates of change taken
+[00:41:18] twice in time and space already existed,
+[00:41:21] the Klein-Gordon equation. And the
+[00:41:23] chances it gave for finding the electron
+[00:41:25] could come out negative.
+[00:41:27] So, in 1928, Dirac looked for one with a
+[00:41:30] single rate of change in both.
+[00:41:32] He was trying to fix the problem with
+[00:41:33] time and space, not looking for spin.
+[00:41:36] [clears throat] For the space part to
+[00:41:38] match the time part, the momentum has to
+[00:41:40] appear to the first power.
+[00:41:42] The obvious first power quantity is the
+[00:41:44] size of the momentum, the length of its
+[00:41:46] arrow.
+[00:41:47] But that length is itself a square root
+[00:41:50] of px squared + py squared + pz squared.
+[00:41:54] And a square root of a sum can't be
+[00:41:56] turned into single rates of change.
+[00:41:58] Dirac needed something built from px,
+[00:42:00] py, and pz themselves, which squared
+[00:42:04] gives back that sum.
+[00:42:06] We'll try the simplest thing. A * px + B
+[00:42:09] * py + C * pz with numbers A, B, and C
+[00:42:14] still to be found.
+[00:42:15] Squaring it gives the three squares we
+[00:42:17] want with a squared, b squared, and c
+[00:42:20] squared in front.
+[00:42:21] But it also gives three mixed terms we
+[00:42:23] don't want, like px * py.
+[00:42:26] So, two conditions must hold.
+[00:42:29] Each of a squared, b squared, and c
+[00:42:31] squared must be one, and every mixed
+[00:42:33] pair must cancel. AB + BA must be zero.
+[00:42:38] For ordinary numbers, A * B is the same
+[00:42:41] as B * A. So, AB + BA is just 2 AB.
+[00:42:46] That's zero only if A or B is zero, and
+[00:42:49] then its square can't be one.
+[00:42:51] No ordinary numbers can meet both
+[00:42:53] conditions.
+[00:42:54] But matrices multiply in a way where the
+[00:42:56] order matters.
+[00:42:58] Three two-by-two matrices meet both
+[00:43:00] conditions.
+[00:43:01] They're called the Pauli matrices
+[00:43:03] because Pauli had used them for spin a
+[00:43:04] year earlier, and one of them contains
+[00:43:07] the same I that turns the phase arrow.
+[00:43:10] We can check one pair.
+[00:43:11] Multiply sigma X by sigma Y, and we get
+[00:43:14] I sigma Z.
+[00:43:16] Multiply them the other way around, and
+[00:43:17] we get minus I sigma Z.
+[00:43:20] Added together, they cancel.
+[00:43:22] And each one squared gets one.
+[00:43:25] So with these matrices, the square root
+[00:43:27] works.
+[00:43:28] But a two-by-two matrix can only act on
+[00:43:30] something with two components, so the
+[00:43:32] wave must have two components, not one.
+[00:43:35] Room for two spin states, the two lines
+[00:43:37] on Stern's plate.
+[00:43:39] Once we ask for an equation with single
+[00:43:41] rates of change, the electron's two
+[00:43:43] values aren't something we add by hand.
+[00:43:45] The square root requires them.
+[00:43:48] Dirac's full equation also has to
+[00:43:50] include the electron's mass, and that
+[00:43:52] needs a fourth matrix with the same
+[00:43:53] property.
+[00:43:54] Two-by-two matrices run out at three, so
+[00:43:57] Dirac's matrices are four-by-four, and
+[00:43:59] his wave has four components, two spin
+[00:44:02] states, each with a positive or a
+[00:44:04] negative energy.
+[00:44:05] Those negative energies later led Dirac
+[00:44:07] to the electron's antiparticle, the
+[00:44:09] positron.
+[00:44:11] For a slow electron, two of the
+[00:44:12] components shrink away, and the two that
+[00:44:14] remain obey Pauli's equation, whose
+[00:44:16] energy of motion is our square divided
+[00:44:19] by two M.
+[00:44:21] Now for the factor of two.
+[00:44:23] Without a magnetic field, the square
+[00:44:25] root form and plane P squared are
+[00:44:27] exactly the same as we just checked.
+[00:44:29] In a magnetic field, they stop being the
+[00:44:31] same.
+[00:44:33] A magnetic field enters any equation for
+[00:44:35] a charge through its vector potential,
+[00:44:37] A.
+[00:44:38] The charge's momentum picks up a piece,
+[00:44:40] E times A.
+[00:44:41] With that piece included, taking the
+[00:44:43] rate of change along X and then along Y
+[00:44:46] no longer gives the same result as
+[00:44:48] taking them in the other order, and the
+[00:44:50] difference comes from the magnetic
+[00:44:51] field.
+[00:44:52] So So we square our combination now, the
+[00:44:55] mixed terms no longer cancel completely.
+[00:44:57] A leftover term survives proportional to
+[00:45:00] the field.
+[00:45:01] Divide by 2 m as the energy of motion
+[00:45:03] requires, and the leftover is e h bar
+[00:45:06] over 2 m times the field.
+[00:45:09] That's exactly the energy of a magnetic
+[00:45:11] moment of e h bar over 2 m sitting in
+[00:45:14] the field. One Bohr magneton.
+[00:45:17] It's the electron's measured magnetic
+[00:45:19] moment, twice what a spinning ball
+[00:45:21] carrying half of h bar would have. The
+[00:45:23] factor of two the rod experiments found.
+[00:45:26] That's g equals two, and nothing in the
+[00:45:28] calculation spins.
+[00:45:30] Dirac's equation gives this
+[00:45:32] automatically, and it doesn't depend on
+[00:45:34] the electron being fast. It comes from
+[00:45:36] the square root itself, the step
+[00:45:38] relativity pushed Dirac to take.
+[00:45:41] Taken to the next order in speed, the
+[00:45:43] same equation also gives the energy of
+[00:45:45] the spin in the electron's orbit with
+[00:45:47] Thomas precession's factor of a half
+[00:45:49] already in it. The second fact Pauli had
+[00:45:51] to put in by hand.
+[00:45:53] The measurement agrees. Almost.
+[00:45:56] In 2023, the electron's g was measured
+[00:45:59] to about 13 digits. 2.00231930436.
+[00:46:06] The tiny extra, about a tenth of a
+[00:46:08] percent, comes from the electron's
+[00:46:10] constant interaction with the
+[00:46:11] electromagnetic field around it.
+[00:46:13] Julian Schwinger calculated the first
+[00:46:15] and largest part of it in 1948.
+[00:46:18] So once we ask for an equation like
+[00:46:20] Dirac's, spin 1/2 and g of two both come
+[00:46:24] out of it.
+[00:46:25] Spin isn't an extra attached to the
+[00:46:26] electron.
+[00:46:28] It's built into the kind of wave such an
+[00:46:30] equation needs.
+[00:46:31] But the question from the start is still
+[00:46:33] open.
+[00:46:34] Angular momentum normally means
+[00:46:36] something going round.
+[00:46:37] If nothing in the electron spins, where
+[00:46:40] does its angular momentum come from?
+[00:46:42] Angular momentum doesn't need a solid
+[00:46:44] object going round, only momentum going
+[00:46:47] round. And light shows this.
+[00:46:49] In circularly polarized light, the
+[00:46:51] electric field rotates as the beam
+[00:46:53] travels, and the beam carries angular
+[00:46:56] momentum.
+[00:46:57] In 1936, Richard Beth hung a thin
+[00:46:59] crystal plate on a fine fiber and sent
+[00:47:02] such a beam through it.
+[00:47:03] The plate reversed the light's rotation,
+[00:47:06] and it twisted by the amount expected if
+[00:47:08] every photon carries one h-bar of
+[00:47:10] angular momentum.
+[00:47:12] Light has no solid parts at all.
+[00:47:14] Its angular momentum is carried by its
+[00:47:16] field, momentum flowing round inside the
+[00:47:19] beam, strongest near its edge.
+[00:47:21] The electron's wave can do the same.
+[00:47:24] In the wave the square root requires,
+[00:47:26] with its two components for spin, the
+[00:47:28] momentum doesn't only point the way the
+[00:47:30] electron is going.
+[00:47:32] Wherever the spin density, how much spin
+[00:47:34] the wave carries at each point, changes,
+[00:47:36] most of all at its edge, part of the
+[00:47:38] momentum circulates round the spin axis,
+[00:47:41] even when the electron as a whole is at
+[00:47:43] rest.
+[00:47:44] Add up that circulating momentum times
+[00:47:46] its distance from the axis over the
+[00:47:48] whole wave, and the total is exactly
+[00:47:51] half of h-bar.
+[00:47:52] This picture was worked out by Frederick
+[00:47:54] Bellinfante in 1939 and set out clearly
+[00:47:57] by Hans Ohanian in 1986, and it avoids
+[00:48:00] the speed problem, which came from a
+[00:48:02] lump of mass that had to move faster the
+[00:48:04] smaller it was.
+[00:48:06] Here there's no lump. The momentum
+[00:48:08] belongs to the wave as light's belongs
+[00:48:10] to its field.
+[00:48:11] A narrower wave has a stronger
+[00:48:13] circulation. The total stays half of
+[00:48:15] h-bar, and nothing has to move faster
+[00:48:17] than light.
+[00:48:19] The picture has limits.
+[00:48:21] It shows where the equations put the
+[00:48:22] angular momentum. Nobody has watched the
+[00:48:25] flow, and many physicists simply call
+[00:48:27] spin intrinsic, a property the electron
+[00:48:29] has the way it has charge.
+[00:48:32] Spin's two values build our world.
+[00:48:35] Pauli's exclusion principle says no two
+[00:48:37] electrons in an atom can share the same
+[00:48:39] state, so each orbital holds just two,
+[00:48:41] spin up and spin down, and that builds
+[00:48:44] the periodic table.
+[00:48:45] Line the spins up in iron and you get a
+[00:48:47] magnet.
+[00:48:48] Protons have spin 1/2 too, and their
+[00:48:51] precession in a strong field is what an
+[00:48:53] MRI scan reads.
+[00:48:55] We began with the picture in every
+[00:48:56] textbook, a a ball of charge spinning on
+[00:48:59] its axis.
+[00:49:01] Now we can say exactly what's wrong with
+[00:49:03] it.
+[00:49:04] To carry the electron's angular
+[00:49:05] momentum, its surface would have to move
+[00:49:07] far faster than light.
+[00:49:09] Even if it could, a ball with its charge
+[00:49:11] spread like its mass would have only
+[00:49:13] half the electron's magnetic moment.
+[00:49:16] And a spinning ball's angular momentum
+[00:49:18] is just the orbits of its pieces, which
+[00:49:20] come in whole multiples of h-bar. So no
+[00:49:22] ball can carry half of h-bar.
+[00:49:25] Instead, the electron's angular momentum
+[00:49:27] is carried by the wave that describes
+[00:49:29] it. And the kind of wave Dirac's
+[00:49:31] equation needs has two components for
+[00:49:33] its spin, not one.
+[00:49:35] That wave carries an angular momentum of
+[00:49:37] exactly half of h-bar along any axis we
+[00:49:40] measure, flips its sign after one full
+[00:49:42] rotation and returns after two, and has
+[00:49:45] twice the magnetic moment of a spinning
+[00:49:46] ball.
+[00:49:48] Physicists still call it spin because
+[00:49:50] the angular momentum is real.
+[00:49:52] It's what twisted the iron rod.
+[00:49:54] It just doesn't come from a ball going
+[00:49:56] round.
+[00:49:57] Everything here ran on the turning phase
+[00:49:59] arrow, the I in the electron's wave. And
+[00:50:02] next, we see why quantum physics can't
+[00:50:04] do without it.
