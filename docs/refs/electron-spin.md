@@ -13,7 +13,7 @@ and the substrate has a candidate register for nearly every verdict.*
 |---|---|---|---|
 | Einstein–de Haas 1915 + Barnett | magnetizing a rod makes it rotate; AM conserved; moment per unit L is 2× the orbital ratio | no AM column exists because there is no separate AM observable: an internal flip IS a gauge operation — crossing a defected link PE-flips the frame AND toggles the link, booking `dE=(4−2vb)·E_VISON` into ke (inertial) or landing-site heat (ergodic — the "rod" absorbing recoil) | **measured** (`align-audit`): 12-flip batch, Δke=+384 / Δgauge_E=−384, resid=0 |
 | Stern–Gerlach 1922 | beam splits into exactly 2 lines — a two-valuedness, not a smear | `PAR(f)=f&1` splits the 96-state frame into two sheets; walker species g/u (gerade/ungerade); the demon's species-gated cut at x=7.5 is a working S–G analog — admits g, refuses u | by construction; turnstile scenario demonstrates it live |
-| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | **no Zeeman term exists** — all 96 frame states are energy-degenerate in the ledger (F never prices in), so there is no orientation-energy coupling to take a ratio of | not applicable — honest residual gap (see below) |
+| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | species-gap channel added (`GAUGE_MODE=2`, `MU`): g/u crossing energy splits by ±MU — a two-level Zeeman term with a sixth `internal` ledger column; refusal at ke<MU is the energetic S–G force | **measured** (`zeeman`) — channel works, coupling still inserted (parameter, not derived); g-ratio needs the holonomy-direction coupling |
 | Thomas precession ½ | geometric phase: orbiting the nucleus retro-precesses the spin at half the field rate | wing hops conjugate the joint state by `u6(g_c)` — gauge transport on a curved path accumulates holonomy | **measured** (`precession`): π spinor rotation per hop, rep-exact to 3e-7 |
 | Rauch–Werner 1975–78 | spinor period is 4π: counts repeat at 716.8°±3.8, not 360° | the frame group IS a double cover — O_h^D = 2O × C2; a spatial 2π lifts to a non-identity element, only 4π closes | structural; the −1 sheet-flip itself unmeasured (proposed experiment below) |
 
@@ -54,13 +54,16 @@ integral.
    the counter missing the odd-sublattice gauge field (fixed).
 2. ~~The 4π period~~ — **measured** (`holonomy`, below): one vison
    lap flips the sheet, two restore it.
-3. ~~The g analog~~ — **partially measured** (`precession`, below):
-   the kinematic half of g=2 is rep-exact — the bond spinor
-   transports by exactly u6(GAUGE[c]) per hop (π per link, all 169
-   Eab pairs to 3e-7, bare anomaly = 0; dressing perturbs the
-   trajectory, not the law). The dynamical half is genuinely absent:
-   with no Zeeman term there is no orientation energy for a moment
-   to act on — g in the literal sense is unmeasurable in this engine.
+3. ~~The g analog~~ — **partially measured** (`precession` +
+   `zeeman`, below): the kinematic half is rep-exact — the bond
+   spinor transports by exactly u6(GAUGE[c]) per hop (π per link,
+   all 169 Eab pairs to 3e-7). The dynamical half now has a channel:
+   `GAUGE_MODE=2` adds the species gap MU — a two-level Zeeman term
+   where g/u crossing energies split by ±MU, refusal at ke<MU is the
+   energetic S–G force, and a sixth `internal` ledger column keeps
+   the books honest. What remains unearned: the coupling is inserted
+   as a parameter, not derived from the transport law — a true g
+   ratio still needs the plaquette-holonomy direction coupling.
 
 ## Substrate mappings (bravais + moore26)
 
@@ -155,7 +158,20 @@ to Eab; the discrete sheet flip lives on F, measured in `holonomy`).
 Backreaction plays the Schwinger-dressing role but books into
 kinematics (ke, schedule), leaving the law rep-exact.
 
-What it doesn't have: a Zeeman term. Frame orientation never prices
-into the ledger, so there is no magnetic-moment-vs-AM ratio to
-compute — g literal stays an honest "not applicable" rather than a
-failed measurement.
+## Measured: `zeeman` — the two-level field term
+
+`script/rellink/zeeman.mjs` (`GAUGE_MODE=2`, wasm rev cf09a81-mu).
+The missing ingredient was a field *direction*; the minimal version
+is a species gap: on a defected-link crossing, `g→u` buys `+MU` of
+internal energy from ke (refused outright below the threshold — the
+energetic Stern–Gerlach force) and `u→g` releases it. A sixth ledger
+column `internal = MU·#u` keeps it conserved.
+
+- **Threshold sharp at MU**: ke=8 crosses (parks, heal→heat+32); ke=7 refused
+- **Alternating corridor**: ke 32→56→96→120 with int 0→8→0→8, resid=0 per tick
+- **Magnetization pulse**: 16 u ergodic → 9 conversions in 60t; internal −72, gE −176, heat+drained +248 exactly — u→g is a ratchet (release goes to heat, never re-affords), so the defected region aligns the gas and pays the Zeeman energy into the bulk — *the E-dH magnetization step with the alignment energy explicit*
+
+Honest status: MU is an inserted parameter, not a derived constant.
+The substrate now supports the channel; the earned version needs the
+plaquette-holonomy direction coupling (`σ·B` on the bond's own axis)
+before calling the ratio "gyromagnetic."

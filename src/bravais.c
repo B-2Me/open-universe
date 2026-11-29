@@ -207,9 +207,12 @@ void bravais_heat_range(int x0,int x1,int T){
 // coboundary set (all 12 links around one site) flips every triangle
 // twice -> dE = 0: exact Z2 gauge invariance falls out of the ledger.
 static int GAUGE_MODE=0;               // 0 read-only | 1 backreaction
+                                       // 2 = mode1 + Zeeman species gap
 static int E_VISON=8;                  // vison rest energy (heat units)
+static int MU=0;                       // g<->u internal gap (Zeeman channel)
 void bravais_gauge_mode(int mode,int evison){
   GAUGE_MODE=mode;if(evison>0)E_VISON=evison;}
+void bravais_gauge_mu(int mu){MU=mu;}
 
 static void toggle_link(int k,int c){
   grid[k].defect^=(uint16_t)(1u<<c);
@@ -337,6 +340,14 @@ static void walker_phase(int biasMilli){(void)biasMilli;
     // as a painted cut but bit-addressable per link.
     int k1=IDX(w->x,w->y,w->z);
     if(grid[k1].defect&(1u<<c))newF=BVCAY[newF][PE];
+    // M6 Zeeman species gap: on a defected-link crossing the PE flip
+    // moves MU between a new "internal" ledger column and ke/heat:
+    //   g->u buys +MU of internal energy from ke  (field gap = defect
+    //   region); u->g releases it back.  A g walker that cannot
+    //   afford the gap is refused outright — the unfavored species
+    //   can't enter the field (the energetic Stern-Gerlach force).
+    if(GAUGE_MODE==2&&(grid[k1].defect&(1u<<c))&&PAR(newF)
+       &&w->ke<MU)goto denied;
     // walls + contact exclusion
     if(grid[k2].wall==2||(grid[k2].wall==1&&PAR(newF)==1))goto denied;
     for(int o=grid[k2].head;o>=0;o=WK[o].next)
@@ -353,7 +364,15 @@ static void walker_phase(int biasMilli){(void)biasMilli;
      // booked against the walker (excitation debits ke and may park
      // it; relaxation credits ke for inertial wings or site heat for
      // ergodic ones; dE==0 is a free pure-gauge move).
-     if(GAUGE_MODE==1){
+     if(GAUGE_MODE){
+       // M6 species-gap surcharge (checked on the still-set bit —
+       // toggle below flips it after): landed u => g->u debit, landed
+       // g => u->g release (inertial->ke, ergodic->landing heat).
+       if(GAUGE_MODE==2&&(grid[k1].defect&(1u<<c))){
+         if(PAR(w->F)){w->ke-=MU;
+           if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+         else if(w->dir>=0)w->ke+=MU;
+         else grid[k2].heat+=MU;}
        int vb=link_visons(k1,c);           // 0..4 frustrated now
        int dE=(4-2*vb)*E_VISON;
        if(dE<=0||w->ke>=dE){
@@ -599,12 +618,14 @@ double bravais_chsh4(int bi,int a0,int a1,int b0,int b1){
   const int q[4]={a0,a1,b0,b1};return bravais_chsh(bi,q);}
 
 // ---------- audits ----------
-void bravais_ledger(int64_t out[5]){         // mass, heat, drained, ke, gaugeE
-  int64_t m=0,h=0,k=0;
+void bravais_ledger(int64_t out[6]){  // mass,heat,drained,ke,gaugeE,internal
+  int64_t m=0,h=0,k=0,u=0;
   for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
-  for(int i=0;i<NWK;i++){m+=WK[i].mass;k+=WK[i].ke;}
+  for(int i=0;i<NWK;i++){m+=WK[i].mass;k+=WK[i].ke;u+=PAR(WK[i].F);}
   out[0]=m;out[1]=h;out[2]=DRAINED;out[3]=k;
-  out[4]=(int64_t)bravais_visons()*E_VISON;}
+  out[4]=(int64_t)bravais_visons()*E_VISON;
+  out[5]=u*MU;}                        // M6: species-gap register —
+  // derived state, can't drift: u-parity walkers each carry MU
 int bravais_census(int x0,int x1,int par){   // walkers on x-range by parity
   int n=0;for(int i=0;i<NWK;i++)
     if(WK[i].x>=x0&&WK[i].x<=x1&&PAR(WK[i].F)==par)n++;
@@ -624,8 +645,8 @@ int bravais_walker_get(int i,int field){
 void bravais_stats(int64_t out[5]){out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
 double bravais_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
   return (i>=0&&i<5)?(double)v[i]:-1;}
-double bravais_ledger_get(int what){int64_t l[5];bravais_ledger(l);
-  return (what>=0&&what<5)?(double)l[what]:0.0;}
+double bravais_ledger_get(int what){int64_t l[6];bravais_ledger(l);
+  return (what>=0&&what<6)?(double)l[what]:0.0;}
 void bravais_setheat(int x,int y,int z,int T){grid[IDX(x,y,z)].heat=T;}
 int bravais_siteheat(int x,int y,int z){return grid[IDX(x,y,z)].heat;}
 int bravais_nwk(void){return NWK;}

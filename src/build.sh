@@ -883,6 +883,7 @@ if emcc bravais.c   -DGIT_REV=\"$BRAVAIS_REV\"   -O3   -s WASM=1   -s MODULARIZE
     '_bravais_ledger_get',
     '_bravais_stat_get',
     '_bravais_gauge_mode',
+    '_bravais_gauge_mu',
     '_bravais_link_flip',
     '_bravais_link_get',
     '_bravais_visons',

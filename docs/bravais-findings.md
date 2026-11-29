@@ -1383,3 +1383,40 @@ Side observations recorded for harness authors: ergodic walkers
 (ke=0 -> dir=-1) means diffusive, not frozen; and parity(x+y+z)
 never changes under hopping, so even/odd sublattice matter never
 mixes (contact exclusion, bonds, exchange all act per-sublattice).
+
+## Zeeman species gap — the two-level field term (`script/rellink/zeeman.mjs`, GAUGE_MODE=2)
+
+The missing Zeeman ingredient was that the defect field carried
+magnitude only — no orientation for a frame to align against.  The
+minimal term: a species gap MU.  On a defected-link crossing the PE
+flip now moves MU between a sixth ledger column `internal`
+(= MU * #u-parity walkers — derived state, can't drift) and ke/heat:
+
+- g->u buys +MU from ke; ke < MU -> refused outright (goto denied —
+  the unfavored species can't enter the field: the energetic
+  Stern-Gerlach force, threshold exactly at ke=MU)
+- u->g releases MU — inertial -> ke, ergodic -> landing-site heat
+
+Measured (MU=8, E_VISON=8, N=16):
+
+| arm | result |
+|---|---|
+| Z1 g ke=3 vs painted link | refused -> thermalized, wanders off still g — field wall repels the unfavored leg |
+| Z2 corridor, ke=32 | alternating debit/release lands exactly: ke 32->56->96->120, int ends +8 (u), gE -96, resid=0 per tick |
+| Z3 threshold | ke=8 crosses (parks at 0, heal -> heat +32); ke=7 refused — the boundary is sharp at MU |
+| Z4 pulse | 16 u ergodic in a 36-link patch -> 9 conversions in 60t: int -72, gE -176 (22 heals), heat+drained +248 = 72+176 exactly, resid=0 |
+
+**The magnetization ratchet**: u->g conversion is monotonic for
+ergodic matter — release goes to heat not ke, so a converted walker
+can never re-afford the g->u gap.  The defected region aligns the
+gas and pays the Zeeman energy into the bulk — the E-dH
+magnetization step with the alignment energy now an explicit ledger
+column (the missing "AM register" turns out to be exactly this).
+Ledger is now 6 columns: mass*8 + heat + drained + ke + gauge_E +
+internal.
+
+Honest status: the coupling is still INSERTED (MU is a parameter),
+not derived — the substrate now supports a Zeeman channel, but
+whether a g-analog ratio falls out of it needs the plaquette-
+holonomy direction coupling (the sigma.B version) before the
+"gyromagnetic" claim is earned.
