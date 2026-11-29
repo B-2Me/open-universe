@@ -222,3 +222,18 @@ cos²30° ≈ 0.775) — probabilities don't see the scale.
 The last authored pieces: the functional form `|4−2vb|` (a choice
 among field-strength measures) and the readout mechanism itself —
 the energy scale is no longer a free number.
+
+## Measured: `zeeman-measure` — the functional form is forced too
+
+`script/rellink/zeeman-measure.mjs` (modes 4/5/6).  Tested the
+remaining authored choice — which field-strength measure sets the
+gap — by running all three candidate profiles (`|4−2vb|`, `vb`,
+`4−vb`) live across vb=0..4.  The flip-pair arm decides it: vb=1
+and vb=3 are Z2-equivalent (the backreaction maps vb↔4−vb on every
+crossing), and only `|4−2vb|` gives them equal gap — the monotone
+measures break the defect field's own symmetry and put dead bands
+on physically loaded configurations (vb=0 kills the most committed
+link; vb=4 kills the link that *is* the stored flux).  The dead
+analyzer lands at vb=2 — neutral frustration, the one cell where
+"no field" is true.  The gap is now fully derived: scale = the
+link's own flip cost, form = the only Z2-symmetric profile.

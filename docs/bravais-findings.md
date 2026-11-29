@@ -1509,3 +1509,46 @@ Process note: the mode>=1 backreaction toggles EVERY crossed link,
 not just defected ones — a clean crossing mints 4 visons (-32 ke).
 D4's ledger only reconciled once the bystander wing's clean-hop
 mint was counted: "uninvolved" matter still writes the field.
+
+## Which field-strength measure — the |4-2vb| form is FORCED (`script/rellink/zeeman-measure.mjs`, GAUGE_MODE=4/5/6)
+
+Three candidate measures for the derived gap, all implemented and
+measured side-by-side — mu_eff = |4-2vb| (m4) | vb (m5) | (4-vb)
+(m6), all x E_VISON:
+
+| vb | m4 |4-2v| | m5 v | m6 4-v |
+|---|---|---|---|---|
+| 0 | 32 | dead | 32 |
+| 1 | 16 | 8 | 24 |
+| 2 | dead | 16 | 16 |
+| 3 | 16 | 24 | 8 |
+| 4 | 32 | 32 | dead |
+
+Every cell verified live; each mode's dead band shows the
+no-readout signature (|E|^2=3, transported singlet).
+
+The discriminating arm (M3): vb=1 and vb=3 are Z2-EQUIVALENT
+configurations — the mandatory backreaction maps vb<->4-vb on every
+crossing — yet only m4 gives them equal gap (16/16); m5 gives 8/24,
+m6 gives 24/8.  Two arguments make |4-2vb| forced rather than
+chosen:
+
+1. **Flip invariance**: the field's own dynamics (toggle every
+   crossing) exchange vb<->4-vb.  A measure that isn't symmetric
+   assigns different field strengths to the same |field| in its two
+   Z2 representations — it breaks the defect field's own symmetry.
+   |4-2vb| is the unique symmetric profile.
+2. **The channel quantum**: |dE| is literally the energy the link
+   EXCHANGES on its toggle — the same channel the measurement books
+   through.  vb*E is energy stored in adjacent triangles, never the
+   quantum the link moves.
+
+The monotone measures' dead bands are also physically absurd: m5
+kills vb=0 (the MOST committed defect — removing it mints 4
+visons); m6 kills vb=4 (the link that IS the entire local stored
+flux).  m4's dead band at vb=2 is the one cell where dead means
+something: neutral frustration = no net field to read.
+
+Clean reframe: |4-2vb|/4 = |1 - vb/2| — the field asserts in
+proportion to its frustration fraction's DISTANCE FROM HALF-
+FILLING.  Neutral means dead, extremal means strong.

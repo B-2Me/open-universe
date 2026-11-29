@@ -257,6 +257,9 @@ static int GAUGE_MODE=0;               // 0 read-only | 1 backreaction
                                        //     |(4-2vb)*E_VISON| — the link's
                                        //     own rest-energy content (vb=2
                                        //     neutral links read free)
+                                       // 5,6 = alternative measures for
+                                       //     discrimination: mu_eff =
+                                       //     vb*E_VISON | (4-vb)*E_VISON
 static int E_VISON=8;                  // vison rest energy (heat units)
 static int MU=0;                       // Zeeman quantum: g<->u gap (m2)
                                        // | bond zE step (m3; m4 derives)
@@ -414,8 +417,10 @@ static void walker_phase(int biasMilli){(void)biasMilli;
       sgN[0]=q[3];sgN[1]=q[2];sgN[2]=q[1];
       sgSl=(b->a==wi)?0:1;
       int sgMu=MU;
-      if(GAUGE_MODE==4){int vb=link_visons(k1,c);
-        sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
+      if(GAUGE_MODE>=4){int vb=link_visons(k1,c);
+        if(GAUGE_MODE==4){sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
+        else if(GAUGE_MODE==5)sgMu=vb*E_VISON;
+        else sgMu=(4-vb)*E_VISON;}
       if(sgMu>0){                            // vb=2 neutral: a zero-
         double s=slot_proj(b,sgSl,sgN);      // strength field can't
         sgZn=(rf()<(1.0+s)*0.5)?-sgMu:sgMu;  // resolve a spin — skip
