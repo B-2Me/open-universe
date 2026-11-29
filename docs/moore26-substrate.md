@@ -107,4 +107,15 @@ QCD-string phenomenology (confinement, serial fragmentation) —
 see moore26-findings "Sub-fm retarget".
 [Paper + substrate mappings](/refs/vinen-turbulence)
 
+**Electron spin — the measured route to spin-½.** Five falsified
+models before Dirac: the Einstein–de Haas factor-of-2, Stern–Gerlach's
+two lines, the anomalous Zeeman/Landé-g splittings, the spinning ball
+(≥69c rim), and the 4π period measured at 716.8°±3.8. The substrate's
+96-state `O_h^D` frame is itself a double cover — the lift wasn't
+chosen, it was forced by exact P²=e on links, the same structural
+pressure that forced Dirac's two-component wave. The species-gated
+demon cut is a working Stern–Gerlach analog; the Rauch–Werner analog
+(vison-loop holonomy) is the proposed experiment.
+[Transcript + substrate mappings](/refs/electron-spin)
+
 <iframe src="https://www.youtube.com/embed/mAClw7r3ETc" title="Visualizing the Neutrino" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
