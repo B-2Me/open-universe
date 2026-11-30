@@ -1642,3 +1642,68 @@ it conforms to (the physically stored bit, including corruption by
 intervening crossings), and THAT it can be undone (erasure).  The
 measurement is no longer an event the code performs; it is a state
 of affairs the field holds.
+
+## Coherent records — the branch-shadow joint state and the interference fringe (GAUGE_MODE=9)
+
+Mode 9 replaces the classical record bit with a sparse joint state:
+each pending measurement stores `psi8[16]` = the C^8 bond⊗link
+vector — branch0 = P_+ psi ⊗ |0> (aligned branch, defect clears),
+branch1 = P_- psi ⊗ |1> (anti branch, defect kept).  Written at the
+crossing; psi itself is untouched.  Consult (`resolve_rec`) samples
+the branch by its NORM — `bit = (roll < p0/(p0+p1))` — so the Born
+weight is now the Schmidt mass of the stored entangled state, not an
+authored `(1+s)/2` formula: the last authored expression in the
+measurement path is gone.  The winning branch renormalizes into
+`b->psi`; the ledger books the realized branch atomically at consult
+(bit0: toggle + dE_v, zE=-mu; bit1: keep link, zE=+mu), keeping all
+six columns sealed with resid=0 at every tick — no expectation
+values ever enter the integer ledger.
+
+Two dynamical additions, both derived rather than authored:
+
+- **u6 transports both branches.**  Every hop applies
+  `apply_u6_psi` to each C^4 half of psi8.  Since
+  `u6 = i(m.sigma)` has eigenvalues +-i on the record axis, each hop
+  contributes exactly pi of relative phase — the substrate's own
+  transport algebra supplies the phase register a classical record
+  bit structurally lacks.
+- **`bravais_link_rotate(bi,theta,phi)`** — a waveplate on the
+  (branch0, branch1) pair: R = [[cos(t/2), e^{-ip}sin(t/2)],
+  [e^{ip}sin(t/2), -cos(t/2)]].  theta=0 leaves the which-way
+  record in the computational basis; theta=pi/2 mixed reads the
+  coherent branches on an equatorial basis, restoring interference.
+- **Environmental decoherence is live dynamics**: any crossing of
+  the record link, or an external `link_flip` on it, resolves the
+  pending bond FIRST — "the environment inspects the bit" is no
+  longer a metaphor.  (Bug found en route: the affordability guard
+  initially resolved on ANY wing's mint; it must trigger only on the
+  record WRITER's own crossings — the partner wing's ke is
+  irrelevant to the writer's booking.)
+
+Verification matrix (`script/rellink/zeeman-coherent.mjs`):
+
+| arm | result |
+|---|---|
+| F1 mode-8 regression | <E^2>=3.00, recOn==2 200/200; same-axis 1.000, orthog 0.500, 60deg 0.750 — all at theta=0 with resid=0 |
+| F2 single-wing fringe | polarized input, theta=pi/2: y|bit0 sweeps -0.895 -> ~0 -> +0.962 -> ~0 over phi = 0..1.5pi (=-cos phi, visibility ~0.9); y|bit1 the complement (+cos phi); unconditioned sum flat ~0.07 |
+| F3 transport phase | one extra clean hop inverts the conditioned fringe (delta += pi from u6) — y|bit0 flips -0.895 -> +0.46 |
+| F4 singlet two-wing cert | theta=0: E00^2+E08^2 = 0.000 (product records); theta=pi/2: 1.000 (conditioned states stay maximally entangled); single-wing marginal flat 0.000 at all phi (no-signaling cert) |
+| F5 bystander decoherence | a crossing of the record link before the rotation kills the fringe entirely: y|both = 0.000 — environmental resolution, live |
+
+The flat-fringe catch: on a singlet input the single-wing fringe is
+IDENTICALLY flat (rho_A = I/2 on each conditioned branch — tracing
+out wing B erases the interference).  F2 therefore uses a polarized
+input; the singlet is certified through the two-wing conditioned
+correlator (F4), where each branch-conditioned substate remains
+maximally entangled.
+
+What this earns: the record is now a real entangled joint state —
+correlation replaced by superposition, Born weight replaced by
+branch norm, collapse replaced by conditioning, and a physical
+interference fringe appears that NO classical record can produce
+(F5's flat-by-inspection control confirms it is the coherence, not
+the bookkeeping, that carries the fringe).  What remains authored:
+the von Neumann coupling form itself (P_+-to-|0>, P_-to-|1>), the
+hash draw, and the axiomatic C^4 spinor — the same floor as before,
+now with nothing but substrate structure between it and the
+measurement outcome.

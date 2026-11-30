@@ -127,14 +127,19 @@ static double rf(void){return (xr()>>11)*(1.0/9007199254740992.0);}
 #define MAXBOND 64
 typedef struct{float psi[8];int32_t a,b;int32_t active,bsm;
   int32_t zE;                        // [re,im]x4 + Zeeman register
-  int32_t recK;int16_t recC,recSl,recBit,recOn;}Bond;
-                                     // outstanding field record (m8)
+  float psi8[16];                    // m9 joint bond|link C^8 record
+  int32_t recK,recK2,recMu,recWi;
+  int16_t recC,recSl,recBit,recOn;}Bond;
+              // recOn: 0 none | 1 m8 conform-pending | 2 m9 C^8 joint
 static Bond BOND[MAXBOND];
 static int NBOND;
 static int SWAP_MODE=0;              // 0 off | 1 BSM entanglement swap
 static int BSMLAST=-1,BSMN[4];       // herald record: last outcome + counts
 static int mint_contact(int ai,int bi);
 static int swap_contact(int wiB,int wiC);
+static int link_visons(int k,int c);
+static void toggle_link(int k,int c);
+static int E_VISON;                      // defined with the globals
 static int bond_alloc(void){
   int i;
   for(i=0;i<NBOND;i++)if(!BOND[i].active)break;
@@ -149,9 +154,9 @@ static void u6(int g,float M[8]){
   M[0]=q[0];M[1]=q[1]; M[2]=q[2];M[3]=q[3];
   M[4]=-q[2];M[5]=q[3]; M[6]=q[0];M[7]=-q[1];}
 // psi -> (U (x) I2) psi  (wing A) or (I2 (x) U) psi (wing B)
-static void apply_u6(Bond*b,int g,int wing){
+static void apply_u6_psi(float*psi,int g,int wing){
   float U[8];u6(g,U);
-  float o[8];memcpy(o,b->psi,sizeof o);
+  float o[8];memcpy(o,psi,sizeof o);
   for(int i=0;i<2;i++)for(int j=0;j<2;j++){
     int r=i*2+j;
     float re=0,im=0;
@@ -161,9 +166,11 @@ static void apply_u6(Bond*b,int g,int wing){
       re+=U[2*(ur*2+uc)]*o[2*vidx]-U[2*(ur*2+uc)+1]*o[2*vidx+1];
       im+=U[2*(ur*2+uc)]*o[2*vidx+1]+U[2*(ur*2+uc)+1]*o[2*vidx];
     }
-    b->psi[2*r]=re;b->psi[2*r+1]=im;
+    psi[2*r]=re;psi[2*r+1]=im;
   }
 }
+static void apply_u6(Bond*b,int g,int wing){
+  apply_u6_psi(b->psi,g,wing);}
 
 // ---------- M7: spinor Zeeman (Stern-Gerlach analyzer) ----------
 // A defected link is an S-G analyzer whose field axis is the link's
@@ -208,8 +215,50 @@ static void project_slot(Bond*b,int slot,const double n[3],int plus){
 // the field says (project the recorded slot onto the recorded
 // eigenstate in the CURRENT frame); destroyed (bit differs) -> the
 // measurement un-happened, psi was never collapsed.
+//
+// M9 C^8 joint record: psi8 holds (branch0=aligned|0>, branch1=
+// anti|1>) — the bond|link entangled state.  Consultation = branch
+// sampling by norm (the Born rule as apparatus measure, no formula)
+// + atomic commit of the realized classical state (toggle/zE/ke).
 static void resolve_rec(Bond*b){
-  if(!b->recOn)return;b->recOn=0;
+  if(!b->recOn)return;
+  if(b->recOn==2){
+    double p0=0,p1=0;
+    for(int i=0;i<8;i++){p0+=(double)b->psi8[i]*b->psi8[i];
+      p1+=(double)b->psi8[8+i]*b->psi8[8+i];}
+    Walker*w=&WK[b->recWi];              // apparatus roll: the same
+    uint64_t h=0x9e3779b97f4a7c15ull;    // hidden-variable hash —
+    h^=(uint64_t)b->recK;                // deterministic on (record
+    h=(h^(h>>33))*0xff51afd7ed558ccdull; // link, field microstate,
+    h^=(uint64_t)grid[b->recK].defect;   // writer regs).  Born weight
+    h^=(uint64_t)grid[b->recK2].defect<<16;// = branch norm, not a
+    h^=(uint64_t)w->F<<24;               // formula.
+    h^=(uint64_t)(w->prevC+2)<<40;
+    h=(h^(h>>33))*0xc4ceb9fe1a85ec53ull;
+    h^=h>>33;
+    double roll=(h>>11)*(1.0/9007199254740992.0);
+    int bit=(p0+p1>0&&roll<p0/(p0+p1))?0:1;
+    const float*src=bit?b->psi8+8:b->psi8;
+    double nrm=0;
+    for(int i=0;i<8;i++){b->psi[i]=src[i];nrm+=(double)src[i]*src[i];}
+    if(nrm>1e-12){float s=(float)(1.0/sqrt(nrm));
+      for(int i=0;i<8;i++)b->psi[i]*=s;}
+    b->recOn=0;
+    int zN=bit?b->recMu:-b->recMu;       // commit realized classical
+    int sgD=zN-b->zE;b->zE=zN;           // state atomically: aligned
+    if(!bit){                            // clears the defect (books
+      int dE=(4-2*link_visons(b->recK,b->recC))*E_VISON; // dE), anti
+      toggle_link(b->recK,b->recC);      // keeps it.
+      if(dE>0){w->ke-=dE;
+        if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+      else if(dE<0){if(w->dir>=0)w->ke+=-dE;
+        else grid[IDX(w->x,w->y,w->z)].heat+=-dE;}}
+    if(sgD>0){w->ke-=sgD;
+      if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+    else if(sgD<0){if(w->dir>=0)w->ke+=-sgD;
+      else grid[IDX(w->x,w->y,w->z)].heat+=-sgD;}
+    return;}
+  b->recOn=0;
   int cur=(grid[b->recK].defect>>b->recC)&1;
   if(cur==b->recBit){const double*q=EL[GAUGE[b->recC]];
     double n[3]={q[3],q[2],q[1]};
@@ -292,8 +341,30 @@ static void toggle_link(int k,int c){
 int bravais_link_flip(int x,int y,int z,int c){
   if(c<0||c>=12)return -1;
   int k=IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ);
+  if(GAUGE_MODE==9)                      // M9: an external flip is
+    for(int j=0;j<NBOND;j++)             // an uncontrolled inspection
+      if(BOND[j].recOn==2&&              // of the record — it samples
+         ((BOND[j].recK==k&&BOND[j].recC==c) // and commits first, so
+          ||(BOND[j].recK2==k&&BOND[j].recC==(c^1))))// the flip then
+        resolve_rec(&BOND[j]);           // acts on the realized bit.
   toggle_link(k,c);
   return (grid[k].defect>>c)&1;}
+// M9 coherent record operation: rotate the link qubit's (|0>,|1>)
+// basis of a pending joint record — the waveplate dial of the
+// coherent eraser.  theta=0 leaves which-way info; theta=pi/2 mixes
+// the branches with relative phase phi.
+void bravais_link_rotate(int bi,double theta,double phi){
+  if(bi<0||bi>=NBOND||BOND[bi].recOn!=2)return;
+  Bond*b=&BOND[bi];
+  double c2=cos(theta*0.5),s2=sin(theta*0.5);
+  double cr=cos(phi),sr=sin(phi);
+  for(int i=0;i<8;i+=2){
+    double b0r=b->psi8[i],b0i=b->psi8[i+1];
+    double b1r=b->psi8[8+i],b1i=b->psi8[8+i+1];
+    b->psi8[i]  =(float)(c2*b0r+s2*(cr*b1r+sr*b1i));   // + e^{-iphi}b1
+    b->psi8[i+1]=(float)(c2*b0i+s2*(cr*b1i-sr*b1r));
+    b->psi8[8+i]  =(float)(s2*(cr*b0r-sr*b0i)-c2*b1r); // e^{iphi}b0-b1
+    b->psi8[8+i+1]=(float)(s2*(sr*b0r+cr*b0i)-c2*b1i);}}
 int bravais_link_get(int x,int y,int z,int c){
   if(c<0||c>=12)return -1;
   return (grid[IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ)].defect>>c)&1;}
@@ -411,6 +482,12 @@ static void walker_phase(int biasMilli){(void)biasMilli;
     // crossed link toggles species parity (g<->u), same PE insertion
     // as a painted cut but bit-addressable per link.
     int k1=IDX(w->x,w->y,w->z);
+    if(GAUGE_MODE==9)                    // M9 environmental
+      for(int j=0;j<NBOND;j++)           // decoherence: any crossing
+        if(BOND[j].recOn==2&&            // of a recorded link consults
+           ((BOND[j].recK==k1&&BOND[j].recC==c)
+            ||(BOND[j].recK2==k1&&BOND[j].recC==(c^1))))
+          resolve_rec(&BOND[j]);       // BEFORE the bit is read.
     if(grid[k1].defect&(1u<<c))newF=BVCAY[newF][PE];
     // M6 Zeeman species gap: on a defected-link crossing the PE flip
     // moves MU between a new "internal" ledger column and ke/heat:
@@ -426,21 +503,27 @@ static void walker_phase(int biasMilli){(void)biasMilli;
     // bond's zE register tracks stored alignment energy — the delta
     // books into the internal column.  Refusal when the anti-aligned
     // state is unaffordable = the field-gradient force.
-    int sgD=0,sgZn=0,sgSl=0,sgOn=0;double sgN[3]={0,0,0};
+    int sgD=0,sgZn=0,sgSl=0,sgOn=0,sgMu=0;double sgN[3]={0,0,0};
     if(GAUGE_MODE>=3&&w->bond>=0&&(grid[k1].defect&(1u<<c))){
       Bond*b=&BOND[w->bond];
-      if(GAUGE_MODE==8)resolve_rec(b);   // consult outstanding record
+      if(GAUGE_MODE>=8)resolve_rec(b);   // consult outstanding record
       const double*q=EL[GAUGE[c]];
       sgN[0]=q[3];sgN[1]=q[2];sgN[2]=q[1];
       sgSl=(b->a==wi)?0:1;
-      int sgMu=MU;
+      sgMu=MU;
       if(GAUGE_MODE>=4){int vb=link_visons(k1,c);
-        if(GAUGE_MODE==4||GAUGE_MODE==7||GAUGE_MODE==8){
+        if(GAUGE_MODE==4||GAUGE_MODE>=7){
           sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
         else if(GAUGE_MODE==5)sgMu=vb*E_VISON;
         else sgMu=(4-vb)*E_VISON;}
       if(sgMu>0){                            // vb=2 neutral: a zero-
-        double s=slot_proj(b,sgSl,sgN);      // strength field can't
+        double s=0;                          // strength field can't
+        if(GAUGE_MODE==9){                   // M9: no outcome at the
+          int costA=sgMu-b->zE;              // eval — the crossing
+          if(costA>0&&w->ke<costA)goto denied;// writes a C^8 joint
+          sgOn=1;                            // record; refuse only if
+          goto sgDone;}                      // the worst (anti) branch
+        s=slot_proj(b,sgSl,sgN);             // is unaffordable.
         double roll;                         // resolve a spin — skip
         if(GAUGE_MODE>=7){                   // deterministic roll:
           uint64_t h=0x9e3779b97f4a7c15ull;  // the roll is the
@@ -457,7 +540,7 @@ static void walker_phase(int biasMilli){(void)biasMilli;
         sgZn=(roll<(1.0+s)*0.5)?-sgMu:sgMu;
         sgD=sgZn-b->zE;
         if(sgD>0&&w->ke<sgD)goto denied;
-        sgOn=1;}}
+        sgOn=1;}sgDone:;}
     // walls + contact exclusion
     if(grid[k2].wall==2||(grid[k2].wall==1&&PAR(newF)==1))goto denied;
     for(int o=grid[k2].head;o>=0;o=WK[o].next)
@@ -485,15 +568,26 @@ static void walker_phase(int biasMilli){(void)biasMilli;
          else grid[k2].heat+=MU;}
        int vb=link_visons(k1,c);           // 0..4 frustrated now
        int dE=(4-2*vb)*E_VISON;
+       // M9 affordability guard: if this crossing's own backreaction
+       // would drop the wing below the pending record's worst-branch
+       // cost, the record must decohere first (bookkeeping can't
+       // survive an unaffordable realized branch).
+       if(GAUGE_MODE==9&&w->bond>=0){Bond*pb=&BOND[w->bond];
+         int need=pb->recMu-pb->zE;      // worst-branch delta —
+         if(pb->recOn==2&&wi==pb->recWi  // only the WRITER's own mints
+            &&dE>0&&w->ke-dE<need)       // can threaten the record's
+           resolve_rec(pb);}             // affordability, not the
+                                         // partner wing's crossings.
        // M7/8 record: a defected link's post-crossing bit IS the S-G
        // outcome — aligned clears it (toggle, books dE), anti keeps it
        // (no toggle).  The field stores the which-way record; clean
        // crossings still write (mint) as usual.
        int wasDef=grid[k1].defect&(1u<<c);
        int doT=1;
-       if(GAUGE_MODE>=7&&wasDef&&sgOn&&sgZn>0)doT=0;
-       if(doT&&(dE<=0||w->ke>=dE)){
-         toggle_link(k1,c);
+       if(GAUGE_MODE>=7&&wasDef&&sgOn
+          &&(sgZn>0||GAUGE_MODE==9))doT=0;   // m9 defers the toggle:
+       if(doT&&(dE<=0||w->ke>=dE)){           // the link qubit stays
+         toggle_link(k1,c);                   // superposed til consult
          if(dE>0){w->ke-=dE;
            if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
          else if(dE<0){
@@ -503,15 +597,45 @@ static void walker_phase(int biasMilli){(void)biasMilli;
          Bond*rb=&BOND[w->bond];              // written now; psi
          rb->recOn=1;rb->recK=k1;rb->recC=c;  // conforms only when a
          rb->recSl=sgSl;                      // later eval consults
-         rb->recBit=(grid[k1].defect>>c)&1;}} // the stored bit.
+         rb->recBit=(grid[k1].defect>>c)&1;}  // the stored bit.
+       if(GAUGE_MODE==9&&wasDef&&sgOn){       // M9: write the joint
+         Bond*rb=&BOND[w->bond];              // bond|link state:
+         float M[8],P0[8],P1[8];sigm(sgN,M);  // branch0 = P_+ psi
+         for(int i=0;i<2;i++)for(int j=0;j<2;j++){// (aligned, defect
+           int r=i*2+j;                        // clears) | link|0>;
+           P0[2*r]  =0.5f*((i==j?1.f:0.f)+M[2*r]);// branch1 = P_- psi
+           P0[2*r+1]=0.5f*M[2*r+1];            // (anti, defect kept)
+           P1[2*r]  =0.5f*((i==j?1.f:0.f)-M[2*r]);// | link|1>.  The
+           P1[2*r+1]=-0.5f*M[2*r+1];}          // link qubit itself.
+         for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+           int r=i*2+j;float re0=0,im0=0,re1=0,im1=0;
+           for(int k=0;k<2;k++){
+             int pr,pc,vi;
+             if(!sgSl){pr=i;pc=k;vi=k*2+j;}else{pr=j;pc=k;vi=i*2+k;}
+             re0+=P0[2*(pr*2+pc)]*rb->psi[2*vi]
+                 -P0[2*(pr*2+pc)+1]*rb->psi[2*vi+1];
+             im0+=P0[2*(pr*2+pc)]*rb->psi[2*vi+1]
+                 +P0[2*(pr*2+pc)+1]*rb->psi[2*vi];
+             re1+=P1[2*(pr*2+pc)]*rb->psi[2*vi]
+                 -P1[2*(pr*2+pc)+1]*rb->psi[2*vi+1];
+             im1+=P1[2*(pr*2+pc)]*rb->psi[2*vi+1]
+                 +P1[2*(pr*2+pc)+1]*rb->psi[2*vi];}
+           rb->psi8[2*r]=re0;rb->psi8[2*r+1]=im0;
+           rb->psi8[8+2*r]=re1;rb->psi8[8+2*r+1]=im1;}
+         rb->recOn=2;rb->recK=k1;rb->recK2=k2;rb->recC=c;
+         rb->recSl=sgSl;rb->recMu=sgMu;rb->recWi=wi;}}
      if(w->bond>=0){                       // wing transport u6(g_c)
        Bond*b=&BOND[w->bond];
-       apply_u6(b,GAUGE[c],b->a==wi?0:1);}
-     if(sgOn){                             // M7: collapse + zE book
-       Bond*b=&BOND[w->bond];
-       if(GAUGE_MODE!=8)                    // M8 defers: the record
-         project_slot(b,sgSl,sgN,sgZn<0);   //   forces psi, not us
-       b->zE=sgZn;
+       int sl=(b->a==wi)?0:1;
+       apply_u6(b,GAUGE[c],sl);
+       if(b->recOn==2){                    // M9: transport BOTH C^4
+         apply_u6_psi(b->psi8,GAUGE[c],sl);// branches of the joint
+         apply_u6_psi(b->psi8+8,GAUGE[c],sl);}}// record — u6 about
+     if(sgOn&&GAUGE_MODE!=9){              // the record axis adds
+       Bond*b=&BOND[w->bond];              // exactly pi of relative
+       if(GAUGE_MODE!=8)                    // phase per hop.
+         project_slot(b,sgSl,sgN,sgZn<0);   // M8 defers: the record
+       b->zE=sgZn;                         //   forces psi, not us
        if(sgD>0){w->ke-=sgD;
          if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
        else if(sgD<0){
@@ -608,7 +732,14 @@ int bravais_bond_get(int bi,int what){
   switch(what){
     case 0:return BOND[bi].active;case 1:return BOND[bi].a;
     case 2:return BOND[bi].b;case 3:return BOND[bi].bsm;
-    case 4:return BOND[bi].zE;}
+    case 4:return BOND[bi].zE;
+    case 5:return BOND[bi].recOn;
+    case 6:{double p=0;const Bond*b=&BOND[bi];
+      for(int i=0;i<8;i++)p+=(double)b->psi8[i]*b->psi8[i];
+      return (int)(p*1048576.0);}
+    case 7:{double p=0;const Bond*b=&BOND[bi];
+      for(int i=0;i<8;i++)p+=(double)b->psi8[8+i]*b->psi8[8+i];
+      return (int)(p*1048576.0);}}
   return -1;}
 double bravais_bond_psi(int bi,int i){   // debug/cert readout [re,im]x4
   return (bi>=0&&bi<NBOND&&i>=0&&i<8)?(double)BOND[bi].psi[i]:0.0;}
