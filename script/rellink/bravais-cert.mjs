@@ -309,7 +309,7 @@ const chshMax = (bi) => {
     nE++;
     if (l0 !== ledger()) residBad++;
   }
-  const ok6a = swapped === TR && outc.every(c => c >= 30)
+  const ok6a = swapped === TR && outc.every(c => c >= 150)
             && smMin > 2.82 && sf3Min > 2.82 && residBad === 0
             && adMeet > 0 && adMeetBad === 0;
   console.log(`cert6a heralded swap:  swapped=${swapped}/${TR}  k={${outc}}  S_maxMin=${smMin.toFixed(4)}  S_fix(k3)Min=${sf3Min.toFixed(4)}  residBad=${residBad}  adMeet=${adMeet}(bad=${adMeetBad})  ${ok6a ? 'PASS' : 'FAIL'}`);

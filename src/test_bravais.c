@@ -416,7 +416,7 @@ int main(int argc,char**argv){
     // adMeet counts the antipodal A,D wrap co-occupancies — every one
     // must be a post-swap same-bond crossing (guard exercised, never
     // a separate-pair meeting).
-    int ok6a=(swapped==TR&&outc[0]>=30&&outc[1]>=30&&outc[2]>=30&&outc[3]>=30
+    int ok6a=(swapped==TR&&outc[0]>=150&&outc[1]>=150&&outc[2]>=150&&outc[3]>=150
               &&smMin>2.82&&sf3Min>2.82&&residBad==0
               &&adMeet>0&&adMeetBad==0);
     printf("cert6a heralded swap:  swapped=%d/%d  k={%d,%d,%d,%d}  S_maxMin=%.4f  S_fix(k3)Min=%.4f  residBad=%d  adMeet=%d(bad=%d)  %s\n",

@@ -1053,7 +1053,7 @@ and native conjugate pair-birth
 (`bravais_decay`: site mass ≥ 32 → ΔF=−e doublet on opposing momentum
 channels + `bondTab` singlet, mass debited onto the wings).
 
-**Seven gate certs (`src/test_bravais.c`, all green natively):**
+**Eight gate certs (`src/test_bravais.c`, all green natively + wasm):**
 
 | cert | result |
 |---|---|
@@ -1062,8 +1062,9 @@ channels + `bondTab` singlet, mass debited onto the wings).
 | thermo demon | finite bath: 111 refusals, inside-u peak 30, then fail-open to mixing; isothermal: **0** denials |
 | Bell corridor | decay-born pair holds **S_fix=2.8284** across 24t incl. torus lap |
 | contact exchange | co-occupancy mint (M3): spin-0 **S_fix=2.8284** every tick; raw **S_max=2.8284** w/ S_fix dips; ΔF=−e control **S_max=2.0000** — no counterfeit |
-| Bell swap | co-occupancy BSM (M4): 4 outcomes **{50,50,49,51}**/200, every branch **S_max=2.8284**, Ψ⁻ pins **S_fix=2.8284**; herald-blind **S_uncond=0.0283**; antipodal A,D crossings all same-bond (**adMeet=400, bad=0**) |
-| gauge backreaction | dynamic Z2 links (M5): **0/1152** under toggled defects; coboundary → **0 visons** exactly; write/heal A ke 64→32→0 rings, B reads wake (g→u) heals 16→48→80; 200t ergodic+cluster audit resid=0 on 5-col ledger |
+| Bell swap | co-occupancy BSM (M4): 4 outcomes **{207,208,204,181}**/800, every branch **S_max=2.8284**, Ψ⁻ pins **S_fix=2.8284**; herald-blind **S_uncond=0.0955** (TR=800 — post-fmix64 multinomial noise, >3σ gate); antipodal A,D crossings all same-bond (**adMeet=1600, bad=0**) |
+| gauge backreaction | dynamic Z2 links (M5): **0/1152** under toggled defects; coboundary → **0 visons** exactly; write/heal A ke 64→32→0 rings, B reads wake (g→u) heals 16→48→80; 200t ergodic+cluster audit resid=0 |
+| coherent C⁸ record | deferred collapse |E|²=3.00, branch-norm Born (same-axis 1.000 / orthog 0.500 / 60° 0.750), conditioned fringe **±1.000 = −cos φ** (V=1.00, uncond flat), +1 c₀ hop inverts exactly (Δδ=π by u6=±i), singlet conditioned cert **1.000 vs 0.000** product records, bystander decoherence verified resolved→flat (**resid=0** everywhere) |
 
 **M2 physics (sealed kinetic ledger):** `ke` is the primary conserved
 register (1:1 heat units) — never recomputed as `p²/2m`, so no integer
