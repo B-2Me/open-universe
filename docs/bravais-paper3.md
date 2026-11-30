@@ -23,7 +23,10 @@ decomposition that followed.
 
 ## Abstract
 
-Paper II closed with a sealed engine — `bravais.c`, a lattice of
+*This paper asks which parts of quantum measurement a
+deterministic substrate can produce on its own — and which parts
+still have to be authored.* Paper II closed with a sealed engine —
+`bravais.c`, a lattice of
 $O_h^D$ frames with a Z₂ defect field, an exact six-column ledger,
 and Bell-complete correlations that are mechanically real but
 *read out* through an oracle: the stochastic roll, the collapse,
@@ -31,7 +34,8 @@ and the record all lived in code rather than in the field. This
 paper reports the third campaign: dismantling that oracle, one
 authored piece at a time, and measuring what each removal earns.
 
-The measured ladder, in order. (i) The substrate already contains
+The measured ladder, in order — the first four rungs decompose
+the *readout*. (i) The substrate already contains
 the spinor: a massless probe encircling a single vison returns
 with its frame flipped by `PE` — the parity center of $O_h^D$ —
 and two laps restore the sheet: the $4\pi$ period is transport,
@@ -50,7 +54,9 @@ deterministic hash of the crossing microstate turns Born
 statistics into a *measure over microstates* — verified
 empirically when a fixed site produced a constant roll — and the
 conditional law converges toward Born as the hidden-variable
-ensemble grows richer (0.510 → 0.760 on the 60° arm). (v) The
+ensemble grows richer (0.510 → 0.760 on the 60° arm).
+
+The last three rungs turn the *record* into physics. (v) The
 record lives in the field: the post-crossing defect bit *is* the
 outcome, a second particle reads it 200/200, and destroying it
 between analyzers restores fresh statistics — a quantum eraser.
