@@ -158,7 +158,8 @@ const flip = (s, c) => B._bravais_link_flip(s[0], s[1], s[2], c);
 // y = <sigma_n2>_A * sign(-zE_rec1) normalizes out the prep branch;
 // condition on the rec2 bit realized at the L2 consult.
 function fringe(extraHop, phi, T, seed0, bystander) {
-  let y0 = 0, y1 = 0, n0 = 0, n1 = 0, unc = 0, nu = 0, resid = 0;
+  let y0 = 0, y1 = 0, n0 = 0, n1 = 0, unc = 0, nu = 0, resid = 0,
+      resolvedN = 0;
   for (let r = 0; r < T; r++) {
     const [x, y, z] = SITES[r % SITES.length];
     init(seed0 + r);
@@ -179,14 +180,16 @@ function fringe(extraHop, phi, T, seed0, bystander) {
     B._bravais_tick(0);                      // consult rec1 -> product;
     resid += S(ledger()) - S(l0);            // write rec2 (joint)
     const sgn = zE(bi) < 0 ? 1 : -1;         // prep branch sign
-    if (bystander) {                         // F5: decohering crossing
-      B._bravais_setmass(j2[0], j2[1], j2[2], 32);
-      const b2 = B._bravais_decay(j2[0], j2[1], j2[2], 0);
-      const a2 = B._bravais_bond_get(b2, 1);
-      B._bravais_wset(a2, 5, 1);             // cross L1 backwards
-      l0 = ledger();
-      B._bravais_tick(0);                    // resolves rec2
-      resid += S(ledger()) - S(l0);
+    if (bystander) {                         // F5: decohering crossing —
+      B._bravais_wset(a, 8, 0);              // park wing A; a massless
+      const by = B._bravais_seed_walker(j2[0], j2[1], j2[2], 1);
+      B._bravais_wset(by, 5, 1);             // unbonded bystander hops
+      B._bravais_wset(by, 8, 64);            // across the record link
+      l0 = ledger();                         // BACKWARDS (j2 on c1) —
+      B._bravais_tick(0);                    // env-scan resolves rec2
+      resid += S(ledger()) - S(l0);          // BEFORE the rotation
+      resolvedN += (recOn(bi) === 0) ? 1 : 0;
+      B._bravais_wset(a, 8, 256);            // restore wing A
     }
     if (extraHop) {                          // F3: clean hop on the
       B._bravais_wset(a, 5, 0);              // record's OWN axis — delta
@@ -205,7 +208,7 @@ function fringe(extraHop, phi, T, seed0, bystander) {
     if (z2 < 0) { y0 += yy; n0++; } else if (z2 > 0) { y1 += yy; n1++; }
   }
   return { y0: y0 / n0 || 0, y1: y1 / n1 || 0, unc: unc / nu || 0,
-           n0, n1, resid };
+           n0, n1, resid, resolvedN };
 }
 {
   console.log('F2 fringe (polarized input, theta=pi/2):');
@@ -258,12 +261,19 @@ for (const theta of [0, Math.PI / 2]) {
 }
 
 // ---- F5: environmental decoherence control ------------------------
+// At phi=0 the intact fringe is at |y|=1 (NOT pi/2's zero crossing —
+// the earlier version tested a dead zone AND the decay-minted
+// bystander never hopped: it resolved nothing).  A massless unbonded
+// bystander crosses the record link backwards while wing A is parked;
+// recOn must drop to 0 and the conditioned readout must sit flat ~0
+// (the early consult collapses psi onto n0, and n0 perp n2).
 {
-  const r = fringe(0, Math.PI / 2, 120, 25000, 1);
-  console.log(`F5 bystander crossing before rotate: ` +
+  const r = fringe(0, 0, 120, 25000, 1);
+  console.log(`F5 bystander crossing before rotate (phi=0): ` +
+    `resolved=${r.resolvedN}/120  ` +
     `y|bit0=${r.y0.toFixed(3)}  y|bit1=${r.y1.toFixed(3)}  ` +
     `uncond=${r.unc.toFixed(3)}  resid=${r.resid}  ` +
-    `(want ~0 — record resolved by inspection, fringe dead)`);
+    `(want resolved=120, ~0 — fringe dead by inspection)`);
 }
 console.log('\ndone.');
 

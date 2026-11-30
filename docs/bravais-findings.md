@@ -1692,7 +1692,7 @@ Verification matrix (`script/rellink/zeeman-coherent.mjs`):
 | F2 single-wing fringe | polarized input, theta=pi/2: y|bit0 sweeps **-1.000 -> 0 -> +1.000 -> 0** over phi = 0..1.5pi (=-cos phi, visibility V=1.00); y|bit1 the complement (+cos phi); unconditioned flat |
 | F3 transport phase | one extra clean c0 hop BEFORE the rotation inverts the conditioned fringe EXACTLY (y|bit0 -1.000 -> +1.000) — delta += pi from u6 = +-i acting directly on the |+-n0> computational branches |
 | F4 singlet two-wing cert | theta=0: E00^2+E08^2 = 0.000 (product records); theta=pi/2: 1.000 (conditioned states stay maximally entangled); single-wing marginal flat 0.000 at all phi (no-signaling cert) |
-| F5 bystander decoherence | a crossing of the record link before the rotation kills the fringe entirely: y|both = 0.000 — environmental resolution, live |
+| F5 bystander decoherence | a massless unbonded bystander crossing the record link BEFORE the rotation resolves it (recOn 2->0, 120/120 verified) and the conditioned readout sits flat 0.000 at phi=0 — where the intact fringe is at |y|=1.  The early consult collapses psi onto n0, and n0 perp n2 |
 
 Two measurement-harness lessons learned getting F2 to V=1.00:
 
@@ -1717,7 +1717,24 @@ Native + WASM cert8 (`src/test_bravais.c`, `script/rellink/
 bravais-cert.mjs`): cert8a joint record + fringe (recOn==2 128/128,
 V=1.00, resBad=0), cert8b transport-pi inversion, cert8c singlet
 conditioned cert (1.000 vs 0.000), cert8d decoherence kill — all
-PASS on both platforms.
+PASS on both platforms.  The full gate is now **8/8 native + wasm**.
+
+Two review catches closed with cert8d:
+- The original F5/cert8d ran at phi=pi/2 — the fringe's own zero
+  crossing — and the decay-minted bystander never hopped (mass=12,
+  ke=32 -> hop_rate 43450 < 65536): the arm printed ~0.000 while
+  resolving NOTHING.  Fixed per the failure-mode catalog (don't
+  evaluate a control where the intact signal is already zero): now
+  at phi=0 with the bystander-verified resolution asserted.
+- cert6b's "pre-existing miss" had a real cause: the M7 fmix64 seed
+  finalizer un-stratified the BSM draws — the old GF(2)-linear
+  xorshift on consecutive seeds gave chi^2=0.04 artificial
+  uniformity (S_uncond=0.0283); genuine multinomial noise at TR=200
+  puts the 13^4-argmax tail at ~0.25.  TR=200->800 halves sigma_d
+  (now 0.0955 — a clean >3sigma no-signaling gate at the same
+  threshold).  Also closed: bravais_ledger writes 6 columns but
+  every pre-M9 cert declared int64_t[5] — a latent stack overflow,
+  now [6] with the internal column included in every seal sum.
 
 The flat-fringe catch: on a singlet input the single-wing fringe is
 IDENTICALLY flat (rho_A = I/2 on each conditioned branch — tracing

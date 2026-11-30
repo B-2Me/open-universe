@@ -1,11 +1,14 @@
 // bravais-cert.mjs — WASM parity cert for Engine v2.
-// Runs the exact seven gate certs from src/test_bravais.c against the
+// Runs the exact eight gate certs from src/test_bravais.c against the
 // compiled createBravais module: sealed ledger resid=0, 0/1152
 // link-defect geometry, heat-funded demon transient + isothermal
 // control, the decay-minted Bell corridor S_fix=2.8284, the M3
 // contact-exchange mint (spin-0 vs raw vs perpendicular vs dF=-e
-// anti-counterfeit control), and the M4 heralded entanglement swap, and the M5 dynamic Z2 gauge
-// backreaction (write/heal, coboundary, sealed 5-column audit).
+// anti-counterfeit control), the M4 heralded entanglement swap, the
+// M5 dynamic Z2 gauge backreaction (write/heal, coboundary, sealed
+// audit), and the M9 coherent C^8 record (deferred branch-norm
+// collapse, conditioned fringe, transport-phase inversion, singlet
+// conditioned-entanglement cert, environmental decoherence kill).
 //   node script/rellink/bravais-cert.mjs
 import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
@@ -269,7 +272,10 @@ const chshMax = (bi) => {
   const ledger = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
                      + B._bravais_ledger_get(2) + B._bravais_ledger_get(3)
                      + B._bravais_ledger_get(4);
-  const TR = 200;
+  const TR = 800;  // fmix64-era sampling: sigma_d~1/sqrt(TR); at 800
+                   // the <=0.25 herald-blind gate is >3sigma (at 200
+                   // the pre-fmix64 stratified draws masked real
+                   // multinomial noise -> 0.0283 was anomalous)
   const outc = [0, 0, 0, 0];
   let swapped = 0, residBad = 0, nE = 0, adMeet = 0, adMeetBad = 0;
   let smMin = 99, sf3Min = 99;
@@ -520,11 +526,15 @@ const chshMax = (bi) => {
     B._bravais_wset(a, 5, 0); B._bravais_tick(0);   // consult -> rec2
     const rec2 = B._bravais_bond_get(bi, 5) === 2;
     const sgn = B._bravais_bond_get(bi, 4) < 0 ? 1 : -1;
-    if (bystander) {                              // decohering crossing
-      B._bravais_setmass(j2[0], j2[1], j2[2], 32);
-      const b2 = B._bravais_decay(j2[0], j2[1], j2[2], 0);
-      B._bravais_wset(B._bravais_bond_get(b2, 1), 5, 1);
-      B._bravais_tick(0);
+    let resolved = false;
+    if (bystander) {                              // decohering crossing:
+      B._bravais_wset(a, 8, 0);                   // park wing A this tick
+      const by = B._bravais_seed_walker(j2[0], j2[1], j2[2], 1);
+      B._bravais_wset(by, 5, 1);                  // massless unbonded,
+      B._bravais_wset(by, 8, 64);                 // luminal hop on c1
+      B._bravais_tick(0);                         // crosses L1 backwards
+      resolved = B._bravais_bond_get(bi, 5) === 0; // -> resolves rec2
+      B._bravais_wset(a, 8, 256);                 // restore wing A
     }
     if (extraHop) {                               // c0 hop: delta += pi
       B._bravais_wset(a, 5, 0); B._bravais_tick(0);
@@ -533,7 +543,7 @@ const chshMax = (bi) => {
     B._bravais_wset(a, 5, 2); B._bravais_tick(0);   // cross L2 -> consult
     const resid = ldg() - l0;
     return { y: onepointA(bi, AX2) * sgn,
-             bit: B._bravais_bond_get(bi, 4), resid, rec2 };
+             bit: B._bravais_bond_get(bi, 4), resid, rec2, resolved };
   };
   // 8a: deferred coherence + conditioned fringe visibility
   let cnt2 = 0, resBad = 0;
@@ -600,15 +610,19 @@ const chshMax = (bi) => {
   console.log(`cert8c singlet cert: E^2 conditioned=${(qR / 72).toFixed(3)} ` +
     `product=${(q0 / 72).toFixed(3)} |marg|=${(marg / 144).toFixed(3)}  ` +
     `${ok8c ? 'PASS' : 'FAIL'}`);
-  // 8d: environmental decoherence — a bystander crossing kills it
-  let d0 = 0, d1 = 0, dn = 0;
+  // 8d: environmental decoherence — at phi=0 the intact fringe is at
+  // |y|=1 (not pi/2's zero crossing): the bystander must ACTUALLY
+  // resolve the record (recOn==0) and the conditioned readout must
+  // then sit flat ~0 (early consult collapses psi onto n0 perp n2).
+  let d0 = 0, dn = 0, resN = 0;
   for (let r = 0; r < 32; r++) {
-    const t = fringe8(44000 + r, Math.PI / 2, 0, 1, r);
+    const t = fringe8(44000 + r, 0, 0, 1, r);
     d0 += Math.abs(t.y); dn++;
+    if (t.resolved) resN++;
   }
-  const ok8d = dn > 0 && d0 / dn < 0.3;
-  console.log(`cert8d decoherence: bystander |y|=${(d0 / dn).toFixed(3)} ` +
-    `(vs V~1 intact)  ${ok8d ? 'PASS' : 'FAIL'}`);
+  const ok8d = resN === 32 && d0 / dn < 0.3;
+  console.log(`cert8d decoherence: resolved=${resN}/32 |y|=${(d0 / dn).toFixed(3)} ` +
+    `at phi=0 (intact |y|=1)  ${ok8d ? 'PASS' : 'FAIL'}`);
 
   B._bravais_gauge_mode(0, 8);
   if (ok8a && ok8b && ok8c && ok8d) pass++;
