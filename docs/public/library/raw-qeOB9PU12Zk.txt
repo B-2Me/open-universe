@@ -1,0 +1,1067 @@
+Brian Greene — lecture transcript (YouTube qeOB9PU12Zk)
+Topic: electron spin, Dirac's square root, Penrose's zig-zag,
+twistors, chirality. Archived for substrate-mapping analysis
+(see docs/refs/dirac-zigzag.md). Transcript ends mid-sentence at
+40:59 as provided.
+
+[00:00:00] The electron, as far as anyone has been
+[00:00:02] able to determine, has no size at all.
+[00:00:05] Experiments have examined it at
+[00:00:07] distances far smaller than a proton and
+[00:00:09] found no structure, no surface, nothing
+[00:00:12] whatsoever that could turn. And yet it
+[00:00:15] carries angular momentum, the very
+[00:00:17] quantity that measures the spinning of a
+[00:00:19] top in a fixed amount that never
+[00:00:21] changes.
+[00:00:22] When two young Dutch physicists, George
+[00:00:25] Uhlenbeck and Samuel Goudsmit, proposed
+[00:00:28] in 1925 that the electron was spinning,
+[00:00:31] the great Hendrik Lorentz sat down and
+[00:00:33] worked out what that would mean for a
+[00:00:35] small charged ball and found that its
+[00:00:37] surface would have to travel faster than
+[00:00:39] light. Uhlenbeck hurried off to withdraw
+[00:00:42] the paper, only to learn that their
+[00:00:44] professor, Paul Ehrenfest, had already
+[00:00:47] sent it to the journal. It was the most
+[00:00:49] fortunate piece of administrative haste
+[00:00:51] in the history of physics because both
+[00:00:53] things turned out to be true at once.
+[00:00:55] The electron has spin and nothing is
+[00:00:58] spinning.
+[00:00:59] I suspect many of you were told at
+[00:01:01] school that an electron is a little
+[00:01:03] spinning ball. I want to persuade you as
+[00:01:05] gently as I can that it is nothing of
+[00:01:08] the kind and that the truth has rather
+[00:01:10] more to tell us about space than it does
+[00:01:12] about electrons.
+[00:01:13] Ehrenfest, so the story goes, consoled
+[00:01:16] the two young men by remarking that they
+[00:01:18] were both young enough to be able to
+[00:01:20] afford a stupidity. I have always
+[00:01:22] thought that a rather kind thing to say
+[00:01:24] to a young physicist, and I have had
+[00:01:26] occasion to say it to myself more than
+[00:01:28] once at ages when it was no longer
+[00:01:31] strictly true.
+[00:01:32] But I should like to begin a few years
+[00:01:34] earlier with an experiment that
+[00:01:36] discovered spin before anybody knew
+[00:01:38] there was any such thing to be
+[00:01:40] discovered. In Frankfurt in 1922, Otto
+[00:01:43] Stern and Walther Gerlach heated silver
+[00:01:46] in a small oven until atoms of it
+[00:01:49] streamed out through a narrow slit and
+[00:01:51] they sent that thin beam of atoms
+[00:01:53] between the poles of a magnet.
+[00:01:55] It was not an ordinary magnet. Its field
+[00:01:58] was deliberately made much stronger one
+[00:02:01] side than on the other, so that anything
+[00:02:03] passing through it, which behaved like a
+[00:02:05] tiny bar magnet, would be pushed
+[00:02:07] sideways one way or the other according
+[00:02:10] to how that little magnet happened to be
+[00:02:12] tilted.
+[00:02:13] The atoms come out of the oven tilted
+[00:02:15] every which way as you would expect of
+[00:02:18] things boiled off a hot lump of metal,
+[00:02:20] and so the beam ought to have been
+[00:02:22] smeared out into a continuous band.
+[00:02:24] Stern and Gerlach found nothing of the
+[00:02:26] sort, and this is the first place where
+[00:02:28] the story turns rather peculiar.
+[00:02:31] They found two separate marks on their
+[00:02:33] collecting plate and nothing whatever in
+[00:02:35] between. I cannot resist telling you
+[00:02:38] that during their early attempts the
+[00:02:39] deposit of silver was so thin as to be
+[00:02:42] quite invisible and that it seems to
+[00:02:44] have been made visible by Stern's
+[00:02:46] breath.
+[00:02:47] He was a junior academic on a modest
+[00:02:49] salary. He smoked cheap cigars and cheap
+[00:02:52] cigars are full of sulfur, which turned
+[00:02:55] the silver into black silver sulfide.
+[00:02:57] Physics has been helped along by a great
+[00:02:59] many instruments over the centuries. It
+[00:03:02] is a very particular kind of humility to
+[00:03:04] owe one of the deepest discoveries of
+[00:03:06] the 20th century, at least in part, to a
+[00:03:09] bad cigar. There is something else here
+[00:03:11] that is rather instructive about how
+[00:03:13] science actually proceeds.
+[00:03:15] Stern and Gerlach believed they had
+[00:03:17] confirmed a prediction of the old
+[00:03:19] quantum theory of Niels Bohr and Arnold
+[00:03:21] Sommerfeld that the orbits of electrons
+[00:03:24] inside an atom may point only in certain
+[00:03:27] permitted directions, and Gerlach sent
+[00:03:29] Bohr a postcard of the result
+[00:03:31] congratulating him. But a silver atom,
+[00:03:33] as it happens, carries no orbital
+[00:03:36] angular momentum at all. The two marks
+[00:03:38] were made by something no one had yet
+[00:03:40] imagined, the electron's own intrinsic
+[00:03:43] angular momentum. It was the right
+[00:03:45] result obtained for the wrong reason,
+[00:03:48] which happens in physics rather more
+[00:03:49] often than we care to admit.
+[00:03:52] Wolfgang Pauli approached the matter
+[00:03:54] from quite another direction. Trying to
+[00:03:56] make sense of the patterns in atomic
+[00:03:58] spectra, he concluded at the end of 1924
+[00:04:02] that the electron must carry some
+[00:04:04] additional property, which he described
+[00:04:08] with characteristic exactness as a
+[00:04:08] two-valuedness not describable in
+[00:04:11] classical terms. Early in 1925, a young
+[00:04:15] physicist named Ralph Kronig suggested
+[00:04:17] to him that this two-valuedness might be
+[00:04:20] the electron spinning on its axis. Pauli
+[00:04:22] was scornful. Kronig was discouraged,
+[00:04:25] and he never published. A few months
+[00:04:27] later, Uhlenbeck and Goudsmit had the
+[00:04:29] same thought, and you know what became
+[00:04:31] of them.
+[00:04:33] Pauli's skepticism, I should say, was
+[00:04:35] perfectly reasonable. As Lorentz had
+[00:04:37] found, a small charged ball spinning
+[00:04:40] fast enough to carry the electron's
+[00:04:42] angular momentum really would have to
+[00:04:44] break the speed of light. Pauli was
+[00:04:46] right that the picture was wrong, and he
+[00:04:48] was wrong that the idea was wrong. And
+[00:04:51] learning to hold both of those thoughts
+[00:04:53] at once is, I think, the beginning of
+[00:04:55] wisdom in this subject. For if the
+[00:04:57] electron is not a spinning ball, we must
+[00:05:00] ask what precisely has two values. And
+[00:05:03] it is just here that matters become
+[00:05:05] rather more peculiar than Pauli or
+[00:05:08] anyone else in 1925 suspected.
+[00:05:12] Turn the Stern-Gerlach magnet on its
+[00:05:14] side so that it pushes atoms left and
+[00:05:16] right instead of up and down, and you
+[00:05:19] again get two marks, never more and
+[00:05:21] never fewer. Turn it to any angle you
+[00:05:24] please towards the northeast or tilted
+[00:05:27] 40° towards the ceiling, and you still
+[00:05:29] get exactly two.
+[00:05:31] Along whichever direction you choose to
+[00:05:33] ask the question, the electron gives one
+[00:05:35] of two answers, equal in size and
+[00:05:38] opposite in sense. Physicists call this
+[00:05:41] spin one-half because the amount of
+[00:05:43] angular momentum involved is one-half of
+[00:05:46] the natural quantum unit.
+[00:05:48] I shall simply call the two answers up
+[00:05:50] and down with the understanding that up
+[00:05:52] and down mean whatever direction you
+[00:05:54] have chosen to ask about. Now consider a
+[00:05:57] little sequence of experiments, a
+[00:05:59] favorite of the textbooks, whose real
+[00:06:01] equivalents have been carried out many
+[00:06:03] times over.
+[00:06:04] Take only those atoms that went up in a
+[00:06:06] vertical magnet and send them into a
+[00:06:08] second vertical magnet. They all go up
+[00:06:11] again. The electron, so to speak,
+[00:06:13] remembers its answer. Send them instead
+[00:06:15] into a horizontal magnet and half go
+[00:06:18] left and half go right, entirely at
+[00:06:20] random. Finally, take the ones that went
+[00:06:22] right and pass them through a vertical
+[00:06:24] magnet once more. You might expect them
+[00:06:27] all to go up since that is what they did
+[00:06:29] before. They do not. Half go up and half
+[00:06:32] go down. Asking the horizontal question
+[00:06:35] has wiped out the answer to the vertical
+[00:06:37] one as if the electron could hold only
+[00:06:40] one direction in mind at a time.
+[00:06:42] That is a strong hint about what the
+[00:06:44] electron spin state really is.
+[00:06:47] Every possible state of an electron spin
+[00:06:49] turns out to be simply this, definitely
+[00:06:52] up along one particular direction in
+[00:06:54] space and that direction can be any
+[00:06:56] direction at all. So the collection of
+[00:06:58] all possible spin states is nothing
+[00:07:00] other than the collection of all
+[00:07:02] directions, which is to say a sphere.
+[00:07:05] Ask the electron about some other
+[00:07:06] direction at an angle to its own and the
+[00:07:09] chance of getting up is given by a
+[00:07:11] beautifully simple rule. You take half
+[00:07:13] the angle between the two directions,
+[00:07:15] find its cosine and square it. Do please
+[00:07:19] notice the half. If the two directions
+[00:07:21] agree, the chance is one. If they are at
+[00:07:24] right angles, half of 90 degrees is 45
+[00:07:27] and the chance is a half, exactly as we
+[00:07:30] found. If they point in opposite
+[00:07:32] directions, half of 180 is 90. The
+[00:07:36] cosine of 90 degrees is nothing and the
+[00:07:39] chance is nothing.
+[00:07:40] The rule works perfectly and it carries
+[00:07:43] a quiet signature that ought to make us
+[00:07:45] uneasy because it means that the
+[00:07:47] mathematics describing the electron
+[00:07:50] responds to rotation at precisely half
+[00:07:53] the rate at which the rotation itself
+[00:07:55] proceeds.
+[00:07:56] This is where things become genuinely
+[00:07:58] odd.
+[00:07:59] Turn the electron through a complete
+[00:08:01] revolution, 360 degrees, and its
+[00:08:04] mathematical description has turned
+[00:08:06] through only half of
+[00:08:08] For the complex numbers that quantum
+[00:08:09] mechanics is written in, a half turn of
+[00:08:12] that kind means the whole description
+[00:08:14] comes back multiplied by -1.
+[00:08:17] You must turn the electron through a
+[00:08:18] second full revolution, 720°
+[00:08:22] in all, before its description is
+[00:08:24] restored to what it was.
+[00:08:26] One must be rather careful here. If an
+[00:08:28] electron is entirely alone, an overall
+[00:08:31] minus sign changes nothing that could
+[00:08:33] ever be measured, and a skeptic might
+[00:08:36] reasonably say that it is merely an
+[00:08:38] artifact of our bookkeeping. In 1967,
+[00:08:41] two theorists, Yakir Aharonov and
+[00:08:45] Leonard Susskind, argued that it was
+[00:08:47] nothing of the kind and that the sign
+[00:08:49] ought to show itself whenever a rotated
+[00:08:52] particle could be compared with an
+[00:08:53] unrotated version of itself.
+[00:08:56] Eight years later, two teams of
+[00:08:58] experimenters made precisely that
+[00:09:00] comparison. One was Helmut Rauch's group
+[00:09:03] in Vienna, which included a young Anton
+[00:09:05] Zeilinger, who would much later share a
+[00:09:08] Nobel Prize. The other, in the United
+[00:09:10] States, included Samuel Werner. They
+[00:09:13] used neutrons, which carry exactly the
+[00:09:16] same kind of spin as the electron, and
+[00:09:18] an instrument cut from a single flawless
+[00:09:21] crystal of silicon, which split each
+[00:09:23] neutron's wave into two paths and then
+[00:09:26] brought the paths together again. Along
+[00:09:28] one path, the neutrons passed through a
+[00:09:30] magnetic field which turned their spin
+[00:09:33] by an amount the experimenters could
+[00:09:34] adjust.
+[00:09:36] As the turning increased, the
+[00:09:38] interference between the two paths waxed
+[00:09:40] and waned, and the pattern repeated
+[00:09:42] itself not every 360° of turning, but
+[00:09:46] every 720.
+[00:09:48] The minus sign was real.
+[00:09:51] This is the point at which I must ask
+[00:09:53] you to hold on to something solid, if
+[00:09:55] you can still find anything solid.
+[00:09:57] What those experiments measured was not
+[00:10:00] really a property of neutrons. Any
+[00:10:02] particle with spin 1/2 would have done
+[00:10:04] the same, whatever its mass or charge or
+[00:10:07] history. What they measured was a
+[00:10:09] property of turning. The sign flip
+[00:10:11] belongs to rotation itself, and rotation
+[00:10:14] is not something particles do so much as
+[00:10:16] something space permits.
+[00:10:19] Ordinary geometry insists that turning
+[00:10:21] once and turning twice both bring you
+[00:10:23] back to exactly where you began. The
+[00:10:26] electron insists otherwise and the
+[00:10:28] experiment sides with the electron.
+[00:10:31] So let us look as a geometer would at
+[00:10:34] the shape of rotation itself.
+[00:10:36] Every rotation of a rigid body can be
+[00:10:38] described by an axis and an angle,
+[00:10:41] turned so many degrees about such and
+[00:10:43] such a line. Picture a solid ball and
+[00:10:46] let each rotation be represented by a
+[00:10:48] point inside it. The direction from the
+[00:10:50] center of the ball to the point gives
+[00:10:52] the axis and the distance from the
+[00:10:54] center gives the angle.
+[00:10:56] The center itself is no rotation at all.
+[00:10:59] A point a third of the way out towards
+[00:11:01] the North Pole is a turn of 60 degrees
+[00:11:03] about the vertical axis and the surface
+[00:11:06] of the ball is reached when the angle is
+[00:11:08] 180 degrees, a half turn. But a half
+[00:11:11] turn one way about an axis is exactly
+[00:11:14] the same as a half turn the other way.
+[00:11:16] So each point on the surface must be
+[00:11:18] regarded as the same rotation as the
+[00:11:21] point diametrically opposite it. The
+[00:11:23] ball, if you like, has its skin glued to
+[00:11:26] itself, every point to its antipode. You
+[00:11:29] cannot build such a thing in our
+[00:11:31] ordinary three-dimensional space without
+[00:11:33] tearing it.
+[00:11:34] But you can think about it perfectly
+[00:11:36] clearly and it is quite literally the
+[00:11:38] space of all possible rotations.
+[00:11:41] Now follow a single steady rotation
+[00:11:43] about the vertical axis as it grows from
+[00:11:46] nothing to a full turn. You start at the
+[00:11:49] center and travel straight up to the
+[00:11:50] North Pole, which you reach at a half
+[00:11:53] turn.
+[00:11:54] You reappear at the South Pole, since
+[00:11:56] that is the very same point, and travel
+[00:11:58] back up to the center, which you reach
+[00:12:00] at 360 degrees. That is a closed loop.
+[00:12:04] Try to shrink it down to nothing by
+[00:12:06] sliding it about within the ball and you
+[00:12:08] will find that you cannot. Wherever the
+[00:12:11] loop touches the surface, it must leave
+[00:12:13] from one point and re-enter from the
+[00:12:15] point exactly opposite.
+[00:12:17] And however you move those two points
+[00:12:19] about, they remain opposite and can
+[00:12:21] never be brought together. Two full
+[00:12:24] turns are another matter entirely. The
+[00:12:26] loop now crosses the surface twice and
+[00:12:29] the two crossings can be slid around the
+[00:12:31] sphere towards one another until they
+[00:12:33] meet and cancel,
+[00:12:35] after which the whole loop shrinks
+[00:12:36] happily to a point. Here things take a
+[00:12:39] stranger turn. The space of rotations
+[00:12:42] has a twist built into it, rather in the
+[00:12:44] way a Möbius strip has a twist, so that
+[00:12:47] one turn cannot be undone while two
+[00:12:49] turns can. Your own body knows this.
+[00:12:52] Hold a dinner plate flat on your palm
+[00:12:54] and turn it through a full circle,
+[00:12:56] keeping it level, and your arm ends up
+[00:12:58] twisted. Keep turning in the same
+[00:13:00] direction for a second circle and the
+[00:13:02] twist vanishes. Paul Dirac, who was not
+[00:13:05] a man given to theatrical gestures, used
+[00:13:08] to demonstrate the same fact with a pair
+[00:13:10] of scissors tied to a chair with string.
+[00:13:13] Turn the scissors through one full turn
+[00:13:15] and the strings become tangled in a way
+[00:13:17] that no amount of passing them about
+[00:13:19] will undo, so long as the scissors
+[00:13:21] themselves are not turned back. Turn
+[00:13:24] them through two full turns and the
+[00:13:26] tangle can be undone entirely by looping
+[00:13:28] the strings over the scissors, which
+[00:13:30] never move at all. And this is where it
+[00:13:32] becomes rather peculiar. In every case,
+[00:13:36] the scissors end up in exactly the same
+[00:13:38] orientation. What differs is how they
+[00:13:41] are connected to everything else.
+[00:13:43] That, I think, is the most honest
+[00:13:45] picture we have of the electron's minus
+[00:13:47] sign. A particle of spin 1/2 behaves as
+[00:13:50] though its state recorded not merely
+[00:13:52] which way it is facing, but the way in
+[00:13:55] which it is tied by invisible threads to
+[00:13:57] the rest of the universe. One must not
+[00:14:00] take the threads literally. There are no
+[00:14:02] threads, but the mathematics behaves
+[00:14:04] exactly as if there were. In technical
+[00:14:07] language, the electron's state does not
+[00:14:09] live on the space of rotations at all.
+[00:14:11] It lives on a larger space that wraps
+[00:14:13] around the space of
+[00:14:15] twice over, and which mathematicians
+[00:14:17] recognize as a three-dimensional sphere.
+[00:14:20] We see rotations.
+[00:14:22] The electron sees the thing that sits
+[00:14:23] above them.
+[00:14:25] I first understood this properly, I am
+[00:14:27] rather ashamed to say, not at a
+[00:14:29] blackboard, but at a college dinner
+[00:14:31] where I attempted to demonstrate the
+[00:14:33] plate trick with a plate that still had
+[00:14:36] pudding on it. The pudding did not
+[00:14:39] survive. My reputation at that end of
+[00:14:42] the table did not much improve, and for
+[00:14:45] weeks afterwards I could think of
+[00:14:48] nothing except the fact that a rotation
+[00:14:50] is not simply where you end up. It is
+[00:14:52] also how you got there. Some part of the
+[00:14:54] path survives the journey, and the
+[00:14:57] electron is the thing that remembers it.
+[00:14:59] I find it impossible to speak about any
+[00:15:01] of this without thinking of staircases.
+[00:15:03] In 1954, a young Roger Penrose attended
+[00:15:05] the International Congress of
+[00:15:07] Mathematicians in Amsterdam and found
+[00:15:10] his way into an exhibition of the work
+[00:15:12] of the Dutch artist M. C. Escher.
+[00:15:14] He came away so taken with it that he
+[00:15:16] began drawing impossible objects of his
+[00:15:18] own. First, a triangle made of three
+[00:15:21] bars, each corner of which looks
+[00:15:23] perfectly sensible and which nonetheless
+[00:15:25] cannot exist. Then, with his father
+[00:15:27] Lionel, a staircase that climbs forever
+[00:15:29] and arrives back where it began. They
+[00:15:31] published both in 1958 and sent a copy
+[00:15:34] to Escher, who put the staircase into
+[00:15:37] his lithograph ascending and descending,
+[00:15:40] and the triangle into waterfall. The
+[00:15:42] triangle, I should add in fairness, had
+[00:15:45] been drawn independently some decades
+[00:15:47] earlier by the Swedish artist Oscar
+[00:15:50] Reutersvärd.
+[00:15:51] Years later, Penrose showed precisely
+[00:15:53] what makes such a figure impossible,
+[00:15:56] using a branch of mathematics called
+[00:15:58] cohomology.
+[00:15:59] Every local piece of the triangle is
+[00:16:01] entirely consistent. The impossibility
+[00:16:04] lives nowhere in particular. It is a
+[00:16:06] mismatch that appears only when you go
+[00:16:08] all the way round.
+[00:16:10] And here, I am afraid, things become
+[00:16:12] more peculiar still because the
+[00:16:14] electron's minus sign belongs to the
+[00:16:17] same family of mathematical ideas. Every
+[00:16:20] small piece of a rotation is perfectly
+[00:16:22] innocent, and the trouble declares
+[00:16:24] itself only when you go all the way
+[00:16:26] round. The electron is, in a manner of
+[00:16:29] speaking, a particle that can tell when
+[00:16:32] it has climbed Escher's staircase. By
+[00:16:34] 1927, spin had been attached to quantum
+[00:16:38] mechanics, but it had been attached by
+[00:16:40] hand, rather as one might glue a handle
+[00:16:43] onto a teacup. Pauli had shown how to
+[00:16:45] describe it with a pair of numbers
+[00:16:47] instead of one, and it worked, but
+[00:16:50] nobody could say why nature should
+[00:16:52] require it. The man who answered that
+[00:16:54] question was Paul Dirac, and he answered
+[00:16:56] it without ever setting out to.
+[00:16:59] Dirac wanted an equation for the
+[00:17:00] electron that would respect Einstein's
+[00:17:03] special relativity, and he had a firm
+[00:17:05] view for good reasons to do with how
+[00:17:07] probabilities ought to behave, that it
+[00:17:10] should involve only the first rate of
+[00:17:12] change in time, not the second.
+[00:17:14] Relativity ties together an electron's
+[00:17:17] energy, its momentum, and its mass in a
+[00:17:20] relation built from their squares. So
+[00:17:23] Dirac needed, in effect, to take the
+[00:17:25] square root of that relation to find a
+[00:17:28] simple expression which, multiplied by
+[00:17:30] itself, would give back the whole thing
+[00:17:33] exactly. With ordinary numbers, it
+[00:17:35] cannot be done.
+[00:17:37] The cross terms stubbornly refused to
+[00:17:39] cancel. Dirac found in 1928 that it can
+[00:17:43] be done if the quantities in the
+[00:17:45] expression are not numbers at all, but
+[00:17:47] arrays of numbers which give one answer
+[00:17:50] when multiplied in one order and exactly
+[00:17:52] the opposite answer when multiplied in
+[00:17:54] the other.
+[00:17:56] The smallest arrays that would serve
+[00:17:57] were 4x4, and so the electron's wave
+[00:18:00] function had to have four components
+[00:18:02] rather than one.
+[00:18:04] Out of that requirement, entirely
+[00:18:06] unbidden, came spin, the two-valuedness
+[00:18:09] that had so troubled Pauli, complete
+[00:18:11] with exactly the right magnetic strength
+[00:18:14] which Uhlenbeck and Goudsmit had been
+[00:18:15] obliged to put in by hand.
+[00:18:18] But four is twice two, and the equation
+[00:18:20] was offering something more. It allowed
+[00:18:23] electron states of negative energy, and
+[00:18:25] after some years of agonized
+[00:18:27] reinterpretation, Dirac concluded in
+[00:18:29] 1931 that these must stand for a new
+[00:18:32] particle with the electron's mass and
+[00:18:34] the opposite charge. The following year,
+[00:18:37] Carl Anderson found its tracks among the
+[00:18:39] cosmic rays. Antimatter fell out of the
+[00:18:41] same square root that gave us spin, and
+[00:18:44] the tiny departure of the electron's
+[00:18:46] magnetism from Dirac's exact value,
+[00:18:48] explained by Julian Schwinger in 1948,
+[00:18:52] has since been measured and calculated
+[00:18:53] so precisely that the agreement is among
+[00:18:56] the most accurate in all of science.
+[00:18:59] This, to my mind, is where the story
+[00:19:01] becomes truly extraordinary. Dirac did
+[00:19:04] not put spin into his equation. He asked
+[00:19:07] only for an equation that respected the
+[00:19:09] geometry of space and time and behaved
+[00:19:11] sensibly with probabilities, and spin
+[00:19:14] was the price. Relativity does not
+[00:19:17] forbid particles without spin. Such
+[00:19:19] particles exist, but the moment one
+[00:19:21] demands a first-order square root of the
+[00:19:23] geometry of spacetime, the spinor is
+[00:19:26] forced upon one. Spin is not a
+[00:19:28] decoration on the electron. It is what
+[00:19:31] the geometry of spacetime looks like
+[00:19:33] when you insist on taking its square
+[00:19:35] root.
+[00:19:36] And here is a thing that delights me.
+[00:19:38] The mathematics was waiting. In 1913, 15
+[00:19:42] years before Dirac, the French geometer
+[00:19:45] Élie Cartan had come across these
+[00:19:47] objects while classifying the possible
+[00:19:50] kinds of symmetry as a curious family
+[00:19:53] that could not be built out of ordinary
+[00:19:55] vectors.
+[00:19:56] Nobody in physics took the slightest
+[00:19:58] notice, and the very name spinor was
+[00:20:00] coined later by our friend Ehrenfest. I
+[00:20:03] am like Penrose, an unrepentant
+[00:20:05] Platonist in such matters. It seems to
+[00:20:08] me quite an extraordinary thing that a
+[00:20:10] structure found by a pure mathematician
+[00:20:12] pursuing pure mathematics should turn
+[00:20:15] out to be the shape of the electron.
+[00:20:17] Michael Atiyah, one of the great
+[00:20:19] geometers of the last century, once
+[00:20:21] remarked that nobody fully understands
+[00:20:24] that they are in some sense the square
+[00:20:26] root of geometry, and that understanding
+[00:20:29] them might take as long as it took us to
+[00:20:31] understand the square root of minus one.
+[00:20:34] And now for the strangest consequence of
+[00:20:36] all, which happens to be the one you are
+[00:20:38] sitting on. In 1940, Pauli proved within
+[00:20:42] relativistic quantum field theory that
+[00:20:44] particles of half integer spin must obey
+[00:20:47] his exclusion principle. No two
+[00:20:49] identical ones may ever occupy the same
+[00:20:52] state.
+[00:20:53] That single rule is why electrons stack
+[00:20:56] into shells around a nucleus instead of
+[00:20:58] all tumbling into the lowest one, why
+[00:21:00] there is any chemistry at all, and why
+[00:21:02] matter takes up room. In 1967, Freeman
+[00:21:06] Dyson and Andrew Lenard proved that
+[00:21:10] ordinary matter is stable, and the
+[00:21:12] exclusion principle was the
+[00:21:14] indispensable ingredient. Without it, as
+[00:21:16] Dyson showed, bulk matter would not be
+[00:21:18] stable at all.
+[00:21:20] The 720° peculiarity of the electron is,
+[00:21:22] at one remove, the reason this floor
+[00:21:24] holds you up.
+[00:21:26] Richard Feynman, in a lecture he gave in
+[00:21:28] Dirac's memory at Cambridge in 1986,
+[00:21:31] tried to show with a belt why exchanging
+[00:21:34] two identical particles should be
+[00:21:36] connected with turning one of them
+[00:21:38] through a full circle.
+[00:21:40] He had admitted years before in his
+[00:21:43] famous lectures that he could find no
+[00:21:45] simple explanation of this rule and that
+[00:21:47] this probably meant we did not fully
+[00:21:49] understand the principle involved. I
+[00:21:51] take a certain comfort from that. If
+[00:21:53] Feynman could not make it simple, the
+[00:21:55] rest of us may be forgiven for finding
+[00:21:57] it strange.
+[00:21:58] I must now confess to a longstanding
+[00:22:00] eccentricity of my own. As a young
+[00:22:03] researcher, I was taught, as everyone
+[00:22:05] was, that vectors were the honest
+[00:22:07] building blocks of geometry, the arrows
+[00:22:09] from which everything else was made, and
+[00:22:11] that spinors were exotic creatures
+[00:22:13] needed for electrons and best kept in a
+[00:22:15] cage.
+[00:22:17] Over a good many years, I came to
+[00:22:19] believe the opposite. I spent an
+[00:22:21] unreasonable amount of time rewriting
+[00:22:23] calculations that had been done
+[00:22:25] perfectly well with vectors into the
+[00:22:28] language of two spinors, the language
+[00:22:30] Penrose and Wolfgang Rindler set down in
+[00:22:33] their two great volumes, Spinors and
+[00:22:36] Spacetime. Colleagues regarded this as a
+[00:22:39] harmless hobby, rather like keeping
+[00:22:41] bees. I regarded it as the discovery
+[00:22:44] that we had been building the house from
+[00:22:46] the roof downwards. Allow me to show you
+[00:22:49] why with a picture that Penrose and
+[00:22:51] Rindler use. Take a single spinor, which
+[00:22:54] for our purposes is simply a pair of
+[00:22:56] complex numbers. Combine it with its own
+[00:22:59] complex conjugate in the natural way,
+[00:23:01] and out comes a vector in spacetime. And
+[00:23:04] not just any vector, but one pointing
+[00:23:06] along a light ray, along the surface of
+[00:23:08] a light cone. Think of it as a flagpole.
+[00:23:12] But the spinor carries a little more
+[00:23:14] than its pole. It also carries a flag, a
+[00:23:17] half plane attached along the pole and
+[00:23:19] pointing off in some particular
+[00:23:21] direction. Now multiply the spinor by a
+[00:23:23] complex number of unit size, which is to
+[00:23:26] say rotate its phase, and something
+[00:23:28] rather peculiar happens.
+[00:23:31] The pole stays exactly where it is, but
+[00:23:33] the flag swings round, and it swings
+[00:23:35] through twice the angle of the phase.
+[00:23:38] Rotate the phase by 180 degrees, which
+[00:23:41] multiplies the spinor by minus one, and
+[00:23:43] the flag goes all the way round, 360
+[00:23:47] degrees, and returns to precisely where
+[00:23:49] it started. Pole and flag are exactly as
+[00:23:52] they were. The spinor is not. The flag
+[00:23:55] cannot tell the difference. The spinor
+[00:23:57] can. So the vectors of spacetime that
+[00:24:00] point along light rays are quite
+[00:24:02] literally squares of spinors, and every
+[00:24:05] other vector can be assembled out of
+[00:24:07] such light like ones. Spinors are the
+[00:24:09] more primitive objects.
+[00:24:11] The arrows of ordinary geometry are made
+[00:24:14] out of them and not the other way round.
+[00:24:16] And this is where it becomes stranger
+[00:24:18] still because the spinor turns out to be
+[00:24:21] a square root not merely of an arrow,
+[00:24:23] but of a ray of light. Lie on your back
+[00:24:25] in a field on a clear night. The stars
+[00:24:28] appear to be fixed to the inside of a
+[00:24:30] great dome, and each star is simply the
+[00:24:32] direction of a ray of light arriving at
+[00:24:34] your eye. Astronomers call it the
+[00:24:36] celestial sphere. Now, suppose you could
+[00:24:39] rush across that field at nearly the
+[00:24:40] speed of light. The stars would not stay
+[00:24:43] put. They would crowd forwards towards
+[00:24:45] the direction of your motion. And the
+[00:24:47] rule that governs where each one goes is
+[00:24:49] among the most elegant in all of
+[00:24:51] mathematics. Treat the sky as the
+[00:24:53] Riemann sphere, the sphere onto which
+[00:24:56] all the complex numbers can be wrapped.
+[00:24:58] With infinity sitting at the top, and
+[00:25:00] every change of velocity moves the stars
+[00:25:02] about by what mathematicians call a
+[00:25:04] Möbius transformation. Such
+[00:25:07] transformations always carry circles
+[00:25:09] into circles. Penrose noticed in 1959,
+[00:25:13] as did James Terrell independently in
+[00:25:15] the same year, that this means a sphere
+[00:25:17] rushing past you at close to the speed
+[00:25:19] of light would still present a perfectly
+[00:25:22] circular outline, not the flattened
+[00:25:24] shape everyone had assumed for half a
+[00:25:26] century.
+[00:25:27] Set the sky aside and take a single
+[00:25:29] electron. Ask what states of spin it can
+[00:25:32] be in. The answer, as we have seen, is a
+[00:25:35] sphere, one state for each direction.
+[00:25:38] And when you write those states down,
+[00:25:40] they are given by a pair of complex
+[00:25:42] numbers of which only the ratio matters,
+[00:25:45] which is to say a point of the Riemann
+[00:25:47] sphere.
+[00:25:48] Here, I think, is the strangest
+[00:25:50] coincidence in all of physics. It is the
+[00:25:53] same sphere. Turn the electron, and its
+[00:25:56] sphere of states turns exactly as the
+[00:25:58] sky would turn. The heavens over your
+[00:26:00] head and the spin of a single electron
+[00:26:03] are described by one and the same
+[00:26:05] geometrical object.
+[00:26:07] Ettore Majorana, the brilliant young
+[00:26:09] Sicilian who vanished without trace in
+[00:26:12] 1938, showed in 1932 that the spin
+[00:26:16] states of more complicated particles can
+[00:26:18] be pictured as several points scattered
+[00:26:20] on this same sphere. And Penrose has
+[00:26:22] always relished that picture.
+[00:26:24] But it is the simplest case that haunts
+[00:26:26] me. A pair of complex numbers up to
+[00:26:29] scale is a direction in the sky, which
+[00:26:31] is to say a ray of light passing through
+[00:26:34] the place where you stand.
+[00:26:35] Mathematically, the electron's spin
+[00:26:38] state and a light ray through the
+[00:26:40] electron are one and the same kind of
+[00:26:42] object. Penrose has spent more than half
+[00:26:44] a century treating that as a clue rather
+[00:26:47] than a coincidence, and I confess I have
+[00:26:49] never been able to treat it as anything
+[00:26:51] else.
+[00:26:52] To see why Penrose took that clue so
+[00:26:55] seriously, I need to tell you about a
+[00:26:57] road in London. In the autumn of 1964,
+[00:27:01] he was walking with his colleague Ivor
+[00:27:02] Robinson, deep in conversation, and as
+[00:27:05] they crossed a side road, the
+[00:27:07] conversation paused while they attended
+[00:27:09] to the traffic. In that moment, an idea
+[00:27:12] came to him, and then as they resumed
+[00:27:14] talking on the other side, it was gone.
+[00:27:17] Later that day, he found himself in an
+[00:27:19] odd state of elation that he could not
+[00:27:22] account for, and he went back through
+[00:27:24] everything that had happened until he
+[00:27:26] recovered the thought he had had while
+[00:27:28] crossing the road. It was the idea of a
+[00:27:31] trapped surface, a closed surface in
+[00:27:33] spacetime so severely bent by gravity
+[00:27:37] that even the light sent outwards from
+[00:27:39] it is forced to converge.
+[00:27:41] From that idea, using nothing but the
+[00:27:44] geometry of light cones and the way
+[00:27:46] light rays focus, Penrose proved that
+[00:27:49] once a trapped surface forms, spacetime
+[00:27:52] cannot continue smoothly forever.
+[00:27:54] Somewhere there must be a singularity.
+[00:27:57] Stephen Hawking, then a young research
+[00:27:59] student at Cambridge, took up the method
+[00:28:02] and turned it round onto the universe as
+[00:28:04] a whole, and in 1970, the two of them
+[00:28:07] proved that under very general
+[00:28:09] conditions, if Einstein's theory holds
+[00:28:11] all the way back, our universe must have
+[00:28:14] begun in a singularity. More than half a
+[00:28:16] century after the first of those papers,
+[00:28:19] a Nobel Prize recognized the black hole
+[00:28:21] part of the work. Hawking sadly did not
+[00:28:24] live to see it. The two men disagreed
+[00:28:26] about a great deal else and rather
+[00:28:28] enjoyed doing so. When they debated the
+[00:28:31] nature of space and time in Cambridge in
+[00:28:33] 1994,
+[00:28:35] Hawking described himself as a
+[00:28:37] positivist for whom a theory is a model
+[00:28:39] that predicts observations and nothing
+[00:28:42] more, while Penrose was an unrepentant
+[00:28:44] Platonist who believed the mathematics
+[00:28:47] described something real. But on this
+[00:28:49] they agreed. General relativity, the
+[00:28:52] most beautiful theory of space and time
+[00:28:54] we possess, predicts its own breakdown.
+[00:28:57] At a singularity, the picture of
+[00:28:58] spacetime as a smooth continuum of
+[00:29:01] points simply fails.
+[00:29:03] And it is at this point that things
+[00:29:04] become rather peculiar and that I shall
+[00:29:07] put my own cards on the table.
+[00:29:09] From below, the electron tells us that
+[00:29:11] the arrows of space are built from
+[00:29:13] spinors, from square roots of light
+[00:29:16] rays.
+[00:29:17] From above, the singularity theorems
+[00:29:19] tell us that the continuum of points
+[00:29:21] cannot be the final word. I believe
+[00:29:24] these are two halves of a single
+[00:29:25] message.
+[00:29:26] The point, the humble dot with which
+[00:29:28] every geometry lesson begins is not
+[00:29:31] where reality starts. In 1967,
+[00:29:35] Penrose published the first account of
+[00:29:37] what he called twister theory, and its
+[00:29:39] founding idea is exactly this reversal.
+[00:29:43] Take light rays as primary and points as
+[00:29:45] secondary. In the space of twisters, at
+[00:29:48] least in the flat spacetime where the
+[00:29:50] construction is cleanest, an entire
+[00:29:53] light ray, which in spacetime stretches
+[00:29:55] from the infinite past to the infinite
+[00:29:57] future, becomes a single point.
+[00:30:00] And a point of spacetime, the thing we
+[00:30:02] thought most basic of all, becomes a
+[00:30:05] sphere. The sphere of all the light rays
+[00:30:07] passing through it, which is nothing
+[00:30:09] other than that point's own sky. The
+[00:30:12] very Riemann sphere we met a moment ago.
+[00:30:15] A point in this picture is not a thing
+[00:30:17] at all.
+[00:30:18] It is the place where a sphere's worth
+[00:30:20] of light rays happen to cross. Twisters
+[00:30:23] are built out of spinors and the fields
+[00:30:25] of twister theory are written in
+[00:30:27] cohomology, the very branch of
+[00:30:29] mathematics that measures the
+[00:30:31] impossibility of Escher's staircase.
+[00:30:34] I mentioned this partly because I find
+[00:30:36] it delightful and partly because it is
+[00:30:38] true.
+[00:30:39] For decades, Twistor theory was regarded
+[00:30:42] as Penrose's private garden, admired
+[00:30:45] over the wall and seldom entered.
+[00:30:47] Then in 2003, Edward Witten found a deep
+[00:30:50] connection between Twisters and the
+[00:30:52] calculation of how particles scatter.
+[00:30:55] And Andrew Hodges, a long-standing
+[00:30:57] member of Penrose's group in Oxford,
+[00:30:59] later introduced what are now called
+[00:31:01] momentum Twisters.
+[00:31:03] Today, physicists computing what happens
+[00:31:06] when particles collide use Twister
+[00:31:08] variables as a matter of routine.
+[00:31:11] Penrose had tried even before Twisters
+[00:31:14] to build space out of spin alone. Around
+[00:31:16] 1970, he devised what he called spin
+[00:31:19] networks, diagrams of lines labeled only
+[00:31:23] by amounts of spin and joined at nodes
+[00:31:26] with no space anywhere behind them, no
+[00:31:28] distances, no directions, nothing but
+[00:31:31] the arithmetic of combining spins. And
+[00:31:34] this is where things become genuinely
+[00:31:36] uncanny. He showed that when such
+[00:31:38] networks grow large, the probabilities
+[00:31:41] they produce begin to behave exactly as
+[00:31:43] though there were directions and as
+[00:31:45] though those directions met at definite
+[00:31:47] angles in a space of precisely three
+[00:31:49] dimensions. Space, or at least its
+[00:31:52] directions, emerged out of spin.
+[00:31:55] A quarter of a century later, in 1995,
+[00:31:58] Carlo Rovelli and Lee Smolin found that
+[00:32:00] the same spin networks arise naturally
+[00:32:03] as the quantum states of geometry itself
+[00:32:06] in the approach to quantum gravity known
+[00:32:08] as loop quantum gravity and that in that
+[00:32:10] theory, areas and volumes come in
+[00:32:12] separate, indivisible amounts.
+[00:32:15] I must be scrupulous here.
+[00:32:17] None of this has yet been confirmed by
+[00:32:19] experiment and there are very able
+[00:32:21] people who believe that space emerges in
+[00:32:23] quite other ways. But it is a remarkable
+[00:32:26] thing that when people have tried from
+[00:32:28] quite different starting points to say
+[00:32:31] what space is made of, they have so
+[00:32:33] often found themselves writing down
+[00:32:35] spin.
+[00:32:36] There is a feature of spinors I have
+[00:32:38] kept from you until now, and it is the
+[00:32:40] one that troubles me most because it is
+[00:32:43] where the story turns peculiar in an
+[00:32:45] entirely new way. Spiners come in two
+[00:32:48] kinds, which are mirror images of each
+[00:32:50] other, left-handed and right-handed.
+[00:32:53] In Penrose's notation, they are
+[00:32:55] distinguished by a small mark, a prime,
+[00:32:58] and for a long time physicists took it
+[00:33:00] for granted that nature treated the two
+[00:33:02] kinds with perfect even-handedness. Why
+[00:33:05] on earth should the laws of physics care
+[00:33:07] about the difference between a thing and
+[00:33:09] its reflection?
+[00:33:11] In 1956,
+[00:33:12] Tsung-Dao Lee and Chen Ning Yang pointed
+[00:33:15] out that nobody had actually checked
+[00:33:17] this for the weak force, the force
+[00:33:19] responsible for certain kinds of
+[00:33:20] radioactive decay. Chien-Shiung Wu
+[00:33:23] checked it. Working with colleagues at
+[00:33:25] the National Bureau of Standards in
+[00:33:27] Washington, she cooled radioactive
+[00:33:30] cobalt to a small fraction of a degree
+[00:33:32] above absolute zero, lined up the spins
+[00:33:35] of its nuclei with a magnetic field and
+[00:33:37] watched which way the electrons from
+[00:33:39] their decay flew out. They flew out
+[00:33:42] preferentially in one direction opposite
+[00:33:44] to the nuclear spin. Nature, at least in
+[00:33:47] its weak interactions, could tell left
+[00:33:50] from right.
+[00:33:51] Pauli, hearing of the proposal, wrote to
+[00:33:54] a friend that he did not believe the
+[00:33:56] Lord was a weak left-hander and that he
+[00:33:58] was ready to bet a very large sum that
+[00:34:01] the experiment would come out
+[00:34:02] symmetrical.
+[00:34:04] Within days he learned the result and he
+[00:34:06] wrote again shortly afterwards, rather
+[00:34:09] relieved that he had never actually
+[00:34:10] placed the bet, which would have cost
+[00:34:12] him money he could not afford, whereas
+[00:34:15] he had merely made a fool of himself,
+[00:34:17] which he thought he could afford.
+[00:34:19] I have always admired that letter.
+[00:34:21] It is the sound of a great physicist
+[00:34:23] being corrected by nature and having the
+[00:34:25] grace to enjoy it. The part of the weak
+[00:34:28] force carried by the W particles, it
+[00:34:30] turns out, acts only on left-handed
+[00:34:33] matter, and this brings me to a picture
+[00:34:35] of the electron that Penrose drew in the
+[00:34:37] Road to Reality, and which I find almost
+[00:34:40] unbearably beautiful.
+[00:34:42] Dirac's equation for a massive electron
+[00:34:44] can be rewritten as two equations for
+[00:34:46] two massless particles, one left-handed
+[00:34:49] and one right-handed, coupled together
+[00:34:51] by the electron's mass. Penrose calls
+[00:34:53] them the zig and the zag. Being
+[00:34:56] massless, each travels at the speed of
+[00:34:58] light. The electron in this picture is a
+[00:35:01] continual exchange between the two. The
+[00:35:03] zig becomes the zag, the zag becomes the
+[00:35:06] zig, and the electron's own slower, more
+[00:35:09] stately progress through the world is
+[00:35:11] the average of an endless flickering at
+[00:35:13] the speed of light.
+[00:35:14] In our modern theory, the coupling
+[00:35:16] between zig and zag is supplied by the
+[00:35:18] Higgs field, and only the zig is touched
+[00:35:21] by the W. Now, this is where things
+[00:35:23] become rather peculiar, and I would ask
+[00:35:25] you to sit with it for a moment. In
+[00:35:27] Penrose's picture, an electron at rest
+[00:35:30] on this table is not still. It is made
+[00:35:33] of two halves, each moving at the speed
+[00:35:36] of light, each a spiner, each a square
+[00:35:39] root of a ray of light, forever turning
+[00:35:42] into the other. Nothing in the electron
+[00:35:44] is spinning, as we said at the very
+[00:35:46] beginning, but nothing in it is standing
+[00:35:49] still either.
+[00:35:50] The handedness runs deeper still.
+[00:35:53] Twister theory itself turned out to be
+[00:35:55] lopsided. Its natural constructions
+[00:35:57] describe left-handed fields beautifully
+[00:36:00] and right-handed ones only with great
+[00:36:02] awkwardness. Penrose named this the
+[00:36:04] googly problem after the delivery in
+[00:36:07] cricket in which the bowler sends the
+[00:36:09] ball spinning the opposite way to the
+[00:36:10] one his arm action suggests.
+[00:36:13] It resisted him for nearly 40 years.
+[00:36:16] Then, in the spring of 2013, while he
+[00:36:19] was waiting in Buckingham Palace for the
+[00:36:21] annual luncheon of the Order of Merit, a
+[00:36:23] brief conversation with Michael Atiyah
+[00:36:25] set him on a new path, which he named
+[00:36:28] with characteristic whimsy palatial
+[00:36:30] twister theory.
+[00:36:31] Whether it succeeds, nobody yet knows. I
+[00:36:34] want to be honest with you about how
+[00:36:36] much remains unknown because it would be
+[00:36:39] a poor sort of lecture that pretended
+[00:36:41] otherwise. I do not know why nature
+[00:36:43] should prefer one hand to the other.
+[00:36:45] Nobody does. And there is a deeper
+[00:36:48] mystery still sitting inside the very
+[00:36:50] first experiment I described to you this
+[00:36:52] evening.
+[00:36:53] Send an electron whose spin points east
+[00:36:56] into a magnet that asks about up and
+[00:36:59] down. It arrives either up or down.
+[00:37:02] Quantum mechanics tells you the odds
+[00:37:04] with exquisite precision, a half each in
+[00:37:07] this case, and it tells you nothing
+[00:37:09] whatsoever about which will actually
+[00:37:11] happen or why or at what moment the
+[00:37:14] matter is settled. The standard theory
+[00:37:16] handles this by decree. At the moment of
+[00:37:19] measurement, the description simply
+[00:37:21] jumps.
+[00:37:22] I have never found that satisfactory,
+[00:37:25] and neither has Penrose.
+[00:37:27] Since 1996,
+[00:37:29] he has argued that gravity itself does
+[00:37:31] the deciding, that a superposition of
+[00:37:34] two different arrangements of matter
+[00:37:36] amounts to a superposition of two
+[00:37:38] different geometries of spacetime and
+[00:37:40] that nature will not tolerate such a
+[00:37:42] thing for long. It is a bold idea, and
+[00:37:45] it can be tested. In 2020, an experiment
+[00:37:49] deep beneath the Gran Sasso mountains in
+[00:37:51] Italy ruled out its simplest
+[00:37:53] parameter-free version, though other
+[00:37:55] versions survive. The question is wide
+[00:37:58] open, and I will tell you plainly that
+[00:38:00] it keeps me awake at night. I suspect
+[00:38:02] the answer will involve the same
+[00:38:04] geometry we have been discussing all
+[00:38:06] evening.
+[00:38:07] But a suspicion is not a theorem, and I
+[00:38:09] have lived long enough to know the
+[00:38:11] difference. I want to draw these threads
+[00:38:14] together, if you will forgive the word,
+[00:38:16] along a ray of light. No time passes at
+[00:38:19] all. That is not poetry. It is the
+[00:38:21] geometry of the light cone in which the
+[00:38:24] interval measured along a light ray is
+[00:38:26] exactly zero. A photon that left a
+[00:38:29] distant galaxy 10 billion years ago and
+[00:38:31] arrives in your eye tonight has, in so
+[00:38:34] far as it can be said to experience
+[00:38:36] anything, experienced no time
+[00:38:38] whatsoever. Light carries no clock.
+[00:38:41] Penrose has pointed out something very
+[00:38:43] simple about clocks. To keep time, you
+[00:38:46] need mass.
+[00:38:47] Put Einstein's relation between energy
+[00:38:49] and mass together with Planck's relation
+[00:38:51] between energy and frequency, and every
+[00:38:54] particle with mass acquires a natural
+[00:38:56] rhythm, a frequency fixed by its mass.
+[00:38:59] For the electron, that rhythm is a
+[00:39:01] little over a hundred billion billion
+[00:39:03] beats a second. Massless things have no
+[00:39:06] such rhythm.
+[00:39:07] A universe containing only light would
+[00:39:10] have no way of telling the time, and
+[00:39:12] Penrose has built an entire cosmology on
+[00:39:15] that observation.
+[00:39:16] Now set that beside the zig and the zag.
+[00:39:19] If Penrose's picture is right, the
+[00:39:21] electron's mass is precisely the
+[00:39:23] coupling that turns one light speed half
+[00:39:25] into the other.
+[00:39:27] So the electron's ticking and its
+[00:39:29] zigzagging are one and the same thing.
+[00:39:31] Its clock is made of two things for
+[00:39:33] which no time passes, endlessly
+[00:39:36] exchanging places. It seems to me quite
+[00:39:39] an extraordinary thing that the first
+[00:39:41] clock in the universe should be
+[00:39:43] assembled out of timeless parts.
+[00:39:45] So let me ask you, at the last, to step
+[00:39:48] back far enough to see the whole thing
+[00:39:50] at once. In the Twistor picture, every
+[00:39:53] light ray is a single point, and a ray
+[00:39:55] that crosses the entire universe from
+[00:39:58] its first moments to its last is still
+[00:40:00] just one point.
+[00:40:02] The complete history of all the light
+[00:40:04] there has ever been and ever will be
+[00:40:06] lies there all at once, a single fixed
+[00:40:09] shape with no before and no after
+[00:40:12] anywhere in it. Somewhere in that shape
+[00:40:15] is the ray that left a star a thousand
+[00:40:18] years ago and ended tonight in your eye.
+[00:40:21] Somewhere in it are the light rays whose
+[00:40:23] square roots make up every electron in
+[00:40:25] your body.
+[00:40:27] We began this evening with a particle
+[00:40:28] that has spin, although nothing in it
+[00:40:30] turns. We found that it can tell the
+[00:40:33] difference between turning once and
+[00:40:35] turning twice, which our ordinary
+[00:40:37] picture of space cannot.
+[00:40:39] We found that its states form the sphere
+[00:40:41] of the sky, that its mathematics is a
+[00:40:44] square root of light, that its stillness
+[00:40:46] is a flicker between two halves moving
+[00:40:48] at the speed of light, and that out of
+[00:40:50] that flicker comes mass, and out of mass
+[00:40:52] comes the possibility of a clock, which
+[00:40:55] leaves me with a question I cannot
+[00:40:57] answer and which I should like to leave
+[00:40:59] with you. If space is woven,

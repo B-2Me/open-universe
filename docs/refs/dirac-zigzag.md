@@ -1,0 +1,132 @@
+# Dirac's Zig-Zag — the Two-Halves Bridge
+
+*Video transcript (YouTube qeOB9PU12Zk, Brian Greene lecture) — spin
+from Stern–Gerlach through Dirac's square root to Penrose's zig-zag,
+twistors, and chirality. Source archived at
+[/library/raw-qeOB9PU12Zk.txt](/library/raw-qeOB9PU12Zk.txt).
+Companion to [/refs/electron-spin](/refs/electron-spin).*
+
+**Status: REVISED after external review.** The first draft of this
+page claimed `bondTab`'s C⁴ pair spinor was the substrate's Dirac
+"array of four values" and proposed demoting it from Paper III's
+axiomatic floor. **Review killed that claim** — the identification
+fails on representation theory, and `bondTab` was never demotable
+anyway (Paper II's factorizability wall is *why* it exists). What
+survives — and what the review located — is that the substrate's
+genuine single-particle `C² ⊕ C²` bispinor already lives in the
+rel-link-14 gauged wave sector, and the zig-zag cert is real and
+buildable there. The prototype below has been run; numbers are
+measured.
+
+## Post-mortem: the failed identification
+
+`bondTab` `psi` is `C²_A ⊗ C²_B` — a **two-particle** Hilbert space.
+Under a simultaneous rotation `g ∈ 2O` it transforms as
+`U₆(g) ⊗ U₆(g)`, so the central `2π` element `−e` acts as
+`(−I₂) ⊗ (−I₂) = +I₄`: every state in `bondTab` is `2π`-periodic —
+a **boson** (`Γ₆ ⊗ Γ₆ = Γ₁ ⊕ Γ₄`, spin-0 ⊕ spin-1). A Dirac electron
+transforms as `Γ₆ ⊕ Γ₆` — `−I₄` under `2π`, `4π`-periodic fermion.
+Matching `2×2 = 2+2 = 4` was numerology.
+
+Consequences, stated plainly:
+
+- The singlet `|Ψ⁻⟩` is a spin-0 scalar (findings Cell B verified
+  this to `2.5e-14`) — it is the *two-particle* way of writing
+  "one thing," not a one-particle four-component object.
+- `√SWAP`/`swap_contact` is isotropic `σ·σ` exchange — diagonal on
+  the singlet (−1) and triplet (+1) sectors. It never mixes two
+  spin-½ blocks, so it is **not** the Weyl mass operator.
+- `bondTab` **stays on Paper III's floor.** Paper II §2.5/§3.2
+  proved per-site registers factorize (S ≤ 2); a two-particle
+  entangled state cannot be hosted in any per-site `NodeState`
+  field. The floor was never attackable from this direction.
+
+## The correct object: the rel-link-14 parity bispinor
+
+`script/rellink/rel-link-14.mjs` promotes each site's wave to
+
+    Psi_x = (psi_g, psi_u) ∈ C² ⊕ C²   — a real-8 bispinor per site
+
+with edge hops `U₆(g_c) ⊗ I₂` on vacuum links and `U₆(g_c) ⊗ τ_x`
+on defect cuts. The `τ_x` term is literally the chiral-basis Dirac
+mass matrix `γ⁰` — off-diagonal mixing of two `C²` blocks. This is
+the single-particle object the synthesis needed, and it was already
+instrumented (Cell B: Z₂ seam flux; Cell C: parity-resolved R/T).
+
+## The measured prototype: 1D checkerboard
+
+`script/rellink/dirac-checkerboard.mjs` — sites carry `(L,R) ∈ C²`;
+per tick, coin `M(μ) = exp(−iμτ_x)` (the defect operator as uniform
+mixing), then `L` hops `x−1`, `R` hops `x+1` at `v=1`. Dispersion
+is exact: `cos ω = cos μ cos k`, continuum `ω = ±√(k² + μ²)` —
+**mass = mixing rate**, with no `mass` register anywhere.
+
+| test | measured | predicted | verdict |
+|---|---|---|---|
+| v_g(k,μ) packet drift, 12 points | e.g. `0.9678` at (0.1, 0.4) | `cos μ sin k / sin ω = 0.9684` | PASS (~2–5%) |
+| rest-frame clock, FFT of `n_L/n` | `0.1990` / `0.5969` | `2μ` = `0.2000` / `0.6000` | PASS (bin-res.) |
+| incoherent control (`p=sin²μ` flips) | `⟨x²⟩/t` ≈ const (7–10) | diffusion | PASS — coherent phase is the carrier |
+| coherent spread, same μ | `σ/t` ≈ `0.25` const | ballistic | PASS |
+| emergent light cone | `max|v_g|` = `cos μ` to 4 decimals | `cos μ` | PASS |
+
+Two physical notes the run surfaced:
+
+- A localized pure-`L` packet shows steady subluminal ballistic
+  drift (`v̄(k) = −v_g(k)²`, even in `k`, so the `±k` tails don't
+  cancel — pure-`L` carries nonzero initial momentum; measured 57
+  sites/600 ticks at `μ=0.1` ≈ `−⟨k²⟩/μ²`). A zero-drift packet
+  requires a balanced `L/R` superposition like `(1,1)/√2`.
+- The `k=0` uniform state is the exact rest frame:
+  `n_L/n = cos²(μt)` identically — the electron's clock built from
+  two `v=1` halves exchanging, Penrose's sentence made literal.
+
+## The map, revised
+
+| Greene/Penrose object | substrate object | status |
+|---|---|---|
+| Dirac 4-spinor `= C²_L ⊕ C²_R` | rel-link-14 `Psi_x = (psi_g, psi_u)` per site | **structural** |
+| `γ⁰` mass mixing | `τ_x` on defect cuts | **measured** (rel-link-14) |
+| massless halves at `v=c` | `L→x−1`, `R→x+1` at `v=1` always | **measured** (checkerboard) |
+| mass = coupling flipping zig→zag | `μ` mixing rate → gap `2μ`, cone cap `cos μ` | **measured** (checkerboard) |
+| electron's stately progress = flicker avg | `v_g = cos μ sin k/sin ω < 1` | **measured** (checkerboard) |
+| electron's clock = its zigzag | `n_L/n = cos²(μt)`, freq `2μ` | **measured** (checkerboard) |
+| L/R Weyl chirality | `g`/`u` parity | **metaphor** — see below |
+| `bondTab` C⁴ = Dirac 4-array | `C²_A ⊗ C²_B`, bosonic `Γ₁⊕Γ₄` | **FAILED** — post-mortem above |
+| bondTab demoted from floor | Paper II wall: per-site S ≤ 2 | **withdrawn** |
+
+## What remains open
+
+- **μ is still authored.** The coin `exp(−iμτ_x)` is a parameter,
+  as authored as bravais's `mass` register — the win is that the
+  *kinematics* (dispersion, cone, clock) now follow from a
+  mechanism rather than a formula. Deriving `μ` from exchange
+  geometry is the real remaining move.
+- **Chirality is still a label.** `g`/`u` is central
+  (`PE = (e,u)` commutes with everything; vison holonomy measured
+  achiral). Real chirality needs a Weyl hop term —
+  `τ_z ⊗ (n̂·σ)` with opposite momentum signs on the two blocks —
+  at which point Nielsen–Ninomiya says the doublers arrive too:
+  that's a feature for a Dirac fermion, and it predicts the
+  species count.
+- **The FCC version.** 1D is proved; the 3D analog is the Dirac
+  hop on the 12-channel graph — the natural home is the
+  `Psi_x` sector with block-dependent channel weights. Going
+  1D→3D also swaps rel-link-14's second-order leapfrog update
+  for a first-order split-step (quantum-walk) update alongside
+  the Weyl hop.
+- **Paper III stands.** `bondTab` keeps its floor status; the
+  authored `C⁴` pair spinor is untouched by everything above.
+
+## Substrate mappings (moore26)
+
+The revised path back is *through the wave sector, not the bond
+sector* — and it's cleaner than the original claim: the Dirac
+bispinor is a **single-particle per-site register**, exactly the
+kind of object a bipartite `NodeState` can host. The odd/even map
+(odd = being registers, even = doing/transaction records) can carry
+`(psi_g, psi_u)` on the being sublattice while the doing lattice
+carries the exchange transactions — where Paper II's wall blocked
+`bondTab` forever, the bispinor passes. The flicker-as-clock line
+also survives: a bound, internally-exchanging site is where
+`localTime` should accumulate — provided `localTime` is upgraded
+from work-odometer to zig-zag counter.

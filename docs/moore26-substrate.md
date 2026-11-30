@@ -88,6 +88,8 @@ under `qParAsym`. What remains open is the *neutrino sector itself*
 — a light, weakly-coupled remnant species.
 [Transcript](/refs/visualizing-the-neutrino)
 
+<iframe src="https://www.youtube.com/embed/mAClw7r3ETc" title="Visualizing the Neutrino" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+
 ## Reference measurements
 
 External experiments whose measured laws anchor substrate observables:
@@ -115,7 +117,17 @@ two lines, the anomalous Zeeman/Landé-g splittings, the spinning ball
 chosen, it was forced by exact P²=e on links, the same structural
 pressure that forced Dirac's two-component wave. The species-gated
 demon cut is a working Stern–Gerlach analog; the Rauch–Werner analog
-(vison-loop holonomy) is the proposed experiment.
+(vison-loop holonomy, `holonomy.mjs`) is measured — parity-sheet flip
+per vison lap, restored at two laps: the double cover, dynamically.
 [Transcript + substrate mappings](/refs/electron-spin)
 
-<iframe src="https://www.youtube.com/embed/mAClw7r3ETc" title="Visualizing the Neutrino" frameborder="0" allow="accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
+**Dirac's zig-zag — the two-halves bridge.** Greene's lecture carries
+spin past Stern–Gerlach to Penrose's zig/zag: the massive electron as
+two massless `C²` halves exchanging at light speed, mass = coupling,
+the flicker = the clock. The substrate's Dirac bispinor is the
+rel-link-14 parity wave `(psi_g, psi_u) ∈ C²⊕C²` — *not* `bondTab`
+(the ⊗ pair state is bosonic; the synthesis's first draft failed on
+representation theory). The 1D checkerboard prototype measures the
+checkerboard→Dirac dispersion, the `2μ` rest-frame clock, and the
+coherent/incoherent split.
+[Transcript + substrate mappings](/refs/dirac-zigzag)
