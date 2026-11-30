@@ -462,5 +462,157 @@ const chshMax = (bi) => {
   if (ok7a && ok7b && ok7c && ok7d) pass++;
 }
 
-console.log(`\n=== ${pass}/7 certs PASS (wasm) ===`);
-process.exit(pass === 7 ? 0 : 1);
+// ================= cert 8: M9 coherent C^8 branch-shadow record =====
+// A pending S-G record stores the joint bond|link state psi8 =
+// (P+ psi|0>, P- psi|1>): Born = branch-norm sampling, u6 transport
+// adds +-pi of relative phase per hop on the record axis,
+// bravais_link_rotate waveplates the (branch0,branch1) pair, and any
+// crossing of the record link resolves it — environmental decoherence
+// as live dynamics.  Gates: deferred coherence, full-visibility
+// conditioned fringe, exact pi transport inversion, singlet
+// conditioned-entanglement cert, bystander decoherence kill, resid=0.
+{
+  const S2 = 0.70710678, AX2 = [0, -S2, S2];
+  const E8 = [[1,1,0],[-1,-1,0],[1,-1,0],[-1,1,0],
+              [1,0,1],[-1,0,-1],[1,0,-1],[-1,0,1],
+              [0,1,1],[0,-1,-1],[0,1,-1],[0,-1,1]];
+  const ldg = () => B._bravais_ledger_get(0) * 8 + B._bravais_ledger_get(1)
+                  + B._bravais_ledger_get(2) + B._bravais_ledger_get(3)
+                  + B._bravais_ledger_get(4) + B._bravais_ledger_get(5);
+  const psiOf = (bi) => [0,1,2,3,4,5,6,7].map(i => B._bravais_bond_psi(bi, i));
+  const onepointA = (bi, n) => {
+    const p = psiOf(bi);
+    const cx = (a, b) => p[2*a]*p[2*b] + p[2*a+1]*p[2*b+1];
+    const ci = (a, b) => p[2*a]*p[2*b+1] - p[2*a+1]*p[2*b];
+    const sx = 2 * (cx(0, 2) + cx(1, 3));
+    const sy = 2 * (ci(0, 2) + ci(1, 3));
+    const sz = (p[0]**2 + p[1]**2 + p[2]**2 + p[3]**2)
+             - (p[4]**2 + p[5]**2 + p[6]**2 + p[7]**2);
+    return n[0]*sx + n[1]*sy + n[2]*sz;
+  };
+  // one fringe trial: prep(S,c2) -> L1(j1,c0) -> [extra c0 hop] ->
+  // rotate(pi/2,phi) -> L2(c2).  wing B parked inertially (ke=0 ->
+  // hop_rate==0) so it can't back-cross its own mint and pre-resolve.
+  // The site must VARY across trials: the apparatus-roll hash is
+  // seeded by the record link, so a fixed site gives a constant roll
+  // (correct determinism, wrong ensemble).
+  // returns {y, bit, resid, rec2}  (y = <sigma_n2>_A * sign(-zE_rec1))
+  const S8 = [];
+  for (let x = 4; x <= 12; x++) for (let y = 4; y <= 12; y++)
+    for (let z = 4; z <= 12; z += 4)
+      if (((x + y + z) & 1) === 0) S8.push([x, y, z]);
+  const fringe8 = (seed, phi, extraHop, bystander, siteIdx) => {
+    const [x, y, z] = S8[siteIdx % S8.length];
+    B._bravais_init(N, N, N, seed);
+    B._bravais_gauge_mode(9, 8);
+    const j1 = [x + 1, y - 1, z], j2 = [x + 2, y, z], j3 = [x + 3, y + 1, z];
+    B._bravais_link_flip(x, y, z, 2);          // prep analyzer n2
+    B._bravais_link_flip(j1[0], j1[1], j1[2], 0);  // L1 n0
+    const l2 = extraHop ? j3 : j2;
+    B._bravais_link_flip(l2[0], l2[1], l2[2], 2);  // L2 n2
+    B._bravais_setmass(x, y, z, 32);
+    const bi = B._bravais_decay(x, y, z, 0);
+    const a = B._bravais_bond_get(bi, 1), bb = B._bravais_bond_get(bi, 2);
+    B._bravais_wset(bb, 8, 0);                 // park wing B
+    B._bravais_wset(a, 6, 0); B._bravais_wset(a, 8, 256);
+    const l0 = ldg();
+    B._bravais_wset(a, 5, 2); B._bravais_tick(0);   // cross prep -> rec1
+    B._bravais_wset(a, 5, 0); B._bravais_tick(0);   // consult -> rec2
+    const rec2 = B._bravais_bond_get(bi, 5) === 2;
+    const sgn = B._bravais_bond_get(bi, 4) < 0 ? 1 : -1;
+    if (bystander) {                              // decohering crossing
+      B._bravais_setmass(j2[0], j2[1], j2[2], 32);
+      const b2 = B._bravais_decay(j2[0], j2[1], j2[2], 0);
+      B._bravais_wset(B._bravais_bond_get(b2, 1), 5, 1);
+      B._bravais_tick(0);
+    }
+    if (extraHop) {                               // c0 hop: delta += pi
+      B._bravais_wset(a, 5, 0); B._bravais_tick(0);
+    }
+    B._bravais_link_rotate(bi, Math.PI / 2, phi);
+    B._bravais_wset(a, 5, 2); B._bravais_tick(0);   // cross L2 -> consult
+    const resid = ldg() - l0;
+    return { y: onepointA(bi, AX2) * sgn,
+             bit: B._bravais_bond_get(bi, 4), resid, rec2 };
+  };
+  // 8a: deferred coherence + conditioned fringe visibility
+  let cnt2 = 0, resBad = 0;
+  const y0 = [0, 0, 0, 0], y1 = [0, 0, 0, 0], n0 = [0, 0, 0, 0],
+        n1 = [0, 0, 0, 0], unc = [0, 0, 0, 0];
+  for (let ph = 0; ph < 4; ph++) for (let r = 0; r < 32; r++) {
+    const t = fringe8(41000 + ph * 1000 + r, ph * Math.PI / 2, 0, 0,
+                      ph * 32 + r);
+    if (t.rec2) cnt2++;
+    if (t.resid !== 0) resBad++;
+    unc[ph] += t.y;
+    if (t.bit < 0) { y0[ph] += t.y; n0[ph]++; }
+    else if (t.bit > 0) { y1[ph] += t.y; n1[ph]++; }
+  }
+  const m0 = y0.map((v, i) => v / (n0[i] || 1)),
+        m1 = y1.map((v, i) => v / (n1[i] || 1));
+  const vis = (Math.abs(m0[0]) + Math.abs(m0[2])) / 2;
+  const ok8a = cnt2 === 128 && resBad === 0 && vis > 0.9
+            && m0[0] * m1[0] < 0 && m0[0] * m0[2] < 0
+            && Math.abs(m0[1]) < 0.3 && Math.abs(m0[3]) < 0.3;
+  console.log(`cert8a joint record: recOn==2 ${cnt2}/128 resBad=${resBad}  ` +
+    `fringe y|bit0=[${m0.map(v => v.toFixed(2))}]  y|bit1@0=${m1[0].toFixed(2)} ` +
+    `V=${vis.toFixed(2)}  ${ok8a ? 'PASS' : 'FAIL'}`);
+  // 8b: transport-phase inversion — one clean c0 hop flips the fringe
+  let inv0 = 0, inv1 = 0, ni0 = 0, ni1 = 0;
+  for (let r = 0; r < 32; r++) {
+    const t = fringe8(42000 + r, 0, 1, 0, r);
+    if (t.bit < 0) { inv0 += t.y; ni0++; } else if (t.bit > 0) { inv1 += t.y; ni1++; }
+  }
+  const mi0 = inv0 / (ni0 || 1), mi1 = inv1 / (ni1 || 1);
+  const ok8b = mi0 * m0[0] < 0 && Math.abs(mi0) > 0.9 && mi1 * m1[0] < 0;
+  console.log(`cert8b transport pi: +1 c0 hop -> y|bit0=${mi0.toFixed(2)} ` +
+    `(vs ${m0[0].toFixed(2)})  y|bit1=${mi1.toFixed(2)} (vs ${m1[0].toFixed(2)})  ` +
+    `${ok8b ? 'PASS' : 'FAIL'}`);
+  // 8c: singlet conditioned entanglement — rotate(pi/2) recovers ~1
+  // vs theta=0 product records ~0; single-wing marginal flat.
+  let qR = 0, q0 = 0, marg = 0;
+  for (const [theta, acc] of [[0, 'q0'], [Math.PI / 2, 'qR']]) {
+    for (const phi of [0, Math.PI / 3, 2 * Math.PI / 3]) {
+      for (let r = 0; r < 24; r++) {
+        const [x, y, z] = S8[(Math.round(theta * 1000)
+                          + Math.round(phi * 100) + r) % S8.length];
+        B._bravais_init(N, N, N, 43000 + Math.round(theta * 1000)
+                        + Math.round(phi * 100) + r);
+        B._bravais_gauge_mode(9, 8);
+        B._bravais_link_flip(x, y, z, 0);              // L1
+        B._bravais_link_flip(x + 1, y + 1, z, 2);      // L2
+        B._bravais_setmass(x, y, z, 32);
+        const bi = B._bravais_decay(x, y, z, 0);
+        const a = B._bravais_bond_get(bi, 1);
+        B._bravais_wset(B._bravais_bond_get(bi, 2), 8, 0);
+        B._bravais_wset(a, 6, 0); B._bravais_wset(a, 8, 256);
+        B._bravais_wset(a, 5, 0); B._bravais_tick(0);  // write rec1
+        B._bravais_link_rotate(bi, theta, phi);
+        B._bravais_wset(a, 5, 2); B._bravais_tick(0);  // consult
+        const e00 = B._bravais_Eab(bi, 0, 0), e08 = B._bravais_Eab(bi, 0, 8);
+        if (acc === 'qR') qR += e00 * e00 + e08 * e08;
+        else q0 += e00 * e00 + e08 * e08;
+        marg += Math.abs(onepointA(bi, AX2));
+      }
+    }
+  }
+  const ok8c = qR / 72 > 0.8 && q0 / 72 < 0.2 && marg / 144 < 0.2;
+  console.log(`cert8c singlet cert: E^2 conditioned=${(qR / 72).toFixed(3)} ` +
+    `product=${(q0 / 72).toFixed(3)} |marg|=${(marg / 144).toFixed(3)}  ` +
+    `${ok8c ? 'PASS' : 'FAIL'}`);
+  // 8d: environmental decoherence — a bystander crossing kills it
+  let d0 = 0, d1 = 0, dn = 0;
+  for (let r = 0; r < 32; r++) {
+    const t = fringe8(44000 + r, Math.PI / 2, 0, 1, r);
+    d0 += Math.abs(t.y); dn++;
+  }
+  const ok8d = dn > 0 && d0 / dn < 0.3;
+  console.log(`cert8d decoherence: bystander |y|=${(d0 / dn).toFixed(3)} ` +
+    `(vs V~1 intact)  ${ok8d ? 'PASS' : 'FAIL'}`);
+
+  B._bravais_gauge_mode(0, 8);
+  if (ok8a && ok8b && ok8c && ok8d) pass++;
+}
+
+console.log(`\n=== ${pass}/8 certs PASS (wasm) ===`);
+process.exit(pass === 8 ? 0 : 1);

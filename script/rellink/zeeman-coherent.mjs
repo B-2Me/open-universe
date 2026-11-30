@@ -145,9 +145,16 @@ const flip = (s, c) => B._bravais_link_flip(s[0], s[1], s[2], c);
 }
 
 // ---- F2/F3: single-wing coherent-eraser fringe --------------------
-// path: prep(S,c2) -> L1(j1,c0) -> [F3: extra clean c4 hop] ->
-// L2(j2,c2).  Wing A arrives at L1 in an n2 eigenstate (realized
+// path: prep(S,c2) -> L1(j1,c0) -> [F3: extra clean c0 hop] ->
+// L2(j2 or j3, c2).  Wing A arrives at L1 in an n2 eigenstate (realized
 // prep record); the rotated joint record conditions the superposition.
+// The F3 hop runs on c0 BEFORE the rotate: u6(GAUGE[0]) has eigenvalues
+// +-i directly on the computational branches |+-n0>, so it imparts a
+// pure delta += pi relative phase — no Bloch-vector tilting.
+// Wing B is parked inertially (ke=0 -> hop_rate==0): left live it hops
+// c1 at t=2, mints, and on the t=3 ergodic roll (~1/12) steps back
+// across its own fresh defect — resolving rec3 early and clipping ~10%
+// of fringe visibility.
 // y = <sigma_n2>_A * sign(-zE_rec1) normalizes out the prep branch;
 // condition on the rec2 bit realized at the L2 consult.
 function fringe(extraHop, phi, T, seed0, bystander) {
@@ -157,11 +164,12 @@ function fringe(extraHop, phi, T, seed0, bystander) {
     init(seed0 + r);
     const j1 = [x + 1, y - 1, z];            // S + e2
     const j2 = [x + 2, y, z];                // j1 + e0
+    const j3 = [x + 3, y + 1, z];            // j2 + e0 (F3 hop)
     flip([x, y, z], 2);                      // prep analyzer n2
     flip(j1, 0);                             // L1 analyzer n0
-    const k3 = [x + 3, y, z + 1];            // j2 + e4 (F3 hop)
-    flip(extraHop ? k3 : j2, 2);             // L2 analyzer n2
+    flip(extraHop ? j3 : j2, 2);             // L2 analyzer n2
     const { bi, a } = spawn(x, y, z, 256);
+    B._bravais_wset(B._bravais_bond_get(bi, 2), 8, 0);   // park wing B
     B._bravais_wset(a, 5, 2);
     let l0 = ledger();
     B._bravais_tick(0);                      // cross prep, write rec1
@@ -180,14 +188,17 @@ function fringe(extraHop, phi, T, seed0, bystander) {
       B._bravais_tick(0);                    // resolves rec2
       resid += S(ledger()) - S(l0);
     }
+    if (extraHop) {                          // F3: clean hop on the
+      B._bravais_wset(a, 5, 0);              // record's OWN axis — delta
+      l0 = ledger();                         // += pi from u6 = +-i on
+      B._bravais_tick(0);                    // |+-n0>, before rotate
+      resid += S(ledger()) - S(l0);
+    }
     rotate(bi, Math.PI / 2, phi);            // coherent erasure
-    B._bravais_wset(a, 5, extraHop ? 4 : 2);
+    B._bravais_wset(a, 5, 2);
     l0 = ledger();
-    B._bravais_tick(0);                      // [F3 hop on c4]
+    B._bravais_tick(0);                      // cross L2, consult rec2
     resid += S(ledger()) - S(l0);
-    if (extraHop) B._bravais_wset(a, 5, 2);
-    l0 = ledger();
-    if (extraHop) { B._bravais_tick(0); resid += S(ledger()) - S(l0); }
     const yy = onepointA(bi, AX8) * sgn;
     const z2 = zE(bi);                       // rec2's realized bit
     unc += yy; nu++;

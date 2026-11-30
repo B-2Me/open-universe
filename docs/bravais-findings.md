@@ -1675,20 +1675,49 @@ Two dynamical additions, both derived rather than authored:
 - **Environmental decoherence is live dynamics**: any crossing of
   the record link, or an external `link_flip` on it, resolves the
   pending bond FIRST — "the environment inspects the bit" is no
-  longer a metaphor.  (Bug found en route: the affordability guard
-  initially resolved on ANY wing's mint; it must trigger only on the
-  record WRITER's own crossings — the partner wing's ke is
-  irrelevant to the writer's booking.)
+  longer a metaphor.  Two bookkeeping holes closed alongside: a
+  WRITER denied at a wall/exclusion settles its pending record
+  before ke is banked into heat (signed-ke underflow slips past
+  resid==0), and `swap_contact` resolves pending records on both
+  bonds before freeing the slots.  (Bug found en route: the
+  affordability guard initially resolved on ANY wing's mint; it must
+  trigger only on the record WRITER's own crossings — the partner
+  wing's ke is irrelevant to the writer's booking.)
 
 Verification matrix (`script/rellink/zeeman-coherent.mjs`):
 
 | arm | result |
 |---|---|
 | F1 mode-8 regression | <E^2>=3.00, recOn==2 200/200; same-axis 1.000, orthog 0.500, 60deg 0.750 — all at theta=0 with resid=0 |
-| F2 single-wing fringe | polarized input, theta=pi/2: y|bit0 sweeps -0.895 -> ~0 -> +0.962 -> ~0 over phi = 0..1.5pi (=-cos phi, visibility ~0.9); y|bit1 the complement (+cos phi); unconditioned sum flat ~0.07 |
-| F3 transport phase | one extra clean hop inverts the conditioned fringe (delta += pi from u6) — y|bit0 flips -0.895 -> +0.46 |
+| F2 single-wing fringe | polarized input, theta=pi/2: y|bit0 sweeps **-1.000 -> 0 -> +1.000 -> 0** over phi = 0..1.5pi (=-cos phi, visibility V=1.00); y|bit1 the complement (+cos phi); unconditioned flat |
+| F3 transport phase | one extra clean c0 hop BEFORE the rotation inverts the conditioned fringe EXACTLY (y|bit0 -1.000 -> +1.000) — delta += pi from u6 = +-i acting directly on the |+-n0> computational branches |
 | F4 singlet two-wing cert | theta=0: E00^2+E08^2 = 0.000 (product records); theta=pi/2: 1.000 (conditioned states stay maximally entangled); single-wing marginal flat 0.000 at all phi (no-signaling cert) |
 | F5 bystander decoherence | a crossing of the record link before the rotation kills the fringe entirely: y|both = 0.000 — environmental resolution, live |
+
+Two measurement-harness lessons learned getting F2 to V=1.00:
+
+- **A live partner wing contaminates the record.**  Left unparked,
+  wing B hopped c1 at t=2, minted a defect, and on the t=3 ergodic
+  roll (~1/12) stepped back across its own fresh link — resolving
+  the brand-new joint record before the L2 consult and clipping ~10%
+  of fringe visibility.  `wset(B, ke=0)` parks it inertially
+  (hop_rate==0): the fringe snapped to exact +-1.000.
+- **A fixed site gives a constant roll.**  The apparatus-hash hidden
+  variable is seeded by (record link, defect words, writer regs) —
+  identical scenario, identical roll, identical branch outcome
+  FOREVER.  That is correct determinism, not a bug — but it makes
+  the Born weight visible only over a SITE ensemble, which is the
+  cleanest possible confirmation that the roll is a measure over
+  real microstates and not a disguised RNG.  (Early F3 also used a
+  c4 hop AFTER rotate — off-axis u6 tilts the already-erased Bloch
+  vector instead of adding pure phase; on-axis c0 BEFORE rotate
+  gives the exact pi inversion.)
+
+Native + WASM cert8 (`src/test_bravais.c`, `script/rellink/
+bravais-cert.mjs`): cert8a joint record + fringe (recOn==2 128/128,
+V=1.00, resBad=0), cert8b transport-pi inversion, cert8c singlet
+conditioned cert (1.000 vs 0.000), cert8d decoherence kill — all
+PASS on both platforms.
 
 The flat-fringe catch: on a singlet input the single-wing fringe is
 IDENTICALLY flat (rho_A = I/2 on each conditioned branch — tracing

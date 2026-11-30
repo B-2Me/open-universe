@@ -655,6 +655,12 @@ static void walker_phase(int biasMilli){(void)biasMilli;
            swap_contact(wi,o);break;}}
     continue;
     denied:
+      // M9: settle a pending record BEFORE banking ke into heat —
+      // the deferred consult debit must land on a live register,
+      // not a zeroed one (signed-ke underflow slips past resid==0).
+      if(GAUGE_MODE==9&&w->bond>=0){
+        Bond*db=&BOND[w->bond];
+        if(db->recOn==2&&db->recWi==wi)resolve_rec(db);}
       // inelastic thermalization: lost kinetic books 1:1 into local
       // collision-site heat, then the walker goes ergodic.
       grid[IDX(w->x,w->y,w->z)].heat+=w->ke;
@@ -775,6 +781,9 @@ static const float BELLK[4][8]={
 static int swap_contact(int wiB,int wiC){
   int bi1=WK[wiB].bond,bi2=WK[wiC].bond;
   Bond*b1=&BOND[bi1],*b2=&BOND[bi2];
+  // M9: a pending coherent record must settle before the swap frees
+  // its bond slot — else psi8 orphans with the ledger unbooked.
+  if(GAUGE_MODE==9){resolve_rec(b1);resolve_rec(b2);}
   int wiA=b1->a==wiB?b1->b:b1->a;
   int wiD=b2->a==wiC?b2->b:b2->a;
   float M[8],N[8],T[8],Pk[4][8],pk[4]={0},tot=0;

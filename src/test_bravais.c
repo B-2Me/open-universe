@@ -14,6 +14,10 @@
 //           0/1152 reversibility under defects, exact coboundary
 //           gauge invariance, ke->defect write + trailing heal,
 //           sealed 5-column ledger
+//   cert 8  coherent C^8 record (M9): deferred branch-norm collapse,
+//           conditioned interference fringe, u6 transport-phase
+//           inversion, singlet conditioned-entanglement cert,
+//           environmental decoherence kill
 #include <stdio.h>
 #include <stdlib.h>
 #include <math.h>
@@ -54,6 +58,8 @@ void bravais_gauge_mode(int,int);
 int  bravais_link_flip(int,int,int,int);
 int  bravais_link_get(int,int,int,int);
 int  bravais_visons(void);
+void bravais_link_rotate(int,double,double);
+double bravais_bond_psi(int,int);
 typedef struct{uint8_t x,y,z,F;int8_t prevC,dir;int16_t mass;int32_t ke;
                   uint32_t acc;int32_t next,bond;}Walker;
 const Walker*bravais_walkers(void);
@@ -68,6 +74,25 @@ static double chsh_max(int bi){
                  +bravais_Eab(bi,a1,b0)-bravais_Eab(bi,a1,b1));
     if(s>best)best=s;}
   return best;}
+// r-th element of the SITES ensemble — the apparatus-roll hash is
+// seeded by the record link, so a fixed site gives a constant roll
+// (correct determinism, wrong ensemble).  Site diversity IS the
+// microstate ensemble the Born weight is a measure over.
+static void site_of(int r,int*x,int*y,int*z){
+  *x=*y=*z=4;int idx=0;
+  for(int xx=4;xx<=12;xx++)for(int yy=4;yy<=12;yy++)
+    for(int zz=4;zz<=12;zz+=4)
+      if(((xx+yy+zz)&1)==0){if(idx==r){*x=xx;*y=yy;*z=zz;return;}idx++;}
+}
+// slot-A one-point <sigma_n tensor I> on psi=[re,im]x4
+static double onepointA(int bi,const double n[3]){
+  double p[8];for(int i=0;i<8;i++)p[i]=bravais_bond_psi(bi,i);
+  double sx=2*(p[0]*p[4]+p[1]*p[5]+p[2]*p[6]+p[3]*p[7]);
+  double sy=2*(p[0]*p[5]-p[1]*p[4]+p[2]*p[7]-p[3]*p[6]);
+  double sz=(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]+p[3]*p[3])
+           -(p[4]*p[4]+p[5]*p[5]+p[6]*p[6]+p[7]*p[7]);
+  return n[0]*sx+n[1]*sy+n[2]*sz;
+}
 static void seed_range_u(int n,int x0,int x1){
   int placed=0,tries=0;
   while(placed<n&&tries++<10000){
@@ -573,6 +598,139 @@ int main(int argc,char**argv){
     if(ok7a&&ok7b&&ok7c&&ok7d)pass++;
   }
 
-  printf("\n=== %d/7 certs PASS ===\n",pass);
-  return pass==7?0:1;
+  // ============ cert 8: M9 coherent C^8 branch-shadow record ============
+  // A pending S-G record stores psi8 = (P+ psi|0>, P- psi|1>): Born =
+  // branch-norm sampling, u6 transport adds +-pi relative phase per
+  // hop on the record axis, link_rotate waveplates the branch pair,
+  // and any crossing of the record link resolves it — decoherence as
+  // live dynamics.  Wing B parked inertially (ke=0 -> hop_rate==0).
+  {
+    const double n2[3]={0,-0.70710678,0.70710678};
+    int cnt2=0,resBad=0;
+    double y0[4]={0},y1[4]={0};int n0[4]={0},n1[4]={0};
+    for(int ph=0;ph<4;ph++)for(int r=0;r<32;r++){
+      int x,y,z;site_of((ph*32+r)%123,&x,&y,&z);
+      bravais_init(N,N,N,41000+ph*1000+r);
+      bravais_gauge_mode(9,8);
+      bravais_link_flip(x,y,z,2);            // prep analyzer n2
+      bravais_link_flip(x+1,y-1,z,0);        // L1 n0
+      bravais_link_flip(x+2,y,z,2);          // L2 n2
+      bravais_setmass(x,y,z,32);
+      int bi=bravais_decay(x,y,z,0);
+      int a=bravais_bond_get(bi,1),bb=bravais_bond_get(bi,2);
+      bravais_wset(bb,8,0);                  // park wing B
+      bravais_wset(a,6,0);bravais_wset(a,8,256);
+      int64_t l0[6],l1[6];bravais_ledger(l0);
+      bravais_wset(a,5,2);bravais_tick(0);   // cross prep -> rec1
+      bravais_wset(a,5,0);bravais_tick(0);   // consult -> rec2
+      if(bravais_bond_get(bi,5)==2)cnt2++;
+      int sgn=bravais_bond_get(bi,4)<0?1:-1;
+      bravais_link_rotate(bi,M_PI/2,ph*M_PI/2);
+      bravais_wset(a,5,2);bravais_tick(0);   // cross L2 -> consult
+      bravais_ledger(l1);
+      if((l0[0]*8+l0[1]+l0[2]+l0[3]+l0[4]+l0[5])
+        !=(l1[0]*8+l1[1]+l1[2]+l1[3]+l1[4]+l1[5]))resBad++;
+      double yv=onepointA(bi,n2)*sgn;
+      int bit=bravais_bond_get(bi,4);
+      if(bit<0){y0[ph]+=yv;n0[ph]++;}else if(bit>0){y1[ph]+=yv;n1[ph]++;}
+    }
+    double m0[4],m1[4];
+    for(int i=0;i<4;i++){m0[i]=y0[i]/(n0[i]?n0[i]:1);m1[i]=y1[i]/(n1[i]?n1[i]:1);}
+    double vis=(fabs(m0[0])+fabs(m0[2]))/2;
+    int ok8a=(cnt2==128&&resBad==0&&vis>0.9
+             &&m0[0]*m1[0]<0&&m0[0]*m0[2]<0
+             &&fabs(m0[1])<0.3&&fabs(m0[3])<0.3);
+    printf("cert8a joint record: recOn==2 %d/128 resBad=%d  "
+           "fringe y|bit0=[%.2f %.2f %.2f %.2f] y|bit1@0=%.2f V=%.2f  %s\n",
+      cnt2,resBad,m0[0],m0[1],m0[2],m0[3],m1[0],vis,ok8a?"PASS":"FAIL");
+    // 8b: one clean c0 hop before rotate -> exact pi inversion
+    double i0=0,i1=0;int ni0=0,ni1=0;
+    for(int r=0;r<32;r++){
+      int x,y,z;site_of(r%123,&x,&y,&z);
+      bravais_init(N,N,N,42000+r);
+      bravais_gauge_mode(9,8);
+      bravais_link_flip(x,y,z,2);
+      bravais_link_flip(x+1,y-1,z,0);
+      bravais_link_flip(x+3,y+1,z,2);        // L2 after the c0 hop
+      bravais_setmass(x,y,z,32);
+      int bi=bravais_decay(x,y,z,0);
+      int a=bravais_bond_get(bi,1),bb=bravais_bond_get(bi,2);
+      bravais_wset(bb,8,0);
+      bravais_wset(a,6,0);bravais_wset(a,8,256);
+      bravais_wset(a,5,2);bravais_tick(0);
+      bravais_wset(a,5,0);bravais_tick(0);
+      int sgn=bravais_bond_get(bi,4)<0?1:-1;
+      bravais_wset(a,5,0);bravais_tick(0);   // extra c0 hop: delta+=pi
+      bravais_link_rotate(bi,M_PI/2,0);
+      bravais_wset(a,5,2);bravais_tick(0);
+      double yv=onepointA(bi,n2)*sgn;
+      int bit=bravais_bond_get(bi,4);
+      if(bit<0){i0+=yv;ni0++;}else if(bit>0){i1+=yv;ni1++;}
+    }
+    double mi0=i0/(ni0?ni0:1),mi1=i1/(ni1?ni1:1);
+    int ok8b=(mi0*m0[0]<0&&fabs(mi0)>0.9&&mi1*m1[0]<0);
+    printf("cert8b transport pi: +1 c0 hop -> y|bit0=%.2f (vs %.2f)  "
+           "y|bit1=%.2f (vs %.2f)  %s\n",
+      mi0,m0[0],mi1,m1[0],ok8b?"PASS":"FAIL");
+    // 8c: singlet conditioned entanglement — rotate(pi/2) recovers ~1
+    // vs theta=0 product records ~0; single-wing marginal flat.
+    double qR=0,q0=0,marg=0;
+    for(int ti=0;ti<2;ti++)for(int pi=0;pi<3;pi++)for(int r=0;r<24;r++){
+      int x,y,z;site_of((ti*72+pi*24+r)%123,&x,&y,&z);
+      double theta=ti?M_PI/2:0,phi=pi*M_PI/3;
+      bravais_init(N,N,N,43000+ti*1000+pi*100+r);
+      bravais_gauge_mode(9,8);
+      bravais_link_flip(x,y,z,0);            // L1
+      bravais_link_flip(x+1,y+1,z,2);        // L2
+      bravais_setmass(x,y,z,32);
+      int bi=bravais_decay(x,y,z,0);
+      int a=bravais_bond_get(bi,1),bb=bravais_bond_get(bi,2);
+      bravais_wset(bb,8,0);
+      bravais_wset(a,6,0);bravais_wset(a,8,256);
+      bravais_wset(a,5,0);bravais_tick(0);   // write rec1 (singlet)
+      bravais_link_rotate(bi,theta,phi);
+      bravais_wset(a,5,2);bravais_tick(0);   // consult conditioned
+      double e00=bravais_Eab(bi,0,0),e08=bravais_Eab(bi,0,8);
+      if(ti)qR+=e00*e00+e08*e08;else q0+=e00*e00+e08*e08;
+      marg+=fabs(onepointA(bi,n2));
+    }
+    int ok8c=(qR/72>0.8&&q0/72<0.2&&marg/144<0.2);
+    printf("cert8c singlet cert: E^2 conditioned=%.3f product=%.3f "
+           "|marg|=%.3f  %s\n",qR/72,q0/72,marg/144,ok8c?"PASS":"FAIL");
+    // 8d: environmental decoherence — bystander crossing kills the
+    // fringe before the rotation.
+    double dsum=0;int dn=0;
+    for(int r=0;r<32;r++){
+      int x,y,z;site_of(r%123,&x,&y,&z);
+      bravais_init(N,N,N,44000+r);
+      bravais_gauge_mode(9,8);
+      bravais_link_flip(x,y,z,2);
+      bravais_link_flip(x+1,y-1,z,0);
+      bravais_link_flip(x+2,y,z,2);
+      bravais_setmass(x,y,z,32);
+      int bi=bravais_decay(x,y,z,0);
+      int a=bravais_bond_get(bi,1),bb=bravais_bond_get(bi,2);
+      bravais_wset(bb,8,0);
+      bravais_wset(a,6,0);bravais_wset(a,8,256);
+      bravais_wset(a,5,2);bravais_tick(0);
+      bravais_wset(a,5,0);bravais_tick(0);
+      int sgn=bravais_bond_get(bi,4)<0?1:-1;
+      bravais_setmass(x+2,y,z,32);           // bystander pair
+      int b2=bravais_decay(x+2,y,z,0);
+      bravais_wset(bravais_bond_get(b2,1),5,1); // cross L1 backwards
+      bravais_tick(0);                          // resolves rec2
+      bravais_link_rotate(bi,M_PI/2,M_PI/2);
+      bravais_wset(a,5,2);bravais_tick(0);
+      dsum+=fabs(onepointA(bi,n2)*sgn);dn++;
+    }
+    int ok8d=(dn>0&&dsum/dn<0.3);
+    printf("cert8d decoherence: bystander |y|=%.3f (vs V~1 intact)  %s\n",
+      dsum/dn,ok8d?"PASS":"FAIL");
+
+    bravais_gauge_mode(0,8);
+    if(ok8a&&ok8b&&ok8c&&ok8d)pass++;
+  }
+
+  printf("\n=== %d/8 certs PASS ===\n",pass);
+  return pass==8?0:1;
 }
