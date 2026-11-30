@@ -1552,3 +1552,52 @@ something: neutral frustration = no net field to read.
 Clean reframe: |4-2vb|/4 = |1 - vb/2| — the field asserts in
 proportion to its frustration fraction's DISTANCE FROM HALF-
 FILLING.  Neutral means dead, extremal means strong.
+
+## Decomposed measurement — the roll and the record (`script/rellink/zeeman-record.mjs`, GAUGE_MODE=7)
+
+The last authored pieces of the S-G eval were the *stochastic roll*
+(rf() at the crossing) and the *invisible record* (the outcome lived
+only in zE + collapsed psi).  Mode 7 removes both:
+
+**Deterministic roll.**  No rf() at the eval — the outcome is a
+hash (fmix64-style) of everything physically present at the crossing:
+the bond's transported spinor (both columns, 20-bit fixed point), the
+defect words of the two endpoint sites, k1, and the walker's own
+microstate registers (F, prevC).  The outcome is a deterministic
+function of (quantum state, apparatus microstate); Born statistics
+become the *measure over microstates* rather than an oracle.  R2
+measures the signature exactly: with the seed fixed, mode 3 gives 1
+distinct outcome over sites (field-blind — the rng doesn't see the
+field), mode 7 gives 2 (field-resolved).
+
+**Record-in-field.**  The post-crossing defect bit IS the outcome:
+aligned clears it (books dE via normal backreaction — the analyzer is
+consumed), anti keeps it (dE=0 — the analyzer survives and carries the
+which-way record).  R4 shows the record has dynamics: after wing1's
+anti outcome, wing2's readout on the same link fires 200/200 — a
+second particle literally reads the first's outcome off the field;
+after aligned it finds no analyzer at all (0/200 in mode 4 the defect
+is always consumed — mode 7's record makes it outcome-dependent).
+
+**The Born-weight convergence test.**  Under a deterministic roll,
+"Born rule" = "the measure of microstates hashing below p" — a
+falsifiable claim about the apparatus, not an oracle.  With the
+canonical singlet + painted configs the microstate ensemble is coarse
+(site index only): 0.450 vs 0.5.  R3c adds quantum-state diversity
+(12 approach channels -> u6-rotated psi): 0.625 over n=48,
+inconclusive.  R3d adds *apparatus* diversity — pair-flips on the
+analyzer's 4 triangles that preserve vb (and so mu) while changing
+the defect words that feed the hash — 16 decoration variants per
+site: **0.490** (196/400).  The weight converges toward Born as the
+hidden-variable space gets richer — the residual deviation was
+ensemble coarseness, not mechanism.
+
+What remains authored: the projector itself (the post-landing
+collapse to |±n><±n| is still a stipulated matrix), the hash
+function, and the record-write convention (aligned->clear).  But the
+decomposition changes what's being claimed: no stochastic oracle, no
+external record — measurement = deterministic resolution by local
+microstate + a physical which-way bit stored in the field.  That is
+the structure hidden-variable theories require, and its Born
+statistics are now a *measurable property of the defect ensemble*
+rather than a postulate.

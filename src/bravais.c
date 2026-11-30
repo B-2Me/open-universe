@@ -260,6 +260,11 @@ static int GAUGE_MODE=0;               // 0 read-only | 1 backreaction
                                        // 5,6 = alternative measures for
                                        //     discrimination: mu_eff =
                                        //     vb*E_VISON | (4-vb)*E_VISON
+                                       // 7 = mode4 + measurement decomposed:
+                                       //     roll = hash(psi, local defect
+                                       //     microstate, site) — no rf();
+                                       //     outcome bit WRITES the link
+                                       //     (aligned clears, anti keeps)
 static int E_VISON=8;                  // vison rest energy (heat units)
 static int MU=0;                       // Zeeman quantum: g<->u gap (m2)
                                        // | bond zE step (m3; m4 derives)
@@ -418,12 +423,29 @@ static void walker_phase(int biasMilli){(void)biasMilli;
       sgSl=(b->a==wi)?0:1;
       int sgMu=MU;
       if(GAUGE_MODE>=4){int vb=link_visons(k1,c);
-        if(GAUGE_MODE==4){sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
+        if(GAUGE_MODE==4||GAUGE_MODE==7){sgMu=(4-2*vb)*E_VISON;
+          if(sgMu<0)sgMu=-sgMu;}
         else if(GAUGE_MODE==5)sgMu=vb*E_VISON;
         else sgMu=(4-vb)*E_VISON;}
       if(sgMu>0){                            // vb=2 neutral: a zero-
         double s=slot_proj(b,sgSl,sgN);      // strength field can't
-        sgZn=(rf()<(1.0+s)*0.5)?-sgMu:sgMu;  // resolve a spin — skip
+        double roll;                         // resolve a spin — skip
+        if(GAUGE_MODE==7){                   // deterministic roll:
+          uint64_t h=0x9e3779b97f4a7c15ull;  // outcome = f(psi, field
+          h^=(uint64_t)k1;                   // microstate, site) —
+          h=(h^(h>>33))*0xff51afd7ed558ccdull;// no rng.  Same (psi,
+          h^=(uint64_t)grid[k1].defect;      // field) -> same outcome;
+          h^=(uint64_t)grid[k2].defect<<16;  // Born stats = ensemble
+          h^=(uint64_t)w->F<<24;             // over microstates.  The
+          h^=(uint64_t)(w->prevC+2)<<40;     // walker's frame/prevC are
+          h=(h^(h>>33))*0xc4ceb9fe1a85ec53ull;// transport-diverse hidden
+          for(int i=0;i<8;i++){              // registers.
+            h^=(uint64_t)(int64_t)(b->psi[i]*1048576.0f);
+            h=(h^(h>>33))*0xff51afd7ed558ccdull;}
+          h^=h>>33;
+          roll=(h>>11)*(1.0/9007199254740992.0);}
+        else roll=rf();
+        sgZn=(roll<(1.0+s)*0.5)?-sgMu:sgMu;
         sgD=sgZn-b->zE;
         if(sgD>0&&w->ke<sgD)goto denied;
         sgOn=1;}}
@@ -454,7 +476,13 @@ static void walker_phase(int biasMilli){(void)biasMilli;
          else grid[k2].heat+=MU;}
        int vb=link_visons(k1,c);           // 0..4 frustrated now
        int dE=(4-2*vb)*E_VISON;
-       if(dE<=0||w->ke>=dE){
+       // M7 record: a defected link's post-crossing bit IS the S-G
+       // outcome — aligned clears it (toggle, books dE), anti keeps it
+       // (no toggle).  The field stores the which-way record; clean
+       // crossings still write (mint) as usual.
+       int doT=1;
+       if(GAUGE_MODE==7&&(grid[k1].defect&(1u<<c))&&sgOn&&sgZn>0)doT=0;
+       if(doT&&(dE<=0||w->ke>=dE)){
          toggle_link(k1,c);
          if(dE>0){w->ke-=dE;
            if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
