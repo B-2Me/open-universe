@@ -1,0 +1,29 @@
+cff-version: 1.2.0
+title: "The Open Universe — substrate campaign preprints"
+message: "If you use this work, please cite it as below."
+type: software
+authors:
+  - family-names: "R"
+    given-names: "Nathan"
+    email: "moso.nate.r@gmail.com"
+version: "0.9.0"
+repository-code: "https://github.com/B-2Me/open-universe"
+abstract: >-
+  Three preprints from the open-universe substrate campaign:
+  Paper I — The Lattice Ledger (moore26, a 2-channel Moore/FCC
+  cellular automaton with integer-only ledgers); Paper II — The
+  Second Sheet (bravais, group-valued O_h^D frames with a dynamic
+  Z2 defect field, sealed six-column ledger, Bell-complete
+  correlations); Paper III — The Measurement Floor (the M6–M9
+  measurement decomposition: vison holonomy, Stern–Gerlach
+  readout, a forced |4-2v_b|E_v coupling, deterministic
+  microstate Born statistics, record-in-field, deferred
+  conformance, and a coherent C8 record with interference
+  fringe). Native + WASM cert gate: 8/8.
+keywords:
+  - cellular automata
+  - computational substrate
+  - hidden variables
+  - Bell inequalities
+  - gauge fields
+  - quantum measurement

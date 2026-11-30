@@ -49,3 +49,26 @@ frozen at the `m1-m5` tag (`54c9646`).
 Repo `B-2Me/open-universe`, tag `m1-m5`. Build/test/export
 procedures in `AGENTS.md`; failure-mode catalog in
 `docs/engineering-patterns.md`.
+
+---
+
+## Addendum — Paper III (post-freeze)
+
+- **Paper III — The Measurement Floor** (`paper3-measurement.pdf`,
+  ~11pp) — the M6–M9 measurement-decomposition arc, continuing
+  `bravais` past the `m1-m5` freeze: the 4π vison holonomy,
+  Stern–Gerlach readout on defect links, the forced
+  $\mu_{\rm eff}=|4-2v_b|E_v$ coupling, a deterministic
+  microstate-hash Born rule, record-in-field + deferred conformance
+  (quantum eraser), and the coherent $\mathbb{C}^8$ bond⊗link
+  record with a full-visibility interference fringe. What remains
+  stipulated: the $\mathbb{C}^4$ pair spinor, the von Neumann
+  coupling form, and the apparatus hash.
+- Verification bar raised to **8/8 gate certs** native + WASM
+  (cert8 = the coherent record) on a sealed **6-column** ledger
+  (`mass·8 + heat + drained + ke + gauge_E + internal`).
+  Harnesses: `script/rellink/zeeman-{sg,derived,measure,record,
+  coherent}.mjs` + `holonomy.mjs`; gate:
+  `src/test_bravais.c` / `script/rellink/bravais-cert.mjs`.
+- Source + live text: `docs/bravais-paper3.md`
+  (narrative record: `docs/bravais-findings.md`).
