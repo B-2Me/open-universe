@@ -126,7 +126,9 @@ static double rf(void){return (xr()>>11)*(1.0/9007199254740992.0);}
 // ---------- bondTab (C^4 pair sector) ----------
 #define MAXBOND 64
 typedef struct{float psi[8];int32_t a,b;int32_t active,bsm;
-  int32_t zE;}Bond;                  // [re,im]x4 + Zeeman register
+  int32_t zE;                        // [re,im]x4 + Zeeman register
+  int32_t recK;int16_t recC,recSl,recBit,recOn;}Bond;
+                                     // outstanding field record (m8)
 static Bond BOND[MAXBOND];
 static int NBOND;
 static int SWAP_MODE=0;              // 0 off | 1 BSM entanglement swap
@@ -137,7 +139,7 @@ static int bond_alloc(void){
   int i;
   for(i=0;i<NBOND;i++)if(!BOND[i].active)break;
   if(i==NBOND){if(NBOND>=MAXBOND)return -1;i=NBOND++;}
-  BOND[i].active=1;BOND[i].bsm=-1;BOND[i].zE=0;
+  BOND[i].active=1;BOND[i].bsm=-1;BOND[i].zE=0;BOND[i].recOn=0;
   return i;
 }
 
@@ -201,8 +203,17 @@ static void project_slot(Bond*b,int slot,const double n[3],int plus){
     b->psi[2*r]=re;b->psi[2*r+1]=im;nrm+=re*re+im*im;}
   if(nrm>1e-12){float s=(float)(1.0/sqrt(nrm));
     for(int i=0;i<8;i++)b->psi[i]*=s;}}
-
-// ---------- API ----------
+// M8 deferred conformance: an outstanding record is consulted by
+// reading the field bit back.  Intact -> the bond conforms to what
+// the field says (project the recorded slot onto the recorded
+// eigenstate in the CURRENT frame); destroyed (bit differs) -> the
+// measurement un-happened, psi was never collapsed.
+static void resolve_rec(Bond*b){
+  if(!b->recOn)return;b->recOn=0;
+  int cur=(grid[b->recK].defect>>b->recC)&1;
+  if(cur==b->recBit){const double*q=EL[GAUGE[b->recC]];
+    double n[3]={q[3],q[2],q[1]};
+    project_slot(b,b->recSl,n,cur==0);}}
 void bravais_init(int nx,int ny,int nz,uint32_t seed){
   build_groups();
   NX=nx;NY=ny;NZ=nz;NSITES=NX*NY*NZ;
@@ -418,32 +429,30 @@ static void walker_phase(int biasMilli){(void)biasMilli;
     int sgD=0,sgZn=0,sgSl=0,sgOn=0;double sgN[3]={0,0,0};
     if(GAUGE_MODE>=3&&w->bond>=0&&(grid[k1].defect&(1u<<c))){
       Bond*b=&BOND[w->bond];
+      if(GAUGE_MODE==8)resolve_rec(b);   // consult outstanding record
       const double*q=EL[GAUGE[c]];
       sgN[0]=q[3];sgN[1]=q[2];sgN[2]=q[1];
       sgSl=(b->a==wi)?0:1;
       int sgMu=MU;
       if(GAUGE_MODE>=4){int vb=link_visons(k1,c);
-        if(GAUGE_MODE==4||GAUGE_MODE==7){sgMu=(4-2*vb)*E_VISON;
-          if(sgMu<0)sgMu=-sgMu;}
+        if(GAUGE_MODE==4||GAUGE_MODE==7||GAUGE_MODE==8){
+          sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
         else if(GAUGE_MODE==5)sgMu=vb*E_VISON;
         else sgMu=(4-vb)*E_VISON;}
       if(sgMu>0){                            // vb=2 neutral: a zero-
         double s=slot_proj(b,sgSl,sgN);      // strength field can't
         double roll;                         // resolve a spin — skip
-        if(GAUGE_MODE==7){                   // deterministic roll:
-          uint64_t h=0x9e3779b97f4a7c15ull;  // outcome = f(psi, field
-          h^=(uint64_t)k1;                   // microstate, site) —
-          h=(h^(h>>33))*0xff51afd7ed558ccdull;// no rng.  Same (psi,
-          h^=(uint64_t)grid[k1].defect;      // field) -> same outcome;
-          h^=(uint64_t)grid[k2].defect<<16;  // Born stats = ensemble
-          h^=(uint64_t)w->F<<24;             // over microstates.  The
-          h^=(uint64_t)(w->prevC+2)<<40;     // walker's frame/prevC are
-          h=(h^(h>>33))*0xc4ceb9fe1a85ec53ull;// transport-diverse hidden
-          for(int i=0;i<8;i++){              // registers.
-            h^=(uint64_t)(int64_t)(b->psi[i]*1048576.0f);
-            h=(h^(h>>33))*0xff51afd7ed558ccdull;}
-          h^=h>>33;
-          roll=(h>>11)*(1.0/9007199254740992.0);}
+        if(GAUGE_MODE>=7){                   // deterministic roll:
+          uint64_t h=0x9e3779b97f4a7c15ull;  // the roll is the
+          h^=(uint64_t)k1;                   // APPARATUS hidden var:
+          h=(h^(h>>33))*0xff51afd7ed558ccdull;// field microstate +
+          h^=(uint64_t)grid[k1].defect;      // site + walker frame
+          h^=(uint64_t)grid[k2].defect<<16;  // regs.  psi enters via
+          h^=(uint64_t)w->F<<24;             // the threshold s below
+          h^=(uint64_t)(w->prevC+2)<<40;     // — not the roll itself
+          h=(h^(h>>33))*0xc4ceb9fe1a85ec53ull;// (else the conformed
+          h^=h>>33;                          // eigenstate leaks into
+          roll=(h>>11)*(1.0/9007199254740992.0);}// the next outcome.
         else roll=rf();
         sgZn=(roll<(1.0+s)*0.5)?-sgMu:sgMu;
         sgD=sgZn-b->zE;
@@ -476,25 +485,32 @@ static void walker_phase(int biasMilli){(void)biasMilli;
          else grid[k2].heat+=MU;}
        int vb=link_visons(k1,c);           // 0..4 frustrated now
        int dE=(4-2*vb)*E_VISON;
-       // M7 record: a defected link's post-crossing bit IS the S-G
+       // M7/8 record: a defected link's post-crossing bit IS the S-G
        // outcome — aligned clears it (toggle, books dE), anti keeps it
        // (no toggle).  The field stores the which-way record; clean
        // crossings still write (mint) as usual.
+       int wasDef=grid[k1].defect&(1u<<c);
        int doT=1;
-       if(GAUGE_MODE==7&&(grid[k1].defect&(1u<<c))&&sgOn&&sgZn>0)doT=0;
+       if(GAUGE_MODE>=7&&wasDef&&sgOn&&sgZn>0)doT=0;
        if(doT&&(dE<=0||w->ke>=dE)){
          toggle_link(k1,c);
          if(dE>0){w->ke-=dE;
            if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
          else if(dE<0){
            if(w->dir>=0)w->ke+=-dE;
-           else grid[k2].heat+=-dE;}}}
+           else grid[k2].heat+=-dE;}}
+       if(GAUGE_MODE==8&&wasDef&&sgOn){       // M8: the record is
+         Bond*rb=&BOND[w->bond];              // written now; psi
+         rb->recOn=1;rb->recK=k1;rb->recC=c;  // conforms only when a
+         rb->recSl=sgSl;                      // later eval consults
+         rb->recBit=(grid[k1].defect>>c)&1;}} // the stored bit.
      if(w->bond>=0){                       // wing transport u6(g_c)
        Bond*b=&BOND[w->bond];
        apply_u6(b,GAUGE[c],b->a==wi?0:1);}
      if(sgOn){                             // M7: collapse + zE book
        Bond*b=&BOND[w->bond];
-       project_slot(b,sgSl,sgN,sgZn<0);    // aligned iff zE target -MU
+       if(GAUGE_MODE!=8)                    // M8 defers: the record
+         project_slot(b,sgSl,sgN,sgZn<0);   //   forces psi, not us
        b->zE=sgZn;
        if(sgD>0){w->ke-=sgD;
          if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}

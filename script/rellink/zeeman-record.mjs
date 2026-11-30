@@ -225,6 +225,84 @@ function triPairs(x, y, z, c) {
     `(want ~0.5 — decorated apparatus microstates)`);
 }
 
+// ---- GAUGE_MODE=8: deferred conformance + the quantum eraser ------
+// m8 writes the record bit at the crossing but does NOT touch psi —
+// collapse materializes only when a later eval consults the stored
+// bit.  Consequence: destroying the record before consultation
+// un-happens the measurement.
+const Eab8 = (bi, a, b) => B._bravais_Eab(bi, a, b);
+const fro2 = (bi) => {                 // Cartesian 3x3 Frobenius^2
+  let f = 0;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) {
+    const e = Eab8(bi, i, j); f += e * e; }
+  return f; };
+// E0: lone crossing leaves psi UNcollapsed in m8 — the record exists
+// in the field but no eval has consulted it.  |E|^2=3 (transported
+// singlet) vs 1 (collapsed product) in m7.
+{
+  for (const mode of [7, 8]) {
+    let f = 0, n = 0;
+    for (let r = 0; r < 200; r++) {
+      const [x, y, z] = SITES[r % SITES.length];
+      init(11000 + r, mode);
+      B._bravais_link_flip(x, y, z, 0);
+      const { bi } = spawn(x, y, z, 96);
+      B._bravais_tick(0);
+      if (zE(bi) !== 0) { f += fro2(bi); n++; }
+    }
+    console.log(`E0 mode=${mode}: <E^2>=${(f / n || 0).toFixed(2)} ` +
+      `(want ${mode === 8 ? '~3 — record written, psi still coherent' : '~1 — collapsed'})`);
+  }
+}
+// E1/E2: same-axis sequential analyzers.  L1 at S c0, L2 at j=S+e0
+// c0.  Wing crosses L1 (record written), departs j on c0 -> L2 eval
+// consults the record first.
+//   E1 record intact : consult conforms psi -> s=+-1 -> repeat ~1.0
+//   E2 record erased : harness toggles L1 between hops — the consult
+//      finds a destroyed record, the measurement un-happened, and
+//      the L2 eval is a FRESH Born read on the still-coherent psi
+//      -> repeat ~0.5.  The eraser signature.
+for (const erase of [0, 1]) {
+  let rep = 0, meas = 0; const T = 300;
+  for (let r = 0; r < T; r++) {
+    const [x, y, z] = SITES[r % SITES.length];
+    init(12000 + r, 8);
+    B._bravais_link_flip(x, y, z, 0);        // L1 analyzer
+    B._bravais_link_flip(x + 1, y + 1, z, 0);// L2 same axis at j
+    const { bi, a } = spawn(x, y, z, 96);
+    B._bravais_tick(0);                      // cross L1, record written
+    const o1 = zE(bi);
+    if (erase) B._bravais_link_flip(x, y, z, 0);  // destroy the record
+    B._bravais_wset(a, 5, 0);                // depart j on c0 -> L2
+    B._bravais_tick(0);                      // eval 2 consults record
+    const o2 = zE(bi);
+    if (o2 !== 0) { meas++; if (o2 === o1) rep++; }
+  }
+  console.log(`E${erase ? '2 erase  ' : '1 intact '}: ` +
+    `same-axis repeat=${(rep / meas || 0).toFixed(3)} meas=${meas}/${T}  ` +
+    `(want ~${erase ? '0.5 — record destroyed, Born restored' : '1.0 — conformance'})`);
+}
+// E3: orthog second analyzer (c2 at j) with intact record — the
+// conformed eigenstate gives a fresh Born read on the new axis.
+{
+  let rep = 0, meas = 0; const T = 300;
+  for (let r = 0; r < T; r++) {
+    const [x, y, z] = SITES[r % SITES.length];
+    init(13000 + r, 8);
+    B._bravais_link_flip(x, y, z, 0);
+    B._bravais_link_flip(x + 1, y + 1, z, 2);// L2 orthog at j
+    const { bi, a } = spawn(x, y, z, 96);
+    B._bravais_tick(0);
+    const o1 = zE(bi);
+    B._bravais_wset(a, 5, 2);                // depart j on c2 -> L2
+    B._bravais_tick(0);
+    const o2 = zE(bi);
+    if (o2 !== 0) { meas++; if (o2 === o1) rep++; }
+  }
+  console.log(`E3 orthog  : repeat=${(rep / meas || 0).toFixed(3)} ` +
+    `meas=${meas}/${T}  (want ~0.5 — conformed state, fresh axis)`);
+}
+
 // ---- R4: analyzer survival — the record has dynamics -------------
 // wing1 crosses painted link L at site S t1; wing2 (bond2 wing at
 // S-e0, massless dir 0) lands on S at t1 and crosses L at t2 — IF

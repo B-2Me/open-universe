@@ -1583,14 +1583,24 @@ is always consumed — mode 7's record makes it outcome-dependent).
 "Born rule" = "the measure of microstates hashing below p" — a
 falsifiable claim about the apparatus, not an oracle.  With the
 canonical singlet + painted configs the microstate ensemble is coarse
-(site index only): 0.450 vs 0.5.  R3c adds quantum-state diversity
-(12 approach channels -> u6-rotated psi): 0.625 over n=48,
+(site index only): 0.510 vs 0.5.  R3c adds quantum-state diversity
+(12 approach channels -> u6-rotated psi): 0.667 over n=48,
 inconclusive.  R3d adds *apparatus* diversity — pair-flips on the
 analyzer's 4 triangles that preserve vb (and so mu) while changing
 the defect words that feed the hash — 16 decoration variants per
-site: **0.490** (196/400).  The weight converges toward Born as the
-hidden-variable space gets richer — the residual deviation was
-ensemble coarseness, not mechanism.
+site: **0.510** (204/400), and the 60-degree conditional arm reads
+**0.760** vs Born 0.75.  The weight converges toward Born as the
+hidden-variable space gets richer.
+
+Factorization note (found via the mode-8 E3 arm): the roll must NOT
+include psi bytes — psi enters through the threshold s only; the
+roll is purely the apparatus hidden variable (site + defect words +
+walker frame regs).  Mixing psi in let the conformed eigenstate leak
+into the next roll (correlated sequential outcomes where the
+microstate ensemble had only two psi values) AND biased the bare
+ensemble (Born was 0.450/0.837 before the fix).  The roll/predicate
+factorization is the right one: hidden variable picks a uniform
+threshold; the quantum state sets only where the threshold sits.
 
 What remains authored: the projector itself (the post-landing
 collapse to |±n><±n| is still a stipulated matrix), the hash
@@ -1601,3 +1611,34 @@ microstate + a physical which-way bit stored in the field.  That is
 the structure hidden-variable theories require, and its Born
 statistics are now a *measurable property of the defect ensemble*
 rather than a postulate.
+
+
+## Deferred conformance — collapse as record-consultation, and the quantum eraser (GAUGE_MODE=8)
+
+Mode 8 removes the last synchronous piece: at the crossing the field
+writes the record bit but psi is NOT touched — the bond stays
+coherent (physically: still entangled with the field).  Collapse
+materializes only when a later S-G eval CONSULTS the record: intact
+bit -> the slot conforms to the stored eigenstate (in the current
+transported frame); destroyed bit -> the measurement un-happened.
+
+| arm | result |
+|---|---|
+| E0 deferred collapse | lone crossing: |E|^2 = 3.00 (m8, still coherent) vs 1.00 (m7, collapsed) — the record exists, the collapse hasn't happened |
+| E1 intact record | same-axis sequential: repeat = 1.000 — consult conforms psi to the stored bit |
+| E2 eraser | record bit toggled between analyzers: repeat = 0.430 (~0.5) — destroying which-way info restores fresh Born statistics |
+| E3 orthog | second analyzer on orthogonal axis: repeat = 0.540 — conformed eigenstate, fresh Born on the new axis |
+
+The eraser (E2) is the signature the deferred model earns that the
+stipulated projector never could: same-axis memory is 1.0 when the
+field holds the record and ~0.5 when the record was destroyed in
+between — whether a measurement HAPPENED is a fact about what the
+field still contains, not about the crossing event itself.
+
+What remains authored: the conformance projector (still a stipulated
+matrix applied at consult), the hash, the bit<->outcome convention.
+What's now derived: WHEN collapse occurs (first consultation), WHAT
+it conforms to (the physically stored bit, including corruption by
+intervening crossings), and THAT it can be undone (erasure).  The
+measurement is no longer an event the code performs; it is a state
+of affairs the field holds.
