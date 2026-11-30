@@ -8,6 +8,8 @@ This repository is that argument made executable: a set of essays auditing the l
 
 🌐 **Live site & engine sandbox:** [planckfield.site](https://planckfield.site)
 
+📄 **Preprints (CC BY 4.0):** [open-universe-papers](https://github.com/B-2Me/open-universe-papers) [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24693326.svg)](https://doi.org/10.5281/zenodo.24693326)
+
 ## The Framework
 
 The site is structured as an audit: state the thesis, stress-test it against the paradoxes, ground it in the vanguard literature, then hand you the instrument. Navigation follows the same arc: **Theory** (the argument) → **Interference** (the lab) → **Intent** (the design rationale).
