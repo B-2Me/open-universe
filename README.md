@@ -197,6 +197,11 @@ Shipped: brush footprint preview + touch lift, wake lock, IndexedDB autosave, PW
 
 ## License
 
-- **The Framework & Written Content:** © 2026 Nathan / btwo.me. All rights reserved.
-- **The C/WASM Engine Source Code:** Released under the MIT License.
+- **Code** (`src/`, `script/`, `config/`, `docs/.vitepress/`, site tooling): [MIT License](LICENSE).
+- **Written content** (`docs/*.md` papers, findings, preprints under `docs/public/preprints/`, figures in `docs/public/img/`): [CC BY 4.0](docs/LICENSE).
+- **Measured data** (`results/`, `knot_dictionary.json`, constants tables): [CC BY 4.0](docs/LICENSE).
+
+Manuscript PDFs are also distributed via the companion repo
+`open-universe-papers` (CC BY 4.0) — the canonical sources remain here,
+commit-anchored to the engines they certify.
 

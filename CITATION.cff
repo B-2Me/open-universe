@@ -7,6 +7,7 @@ authors:
     given-names: "Nathan"
     email: "moso.nate.r@gmail.com"
 version: "0.9.0"
+license: "CC-BY-4.0"
 repository-code: "https://github.com/B-2Me/open-universe"
 abstract: >-
   Three preprints from the open-universe substrate campaign:
