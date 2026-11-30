@@ -1064,7 +1064,7 @@ channels + `bondTab` singlet, mass debited onto the wings).
 | contact exchange | co-occupancy mint (M3): spin-0 **S_fix=2.8284** every tick; raw **S_max=2.8284** w/ S_fix dips; ΔF=−e control **S_max=2.0000** — no counterfeit |
 | Bell swap | co-occupancy BSM (M4): 4 outcomes **{207,208,204,181}**/800, every branch **S_max=2.8284**, Ψ⁻ pins **S_fix=2.8284**; herald-blind **S_uncond=0.0955** (TR=800 — post-fmix64 multinomial noise, >3σ gate); antipodal A,D crossings all same-bond (**adMeet=1600, bad=0**) |
 | gauge backreaction | dynamic Z2 links (M5): **0/1152** under toggled defects; coboundary → **0 visons** exactly; write/heal A ke 64→32→0 rings, B reads wake (g→u) heals 16→48→80; 200t ergodic+cluster audit resid=0 |
-| coherent C⁸ record | deferred collapse |E|²=3.00, branch-norm Born (same-axis 1.000 / orthog 0.500 / 60° 0.750), conditioned fringe **±1.000 = −cos φ** (V=1.00, uncond flat), +1 c₀ hop inverts exactly (Δδ=π by u6=±i), singlet conditioned cert **1.000 vs 0.000** product records, bystander decoherence verified resolved→flat (**resid=0** everywhere) |
+| coherent C⁸ record | deferred collapse \|E\|²=3.00, branch-norm Born (same-axis 1.000 / orthog 0.500 / 60° 0.750), conditioned fringe **±1.000 = −cos φ** (V=1.00, uncond flat), +1 c₀ hop inverts exactly (Δδ=π by u6=±i), singlet conditioned cert **1.000 vs 0.000** product records, bystander decoherence verified resolved→flat (**resid=0** everywhere) |
 
 **M2 physics (sealed kinetic ledger):** `ke` is the primary conserved
 register (1:1 heat units) — never recomputed as `p²/2m`, so no integer
@@ -1693,7 +1693,7 @@ Verification matrix (`script/rellink/zeeman-coherent.mjs`):
 | F2 single-wing fringe | polarized input, theta=pi/2: y|bit0 sweeps **-1.000 -> 0 -> +1.000 -> 0** over phi = 0..1.5pi (=-cos phi, visibility V=1.00); y|bit1 the complement (+cos phi); unconditioned flat |
 | F3 transport phase | one extra clean c0 hop BEFORE the rotation inverts the conditioned fringe EXACTLY (y|bit0 -1.000 -> +1.000) — delta += pi from u6 = +-i acting directly on the |+-n0> computational branches |
 | F4 singlet two-wing cert | theta=0: E00^2+E08^2 = 0.000 (product records); theta=pi/2: 1.000 (conditioned states stay maximally entangled); single-wing marginal flat 0.000 at all phi (no-signaling cert) |
-| F5 bystander decoherence | a massless unbonded bystander crossing the record link BEFORE the rotation resolves it (recOn 2->0, 120/120 verified) and the conditioned readout sits flat 0.000 at phi=0 — where the intact fringe is at |y|=1.  The early consult collapses psi onto n0, and n0 perp n2 |
+| F5 bystander decoherence | a massless unbonded bystander crossing the record link BEFORE the rotation resolves it (recOn 2->0, 120/120 verified) and the conditioned readout sits flat 0.000 at phi=0 — where the intact fringe is at \|y\|=1.  The early consult collapses psi onto n0, and n0 perp n2 |
 
 Two measurement-harness lessons learned getting F2 to V=1.00:
 

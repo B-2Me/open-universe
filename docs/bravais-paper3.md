@@ -33,8 +33,9 @@ authored piece at a time, and measuring what each removal earns.
 
 The measured ladder, in order. (i) The substrate already contains
 the spinor: a massless probe encircling a single vison returns
-with its frame multiplied by the center element $-e$ — the $4\pi$
-period is transport, not tagging. (ii) A defected link is a
+with its frame flipped by `PE` — the parity center of $O_h^D$ —
+and two laps restore the sheet: the $4\pi$ period is transport,
+not tagging. (ii) A defected link is a
 Stern–Gerlach analyzer whose axis is its own transport axis; the
 readout is projective ($\lvert\pm n\rangle$ exactly, maxErr
 $9{\times}10^{-8}$), has memory (same-axis repeat = 1.000), and
@@ -83,8 +84,9 @@ the findings record; they are cited here, not re-derived.
 bond wing's $\mathbb{C}^4$ pair state by
 $u_6(\text{GAUGE}[c])$ — the π-rotation about the edge's own axis
 in the $2O$ lift — and right-multiplies the frame register `F` by
-the edge gauge element plus a central $-e$ insertion per defected
-link crossed. `precession.mjs` measured this law rep-exact:
+the edge gauge element plus a `PE` insertion per defected
+link crossed — `PE` being the central $C_2$ parity element of
+$O_h^D$ ($P^2 = e$, index 1). `precession.mjs` measured this law rep-exact:
 $\langle E_{ab}\rangle$ tracks $-(R^n a)\cdot b$ to ~$3\times10^{-7}$
 over dressed and bare rails alike, with $U^2 = -I$ at two hops and
 $U^4 = +I$ at four.
@@ -97,18 +99,21 @@ own Z₂ symmetry, and it is what will force the coupling form in
 §2. The coboundary audit (cert7b) counts visons at exactly zero on
 every closed cycle: the Z₂ field is consistent.
 
-**The ledger seals.** Six columns — `quanta, mass, heat, defect,
-gauge, internal` — net to `resid = 0` over 1000-tick audits
+**The ledger seals.** Six columns — `mass·8, heat, drained, ke,
+gauge_E, internal` — net to `resid = 0` over 1000-tick audits
 including random bidirectional conversions, contact swaps, and
 every measurement event in this paper. No expectation value ever
 enters the integer ledger; only realized branches book.
 
 **Holonomy is already spinorial** (`holonomy.mjs`, `GAUGE_MODE=0`).
 A massless probe taken once around a single vison plaquette
-returns with `F → F·PE` — the double-cover center element, the
-same −1 a neutron picks up under one full rotation. Two laps
-restore the sheet; the reverse sense flips identically (Z₂
-achiral); an out-and-back cannot fake it. The substrate's frame
+returns with `F → F·PE` — the $O_h^D$ parity center transported
+into the frame. Two laps restore the sheet; the reverse sense
+flips identically (Z₂ achiral); an out-and-back cannot fake it.
+(The $-1$ a neutron picks up under one full rotation is a
+different element — $-e$, the $2O$ spinor-sheet center — and it
+shows up in the transport law itself: $U^2 = -I$ at two hops,
+$U^4 = +I$ at four.) The substrate's frame
 *is* a spinor under transport — the campaign's job was to make
 matter's internal state, and then measurement itself, live in
 that same structure.
@@ -248,10 +253,10 @@ The verification matrix (native + wasm cert8, both PASS):
 | arm | result |
 |---|---|
 | F1 mode-8 regression | θ=0 reproduces m8 exactly: same-axis 1.000, orthog 0.500, 60° 0.750, resid=0 |
-| F2 fringe | θ=π/2 conditioned readout: `y|bit0 = −cos φ` sweeping **−1.000 → 0 → +1.000 → 0**, `y|bit1` the complement — **V = 1.00**; unconditioned flat |
+| F2 fringe | θ=π/2 conditioned readout: `y\|bit0 = −cos φ` sweeping **−1.000 → 0 → +1.000 → 0**, `y\|bit1` the complement — **V = 1.00**; unconditioned flat |
 | F3 transport phase | one clean c₀ hop *before* the waveplate inverts the fringe exactly (−1.000 → +1.000) — Δδ = π supplied by transport, not by the apparatus |
 | F4 singlet cert | θ=0: ⟨E00²+E08²⟩ = 0.000 (product records); θ=π/2: **1.000** (conditioned substates stay maximally entangled); single-wing marginal flat 0.000 — no-signaling cert |
-| F5 decoherence | a massless bystander crossing the record link *before* the rotation resolves it (`recOn` 2→0, 32/32 native, 120/120 wasm, asserted) → readout flat 0.000 at φ=0, where the intact fringe sits at |y|=1 |
+| F5 decoherence | a massless bystander crossing the record link *before* the rotation resolves it (`recOn` 2→0, 32/32 native, 120/120 wasm, asserted) → readout flat 0.000 at φ=0, where the intact fringe sits at \|y\|=1 |
 
 F5 is the control that proves the fringe is coherence, not
 bookkeeping: the early consult collapses psi onto $n_0$, and
@@ -320,8 +325,9 @@ numbers for the wrong reason; each was caught by a control or an
 audit, not by inspection. (Pattern tags reference
 `docs/engineering-patterns.md`.)
 
-1. **Odd-sublattice vison blindspot** (`align-audit.mjs`).
-   `bravais_visons()` scanned even-parity sites only — but
+1. **Odd-sublattice vison blindspot** (`align-audit.mjs`)
+   — *Pattern 3, broken reference population.* `bravais_visons()`
+   scanned even-parity sites only — but
    parity(x+y+z) is hop-invariant, so the lattice is *two
    disconnected FCC sublattices*. Odd-sublattice visons were
    invisible to `gauge_E` and leaked −128 of resid. The dynamics
@@ -329,7 +335,7 @@ audit, not by inspection. (Pattern tags reference
    both sublattices.
 
 2. **GF(2)-linear xorshift stratification** (`zeeman-sg.mjs`,
-   `cert6b`). xorshift64 is GF(2)-linear — an ensemble re-seeded
+   `cert6b`) — *Pattern 3 (cataloged).* xorshift64 is GF(2)-linear — an ensemble re-seeded
    with consecutive seeds sees each draw position take ~256
    distinct values, which distorted the 60° arm (0.53 vs 0.75)
    while every degenerate arm passed. The same artifact had
@@ -339,14 +345,16 @@ audit, not by inspection. (Pattern tags reference
    13⁴-argmax statistic). Fixed by `fmix64` in `bravais_init` +
    TR=200→800 (now 0.0955, a >3σ gate at the same threshold).
 
-3. **Quantum-state leakage into the hidden-variable hash** (M7/M8).
+3. **Quantum-state leakage into the hidden-variable hash** (M7/M8)
+   — *Pattern 2, correlation by construction.*
    Mixing psi bytes into the apparatus hash let the conformed
    eigenstate leak into the next roll — correlated sequential
    outcomes on a two-psi ensemble, Born reading 0.450/0.837.
    The fix is a factorization: the roll is purely the apparatus
    hidden variable; psi enters only through the threshold.
 
-4. **Live partner-wing back-cross contamination** (M9 F2).
+4. **Live partner-wing back-cross contamination** (M9 F2)
+   — *Pattern 4, uncontrolled dynamics raced the consult.*
    An unparked wing B minted a defect at t=2, then on the t=3
    ergodic roll (~1/12) stepped back across its own fresh link —
    resolving the brand-new joint record before the L₂ consult
@@ -356,14 +364,18 @@ audit, not by inspection. (Pattern tags reference
    fired on *any* bonded wing's mint — it must trigger only on
    the record writer's own crossings (`wi == recWi`).
 
-5. **Fixed-site constant roll** (M9 cert8a). Identical hash
+5. **Fixed-site constant roll** (M9 cert8a)
+   — *Pattern 2, degenerate ensemble forces the outcome.*
+   Identical hash
    inputs → identical branch, forever — all 128 trials committed
    the same outcome. Not a bug: *the* empirical signature that
    the roll is a measure over real microstates rather than a
    disguised RNG. The cert cycles sites to build the ensemble.
 
 6. **Double false positive in the decoherence control** (M9 F5 /
-   cert8d). The arm originally ran at φ = π/2 — the fringe's own
+   cert8d) — *Patterns 2, 3, 4: zero-crossing tautology, a control
+   that never fired, and a bystander that lost the race.*
+   The arm originally ran at φ = π/2 — the fringe's own
    zero-crossing — *and* the decay-minted bystander had
    `hop_rate = 43450 < 65536`, so it never crossed the record
    link in time: the arm printed ~0.000 while resolving
@@ -389,7 +401,7 @@ audit, not by inspection. (Pattern tags reference
 | derived coupling | `script/rellink/zeeman-derived.mjs` | mode 4, live μ_eff |
 | measure selection | `script/rellink/zeeman-measure.mjs` | m4 vs m5 vs m6 — the forcing argument |
 | record/roll | `script/rellink/zeeman-record.mjs` | mode 7 hash + field record |
-| deferred eraser | `script/rellink/zeeman-deferred.mjs` | mode 8 arms E0–E3 |
+| deferred eraser | `script/rellink/zeeman-record.mjs` | mode 8 arms E0–E3 (same file) |
 | coherent record | `script/rellink/zeeman-coherent.mjs` | mode 9 arms F1–F5 |
 | figures | `script/figs/paper3.py` | regenerates both SVGs |
 | narrative record | `docs/bravais-findings.md` | commit-anchored values |
