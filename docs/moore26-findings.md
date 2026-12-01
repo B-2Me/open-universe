@@ -1544,18 +1544,36 @@ the rotation group. Mechanism (default-off `qFrameGate`, 24B/node):
   = +e; order-swap of two edges = conjugate sheet.
 * Arming freezes `packetFrame -> incipFrame` — the standing offer's
   sheet. The merge gate computes `dF = ref^-1 * in` vs every
-  standing edge incipient: all-conjugate (`dF=-e` only) declines to
-  heat (ev50/ev52, Pattern-1 sealed); any same-sheet admits.
+  standing edge incipient and declines ONLY when every compared
+  incipient sits on the conjugate sheet (`dF == -e`, index 1):
+  a double-cover gate, not an exact-match gate — a rotated history
+  (`dF` any other element) is a turned offer, not a cancelled one,
+  and admits. (First cut got this wrong: `dF==0` admission made it
+  an exact-equality gate declining 47/48 elements — caught by the
+  Arm C discriminator below.)
 
 CERT (Rauch-Werner, equal lengths/ages/nu — isolates sheet from
-op): absorber mass512 at (2,0,0)/(4,0,0), rails pre-worn.
+op): absorber mass512 at (2,0,0)/(4,0,0), rails pre-worn,
+qMergeGate=32 LIVE throughout (op gate admits every equal-op arm —
+the split is frame physics, not phase).
 
   Arm A — 2-hop order swap: P1[6,8] -> frame 7 (-k), armed.
           P2[8,6] -> frame 6 (+k): dF = k*k = -e -> DECLINED
           (ev50+1, ev52+8, absorber heat+8 — sealed).  gate=0
           control admits both.
+  Arm C — rotated-history discriminator: P3[10,12] -> frame 4 (+j),
+          dF = k*j = -i (a real turn, not -e) -> ADMITTED (ev50+0).
+          Under the original exact-match gate this arm wrongly
+          declined — the three-way at one absorber (decline -e,
+          admit -i, admit +e) is what certifies the gate reads the
+          double cover.
   Arm B — 4-hop double swap: P1[6,8,6,8] and P2[8,6,8,6] both
           land frame 1 (-e): dF = +e -> P2 ADMITTED (ev50+0).
+
+Hardening folded in: arbitration (both gates) moved ABOVE the
+incipNu merge block so a declined offer no longer mutates the
+standing cloud's nu register or double-credits the nu>127 heat
+remainder; moore26_packet_frame_set bounds-checks v<48.
 
 The moore26 transaction layer can carry the double cover: sheet-
 aware decline runs inside the same arbitration machinery as

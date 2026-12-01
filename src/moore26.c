@@ -3859,6 +3859,85 @@ void moore26_tick(void){
                 qEvents[30]++;
                 continue;
             }
+            /* ARBITRATION BEFORE STATE MUTATION — both merge gates
+             * run before incipNu mixing so a declined offer leaves
+             * no trace in the standing cloud's registers (a declined
+             * arrival used to mutate incipNu[c] and double-credit
+             * the nu>127 remainder to heat). */
+            /* MERGE-ON-PHASE (qMergeGate) — the first law where two
+             * transaction histories compare: when incipients already
+             * stand at this node, the new offer's arrival phase
+             * op=nu*age mod 256 is checked against each standing
+             * incipient's frozen arrival phase (incipOp). If the whole
+             * cloud is anti-phase, the offer thermalizes — relative
+             * phase arbitrates who may join the field. In-phase: the
+             * cloud admits. Same-path offers always agree (one path,
+             * one phase); the gate only discriminates path difference. */
+            int opn=((int)nu*(int)((qTick&255)-(uint32_t)n->packetBorn[c]))&255;
+            if(qMergeGate&&armed&&o->mass>=qMergeMin){
+                int aligned=0;
+                for(int cc=0;cc<QChannels;cc++){
+                    if(!o->incip[cc])continue;
+                    int d=opn-(int)o->incipOp[cc];
+                    if(d<0)d=-d;if(d>128)d=256-d;
+                    if(d<=qMergeGate){aligned=1;break;}
+                }
+                if(!aligned){
+                    if(REFLECT(si,c)){
+                        int mc=c^1;
+                        if(n->packet[mc]<255){
+                            n->packet[mc]++;
+                            n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
+                            n->packetBorn[mc]=n->packetBorn[c];
+                            n->packetGen[mc]=n->packetGen[c];
+                            if(IS_EDGE(c))
+                                n->packetFrame[mc-6]=n->packetFrame[c-6];
+                            int sgn=(c&1)?-1:1;
+                            n->momentum[c>>1]+=sgn*2;
+                            qEvents[53]++;
+                            n->packet[c]--;
+                            qEvents[50]++;
+                            continue;
+                        }
+                    }
+                    n->heat=(uint16_t)((n->heat+nu)>65535?65535:n->heat+nu);
+                    qEvents[52]+=nu;   /* energy side of the decline */
+                    n->packet[c]--;    /* consumed — a declined offer
+                     * must not linger after its nu is credited */
+                    qEvents[50]++;   /* phase-opposed decline */
+                    continue;
+                }
+            }
+            /* FRAME GATE (qFrameGate) — the conjugate-sheet arm of
+             * merge arbitration: the arriving packet's carried 2O
+             * frame is compared against every standing edge
+             * incipient's frozen frame, dF = ref^-1 * in. The offer
+             * thermalizes ONLY when EVERY compared incipient sits on
+             * the conjugate sheet (dF == -e) — a 360-degree-rotated
+             * history refuses to join the field it would cancel.
+             * Any other relative rotation (dF a real group element,
+             * not -e) is just a turned history and admits. This is a
+             * double-cover gate, NOT an exact-match gate: the RW
+             * discriminating arm is dF=-i (admits) vs dF=-e
+             * (declines). Independent of op — isolates non-abelian
+             * path memory from the phase gate. */
+            if(qFrameGate&&armed&&o->mass>=qMergeMin&&IS_EDGE(c)){
+                int seen=0,allConj=1;
+                for(int cc=6;cc<18;cc++){
+                    if(!o->incip[cc])continue;
+                    seen=1;
+                    if(M26CAY[M26INV[o->incipFrame[cc-6]]]
+                             [n->packetFrame[c-6]]!=1)
+                        {allConj=0;break;}
+                }
+                if(seen&&allConj){
+                    n->heat=(uint16_t)((n->heat+nu)>65535?65535:n->heat+nu);
+                    qEvents[52]+=nu;   /* energy side of the decline */
+                    n->packet[c]--;
+                    qEvents[50]++;   /* conjugate-sheet decline */
+                    continue;
+                }
+            }
             /* weighted nu mixing: multiple offers on one channel
              * share incipNu — merge (count*old + new)/(count+1)
              * instead of overwriting, so the virtual layer's energy
@@ -3937,75 +4016,6 @@ void moore26_tick(void){
                            n->heat=(uint16_t)(h2>65535?65535:h2);
                            qEvents[52]+=r3;}
                 } else n->incipNu[c]=(uint8_t)nnu;
-            }
-            /* MERGE-ON-PHASE (qMergeGate) — the first law where two
-             * transaction histories compare: when incipients already
-             * stand at this node, the new offer's arrival phase
-             * op=nu*age mod 256 is checked against each standing
-             * incipient's frozen arrival phase (incipOp). If the whole
-             * cloud is anti-phase, the offer thermalizes — relative
-             * phase arbitrates who may join the field. In-phase: the
-             * cloud admits. Same-path offers always agree (one path,
-             * one phase); the gate only discriminates path difference. */
-            int opn=((int)nu*(int)((qTick&255)-(uint32_t)n->packetBorn[c]))&255;
-            if(qMergeGate&&armed&&o->mass>=qMergeMin){
-                int aligned=0;
-                for(int cc=0;cc<QChannels;cc++){
-                    if(!o->incip[cc])continue;
-                    int d=opn-(int)o->incipOp[cc];
-                    if(d<0)d=-d;if(d>128)d=256-d;
-                    if(d<=qMergeGate){aligned=1;break;}
-                }
-                if(!aligned){
-                    if(REFLECT(si,c)){
-                        int mc=c^1;
-                        if(n->packet[mc]<255){
-                            n->packet[mc]++;
-                            n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
-                            n->packetBorn[mc]=n->packetBorn[c];
-                            n->packetGen[mc]=n->packetGen[c];
-                            if(IS_EDGE(c))
-                                n->packetFrame[mc-6]=n->packetFrame[c-6];
-                            int sgn=(c&1)?-1:1;
-                            n->momentum[c>>1]+=sgn*2;
-                            qEvents[53]++;
-                            n->packet[c]--;
-                            qEvents[50]++;
-                            continue;
-                        }
-                    }
-                    n->heat=(uint16_t)((n->heat+nu)>65535?65535:n->heat+nu);
-                    qEvents[52]+=nu;   /* energy side of the decline */
-                    n->packet[c]--;    /* consumed — a declined offer
-                     * must not linger after its nu is credited */
-                    qEvents[50]++;   /* phase-opposed decline */
-                    continue;
-                }
-            }
-            /* FRAME GATE (qFrameGate) — the sheet-aware arm of merge
-             * arbitration: the arriving packet's carried 2O frame is
-             * compared against every standing edge incipient's frozen
-             * frame, dF = ref^-1 * in. Same sheet (+e) admits; when
-             * EVERY compared incipient sits on the conjugate sheet the
-             * offer thermalizes — a 360-degree-rotated history refuses
-             * to join the field it would cancel. Independent of op:
-             * isolates non-abelian path memory from the phase gate. */
-            if(qFrameGate&&armed&&o->mass>=qMergeMin&&IS_EDGE(c)){
-                int seen=0,sameSheet=0;
-                for(int cc=6;cc<18;cc++){
-                    if(!o->incip[cc])continue;
-                    seen=1;
-                    if(M26CAY[M26INV[o->incipFrame[cc-6]]]
-                             [n->packetFrame[c-6]]==0)
-                        {sameSheet=1;break;}
-                }
-                if(seen&&!sameSheet){
-                    n->heat=(uint16_t)((n->heat+nu)>65535?65535:n->heat+nu);
-                    qEvents[52]+=nu;   /* energy side of the decline */
-                    n->packet[c]--;
-                    qEvents[50]++;   /* conjugate-sheet decline */
-                    continue;
-                }
             }
             n->incip[c]++;TXN_WORK(n);   /* arming = table work */
             n->incipOp[c]=(uint8_t)opn;
@@ -6324,7 +6334,7 @@ uint32_t moore26_packet_frame_get(int x,int y,int z,int c){
     if(!grid_current||!IS_EDGE(c))return 0;
     return grid_current[z*QWidth*QHeight+y*QWidth+x].packetFrame[c-6];}
 void moore26_packet_frame_set(int x,int y,int z,int c,uint32_t v){
-    if(!grid_current||!IS_EDGE(c)||!IS_EVEN(x,y,z))return;
+    if(!grid_current||!IS_EDGE(c)||!IS_EVEN(x,y,z)||v>=48)return;
     grid_current[z*QWidth*QHeight+y*QWidth+x].packetFrame[c-6]=(uint8_t)v;
     grid_next[z*QWidth*QHeight+y*QWidth+x].packetFrame[c-6]=(uint8_t)v;}
 uint32_t moore26_incip_frame_get(int x,int y,int z,int c){
