@@ -157,6 +157,20 @@ iτ_x ≠ I` breaks the `P/Pm` completeness cancellation, norm explodes
 ×1.1/tick. Link-resident mass defects need edge-state scattering;
 the scalar Z₂ link gauge is unitary but chirality-blind.
 
+Why Cell A stayed gapless is rank deficiency, not unpaired nodes:
+every node already carries an `L`/`R` Dirac pair (uniform `−iτ_x`
+gaps all 112 at once), but folding the 4-fold `(π,0,0)`-degenerate
+Γ quartet onto supercell `k=0` leaves a dark subspace
+(`Ψ(site 0) = 0`) that never touches the defect — and at `L=2`,
+`x+e_a ≡ x−e_a (mod 2)` collapses all 6 substeps to identity at Γ,
+pinning 12 bulk states at `ω=0`. Cell B's clock and Cell C's
+trapping are likewise one object: the dilute-defect `T`-matrix
+`T = Δ(I−g₀Δ)⁻¹` (with `g₀ ≈ −0.24` the 3D return amplitude) has
+imaginary part `≈ (π/2)ρ_d` = the measured `m_eff`, and a nonzero
+real part = an intrinsic dephasing rate ∝ `ρ_d` — which is why the
+equilibration envelope buries the clock at `ρ=0.20` and the core
+traps and mixes to `L/R → 0.5`.
+
 The verdict refines the open item: a binary defect bath *does*
 demote μ in the effective-medium sense — `m_eff` falls out of ρ_d
 with a clean linear law and no authored parameter — but it is mass
@@ -164,6 +178,24 @@ as a **medium** (coherent rest-frame clock + trapping residue), not
 mass as a **gap** (no band opens; packets trap rather than fly
 subluminally). A coherent gap still needs either a uniform
 coupling mechanism or pairwise node annihilation.
+
+## The discrete 1/γ clock + integer coherence floor (`dirac-clock-int.mjs`)
+
+| cell | test | measured | verdict |
+|---|---|---|---|
+| A1 | `|⟨τ_x⟩+i⟨τ_y⟩|` on 1D eigenpackets vs `sin μ/sin ω`, μ∈{0.1,0.3,0.6}, k∈{0.05..0.6} | worst deviation **2.7e-2**; `|coh|` tracks `√(1−v_g²)` point-for-point (e.g. v=0.947→0.322 vs 0.322) | **PASS — exact discrete Lorentz identity**: proper time `Δτ/Δt = 1/γ` on a 1-hop/tick lattice, no continuum limit taken |
+| A2 | same on 3D FCC `W4` eigenpackets (eigenvectors extracted via `(W−e^{+iω})` projection of the Hermitian eigenspace, `‖Wv−e^{-iω}v‖ ~ 1e-15`) | lowest band at each k: t=0 `|coh|` = 0.903/0.902, 0.591/0.584, 0.387/0.373 vs `sin μ/sin ω`; higher bands deviate (different internal spinor structure); t→4 decay = packet dispersion | identity transports to 3D on the light-cone band |
+| B | fixed-point sweep B=6..16, `S=2^{B−2}`, trunc-to-zero division + `c_fp²+s_fp²≤S²` contraction guard | `minDE=0`, `resid=0` at every B; uniform rest-clock locks `2μ` down to **B=10**; spreading eigenpackets need **B=14** (thin tails fall under the LSB); failure channel is **energy drain** (heat/E0→1), never frequency error | floor: **B≈10** (bound clock), **B≈14** (free packets) |
+| B-ctrl | same walk with floor-shift `>> (B−2)` | norm mints on ~45% of ticks at every B; artificial clock survives at B=6–8 on minted energy | `trunc-to-0` division is load-bearing — `>>` mints norm |
+| C | 3D FCC int16 (`D=32`, `S=16384`, quantized projectors, saturating adds) | `resid=0`, **0/200** norm-minting ticks, clock `0.5969` vs `2μ=0.6`, front within geometric reach | int16 sustains 3D Dirac mass with zero float math, exact ledger |
+
+The bill of materials this lands: a coherent Dirac site needs
+**4 × int16** (16 B) fixed-point arrows, trunc-to-zero rescaling,
+saturating accumulation, and a contraction-guarded coefficient pair —
+with every truncated remainder booked to `heat` so the ledger reads
+`resid == 0` bit-exact. `localTime` in any unified kernel should be
+the L↔R mixing density `|⟨τ_x⟩+i⟨τ_y⟩|` — it *is* `1/γ` exactly on
+the lattice — not a work odometer or hop tax.
 
 ## What remains open
 
