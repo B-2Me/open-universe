@@ -342,11 +342,28 @@ unreliable on this box (stub shim) — write scripts to files.
   zero-multiply face-hop shift (x/y = add/sub + trunc/2, z = pure
   select) with ±1 link signs; int64 `wave_heat` seal partition is
   SEPARATE from int32 `heat` (no wave<->matter exchange scale yet).
-  Exports `bravais3_*`, factory `createBravais3`, artifact
+  M2 ported the full walker/demon/bondTab stack: `Walker` array +
+  `Bond` (C4 psi + C8 psi8 record), mint/swap/BSM/Eab/decay,
+  6-column sealed ledger, convert/wall/cut/heat_range, gauge modes
+  0-9. Channel mapping 12->6 via EDGES6/GAUGE6 (=EL[2..7] =
+  +-i,+-j,+-k — every opposing face pair is an order-4 Bell rail);
+  canonical defect reads: EVEN channels store at departure, ODD
+  channels read the destination site's bit. Exports `bravais3_*`,
+  factory `createBravais3`, artifact
   `docs/public/wasm/belt/bravais3.js`. Native gate:
-  `gcc -O2 bravais3.c test_bravais3.c -lm && ./t3` — cert 1 (2O
-  geometry/canonical links/plaquette holonomy/coboundary/valence)
-  + cert 2 (seal, 2mu clock, causal cone, |coh|).
+  `gcc -O2 bravais3.c test_bravais3.c -lm && ./t3` — certs 1-10:
+  2O/Z2 geometry, int16 wave seal+clock+|coh|, sealed ledger,
+  demon, Bell corridor, exchange mint, heralded swap, dynamic
+  backreaction, coherent C8 record, and cert 10 unified bridge
+  (walker vison ring reads as exact pi-flux on the int16 wave,
+  psi == -control bit-for-bit). WASM parity:
+  `node script/cascade/bravais3-parity.mjs`.
+  Two cubic-vs-FCC porting traps: (a) directly-adjacent record
+  links share square plaquettes -> vb drops to 2 -> sgMu=0 and the
+  C8 record silently never writes — space record links with clean
+  gap hops; (b) the record analyzer for a +x hop is z-hat (quat
+  reversal sgN=(q3,q2,q1)) so the conditioned-singlet probe is
+  E(xx)^2+E(xy)^2 = sin^2(theta), not v2's diagonal-axis pair.
 - The file's doc header MUST state the frame convention up front:
   2Oh as Oh^D (inversion commutes, P²=+1) vs Pin±(3) lifts — the
   choice banked in docs/rel-link-1-findings.md (Arm B boundary note).

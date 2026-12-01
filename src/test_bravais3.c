@@ -1,22 +1,26 @@
-/* test_bravais3 — Milestone-1 gate for the unified cubic kernel.
+/* test_bravais3 — Milestone-2 gate for the unified cubic kernel.
  *
- *   Cert 1 (cubic 2O + Z2 gauge geometry):
- *     - 0/576 frame out-and-back failures (96 frames x 6 channels)
- *       under a random defect field
- *     - canonical link consistency: +a bit at s == -a bit at s+e_a
- *       on every site of a random field (single store, no desync)
- *     - square plaquette holonomy h1 = -e, h2 = +e
- *     - coboundary: toggle all 6 links at a site -> visons == 0 delta
- *     - valence: link toggle maps v_b -> 4 - v_b
- *
- *   Cert 2 (int16 A2 Dirac wave):
- *     - resid == 0, 0 minting ticks on: uniform clock (200t),
- *       spin-balanced delta seed (12t), random +/-HI noise (20t),
- *       random Z2 link field (clock 200t + noise 20t)
- *     - 2mu clock peak on the uniform pure-L seed
- *     - causal cone: support stays inside the L1 ball (1 hop/tick)
- *     - isotropy: comparable front reach on x,y,z
- *     - |coh| == 1 on the k=0 tau_x eigenstate (rest clock, gamma=1)
+ *   Cert 1  cubic 2O + Z2 gauge geometry (M1 + PE-parity out-and-back)
+ *   Cert 2  int16 A2 Dirac wave (M1 + k>0 eigenpacket |coh| = 1/gamma)
+ *   Cert 3  sealed 6-column thermo ledger (mass<->heat, ke->heat stall)
+ *   Cert 4  thermodynamic demon: finite bath pumps then fails open;
+ *           isothermal control does zero work
+ *   Cert 5  live Bell corridor: decay pair on opposing +x/-x rails,
+ *           S_fix=2.8284; wall stall books dheat and dephases
+ *   Cert 6  contact exchange mint: head-on spin-0, raw exchange,
+ *           perpendicular x/y crossing, dF=-e separable control
+ *   Cert 7  heralded entanglement swap: 4 BSM outcomes, S_max=2.8284,
+ *           herald-blind S_uncond<=0.25, separable control, stall
+ *   Cert 8  dynamic Z2 backreaction: 0/576 live out-and-back under
+ *           defects, coboundary, ke->ring write + trailing heal,
+ *           200-tick sealed audit
+ *   Cert 9  coherent C^8 record: y/x/y link chain, joint fringe,
+ *           +1 x-hop pi inversion, singlet-vs-product E^2,
+ *           bystander decoherence kill
+ *   Cert 10 unified bridge: walker writes a Z2 ring into
+ *           NodeState.defect; the int16 wave reads the pi-flux as
+ *           an exact spinor sign flip; heal restores; BOTH ledgers
+ *           sealed (resid_thermo==0 AND resid_wave==0, 0 mints)
  *
  * Usage: ./t3 [D=16] [ticks=200]
  */
@@ -24,6 +28,7 @@
 #include <stdint.h>
 #include <stdlib.h>
 #include <math.h>
+#include <string.h>
 
 void bravais3_init(int,int,int,uint32_t);
 void bravais3_tick(void);
@@ -50,6 +55,41 @@ uint8_t bravais3_bvg(int);
 uint64_t bravais3_rand(void);
 int  bravais3_node_size(void);
 const char*bravais3_gitrev(void);
+/* M2 walker/demon/bondTab surface */
+void bravais3_wall(int,int);
+void bravais3_setwall(int,int,int,int);
+void bravais3_cut(int,int,int,int);
+int  bravais3_seed_walker(int,int,int,int);
+void bravais3_heat_range(int,int,int);
+void bravais3_setheat(int,int,int,int);
+int  bravais3_siteheat(int,int,int);
+void bravais3_exch_mode(int);
+void bravais3_swap_mode(int);
+int  bravais3_last_bsm(void);
+int  bravais3_bsm_get(int);
+int  bravais3_bond_get(int,int);
+int  bravais3_bond_product(int,int);
+void bravais3_wset(int,int,int);
+int  bravais3_walker_get(int,int);
+int  bravais3_decay(int,int,int,int);
+int32_t bravais3_convert(int,int,int,int32_t);
+void bravais3_setmass(int,int,int,int);
+int32_t bravais3_sitemass(int,int,int);
+double bravais3_Eab(int,int,int);
+double bravais3_chsh(int,const int*);
+double bravais3_chsh4(int,int,int,int);
+void bravais3_ledger(int64_t*);
+int  bravais3_census(int,int,int);
+void bravais3_stats(int64_t*);
+double bravais3_stat_get(int);
+int  bravais3_nwk(void);
+void bravais3_gauge_mode(int,int);
+void bravais3_gauge_mu(int);
+void bravais3_link_rotate(int,double,double);
+double bravais3_bond_psi(int,int);
+typedef struct{uint8_t x,y,z,F;int8_t prevC,dir;int16_t mass;int32_t ke;
+                  uint32_t acc;int32_t next,bond;}Walker;
+const Walker*bravais3_walkers(void);
 
 #define SWS 16384
 static int D,TCK;
@@ -95,10 +135,58 @@ static double run_wave(double*ser,int Tn){
     e0,e,wh,e0-e-wh,bravais3_wave_minde(),bravais3_wave_mints(),Tn,e0>0?wh/e0:0);
   return e0-e-wh;}
 
+/* ---- M2 helpers (ported from test_bravais.c, parity filters dropped:
+   every cubic site is active) ---- */
+static int64_t ledger_total(void){
+  int64_t l[6];bravais3_ledger(l);
+  return l[0]*8+l[1]+l[2]+l[3]+l[4]+l[5];}
+
+/* CHSH argmax over the 13-axis alphabet */
+static double chsh_max(int bi){
+  double best=0;
+  for(int a0=0;a0<13;a0++)for(int a1=0;a1<13;a1++)
+  for(int b0=0;b0<13;b0++)for(int b1=0;b1<13;b1++){
+    double s=fabs(bravais3_Eab(bi,a0,b0)+bravais3_Eab(bi,a0,b1)
+                 +bravais3_Eab(bi,a1,b0)-bravais3_Eab(bi,a1,b1));
+    if(s>best)best=s;}
+  return best;}
+
+/* r-th element of the site ensemble: [4..12]^3, z in {4,8,12} */
+#define NSITE_ENS 243
+static void site_of(int r,int*x,int*y,int*z){
+  *x=*y=*z=4;int idx=0;
+  for(int xx=4;xx<=12;xx++)for(int yy=4;yy<=12;yy++)
+    for(int zz=4;zz<=12;zz+=4)
+      {if(idx==r%NSITE_ENS){*x=xx;*y=yy;*z=zz;return;}idx++;}}
+
+/* slot-A one-point <sigma_n tensor I> on psi=[re,im]x4 */
+static double onepointA(int bi,const double n[3]){
+  double p[8];for(int i=0;i<8;i++)p[i]=bravais3_bond_psi(bi,i);
+  double sx=2*(p[0]*p[4]+p[1]*p[5]+p[2]*p[6]+p[3]*p[7]);
+  double sy=2*(p[0]*p[5]-p[1]*p[4]+p[2]*p[7]-p[3]*p[6]);
+  double sz=(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]+p[3]*p[3])
+           -(p[4]*p[4]+p[5]*p[5]+p[6]*p[6]+p[7]*p[7]);
+  return n[0]*sx+n[1]*sy+n[2]*sz;}
+
+static void seed_range_u(int n,int x0,int x1){
+  int placed=0,tries=0;
+  while(placed<n&&tries++<10000){
+    int x=x0+rand()%(x1-x0+1),y=rand()%D,z=rand()%D;
+    int F=2*(rand()%48)+1;                       /* odd parity = u */
+    if(bravais3_seed_walker(x,y,z,F)>=0)placed++;}}
+static void seed_outside_u(int n){
+  int placed=0,tries=0;
+  while(placed<n&&tries++<10000){
+    int x=rand()%D,y=rand()%D,z=rand()%D;
+    if(x>=5&&x<=11)continue;
+    int F=2*(rand()%48)+1;
+    if(bravais3_seed_walker(x,y,z,F)>=0)placed++;}}
+
 int main(int argc,char**argv){
+  srand(12345);
   D=argc>1?atoi(argv[1]):16;
   TCK=argc>2?atoi(argv[2]):200;
-  printf("bravais3 M1 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("bravais3 M2 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     bravais3_gitrev(),bravais3_node_size(),D);
   chk(bravais3_node_size()==36,"NodeState == 36 bytes");
   bravais3_init(D,D,D,12345);
@@ -112,6 +200,14 @@ int main(int argc,char**argv){
     int F2=bravais3_bmul(bravais3_bmul(F,bravais3_bvg(c)),bravais3_bvg(c^1));
     if(F2!=F)fails++;}
   chk(fails==0,"frame out-and-back: 0/576 failures under defects");
+
+  /* defect crossing inserts PE both ways: F*g_c*PE*g_{c^1}*PE == F */
+  fails=0;
+  for(int F=0;F<96;F++)for(int c=0;c<6;c++){
+    int F2=bravais3_bmul(bravais3_bmul(bravais3_bmul(bravais3_bmul(
+        F,bravais3_bvg(c)),1),bravais3_bvg(c^1)),1);
+    if(F2!=F)fails++;}
+  chk(fails==0,"PE-parity out-and-back: 0/576 (defected link both ways)");
 
   fails=0;
   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
@@ -238,6 +334,636 @@ int main(int argc,char**argv){
   chk(fabs(c1-1.0)<0.05,"|coh| stays ~1 after 20 ticks (gamma=1 held)");
   printf("    localTime_total=%.0f (sites x ticks isqrt accumulator)\n",
     bravais3_localtime_total());
+
+  /* 2f. moving k>0 eigenpacket: |coh| = 1/gamma < 1.
+   *     Eigenstate of U = S_x*M^3 at k=2pi/D (degenerate eigenspace;
+   *     embedded vector has |coh|=0.9569, <tau_z>=0.2906, and the
+   *     Bloch identity |coh|^2 + tz^2 == 1 holds on the R~L family). */
+  bravais3_init(D,D,D,12345);
+  bravais3_setmu(0.3);
+  bravais3_clear_psi();
+  {static const double EV[8]={0.524665,-0.217418, 0.524895,-0.217323,
+                              0.421304, 0.0,      0.420969, 0.0};
+   double k2p=2*M_PI/D;
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+     double th=k2p*x;
+     for(int u=0;u<4;u++){
+       double re=EV[2*u]*cos(th)-EV[2*u+1]*sin(th);
+       double im=EV[2*u]*sin(th)+EV[2*u+1]*cos(th);
+       bravais3_psi_set(x,y,z,2*u,(int)lrint(SWS*re));
+       bravais3_psi_set(x,y,z,2*u+1,(int)lrint(SWS*im));}}}
+  bravais3_seal_reset();
+  {double xr=bravais3_coh_get(0),xi=bravais3_coh_get(1),
+           n=bravais3_coh_get(2),tz=bravais3_coh_get(3);
+   double ck=sqrt(xr*xr+xi*xi)/n,tzv=tz/n;
+   printf("    k=2pi/D eigenpacket: |coh|=%.4f tz=%.4f q=%.4f\n",
+     ck,tzv,ck*ck+tzv*tzv);
+   chk(ck<0.99&&ck>0.85,"k>0 eigenpacket: |coh| < 1 (time dilated)");
+   chk(fabs(ck*ck+tzv*tzv-1.0)<0.05,
+       "|coh|^2 + <tau_z>^2 == 1 (proper-time identity)");}
+  for(int t=0;t<12;t++)bravais3_tick();
+  {double xr=bravais3_coh_get(0),xi=bravais3_coh_get(1),n=bravais3_coh_get(2);
+   double ck=sqrt(xr*xr+xi*xi)/n;
+   printf("    |coh| after 12 ticks: %.4f (eigenpacket stability)\n",ck);
+   chk(ck<0.995,"|coh| stays <1 over 12 ticks (dilation held)");}
+
+  /* ================= Cert 3: sealed 6-column thermo ledger ====== */
+  printf("\n-- Cert 3: sealed thermo ledger --\n");
+  {
+    bravais3_init(D,D,D,7);
+    int64_t init=0;
+    for(int i=0;i<D*D*D;i++){
+      int x=i%D,y=(i/D)%D,z=i/(D*D);
+      int h=(int)((i*40503u)%53)<<10;
+      bravais3_setheat(x,y,z,h);init+=h;}
+    for(int i=0;i<D*D*D;i+=4){
+      int x=i%D,y=(i/D)%D,z=i/(D*D);
+      int m=(int)((i*7919u)%61);bravais3_setmass(x,y,z,m);init+=(int64_t)m*8;}
+    for(int t=0;t<1000;t++){
+      bravais3_tick();
+      int i=rand()%(D*D*D);
+      int x=i%D,y=(i/D)%D,z=i/(D*D);
+      bravais3_convert(x,y,z,(rand()%2?1:-1)*(rand()%9));}
+    bravais3_setmass(2,3,3,64);init+=(int64_t)64*8;
+    bravais3_setwall(5,3,3,2);            /* seal wall on wing A's +x path */
+    bravais3_decay(2,3,3,0);              /* A->+x, B->-x (wraps into wall) */
+    for(int t=0;t<200;t++)bravais3_tick();
+    int64_t led[6];bravais3_ledger(led);
+    int64_t resid=init-ledger_total();
+    printf("  init=%lld ledger=%lld resid=%lld ke=%lld\n",
+      (long long)init,(long long)ledger_total(),(long long)resid,
+      (long long)led[3]);
+    chk(resid==0,"sealed ledger: resid==0 over 1200 mixed ticks");
+    chk(led[3]==0,"ke thermalized to 0 via seal wall");
+  }
+
+  /* ================= Cert 4: thermodynamic demon ================ */
+  printf("\n-- Cert 4: thermodynamic demon --\n");
+  {
+    int64_t st[5];
+    bravais3_init(D,D,D,7);
+    bravais3_wall(5,1);bravais3_wall(11,1);
+    bravais3_cut(4,-1,0,0);bravais3_cut(11,-1,0,0);
+    bravais3_cut(7,0,256,0);              /* gated admit-g cut, hot=low */
+    seed_outside_u(24);
+    seed_range_u(24,8,10);
+    bravais3_heat_range(0,7,8192);
+    int iuPeak=0;
+    for(int t=0;t<2000;t++){
+      bravais3_tick();
+      int iu=bravais3_census(6,10,1);if(iu>iuPeak)iuPeak=iu;}
+    bravais3_stats(st);
+    int iu=bravais3_census(6,10,1);
+    int armA=(st[0]>5&&st[4]>0&&iuPeak>24&&iu<iuPeak);
+    printf("  finite bath: denied=%lld spent=%lld inside_u=%d peak=%d\n",
+      (long long)st[0],(long long)st[3],iu,iuPeak);
+    chk(armA,"finite bath: pumped u past seed then failed open");
+
+    bravais3_init(D,D,D,7);
+    bravais3_wall(5,1);bravais3_wall(11,1);
+    bravais3_cut(4,-1,0,0);bravais3_cut(11,-1,0,0);
+    bravais3_cut(7,0,1,0);
+    seed_outside_u(24);seed_range_u(24,8,10);
+    bravais3_heat_range(0,15,8192);
+    for(int t=0;t<2000;t++)bravais3_tick();
+    bravais3_stats(st);
+    printf("  isothermal control: denied=%lld\n",(long long)st[0]);
+    chk(st[0]==0,"isothermal control: zero work");
+  }
+
+  /* ================= Cert 5: live Bell corridor ================= */
+  printf("\n-- Cert 5: live Bell corridor --\n");
+  {
+    const int QUAD0[4]={0,1,3,4};
+    bravais3_init(D,D,D,7);
+    bravais3_setmass(6,5,5,64);
+    int b=bravais3_decay(6,5,5,0);        /* pair on +x/-x rail, v~0.66c */
+    int ok=(b>=0);
+    const Walker*w=bravais3_walkers();
+    for(int t=0;t<20&&ok;t++){
+      bravais3_tick();
+      double s=bravais3_chsh(b,QUAD0);
+      if(fabs(s-2.828427)>1e-3)ok=0;}
+    chk(ok,"S_fix == 2.8284 held across 20 sub-luminal ticks");
+
+    bravais3_init(D,D,D,7);
+    bravais3_setmass(6,5,5,64);
+    b=bravais3_decay(6,5,5,0);
+    w=bravais3_walkers();
+    int h0=bravais3_siteheat(7,5,5);
+    bravais3_setwall(8,5,5,2);            /* seal wall in wing A's path */
+    double sStall=-1;long dheat=-1;int stalled=0;
+    for(int t=0;t<20;t++){
+      bravais3_tick();
+      if(w[0].dir<0&&!stalled){stalled=1;
+        dheat=bravais3_siteheat(7,5,5)-h0;}
+      if(stalled&&sStall<0){double sv=bravais3_chsh(b,QUAD0);
+        if(fabs(sv-2.828427)>1e-3)sStall=sv;}}
+    printf("  stall: dir_a=%d ke_a=%d dheat=%ld S_after=%.4f\n",
+      (int)w[0].dir,(int)w[0].ke,dheat,sStall);
+    chk(stalled&&dheat==32,"stall books exact dheat=32");
+    chk(sStall>=0,"stall dephases S_fix below 2.8284");
+  }
+
+  /* ================= Cert 6: contact exchange mint ============== */
+  printf("\n-- Cert 6: contact exchange mint --\n");
+  {
+    const int QUAD0[4]={0,1,3,4};
+    int64_t l0,l1;
+    /* 6a: head-on +x/-x pair meeting at (8,5,5), spin-0 projection */
+    bravais3_init(D,D,D,7);bravais3_exch_mode(2);
+    int a=bravais3_seed_walker(4,5,5,0),b=bravais3_seed_walker(12,5,5,8);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,32);
+    bravais3_wset(b,5,1);bravais3_wset(b,6,12);bravais3_wset(b,8,32);
+    l0=ledger_total();
+    const Walker*w=bravais3_walkers();
+    int minted=-1;double sfMin=99,sfMax=0;
+    for(int t=0;t<24;t++){
+      bravais3_tick();
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0){double s=bravais3_chsh(w[a].bond,QUAD0);
+        if(s<sfMin)sfMin=s;if(s>sfMax)sfMax=s;}}
+    l1=ledger_total();
+    int sepA=abs(w[a].x-w[b].x)+abs(w[a].y-w[b].y)+abs(w[a].z-w[b].z);
+    printf("  6a head-on spin-0: mint@t=%d S_fix[%.4f,%.4f] sep=%d resid=%lld\n",
+      minted,sfMin,sfMax,sepA,(long long)(l0-l1));
+    chk(minted>0&&sfMin>2.82&&l0-l1==0&&sepA>0&&w[a].ke==32&&w[b].ke==32,
+        "head-on spin-0: mint + S_fix>2.82 + resid==0 + ke preserved");
+
+    /* 6b: same geometry, raw exchange -> 50/50 sector mix */
+    bravais3_init(D,D,D,7);bravais3_exch_mode(1);
+    a=bravais3_seed_walker(4,5,5,0);b=bravais3_seed_walker(12,5,5,8);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,32);
+    bravais3_wset(b,5,1);bravais3_wset(b,6,12);bravais3_wset(b,8,32);
+    l0=ledger_total();w=bravais3_walkers();
+    minted=-1;sfMin=99;double smMin=99;
+    for(int t=0;t<24;t++){
+      bravais3_tick();
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0){double s=bravais3_chsh(w[a].bond,QUAD0);
+        if(s<sfMin)sfMin=s;
+        if(t%4==0){double sm=chsh_max(w[a].bond);if(sm<smMin)smMin=sm;}}}
+    l1=ledger_total();
+    printf("  6b head-on raw: mint@t=%d S_fixMin=%.4f S_maxMin=%.4f resid=%lld\n",
+      minted,sfMin,smMin,(long long)(l0-l1));
+    chk(minted>0&&smMin>2.80&&sfMin<2.4&&l0-l1==0,
+        "raw exchange: S_max>2.80 some tick, S_fix<2.4, resid==0");
+
+    /* 6c: perpendicular crossing +x vs -y -> meet at (8,5,5) */
+    bravais3_init(D,D,D,7);bravais3_exch_mode(2);
+    a=bravais3_seed_walker(4,5,5,0);b=bravais3_seed_walker(8,9,5,8);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,32);
+    bravais3_wset(b,5,3);bravais3_wset(b,6,12);bravais3_wset(b,8,32);
+    l0=ledger_total();w=bravais3_walkers();
+    minted=-1;sfMin=99;sfMax=0;smMin=99;
+    for(int t=0;t<24;t++){
+      bravais3_tick();
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0){double s=bravais3_chsh(w[a].bond,QUAD0);
+        if(s<sfMin)sfMin=s;if(s>sfMax)sfMax=s;
+        if(t%4==0){double sm=chsh_max(w[a].bond);if(sm<smMin)smMin=sm;}}}
+    l1=ledger_total();
+    printf("  6c perpendicular: mint@t=%d S_fix[%.4f,%.4f] S_maxMin=%.4f resid=%lld\n",
+      minted,sfMin,sfMax,smMin,(long long)(l0-l1));
+    chk(minted>0&&smMin>2.80&&sfMax-sfMin>0.5&&l0-l1==0,
+        "perpendicular: mint + S_max>2.80 + S_fix sweeps + resid==0");
+
+    /* 6d: anti-counterfeit — dF=-e same-ray pair, mode 1:
+       mint must FIRE but the SWAP-symmetric product is separable */
+    bravais3_init(D,D,D,7);bravais3_exch_mode(1);
+    a=bravais3_seed_walker(4,5,5,0);b=bravais3_seed_walker(12,5,5,2);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,32);
+    bravais3_wset(b,5,1);bravais3_wset(b,6,12);bravais3_wset(b,8,32);
+    w=bravais3_walkers();
+    minted=-1;double smD=0;
+    for(int t=0;t<24;t++){
+      bravais3_tick();
+      if(minted<0&&w[b].bond>=0)minted=t;
+      if(minted>=0&&t%4==0){double sm=chsh_max(w[a].bond);if(sm>smD)smD=sm;}}
+    printf("  6d dF=-e control: mint@t=%d S_max=%.4f\n",minted,smD);
+    chk(minted>0&&smD<2.001,"dF=-e: mint fires but S_max<=2.001");
+  }
+
+  /* ================= Cert 7: heralded entanglement swap ========= */
+  printf("\n-- Cert 7: heralded swap --\n");
+  {
+    const int QUAD0[4]={0,1,3,4};
+    const int TR=800;
+    int outc[4]={0},swapped=0,residBad=0,adMeet=0,adMeetBad=0;
+    double smMin=99,sf3Min=99,Esum[13][13];int nE=0;
+    memset(Esum,0,sizeof Esum);
+    for(int tr=0;tr<TR;tr++){
+      bravais3_init(D,D,D,7+tr);bravais3_swap_mode(1);
+      bravais3_setmass(4,5,5,64);bravais3_decay(4,5,5,1);    /* A->-x B->+x */
+      bravais3_setmass(12,5,5,64);bravais3_decay(12,5,5,1); /* C->-x D->+x */
+      int64_t l0=ledger_total();
+      const Walker*w=bravais3_walkers();
+      int did=-1;
+      for(int t=0;t<24;t++){
+        bravais3_tick();
+        if(did<0&&bravais3_last_bsm()>=0)did=t;
+        /* A,D co-occupy on the wrap rail — every meeting must be
+           a post-swap same-bond crossing (b1!=b2 guard live fire) */
+        if(w[0].x==w[3].x&&w[0].y==w[3].y&&w[0].z==w[3].z){
+          adMeet++;
+          if(did<0||w[0].bond<0||w[0].bond!=w[3].bond)adMeetBad++;}
+        if(did>=0&&bravais3_last_bsm()==3){
+          double s=bravais3_chsh(w[0].bond,QUAD0);if(s<sf3Min)sf3Min=s;}}
+      if(did<0)continue;
+      swapped++;
+      int k=bravais3_last_bsm();outc[k]++;
+      int ad=w[0].bond;
+      double sm=chsh_max(ad);if(sm<smMin)smMin=sm;
+      for(int aa=0;aa<13;aa++)for(int bb=0;bb<13;bb++)
+        Esum[aa][bb]+=bravais3_Eab(ad,aa,bb);
+      nE++;
+      if(l0!=ledger_total())residBad++;}
+    int ok7a=(swapped==TR&&outc[0]>=150&&outc[1]>=150&&outc[2]>=150&&outc[3]>=150
+              &&smMin>2.82&&sf3Min>2.82&&residBad==0
+              &&adMeet>0&&adMeetBad==0);
+    printf("  7a heralded: swapped=%d/%d k={%d,%d,%d,%d} S_maxMin=%.4f "
+           "S_fix(k3)Min=%.4f residBad=%d adMeet=%d(bad=%d)\n",
+      swapped,TR,outc[0],outc[1],outc[2],outc[3],smMin,sf3Min,residBad,
+      adMeet,adMeetBad);
+    chk(ok7a,"heralded swap: uniform BSM, S=2.8284, sealed, guarded");
+
+    double Ebar[13][13],sun=0;
+    for(int aa=0;aa<13;aa++)for(int bb=0;bb<13;bb++)Ebar[aa][bb]=Esum[aa][bb]/nE;
+    for(int a0=0;a0<13;a0++)for(int a1=0;a1<13;a1++)
+    for(int b0=0;b0<13;b0++)for(int b1=0;b1<13;b1++){
+      double s=fabs(Ebar[a0][b0]+Ebar[a0][b1]+Ebar[a1][b0]-Ebar[a1][b1]);
+      if(s>sun)sun=s;}
+    printf("  7b herald-blind: S_uncond=%.4f over %d trials\n",sun,nE);
+    chk(nE==TR&&sun<=0.25,"herald-blind: S_uncond <= 0.25");
+
+    double smMax=0;int swC=0;
+    for(int tr=0;tr<TR;tr++){
+      bravais3_init(D,D,D,7+tr);bravais3_swap_mode(1);
+      bravais3_setmass(4,5,5,64);bravais3_decay(4,5,5,1);
+      bravais3_bond_product(0,1);            /* separable pair1 */
+      bravais3_setmass(12,5,5,64);bravais3_decay(12,5,5,1);
+      const Walker*w=bravais3_walkers();
+      int did=-1;
+      for(int t=0;t<24;t++){
+        bravais3_tick();
+        if(did<0&&bravais3_last_bsm()>=0)did=t;}
+      if(did<0)continue;
+      swC++;
+      double sm=chsh_max(w[0].bond);if(sm>smMax)smMax=sm;}
+    printf("  7c separable ctl: swapped=%d/%d S_maxMax=%.4f\n",swC,TR,smMax);
+    chk(swC==TR&&smMax<=2.001,"separable input -> separable output");
+
+    /* 7d: post-swap wall stall on a k=3 branch */
+    int ok7d=0;
+    for(int tr=0;tr<60&&!ok7d;tr++){
+      bravais3_init(D,D,D,7+tr);bravais3_swap_mode(1);
+      bravais3_setmass(4,5,5,64);bravais3_decay(4,5,5,1);
+      bravais3_setmass(12,5,5,64);bravais3_decay(12,5,5,1);
+      const Walker*w=bravais3_walkers();
+      int did=-1;
+      for(int t=0;t<24;t++){
+        bravais3_tick();
+        if(did<0&&bravais3_last_bsm()>=0)did=t;}
+      if(did<0||bravais3_last_bsm()!=3)continue;
+      int wx=(w[0].x-4+D)%D;                 /* 4 hops ahead on -x */
+      bravais3_setwall(wx,w[0].y,w[0].z,2);
+      int h0=bravais3_siteheat((wx+1)%D,w[0].y,w[0].z);
+      long dh=-1;double sAfter=-1;int stalled=0;
+      for(int t=0;t<30;t++){
+        bravais3_tick();
+        if(w[0].dir<0&&!stalled){stalled=1;
+          dh=bravais3_siteheat((wx+1)%D,w[0].y,w[0].z)-h0;}
+        if(stalled&&sAfter<0){double sv=bravais3_chsh(w[0].bond,QUAD0);
+          if(fabs(sv-2.828427)>1e-3)sAfter=sv;}}
+      ok7d=(stalled&&dh==32&&sAfter>=0);
+      printf("  7d tr=%d stalled=%d dheat=%ld S_after=%.4f\n",
+        tr,stalled,dh,sAfter);}
+    chk(ok7d,"post-swap stall: dheat=32, S_fix dephases");
+  }
+
+  /* ================= Cert 8: dynamic Z2 backreaction ============ */
+  printf("\n-- Cert 8: dynamic Z2 backreaction --\n");
+  {
+    /* 8a: live-walker out-and-back 0/576 under a defect field */
+    bravais3_init(D,D,D,7);
+    bravais3_gauge_mode(0,8);
+    random_defects(64);
+    int a=bravais3_seed_walker(4,5,5,0);
+    const Walker*w=bravais3_walkers();
+    int bad8a=0;
+    for(int F=0;F<96;F++)for(int c=0;c<6;c++){
+      bravais3_wset(a,3,F);bravais3_wset(a,5,c);bravais3_wset(a,6,0);
+      bravais3_wset(a,8,8);bravais3_wset(a,9,0);bravais3_wset(a,4,-1);
+      int xx0=w[a].x,yy0=w[a].y,zz0=w[a].z;
+      bravais3_tick();
+      bravais3_wset(a,5,c^1);bravais3_wset(a,4,-1);
+      bravais3_tick();
+      if(w[a].x!=xx0||w[a].y!=yy0||w[a].z!=zz0||w[a].F!=F)bad8a++;}
+    printf("  8a live reversibility: out-and-back fails=%d/576\n",bad8a);
+    chk(bad8a==0,"live out-and-back: 0/576 under defect field");
+
+    /* 8b: coboundary — 6-link site star -> visons return to 0 */
+    bravais3_init(D,D,D,7);
+    bravais3_gauge_mode(0,8);
+    int vMid=0;
+    for(int c=0;c<3;c++){                    /* partial star raises visons */
+      bravais3_link_flip(8,8,6,c);
+      int v=bravais3_visons();if(v>vMid)vMid=v;}
+    for(int a2=0;a2<3;a2++)                  /* finish the star: -a links */
+      bravais3_link_flip(8-E6[2*a2][0],8-E6[2*a2][1],6-E6[2*a2][2],a2);
+    int vEnd=bravais3_visons();
+    printf("  8b coboundary: visons max=%d mid, end=%d\n",vMid,vEnd);
+    chk(vMid>0&&vEnd==0,"coboundary: site star returns visons to 0");
+
+    /* 8c: ke -> vison ring write + trailing-walker heal.
+       A(ke=64) writes {4,5} ring t2, {5,6} ring t3, parks;
+       B(ke=16) heals t4/t6, harvesting ke 16->48->80. */
+    bravais3_init(D,D,D,7);
+    bravais3_gauge_mode(1,8);
+    a=bravais3_seed_walker(4,5,5,0);
+    int bb=bravais3_seed_walker(3,5,5,0);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,64);
+    bravais3_wset(bb,5,0);bravais3_wset(bb,6,12);bravais3_wset(bb,8,16);
+    w=bravais3_walkers();
+    int64_t li=ledger_total();
+    bravais3_tick();bravais3_tick();         /* t2: A writes ring1 */
+    int chk2=(bravais3_visons()==4);
+    {int64_t l2[6];bravais3_ledger(l2);
+     chk2=chk2&&(l2[4]==32&&w[a].ke==32&&w[a].dir==0);}
+    bravais3_tick();                          /* t3: ring2, parks */
+    int chk3=(bravais3_visons()==8&&w[a].ke==0&&w[a].dir==-1);
+    bravais3_wset(a,5,0);bravais3_wset(a,4,-1); /* freeze A: inertial dir */
+    bravais3_wset(a,9,0);                       /* + ke=0 -> hop_rate 0  */
+    bravais3_tick();                          /* t4: B heals ring1, g->u */
+    int chk4=(bravais3_visons()==4&&(w[bb].F&1)==1&&w[bb].ke==48);
+    bravais3_tick();bravais3_tick();          /* t6: B heals ring2 -> 0 */
+    int64_t l5=ledger_total();
+    int chk5=(bravais3_visons()==0&&w[bb].ke==80&&li-l5==0);
+    printf("  8c write/heal: visons 4/8/4/0  A ke=%d dir=%d  "
+           "B par=%d ke=%d resid=%lld\n",
+      w[a].ke,w[a].dir,(w[bb].F&1),w[bb].ke,(long long)(li-l5));
+    chk(chk2,"t2: ring written (visons=4, gaugeE=32, ke 64->32)");
+    chk(chk3,"t3: second ring, A parked");
+    chk(chk4,"t4: B heals ring1, parity flips, ke 16->48");
+    chk(chk5,"t6: B heals ring2, ke=80, resid==0");
+
+    /* 8d: ergodic gas + vison cluster + heat, 200-tick audit */
+    bravais3_init(D,D,D,7);
+    bravais3_gauge_mode(1,8);
+    seed_range_u(24,4,11);
+    bravais3_heat_range(0,7,4096);
+    random_defects(12);
+    int64_t ld0=ledger_total();
+    int resBad=0;
+    for(int t=0;t<200;t++){
+      bravais3_tick();
+      if(t%20==0||t==199)if(ld0!=ledger_total())resBad++;}
+    printf("  8d sealed audit: residBad=%d visons=%d\n",
+      resBad,bravais3_visons());
+    chk(resBad==0,"200t ergodic + cluster: ledger sealed");
+  }
+
+  /* ================= Cert 9: coherent C^8 record ================ */
+  /* Link chain on the cubic grid: prep = +y at (x,y,z), L1 = +x at
+     (x,y+1,z), L2 = +y at (x+2,y+1,z).  A y/x/y chain of DIRECTLY
+     adjacent links makes L1 share a plaquette with BOTH neighbors:
+     the two defected edges cancel -> vb_L1=2 -> sgMu=0 -> the C8
+     record never writes.  So the L1->L2 leg inserts ONE clean +x
+     gap hop (it writes a stray defect, non-adjacent to L1's
+     plaquettes, and doubles as the u6 pi-transport hop).
+     Record analyzer for a y-hop = +j quat -> n2=(0,1,0).         */
+  printf("\n-- Cert 9: coherent C^8 record --\n");
+  {
+    const double n2[3]={0,1,0};
+    int cnt2=0,resBad=0;
+    double y0[4]={0},y1[4]={0};int n0[4]={0},n1[4]={0};
+    for(int ph=0;ph<4;ph++)for(int r=0;r<32;r++){
+      int x,y,z;site_of(ph*32+r,&x,&y,&z);
+      bravais3_init(D,D,D,41000+ph*1000+r);
+      bravais3_gauge_mode(9,8);
+      bravais3_link_flip(x,y,z,1);           /* prep: +y link at (x,y,z) */
+      bravais3_link_flip(x,y+1,z,0);         /* L1: +x link at (x,y+1,z) */
+      bravais3_link_flip(x+2,y+1,z,1);       /* L2: +y link at (x+2,y+1,z) */
+      bravais3_setmass(x,y,z,32);
+      int bi=bravais3_decay(x,y,z,0);
+      int a=bravais3_bond_get(bi,1),bb=bravais3_bond_get(bi,2);
+      bravais3_wset(bb,8,0);                  /* park wing B (inertial,ke=0) */
+      bravais3_wset(a,6,0);bravais3_wset(a,8,256);
+      int64_t l0=ledger_total();
+      bravais3_wset(a,5,2);bravais3_tick();   /* cross prep -> rec1 */
+      bravais3_wset(a,5,0);bravais3_tick();   /* cross L1 -> resolves rec1,
+                                                 writes rec2 */
+      if(bravais3_bond_get(bi,5)==2)cnt2++;
+      int sgn=bravais3_bond_get(bi,4)<0?1:-1;
+      bravais3_wset(a,5,0);bravais3_tick();   /* gap +x hop (pi transport) */
+      bravais3_link_rotate(bi,M_PI/2,ph*M_PI/2);
+      bravais3_wset(a,5,2);bravais3_tick();   /* cross L2 -> resolves rec2 */
+      if(l0!=ledger_total())resBad++;
+      double yv=onepointA(bi,n2)*sgn;
+      int bit=bravais3_bond_get(bi,4);
+      if(bit<0){y0[ph]+=yv;n0[ph]++;}else if(bit>0){y1[ph]+=yv;n1[ph]++;}}
+    double m0[4],m1[4];
+    for(int i=0;i<4;i++){m0[i]=y0[i]/(n0[i]?n0[i]:1);m1[i]=y1[i]/(n1[i]?n1[i]:1);}
+    double vis=(fabs(m0[0])+fabs(m0[2]))/2;
+    int ok9a=(cnt2==128&&resBad==0&&vis>0.9
+             &&m0[0]*m1[0]<0&&m0[0]*m0[2]<0
+             &&fabs(m0[1])<0.3&&fabs(m0[3])<0.3);
+    printf("  9a joint record: recOn==2 %d/128 resBad=%d "
+           "fringe y|bit0=[%.2f %.2f %.2f %.2f] y|bit1@0=%.2f V=%.2f\n",
+      cnt2,resBad,m0[0],m0[1],m0[2],m0[3],m1[0],vis);
+    chk(ok9a,"joint record: fringe visibility >0.9, pi-periodic");
+
+    /* 9b: ONE MORE clean +x gap hop than 9a -> +pi relative phase ->
+       the conditioned fringe inverts exactly. */
+    double i0=0,i1=0;int ni0=0,ni1=0;
+    for(int r=0;r<32;r++){
+      int x,y,z;site_of(r,&x,&y,&z);
+      bravais3_init(D,D,D,42000+r);
+      bravais3_gauge_mode(9,8);
+      bravais3_link_flip(x,y,z,1);
+      bravais3_link_flip(x,y+1,z,0);
+      bravais3_link_flip(x+3,y+1,z,1);        /* L2: two gap hops out */
+      bravais3_setmass(x,y,z,32);
+      int bi=bravais3_decay(x,y,z,0);
+      int a=bravais3_bond_get(bi,1),bb=bravais3_bond_get(bi,2);
+      bravais3_wset(bb,8,0);
+      bravais3_wset(a,6,0);bravais3_wset(a,8,256);
+      bravais3_wset(a,5,2);bravais3_tick();
+      bravais3_wset(a,5,0);bravais3_tick();
+      int sgn=bravais3_bond_get(bi,4)<0?1:-1;
+      bravais3_wset(a,5,0);bravais3_tick();   /* gap 1 */
+      bravais3_wset(a,5,0);bravais3_tick();   /* gap 2: +1 hop -> +pi */
+      bravais3_link_rotate(bi,M_PI/2,0);
+      bravais3_wset(a,5,2);bravais3_tick();
+      double yv=onepointA(bi,n2)*sgn;
+      int bit=bravais3_bond_get(bi,4);
+      if(bit<0){i0+=yv;ni0++;}else if(bit>0){i1+=yv;ni1++;}}
+    double mi0=i0/(ni0?ni0:1),mi1=i1/(ni1?ni1:1);
+    int ok9b=(mi0*m0[0]<0&&fabs(mi0)>0.9&&mi1*m1[0]<0);
+    printf("  9b transport pi: +1 x-hop -> y|bit0=%.2f (vs %.2f) "
+           "y|bit1=%.2f (vs %.2f)\n",mi0,m0[0],mi1,m1[0]);
+    chk(ok9b,"u6 transport phase: +1 x-hop inverts the fringe exactly");
+
+    /* 9c: singlet conditioned E^2 vs product control */
+    double qR=0,q0=0,marg=0;
+    for(int ti=0;ti<2;ti++)for(int pi=0;pi<3;pi++)for(int r=0;r<24;r++){
+      int x,y,z;site_of(ti*72+pi*24+r,&x,&y,&z);
+      double theta=ti?M_PI/2:0,phi=pi*M_PI/3;
+      bravais3_init(D,D,D,43000+ti*1000+pi*100+r);
+      bravais3_gauge_mode(9,8);
+      bravais3_link_flip(x,y,z,0);            /* L1: +x at (x,y,z) */
+      bravais3_link_flip(x+2,y,z,1);          /* L2: +y at (x+2,y,z) */
+      bravais3_setmass(x,y,z,32);
+      int bi=bravais3_decay(x,y,z,0);
+      int a=bravais3_bond_get(bi,1),bb=bravais3_bond_get(bi,2);
+      bravais3_wset(bb,8,0);
+      bravais3_wset(a,6,0);bravais3_wset(a,8,256);
+      bravais3_wset(a,5,0);bravais3_tick();   /* write rec1 (singlet) */
+      bravais3_wset(a,5,0);bravais3_tick();   /* clean gap hop */
+      bravais3_link_rotate(bi,theta,phi);
+      bravais3_wset(a,5,2);bravais3_tick();   /* consult conditioned */
+      /* Cubic record analyzer for a +x hop is z-hat (not FCC's diag),
+         so the conditioned product |su>_A|-su>_B gives E(xx)=sinTh*cosP
+         and E(xy)=-sinTh*sinP -> E(xx)^2+E(xy)^2 = sin^2Th = 1 exactly. */
+      double e00=bravais3_Eab(bi,0,0),e01=bravais3_Eab(bi,0,1);
+      if(ti)qR+=e00*e00+e01*e01;else q0+=e00*e00+e01*e01;
+      marg+=fabs(onepointA(bi,n2));}
+    int ok9c=(qR/72>0.8&&q0/72<0.2&&marg/144<0.2);
+    printf("  9c singlet cert: E^2 conditioned=%.3f product=%.3f |marg|=%.3f\n",
+      qR/72,q0/72,marg/144);
+    chk(ok9c,"conditioned singlet E^2>0.8 vs product<0.2, flat marg");
+
+    /* 9d: bystander decoherence — unbonded walker crosses the L1
+       record link backwards and resolves rec2 before the rotate */
+    double dsum=0;int dn=0,resolved=0;
+    for(int r=0;r<32;r++){
+      int x,y,z;site_of(r,&x,&y,&z);
+      bravais3_init(D,D,D,44000+r);
+      bravais3_gauge_mode(9,8);
+      bravais3_link_flip(x,y,z,1);
+      bravais3_link_flip(x,y+1,z,0);
+      bravais3_link_flip(x+2,y+1,z,1);
+      bravais3_setmass(x,y,z,32);
+      int bi=bravais3_decay(x,y,z,0);
+      int a=bravais3_bond_get(bi,1),bb=bravais3_bond_get(bi,2);
+      bravais3_wset(bb,8,0);
+      bravais3_wset(a,6,0);bravais3_wset(a,8,256);
+      bravais3_wset(a,5,2);bravais3_tick();
+      bravais3_wset(a,5,0);bravais3_tick();
+      int sgn=bravais3_bond_get(bi,4)<0?1:-1;
+      bravais3_wset(a,8,0);                       /* park wing A */
+      int by=bravais3_seed_walker(x+1,y+1,z,1);   /* massless, unbonded */
+      bravais3_wset(by,5,1);bravais3_wset(by,8,64);/* dir=-x luminal */
+      bravais3_tick();                            /* back-crosses L1 */
+      if(bravais3_bond_get(bi,5)==0)resolved++;
+      bravais3_link_rotate(bi,M_PI/2,0);          /* dead record: no-op */
+      bravais3_wset(a,8,256);
+      bravais3_wset(a,5,0);bravais3_tick();       /* gap hop */
+      bravais3_wset(a,5,2);bravais3_tick();       /* cross L2 -> rec3 */
+      dsum+=fabs(onepointA(bi,n2)*sgn);dn++;}
+    int ok9d=(resolved==32&&dsum/dn<0.3);
+    printf("  9d decoherence: resolved=%d/32 |y|=%.3f at phi=0\n",
+      resolved,dsum/dn);
+    chk(ok9d,"bystander crossing resolves record -> fringe killed");
+  }
+
+  /* ================= Cert 10: unified bridge =================== */
+  /* Walker's ke writes a Z2 ring into NodeState.defect; the int16
+     Dirac wave crossing the defected x-link feels pi-flux.
+     Sequence (hop schedule with mass=12: ke=64 -> t2,t3 hops;
+       ke=16 -> t2,t4,t6 hops; ke=80 -> t7 hop):
+     t1  control wave probe (no hops yet; visons=0)
+     t2  A writes ring {4,5} (ke->gaugeE); B hops clean {3,4}
+     t3  A writes ring {5,6}, parks.  Wave probes visons=8:
+         site 5 sits BETWEEN the two defected links -> psi -> -psi
+         (pure Aharonov-Bohm sign flip), sites 4,6 half-flipped,
+         site 7 identical.
+     t4  B heals {4,5} (visons=4)
+     t6  B heals {5,6} (visons=0)
+     t7  wall@7 denies B's next hop (ke->heat); restore probe.   */
+  printf("\n-- Cert 10: unified bridge (wave reads walker vison wake) --\n");
+  {
+    bravais3_init(D,D,D,7);
+    bravais3_gauge_mode(1,8);
+    bravais3_setmu(0.3);
+    int a=bravais3_seed_walker(4,5,5,0),bb=bravais3_seed_walker(3,5,5,0);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,64);
+    bravais3_wset(bb,5,0);bravais3_wset(bb,6,12);bravais3_wset(bb,8,16);
+    bravais3_wave_axis(0);                    /* force x-shift */
+    int64_t lt0=ledger_total();
+    bravais3_seal_reset();
+    double seedE=0,dropE=0;
+    int wc0[8],wc1[8],wc2[8],wt0[8],wt1[8],wt2[8],wr0[8],wr1[8],wr2[8];
+
+    /* t1: control probe — walkers don't hop yet */
+    dropE+=bravais3_wave_E();
+    bravais3_clear_psi();
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+      bravais3_psi_set(x,y,z,0,SWS);
+    seedE+=bravais3_wave_E();
+    bravais3_tick();
+    for(int u=0;u<8;u++){wc0[u]=bravais3_psi_get(5,5,5,u);
+      wc1[u]=bravais3_psi_get(6,5,5,u);wc2[u]=bravais3_psi_get(7,5,5,u);}
+
+    /* t2: A writes ring1 */
+    bravais3_tick();
+    int v2=bravais3_visons();
+
+    /* t3: A writes ring2 -> wave probes the double-ring wake */
+    dropE+=bravais3_wave_E();
+    bravais3_clear_psi();
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+      bravais3_psi_set(x,y,z,0,SWS);
+    seedE+=bravais3_wave_E();
+    bravais3_tick();
+    int v3=bravais3_visons();
+    for(int u=0;u<8;u++){wt0[u]=bravais3_psi_get(5,5,5,u);
+      wt1[u]=bravais3_psi_get(6,5,5,u);wt2[u]=bravais3_psi_get(7,5,5,u);}
+    bravais3_wset(a,5,0);bravais3_wset(a,4,-1); /* freeze A: inertial dir */
+    bravais3_wset(a,9,0);                       /* + ke=0 -> hop_rate 0  */
+
+    /* t4,t5,t6: B heals both rings */
+    bravais3_tick();
+    int v4=bravais3_visons();
+    bravais3_tick();bravais3_tick();
+    int v5=bravais3_visons();
+    bravais3_setwall(7,5,5,2);                /* stop B at x=6 */
+
+    /* t7: restore probe */
+    dropE+=bravais3_wave_E();
+    bravais3_clear_psi();
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+      bravais3_psi_set(x,y,z,0,SWS);
+    seedE+=bravais3_wave_E();
+    bravais3_tick();
+    for(int u=0;u<8;u++){wr0[u]=bravais3_psi_get(5,5,5,u);
+      wr1[u]=bravais3_psi_get(6,5,5,u);wr2[u]=bravais3_psi_get(7,5,5,u);}
+
+    int flip=1,diff1=0,same2=1,rest=1;
+    for(int u=0;u<8;u++){
+      if(wt0[u]!=-wc0[u])flip=0;
+      if(wt1[u]!=wc1[u])diff1=1;
+      if(wt2[u]!=wc2[u])same2=0;
+      if(wr0[u]!=wc0[u]||wr1[u]!=wc1[u]||wr2[u]!=wc2[u])rest=0;}
+    int64_t lt1=ledger_total();
+    double wf=bravais3_wave_E(),wh=bravais3_wave_heat();
+    double resw=seedE-dropE-wf-wh;
+    printf("  vison train: 4/%d/%d/%d  psi(5): %s  psi(6): %s  psi(7): %s\n",
+      v2,v3,v4,
+      flip?"-control (AB sign)":"MISMATCH",
+      diff1?"rotated":"same",same2?"same":"DIFFERS");
+    printf("  v5=%d  resid_thermo=%lld  resid_wave=%.0f  mints=%.0f\n",
+      v5,(long long)(lt0-lt1),resw,bravais3_wave_mints());
+    chk(v2==4&&v3==8,"walker wrote 2 vison rings into NodeState.defect");
+    chk(flip,"pi-flux: psi(5,5,5) == -control exactly (8 comps)");
+    chk(diff1,"half-flipped neighbor (6,5,5) spinor rotated");
+    chk(same2,"clean site (7,5,5) identical to control");
+    chk(v4==4&&v5==0,"trailing walker healed both rings");
+    chk(rest,"post-heal probe == clean control exactly");
+    chk(lt0-lt1==0,"resid_thermo == 0 across the whole run");
+    chk(resw==0,"resid_wave == 0 (re-seed energy accounted)");
+    chk(bravais3_wave_mints()==0,"0 minting ticks across the bridge");
+  }
 
   printf("\n%s (%d failures)\n",FAILS?"CERTS FAILED":"ALL CERTS PASS",FAILS);
   free(ser);

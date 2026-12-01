@@ -129,6 +129,7 @@ static int16_t*PSI2=NULL;             // shift scratch buffer (double-buffer)
 // ---------- RNG ----------
 static uint64_t RNG=0x9e3779b97f4a7c15ull;
 static uint64_t xr(void){uint64_t x=RNG;x^=x<<13;x^=x>>7;x^=x<<17;RNG=x;return x;}
+static double rf(void){return (xr()>>11)*(1.0/9007199254740992.0);}
 
 // ---------- wave sector ----------
 #define SWS 16384                     // S = 2^(B-2), B=16
@@ -232,7 +233,386 @@ static void lt_accum(void){
     if(UINT32_MAX-grid[s].localTime<d)grid[s].localTime=UINT32_MAX;
     else grid[s].localTime+=d;}}
 
-void bravais3_tick(void){
+// ---------- walkers (M2 port: O_h^D frame sector, 6 channels) ----------
+// Channel c: 0..5 = EDGES6 pairs (c^1 = opposite).  Defect reads are
+// canonical: for even c the +a link bit lives at the DEPARTURE site,
+// for odd c at the DESTINATION site (single store, no mirrors).
+typedef struct {
+  uint8_t x,y,z,F;
+  int8_t prevC;              // channel arrived by (reverse forbidden)
+  int8_t dir;                // -1 ergodic | 0..5 inertial channel
+  int16_t mass;              // carried mass -> rest energy E0 = mass*MH_RATIO
+  int32_t ke;                // kinetic energy, 1:1 heat units
+  uint32_t acc;              // fixed-point hop accumulator (16.16)
+  int32_t next;              // next walker at site
+  int32_t bond;              // -1 | bondTab handle
+} Walker;
+static Walker*WK=NULL;
+static int NWK,NWKMAX;
+static int64_t DRAINED;
+static int64_t DENIED,G2U,U2G,SPENT,FAILOPEN;
+static int EXCH_MODE=0,SWAP_MODE=0;
+#define PE 1
+#define PAR(f) ((f)&1)
+#define MH_RATIO 8
+
+// cuts on x+0.5 seams: only channels 0,1 cross them on the cubic
+#define MAXCUT 8
+static struct{int seam,gate,cost,hot;}CUTS[MAXCUT];
+static int NCUT;
+
+// ---------- bondTab (C^4 pair sector — channel-agnostic, verbatim
+// from bravais.c: spinor space doesn't see the lattice) ----------
+#define MAXBOND 64
+typedef struct{float psi[8];int32_t a,b;int32_t active,bsm;
+  int32_t zE;
+  float psi8[16];
+  int32_t recK,recK2,recMu,recWi;
+  int16_t recC,recSl,recBit,recOn;}Bond;
+static Bond BOND[MAXBOND];
+static int NBOND;
+static int BSMLAST=-1,BSMN[4];
+static int mint_contact(int ai,int bi);
+static int swap_contact(int wiB,int wiC);
+static int link_visons(int k,int a);
+static void toggle_canon(int k,int c);
+int32_t bravais3_link_get_dir(int x,int y,int z,int a,int dir);
+static int E_VISON=8;
+static int GAUGE_MODE=0;
+static int MU=0;
+static int bond_alloc(void){
+  int i;
+  for(i=0;i<NBOND;i++)if(!BOND[i].active)break;
+  if(i==NBOND){if(NBOND>=MAXBOND)return -1;i=NBOND++;}
+  BOND[i].active=1;BOND[i].bsm=-1;BOND[i].zE=0;BOND[i].recOn=0;
+  return i;
+}
+static void u6(int g,float M[8]){
+  const double*q=EL[g];
+  M[0]=q[0];M[1]=q[1]; M[2]=q[2];M[3]=q[3];
+  M[4]=-q[2];M[5]=q[3]; M[6]=q[0];M[7]=-q[1];}
+static void apply_u6_psi(float*psi,int g,int wing){
+  float U[8];u6(g,U);
+  float o[8];memcpy(o,psi,sizeof o);
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int r=i*2+j;
+    float re=0,im=0;
+    for(int k=0;k<2;k++){
+      int ur,uc,vidx;
+      if(!wing){ur=i;uc=k;vidx=k*2+j;}else{ur=j;uc=k;vidx=i*2+k;}
+      re+=U[2*(ur*2+uc)]*o[2*vidx]-U[2*(ur*2+uc)+1]*o[2*vidx+1];
+      im+=U[2*(ur*2+uc)]*o[2*vidx+1]+U[2*(ur*2+uc)+1]*o[2*vidx];
+    }
+    psi[2*r]=re;psi[2*r+1]=im;
+  }
+}
+static void apply_u6(Bond*b,int g,int wing){
+  apply_u6_psi(b->psi,g,wing);}
+
+static void sigm(const double n[3],float M[8]){
+  M[0]=n[2];M[1]=0; M[2]=n[0];M[3]=-n[1];
+  M[4]=n[0];M[5]=n[1]; M[6]=-n[2];M[7]=0;}
+static double slot_proj(const Bond*b,int slot,const double n[3]){
+  float M[8];sigm(n,M);double s=0;
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    float ar=b->psi[2*(i*2+j)],ai=b->psi[2*(i*2+j)+1];
+    for(int k=0;k<2;k++){
+      int vi=slot?(i*2+k):(k*2+j);
+      int ui=slot?j:i;
+      float sr=M[2*(ui*2+k)],si=M[2*(ui*2+k)+1];
+      float br=b->psi[2*vi],bi_=b->psi[2*vi+1];
+      s+=(ar*sr+ai*si)*br-(ar*si-ai*sr)*bi_;}}
+  return s;}
+static void project_slot(Bond*b,int slot,const double n[3],int plus){
+  float M[8];sigm(n,M);float P[8];
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int r=i*2+j;
+    P[2*r]  =0.5f*((i==j?1.f:0.f)+(plus?M[2*r]:-M[2*r]));
+    P[2*r+1]=0.5f*(plus?M[2*r+1]:-M[2*r+1]);}
+  float o[8];memcpy(o,b->psi,sizeof o);double nrm=0;
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int r=i*2+j;float re=0,im=0;
+    for(int k=0;k<2;k++){
+      int pr,pc,vi;
+      if(!slot){pr=i;pc=k;vi=k*2+j;}else{pr=j;pc=k;vi=i*2+k;}
+      re+=P[2*(pr*2+pc)]*o[2*vi]-P[2*(pr*2+pc)+1]*o[2*vi+1];
+      im+=P[2*(pr*2+pc)]*o[2*vi+1]+P[2*(pr*2+pc)+1]*o[2*vi];}
+    b->psi[2*r]=re;b->psi[2*r+1]=im;nrm+=re*re+im*im;}
+  if(nrm>1e-12){float s=(float)(1.0/sqrt(nrm));
+    for(int i=0;i<8;i++)b->psi[i]*=s;}}
+static void resolve_rec(Bond*b){
+  if(!b->recOn)return;
+  if(b->recOn==2){
+    double p0=0,p1=0;
+    for(int i=0;i<8;i++){p0+=(double)b->psi8[i]*b->psi8[i];
+      p1+=(double)b->psi8[8+i]*b->psi8[8+i];}
+    Walker*w=&WK[b->recWi];
+    uint64_t h=0x9e3779b97f4a7c15ull;
+    h^=(uint64_t)b->recK;
+    h=(h^(h>>33))*0xff51afd7ed558ccdull;
+    h^=(uint64_t)grid[b->recK].defect;
+    h^=(uint64_t)grid[b->recK2].defect<<16;
+    h^=(uint64_t)w->F<<24;
+    h^=(uint64_t)(w->prevC+2)<<40;
+    h=(h^(h>>33))*0xc4ceb9fe1a85ec53ull;
+    h^=h>>33;
+    double roll=(h>>11)*(1.0/9007199254740992.0);
+    int bit=(p0+p1>0&&roll<p0/(p0+p1))?0:1;
+    const float*src=bit?b->psi8+8:b->psi8;
+    double nrm=0;
+    for(int i=0;i<8;i++){b->psi[i]=src[i];nrm+=(double)src[i]*src[i];}
+    if(nrm>1e-12){float s=(float)(1.0/sqrt(nrm));
+      for(int i=0;i<8;i++)b->psi[i]*=s;}
+    b->recOn=0;
+    int zN=bit?b->recMu:-b->recMu;
+    int sgD=zN-b->zE;b->zE=zN;
+    if(!bit){
+      int cs=(b->recC&1)?b->recK2:b->recK;   // canonical site
+      int dE=(4-2*link_visons(cs,b->recC>>1))*E_VISON;
+      toggle_canon(b->recK,b->recC);
+      if(dE>0){w->ke-=dE;
+        if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+      else if(dE<0){if(w->dir>=0)w->ke+=-dE;
+        else grid[IDX(w->x,w->y,w->z)].heat+=-dE;}}
+    if(sgD>0){w->ke-=sgD;
+      if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+    else if(sgD<0){if(w->dir>=0)w->ke+=-sgD;
+      else grid[IDX(w->x,w->y,w->z)].heat+=-sgD;}
+    return;}
+  b->recOn=0;
+  int cur=bravais3_link_get_dir(b->recK%NX,(b->recK/NX)%NY,
+            b->recK/(NX*NY),b->recC>>1,b->recC&1?-1:1);
+  if(cur==b->recBit){const double*q=EL[GAUGE6[b->recC]];
+    double n[3]={q[3],q[2],q[1]};
+    project_slot(b,b->recSl,n,cur==0);}}
+
+// ---------- tick phases ----------
+static void heat_phase(void){                // antisymmetric conduction
+  for(int i=0;i<NSITES;i++){                 // canonical links only
+    int x=i%NX,y=(i/NX)%NY,z=i/(NX*NY);
+    for(int a=0;a<3;a++){
+      int nx=(x+EDGES6[2*a][0]+NX)%NX,ny=(y+EDGES6[2*a][1]+NY)%NY,
+          nz=(z+EDGES6[2*a][2]+NZ)%NZ;
+      int j=IDX(nx,ny,nz);
+      int64_t d=(int64_t)grid[i].heat-grid[j].heat;
+      int32_t dq=(int32_t)(d/16);
+      grid[i].heat-=dq;grid[j].heat+=dq;}
+    {int32_t dq=grid[i].heat>>7;grid[i].heat-=dq;DRAINED+=dq;}
+  }
+}
+static uint32_t hop_rate(const Walker*w){
+  if(w->ke<=0)return 0;
+  double E0=(double)w->mass*MH_RATIO;
+  double E=(double)w->ke+E0;
+  double v=sqrt((double)w->ke*((double)w->ke+2.0*E0))/E;
+  if(v>1.0)v=1.0;
+  return (uint32_t)(v*65536.0);
+}
+// canonical defect bit of the link channel c crosses out of site k1:
+// even c -> bit c/2 at k1; odd c -> bit c/2 at the neighbor k1+e_c
+static int xdef(int k1,int c){
+  if(c&1){int x=k1%NX,y=(k1/NX)%NY,z=k1/(NX*NY);
+    int nx=(x+EDGES6[c][0]+NX)%NX,ny=(y+EDGES6[c][1]+NY)%NY,
+        nz=(z+EDGES6[c][2]+NZ)%NZ;
+    return (grid[IDX(nx,ny,nz)].defect>>(c>>1))&1;}
+  return (grid[k1].defect>>(c>>1))&1;}
+static void toggle_canon(int k,int c){
+  int a=c>>1;
+  if(c&1){int x=k%NX,y=(k/NX)%NY,z=k/(NX*NY);
+    int nx=(x+EDGES6[c][0]+NX)%NX,ny=(y+EDGES6[c][1]+NY)%NY,
+        nz=(z+EDGES6[c][2]+NZ)%NZ;
+    grid[IDX(nx,ny,nz)].defect^=(uint8_t)(1u<<a);}
+  else grid[k].defect^=(uint8_t)(1u<<a);}
+
+static void walker_phase(void){
+  for(int wi=0;wi<NWK;wi++){
+    Walker*w=&WK[wi];
+    int c;
+    if(w->dir>=0){
+      w->acc+=hop_rate(w);
+      if(w->acc<65536)continue;
+      w->acc-=65536;
+      c=w->dir;
+    }else{
+      c=(int)(rf()*6);
+      for(int t=0;t<6&&c==w->prevC;t++)c=(int)(rf()*6);
+    }
+    if(c==w->prevC){w->prevC=-1;continue;}
+    int nx=(w->x+EDGES6[c][0]+NX)%NX,ny=(w->y+EDGES6[c][1]+NY)%NY,
+        nz=(w->z+EDGES6[c][2]+NZ)%NZ;
+    int k2=IDX(nx,ny,nz);
+    int newF=BVCAY[w->F][BVG[c]];
+    // ---- link-defect crossing ----
+    if(EDGES6[c][0]!=0){                    // x-seams: channels 0,1
+      int seam=(w->x==NX-1&&nx==0)||(w->x==0&&nx==NX-1)?NX-1:
+               (w->x<nx?w->x:nx);
+      for(int ci=0;ci<NCUT;ci++)if(CUTS[ci].seam==seam){
+        int prePar=PAR(newF);
+        if(CUTS[ci].gate>=0&&prePar!=CUTS[ci].gate){
+          int self=IDX(w->x,w->y,w->z);
+          int srcOnLowSide=(w->x==seam);
+          int khot=(srcOnLowSide^CUTS[ci].hot)?self:k2;
+          int kcold=(khot==self)?k2:self;
+          if(grid[khot].heat-grid[kcold].heat>=CUTS[ci].cost
+             &&grid[khot].heat>=CUTS[ci].cost){
+            grid[khot].heat-=CUTS[ci].cost;
+            grid[kcold].heat+=CUTS[ci].cost;
+            DENIED++;SPENT+=CUTS[ci].cost;
+            w->prevC=-1;goto denied;}
+          FAILOPEN++;
+        }
+        newF=BVCAY[newF][PE];
+        if(prePar)U2G++;else G2U++;
+        break;}
+    }
+    int k1=IDX(w->x,w->y,w->z);
+    int dbit=xdef(k1,c);                     // canonical link bit
+    if(GAUGE_MODE==9)
+      for(int j=0;j<NBOND;j++)
+        if(BOND[j].recOn==2&&
+           ((BOND[j].recK==k1&&BOND[j].recC==c)
+            ||(BOND[j].recK2==k1&&BOND[j].recC==(c^1))))
+          resolve_rec(&BOND[j]);
+    if(dbit)newF=BVCAY[newF][PE];
+    if(GAUGE_MODE==2&&dbit&&PAR(newF)&&w->ke<MU)goto denied;
+    int sgD=0,sgZn=0,sgSl=0,sgOn=0,sgMu=0;double sgN[3]={0,0,0};
+    if(GAUGE_MODE>=3&&w->bond>=0&&dbit){
+      Bond*b=&BOND[w->bond];
+      if(GAUGE_MODE>=8)resolve_rec(b);
+      const double*q=EL[GAUGE6[c]];
+      sgN[0]=q[3];sgN[1]=q[2];sgN[2]=q[1];
+      sgSl=(b->a==wi)?0:1;
+      sgMu=MU;
+      if(GAUGE_MODE>=4){int vb=link_visons((c&1)?k2:k1,c>>1);
+        if(GAUGE_MODE==4||GAUGE_MODE>=7){
+          sgMu=(4-2*vb)*E_VISON;if(sgMu<0)sgMu=-sgMu;}
+        else if(GAUGE_MODE==5)sgMu=vb*E_VISON;
+        else sgMu=(4-vb)*E_VISON;}
+      if(sgMu>0){
+        double s=0;
+        if(GAUGE_MODE==9){
+          int costA=sgMu-b->zE;
+          if(costA>0&&w->ke<costA)goto denied;
+          sgOn=1;
+          goto sgDone;}
+        s=slot_proj(b,sgSl,sgN);
+        double roll;
+        if(GAUGE_MODE>=7){
+          uint64_t h=0x9e3779b97f4a7c15ull;
+          h^=(uint64_t)k1;
+          h=(h^(h>>33))*0xff51afd7ed558ccdull;
+          h^=(uint64_t)grid[k1].defect;
+          h^=(uint64_t)grid[k2].defect<<16;
+          h^=(uint64_t)w->F<<24;
+          h^=(uint64_t)(w->prevC+2)<<40;
+          h=(h^(h>>33))*0xc4ceb9fe1a85ec53ull;
+          h^=h>>33;
+          roll=(h>>11)*(1.0/9007199254740992.0);}
+        else roll=rf();
+        sgZn=(roll<(1.0+s)*0.5)?-sgMu:sgMu;
+        sgD=sgZn-b->zE;
+        if(sgD>0&&w->ke<sgD)goto denied;
+        sgOn=1;}sgDone:;}
+    if(grid[k2].wall==2||(grid[k2].wall==1&&PAR(newF)==1))goto denied;
+    for(int o=grid[k2].head;o>=0;o=WK[o].next)
+      if(WK[o].F==newF)goto denied;
+    {
+     if(grid[k1].head==wi)grid[k1].head=w->next;
+     else{int o=grid[k1].head;while(o>=0&&WK[o].next!=wi)o=WK[o].next;
+          if(o>=0)WK[o].next=w->next;}
+     w->x=nx;w->y=ny;w->z=nz;w->F=newF;
+     w->next=grid[k2].head;grid[k2].head=wi;
+     w->prevC=c^1;
+     if(GAUGE_MODE){
+       if(GAUGE_MODE==2&&dbit){
+         if(PAR(w->F)){w->ke-=MU;
+           if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+         else if(w->dir>=0)w->ke+=MU;
+         else grid[k2].heat+=MU;}
+       int vb=link_visons((c&1)?k2:k1,c>>1);
+       int dE=(4-2*vb)*E_VISON;
+       if(GAUGE_MODE==9&&w->bond>=0){Bond*pb=&BOND[w->bond];
+         int need=pb->recMu-pb->zE;
+         if(pb->recOn==2&&wi==pb->recWi
+            &&dE>0&&w->ke-dE<need)
+           resolve_rec(pb);}
+       int wasDef=dbit;
+       int doT=1;
+       if(GAUGE_MODE>=7&&wasDef&&sgOn
+          &&(sgZn>0||GAUGE_MODE==9))doT=0;
+       if(doT&&(dE<=0||w->ke>=dE)){
+         toggle_canon(k1,c);
+         if(dE>0){w->ke-=dE;
+           if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+         else if(dE<0){
+           if(w->dir>=0)w->ke+=-dE;
+           else grid[k2].heat+=-dE;}}
+       if(GAUGE_MODE==8&&wasDef&&sgOn){
+         Bond*rb=&BOND[w->bond];
+         rb->recOn=1;rb->recK=k1;rb->recC=c;
+         rb->recSl=sgSl;
+         rb->recBit=xdef(k1,c);}
+       if(GAUGE_MODE==9&&wasDef&&sgOn){
+         Bond*rb=&BOND[w->bond];
+         float M[8],P0[8],P1[8];sigm(sgN,M);
+         for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+           int r=i*2+j;
+           P0[2*r]  =0.5f*((i==j?1.f:0.f)+M[2*r]);
+           P0[2*r+1]=0.5f*M[2*r+1];
+           P1[2*r]  =0.5f*((i==j?1.f:0.f)-M[2*r]);
+           P1[2*r+1]=-0.5f*M[2*r+1];}
+         for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+           int r=i*2+j;float re0=0,im0=0,re1=0,im1=0;
+           for(int k=0;k<2;k++){
+             int pr,pc,vi;
+             if(!sgSl){pr=i;pc=k;vi=k*2+j;}else{pr=j;pc=k;vi=i*2+k;}
+             re0+=P0[2*(pr*2+pc)]*rb->psi[2*vi]
+                 -P0[2*(pr*2+pc)+1]*rb->psi[2*vi+1];
+             im0+=P0[2*(pr*2+pc)]*rb->psi[2*vi+1]
+                 +P0[2*(pr*2+pc)+1]*rb->psi[2*vi];
+             re1+=P1[2*(pr*2+pc)]*rb->psi[2*vi]
+                 -P1[2*(pr*2+pc)+1]*rb->psi[2*vi+1];
+             im1+=P1[2*(pr*2+pc)]*rb->psi[2*vi+1]
+                 +P1[2*(pr*2+pc)+1]*rb->psi[2*vi];}
+           rb->psi8[2*r]=re0;rb->psi8[2*r+1]=im0;
+           rb->psi8[8+2*r]=re1;rb->psi8[8+2*r+1]=im1;}
+         rb->recOn=2;rb->recK=k1;rb->recK2=k2;rb->recC=c;
+         rb->recSl=sgSl;rb->recMu=sgMu;rb->recWi=wi;}}
+     if(w->bond>=0){
+       Bond*b=&BOND[w->bond];
+       int sl=(b->a==wi)?0:1;
+       apply_u6(b,GAUGE6[c],sl);
+       if(b->recOn==2){
+         apply_u6_psi(b->psi8,GAUGE6[c],sl);
+         apply_u6_psi(b->psi8+8,GAUGE6[c],sl);}}
+     if(sgOn&&GAUGE_MODE!=9){
+       Bond*b=&BOND[w->bond];
+       if(GAUGE_MODE!=8)
+         project_slot(b,sgSl,sgN,sgZn<0);
+       b->zE=sgZn;
+       if(sgD>0){w->ke-=sgD;
+         if(w->ke<=0){w->dir=-1;w->acc=0;w->prevC=-1;}}
+       else if(sgD<0){
+         if(w->dir>=0)w->ke+=-sgD;
+         else grid[k2].heat+=-sgD;}}
+     if(EXCH_MODE&&w->bond<0)
+       for(int o=grid[k2].head;o>=0;o=WK[o].next)
+         if(o!=wi&&WK[o].bond<0){mint_contact(o,wi);break;}
+     if(SWAP_MODE&&w->bond>=0)
+       for(int o=grid[k2].head;o>=0;o=WK[o].next)
+         if(o!=wi&&WK[o].bond>=0&&WK[o].bond!=w->bond){
+           swap_contact(wi,o);break;}}
+    continue;
+    denied:
+      if(GAUGE_MODE==9&&w->bond>=0){
+        Bond*db=&BOND[w->bond];
+        if(db->recOn==2&&db->recWi==wi)resolve_rec(db);}
+      grid[IDX(w->x,w->y,w->z)].heat+=w->ke;
+      w->ke=0;w->dir=-1;w->acc=0;w->prevC=-1;
+  }
+}
+
+static void wave_phase(void){
   int64_t e0=wave_E();
   wave_coin();
   wave_shift(AXC_FORCED>=0?AXC_FORCED:AXC%3);
@@ -240,6 +620,8 @@ void bravais3_tick(void){
   int64_t dE=e0-wave_E();
   WHEAT+=dE;if(dE<0)MINTS++;if(dE<MINDE)MINDE=dE;
   lt_accum();}
+
+void bravais3_tick(void){heat_phase();walker_phase();wave_phase();}
 
 // ---------- defect links (canonical single-bit store) ----------
 // +a link at s: bit a of grid[s]; -a link at s: bit a of grid[s-e_a]
@@ -292,20 +674,277 @@ int bravais3_visons(void){
   for(int i=0;i<NSITES;i++)for(int a=0;a<3;a++)s+=link_visons(i,a);
   return (int)(s/4);}
 
+// ---------- mass<->heat conversion, walls, cuts ----------
+int32_t bravais3_convert(int x,int y,int z,int32_t dm){
+  int k=IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ);
+  if(dm>0){
+    if(grid[k].mass<dm)dm=grid[k].mass;
+    grid[k].mass-=dm;grid[k].heat+=dm*MH_RATIO;
+  }else if(dm<0){
+    int32_t need=-dm*MH_RATIO;
+    if(grid[k].heat<need){dm=-(int32_t)(grid[k].heat/MH_RATIO);need=-dm*MH_RATIO;}
+    grid[k].heat-=need;grid[k].mass+=-dm;
+  }
+  return dm;
+}
+void bravais3_wall(int x,int type){
+  for(int z=0;z<NZ;z++)for(int y=0;y<NY;y++)
+    grid[IDX((x%NX+NX)%NX,y,z)].wall=type;}
+void bravais3_cut(int seam,int gate,int cost,int hot){
+  CUTS[NCUT++]=(typeof(CUTS[0])){seam,gate,cost,hot};}
+void bravais3_heat_range(int x0,int x1,int T){
+  for(int i=0;i<NSITES;i++){int x=i%NX;
+    if(x>=x0&&x<=x1)grid[i].heat=T;}}
+
+// ---------- walkers: seeding + fields ----------
+int bravais3_seed_walker(int x,int y,int z,int F){
+  if(NWK>=NWKMAX)return -1;
+  x=(x%NX+NX)%NX;y=(y%NY+NY)%NY;z=(z%NZ+NZ)%NZ;
+  int k=IDX(x,y,z);
+  Walker*w=&WK[NWK];
+  *w=(Walker){(uint8_t)x,(uint8_t)y,(uint8_t)z,(uint8_t)F,
+              -1,-1,0,0,0,grid[k].head,-1};
+  grid[k].head=NWK;
+  return NWK++;
+}
+void bravais3_wset(int i,int field,int v){
+  if(i<0||i>=NWK)return;
+  Walker*w=&WK[i];
+  switch(field){
+    case 3:w->F=(uint8_t)v;break; case 4:w->prevC=(int8_t)v;break;
+    case 5:w->dir=(int8_t)v;break; case 6:w->mass=(int16_t)v;break;
+    case 8:w->ke=v;break;
+    case 9:w->acc=(uint32_t)v;break;
+  }
+}
+int bravais3_walker_get(int i,int field){
+  if(i<0||i>=NWK)return -1;
+  const Walker*w=&WK[i];
+  switch(field){
+    case 0:return w->x; case 1:return w->y; case 2:return w->z;
+    case 3:return w->F; case 4:return w->prevC; case 5:return w->dir;
+    case 6:return w->mass; case 7:return w->bond; case 8:return w->ke;
+    case 9:return (int)w->acc;
+  }
+  return -1;}
+int bravais3_nwk(void){return NWK;}
+const Walker*bravais3_walkers(void){return WK;}
+
+// ---------- M3/M4: contact exchange mint + BSM swap ----------
+static void spinor_of(int F,float s[4]){
+  const double*q=EL[F>>1];
+  s[0]=(float)q[0];s[1]=(float)q[1];
+  s[2]=(float)-q[2];s[3]=(float)q[3];
+}
+static int mint_contact(int ai,int bi){
+  Walker*A=&WK[ai],*B=&WK[bi];
+  float sa[4],sb[4];spinor_of(A->F,sa);spinor_of(B->F,sb);
+  float psi[8]={0};
+  if(EXCH_MODE==2){
+    float sr=(sa[0]*sb[2]-sa[1]*sb[3])-(sa[2]*sb[0]-sa[3]*sb[1]);
+    float si=(sa[0]*sb[3]+sa[1]*sb[2])-(sa[2]*sb[1]+sa[3]*sb[0]);
+    if(sr*sr+si*si<1e-6f)return -1;
+    psi[2]=0.70710678f;psi[4]=-0.70710678f;
+  }else{
+    const float IS=0.70710678f;
+    for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+      float t1r=sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1];
+      float t1i=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j];
+      float p2r=sa[2*j]*sb[2*i]-sa[2*j+1]*sb[2*i+1];
+      float p2i=sa[2*j]*sb[2*i+1]-sa[2*j+1]*sb[2*i];
+      psi[2*(i*2+j)]  =(t1r+p2i)*IS;
+      psi[2*(i*2+j)+1]=(t1i-p2r)*IS;
+    }
+  }
+  int slot=bond_alloc();
+  if(slot<0)return -1;
+  Bond*bd=&BOND[slot];
+  memcpy(bd->psi,psi,sizeof psi);
+  bd->a=ai;bd->b=bi;A->bond=B->bond=slot;
+  return slot;
+}
+static void mat_of(const Bond*b,int w0a,float M[8]){
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int src=w0a?i*2+j:j*2+i;
+    M[2*(i*2+j)]=b->psi[2*src];M[2*(i*2+j)+1]=b->psi[2*src+1];}
+}
+static void cmul2(const float A[8],const float B[8],float R[8]){
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    float re=0,im=0;
+    for(int k=0;k<2;k++){
+      float ar=A[2*(i*2+k)],ai=A[2*(i*2+k)+1];
+      float br=B[2*(k*2+j)],bi_=B[2*(k*2+j)+1];
+      re+=ar*br-ai*bi_;im+=ar*bi_+ai*br;}
+    R[2*(i*2+j)]=re;R[2*(i*2+j)+1]=im;}
+}
+#define BS2 0.70710678f
+static const float BELLK[4][8]={
+  {BS2,0,0,0, 0,0,BS2,0},{BS2,0,0,0, 0,0,-BS2,0},
+  {0,0,BS2,0, BS2,0,0,0},{0,0,BS2,0, -BS2,0,0,0}};
+static int swap_contact(int wiB,int wiC){
+  int bi1=WK[wiB].bond,bi2=WK[wiC].bond;
+  Bond*b1=&BOND[bi1],*b2=&BOND[bi2];
+  if(GAUGE_MODE==9){resolve_rec(b1);resolve_rec(b2);}
+  int wiA=b1->a==wiB?b1->b:b1->a;
+  int wiD=b2->a==wiC?b2->b:b2->a;
+  float M[8],N[8],T[8],Pk[4][8],pk[4]={0},tot=0;
+  mat_of(b1,b1->a==wiA,M);
+  mat_of(b2,b2->a==wiC,N);
+  for(int k=0;k<4;k++){
+    cmul2(M,BELLK[k],T);cmul2(T,N,Pk[k]);
+    for(int i=0;i<4;i++)pk[k]+=Pk[k][2*i]*Pk[k][2*i]+Pk[k][2*i+1]*Pk[k][2*i+1];
+    tot+=pk[k];}
+  if(tot<1e-9f)return -1;
+  double r=rf()*tot;int k=0;
+  while(k<3&&r>pk[k]){r-=pk[k];k++;}
+  int slot=bond_alloc();if(slot<0)return -1;
+  float nrm=1.f/sqrtf(pk[k]);
+  Bond*bd=&BOND[slot];
+  for(int i=0;i<8;i++)bd->psi[i]=Pk[k][i]*nrm;
+  bd->a=wiA;bd->b=wiD;bd->bsm=k;
+  WK[wiB].bond=WK[wiC].bond=-1;
+  WK[wiA].bond=WK[wiD].bond=slot;
+  b1->active=0;b2->active=0;
+  BSMLAST=k;BSMN[k]++;
+  return slot;
+}
+int bravais3_bond_product(int ai,int bi){
+  if(ai<0||ai>=NWK||bi<0||bi>=NWK||ai==bi)return -1;
+  if(WK[ai].bond>=0)BOND[WK[ai].bond].active=0;
+  if(WK[bi].bond>=0&&WK[bi].bond!=WK[ai].bond)
+    BOND[WK[bi].bond].active=0;
+  int slot=bond_alloc();if(slot<0)return -1;
+  float sa[4],sb[4];spinor_of(WK[ai].F,sa);spinor_of(WK[bi].F,sb);
+  Bond*bd=&BOND[slot];
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    bd->psi[2*(i*2+j)]  =sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1];
+    bd->psi[2*(i*2+j)+1]=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j];}
+  bd->a=ai;bd->b=bi;WK[ai].bond=WK[bi].bond=slot;
+  return slot;
+}
+void bravais3_exch_mode(int m){EXCH_MODE=m;}
+void bravais3_swap_mode(int m){SWAP_MODE=m;}
+int bravais3_last_bsm(void){return BSMLAST;}
+int bravais3_bsm_get(int k){return (k>=0&&k<4)?BSMN[k]:-1;}
+int bravais3_bond_get(int bi,int what){
+  if(bi<0||bi>=NBOND)return -1;
+  switch(what){
+    case 0:return BOND[bi].active;case 1:return BOND[bi].a;
+    case 2:return BOND[bi].b;case 3:return BOND[bi].bsm;
+    case 4:return BOND[bi].zE;
+    case 5:return BOND[bi].recOn;
+    case 6:{double p=0;const Bond*b=&BOND[bi];
+      for(int i=0;i<8;i++)p+=(double)b->psi8[i]*b->psi8[i];
+      return (int)(p*1048576.0);}
+    case 7:{double p=0;const Bond*b=&BOND[bi];
+      for(int i=0;i<8;i++)p+=(double)b->psi8[8+i]*b->psi8[8+i];
+      return (int)(p*1048576.0);}}
+  return -1;}
+double bravais3_bond_psi(int bi,int i){
+  return (bi>=0&&bi<NBOND&&i>=0&&i<8)?(double)BOND[bi].psi[i]:0.0;}
+void bravais3_link_rotate(int bi,double theta,double phi){
+  if(bi<0||bi>=NBOND||BOND[bi].recOn!=2)return;
+  Bond*b=&BOND[bi];
+  double c2=cos(theta*0.5),s2=sin(theta*0.5);
+  double cr=cos(phi),sr=sin(phi);
+  for(int i=0;i<8;i+=2){
+    double b0r=b->psi8[i],b0i=b->psi8[i+1];
+    double b1r=b->psi8[8+i],b1i=b->psi8[8+i+1];
+    b->psi8[i]  =(float)(c2*b0r+s2*(cr*b1r+sr*b1i));
+    b->psi8[i+1]=(float)(c2*b0i+s2*(cr*b1i-sr*b1r));
+    b->psi8[8+i]  =(float)(s2*(cr*b0r-sr*b0i)-c2*b1r);
+    b->psi8[8+i+1]=(float)(s2*(sr*b0r+cr*b0i)-c2*b1i);}}
+
+// ---------- pair-birth decay ----------
+#define MPAIR 32
+int bravais3_decay(int x,int y,int z,int cA){
+  int k=IDX((x%NX+NX)%NX,(y%NY+NY)%NY,(z%NZ+NZ)%NZ);
+  if(NWK+2>NWKMAX||grid[k].mass<MPAIR)return -1;
+  int a=bravais3_seed_walker(x,y,z,0),b=bravais3_seed_walker(x,y,z,2);
+  if(a<0||b<0)return -1;
+  grid[k].mass-=MPAIR;
+  WK[a].mass=WK[b].mass=12;
+  WK[a].ke=WK[b].ke=32;
+  WK[a].dir=cA;WK[b].dir=cA^1;
+  int slot=bond_alloc();
+  if(slot<0)return -1;
+  Bond*bd=&BOND[slot];
+  memset(bd->psi,0,sizeof bd->psi);
+  bd->psi[2]=0.70710678f;bd->psi[4]=-0.70710678f;
+  bd->a=a;bd->b=b;WK[a].bond=WK[b].bond=slot;
+  return slot;
+}
+
+// ---------- E_ab / CHSH (13-axis alphabet, verbatim) ----------
+static const double AXES[13][3]={
+  {1,0,0},{0,1,0},{0,0,1},{.70710678,.70710678,0},{.70710678,-.70710678,0},
+  {.70710678,0,.70710678},{.70710678,0,-.70710678},{0,.70710678,.70710678},
+  {0,.70710678,-.70710678},{.57735027,.57735027,.57735027},
+  {.57735027,.57735027,-.57735027},{.57735027,-.57735027,.57735027},
+  {-.57735027,.57735027,.57735027}};
+double bravais3_Eab(int bi,int a,int b){
+  const float*psi=BOND[bi].psi;
+  float A[8],B[8];sigm(AXES[a],A);sigm(AXES[b],B);
+  float w[8]={0};
+  for(int i=0;i<2;i++)for(int j=0;j<2;j++){
+    int r=i*2+j;float re=0,im=0;
+    for(int k=0;k<2;k++)for(int l=0;l<2;l++){
+      int vi=k*2+l;
+      float ar=A[2*(i*2+k)],ai=A[2*(i*2+k)+1];
+      float br=B[2*(j*2+l)],bi_=B[2*(j*2+l)+1];
+      re+=ar*br*psi[2*vi]-ar*bi_*psi[2*vi+1]-ai*br*psi[2*vi+1]-ai*bi_*psi[2*vi];
+      im+=ar*br*psi[2*vi+1]+ar*bi_*psi[2*vi]+ai*br*psi[2*vi]-ai*bi_*psi[2*vi+1];}
+    w[2*r]=re;w[2*r+1]=im;}
+  double e=0;for(int i=0;i<4;i++)e+=psi[2*i]*w[2*i]+psi[2*i+1]*w[2*i+1];
+  return e;}
+double bravais3_chsh(int bi,const int quad[4]){
+  return fabs(bravais3_Eab(bi,quad[0],quad[2])+bravais3_Eab(bi,quad[0],quad[3])
+             +bravais3_Eab(bi,quad[1],quad[2])-bravais3_Eab(bi,quad[1],quad[3]));}
+double bravais3_chsh4(int bi,int a0,int a1,int b0,int b1){
+  const int q[4]={a0,a1,b0,b1};return bravais3_chsh(bi,q);}
+
+// ---------- audits ----------
+void bravais3_gauge_mode(int mode,int evison){
+  GAUGE_MODE=mode;if(evison>0)E_VISON=evison;}
+void bravais3_gauge_mu(int mu){MU=mu;}
+void bravais3_ledger(int64_t out[6]){
+  int64_t m=0,h=0,k=0,u=0;
+  for(int i=0;i<NSITES;i++){m+=grid[i].mass;h+=grid[i].heat;}
+  for(int i=0;i<NWK;i++){m+=WK[i].mass;k+=WK[i].ke;u+=PAR(WK[i].F);}
+  out[0]=m;out[1]=h;out[2]=DRAINED;out[3]=k;
+  out[4]=(int64_t)bravais3_visons()*E_VISON;
+  int64_t z=0;
+  for(int i=0;i<NBOND;i++)if(BOND[i].active)z+=BOND[i].zE;
+  out[5]=(GAUGE_MODE==2?u*MU:0)+z;}
+int bravais3_census(int x0,int x1,int par){
+  int n=0;for(int i=0;i<NWK;i++)
+    if(WK[i].x>=x0&&WK[i].x<=x1&&PAR(WK[i].F)==par)n++;
+  return n;}
+void bravais3_stats(int64_t out[5]){
+  out[0]=DENIED;out[1]=G2U;out[2]=U2G;out[3]=SPENT;out[4]=FAILOPEN;}
+double bravais3_stat_get(int i){const int64_t v[5]={DENIED,G2U,U2G,SPENT,FAILOPEN};
+  return (i>=0&&i<5)?(double)v[i]:-1;}
+double bravais3_ledger_get(int what){int64_t l[6];bravais3_ledger(l);
+  return (what>=0&&what<6)?(double)l[what]:0.0;}
+
 // ---------- init / scalar API ----------
 void bravais3_init(int nx,int ny,int nz,uint32_t seed){
   build_groups();
   if(nx<4||ny<4||nz<4)die("dims must be >=4");
   NX=nx;NY=ny;NZ=nz;NSITES=NX*NY*NZ;
-  free(grid);free(PSI2);
+  free(grid);free(PSI2);free(WK);
   grid=calloc(NSITES,sizeof(NodeState));
   PSI2=calloc(NSITES*8,sizeof(int16_t));
+  NWKMAX=NSITES/4+64;WK=calloc(NWKMAX,sizeof(Walker));
   for(int i=0;i<NSITES;i++)grid[i].head=-1;
   RNG=seed?seed:1;
   RNG^=RNG>>33;RNG*=0xff51afd7ed558ccdull;
   RNG^=RNG>>33;RNG*=0xc4ceb9fe1a85ec53ull;
   RNG|=1;for(int i=0;i<10;i++)xr();
   WHEAT=0;MINDE=0;MINTS=0;AXC=0;AXC_FORCED=-1;
+  NWK=0;NCUT=0;NBOND=0;DRAINED=0;DENIED=0;G2U=0;U2G=0;
+  SPENT=0;FAILOPEN=0;EXCH_MODE=0;SWAP_MODE=0;GAUGE_MODE=0;MU=0;
+  BSMLAST=-1;for(int i=0;i<4;i++)BSMN[i]=0;
   bravais3_setmu(0.3);}
 
 void bravais3_wave_axis(int a){AXC_FORCED=a;}
@@ -327,15 +966,20 @@ double bravais3_sf(void){return SF;}
 // global coherence readout for the 1/gamma cert:
 // what 0 = Sigma xr | 1 = Sigma xi | 2 = Sigma |psi|^2  (exact i64)
 double bravais3_coh_get(int what){
-  int64_t xr=0,xi=0,n=0;
+  int64_t xr=0,xi=0,n=0,lr=0;
   for(int s=0;s<NSITES;s++){const int16_t*p=grid[s].psi;
     xr+=2*((int64_t)p[0]*p[4]+(int64_t)p[1]*p[5]
           +(int64_t)p[2]*p[6]+(int64_t)p[3]*p[7]);
     xi+=2*((int64_t)p[0]*p[5]-(int64_t)p[1]*p[4]
           +(int64_t)p[2]*p[7]-(int64_t)p[3]*p[6]);
-    for(int u=0;u<8;u++)n+=(int64_t)p[u]*p[u];}
+    for(int u=0;u<8;u++)n+=(int64_t)p[u]*p[u];
+    lr+=(int64_t)p[0]*p[0]+(int64_t)p[1]*p[1]
+        +(int64_t)p[2]*p[2]+(int64_t)p[3]*p[3]
+        -(int64_t)p[4]*p[4]-(int64_t)p[5]*p[5]
+        -(int64_t)p[6]*p[6]-(int64_t)p[7]*p[7];}
   if(what==0)return (double)xr;
   if(what==1)return (double)xi;
+  if(what==3)return (double)lr;
   return (double)n;}
 
 double bravais3_localtime_get(int x,int y,int z){
