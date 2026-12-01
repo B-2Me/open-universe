@@ -95,10 +95,10 @@ split-step, no leapfrog. Small-k generator: isotropic Dirac,
 
 | test | measured | predicted | verdict |
 |---|---|---|---|
-| BZ node census (81³ mesh + refinement) | 750 exact `W=±I` points → **112 distinct** mod reciprocal lattice | nodes at ω=0 and ω=π | PASS — the spectrum is BCC-periodic; the `[-π,π]³` cube holds 8 primitive BZs |
+| BZ node census (81³ mesh + refinement) | 750 exact `W=±I` points → **112 distinct** mod reciprocal lattice | nodes at ω=0 and ω=π | PASS — spectrum is BCC-periodic (primitive BZ volume `4π³`, so the cube holds **2** primitive BZs) |
 | Nielsen–Ninomiya cert, `χ = sgn det(v_ij)` per node | **56 χ=+1, 56 χ=−1 → total = 0** | total = 0 | **PASS** |
 | dispersion vs `√(8k²+μ²)`, 3 directions | `0.171` vs `0.173` (k=0.05, μ=0.1); <1% anisotropy | Dirac law | PASS (1–4% small-k) |
-| delta-seeded front expansion | `2.79` (μ=0.3) – `2.91` (μ=0.1) sites/tick | cone `2√2` = `2.828` | PASS (~3%) |
+| delta-seeded front expansion | `2.79` (μ=0.3) – `2.91` (μ=0.1) sites/tick | cone `2√2` = `2.828` | PASS (~3%; the 6-substep geometric reach is `√20 ≈ 4.47`/tick and delta seeds excite high-k wraparound modes — the small-k cone is not a hard ceiling) |
 | rest clock FFT | `0.6074` | `2μ` = `0.6000` | PASS (bin-res.) |
 | **helicity locking** | `b̂_L·k̂ = −0.998`, `b̂_R·k̂ = +0.996` | `∓1` per block, all directions | **PASS — real chirality** |
 
@@ -106,12 +106,18 @@ The headline: `g`/`u` is no longer a parity label. The `L`/`R` blocks
 carry *opposite-handed* Weyl structure — the SU(2) rotation axis locks
 antiparallel (L) and parallel (R) to momentum — and the chirality is
 dynamical, not authored. Nielsen–Ninomiya arrived as predicted, and in
-force: **112 Weyl species per primitive BZ**, balanced 56/56. The
-species count is far above minimal doubling because the six-substep
-discrete-time product has quasienergy structure the continuum limit
-doesn't — extra nodes live at generic momenta (e.g. `t ≈ 0.8041π` on
-the `(t,t,t)` line), organized by symmetry, all carrying definite
-signed chirality.
+force: **112 Weyl species per primitive BZ**, balanced 56/56.
+
+The 112 splits exactly: **112 = 4 × 28**. The factor of 4 is FCC
+sublattice doubling — `W(k)` is invariant under each `(π,0,0)`-type
+shift (4 of 6 edge phases `θ_a` pick up `π`, contributing `(−1)⁴=+1`;
+verified to `1e-16`), so every node comes in a quartet. The 28 per
+quartet-orbit is Floquet quasienergy wraparound: at bare cone speed
+`2√2` per tick the SU(2) phase winds past `π` many times across an
+octant, hitting `±I` at generic momenta. The `(t,t,t)` diagonal node
+has a closed form — the trace hits `−1` at `cos(2t) = 1/3`, the
+tetrahedral angle `t = π − arccos(1/3)/2 = 0.80408672π` (matches the
+refined census point to 9 decimals).
 
 ## The map, revised
 
@@ -140,11 +146,15 @@ signed chirality.
   What remains open is *porting* it — the rel-link-14 `g`/`u`
   sector still carries parity, not the Weyl hop; the FCC walk is
   where chirality currently lives.
-- **The 112-species question.** Nielsen–Ninomiya balanced, but 112
-  Weyl cones is a very large doubling. Whether the count collapses
-  under a different substep ordering, a coarser stencil, or an
-  authored defect is the next discriminating question — the census
-  machinery is in `dirac-fcc.mjs` Cell A/B.
+- **The 112-species question — first arm run.** Substep permutations
+  can't collapse the count (the `(π,0,0)` 4-fold invariance and the
+  `2√2` wraparound speed are permutation-immune). The `--sub=3` arm
+  (3-substep primitive-basis walk) drops the census to **16 nodes,
+  8/8 balanced** — 4-fold orbits of a `χ=+1` and a `χ=−1` family in
+  *each* quasienergy sector, tetrahedral wraparound node still
+  present. So the count is set by step angle per tick, not ordering;
+  minimal doubling (8) needs a lower-speed walk (single-edge chiral
+  coin — which would also restore the 1-hop/tick causal ceiling).
 - **Paper III stands.** `bondTab` keeps its floor status; the
   authored `C⁴` pair spinor is untouched by everything above.
 

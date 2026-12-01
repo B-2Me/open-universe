@@ -26,12 +26,17 @@
 //      k=0 zitterbewegung clock 2mu, helicity locking b_hat.k_hat per block
 //
 // Usage: node script/rellink/dirac-fcc.mjs [--cell=ABCD] [--D=32]
+//        [--mesh=81] [--sub=6|3]  (--sub=3: primitive-basis doubler
+//        collapse arm — 16 nodes 8/8, still N-N balanced)
 import {eigVec} from './lib/rlcore.mjs';
 
 const arg=(k,d)=>{const a=process.argv.find(a=>a.startsWith('--'+k+'='));return a?a.slice(k.length+3):d;};
 const CELLS=arg('cell','ABCD');
 const EAX=[[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1]];
 const NS=EAX.map(e=>e.map(v=>v/Math.SQRT2));
+// substep axis set: 6 = full FCC axes (default), 3 = primitive basis
+// [0,2,4] = (1,1,0),(1,0,1),(0,1,1) — doubler-collapse arm
+const AX=+arg('sub',6)===6?[0,1,2,3,4,5]:[0,2,4];
 const PI=Math.PI;
 
 // ---------- complex 2x2 helpers: m = {r:[4],i:[4]} ----------
@@ -60,11 +65,13 @@ const bComp=(W,j)=>j===0?(W.i[1]+W.i[2])/2
 // ---------- Bloch symbol ----------
 // L-block unitary product (substep 0 applied first => leftmost = last)
 const WL=(k)=>{let W=I2();
-  for(let a=5;a>=0;a--){const th=k[0]*EAX[a][0]+k[1]*EAX[a][1]+k[2]*EAX[a][2];
+  for(let i=AX.length-1;i>=0;i--){const a=AX[i];
+    const th=k[0]*EAX[a][0]+k[1]*EAX[a][1]+k[2]*EAX[a][2];
     W=smul(nexp(NS[a],th,-1),W);}
   return W;};
 const WR=(k)=>{let W=I2();
-  for(let a=5;a>=0;a--){const th=k[0]*EAX[a][0]+k[1]*EAX[a][1]+k[2]*EAX[a][2];
+  for(let i=AX.length-1;i>=0;i--){const a=AX[i];
+    const th=k[0]*EAX[a][0]+k[1]*EAX[a][1]+k[2]*EAX[a][2];
     W=smul(nexp(NS[a],th,+1),W);}
   return W;};
 const cosA=W=>(W.r[0]+W.r[3])/2;          // SU(2): tr/2 = cos alpha
@@ -116,9 +123,12 @@ const findNodes=()=>{
     if(g(k)<1e-10)clusters.push(k);
     else{nearMiss=Math.min(nearMiss,g(k));}}
   // dedupe modulo the reciprocal lattice: spectrum is BCC-periodic
-  // (W(k+G)=W(k) for G = pi*(a,b,c), a,b,c all-even or all-odd), so
-  // the [-pi,pi]^3 cube holds 8 primitive BZs.  Equivalent iff all
-  // three residues of dk/pi mod 2 are the same (all ~0 or all ~1).
+  // (W(k+G)=W(k) for G = pi*(a,b,c), a,b,c all-even or all-odd; the
+  // primitive BZ has volume 4pi^3, so the cube holds 2 BZs).  Also
+  // every node comes in a 4-fold orbit under (pi,0,0)-type shifts:
+  // theta_a -> theta_a+pi on 4 of 6 axes -> W -> (-1)^4 W = W.
+  // Equivalent iff all three residues of dk/pi mod 2 are equal
+  // (all ~0 or all ~1).
   const recipEq=(a,b)=>{const r=[];
     for(let d=0;d<3;d++){let t=((a[d]-b[d])/PI)%2;t=((t%2)+2)%2;r.push(t);}
     const eq=r.every(t=>t<1e-4||t>2-1e-4)||r.every(t=>Math.abs(t-1)<1e-4);
@@ -129,7 +139,7 @@ const findNodes=()=>{
   return{kept,nseeds:seeds.length,nfound:clusters.length,nearMiss};};
 
 if(CELLS.includes('A')){
-  console.log('=== A BZ census (mu=0): quasienergy nodes ===');
+  console.log(`=== A BZ census (mu=0, sub=${AX.length}): quasienergy nodes ===`);
   const{kept,nseeds,nfound,nearMiss}=findNodes();
   console.log(`   ${nseeds} mesh minima -> ${nfound} exact nodes -> ${kept.length} distinct mod reciprocal lattice (deepest non-node gap ${nearMiss.toExponential(2)})`);
   for(const k of kept){
@@ -173,9 +183,10 @@ if(CELLS.includes('C')){
       const nd=Math.hypot(...dir),n=dir.map(v=>v/nd);
       for(const kmag of [0.05,0.15,0.30]){
         const k=n.map(v=>v*kmag);
-        const om=omegas(W4(k,mu)).filter(w=>w>1e-6&&w<PI-1e-6).sort((a,b)=>a-b);
+        const raw=omegas(W4(k,mu)).filter(w=>w>1e-6&&w<PI-1e-6).sort((a,b)=>a-b);
+        const om=[];for(const o of raw)if(!om.some(p=>Math.abs(p-o)<1e-7))om.push(o);
         const wdir=Math.sqrt(8*kmag*kmag+mu*mu);
-        console.log(`     k=${kmag.toFixed(2)}*(${n.map(v=>v.toFixed(2)).join(',')})  omega_low=${om[0].toFixed(5)} omega_high=${om[1]?.toFixed(5)}  dirac=${wdir.toFixed(5)}`);
+        console.log(`     k=${kmag.toFixed(2)}*(${n.map(v=>v.toFixed(2)).join(',')})  omega_lo=${om[0].toFixed(5)} omega_hi=${om[1]?.toFixed(5)}  dirac=${wdir.toFixed(5)}`);
       }
     }
   }
@@ -221,8 +232,9 @@ function coin(psi,mu){const c=Math.cos(mu),s=Math.sin(mu),out=psi.slice();
       out[b+t]=c*lr+s*ri;out[b+t+1]=c*li-s*rr;
       out[b+4+t]=c*rr+s*li;out[b+4+t+1]=c*ri-s*lr;}}
   return out;}
-// substeps applied a=5..0 so the real-space operator matches W = S_0...S_5 * M
-const step=(psi,mu)=>{let p=coin(psi,mu);for(let a=5;a>=0;a--)p=substep(p,a);return p;};
+// substeps applied in reverse AX order so the real-space operator
+// matches W = S_{AX[0]}...S_{AX[last]} * M
+const step=(psi,mu)=>{let p=coin(psi,mu);for(let i=AX.length-1;i>=0;i--)p=substep(p,AX[i]);return p;};
 const measure=psi=>{let n=0,nL=0,cx=[0,0,0];
   for(let s=0;s<N;s++){const[x,y,z]=sites[s];let p=0;
     for(let t=0;t<8;t++)p+=psi[s*8+t]**2;n+=p;
