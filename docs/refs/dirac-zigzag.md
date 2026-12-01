@@ -134,13 +134,46 @@ refined census point to 9 decimals).
 | `bondTab` C⁴ = Dirac 4-array | `C²_A ⊗ C²_B`, bosonic `Γ₁⊕Γ₄` | **FAILED** — post-mortem above |
 | bondTab demoted from floor | Paper II wall: per-site S ≤ 2 | **withdrawn** |
 
+## Sparse binary defects: the first demotion of μ (`dirac-defect-mass.mjs`)
+
+μ=0 Weyl walk + sparse binary Z₂ site defects — density ρ_d of sites
+get a full `−iτ_x` kick per tick (the μ=π/2 limit of the mass coin,
+`det=+1`, zero continuous parameters) — measured against bare `τ_x`
+(`det=−1`, pins an ω=0 mode) as the built-in control arm. Question:
+does binary defect density open a real Dirac gap `m_eff(ρ_d)`, or
+merely dephase/localize?
+
+| cell | test | measured | verdict |
+|---|---|---|---|
+| A | one defect per `L³` supercell, exact Bloch eigenphases over folded BZ (both ω=0 and π sectors) | min edge-gap = **0.0000** at every ρ, both defect types; L=2 shows a flat impurity band at ω=π/2 | **No gap** — a periodic defect rearranges Weyl nodes, never gaps them (nodes only gap pairwise) |
+| B | quenched disordered bath, uniform k=0 pure-L seed, FFT of `n_L(t)` | coherent peak at **ω = πρ_d** — ρ=0.02→0.0628 (pred 0.062), 0.05→0.141–0.157 (pred 0.157), 0.10→0.299 (pred 0.311); ρ=0.20 peak present at 0.644 but out-powered by the equilibration envelope | **m_eff = (π/2)·ρ_d exactly** — binary kicks accumulate Poisson-additively (`π/2·ρ`, *not* `asin ρ`), and the bath realizes a genuine effective-medium mass term |
+| B-ctrl | bare `τ_x` bath, same realizations | rings at frequencies that do **not** collapse onto the πρ_d law (0.157, 0.267, 0.377 for ρ=0.02/0.05/0.10) | control confirms the law is specific to the SU(2) defect |
+| C | packet shell/core profile through the bath, pre-wrap window (D=64) | bath retains P_core ≈ 0.10 at t=13 (all uniform-μ rows ≤0.04) with core L/R → 0.5; σ_x suppressed to ~60% of clean — but uniform μ=π/2 does **not** reproduce the profile (core evacuates like μ=0, coreL bangs 1↔0) | bath **traps** — disorder physics beyond a clean mass term; not uniform subluminal-ballistic transport |
+| D | Z₂ **sign** gauge on links (the actual bravais vison field; scalar −1 commutes through projectors) | n_L flat at 1.000 — sign flips cannot mix chirality | predicted negative control **confirmed** |
+
+One measured falsification worth recording: a **chirality flip on a
+single link is non-unitary in the vertex formulation** — `M₊†M₋ =
+iτ_x ≠ I` breaks the `P/Pm` completeness cancellation, norm explodes
+×1.1/tick. Link-resident mass defects need edge-state scattering;
+the scalar Z₂ link gauge is unitary but chirality-blind.
+
+The verdict refines the open item: a binary defect bath *does*
+demote μ in the effective-medium sense — `m_eff` falls out of ρ_d
+with a clean linear law and no authored parameter — but it is mass
+as a **medium** (coherent rest-frame clock + trapping residue), not
+mass as a **gap** (no band opens; packets trap rather than fly
+subluminally). A coherent gap still needs either a uniform
+coupling mechanism or pairwise node annihilation.
+
 ## What remains open
 
-- **μ is still authored.** The coin `exp(−iμτ_x)` is a parameter,
-  as authored as bravais's `mass` register — the win is that the
-  *kinematics* (dispersion, cone, clock) now follow from a
-  mechanism rather than a formula. Deriving `μ` from exchange
-  geometry is the real remaining move.
+- **μ is half-demoted.** The coin `exp(−iμτ_x)` stays a parameter
+  in the clean walk — but `dirac-defect-mass.mjs` measured that a
+  zero-parameter binary defect bath reproduces it as
+  `m_eff = (π/2)ρ_d` for the *clock* sector while failing to gap
+  the band or free the transport. What remains is a mass medium
+  without granularity — the bath traps what a uniform mass would
+  carry.
 - **Chirality is now measured.** The `τ_z ⊗ (n̂·σ)` hop is built
   and certified above (helicity `∓0.99`, N–N balance `56/56`).
   What remains open is *porting* it — the rel-link-14 `g`/`u`
