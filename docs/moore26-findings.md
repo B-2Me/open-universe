@@ -1528,3 +1528,38 @@ mass/winding/heat are u16 registers (u8 heap reads silently
 read garbage — use the getters).  vacspec-power.mjs carried
 the same floor bug; re-run clean at 16^3 produced identical
 numbers, so its committed table stands.
+
+## The 2O frame channel — path memory arbitrates the merge (frame-rw.mjs)
+
+The substrate's missing fermion ingredient is not parity (dead since
+the parity-arm audit) but the *non-abelian path sheet*: a packet's
+record of WHICH WAY it turned, compressed into the 48-element binary
+octahedral group 2O — a discrete grid on S^3, the double cover of
+the rotation group. Mechanism (default-off `qFrameGate`, 24B/node):
+
+* `packetFrame[12]`/`incipFrame[12]` — one byte per edge channel.
+  Every edge hop right-multiplies the register by that edge's
+  pi-rotation (M26_GAUGE built procedurally from QChannelVec,
+  asserted `g_c * g_{c^1} = +e`, `g_c^2 = -e` at init). Out-and-back
+  = +e; order-swap of two edges = conjugate sheet.
+* Arming freezes `packetFrame -> incipFrame` — the standing offer's
+  sheet. The merge gate computes `dF = ref^-1 * in` vs every
+  standing edge incipient: all-conjugate (`dF=-e` only) declines to
+  heat (ev50/ev52, Pattern-1 sealed); any same-sheet admits.
+
+CERT (Rauch-Werner, equal lengths/ages/nu — isolates sheet from
+op): absorber mass512 at (2,0,0)/(4,0,0), rails pre-worn.
+
+  Arm A — 2-hop order swap: P1[6,8] -> frame 7 (-k), armed.
+          P2[8,6] -> frame 6 (+k): dF = k*k = -e -> DECLINED
+          (ev50+1, ev52+8, absorber heat+8 — sealed).  gate=0
+          control admits both.
+  Arm B — 4-hop double swap: P1[6,8,6,8] and P2[8,6,8,6] both
+          land frame 1 (-e): dF = +e -> P2 ADMITTED (ev50+0).
+
+The moore26 transaction layer can carry the double cover: sheet-
+aware decline runs inside the same arbitration machinery as
+qMergeGate's op-phase gate, heat-sealed, bit-inert when off
+(fringes.mjs verified unchanged). This is the mechanism the bravais
+generation assumes native — now measured working as a moore26
+channel first.

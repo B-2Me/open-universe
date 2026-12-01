@@ -119,6 +119,14 @@ pressure that forced Dirac's two-component wave. The species-gated
 demon cut is a working Stern–Gerlach analog; the Rauch–Werner analog
 (vison-loop holonomy, `holonomy.mjs`) is measured — parity-sheet flip
 per vison lap, restored at two laps: the double cover, dynamically.
+The transaction layer now carries the same physics: moore26's
+`packetFrame`/`incipFrame` registers hold a 48-element `2O` sheet per
+edge channel, right-multiplied by the hop edge's π-rotation, and
+`qFrameGate` arbitrates merges by sheet (`frame-rw.mjs`): equal-length
+2-hop paths to one absorber differing only in edge ORDER land on
+conjugate sheets (`dF=−e` → decline to heat, ev50/ev52 sealed), while
+the 4-hop double swap returns `dF=+e` and admits — path memory, not
+phase, arbitrating the join.
 [Transcript + substrate mappings](/refs/electron-spin)
 
 **Dirac's zig-zag — the two-halves bridge.** Greene's lecture carries

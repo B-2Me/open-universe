@@ -34,6 +34,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <stddef.h>
+#include <math.h>
 #ifdef _OPENMP
 #ifndef __EMSCRIPTEN__
 #include <omp.h>      /* native OpenMP — emscripten's sysroot ships no
@@ -94,6 +95,77 @@ static const int8_t AXP[3][4]={
 static inline int edgeLen2(int c){
     const int8_t *v=QChannelVec[c];
     return v[0]*v[0]+v[1]*v[1]+v[2]*v[2];
+}
+
+/* ==== 2O frame channel (qFrameGate, default off) ====
+ *
+ * A uint8 path-sheet register per edge channel — the non-abelian
+ * compression of "how you got here". Elements 0..47 index the
+ * binary octahedral group 2O (the 48-element double cover of the
+ * octahedral rotation group O — a discrete grid on S^3): +e=0,
+ * -e=1, pi-rotations along the 12 FCC edge axes live at 36..47.
+ * On every edge hop the register right-multiplies by the hop
+ * edge's pi-rotation: out-and-back along one edge gives
+ * g_c * g_{c^-1} = +e, but swapping the ORDER of two edges gives
+ * the other sheet (g_6*g_8 = -k vs g_8*g_6 = +k; dF=-e between
+ * them — the Rauch-Werner interferometer). The merge gate declines
+ * any offer whose frame is the conjugate sheet of EVERY standing
+ * incipient — path memory arbitrates the join.
+ *
+ * Layout mirrors build_groups() in bravais.c; the gauge vector
+ * M26_GAUGE is built PROCEDURALLY from moore26's own QChannelVec
+ * (Pattern 11 guard — never copy another engine's index order). */
+static double   M26EL[48][4];   /* quaternion (w,x,y,z) per element */
+static uint8_t  M26CAY[48][48]; /* M26CAY[a][b] = a*b (2O product) */
+static uint8_t  M26INV[48];     /* group inverse                  */
+static uint8_t  M26GAUGE[12];   /* edge channel c-6 -> pi-rotation */
+static void build_frames(void){
+    const double S2=0.70710678118654752,H=0.5;
+    M26EL[0][0]=1;M26EL[1][0]=-1;
+    for(int ax=1;ax<=3;ax++)for(int s=0;s<2;s++){
+        double q[4]={0,0,0,0};q[ax]=s?-1:1;
+        memcpy(M26EL[2+(ax-1)*2+s],q,sizeof q);}
+    for(int ax=1;ax<=3;ax++)for(int s=0;s<2;s++)for(int t=0;t<2;t++){
+        double q[4]={0,0,0,0};q[0]=s?-S2:S2;q[ax]=t?-S2:S2;
+        memcpy(M26EL[8+(ax-1)*4+s*2+t],q,sizeof q);}
+    for(int m=0;m<16;m++)
+        for(int c=0;c<4;c++)M26EL[20+m][c]=(m&(1<<c))?H:-H;
+    const int PRS[3][2]={{1,2},{1,3},{2,3}};
+    for(int pi=0;pi<3;pi++)for(int s=0;s<2;s++)for(int t=0;t<2;t++){
+        double q[4]={0,0,0,0};q[PRS[pi][0]]=s?-S2:S2;q[PRS[pi][1]]=t?-S2:S2;
+        memcpy(M26EL[36+pi*4+s*2+t],q,sizeof q);}
+    for(int a=0;a<48;a++)for(int b=0;b<48;b++){
+        const double*p=M26EL[a],*q=M26EL[b];
+        double r[4]={p[0]*q[0]-p[1]*q[1]-p[2]*q[2]-p[3]*q[3],
+                     p[0]*q[1]+p[1]*q[0]+p[2]*q[3]-p[3]*q[2],
+                     p[0]*q[2]-p[1]*q[3]+p[2]*q[0]+p[3]*q[1],
+                     p[0]*q[3]+p[1]*q[2]-p[2]*q[1]+p[3]*q[0]};
+        int bi=-1;double bd=1e9;
+        for(int i=0;i<48;i++){double d=0;
+            for(int c=0;c<4;c++){double dd=fabs(r[c]-M26EL[i][c]);if(dd>d)d=dd;}
+            if(d<bd){bd=d;bi=i;}}
+        M26CAY[a][b]=(uint8_t)bi;}
+    for(int a=0;a<48;a++){
+        const double*p=M26EL[a];
+        double r[4]={p[0],-p[1],-p[2],-p[3]};
+        int bi=-1;double bd=1e9;
+        for(int i=0;i<48;i++){double d=0;
+            for(int c=0;c<4;c++){double dd=fabs(r[c]-M26EL[i][c]);if(dd>d)d=dd;}
+            if(d<bd){bd=d;bi=i;}}
+        M26INV[a]=(uint8_t)bi;}
+    for(int c=0;c<12;c++){
+        const int8_t*v=QChannelVec[6+c];
+        const double want[4]={0,v[0]*S2,v[1]*S2,v[2]*S2};
+        int bi=-1;double bd=1e9;
+        for(int i=36;i<48;i++){double d=0;
+            for(int t=0;t<4;t++){double dd=fabs(want[t]-M26EL[i][t]);if(dd>d)d=dd;}
+            if(d<bd){bd=d;bi=i;}}
+        M26GAUGE[c]=(uint8_t)bi;}
+    /* pattern-11 asserts: opposite-edge rotations compose to +e,
+     * each edge pi-rotation squares to -e (the double cover). */
+    for(int e=0;e<6;e++){
+        if(M26CAY[M26GAUGE[2*e]][M26GAUGE[2*e+1]]!=0)abort();
+        if(M26CAY[M26GAUGE[2*e]][M26GAUGE[2*e]]!=1)abort();}
 }
 
 /* AoS NodeState — one cache line per node. The SoA flat arrays of
@@ -228,6 +300,12 @@ typedef struct {
      * == c. Sub-resolution metadata: at 0.1fm a real substrate would
      * encode pairing geometrically — we keep it explicit (the
      * acceptable-abstraction caveat). */
+    uint8_t  packetFrame[12];  /* 2O path-sheet register per EDGE channel
+     * (c-6, 0..47): right-multiplied by M26GAUGE on each edge hop —
+     * the non-abelian "how you got here" compression. +e=0, -e=1. */
+    uint8_t  incipFrame[12];   /* the standing offer's frozen 2O frame —
+     * packetFrame copied at arming; the sheet the merge gate
+     * compares arriving packets against. */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -481,6 +559,10 @@ static int qWearDecay=0;    /* medium-forgetting shift: conduit winding
      * diffusive rather than crystalline — the warm-routing dial. */
 static int qMergeMin=0;    /* arbitration is an absorber property: only
      * nodes with mass >= qMergeMin host a refusing field (0=any node) */
+static int qFrameGate=0;   /* sheet-aware merge arbitration (0=off):
+     * an arriving offer is declined to heat when its 2O frame is the
+     * conjugate sheet (-e) of EVERY standing incipient — non-abelian
+     * path memory joins the op-phase gate as an arbitrance axis */
 static int qOfferTorque=0; /* offer field drags node phase (0=off,
      * else right-shift divisor on the incipient pull sum) */
 static int qPhaseAdv=0;   /* local phase advance rate per headroom unit
@@ -1027,6 +1109,7 @@ static uint32_t site_unwind(int x,int y,int z,int si){
 void moore26_init(int w,int h,int d){
     /* power-of-2 dims required for the bitwise-mask wrap; each dim
      * must be >= 8 so the chunk grid is also power-of-2. */
+    build_frames();   /* 2O tables + M26_GAUGE — cheap, idempotent */
     /* free any prior grid — re-init leaks ~2GB/call at 128^3 and the
      * eventual calloc failure reads garbage state (a wasm
      * "divide by zero" trap surfaced as a field reading 0). */
@@ -1168,7 +1251,7 @@ void moore26_tick(void){
         }
         /* gather upstream arrivals first — only nodes receiving flux
          * pay the 26-neighbor opacity scan (halo vacuum skips it). */
-        uint32_t v[26],nu[26];uint8_t born[26],gen[26];int8_t par[26];int anyp=0;
+        uint32_t v[26],nu[26];uint8_t born[26],gen[26],frm[26];int8_t par[26];int anyp=0;
         for(int c=0;c<QChannels;c++){
             int up=nbr(x,y,z,-QChannelVec[c][0],-QChannelVec[c][1],-QChannelVec[c][2]);
             v[c]=grid_current[up].packet[c];
@@ -1176,6 +1259,7 @@ void moore26_tick(void){
             born[c]=grid_current[up].packetBorn[c];
             par[c]=grid_current[up].packetPar[c];
             gen[c]=grid_current[up].packetGen[c];
+            frm[c]=IS_EDGE(c)?grid_current[up].packetFrame[c-6]:0;
             if(v[c])anyp=1;
         }
         int live=0;
@@ -1192,7 +1276,8 @@ void moore26_tick(void){
          * (bent arrivals died ~50% of the time — the phantom
          * absorption that masqueraded as capture in early lensing). */
         for(int c=6;c<18;c++)
-            if(!v[c])grid_next[si].packet[c]=0;
+            if(!v[c]){grid_next[si].packet[c]=0;
+                      grid_next[si].packetFrame[c-6]=0;}
         for(int c=0;c<QChannels;c++){
             /* non-edge channels don't transport — the register keeps
              * whatever was parked there (structural reservoir). */
@@ -1355,6 +1440,12 @@ void moore26_tick(void){
                 grid_next[si].packetBorn[c]=born[c];
                 grid_next[si].packetPar[c]=par[c];
                 grid_next[si].packetGen[c]=gen[c];
+                /* the hop IS a rotation: right-multiply the carried
+                 * 2O frame by this edge's pi-rotation (the path-
+                 * sheet update — zero cost when qFrameGate is off
+                 * since the register is inert state). */
+                grid_next[si].packetFrame[c-6]=
+                    M26CAY[frm[c]][M26GAUGE[c-6]];
             }else{
                 /* bent onto a channel that may hold another arrival —
                  * merge count-weighted, truncation remainder to heat */
@@ -1374,6 +1465,11 @@ void moore26_tick(void){
                     ?(gen[c]>grid_next[si].packetGen[cb]
                       ?gen[c]:grid_next[si].packetGen[cb])
                     :gen[c];
+                /* frame records the edge WALKED (c — the arrival
+                 * direction), not the parking channel cb the bend
+                 * redirects onto for next tick's hop. */
+                grid_next[si].packetFrame[cb-6]=
+                    M26CAY[frm[c]][M26GAUGE[c-6]];
             }
         }
         /* local heat drain — the reservoir cools into the sub-grid
@@ -3566,6 +3662,8 @@ void moore26_tick(void){
                         n->packetBorn[rc]=n->packetBorn[c];
                         n->packetPar[rc]=n->packetPar[c];
                         n->packetGen[rc]=n->packetGen[c];
+                        if(IS_EDGE(c)&&IS_EDGE(rc))
+                            n->packetFrame[rc-6]=n->packetFrame[c-6];
                         n->packet[c]=0;}
                     continue;
                 }
@@ -3690,6 +3788,8 @@ void moore26_tick(void){
                         n->packetNu[bc]=(uint8_t)nu;
                         n->packetBorn[bc]=n->packetBorn[c];
                         n->packetGen[bc]=n->packetGen[c];
+                        if(IS_EDGE(c)&&IS_EDGE(bc))
+                            n->packetFrame[bc-6]=n->packetFrame[c-6];
                         n->packet[c]--;
                         qEvents[67]++;
                         continue;
@@ -3707,6 +3807,8 @@ void moore26_tick(void){
                         n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
                         n->packetBorn[mc]=n->packetBorn[c];
                         n->packetGen[mc]=n->packetGen[c];
+                        if(IS_EDGE(c))
+                            n->packetFrame[mc-6]=n->packetFrame[c-6];
                         int sgn=(c&1)?-1:1;
                         n->momentum[c>>1]+=sgn*2;
                         qEvents[53]++;
@@ -3751,6 +3853,8 @@ void moore26_tick(void){
                 if(n->packet[fc]<255)n->packet[fc]++;
                 else{n->heat++;if(n->sat<255)n->sat++;}
                 n->packetNu[fc]=(uint8_t)nu;
+                n->packetFrame[fc-6]=
+                    IS_EDGE(c)?n->packetFrame[c-6]:0;
                 n->packet[c]--;
                 qEvents[30]++;
                 continue;
@@ -3801,6 +3905,8 @@ void moore26_tick(void){
                             n->packetNu[mc]=(uint8_t)nu;
                             n->packetBorn[mc]=n->packetBorn[c];
                             n->packetGen[mc]=n->packetGen[c];
+                            if(IS_EDGE(c))
+                                n->packetFrame[mc-6]=n->packetFrame[c-6];
                             int sgn=(c&1)?-1:1;
                             n->momentum[c>>1]+=sgn*2;
                             qEvents[53]++;
@@ -3858,6 +3964,8 @@ void moore26_tick(void){
                             n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
                             n->packetBorn[mc]=n->packetBorn[c];
                             n->packetGen[mc]=n->packetGen[c];
+                            if(IS_EDGE(c))
+                                n->packetFrame[mc-6]=n->packetFrame[c-6];
                             int sgn=(c&1)?-1:1;
                             n->momentum[c>>1]+=sgn*2;
                             qEvents[53]++;
@@ -3871,6 +3979,31 @@ void moore26_tick(void){
                     n->packet[c]--;    /* consumed — a declined offer
                      * must not linger after its nu is credited */
                     qEvents[50]++;   /* phase-opposed decline */
+                    continue;
+                }
+            }
+            /* FRAME GATE (qFrameGate) — the sheet-aware arm of merge
+             * arbitration: the arriving packet's carried 2O frame is
+             * compared against every standing edge incipient's frozen
+             * frame, dF = ref^-1 * in. Same sheet (+e) admits; when
+             * EVERY compared incipient sits on the conjugate sheet the
+             * offer thermalizes — a 360-degree-rotated history refuses
+             * to join the field it would cancel. Independent of op:
+             * isolates non-abelian path memory from the phase gate. */
+            if(qFrameGate&&armed&&o->mass>=qMergeMin&&IS_EDGE(c)){
+                int seen=0,sameSheet=0;
+                for(int cc=6;cc<18;cc++){
+                    if(!o->incip[cc])continue;
+                    seen=1;
+                    if(M26CAY[M26INV[o->incipFrame[cc-6]]]
+                             [n->packetFrame[c-6]]==0)
+                        {sameSheet=1;break;}
+                }
+                if(seen&&!sameSheet){
+                    n->heat=(uint16_t)((n->heat+nu)>65535?65535:n->heat+nu);
+                    qEvents[52]+=nu;   /* energy side of the decline */
+                    n->packet[c]--;
+                    qEvents[50]++;   /* conjugate-sheet decline */
                     continue;
                 }
             }
@@ -3891,6 +4024,10 @@ void moore26_tick(void){
                 &&(rand_site(si,93+c)&255)<(uint32_t)(((np4+m4)>>1)*256/np4)
                 ?1:-1);}
             n->incipGen[c]=n->packetGen[c];
+            /* the standing offer freezes the arriving packet's 2O
+             * sheet — the reference frame the merge gate measures
+             * the next arrival against. */
+            if(IS_EDGE(c))n->incipFrame[c-6]=n->packetFrame[c-6];
             n->packet[c]--;
             qEvents[5]++;
             }
@@ -6103,6 +6240,8 @@ int moore26_node_off(int fid){
         case 35: return offsetof(NodeState,incipGen);
         case 36: return offsetof(NodeState,sat);
         case 37: return offsetof(NodeState,spent);
+        case 38: return offsetof(NodeState,packetFrame);
+        case 39: return offsetof(NodeState,incipFrame);
         default: return -1;
     }
 }
@@ -6180,6 +6319,17 @@ void moore26_phase_adv_set(int v){qPhaseAdv=v;}
 void moore26_offer_torque_set(int v){qOfferTorque=v>=0&&v<16?v:0;}
 void moore26_merge_gate_set(int v){qMergeGate=v>=0&&v<=128?v:0;}
 void moore26_merge_min_set(int v){qMergeMin=v>=0?v:0;}
+void moore26_frame_gate_set(int v){qFrameGate=v?1:0;}
+uint32_t moore26_packet_frame_get(int x,int y,int z,int c){
+    if(!grid_current||!IS_EDGE(c))return 0;
+    return grid_current[z*QWidth*QHeight+y*QWidth+x].packetFrame[c-6];}
+void moore26_packet_frame_set(int x,int y,int z,int c,uint32_t v){
+    if(!grid_current||!IS_EDGE(c)||!IS_EVEN(x,y,z))return;
+    grid_current[z*QWidth*QHeight+y*QWidth+x].packetFrame[c-6]=(uint8_t)v;
+    grid_next[z*QWidth*QHeight+y*QWidth+x].packetFrame[c-6]=(uint8_t)v;}
+uint32_t moore26_incip_frame_get(int x,int y,int z,int c){
+    if(!grid_current||!IS_EDGE(c))return 0;
+    return grid_current[z*QWidth*QHeight+y*QWidth+x].incipFrame[c-6];}
 void moore26_vac_floor_set(int v){qVacFloor=v>=0?v:128;}
 void moore26_vac_rate_set(int v){qVacRate=v>=0?v:64;}
 void moore26_vac_spec_set(int v){qVacSpec=v<0?0:v>63?63:v;}
