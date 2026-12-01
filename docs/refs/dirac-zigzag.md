@@ -198,6 +198,34 @@ with every truncated remainder booked to `heat` so the ledger reads
 the L↔R mixing density `|⟨τ_x⟩+i⟨τ_y⟩|` — it *is* `1/γ` exactly on
 the lattice — not a work odometer or hop tax.
 
+## The doubling census is set by the stencil, not the scheduler (`dirac-minimal.mjs`)
+
+Three 1-hop/tick architectures, one census:
+
+| arm | stencil | nodes (χ) | causal ceiling | frame | small-k Dirac |
+|---|---|---|---|---|---|
+| A1 | FCC 6-axis cycle | **112 (56/56)** — bit-identical to the 1-tick census | 1 link/tick | centered | ω_cyc = 6μ at Γ, tracks `√(k²+36μ²)` |
+| A2 | bipartite cubic face-hop (odd↔even, `S_a^L = e^{−ik_aσ_a}`) | **16 (8/8)** — `{0,±π}³` and `{±π/2}³`, split 8/8 over ω=0/π | 1 hop/tick | centered (drift ~0) | ω_cyc tracks `√(k²+9μ²)` (~1.5%) — **isotropic** |
+| A3 | half-step stay-or-hop (`S_a^L = e^{−ik_a/2}e^{−i(k_a/2)σ_a}`) | **2 (1/1)** — Γ χ=−1 at ω=0, R=(π,π,π) χ=+1 at ω=π/2 | 1 hop/tick | **(0.5,0.5,0.552)/cycle measured** | drift-stripped ω tracks `√(k²/4+9μ²)` (~0.4%) |
+
+Two structural facts fell out. First, why A1 keeps all 112 nodes:
+at `μ=0` the 6-tick Floquet monodromy is *bit-identical* to the
+1-tick product — cycling moves the causal ceiling, never the
+spectrum; Floquet wraparound is a property of total step angle per
+cycle, not ordering. Second, A3's frame drift lives in the
+spectrum as a common scalar phase `e^{−i(kx+ky+kz)/2}` — the
+eigenphases literally shift `−k/2` (measured: `0.9−k/2` to 3 s.f.),
+which is also why the R node lands at `ω=π/2` (`−iI`): the census
+must use the **complex** trace modulus `1−|tr/2|`, not the real
+part — a real-part search misses half the N-N pair.
+
+The 112→16→2 collapse answers the open item: species count is set
+by the stencil geometry (which axes, what step angle), and the
+moore26-native bipartite face-hop stencil (A2) already sits at 16
+nodes with perfect isotropy — while the absolute Nielsen–Ninomiya
+floor (A3, 2 nodes) costs a tilted reference frame drifting half a
+lattice site per axis.
+
 ## What remains open
 
 - **μ is half-demoted.** The coin `exp(−iμτ_x)` stays a parameter
@@ -212,15 +240,13 @@ the lattice — not a work odometer or hop tax.
   What remains open is *porting* it — the rel-link-14 `g`/`u`
   sector still carries parity, not the Weyl hop; the FCC walk is
   where chirality currently lives.
-- **The 112-species question — first arm run.** Substep permutations
-  can't collapse the count (the `(π,0,0)` 4-fold invariance and the
-  `2√2` wraparound speed are permutation-immune). The `--sub=3` arm
-  (3-substep primitive-basis walk) drops the census to **16 nodes,
-  8/8 balanced** — 4-fold orbits of a `χ=+1` and a `χ=−1` family in
-  *each* quasienergy sector, tetrahedral wraparound node still
-  present. So the count is set by step angle per tick, not ordering;
-  minimal doubling (8) needs a lower-speed walk (single-edge chiral
-  coin — which would also restore the 1-hop/tick causal ceiling).
+- **The 112-species question — answered.** `dirac-minimal.mjs`
+  ran the decisive arms: cycling the 6 FCC axes over 6 ticks keeps
+  all 112 nodes (monodromy-identical), the bipartite face-hop
+  stencil gives 16 with perfect isotropy, and the half-step walk
+  hits the absolute floor of 2. The count is set by stencil
+  geometry — and the moore26-native stencil is already minimal-
+  doubling-capable at the 1-hop/tick ceiling.
 - **Paper III stands.** `bondTab` keeps its floor status; the
   authored `C⁴` pair spinor is untouched by everything above.
 
