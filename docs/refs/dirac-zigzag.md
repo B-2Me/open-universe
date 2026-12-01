@@ -187,10 +187,11 @@ coupling mechanism or pairwise node annihilation.
 | A2 | same on 3D FCC `W4` eigenpackets (eigenvectors extracted via `(W−e^{+iω})` projection of the Hermitian eigenspace, `‖Wv−e^{-iω}v‖ ~ 1e-15`) | lowest band at each k: t=0 `|coh|` = 0.903/0.902, 0.591/0.584, 0.387/0.373 vs `sin μ/sin ω`; higher bands deviate (different internal spinor structure); t→4 decay = packet dispersion | identity transports to 3D on the light-cone band |
 | B | fixed-point sweep B=6..16, `S=2^{B−2}`, trunc-to-zero division + `c_fp²+s_fp²≤S²` contraction guard | `minDE=0`, `resid=0` at every B; uniform rest-clock locks `2μ` down to **B=10**; spreading eigenpackets need **B=14** (thin tails fall under the LSB); failure channel is **energy drain** (heat/E0→1), never frequency error | floor: **B≈10** (bound clock), **B≈14** (free packets) |
 | B-ctrl | same walk with floor-shift `>> (B−2)` | norm mints on ~45% of ticks at every B; artificial clock survives at B=6–8 on minted energy | `trunc-to-0` division is load-bearing — `>>` mints norm |
-| C | 3D FCC int16 (`D=32`, `S=16384`, quantized projectors, saturating adds) | `resid=0`, **0/200** norm-minting ticks, clock `0.5969` vs `2μ=0.6`, front within geometric reach | int16 sustains 3D Dirac mass with zero float math, exact ledger |
+| C | 3D FCC int16 (`D=32`, `S=16384`, symmetric quantized projectors `P+Pm=S·I`, wide accumulate + single trunc-to-0 division per component, saturating clamp) | `resid=0`, **0 minting ticks** — uniform clock (0/200), delta seed (0/8), random ±HI noise state (0/20); clock `0.5969` vs `2μ=0.6`, front within geometric reach | int16 sustains 3D Dirac mass with zero float math, exact ledger — and the single-division accumulate cut heat drain ~8× |
 
 The bill of materials this lands: a coherent Dirac site needs
-**4 × int16** (16 B) fixed-point arrows, trunc-to-zero rescaling,
+**8 × int16** (16 B — 4 complex `Vec2` arrows) fixed-point registers,
+trunc-to-zero rescaling,
 saturating accumulation, and a contraction-guarded coefficient pair —
 with every truncated remainder booked to `heat` so the ledger reads
 `resid == 0` bit-exact. `localTime` in any unified kernel should be

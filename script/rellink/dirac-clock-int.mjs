@@ -350,22 +350,24 @@ if(CELLS.includes('C')){
   let cf3=Math.round(Math.cos(MU)*S),sf3=Math.round(Math.sin(MU)*S);
   while(cf3*cf3+sf3*sf3>S*S){
     if(Math.abs(cf3)>=Math.abs(sf3))cf3-=Math.sign(cf3);else sf3-=Math.sign(sf3);}
-  // quantized projector coefficients (trunc toward zero -> contractive bias)
+  // symmetric quantized projectors: dz/dx/dy = trunc(n*S/2) keeps
+  // P + Pm = S*I exact and P - Pm traceless with op-norm <= S, so the
+  // rounded-coefficient shift symbol stays a contraction at every k.
   const PAXI=NS.map(n=>{const[nx,ny,nz]=n;
-    const f=v=>Math.trunc(v*S);
-    return{pr:[f((1+nz)/2),f(nx/2),f(nx/2),f((1-nz)/2)],
-           pi:[0,f(-ny/2),f(ny/2),0]};});
-  // integer pmul on 4-int 2-spinor
-  const pmulI=(P,b)=>[
-    q3(P.pr[0]*b[0]-P.pi[0]*b[1]+P.pr[1]*b[2]-P.pi[1]*b[3]),
-    q3(P.pr[0]*b[1]+P.pi[0]*b[0]+P.pr[1]*b[3]+P.pi[1]*b[2]),
-    q3(P.pr[2]*b[0]-P.pi[2]*b[1]+P.pr[3]*b[2]-P.pi[3]*b[3]),
-    q3(P.pr[2]*b[1]+P.pi[2]*b[0]+P.pr[3]*b[3]+P.pi[3]*b[2])];
+    const f=v=>Math.trunc(v*S/2);
+    const dz=f(nz),dx=f(nx),dy=f(ny);
+    return{pr:[S/2+dz,dx,dx,S/2-dz],pi:[0,-dy,dy,0]};});
+  // accumulate P*b into acc[4] (wide int products — max |acc| ~3e9
+  // exceeds int32: JS doubles hold it exact; a C port needs int64)
+  const accI=(P,b,acc)=>{
+    acc[0]+=P.pr[0]*b[0]-P.pi[0]*b[1]+P.pr[1]*b[2]-P.pi[1]*b[3];
+    acc[1]+=P.pr[0]*b[1]+P.pi[0]*b[0]+P.pr[1]*b[3]+P.pi[1]*b[2];
+    acc[2]+=P.pr[2]*b[0]-P.pi[2]*b[1]+P.pr[3]*b[2]-P.pi[3]*b[3];
+    acc[3]+=P.pr[2]*b[1]+P.pi[2]*b[0]+P.pr[3]*b[3]+P.pi[3]*b[2];};
   const coinI=st=>{for(let s=0;s<N3;s++){const b=s*8;
     for(let t=0;t<4;t+=2){const lr=st[b+t],li=st[b+t+1],rr=st[b+4+t],ri=st[b+4+t+1];
       st[b+t]=q3(cf3*lr+sf3*ri);st[b+t+1]=q3(cf3*li-sf3*rr);
       st[b+4+t]=q3(cf3*rr+sf3*li);st[b+4+t+1]=q3(cf3*ri-sf3*lr);}}};
-  const cl=v=>v<LO?LO:v>HI?HI:v;   // saturating add: a1+b1 can hit 2*HI
   const substepI=(st,a)=>{
     const out=new Int32Array(N3*8),P=PAXI[a],e=EAX[a];
     const Pm={pr:[S-P.pr[0],-P.pr[1],-P.pr[2],S-P.pr[3]],
@@ -373,9 +375,13 @@ if(CELLS.includes('C')){
     for(let s=0;s<N3;s++){const[x,y,z]=sites3[s];
       const mi=at3(x-e[0],y-e[1],z-e[2]),pi=at3(x+e[0],y+e[1],z+e[2]);
       if(mi===undefined||pi===undefined)continue;
-      const a1=pmulI(P,st.slice(mi*8,mi*8+4)),b1=pmulI(Pm,st.slice(pi*8,pi*8+4));
-      const a2=pmulI(P,st.slice(pi*8+4,pi*8+8)),b2=pmulI(Pm,st.slice(mi*8+4,mi*8+8));
-      for(let t=0;t<4;t++){out[s*8+t]=cl(a1[t]+b1[t]);out[s*8+4+t]=cl(a2[t]+b2[t]);}}
+      // wide-accumulate P*u + Pm*w, then ONE trunc-to-0 division:
+      // truncating the two summands separately can overshoot by 1
+      // LSB on opposite-sign fractions and mint norm.
+      const aL=[0,0,0,0],aR=[0,0,0,0];
+      accI(P, st.slice(mi*8,mi*8+4),aL);accI(Pm,st.slice(pi*8,pi*8+4),aL);
+      accI(P, st.slice(pi*8+4,pi*8+8),aR);accI(Pm,st.slice(mi*8+4,mi*8+8),aR);
+      for(let t=0;t<4;t++){out[s*8+t]=q3(aL[t]);out[s*8+4+t]=q3(aR[t]);}}
     return out;};
   const E3=st=>{let e=0;for(let t=0;t<N3*8;t++)e+=st[t]*st[t];return e;};
   const nL3=st=>{let n=0,l=0;
@@ -400,18 +406,31 @@ if(CELLS.includes('C')){
     `DE<0 ticks=${badTicks}/${T}  (cf=${cf3},sf=${sf3})`);
   console.log(`   clock: FFT peak w=${fftPeak(ser).toFixed(4)}  (2mu=${(2*MU).toFixed(4)})`);
 
-  // (2) cone front: delta seed, farthest occupied site
+  // (2) cone front: delta seed, farthest occupied site + dE monitor
   const st2=new Int32Array(N3*8);
   const c0=sIdx.get((Dg/2)+','+(Dg/2)+','+(Dg/2));
   st2[c0*8]=Math.round(S*0.9);
-  for(const chk of [4,8]){
-    while(st2.t===undefined)st2.t=0;
-    for(let t=st2.t;t<chk;t++){stepI(st2);}st2.t=chk;
-    let rmax=0;
-    for(let s=0;s<N3;s++){let p=0;
-      for(let t=0;t<8;t++)p+=st2[s*8+t]**2;
-      if(p>S){const[x,y,z]=sites3[s];
-        const r=Math.sqrt((x-Dg/2)**2+(y-Dg/2)**2+(z-Dg/2)**2);
-        if(r>rmax)rmax=r;}}
-    console.log(`   front: t=${chk}  r_max=${rmax.toFixed(1)}  (cone 2*sqrt2*t=${(2*Math.SQRT2*chk).toFixed(1)})`);}
+  let h2=0,mDE2=0,bad2=0;
+  for(let t=1;t<=8;t++){const e0=E3(st2);
+    stepI(st2);const dE=e0-E3(st2);
+    h2+=dE;if(dE<mDE2)mDE2=dE;if(dE<0)bad2++;
+    if(t===4||t===8){
+      let rmax=0;
+      for(let s=0;s<N3;s++){let p=0;
+        for(let u=0;u<8;u++)p+=st2[s*8+u]**2;
+        if(p>S){const[x,y,z]=sites3[s];
+          const r=Math.sqrt((x-Dg/2)**2+(y-Dg/2)**2+(z-Dg/2)**2);
+          if(r>rmax)rmax=r;}}
+      console.log(`   front: t=${t}  r_max=${rmax.toFixed(1)}  (cone 2*sqrt2*t=${(2*Math.SQRT2*t).toFixed(1)})`);}}
+  console.log(`   delta-seed seal: minDE=${mDE2}  DE<0 ticks=${bad2}/8`);
+
+  // (3) contractivity stress: uniform random int state
+  let rs=123456789;
+  const rr=()=>{rs=(rs*1103515245+12345)&0x7fffffff;return rs/0x7fffffff;};
+  const st3=new Int32Array(N3*8);
+  for(let i=0;i<N3*8;i++)st3[i]=Math.floor(rr()*2*HI)-HI;
+  let bad3=0,mDE3=0;
+  for(let t=0;t<20;t++){const e0=E3(st3);stepI(st3);const dE=e0-E3(st3);
+    if(dE<mDE3)mDE3=dE;if(dE<0)bad3++;}
+  console.log(`   noise stress: minDE=${mDE3}  DE<0 ticks=${bad3}/20 (random ±HI state)`);
 }
