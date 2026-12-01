@@ -1,4 +1,4 @@
-// bravais3.c — Engine v3 kernel (Milestone 1): the unified
+// bravais3.c — Engine v3 kernel (Milestone 2): the unified
 // simple-cubic bipartite lattice.
 //
 // Lineage: bravais.c (v2, 12-edge FCC O_h^D) stays frozen as the
@@ -27,7 +27,7 @@
 //   all intermediates fit int32.  Every dropped bit books into the
 //   int64 wave_heat partition — SEPARATE from the int32
 //   thermodynamic heat bath (different unit scale; the explicit
-//   wave<->matter exchange scale is a Milestone-2 question).
+//   wave<->matter exchange scale is a Milestone-3 question).
 //   localTime accumulates |<t_x>+i<t_y>| — the exact discrete
 //   1/gamma proper-time density, float-free.
 //
@@ -691,6 +691,7 @@ void bravais3_wall(int x,int type){
   for(int z=0;z<NZ;z++)for(int y=0;y<NY;y++)
     grid[IDX((x%NX+NX)%NX,y,z)].wall=type;}
 void bravais3_cut(int seam,int gate,int cost,int hot){
+  if(NCUT>=MAXCUT)return;
   CUTS[NCUT++]=(typeof(CUTS[0])){seam,gate,cost,hot};}
 void bravais3_heat_range(int x0,int x1,int T){
   for(int i=0;i<NSITES;i++){int x=i%NX;
@@ -751,7 +752,7 @@ static int mint_contact(int ai,int bi){
       float t1r=sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1];
       float t1i=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j];
       float p2r=sa[2*j]*sb[2*i]-sa[2*j+1]*sb[2*i+1];
-      float p2i=sa[2*j]*sb[2*i+1]-sa[2*j+1]*sb[2*i];
+      float p2i=sa[2*j]*sb[2*i+1]+sa[2*j+1]*sb[2*i];
       psi[2*(i*2+j)]  =(t1r+p2i)*IS;
       psi[2*(i*2+j)+1]=(t1i-p2r)*IS;
     }

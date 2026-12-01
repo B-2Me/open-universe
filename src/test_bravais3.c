@@ -8,7 +8,8 @@
  *   Cert 5  live Bell corridor: decay pair on opposing +x/-x rails,
  *           S_fix=2.8284; wall stall books dheat and dephases
  *   Cert 6  contact exchange mint: head-on spin-0, raw exchange,
- *           perpendicular x/y crossing, dF=-e separable control
+ *           perpendicular x/y crossing, dF=-e separable control,
+ *           imaginary-frame sqrt-SWAP unitarity (|psi|==1)
  *   Cert 7  heralded entanglement swap: 4 BSM outcomes, S_max=2.8284,
  *           herald-blind S_uncond<=0.25, separable control, stall
  *   Cert 8  dynamic Z2 backreaction: 0/576 live out-and-back under
@@ -20,7 +21,10 @@
  *   Cert 10 unified bridge: walker writes a Z2 ring into
  *           NodeState.defect; the int16 wave reads the pi-flux as
  *           an exact spinor sign flip; heal restores; BOTH ledgers
- *           sealed (resid_thermo==0 AND resid_wave==0, 0 mints)
+ *           sealed (resid_thermo==0 AND resid_wave==0, 0 mints).
+ *           10b: gauge-invariant 4-tick plaquette loop probe —
+ *           the two return paths to the seed enclose the vison
+ *           plaquette, flipping |psi|^2 observably, not just phase.
  *
  * Usage: ./t3 [D=16] [ticks=200]
  */
@@ -182,6 +186,28 @@ static void seed_outside_u(int n){
     int F=2*(rand()%48)+1;
     if(bravais3_seed_walker(x,y,z,F)>=0)placed++;}}
 
+/* cert-10b gauge-invariant probe: two deltas at (4,5,5) and
+   (4,7,5), forced x then y shifts — exactly two paths reach
+   (5,6,5): (4,5,5)->+x->(5,5,5)->+y crosses the defected {4,5}
+   x-link (sign -1), (4,7,5)->+x->(5,7,5)->-y is clean.  The two
+   paths deposit into quadrature-orthogonal pieces of each spinor
+   component, so total |psi|^2 is conserved; the pi-flux instead
+   rotates the interference into the imaginary channel.  Returns
+   via *re/*im:  rePow = sum_u Re(psi_u)^2, imPow = sum_u
+   Im(psi_u)^2 at (5,6,5) — each is Z2-gauge-invariant (a site
+   gauge flip psi->-psi preserves both). */
+static double plaq_probe(double*re,double*im){
+  bravais3_clear_psi();
+  bravais3_psi_set(4,5,5,0,SWS);
+  bravais3_psi_set(4,7,5,0,SWS);
+  bravais3_wave_axis(0);bravais3_tick();
+  bravais3_wave_axis(1);bravais3_tick();
+  double r=0,m=0;
+  for(int u=0;u<4;u++){double vr=bravais3_psi_get(5,6,5,2*u);
+                       double vi=bravais3_psi_get(5,6,5,2*u+1);
+                       r+=vr*vr;m+=vi*vi;}
+  *re=r;*im=m;return r+m;}
+
 int main(int argc,char**argv){
   srand(12345);
   D=argc>1?atoi(argv[1]):16;
@@ -342,8 +368,17 @@ int main(int argc,char**argv){
   bravais3_init(D,D,D,12345);
   bravais3_setmu(0.3);
   bravais3_clear_psi();
-  {static const double EV[8]={0.524665,-0.217418, 0.524895,-0.217323,
-                              0.421304, 0.0,      0.420969, 0.0};
+  /* Eigenpacket of the REAL cycle operator: the tick applies the
+     mass coin EVERY tick and the x-shift only on axis 0, so at
+     k=(kx,0,0) the 3-tick monodromy is U_cyc = M^2 . S_x(k) . M.
+     If u is the S_x.M^3 eigenvector, the U_cyc eigenstate is
+     v = M^2 u — seeding u directly superposes the +-omega
+     eigenstates and BEATS over the cycle (that was the old 0.59
+     "decay").  With v, |coh| is cycle-periodic: 0.8947 at t%3==0
+     and 0.9569 (the discrete 1/gamma) at t%3==1, stable to ~1e-3
+     of int16 truncation drift. */
+  {static const double EV[8]={0.433025,-0.417329, 0.433215,-0.417061,
+                              0.224954,-0.296248, 0.224731,-0.296378};
    double k2p=2*M_PI/D;
    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
      double th=k2p*x;
@@ -353,19 +388,24 @@ int main(int argc,char**argv){
        bravais3_psi_set(x,y,z,2*u,(int)lrint(SWS*re));
        bravais3_psi_set(x,y,z,2*u+1,(int)lrint(SWS*im));}}}
   bravais3_seal_reset();
+  double ck0,ck1;
   {double xr=bravais3_coh_get(0),xi=bravais3_coh_get(1),
            n=bravais3_coh_get(2),tz=bravais3_coh_get(3);
-   double ck=sqrt(xr*xr+xi*xi)/n,tzv=tz/n;
-   printf("    k=2pi/D eigenpacket: |coh|=%.4f tz=%.4f q=%.4f\n",
-     ck,tzv,ck*ck+tzv*tzv);
-   chk(ck<0.99&&ck>0.85,"k>0 eigenpacket: |coh| < 1 (time dilated)");
-   chk(fabs(ck*ck+tzv*tzv-1.0)<0.05,
+   ck0=sqrt(xr*xr+xi*xi)/n;double tzv=tz/n;
+   printf("    k=2pi/D eigenpacket (v=M^2u): |coh|=%.4f tz=%.4f q=%.4f\n",
+     ck0,tzv,ck0*ck0+tzv*tzv);
+   chk(ck0<0.99&&ck0>0.85,"k>0 eigenpacket: |coh| < 1 (time dilated)");
+   chk(fabs(ck0*ck0+tzv*tzv-1.0)<0.05,
        "|coh|^2 + <tau_z>^2 == 1 (proper-time identity)");}
-  for(int t=0;t<12;t++)bravais3_tick();
+  bravais3_tick();
+  {double xr=bravais3_coh_get(0),xi=bravais3_coh_get(1),n=bravais3_coh_get(2);
+   ck1=sqrt(xr*xr+xi*xi)/n;}
+  for(int t=0;t<11;t++)bravais3_tick();
   {double xr=bravais3_coh_get(0),xi=bravais3_coh_get(1),n=bravais3_coh_get(2);
    double ck=sqrt(xr*xr+xi*xi)/n;
-   printf("    |coh| after 12 ticks: %.4f (eigenpacket stability)\n",ck);
-   chk(ck<0.995,"|coh| stays <1 over 12 ticks (dilation held)");}
+   printf("    |coh| t1=%.4f (1/gamma) t12=%.4f (cycle-periodic)\n",ck1,ck);
+   chk(fabs(ck1-0.9569)<0.02,"t=1 lands the 0.9569 1/gamma reading");
+   chk(fabs(ck-ck0)<0.02,"|coh| cycle-periodic over 12 ticks");}
 
   /* ================= Cert 3: sealed 6-column thermo ledger ====== */
   printf("\n-- Cert 3: sealed thermo ledger --\n");
@@ -542,6 +582,32 @@ int main(int argc,char**argv){
       if(minted>=0&&t%4==0){double sm=chsh_max(w[a].bond);if(sm>smD)smD=sm;}}
     printf("  6d dF=-e control: mint@t=%d S_max=%.4f\n",minted,smD);
     chk(minted>0&&smD<2.001,"dF=-e: mint fires but S_max<=2.001");
+
+    /* 6e: sqrt-SWAP unitarity on imaginary spinors — the minted
+       state is (a_i b_j - i a_j b_i)/sqrt2, which has |psi|==1 for
+       ANY pair of unit spinors.  Real frames (F=0,2,8) can't see a
+       sign flip in the imaginary cross-term p2i; F=4 (+i quat ->
+       spinor (i,0)) and F=8 (+k -> (0,i)) carry the components that
+       expose it. */
+    int bad6e=0;
+    for(int ci=0;ci<4;ci++){
+      static const int FA[4]={4,8,4,12},FB[4]={8,4,12,4};
+      bravais3_init(D,D,D,900+ci);bravais3_exch_mode(1);
+      int wa=bravais3_seed_walker(4,5,5,FA[ci]);
+      int wb=bravais3_seed_walker(6,5,5,FB[ci]);
+      bravais3_wset(wa,5,0);bravais3_wset(wa,6,0);bravais3_wset(wa,8,32);
+      bravais3_wset(wb,5,1);bravais3_wset(wb,6,0);bravais3_wset(wb,8,32);
+      const Walker*ww=bravais3_walkers();
+      int bi=-1;
+      for(int t=0;t<8&&bi<0;t++){bravais3_tick();
+        if(ww[wa].bond>=0)bi=ww[wa].bond;}
+      double nrm=0;
+      if(bi>=0)for(int i=0;i<8;i++){
+        double pv=bravais3_bond_psi(bi,i);nrm+=pv*pv;}
+      printf("  6e frames %d/%d: minted=%d |psi|=%.6f\n",
+        FA[ci],FB[ci],bi>=0,sqrt(nrm));
+      if(bi<0||fabs(nrm-1)>1e-3)bad6e++;}
+    chk(bad6e==0,"sqrt-SWAP mint is unit-norm on imaginary frames");
   }
 
   /* ================= Cert 7: heralded entanglement swap ========= */
@@ -963,6 +1029,49 @@ int main(int argc,char**argv){
     chk(lt0-lt1==0,"resid_thermo == 0 across the whole run");
     chk(resw==0,"resid_wave == 0 (re-seed energy accounted)");
     chk(bravais3_wave_mints()==0,"0 minting ticks across the bridge");
+  }
+
+  /* -- 10b: gauge-invariant pi-flux — a 1-hop sign flip is pure
+     gauge; two-path interference around the frustrated plaquette
+     is not.  The Z2 flip rotates the constructive interference
+     from the real channel into the imaginary channel: rePow
+     collapses while |psi|^2 holds — and heals back. */
+  {
+    double rc,ic,rv,iv,rh,ih;
+    bravais3_init(D,D,D,77);
+    bravais3_gauge_mode(1,8);
+    bravais3_setmu(0.3);
+    double pClean=plaq_probe(&rc,&ic);
+
+    bravais3_init(D,D,D,7);
+    bravais3_gauge_mode(1,8);
+    bravais3_setmu(0.3);
+    int a=bravais3_seed_walker(4,5,5,0),bb=bravais3_seed_walker(3,5,5,0);
+    bravais3_wset(a,5,0);bravais3_wset(a,6,12);bravais3_wset(a,8,64);
+    bravais3_wset(bb,5,0);bravais3_wset(bb,6,12);bravais3_wset(bb,8,16);
+    bravais3_tick();bravais3_tick();bravais3_tick();
+    int vW=bravais3_visons();
+    bravais3_wset(a,5,0);bravais3_wset(a,4,-1);bravais3_wset(a,9,0);
+    bravais3_wset(bb,5,0);bravais3_wset(bb,4,-1);
+    bravais3_wset(bb,8,0);bravais3_wset(bb,9,0);   /* freeze both */
+    double pVison=plaq_probe(&rv,&iv);
+
+    bravais3_wset(bb,8,16);                        /* release B */
+    for(int t=0;t<12&&bravais3_visons()>0;t++)bravais3_tick();
+    bravais3_wset(bb,5,0);bravais3_wset(bb,4,-1);
+    bravais3_wset(bb,8,0);bravais3_wset(bb,9,0);   /* refreeze */
+    int vH=bravais3_visons();
+    double pHealed=plaq_probe(&rh,&ih);
+    printf("  10b plaquette loop: rePow %.0f->%.0f->%.0f  "
+           "imPow %.0f->%.0f->%.0f  |psi|^2 %.0f->%.0f->%.0f "
+           "(visons %d -> %d)\n",
+      rc,rv,rh,ic,iv,ih,pClean,pVison,pHealed,vW,vH);
+    chk(vW==8&&vH==0,"10b: ring written then healed");
+    chk(rv<0.2*rc&&iv>0.8*rc,
+        "vison flips interference into the imaginary channel");
+    chk(fabs(pVison-pClean)<0.05*pClean,
+        "|psi|^2 conserved (quadrature-orthogonal paths)");
+    chk(pHealed==pClean&&rh==rc,"healed lattice restores exactly");
   }
 
   printf("\n%s (%d failures)\n",FAILS?"CERTS FAILED":"ALL CERTS PASS",FAILS);
