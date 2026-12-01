@@ -72,6 +72,56 @@ Mass-induced routing asymmetry — a knot subtly biasing conduction directions i
 
 The substrate's noise is medium-generated: quiet vacuum is perfectly inert, but driven lanes shed a coherent sidescatter halo whose arrival statistics are super-Poissonian and colored — Fano diverges 1.06→6.2 under integration, autocorrelation rings at ~16 ticks, and the incipient TTL dials the color white→resonant→red. Open: attribute the ~16-tick mode (toroidal half-lap vs dynamical timescale), measure the halo's spatial correlation length, and the deep question — does Gaussian statistics emerge with many weakly-coupled sectors (many-emitter vacuum)?
 
+## Step 7: The zig-zag bridge — *(1D measured; FCC + coherence gate open)*
+
+The substrate's Dirac bispinor is a **single-particle per-site
+register** — the rel-link-14 parity wave `(psi_g, psi_u) ∈ C²⊕C²`
+with `τ_x` defect cuts as the chiral `γ⁰` mixing — *not* `bondTab`
+(its `C²⊗C²` pair state is a 2π-periodic boson, `Γ₁⊕Γ₄`; that
+identification failed on representation theory and is retracted).
+Paper II's S≤2 factorization wall therefore partitions the whole
+problem cleanly: **single-particle NodeState physics is in scope for
+a bipartite successor; two-particle entanglement stays
+entity-anchored in `bondTab` forever.** The 1D checkerboard
+(`script/rellink/dirac-checkerboard.mjs`) measures the mechanism:
+`L`/`R` halves hop at `v=1`, coin `exp(−iμτ_x)` mixes them, and
+mass *is* the mixing rate — `cos ω = cos μ cos k` dispersion
+(v_g within ~5% at 12 points), rest-frame occupation clock at `2μ`,
+light cone `max|v_g| = cos μ` exactly, no `mass` register anywhere
+([refs/dirac-zigzag](/refs/dirac-zigzag) has the full post-mortem +
+map). Three gates before the successor carries it:
+
+- **The coherence gate is hard, not philosophical.** Cell C's Kac-
+  telegraph control: classical `sin²μ` flip probability on the same
+  walk gives *diffusion* (`⟨x²⟩/t` ≈ const), not mass — the complex
+  phase is the carrier. A bipartite `NodeState` that can't hold a
+  per-site complex amplitude on the being lattice cannot make mass
+  this way, period. moore26's mod-512 `phase` and `incipOp` arrival
+  signatures are phase machinery but not coherent amplitudes — this
+  is the discriminator to resolve first.
+- **`localTime` must key on the mixing overlap, not the beat.**
+  A two-branch superposition beats at `2ω = 2γμ` — wrong direction,
+  it *speeds up* with momentum. The coherent `L↔R` mixing density
+  `⟨τ_x⟩ = 2Re(ψ_L*ψ_R) = ψ̄ψ` scales as `μ/ω = √(1−v_g²) = 1/γ`
+  (1 at rest, 0 on the cone): accumulate `localTime ∝ ⟨τ_x⟩` and
+  Lorentz dilation falls out with the right sign — cleanly inverting
+  Paper I's work-odometer (Step 3's congestion-keyed clock).
+- **The unitary-vs-integer ledger seam is undecided.** Continuous
+  `L²` norm conservation (`Σ|Ψ_x|²`) has to meet moore26's sealed
+  integer `mass`/`heat` ledger — either keep the wave sector
+  symplectic-unitary as rel-link-14 does, or quantize to fixed-point
+  complex registers and book the rounding residue to `heat`
+  explicitly (Pattern #1 territory: an unbooked rounding seam is a
+  quiet leak).
+
+Open moves: the 3D analog wants a real Weyl hop term —
+`τ_z ⊗ (n̂·σ)` with opposite momentum signs on the two blocks —
+on the 12-channel FCC graph (Nielsen–Ninomiya predicts the doublers
+arrive too, i.e. a species doubling to look for rather than route
+around); and the last authored knob is `μ` itself — demoting it
+means the mixing rate comes out of measured contact/defect exchange
+geometry, not a parameter.
+
 ## The honesty conditions
 
 - **Mechanism matches, not borrowed vocabulary.** A result is a substrate behavior measured in substrate units; dimensional bridges to meters/seconds/GeV are conditional and always flagged.
