@@ -204,7 +204,7 @@ Three 1-hop/tick architectures, one census:
 
 | arm | stencil | nodes (χ) | causal ceiling | frame | small-k Dirac |
 |---|---|---|---|---|---|
-| A1 | FCC 6-axis cycle | **112 (56/56)** — bit-identical to the 1-tick census | 1 link/tick | centered | ω_cyc = 6μ at Γ, tracks `√(k²+36μ²)` |
+| A1 | FCC 6-axis cycle | **112 (56/56)** — bit-identical to the 1-tick census | 1 link/tick | centered | ω_cyc = 6μ at Γ, tracks `√(8k²+36μ²)` (cone is `2√2`/tick) |
 | A2 | bipartite cubic face-hop (odd↔even, `S_a^L = e^{−ik_aσ_a}`) | **16 (8/8)** — `{0,±π}³` and `{±π/2}³`, split 8/8 over ω=0/π | 1 hop/tick | centered (drift ~0) | ω_cyc tracks `√(k²+9μ²)` (~1.5%) — **isotropic** |
 | A3 | half-step stay-or-hop (`S_a^L = e^{−ik_a/2}e^{−i(k_a/2)σ_a}`) | **2 (1/1)** — Γ χ=−1 at ω=0, R=(π,π,π) χ=+1 at ω=π/2 | 1 hop/tick | **(0.5,0.5,0.552)/cycle measured** | drift-stripped ω tracks `√(k²/4+9μ²)` (~0.4%) |
 
@@ -225,6 +225,23 @@ moore26-native bipartite face-hop stencil (A2) already sits at 16
 nodes with perfect isotropy — while the absolute Nielsen–Ninomiya
 floor (A3, 2 nodes) costs a tilted reference frame drifting half a
 lattice site per axis.
+
+**int16 spot-check (Cell I) — A2 is a zero-multiply kernel.** On the
+cartesian face axes the chiral projectors are exact powers of two:
+the x-step is `(u±w)/2` (add/sub + one trunc-to-0 halving), the
+y-step the same with `(re,im)` swapped for `±i`, and the z-step a
+**pure select — zero arithmetic, zero rounding, zero heat**. Every
+intermediate sum fits int32 (max ~131k, no int64 needed). Measured
+at `B=16, S=16384, D=32, μ=0.3` over 200 ticks: `resid=0`,
+`minDE=0`, **0 minting ticks** on uniform clock, delta seed, and
+random `±HI` noise; clock `0.5969` vs `2μ=0.6`; heat drain
+`0.0256` of `E0` — parity with the hardened FCC int16 accumulate
+but with no multiplies in the shift at all (the only multiply left
+in the tick is the 2×2 mass coin). One caveat: a delta seed shows
+~0.30/tick cycle-order drift along the *last* axis (z) — a
+non-eigenstate artifact, not the ~zero eigenpacket drift. For the
+unified kernel this is the engineering jackpot: the 3D Dirac shift
+is adds, halves, and one memory copy per tick.
 
 ## What remains open
 

@@ -62,6 +62,17 @@ const EAX=[[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1]];
 const NS=EAX.map(e=>e.map(v=>v/Math.SQRT2));
 const FAX=[[1,0,0],[0,1,0],[0,0,1]];   // cartesian face axes x,y,z
 
+// FFT peak helper (Hann window, detrended series)
+const fftPeak=(ser)=>{const Tn=ser.length;
+  const mean=ser.reduce((a,b)=>a+b,0)/Tn;
+  let best=0,bk=0;
+  for(let kk=1;kk<Tn/2;kk++){let re=0,im=0;
+    for(let t=0;t<Tn;t++){const wnd=0.5-0.5*Math.cos(2*PI*t/Tn);
+      re+=(ser[t]-mean)*wnd*Math.cos(2*PI*kk*t/Tn);
+      im-=(ser[t]-mean)*wnd*Math.sin(2*PI*kk*t/Tn);}
+    const p=re*re+im*im;if(p>best){best=p;bk=kk;}}
+  return 2*PI*bk/Tn;};
+
 const armBlock={
   // Arm 1: identical product to dirac-fcc WL/WR (spread over 6 ticks)
   A1:(k,chir)=>{let W={r:[1,0,0,1],i:[0,0,0,0]};
@@ -201,8 +212,10 @@ if(CELLS.includes('B')){
       const wmin=om.length?om[0]:0;
       const per=ARMINFO[id].period;
       // per-cycle Dirac: coin applied every tick -> mu_cyc = period*mu;
-      // half-step accumulates k_a/2 per axis tick (k along x-hat)
-      const keff=id==='A3'?k0/2:k0;
+      // half-step accumulates k_a/2 per axis tick; A1's bare cone is
+      // 2*sqrt2 sites/tick so keff = 2*sqrt2*k0 for the cycle sum
+      // (k along x-hat)
+      const keff=id==='A3'?k0/2:id==='A1'?2*Math.SQRT2*k0:k0;
       const pred=Math.sqrt(keff*keff+(per*MU)*(per*MU));
       // A3's common scalar phase e^{-i(kx+ky+kz)/2} shifts every
       // eigenphase by -k/2 (the frame drift in the spectrum) —
@@ -303,4 +316,106 @@ if(CELLS.includes('B')){
       `drift/cycle=(${drift.map(v=>(v/Tcy).toFixed(3)).join(',')}) `+
       `norm=${trace[Tcy].n.toFixed(4)}`);};
   for(const id of['A1','A2','A3'])run(id);
+}
+
+/* ===== I. int16 A2 face-hop spot-check (zero-multiply shift) =====
+   Pre-Track-B measurement: A2's projectors are exact powers of two,
+   so the 3D shift needs ZERO multiplies —
+     x-step: (u +/- w)/2   (add/sub + one trunc-to-0 halving)
+     y-step: same with (re,im) swapped for +/-i
+     z-step: PURE SELECT — zero arithmetic, zero heat
+   All intermediate sums < 4*HI (fits int32; no int64 needed).
+   Question: how much does zero-multiply shift cut heat drain vs
+   the FCC int16 baseline (~0.21 of E0 per 200 ticks)? */
+if(CELLS.includes('I')){
+  const Dg=+arg('D',32),B=16,S=1<<(B-2),LO=-(1<<(B-1))+1,HI=(1<<(B-1))-1;
+  console.log(`\n=== I int16 bipartite face-hop (A2) — zero-multiply shift (D=${Dg}, mu=${MU}) ===`);
+  const gr=[],ix=new Map();
+  for(let z=0;z<Dg;z++)for(let y=0;y<Dg;y++)for(let x=0;x<Dg;x++)
+    {ix.set(x+','+y+','+z,gr.length);gr.push([x,y,z]);}
+  const NN=gr.length;
+  const at=(x,y,z)=>ix.get(((x%Dg)+Dg)%Dg+','+((y%Dg)+Dg)%Dg+','+((z%Dg)+Dg)%Dg);
+  const h2=v=>{const o=Math.trunc(v/2);return o<LO?LO:o>HI?HI:o;};
+  const cl=v=>v<LO?LO:v>HI?HI:v;
+  let cf=Math.round(Math.cos(MU)*S),sf=Math.round(Math.sin(MU)*S);
+  while(cf*cf+sf*sf>S*S){
+    if(Math.abs(cf)>=Math.abs(sf))cf-=Math.sign(cf);else sf-=Math.sign(sf);}
+  const q3=v=>{const o=Math.trunc(v/S);return o<LO?LO:o>HI?HI:o;};
+  const coinI=st=>{for(let s=0;s<NN;s++){const b=s*8;
+    for(let t=0;t<4;t+=2){const lr=st[b+t],li=st[b+t+1],rr=st[b+4+t],ri=st[b+4+t+1];
+      st[b+t]=q3(cf*lr+sf*ri);st[b+t+1]=q3(cf*li-sf*rr);
+      st[b+4+t]=q3(cf*rr+sf*li);st[b+4+t+1]=q3(cf*ri-sf*lr);}}};
+  // axis tick: out_L = P+ . L(s-e) + P- . L(s+e); R swapped
+  const tickI=(st,a)=>{
+    const e=FAX[a],out=new Int32Array(NN*8);
+    for(let s=0;s<NN;s++){const[x,y,z]=gr[s];
+      const mi=at(x-e[0],y-e[1],z-e[2]),pi=at(x+e[0],y+e[1],z+e[2]);
+      const b=s*8,bm=mi*8,bp=pi*8;
+      for(let blk=0;blk<2;blk++){const o=blk*4;
+        // um/up = source 2-spinors for this block; L uses (mi->P+, pi->P-)
+        const u0r=st[bm+o],u0i=st[bm+o+1],u1r=st[bm+o+2],u1i=st[bm+o+3];
+        const w0r=st[bp+o],w0i=st[bp+o+1],w1r=st[bp+o+2],w1i=st[bp+o+3];
+        let o0r,o0i,o1r,o1i;
+        if(a===0){        // sigma_x: P+/P- on (mi,pi) for L, swapped for R
+          if(blk===0){o0r=h2(u0r+u1r+w0r-w1r);o0i=h2(u0i+u1i+w0i-w1i);
+                      o1r=h2(u0r+u1r-w0r+w1r);o1i=h2(u0i+u1i-w0i+w1i);}
+          else{o0r=h2(u0r-u1r+w0r+w1r);o0i=h2(u0i-u1i+w0i+w1i);
+               o1r=h2(-u0r+u1r+w0r+w1r);o1i=h2(-u0i+u1i+w0i+w1i);}
+        }else if(a===1){  // sigma_y: P+ = (u - i u1)/2 etc
+          if(blk===0){o0r=h2(u0r+u1i+w0r-w1i);o0i=h2(u0i-u1r+w0i+w1r);
+                      o1r=h2(u1r-u0i+w1r+w0i);o1i=h2(u0r+u1i+w1i-w0r);}
+          else{o0r=h2(u0r-u1i+w0r+w1i);o0i=h2(u0i+u1r+w0i-w1r);
+               o1r=h2(u1r+u0i+w1r-w0i);o1i=h2(-u0r+u1i+w1i+w0r);}
+        }else{            // sigma_z: pure select — zero arithmetic
+          if(blk===0){o0r=u0r;o0i=u0i;o1r=w1r;o1i=w1i;}
+          else{o0r=w0r;o0i=w0i;o1r=u1r;o1i=u1i;}
+        }
+        out[b+o]=cl(o0r);out[b+o+1]=cl(o0i);
+        out[b+o+2]=cl(o1r);out[b+o+3]=cl(o1i);}}
+    st.set(out);};
+  const EI=st=>{let e=0;for(let t=0;t<NN*8;t++)e+=st[t]*st[t];return e;};
+  // sanity: uniform pure-L seed -> clock + seal
+  const st=new Int32Array(NN*8);
+  for(let s=0;s<NN;s++)st[s*8]=Math.round(S*0.7);
+  const E0=EI(st);let heat=0,minDE=0,bad=0;
+  const ser=[];const T2=+arg('T',200);
+  let tt=0;
+  for(let t=0;t<T2;t++){const e0=EI(st);
+    coinI(st);tickI(st,tt%3);tt++;
+    const dE=e0-EI(st);heat+=dE;if(dE<minDE)minDE=dE;if(dE<0)bad++;
+    let l=0,n=0;for(let s=0;s<NN;s++){const b=s*8;
+      l+=st[b]**2+st[b+1]**2+st[b+2]**2+st[b+3]**2;
+      for(let u=0;u<8;u++)n+=st[b+u]**2;}
+    ser.push(n>0?l/n:0);}
+  const resid=E0-(EI(st)+heat);
+  console.log(`   seal: E0=${E0} heat=${heat} resid=${resid} minDE=${minDE} DE<0=${bad}/${T2} (cf=${cf},sf=${sf})`);
+  console.log(`   heat drain: ${(heat/E0).toFixed(4)} of E0 / ${T2} ticks  (FCC int16 baseline ~0.21)`);
+  console.log(`   clock: FFT peak w=${fftPeak(ser).toFixed(4)} (2mu=${(2*MU).toFixed(4)})`);
+  // delta-seed drift + seal off the clock state
+  const st2=new Int32Array(NN*8);
+  st2[at(Dg>>1,Dg>>1,Dg>>1)*8]=Math.round(S*0.9);
+  let h2h=0,mDE=0,bad2=0;let tt2=0;
+  for(let t=0;t<12;t++){const e0=EI(st2);
+    coinI(st2);tickI(st2,tt2%3);tt2++;
+    const dE=e0-EI(st2);h2h+=dE;if(dE<mDE)mDE=dE;if(dE<0)bad2++;}
+  // centroid + rmax of surviving delta wave
+  let cx=0,cy=0,cz=0,nrm=0,rmax=0;
+  for(let s=0;s<NN;s++){const[x,y,z]=gr[s];let p=0;
+    for(let u=0;u<8;u++)p+=st2[s*8+u]**2;nrm+=p;
+    if(p>S){const r=Math.sqrt((x-Dg/2)**2+(y-Dg/2)**2+(z-Dg/2)**2);
+      if(r>rmax)rmax=r;}
+    cx+=p*(x-Dg/2);cy+=p*(y-Dg/2);cz+=p*(z-Dg/2);}
+  console.log(`   delta-seed: minDE=${mDE} DE<0=${bad2}/12  `+
+    `drift/12t=(${(cx/nrm).toFixed(2)},${(cy/nrm).toFixed(2)},${(cz/nrm).toFixed(2)}) `+
+    `r_max=${rmax.toFixed(1)} norm=${(nrm/EI(st2)).toFixed(2)}`);
+  // noise stress
+  let rs=987654321;
+  const rnf=()=>{rs=(rs*1103515245+12345)&0x7fffffff;return rs/0x7fffffff;};
+  const st3=new Int32Array(NN*8);
+  for(let i=0;i<NN*8;i++)st3[i]=Math.floor(rnf()*2*HI)-HI;
+  let bad3=0,mDE3=0;let tt3=0;
+  for(let t=0;t<20;t++){const e0=EI(st3);
+    coinI(st3);tickI(st3,tt3%3);tt3++;
+    const dE=e0-EI(st3);if(dE<mDE3)mDE3=dE;if(dE<0)bad3++;}
+  console.log(`   noise stress: minDE=${mDE3} DE<0=${bad3}/20 (random +/-HI state)`);
 }
