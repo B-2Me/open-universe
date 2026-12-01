@@ -129,5 +129,7 @@ rel-link-14 parity wave `(psi_g, psi_u) ∈ C²⊕C²` — *not* `bondTab`
 (the ⊗ pair state is bosonic; the synthesis's first draft failed on
 representation theory). The 1D checkerboard prototype measures the
 checkerboard→Dirac dispersion, the `2μ` rest-frame clock, and the
-coherent/incoherent split.
+coherent/incoherent split; the 3D FCC Weyl walk (`dirac-fcc.mjs`)
+certifies real chirality — helicity locking `∓0.99` per block and a
+112-node Nielsen–Ninomiya census balanced 56/56.
 [Transcript + substrate mappings](/refs/dirac-zigzag)

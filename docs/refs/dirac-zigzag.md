@@ -80,6 +80,39 @@ Two physical notes the run surfaced:
   `n_L/n = cos²(μt)` identically — the electron's clock built from
   two `v=1` halves exchanging, Penrose's sentence made literal.
 
+## The measured 3D version: FCC Weyl walk
+
+`script/rellink/dirac-fcc.mjs` — the genuine `τ_z ⊗ (n̂·σ)` Weyl hop
+on the 12-edge FCC stencil. Per-site `Ψ_x = (ψ_L, ψ_R) ∈ C² ⊕ C²`;
+each tick applies the `τ_x` mass coin, then **six sequential edge-axis
+substeps** `a = 0..5` over the axes `ê_a` (the 12 edges paired into
+axes): `L` hops `±ê_a` under projectors `P_± = (1 ± n̂_a·σ)/2`, `R`
+hops the *opposite* directions under the *same* projectors — flip the
+hop sign **or** the projector sign between blocks, not both. Bloch
+symbol `S_a(k) = exp(−i(k·ê_a) τ_z ⊗ n̂_a·σ)` — first-order
+split-step, no leapfrog. Small-k generator: isotropic Dirac,
+`ω ≈ √((2√2|k|)² + μ²)`, bare cone speed `2√2` per tick.
+
+| test | measured | predicted | verdict |
+|---|---|---|---|
+| BZ node census (81³ mesh + refinement) | 750 exact `W=±I` points → **112 distinct** mod reciprocal lattice | nodes at ω=0 and ω=π | PASS — the spectrum is BCC-periodic; the `[-π,π]³` cube holds 8 primitive BZs |
+| Nielsen–Ninomiya cert, `χ = sgn det(v_ij)` per node | **56 χ=+1, 56 χ=−1 → total = 0** | total = 0 | **PASS** |
+| dispersion vs `√(8k²+μ²)`, 3 directions | `0.171` vs `0.173` (k=0.05, μ=0.1); <1% anisotropy | Dirac law | PASS (1–4% small-k) |
+| delta-seeded front expansion | `2.79` (μ=0.3) – `2.91` (μ=0.1) sites/tick | cone `2√2` = `2.828` | PASS (~3%) |
+| rest clock FFT | `0.6074` | `2μ` = `0.6000` | PASS (bin-res.) |
+| **helicity locking** | `b̂_L·k̂ = −0.998`, `b̂_R·k̂ = +0.996` | `∓1` per block, all directions | **PASS — real chirality** |
+
+The headline: `g`/`u` is no longer a parity label. The `L`/`R` blocks
+carry *opposite-handed* Weyl structure — the SU(2) rotation axis locks
+antiparallel (L) and parallel (R) to momentum — and the chirality is
+dynamical, not authored. Nielsen–Ninomiya arrived as predicted, and in
+force: **112 Weyl species per primitive BZ**, balanced 56/56. The
+species count is far above minimal doubling because the six-substep
+discrete-time product has quasienergy structure the continuum limit
+doesn't — extra nodes live at generic momenta (e.g. `t ≈ 0.8041π` on
+the `(t,t,t)` line), organized by symmetry, all carrying definite
+signed chirality.
+
 ## The map, revised
 
 | Greene/Penrose object | substrate object | status |
@@ -90,7 +123,8 @@ Two physical notes the run surfaced:
 | mass = coupling flipping zig→zag | `μ` mixing rate → gap `2μ`, cone cap `cos μ` | **measured** (checkerboard) |
 | electron's stately progress = flicker avg | `v_g = cos μ sin k/sin ω < 1` | **measured** (checkerboard) |
 | electron's clock = its zigzag | `n_L/n = cos²(μt)`, freq `2μ` | **measured** (checkerboard) |
-| L/R Weyl chirality | `g`/`u` parity | **metaphor** — see below |
+| L/R Weyl chirality | `τ_z ⊗ (n̂·σ)` FCC hop, `b̂·k̂ = ∓1` | **measured** (dirac-fcc) |
+| species doubling | 112 Weyl nodes, 56+56 balance | **measured** (dirac-fcc) |
 | `bondTab` C⁴ = Dirac 4-array | `C²_A ⊗ C²_B`, bosonic `Γ₁⊕Γ₄` | **FAILED** — post-mortem above |
 | bondTab demoted from floor | Paper II wall: per-site S ≤ 2 | **withdrawn** |
 
@@ -101,19 +135,16 @@ Two physical notes the run surfaced:
   *kinematics* (dispersion, cone, clock) now follow from a
   mechanism rather than a formula. Deriving `μ` from exchange
   geometry is the real remaining move.
-- **Chirality is still a label.** `g`/`u` is central
-  (`PE = (e,u)` commutes with everything; vison holonomy measured
-  achiral). Real chirality needs a Weyl hop term —
-  `τ_z ⊗ (n̂·σ)` with opposite momentum signs on the two blocks —
-  at which point Nielsen–Ninomiya says the doublers arrive too:
-  that's a feature for a Dirac fermion, and it predicts the
-  species count.
-- **The FCC version.** 1D is proved; the 3D analog is the Dirac
-  hop on the 12-channel graph — the natural home is the
-  `Psi_x` sector with block-dependent channel weights. Going
-  1D→3D also swaps rel-link-14's second-order leapfrog update
-  for a first-order split-step (quantum-walk) update alongside
-  the Weyl hop.
+- **Chirality is now measured.** The `τ_z ⊗ (n̂·σ)` hop is built
+  and certified above (helicity `∓0.99`, N–N balance `56/56`).
+  What remains open is *porting* it — the rel-link-14 `g`/`u`
+  sector still carries parity, not the Weyl hop; the FCC walk is
+  where chirality currently lives.
+- **The 112-species question.** Nielsen–Ninomiya balanced, but 112
+  Weyl cones is a very large doubling. Whether the count collapses
+  under a different substep ordering, a coarser stencil, or an
+  authored defect is the next discriminating question — the census
+  machinery is in `dirac-fcc.mjs` Cell A/B.
 - **Paper III stands.** `bondTab` keeps its floor status; the
   authored `C⁴` pair spinor is untouched by everything above.
 
