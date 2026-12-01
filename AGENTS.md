@@ -333,6 +333,20 @@ unreliable on this box (stub shim) — write scripts to files.
   `script/bravais/`, loader `loadBrav` (clone m26.mjs stale-guard +
   nodeOff discipline), second emcc block in build.sh, struct
   `BravaisState`.
+- `src/bravais3.c` = Engine v3 (unified simple-cubic bipartite
+  kernel): 36B `NodeState` — int16 A2 Dirac bispinor `psi[8]` +
+  canonical 3-bit `defect` (bits 0..2 = +x/+y/+z outbound links,
+  ONE bit per undirected link) + `localTime` (|coh| = 1/gamma
+  isqrt accumulator) + thermo mass/heat/head. `bravais.c` stays
+  frozen as the v1.0.0 Zenodo kernel. Wave tick = guarded coin +
+  zero-multiply face-hop shift (x/y = add/sub + trunc/2, z = pure
+  select) with ±1 link signs; int64 `wave_heat` seal partition is
+  SEPARATE from int32 `heat` (no wave<->matter exchange scale yet).
+  Exports `bravais3_*`, factory `createBravais3`, artifact
+  `docs/public/wasm/belt/bravais3.js`. Native gate:
+  `gcc -O2 bravais3.c test_bravais3.c -lm && ./t3` — cert 1 (2O
+  geometry/canonical links/plaquette holonomy/coboundary/valence)
+  + cert 2 (seal, 2mu clock, causal cone, |coh|).
 - The file's doc header MUST state the frame convention up front:
   2Oh as Oh^D (inversion commutes, P²=+1) vs Pin±(3) lifts — the
   choice banked in docs/rel-link-1-findings.md (Arm B boundary note).

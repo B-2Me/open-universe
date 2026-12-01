@@ -908,3 +908,53 @@ else
     echo "Error: bravais compilation failed!"
     exit 1
 fi
+
+# --- bravais3: Engine v3 — unified simple-cubic bipartite kernel ---
+# M1: 36B NodeState (int16 A2 Dirac bispinor + Z2 link gauge + thermo
+# registers), zero-multiply face-hop wave tick, canonical 3-bit defect
+# store, square-plaquette visons, int64 wave_heat seal partition.
+BRAVAIS3_REV=$(git log -1 --format=%h -- bravais3.c 2>/dev/null || echo "$GIT_REV")
+if emcc bravais3.c   -DGIT_REV=\"$BRAVAIS3_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s EXPORT_NAME="'createBravais3'"   -s EXPORTED_FUNCTIONS="[
+    '_bravais3_init',
+    '_bravais3_tick',
+    '_bravais3_setmu',
+    '_bravais3_wave_axis',
+    '_bravais3_psi_set',
+    '_bravais3_psi_get',
+    '_bravais3_clear_psi',
+    '_bravais3_seal_reset',
+    '_bravais3_wave_E',
+    '_bravais3_wave_heat',
+    '_bravais3_wave_mints',
+    '_bravais3_wave_minde',
+    '_bravais3_coh_get',
+    '_bravais3_cf',
+    '_bravais3_sf',
+    '_bravais3_localtime_get',
+    '_bravais3_localtime_total',
+    '_bravais3_link_get',
+    '_bravais3_link_get_dir',
+    '_bravais3_link_flip',
+    '_bravais3_link_visons',
+    '_bravais3_visons',
+    '_bravais3_coboundary',
+    '_bravais3_setheat',
+    '_bravais3_siteheat',
+    '_bravais3_setmass',
+    '_bravais3_sitemass',
+    '_bravais3_setwall',
+    '_bravais3_node_off',
+    '_bravais3_node_size',
+    '_bravais3_EL',
+    '_bravais3_bmul',
+    '_bravais3_bvg',
+    '_bravais3_rand',
+    '_bravais3_gitrev',
+    '_malloc',
+    '_free'
+  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/belt/bravais3.js; then
+    echo "bravais3 (Engine v3) compiled successfully."
+else
+    echo "Error: bravais3 compilation failed!"
+    exit 1
+fi
