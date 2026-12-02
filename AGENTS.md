@@ -340,8 +340,15 @@ unreliable on this box (stub shim) — write scripts to files.
   isqrt accumulator) + thermo mass/heat/head. `bravais.c` stays
   frozen as the v1.0.0 Zenodo kernel. Wave tick = guarded coin +
   zero-multiply face-hop shift (x/y = add/sub + trunc/2, z = pure
-  select) with ±1 link signs; int64 `wave_heat` seal partition is
-  SEPARATE from int32 `heat` (no wave<->matter exchange scale yet).
+  select) with ±1 link signs; int64 `wave_heat` seal partition holds
+  the wave sector's own heat ledger. M3 `couple_phase` (COUPLE_MODE,
+  default 0) is the wave<->matter exchange scale: W_QUANT=1<<shift
+  (default 20) wave units per thermo quantum, harvest damps local
+  psi -> ke/heat, emission spends heat quanta via isqrt64 (WHI clamp
+  refunds whole quanta) — combined ledger thermo*W_QUANT + wave_E +
+  wave_heat seals resid_total==0 bit-for-bit; couple_phase runs
+  OUTSIDE wave_phase so excitation never trips wave_mints. Kernel
+  frozen at d34434b / tag v3.0.0 for the Paper IV archive.
   M2 ported the full walker/demon/bondTab stack: `Walker` array +
   `Bond` (C4 psi + C8 psi8 record), mint/swap/BSM/Eab/decay,
   6-column sealed ledger, convert/wall/cut/heat_range, gauge modes
@@ -351,13 +358,23 @@ unreliable on this box (stub shim) — write scripts to files.
   channels read the destination site's bit. Exports `bravais3_*`,
   factory `createBravais3`, artifact
   `docs/public/wasm/belt/bravais3.js`. Native gate:
-  `gcc -O2 bravais3.c test_bravais3.c -lm && ./t3` — certs 1-10:
+  `gcc -O2 bravais3.c test_bravais3.c -lm && ./t3` — certs 1-11:
   2O/Z2 geometry, int16 wave seal+clock+|coh|, sealed ledger,
   demon, Bell corridor, exchange mint, heralded swap, dynamic
-  backreaction, coherent C8 record, and cert 10 unified bridge
+  backreaction, coherent C8 record, cert 10 unified bridge
   (walker vison ring reads as exact pi-flux on the int16 wave,
-  psi == -control bit-for-bit). WASM parity:
-  `node script/cascade/bravais3-parity.mjs`.
+  psi == -control bit-for-bit), and cert 11 two-way wave<->matter
+  coupling (wave->ke->vison->wave-AB loop, stall radiation + WHI
+  clamp refund, 200t coupled gas resid=0). WASM parity:
+  `node script/cascade/bravais3-parity.mjs`. Full archival gate
+  (certs + parity + carrier arms + baseline + dirac-* specs):
+  `node script/verify-v3.mjs` (~15 min, --fast for CI smoke).
+  Browser demo: `docs/.vitepress/belt/main3.js` +
+  `Belt3Simulator.vue` + `docs/belt3-demo.md` — sibling of the v2
+  belt page, same WebGL2 stack, zero C edits (JS packs RGBA8:
+  r=heat g=wall/defect b=wave|psi| a=walker). Traps: `wave_axis`
+  is PERSISTENT (release with -1); coupled invariant is in WAVE
+  units (ledger_sum*2^20 + wave_E + wave_heat, NOT ledger+wave_E).
   Two cubic-vs-FCC porting traps: (a) directly-adjacent record
   links share square plaquettes -> vb drops to 2 -> sgMu=0 and the
   C8 record silently never writes — space record links with clean
