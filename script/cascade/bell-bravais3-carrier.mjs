@@ -82,7 +82,10 @@ const freeze=w=>{
         ke=g('walker_get')(w,8);
   if(ke>0)g('setheat')(x,y,z,g('siteheat')(x,y,z)+ke);
   g('wset')(w,5,0);g('wset')(w,8,0);g('wset')(w,9,0);};
-const ledgerSum=()=>{let s=0;for(let i=0;i<6;i++)s+=g('ledger_get')(i);return s;};
+// ledger cols: [mass(raw units), heat, drained, ke, vison_E, bond_E]
+// — mass must be priced at MH_RATIO=8 to sit on the energy ledger
+const ledgerSum=()=>8*g('ledger_get')(0)+g('ledger_get')(1)+g('ledger_get')(2)
+                 +g('ledger_get')(3)+g('ledger_get')(4)+g('ledger_get')(5);
 
 // one carrier trial: returns {a,b,A,B,qt,physFlux}
 function trial(seed,{bathKE=0,nB=0,dwell=0}={}){

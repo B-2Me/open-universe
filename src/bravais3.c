@@ -25,9 +25,15 @@
 //   with cf^2+sf^2 <= S^2.  Zero-multiply A2 shift: x/y steps are
 //   add/sub + one trunc-to-0 halving, z-step is a pure select;
 //   all intermediates fit int32.  Every dropped bit books into the
-//   int64 wave_heat partition — SEPARATE from the int32
-//   thermodynamic heat bath (different unit scale; the explicit
-//   wave<->matter exchange scale is a Milestone-3 question).
+//   int64 wave_heat partition — the wave sector's own heat ledger.
+//   The thermodynamic bath counts int32 quanta; the exchange scale
+//   is set by M3's COUPLE_MODE (below): W_QUANT = 1<<shift wave units
+//   per thermo quantum, default shift 20 -> one unit-norm site
+//   (S^2 = 2^28) = 256 quanta.  couple_phase runs OUTSIDE wave_phase
+//   so matter->wave excitation never trips wave_mints; both
+//   directions seal the combined ledger
+//   (thermo*W_QUANT + wave_E + wave_heat) to resid_total == 0
+//   bit-for-bit (cert 11).
 //   localTime accumulates |<t_x>+i<t_y>| — the exact discrete
 //   1/gamma proper-time density, float-free.
 //
@@ -621,7 +627,68 @@ static void wave_phase(void){
   WHEAT+=dE;if(dE<0)MINTS++;if(dE<MINDE)MINDE=dE;
   lt_accum();}
 
-void bravais3_tick(void){heat_phase();walker_phase();wave_phase();}
+// ---------- M3: two-way wave<->matter coupling ----------
+// Exact integer exchange scale: W_QUANT wave-energy units per
+// thermo quantum.  One unit-norm site (S^2 = 2^28) maps to 256
+// quanta — the walker/vison scale (4*E_v = 32, MPAIR*8 = 256).
+//   E_wave + WHEAT + mass*MH_RATIO + heat + drained + ke + vison_E
+//   + bond_E == const        resid_total == 0 bit-for-bit.
+static int COUPLE_MODE=0;     // 0 off | bit0 wave->matter | bit1 matter->wave
+static int64_t W_QUANT=1LL<<20;
+static int C_ATTEN=0;         // damp factor atten/SWS; 0 = full absorption
+static int EMIT_RATE=4;       // thermo quanta/tick a parked walker radiates
+void bravais3_couple_mode(int mode,int shift){
+  COUPLE_MODE=mode;if(shift>0)W_QUANT=1LL<<shift;}
+void bravais3_couple_atten(int a){if(a>=0&&a<SWS)C_ATTEN=a;}
+void bravais3_couple_emit(int r){if(r>0)EMIT_RATE=r;}
+double bravais3_couple_get(int what){
+  return what==0?(double)W_QUANT:what==1?(double)C_ATTEN:
+         what==2?(double)EMIT_RATE:(double)COUPLE_MODE;}
+
+static void couple_phase(void){
+  if(!COUPLE_MODE)return;
+  for(int wi=0;wi<NWK;wi++){
+    Walker*w=&WK[wi];
+    int k=IDX(w->x,w->y,w->z);
+    // wave -> matter: walker casts a shadow — contractive local
+    // damping converts dropped wave energy into ke (or the site
+    // heat bath for an ergodic/parked walker).  rem < W_QUANT is
+    // booked to WHEAT so the combined ledger seals exactly.
+    if(COUPLE_MODE&1){
+      int64_t Es=0;
+      for(int u=0;u<8;u++){int32_t v=grid[k].psi[u];Es+=(int64_t)v*v;}
+      if(Es>0){
+        for(int u=0;u<8;u++)
+          grid[k].psi[u]=(int16_t)((int64_t)grid[k].psi[u]*C_ATTEN/SWS);
+        int64_t Es2=0;
+        for(int u=0;u<8;u++){int32_t v=grid[k].psi[u];Es2+=(int64_t)v*v;}
+        int64_t dE=Es-Es2;                    // >=0: |atten|<SWS contractive
+        int64_t dk=dE/W_QUANT,rem=dE-dk*W_QUANT;
+        WHEAT+=rem;
+        if(w->dir>=0)w->ke+=(int32_t)dk;
+        else grid[k].heat+=(int32_t)dk;}}
+    // matter -> wave: a walker sitting on a hot site radiates local
+    // heat into the parity-aligned spinor component (moving walkers
+    // sip; a stalled/parked walker glows until the site cools).
+    // isqrt64 floors so actual_dE <= budget; WHI clamp refunds whole
+    // unused quanta; rem < W_QUANT seals the exchange exactly.
+    if(COUPLE_MODE&2&&grid[k].heat>0){
+      int dk=grid[k].heat<EMIT_RATE?(int)grid[k].heat:EMIT_RATE;
+      grid[k].heat-=dk;
+      int64_t budget=(int64_t)dk*W_QUANT;
+      int u=PAR(w->F)?4:0;
+      int64_t v0=grid[k].psi[u];
+      int64_t v1=(int64_t)isqrt64((uint64_t)(v0*v0+budget));
+      if(v1>WHI)v1=WHI;
+      int64_t aE=v1*v1-v0*v0,unspent=budget-aE;
+      int32_t refund=(int32_t)(unspent/W_QUANT);
+      int64_t rem=unspent-(int64_t)refund*W_QUANT;
+      grid[k].psi[u]=(int16_t)v1;
+      grid[k].heat+=refund;
+      WHEAT+=rem;}}
+}
+
+void bravais3_tick(void){heat_phase();walker_phase();wave_phase();couple_phase();}
 
 // ---------- defect links (canonical single-bit store) ----------
 // +a link at s: bit a of grid[s]; -a link at s: bit a of grid[s-e_a]

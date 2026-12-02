@@ -89,6 +89,10 @@ double bravais3_stat_get(int);
 int  bravais3_nwk(void);
 void bravais3_gauge_mode(int,int);
 void bravais3_gauge_mu(int);
+void bravais3_couple_mode(int,int);
+void bravais3_couple_atten(int);
+void bravais3_couple_emit(int);
+double bravais3_couple_get(int);
 void bravais3_link_rotate(int,double,double);
 double bravais3_bond_psi(int,int);
 typedef struct{uint8_t x,y,z,F;int8_t prevC,dir;int16_t mass;int32_t ke;
@@ -144,6 +148,19 @@ static double run_wave(double*ser,int Tn){
 static int64_t ledger_total(void){
   int64_t l[6];bravais3_ledger(l);
   return l[0]*8+l[1]+l[2]+l[3]+l[4]+l[5];}
+
+/* M3 combined invariant, in wave units: 1 thermo quantum = 2^20 */
+static int64_t total_E(void){
+  return ledger_total()*1048576LL
+       +(int64_t)bravais3_wave_E()
+       +(int64_t)bravais3_wave_heat();}
+/* park a walker: inertial dir=0, acc cleared; residual ke is booked
+   into site heat (engine stall booking) so resid_total stays sealed */
+static void park_w(int w){
+  int x=bravais3_walker_get(w,0),y=bravais3_walker_get(w,1),
+      z=bravais3_walker_get(w,2),ke=bravais3_walker_get(w,8);
+  if(ke>0)bravais3_setheat(x,y,z,bravais3_siteheat(x,y,z)+ke);
+  bravais3_wset(w,5,0);bravais3_wset(w,8,0);bravais3_wset(w,9,0);}
 
 /* CHSH argmax over the 13-axis alphabet */
 static double chsh_max(int bi){
@@ -1072,6 +1089,114 @@ int main(int argc,char**argv){
     chk(fabs(pVison-pClean)<0.05*pClean,
         "|psi|^2 conserved (quadrature-orthogonal paths)");
     chk(pHealed==pClean&&rh==rc,"healed lattice restores exactly");
+  }
+
+  /* -- Cert 11: two-way wave<->matter backreaction (M3) --
+     W_QUANT = 2^20 wave-units per thermo quantum; resid_total
+     spans both ledgers. */
+  printf("\n-- Cert 11: two-way wave<->matter coupling (M3) --\n");
+  /* 11a: full closed loop — wave funds a vison write, wave reads it */
+  {
+    bravais3_init(D,D,D,55);
+    bravais3_gauge_mode(1,8);
+    bravais3_couple_mode(3,20);
+    bravais3_couple_atten(0);          /* full local absorption */
+    bravais3_setmu(0.3);
+    bravais3_clear_psi();
+    bravais3_psi_set(4,5,5,0,SWS);bravais3_psi_set(4,5,5,2,SWS);
+    int w=bravais3_seed_walker(4,5,5,0);
+    bravais3_wset(w,5,0);bravais3_wset(w,6,12);bravais3_wset(w,8,0);
+    int64_t T0=total_E();
+    /* couple_phase runs after wave_phase, so the harvest is
+       asynchronous — the wave has to revisit the walker site.
+       Track peak ke while the walker crosses and writes. */
+    int keMax=0,done=0;
+    for(int t=0;t<30&&!done;t++){
+      bravais3_tick();
+      int ke=bravais3_walker_get(w,8);
+      if(ke>keMax)keMax=ke;
+      if(bravais3_walker_get(w,0)>=6){park_w(w);done=1;}}
+    int wv0=bravais3_psi_get(4,5,5,0);
+    int vis=bravais3_visons(),dbit=bravais3_link_get(4,5,5,0);
+    int64_t T1=total_E();
+    /* AB readout: fresh 10b probe reads the funded flux */
+    double pr,pi;plaq_probe(&pr,&pi);
+    printf("  11a: ke peak %d  psi site-dim %d  "
+           "visons=%d  e1=%d  probe re/im %.0f/%.0f  resid=%lld\n",
+      keMax,wv0,vis,dbit,pr,pi,(long long)(T1-T0));
+    chk(keMax>=32,"11a: parked walker harvested wave into ke>=32");
+    chk(dbit==1&&vis>=4,"11a: harvested ke wrote a Z2 vison ring");
+    chk(pi>pr,"11a: wave reads the flux it funded (imPow>rePow)");
+    chk(T1-T0==0,"11a: resid_total == 0 (harvest -> ke -> vison)");
+    chk(bravais3_wave_mints()==0,"11a: 0 mints under coupling");
+  }
+  /* 11b: matter->wave stall radiation + WHI clamp refund */
+  {
+    bravais3_init(D,D,D,66);
+    bravais3_couple_mode(2,20);
+    bravais3_setmu(0.3);
+    bravais3_wall(7,2);                  /* seal wall at x=7 */
+    int w=bravais3_seed_walker(5,5,5,0);
+    bravais3_wset(w,5,0);bravais3_wset(w,6,12);bravais3_wset(w,8,64);
+    int64_t T0=total_E();
+    /* run until the walker stalls against the wall (ke -> heat at
+       its site, ergodic), then park it on the hot site so it
+       radiates instead of wandering off */
+    int stalled=0;
+    for(int t=0;t<30&&!stalled;t++){
+      bravais3_tick();
+      if(bravais3_siteheat(6,5,5)>0){park_w(w);stalled=1;}}
+    int h0=bravais3_siteheat(6,5,5);
+    for(int t=0;t<20;t++)bravais3_tick();
+    double we=bravais3_wave_E();
+    int h1=bravais3_siteheat(6,5,5);
+    int64_t T1=total_E();
+    printf("  11b: heat@site %d->%d  wave_E %.0f  resid=%lld\n",
+      h0,h1,we,(long long)(T1-T0));
+    chk(stalled&&h0>0,"11b: walker stalled on seal wall");
+    chk(we>0&&h1<h0,"11b: parked walker radiated heat -> wave");
+    chk(T1-T0==0,"11b: resid_total == 0 (stall -> heat -> wave)");
+    /* clamp safety: saturate the emission component at WHI —
+       unaffordable budget must refund whole quanta, resid sealed */
+    int u=bravais3_walker_get(w,3)&1?4:0;
+    bravais3_psi_set(6,5,5,u,32767);
+    bravais3_setheat(6,5,5,64);
+    int64_t T2=total_E();
+    double we1=bravais3_wave_E();
+    for(int t=0;t<8;t++)bravais3_tick();
+    int64_t T3=total_E();
+    printf("  11b clamp: psi[u]=%d  dWaveE=%.0f  resid=%lld\n",
+      bravais3_psi_get(6,5,5,u),bravais3_wave_E()-we1,
+      (long long)(T3-T2));
+    chk(bravais3_psi_get(6,5,5,u)<=32767,"11b: WHI clamp holds");
+    chk(T3-T2==0,"11b: clamped emission refunds, resid_total==0");
+  }
+  /* 11c: 200-tick coupled gas — wave + defects + walkers + heat */
+  {
+    bravais3_init(D,D,D,88);
+    bravais3_gauge_mode(1,8);
+    bravais3_couple_mode(3,20);
+    bravais3_couple_atten(8192);         /* partial shadow */
+    bravais3_setmu(0.3);
+    bravais3_clear_psi();
+    bravais3_psi_set(4,5,5,0,SWS);bravais3_psi_set(5,6,5,1,SWS);
+    bravais3_psi_set(9,9,9,4,12000);
+    bravais3_heat_range(8,15,48);
+    for(int i=0;i<8;i++){
+      int wi=bravais3_seed_walker(2+i%8,3+(i*5)%10,3+(i*3)%10,2*(i%8));
+      if(wi>=0){bravais3_wset(wi,5,-1);bravais3_wset(wi,8,64);}}
+    bravais3_seed_walker(4,5,5,0);
+    int wI=bravais3_nwk()-1;
+    bravais3_wset(wI,5,0);bravais3_wset(wI,6,12);bravais3_wset(wI,8,0);
+    int64_t T0=total_E();
+    for(int t=0;t<200;t++)bravais3_tick();
+    int64_t T1=total_E();
+    printf("  11c: 200t gas  resid=%lld  wave_E=%.0f  WHEAT=%.0f  "
+           "visons=%d  mints=%.0f\n",
+      (long long)(T1-T0),bravais3_wave_E(),bravais3_wave_heat(),
+      bravais3_visons(),bravais3_wave_mints());
+    chk(T1-T0==0,"11c: resid_total == 0 over 200 coupled ticks");
+    chk(bravais3_wave_mints()==0,"11c: 0 mints across coupled gas");
   }
 
   printf("\n%s (%d failures)\n",FAILS?"CERTS FAILED":"ALL CERTS PASS",FAILS);
