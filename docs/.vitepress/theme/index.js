@@ -9,6 +9,7 @@ import FrictionReplay from '../components/FrictionReplay.vue'
 import EmberSimulator from '../components/EmberSimulator.vue'
 import CascadeSimulator from '../components/CascadeSimulator.vue'
 import BeltSimulator from '../components/BeltSimulator.vue'
+import Belt3Simulator from '../components/Belt3Simulator.vue'
 
 export default {
   extends: DefaultTheme,
@@ -22,5 +23,6 @@ export default {
     app.component('EmberSimulator', EmberSimulator);
     app.component('CascadeSimulator', CascadeSimulator);
     app.component('BeltSimulator', BeltSimulator);
+    app.component('Belt3Simulator', Belt3Simulator);
   }
 }

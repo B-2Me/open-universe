@@ -102,6 +102,7 @@ const interferenceItems = [
 const instrumentItems = [
   { text: "Cartan's Cascade · Flagship", link: '/cascade-demo' },
   { text: "Dirac's Belt · Engine v2", link: '/belt-demo' },
+  { text: "Dirac's Belt · Engine v3", link: '/belt3-demo' },
   { text: "Joule's Mill · Milestone", link: '/mill-demo' },
   { text: "Yarkovsky's Ember · Milestone", link: '/ember-demo' },
   { text: "Hopf's Loom · Milestone", link: '/loom-demo' },
