@@ -8,9 +8,11 @@ audio: /audio/roadmap.mp3
 
 # The Predictive Roadmap: Honest Anchors
 
-The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier on `moore26`: what the current engine can still reach, and which bridges it honestly can't.
+The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across both live engines: `moore26` (the flagship matter/flux substrate) and `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV).
 
-The deviation audit in [Moore26 Findings](/moore26-findings) is the honest scorecard this roadmap is measured against. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology) — this page is only the current engine's frontier.
+The deviation audit in [Moore26 Findings](/moore26-findings) is the honest scorecard the moore26 steps are measured against; [bravais3 Findings](/bravais3-findings) is the v3 record. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology).
+
+> **Status note (v3.0.0):** Step 7 — the zig-zag bridge — is **closed**. Its three gates all landed in `bravais3`: the coherence gate resolved as the int16 contractive wave with measured `B = 10`/`B = 14` floors; the `localTime ∝ ⟨τ_x⟩` inversion produced exact discrete `1/γ = 0.9569` with pointwise `ltRate = |coh|·restRate`; and the unitary-vs-integer seam resolved *better* than either proposed option — `wave_heat` plus `couple_phase`'s `W_QUANT = 2^20` exact exchange scale seals the combined ledger bit-for-bit. What remains is the v3 frontier below.
 
 ## Step 1: Charge range — a field, not a jam *(conducted channel built)*
 
@@ -121,6 +123,14 @@ arrive too, i.e. a species doubling to look for rather than route
 around); and the last authored knob is `μ` itself — demoting it
 means the mixing rate comes out of measured contact/defect exchange
 geometry, not a parameter.
+
+## Step 8: The v3 frontier — *(in progress)*
+
+`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–11, `v3.0.0`). The open questions it exposes:
+
+- **Emergent 3-way shared-past correlation.** The `s1,s2` Z2-defect carrier proved a topologically protected medium *transports* the ~0.13 bits of joint-setting parity the Bell dashboard needs (`S = 4(1−ε)`, all 6 gates at `ε ≈ 0.29`, `0/86` vacuum spoofing below `4·E_v`). What it does *not* show is emergence: `(s1, s2)` are pre-minted. The falsifiable question — can chaotic lattice dynamics spontaneously correlate three sites' shared past at ≥0.05 bits without an authored broadcast — is the superdeterminism experiment, and it is exactly where `moore26`'s dissipative packets washed out (`I → 0.00004` by t=400). The Z2 gap is the first medium with a fighting chance.
+- **Two-particle sector dynamics.** `bondTab` is documented as the axiomatic floor (per-site physics caps at `S ≤ 2`, measured). Whether joint-sector state can be *synthesized* by local rules from correlated single-particle transport — rather than assigned at mint — is the boundary question Papers II–IV leave open.
+- **Volume-channel demo upgrade.** The Engine v3 demo packs RGBA8 JS-side at `16³` (scalar ABI, zero C edits). A `bravais3_rg_refresh` packed-texture export would enable `64³` WebGL volumes — deliberately deferred to keep `d34434b` frozen.
 
 ## The honesty conditions
 

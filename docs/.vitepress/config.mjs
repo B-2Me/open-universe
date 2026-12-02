@@ -90,7 +90,8 @@ const interferenceItems = [
     { text: 'Paper III — The Measurement Floor', link: '/bravais-paper3' },
     { text: 'Paper IV — The Closed 36-Byte Loop', link: '/bravais-paper4' },
     { text: 'rel-link-1 Checkpoint', link: '/rel-link-1-findings' },
-    { text: 'bravais Findings', link: '/bravais-findings' },
+    { text: 'bravais Findings (v2)', link: '/bravais-findings' },
+    { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
     { text: 'Engineering Patterns', link: '/engineering-patterns' }
   ]},
   { text: 'Substrate Ontology', link: '/interference/ontology' },

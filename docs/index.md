@@ -46,10 +46,14 @@ This is not a metaphor we ask you to accept. It is an engine we ask you to measu
 
 The instrument that runs this claim is `moore26` — a discrete, local, causal lattice substrate at `0.1 fm` per node. Particles are knots of trapped traffic; light is momentum in flight; every exchange is a negotiated transaction between neighbors. It reproduces stable rest mass, radiative decay, signed charge, pair production, string-breaking confinement, stimulated emission with real gain, phase-coherent clones, ensemble linewidths, and two-particle femtoscopy correlations — all measured, all in the open. Where it stops matching nature is written down too, line by line.
 
+Its successor-generation kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone.
+
 ## Where to Go
 
 *   **[Cartan's Cascade](/cascade-demo)** — watch it run: the live substrate in your browser.
+*   **[Dirac's Belt · Engine v3](/belt3-demo)** — the bravais3 kernel live: wave↔matter loop, Aharonov–Bohm quadrature, discrete `1/γ`.
 *   **[Moore26 Findings](/moore26-findings)** — the measured record, including the honest deviation audit.
+*   **[Bravais3 Findings](/bravais3-findings)** — the Engine v3 record: 11 certs, Bell carrier, the unified 36-byte ledger.
 *   **[The Planck Field](/field)** — the theory: why a process-ontology substrate at all.
 *   **[The Program](/interference)** — the lab hub: instruments, roadmap, and how to reproduce every number.
 *   **[Milestone Instruments & History](/interference/archive/methodology)** — the earlier engines and campaigns, kept as provenance.

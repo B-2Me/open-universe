@@ -32,6 +32,29 @@ The audit variant (build `moore26-stnm` with `-DM26_AUDIT`) exposes `moore26_aud
 
 ---
 
+## Reproducing the bravais3 (Engine v3) record
+
+`src/bravais3.c` is frozen at `v3.0.0` (`d34434b`) for Paper IV. One command gates the whole record — 11 native certs, native↔WASM bit-parity, and every measurement harness:
+
+```bash
+node script/verify-v3.mjs          # full archival run (~15 min)
+node script/verify-v3.mjs --fast   # trimmed carrier arms for quick checks
+```
+
+Native certs run inside `gcc:13` Docker (no local gcc needed); the WASM gates load `docs/public/wasm/belt/bravais3.js` (built by `src/build.sh`, `bravais3_gitrev()` must report `d34434b`).
+
+| Harness | What it measures |
+|---|---|
+| `test_bravais3.c` (native) | Certs 1–11: contraction seals, stencil census, `m_eff`, `1/γ`, AB quadrature, unified ledger |
+| `bravais3-parity.mjs` | Bit-identical native↔WASM telemetry on all certs |
+| `bell-bravais3-carrier.mjs --arm=1..3` | Z2-defect carrier: free-flight legibility, full bath, sub-threshold vacuum |
+| `bell-s1s2-baseline.mjs --eps=0.2929` | The `S = 4(1−ε)` measurement-dependence reference dashboard |
+| `script/rellink/dirac-*.mjs` | Spec models (coherence floors, defect mass, clock integrator) — provenance, no numeric gates |
+
+Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — release with `wave_axis(-1)` after a forced tick or the ambient wave locks to that axis.
+
+---
+
 ## The archived engines' recipes
 
 ## Prerequisites

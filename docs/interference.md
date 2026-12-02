@@ -28,12 +28,13 @@ This assumes a frictionless, perfectly scalable universe. But when we measure ph
 
 ---
 
-## The Engine
+## The Engines
 
-The current substrate — `moore26`, the 26-channel Moore/FCC engine
+Two live engines cover the program. The flagship matter/flux substrate is `moore26` — the 26-channel Moore/FCC engine
 at `0.1 fm` per node — and its measured record:
 
 *   **[Moore26 Substrate](/moore26-substrate)**: the engine architecture. What a node actually stores (a 38-field `NodeState`: winding, mass, charge, heat, packet populations, transaction fields, provenance registers), how the offer→incipient→confirm handshake negotiates each tick, and how the phase-by-phase ledger keeps the books auditable.
+*   **[Bravais3 Findings](/bravais3-findings)**: Engine v3 — the int16 Dirac-wave successor kernel (`v3.0.0` / `d34434b`). A `8 × int16` contractive bispinor per site with Weyl-doubling-selected cubic stencil, emergent Dirac mass, exact discrete `1/γ` proper time, dynamic Z2 gauge backreaction, and the closed wave↔matter↔gauge loop under one sealed integer ledger — 11 certs, native/WASM bit-identical.
 *   **[Moore26 Findings](/moore26-findings)**: the measured record, verdict-first. The deviation audit (where the substrate matches nature's *measurements* and where it honestly stops), the calibrated mass spectrum (`M ≈ flux × 2^shift`), the charge law under congestion, pair production, string-break with charged recoil, the optical layer (stimulated emission with real gain, phase-coherent clones, ensemble linewidth from decay drift, femtoscopy correlation combs with source-size inversion), the deviation-age stratigraphy, and the `~0.1%` sealed-ledger audit.
 *   **[Substrate Ontology](/interference/ontology)**: the current engine's Map and Compass — what exists (deviation, quanta, bound structure, granular time, per-tick chance, provenance registers) and which way the loops run (transactions, emission, the stimulated branch, decay, accretion, the relay). Mass = confined frequency; identity = a reconstructed trail.
 *   **[Transaction Ledger](/transaction-ledger)**: the mechanics of the transaction layer — how raw flux negotiates into bound structure, the virtual layer of held offers, and the rails that carry committed topology.
@@ -49,6 +50,7 @@ at `0.1 fm` per node — and its measured record:
 The substrate is not a metaphor. It runs. The flagship instrument and the milestone builds that led to it:
 
 *   **[Cartan's Cascade](/cascade-demo)**: the flagship instrument, live in your browser. The `moore26` 0.1fm substrate on a 26-channel Moore lattice: offer→incipient→confirm transactions, emission/unwind, photon-photon pair production, conserving string-break with charged recoil, thermal re-emission, and the four-layer render (structure, wake, thermal, polarization). Eight-thread OpenMP when `SharedArrayBuffer` is available.
+*   **[Dirac's Belt · Engine v3](/belt3-demo)**: the bravais3 kernel, live. Three flagship scenes — a walker sipping a wavepacket to punch a vison ring (closed ledger loop), the Aharonov–Bohm quadrature swap, and a rest-vs-moving clock pair reading the discrete `1/γ` live — with the sealed-ledger HUD pinned on.
 *   **[Joule's Mill](/mill-demo)**: the meso3i milestone instrument. A 93,000-cell True-FCC lattice gas with the full measured rule set: directional rest, photon coupling, the `iE` excitation register (bound `n`), pair rules, latency gating, and one-click milestone scenes.
 *   **[Yarkovsky's Ember](/ember-demo)**: the first meso3i instrument: convergent drive, carrier beam, cold rocks, and the walk-toward-the-light comet drift at 44³.
 *   **[Hopf's Loom](/loom-demo)**: the earlier single-spin 3D engine (a milestone showcase): a 400,000-node volume renderer orbiting a woven 19-loop Hopfion.
