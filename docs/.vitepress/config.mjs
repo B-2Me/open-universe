@@ -88,6 +88,7 @@ const interferenceItems = [
     { text: 'Paper I — Lattice Ledger', link: '/moore26-paper1' },
     { text: 'Paper II — The Second Sheet', link: '/bravais-paper2' },
     { text: 'Paper III — The Measurement Floor', link: '/bravais-paper3' },
+    { text: 'Paper IV — The Closed 36-Byte Loop', link: '/bravais-paper4' },
     { text: 'rel-link-1 Checkpoint', link: '/rel-link-1-findings' },
     { text: 'bravais Findings', link: '/bravais-findings' },
     { text: 'Engineering Patterns', link: '/engineering-patterns' }
