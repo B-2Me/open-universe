@@ -86,9 +86,11 @@ run('WASM parity', 'node', ['script/cascade/bravais3-parity.mjs'],
 run('CARRIER arm1 vacuum', 'node',
   ['script/cascade/bell-bravais3-carrier.mjs', '--arm=1', `--n=${FAST ? 100 : 400}`],
   { sig: ['channel is silent'], forbid: [] });
-// arm2: Tsirelson-window config — every printed gate must PASS
+// arm2: Tsirelson-window config — every printed gate must PASS.
+// n stays at 800 even under --fast: at n=400 the S gate is
+// binomially flaky (sigma ~0.1 vs the +-0.12 window).
 run('CARRIER arm2 Tsirelson window', 'node',
-  ['script/cascade/bell-bravais3-carrier.mjs', '--arm=2', '--nB=10', '--dwell=80', `--n=${FAST ? 400 : 800}`],
+  ['script/cascade/bell-bravais3-carrier.mjs', '--arm=2', '--nB=10', '--dwell=80', '--n=800'],
   { sig: ['eps_carrier'] });
 // arm3: sub-threshold bath — absolute vacuum protection (0 spoofs on s=00)
 run('CARRIER arm3 sub-threshold', 'node',
