@@ -1,8 +1,9 @@
 # Cover Note — Substrate Campaign Preprints
 
-Three preprints from the open-universe substrate campaign.
+Four preprints from the open-universe substrate campaign.
 Papers I–II are frozen at the `m1-m5` tag (`54c9646`); Paper III
-continues the same engine through `paper3-bravais`.
+continues the same engine through `paper3-bravais`; Paper IV is
+the Engine v3 kernel frozen at `v3.0.0` (`d34434b`).
 
 ## How to read these papers
 
@@ -83,6 +84,32 @@ explicitly: the $\mathbb{C}^4$ pair spinor, the von Neumann
 coupling form, and the apparatus hash remain stipulated —
 everything between psi and the readout is substrate.
 
+### Paper IV — The Closed 36-Byte Loop (`paper4-closed-loop.pdf`, ~13pp)
+
+*Where it came from:* Paper III's floor. The pair-sector
+`bondTab` stayed axiomatic by necessity — the measured $S \le 2$
+wall — but the single-particle wave around it was still
+floating-point speculation. `bravais3` rebuilds that wave in
+strictly local `int16` arithmetic and asks how much relativistic
+fermionic physics fits in 36 bytes per site.
+
+*What it looked for:* the contents of the 36-byte `NodeState`.
+A contractive `8 × int16` chiral bispinor (`trunc-to-0` +
+`wave_heat`, `resid = 0` under adversarial `±HI` noise); a
+Weyl-doubling census (`112 → 16 → 2` across three stencil arms)
+selecting the bipartite cubic with a strict 1-link/tick cone;
+emergent mass as medium (`m_eff = (π/2)ρ_d`, gap-free) and
+pointwise discrete $1/\gamma$ proper time (`|coh|` and `ltRate`
+in lockstep, cycle average `0.9153` vs `0.9154` predicted); a
+canonical 3-bit $\mathbb{Z}_2$ gauge store with gauge-invariant
+Aharonov–Bohm quadrature rotation; and a sealed two-way
+`W_QUANT = 2^{20}` wave↔matter↔gauge exchange — all under one
+integer ledger, native/WASM bit-identical. The Bell floor stays
+drawn: `bondTab` remains axiomatic, flagged rather than hidden.
+
+*Frozen at `v3.0.0` (`d34434b`);* one-command re-verification:
+`node script/verify-v3.mjs`; live companion at `/belt3-demo`.
+
 ## Verification
 
 - Papers I–II (frozen at `m1-m5`): **7/7 gate certs** on a
@@ -106,10 +133,14 @@ everything between psi and the readout is substrate.
   wall), *Swap* (BSM herald), *Wake* (writer/surfer on the dynamic
   $\mathbb{Z}_2$ field + annealing gas).
 - **Cartan's Cascade** (`/cascade-demo`) — the moore26 substrate live.
+- **Dirac's Belt · Engine v3** (`/belt3-demo`) — the bravais3 kernel
+  live: closed ledger loop, Aharonov–Bohm quadrature, and the
+  discrete $1/\gamma$ rest-vs-moving clock pair.
 
 ## Provenance
 
-Repo `B-2Me/open-universe`, tags `m1-m5` and `paper3-bravais`.
+Repo `B-2Me/open-universe`, tags `m1-m5`, `paper3-bravais`, and
+`v3.0.0`.
 Manuscript distribution: `B-2Me/open-universe-papers` (CC BY 4.0).
 Build/test/export procedures in `AGENTS.md`; failure-mode catalog
 in `docs/engineering-patterns.md`.

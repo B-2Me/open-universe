@@ -9,6 +9,8 @@ Lattice — Chirality, Emergent Mass, Discrete Proper Time, a Dynamic
 Z₂ Gauge Field, and Sealed Wave↔Matter Exchange in 36 Bytes per
 Site*
 
+**[Download PDF](/preprints/paper4-closed-loop.pdf)**
+
 **Status: complete draft** — §1–§7, three measured figures
 (`script/figs/paper4.py`), consistent with the frozen kernel
 `v3.0.0` (`d34434b`). PDF export pending.
