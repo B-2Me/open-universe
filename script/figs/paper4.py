@@ -76,15 +76,15 @@ lrt=[64.190,60.008,60.000,64.154,59.980,59.976]   # M/t per tick
 REST=67.069
 def Xc(t): return x0+w*(t+0.5)/6
 def Yc(v): return y0+h-(v-0.85)*h/0.15
-s+=axes(x0,y0,w,h,'tick (cycle repeats)','|coh|',[(Xc(t),f'{t}') for t in range(6)],
+s+=axes(x0,y0,w,h,'tick (cycle repeats)','|coh|',[(Xc(t),f'{t+1}') for t in range(6)],
         [(Yc(v),f'{v:.2f}') for v in (0.85,0.90,0.95,1.00)])
 s+=pline([(Xc(t),Yc(v)) for t,v in enumerate(coh)],'#2a9dbb',1.4)
 s+=dots([(Xc(t),Yc(v)) for t,v in enumerate(coh)],'#2a9dbb',3.5)
-s+=txt(Xc(0)+6,Yc(0.9568)-8,'stroboscopic boundary: 1/g = 0.9569','#2a9dbb',8.5,'start')
+s+=txt(Xc(0)+6,Yc(0.9568)-8,'stroboscopic boundary: 1/γ = 0.9569','#2a9dbb',8.5,'start')
 s+=txt(Xc(4),Yc(0.8947)+14,'off-ticks 0.8947 (M rotates t_y,t_z by 2mu)','#8b949e',8.5,'middle')
 x1=x0+w+80
 def Yl(v): return y0+h-(v-58)*h/12.0
-s+=axes(x1,y0,w,h,'tick','ltRate (M/t)',[(x1+w*(t+0.5)/6,f'{t}') for t in range(6)],
+s+=axes(x1,y0,w,h,'tick','ltRate (M/t)',[(x1+w*(t+0.5)/6,f'{t+1}') for t in range(6)],
         [(Yl(v),f'{v:.0f}') for v in (58,60,62,64,66,68)])
 s+=f'<line x1="{x1}" y1="{Yl(REST):.1f}" x2="{x1+w}" y2="{Yl(REST):.1f}" stroke="#e8a020" stroke-dasharray="4,3"/>'
 s+=txt(x1+w-4,Yl(REST)-4,f'rest clock {REST:.2f}','#e8a020',8.5,'end')
@@ -113,9 +113,10 @@ s+=dots([(Xm(r),Ym(v)) for r,v in itx],'#3fb950',4)
 # bare Tx control peaks (measured, same runs)
 tx=[(0.02,0.1571),(0.05,0.3142),(0.10,0.4398),(0.20,0.0314)]
 s+=dots([(Xm(r),Ym(v)) for r,v in tx],'#f85149',4)
-s+=txt(Xm(0.155),Ym(0.52),'-iTx bath (det=+1): linear, Poisson-additive','#3fb950',9,'start')
-s+=txt(Xm(0.155),Ym(0.44),'bare Tx (det=-1): rings, misses the law','#f85149',9,'start')
-s+=txt(Xm(0.135),Ym(0.62),'rho=0.2: true freq in top-3 bracket (0.597 vs 0.622 pred)','#8b949e',8.5,'start')
+s+=txt(Xm(0.015),Ym(0.74),'-iTx bath (det=+1): linear, Poisson-additive','#3fb950',9,'start')
+s+=txt(Xm(0.015),Ym(0.66),'bare Tx (det=-1): rings, misses the law','#f85149',9,'start')
+s+=txt(Xm(0.20),Ym(0.50),'rho=0.2: true freq in top-3 bracket','#8b949e',8.5,'middle')
+s+=txt(Xm(0.20),Ym(0.44),'(0.597 vs 0.622 pred)','#8b949e',8.5,'middle')
 s+=txt(x0+w/2,y0+h+46,'supercell control opens NO band gap: min edge-gap = 0.0000 (dark subspace)','#8b949e',9)
 save('bravais-p4-mass.svg',s)
 print('wrote 3 svgs')

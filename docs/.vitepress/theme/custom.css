@@ -431,7 +431,7 @@ html.dark .sync-text.active {
     max-width: none !important; margin: 0 !important; padding: 0 !important;
   }
   .vp-doc h1, .vp-doc h2, .vp-doc h3 { break-after: avoid; }
-  .vp-doc table { font-size: 11px; }
+  .vp-doc table { font-size: 11px; break-inside: avoid; }
   .vp-doc img, .vp-doc svg, figure { break-inside: avoid; }
   .vp-doc pre { white-space: pre-wrap; }
   a { color: inherit; text-decoration: none; }

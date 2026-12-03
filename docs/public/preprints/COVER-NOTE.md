@@ -84,7 +84,7 @@ explicitly: the $\mathbb{C}^4$ pair spinor, the von Neumann
 coupling form, and the apparatus hash remain stipulated —
 everything between psi and the readout is substrate.
 
-### Paper IV — The Closed 36-Byte Loop (`paper4-closed-loop.pdf`, ~13pp)
+### Paper IV — The Closed 36-Byte Loop (`paper4-closed-loop.pdf`, ~11pp)
 
 *Where it came from:* Paper III's floor. The pair-sector
 `bondTab` stayed axiomatic by necessity — the measured $S \le 2$
@@ -119,6 +119,12 @@ drawn: `bondTab` remains axiomatic, flagged rather than hidden.
   (`mass·8 + heat + drained + ke + gauge_E + internal`,
   `resid = 0` across every excitation, relaxation, conversion,
   and measurement event).
+- Paper IV (`v3.0.0` / `d34434b`): **11/11 gate certs** native +
+  WASM on the unified wave+thermo ledger
+  (`resid_total = 0`, `mints = 0`), gated by
+  `node script/verify-v3.mjs` — plus the carrier arms, the
+  `ε* = 0.2929` baseline dashboard, and numeric gates on the
+  `dirac-*` spec harnesses.
 - `script/rellink/bravais-cert.mjs` — WASM parity harness;
   `script/rellink/bravais-gauge.mjs` — the M5 phenomenology
   campaign; `script/rellink/zeeman-{sg,derived,measure,record,
