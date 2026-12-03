@@ -49,7 +49,7 @@ Native certs run inside `gcc:13` Docker (no local gcc needed); the WASM gates lo
 | `bravais3-parity.mjs` | Bit-identical native↔WASM telemetry on all certs |
 | `bell-bravais3-carrier.mjs --arm=1..3` | Z2-defect carrier: free-flight legibility, full bath, sub-threshold vacuum |
 | `bell-s1s2-baseline.mjs --eps=0.2929` | The `S = 4(1−ε)` measurement-dependence reference dashboard |
-| `script/rellink/dirac-*.mjs` | Spec models (coherence floors, defect mass, clock integrator) — provenance, no numeric gates |
+| `script/rellink/dirac-*.mjs` | Spec models — numeric-gated: `112/16/2` Weyl census, `1/γ` worst deviation `< 0.05`, `B = 10` clock floor, `m_eff = (π/2)ρ_d` linearity, `2μ` clock peak |
 
 Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — release with `wave_axis(-1)` after a forced tick or the ambient wave locks to that axis.
 

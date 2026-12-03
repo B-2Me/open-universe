@@ -1,0 +1,37 @@
+name: bravais3 v3.0.0 verification
+
+# Weekly regression gate for the frozen Paper IV kernel — runs the
+# trimmed verify-v3 suite (11 native certs, wasm parity, carrier arms,
+# baseline dashboard, spec-harness numeric gates). Deploy stays separate:
+# a physics regression must fail loudly, not hold up site builds.
+on:
+  schedule:
+    - cron: '0 6 * * 1'   # Mondays 06:00 UTC
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # The wasm artifact is gitignored; CI must rebuild it. The rev stamp
+      # comes from the last commit touching planck.c (see src/build.sh), so
+      # the gate's expected rev is computed the same way.
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.61'
+          actions-cache-folder: 'emsdk-cache'
+
+      - name: Build WASM engines
+        run: bash src/build.sh
+
+      - name: Run verification suite (--fast)
+        run: |
+          REV=$(git log -1 --format=%h -- src/planck.c)
+          echo "expected gitrev: $REV"
+          node script/verify-v3.mjs --fast --rev="$REV"
