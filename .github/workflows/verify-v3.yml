@@ -13,25 +13,33 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     steps:
+      # fetch-depth 0: the provenance stamps below need full history —
+      # a depth-1 clone returns empty git-log output whenever HEAD
+      # didn't touch the kernel.
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - uses: actions/setup-node@v4
         with:
           node-version: '18'
 
-      # The wasm artifact is gitignored; CI must rebuild it. The rev stamp
-      # comes from the last commit touching planck.c (see src/build.sh), so
-      # the gate's expected rev is computed the same way.
+      # The wasm artifact is gitignored; CI must rebuild it.
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: '3.1.61'
           actions-cache-folder: 'emsdk-cache'
 
+      # build.sh uses paths relative to src/ (../docs/public/wasm/...)
       - name: Build WASM engines
-        run: bash src/build.sh
+        working-directory: src
+        run: bash build.sh
 
+      # bravais3 stamps its own provenance: BRAVAIS3_REV in build.sh
+      # tracks the last commit touching bravais3.c (d34434b for v3.0.0),
+      # not the generic planck.c stamp other engines use.
       - name: Run verification suite (--fast)
         run: |
-          REV=$(git log -1 --format=%h -- src/planck.c)
+          REV=$(git log -1 --format=%h -- src/bravais3.c)
           echo "expected gitrev: $REV"
           node script/verify-v3.mjs --fast --rev="$REV"

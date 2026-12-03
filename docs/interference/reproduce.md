@@ -45,7 +45,7 @@ Native certs run inside `gcc:13` Docker (no local gcc needed); the WASM gates lo
 
 | Harness | What it measures |
 |---|---|
-| `test_bravais3.c` (native) | Certs 1–11: contraction seals, stencil census, `m_eff`, `1/γ`, AB quadrature, unified ledger |
+| `test_bravais3.c` (native) | Certs 1–11: cubic 2O/Z2 geometry, int16 Dirac wave + `1/γ`, thermo/demon, Bell corridor/mint/swap, Z2 backreaction, `C^8` record, AB quadrature, closed-loop exchange |
 | `bravais3-parity.mjs` | Bit-identical native↔WASM telemetry on all certs |
 | `bell-bravais3-carrier.mjs --arm=1..3` | Z2-defect carrier: free-flight legibility, full bath, sub-threshold vacuum |
 | `bell-s1s2-baseline.mjs --eps=0.2929` | The `S = 4(1−ε)` measurement-dependence reference dashboard |

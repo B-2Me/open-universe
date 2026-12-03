@@ -74,7 +74,7 @@ Mass-induced routing asymmetry — a knot subtly biasing conduction directions i
 
 The substrate's noise is medium-generated: quiet vacuum is perfectly inert, but driven lanes shed a coherent sidescatter halo whose arrival statistics are super-Poissonian and colored — Fano diverges 1.06→6.2 under integration, autocorrelation rings at ~16 ticks, and the incipient TTL dials the color white→resonant→red. Open: attribute the ~16-tick mode (toroidal half-lap vs dynamical timescale), measure the halo's spatial correlation length, and the deep question — does Gaussian statistics emerge with many weakly-coupled sectors (many-emitter vacuum)?
 
-## Step 7: The zig-zag bridge — *(1D measured; FCC + coherence gate open)*
+## Step 7: The zig-zag bridge — *(closed in bravais3 v3.0.0)*
 
 The substrate's Dirac bispinor is a **single-particle per-site
 register** — the rel-link-14 parity wave `(psi_g, psi_u) ∈ C²⊕C²`
