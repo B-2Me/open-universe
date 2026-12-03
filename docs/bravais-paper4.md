@@ -9,7 +9,8 @@ Lattice — Chirality, Emergent Mass, Discrete Proper Time, a Dynamic
 Z₂ Gauge Field, and Sealed Wave↔Matter Exchange in 36 Bytes per
 Site*
 
-**Status: working draft** — §1–§4 prose, §5–§7 outline scaffold.
+**Status: full working draft** — §1–§7 prose pending final
+consistency sweep.
 Every number below is commit-anchored in `src/bravais3.c`,
 `src/test_bravais3.c`, `script/cascade/*.mjs`, and
 `script/rellink/dirac-*.mjs`. The frozen kernel is `d34434b`
@@ -23,7 +24,8 @@ re-verification: `node script/verify-v3.mjs`.
 
 The substrate described here does one thing Papers I–III could not:
 it carries a *relativistic wave*. `bravais3.c` is a fixed-point
-lattice field — no floating-point anywhere in the dynamics — in
+lattice field — no floating-point anywhere in the wave, proper-time,
+gauge, or wave↔matter exchange dynamics — in
 which each site holds an eight-component chiral bispinor in signed
 16-bit integers, a small matter/heat ledger, and three bits of
 topological defect. Everything the wave does — propagate, disperse,
@@ -57,9 +59,13 @@ What stays outside: two-particle entanglement. Per-site physics with
 independent measurement settings factorizes and therefore cannot
 pass `S ≤ 2` — the measured wall, not a conjecture. Spacelike Bell
 violations remain where Paper III put them: on the explicit
-`bondTab` floor, authored and flagged. The 36-byte kernel and the
+`bondTab` floor — a `C^4` pair-sector store (`float` spinors,
+channel-agnostic, carried verbatim from `bravais.c`) that certs 5–9
+exercise directly — authored and flagged. The 36-byte kernel and the
 authored floor coexist without pretending to be one mechanism, and
-that separation is part of the result.
+that separation is part of the result. (Two smaller seams share the
+same honesty rule: `hop_rate()` uses `double`/`sqrt`, and the
+`rf()` uniform is a `double` — both flagged in §7.)
 
 Anchors: frozen kernel `d34434b` (tag `v3.0.0`), native cert suite
 `src/test_bravais3.c` (11 certs), WASM build under
@@ -73,12 +79,14 @@ A Dirac wave on a lattice must rotate a spinor every tick without
 ever gaining or losing norm. In floating point this is free; in
 `int16` it is the entire engineering problem. The naive fix —
 arithmetic right-shift `>>` to rescale — fails in a specific,
-measured way: sign-extension *mints* amplitude on negative
-components. Run with it, the "clock" state survives at `B = 6`–`8`
-bits where the same truncation should have killed it — a zombie
-clock kept alive by the minting itself, with energy-creation events
-on roughly 45% of ticks. That is the negative control: a simulation
-that looks stable *because* its ledger is lying.
+measured way: flooring toward `−∞` rounds negative odd values *away
+from zero* (`−3 >> 1 = −2`), minting `|v|²` on roughly half of all
+sign-asymmetric components. Run with it, the "clock" state survives
+at `B = 6`–`8` bits where the same truncation should have killed it —
+a zombie clock kept alive by the minting itself, with
+energy-creation events on roughly 45% of ticks. That is the
+negative control: a simulation that looks stable *because* its
+ledger is lying.
 
 Three structural seals make the wave contractive instead:
 
@@ -94,7 +102,7 @@ Three structural seals make the wave contractive instead:
    `wave_heat` counter. Truncation can only *drain* energy, never
    create it — and the drain is on the ledger.
 
-Measured (`test_bravais3.c` cert 2c/2d and the audit column): on
+Measured (`test_bravais3.c` certs 2a–2d and the audit column): on
 the rest clock, on delta-seeded packets, on sparse-defect fields,
 and under adversarial random `±HI`-magnitude state vectors —
 `resid == 0` and **zero** minting ticks in every run. The same seal
@@ -119,11 +127,17 @@ relocatable. `dirac-minimal.mjs` ran three one-hop-per-tick
 architectures through the same cycle-monodromy census (41³ k-mesh)
 and the same real-space transport test:
 
-| arm | stencil | Weyl nodes (χ ±) | cone | frame |
+| arm | stencil | Weyl nodes (χ ±) | causal ceiling | frame |
 |---|---|---|---|---|
-| A1 | FCC 6-axis cycle | 112 (56/56) | 4.5 sites/cycle | centered |
-| A2 | bipartite cubic face-hop | **16 (8/8)** | ≤ 1 hop/tick | centered |
-| A3 | half-step stay-or-hop | **2 (1/1)** | ≤ 1 hop/tick | drifts `(0.5, 0.5, 0.542)`/cycle |
+| A1 | FCC 6-axis cycle | 112 (56/56) | ≤ 1 link/tick | centered |
+| A2 | bipartite cubic face-hop | **16 (8/8)** | ≤ 1 link/tick | centered |
+| A3 | half-step stay-or-hop | **2 (1/1)** | ≤ 1 link/tick | drifts `(0.5, 0.5, 0.542)`/cycle |
+
+All three arms share the same hard ceiling — one link per tick —
+but their small-`k` Dirac cones differ: `2√2/6 ≈ 0.471` links/tick
+for A1's 6-step FCC cycle vs `1/3 ≈ 0.333` links/tick for A2's
+3-tick bipartite cycle (measured `r_max/cycle` tracks `0 → 8.7`
+links on both A2 and A3).
 
 The control is A1: the FCC cycle preserves all 112 nodes —
 scheduling cannot remove them. A3 does reach the absolute
@@ -161,9 +175,11 @@ seed inside a random `−iτ_x` bath oscillates its L-occupation at a
 peak that tracks `2·m_eff` with `m_eff = (π/2)ρ_d` — linear in
 defect density, Poisson-additive, across `ρ_d = 0.02…0.1` (at
 `ρ_d = 0.2` the true frequency still sits in the top-3 FFT
-bracket). The bare `τ_x` control predicts `m_eff` and delivers a
-broadband spectrum with no clean clock — the chirality of the
-defect is what makes the mass coherent. And the same bath traps a
+bracket). The bare `τ_x` (`det = −1`) control rings too —
+`w ≈ 0.157, 0.267, 0.377` at `ρ_d = 0.02, 0.05, 0.10` — but those
+frequencies do *not* collapse onto `2·m_eff = πρ_d`; the linear
+law is specific to the unitary `−iτ_x` (`det = +1`) kick, and the
+defect's chirality is what makes the mass coherent. And the same bath traps a
 *moving* packet in a way a renormalized mass term does not:
 against a uniform coin tuned to the same `m_eff`, the `-iτ_x` bath
 confines tighter (`σ_x` 11.9 vs 13.9 at `ρ_d = 0.05`; 8.7 vs 13.6
@@ -174,15 +190,21 @@ dephasing signature — the medium is not merely a mass gap. Two structural excl
 the mass menu: scalar Z₂ link-sign flips are chirality-blind
 (`n_L` flat, the predicted negative control), and single-link
 chirality flips are provably non-unitary in the vertex formulation
-(`×1.1`/tick norm blowup — no legal local rule produces an onsite
-flip).
+(`M_+†M_- = iτ_x ≠ I`; `×1.1`/tick norm blowup — no legal local
+rule produces a single-link chirality flip in that formulation;
+onsite `−iτ_x` flips, by contrast, are unitary and are exactly what
+the bath uses).
 
 **Pointwise discrete 1/γ.** Proper time in this kernel is
 `localTime`, which accumulates the internal L↔R coherence density
-`|coh| = |⟨τ_x⟩ + i⟨τ_y⟩|` — the mixing overlap `ψ̄ψ`, not a beat.
+`|coh| = |⟨τ_x⟩ + i⟨τ_y⟩|` — the chiral-rotation-invariant modulus
+of the L·R overlap (`2|ψ_L†ψ_R|`, i.e. `√((ψ̄ψ)² + (ψ̄iγ⁵ψ)²)`,
+reducing to `|ψ̄ψ|` on `⟨τ_y⟩ = 0` states), not a beat.
 The Dirac dispersion then *forces* dilation: at momentum `k`,
-`|coh| = sin μ / sin ω = √(1 − v_g²)` — the exact discrete `1/γ`,
-measured on the lattice with no continuum limit
+`|coh| = sin μ / sin ω = √(1 − v_g²)` — exact on the 1D
+single-shift walk, and carried onto the 3D light-cone band where
+`3μ` enters the `M² S_x(k) M` cycle dispersion — the exact discrete
+`1/γ`, measured on the lattice with no continuum limit
 (`dirac-clock-int.mjs`: worst deviation `2.66e-2` across the 1D
 eigenpacket table; the Bloch identity `|coh|² + ⟨τ_z⟩² = 1` closes
 the bookkeeping — coherence lost to momentum, not to noise).
@@ -201,47 +223,156 @@ tick: `64.19/67.07 = 0.957` on the boundary tick, `60.00/67.07 =
 against the rest clock's `67.069M/t` — ratio `0.9153` measured vs
 `0.9154` predicted from the cycle average. In the live demo the
 rest and moving clocks run side by side: `|coh|` `1.0000` vs
-`0.9568`, proper time accumulating ~9% slower on the moving packet.
+`0.9568`, proper time accumulating ~8.5% slower on the moving
+packet (the browser's smoothed HUD reads ~9%; the exact WASM
+cycle-average is `61.40/67.069 = 0.9153`).
 Relativistic time dilation, read as two ledger counters diverging
 at exactly the rate the dispersion predicts.
 
 ---
 
-## §5 · The Unified 36-Byte Kernel & Closed-Loop Exchange *(outline)*
+## §5 · The Unified 36-Byte Kernel & Closed-Loop Exchange
 
-- `NodeState` layout, static-asserted 36 B; canonical 3-bit Z₂ defect
-  store (desync impossible); cubic 2O cardinal link holonomy
-  (`±i, ±j, ±k`, 4π square plaquette, `|4 − 2v_b|` valence).
-- Cert 10b gauge-invariant Aharonov–Bohm quadrature swap:
-  `rePow ↔ imPow` (`112.8M ↔ 21.4M`) at bit-identical
-  `|ψ|² = 134.2M` — flux rotates interference between the real and
-  imaginary channels; both powers Z₂-gauge-invariant.
-- Milestone 3 `couple_phase`: `W_QUANT = 2^20`, asynchronous
-  wave-sipping into walker `ke` (pass-by-pass, `89 → 178 …`),
-  matter-mediated `isqrt64` thermal radiation with `WHI` clamp
-  refunds, unified `resid_total == 0` — wave funds matter, matter
-  pays gauge structure, gauge steers wave.
+**Canonical gauge on a cubic lattice.** The Z₂ defect field is a
+3-bit `defect` register per site — bits `0..2` flag the `+x, +y, +z`
+outbound links, so each link's state exists in exactly one place
+(the source site); mirror-desync between the two endpoints is
+impossible by construction. Cert 1 exercises it hard: `0/576`
+out-and-back failures transporting the `PE` parity across random
+defect fields. The link holonomy is the cubic cardinal subset of
+the binary octahedral group — `GAUGE6 = {±i, ±j, ±k}` with
+`g_c · g_{c⁻¹} = +e`, `g_c² = −e`, a square plaquette returning
+`−e` at `360°` and `+e` only at `720°`. Each link touches four
+square plaquettes, giving the `v_b → 4 − v_b` valence symmetry, a
+vanishing coboundary (`ΔV = 0`), and the measured exchange law
+`μ_eff = |4 − 2v_b|·E_v` — the same quantity that steers the wave
+is the energy the link exchanges on a toggle (certs 1, 3, 4, 8).
 
-## §6 · The Bell Floor & Topological Parity Transport *(outline)*
+**The gauge-invariant Aharonov–Bohm bridge (certs 10, 10b).** Cert
+10 shows a walker-written double defect ring flipping a spinor's
+sign (`psi → −psi`) — real, but gauge-dependent at a single site.
+Cert 10b is the gauge-invariant reading: a two-path `x → y`
+plaquette interferometer where one written vison rotates power
+between quadrature channels — `rePow 112.8M ↔ imPow 21.4M` — while
+`|ψ|² = 134.2M` stays bit-identical, and the swap restores exactly
+when a trailing walker heals the ring. Both `ΣRe²` and `ΣIm²` are
+strictly Z₂-gauge-invariant: the flux's physical content is an
+interference rotation, not a bookkeeping convention.
 
-- Per-site `NodeState[N]` + independent settings caps at `S ≤ 2`
-  (measured wall); `bondTab` stays on the axiomatic floor for
-  forward-tick spacelike `2√2`. Cubic M9's cleaner cardinal
-  analyzers: `E(xx)² + E(xy)² = 1.000`.
-- `s1,s2` XOR measurement-dependence study: `S(ε) = 4(1 − ε)`,
-  `I(q̃:(a,b)) ≈ 0.128` bits at `ε* = 0.2929`.
-- bravais3 hardware-XOR rectangle carrier: `S = 2.827` passing all
-  six gates on lattice-transported bits; `0/86` vacuum spoofing
-  below the `4·E_v` write gap vs. persistent downhill erasure —
-  the topological asymmetry.
-- Caveats stated up front: `ε = 0` is PR-box overshoot (stronger
-  than QM), sign pattern is algebraic CHSH, not `−cos Δθ`.
+**Two-way exchange (`couple_phase`, certs 11a–c).** The closed loop
+runs on a single exchange quantum, `W_QUANT = 2^20 = 1,048,576` —
+chosen so a unit-norm site (`S² = 2^28`) maps to exactly `256`
+thermo quanta. The audited invariant is one ledger in wave units:
+`E_total = E_wave + wave_heat + W_QUANT·(8M + H + D + K + E_g +
+E_int)`. Both directions are measured:
 
-## §7 · Verification Bundle & Provenance *(outline)*
+- **Wave → matter (11a).** `wave_phase` propagates the packet
+  *before* `couple_phase` attenuates it, so absorption is gradual —
+  a parked `ke = 0` walker sips a passing Dirac packet across
+  successive passes (`ke` stepping `89 → 178`), and the harvested
+  kinetic energy funds a vison-ring write that cert 10b's probe can
+  read. A walker also stalls at `heat`-dump sites and radiates —
+  but note emission is walker-*mediated*: `couple_phase` only
+  radiates `heat` on occupied sites.
+- **Matter → wave (11b).** A walker sitting on a hot site emits
+  causal Dirac shells via `isqrt64` (`actual_dE ≤ budget`, the
+  `WHI` clamp refunds over-spend into the ledger) until the site
+  cools — `wave_E = 29,957,608` minted from heat. Bare thermal
+  vacuum stays dark: with no carrier antenna on site, heat alone
+  does not radiate.
 
-- 11 native certs (`test_bravais3.c`), bit-identical native/WASM
-  parity (`bravais3-parity.mjs`), the carrier arms, the baseline
-  dashboard, and the dirac-* spec harnesses — all re-runnable via
-  `node script/verify-v3.mjs`.
-- Frozen kernel `d34434b` / tag `v3.0.0`; live WASM demo at
-  `/belt3-demo`.
+Through the 200-tick coupled gas (11c) the combined ledger stays
+sealed — `resid_total == 0`, `mints == 0`, telemetry bit-identical
+between native C and WASM (`2522023000 / 2081570728 / 64`).
+Wave funds matter, matter pays for gauge structure, gauge
+structure steers the wave — the whole loop inside the same 36
+bytes.
+
+## §6 · The Bell Floor & Topological Parity Transport
+
+**The permanent floor.** Nothing in this paper moves the entangled
+sector off `bondTab`. Per-site `NodeState[N]` with independent
+settings factorizes — the `S ≤ 2` wall is measured, not argued —
+so forward-tick spacelike `2√2` stays on the axiomatic `C^4`
+pair-sector store (`float` spinors, flagged in §1 and §7) that
+certs 5–9 exercise: the live Bell corridor (`S_fix = 2.8284` over
+20 ticks, wall stall booking `dheat = 32` and dephasing), the
+contact exchange mint (6a–6e — 6e caught a real `p2i` sign bug on
+imaginary frames), the heralded swap (`S_max = 2.8284`,
+herald-blind `S_uncond ≤ 0.25`), and the coherent `C^8` record
+(fringe `V > 0.9`, `π` inversion, conditioned singlet). The cubic
+geometry sharpens the analyzers: cardinal directions give
+`E(xx)² + E(xy)² = 1.000` with no 60° arm required, and the
+shared-plaquette dead-record rule (`v_b = 2 → sgMu = 0`) survives
+from Paper III.
+
+**The `s1,s2` XOR baseline.** `bell-s1s2-baseline.mjs` studies the
+minimum measurement dependence a Bell experiment needs: shared-past
+bits `(s1, s2)` correlated with the settings. Pure XOR
+(`q = a ^ b`) beats alternatives like `¬a ∧ b` for two reasons —
+zero pairwise dial leak (`I(q̃:a) = I(q̃:b) = 0`) and native Z₂
+arithmetic — and its attenuation is closed-form: `S(ε) = 4(1 − ε)`,
+putting Tsirelson's `2√2` at `ε* = 1 − 1/√2 ≈ 0.2929`, where
+`I(q̃:(a,b)) = 1 − H₂(ε*) ≈ 0.128` bits of joint-setting parity.
+
+**The bravais3 hardware-XOR carrier.** `bell-bravais3-carrier.mjs`
+asks whether the lattice itself can *transport* that parity —
+`bondTab` off, defect bits only. The geometry is a `1×2` plaquette
+rectangle: the two write sites share zero plaquettes, killing
+write-cost crosstalk by construction, and cert 10b's quadrature
+probe performs the XOR physically (the interference *is* the
+addition; no JS-side `a ^ b`). Three arms:
+
+| arm | regime | result |
+|---|---|---|
+| 1 | clean vacuum, `ε = 0` | `S = 4.0000` — PR-box overshoot, channel silent |
+| 2 | ergodic bath (`nB=10, dwell=80, N=800`) | `ε = 0.301`, `S = 2.827`, `I(a:b) = 0.0008`, `I(q̃:(a,b)) = 0.133` bits — all 6 gates |
+| 3 | sub-threshold (`ke = 24 < 4·E_v = 32`) | `0/86` vacuum spoofs vs `14/86` at `ke = 64`; downhill `dE < 0` heals persist — topological asymmetry |
+
+The caveats are the paper's, stated here rather than footnoted:
+this is topological **carrier fidelity** — `(s1, s2)` are pre-minted,
+and nothing shows the lattice *produces* the shared-past
+correlation from unseeded chaos (the frontier in §7); `ε = 0`
+overshoots Tsirelson into a PR box, stronger than QM; and the
+correlator is algebraic CHSH `(+,+,+,−)`, not `−cos(Δθ)` — the
+substrate's own correlation law, not a quantum clone.
+
+## §7 · Verification Bundle, Provenance & Honest Seams
+
+**Reproducibility.** One command re-runs every claim:
+`node script/verify-v3.mjs` (~15 min full, ~2.5 min `--fast`).
+The gate set: all 11 native certs compiled and run under `gcc:13`;
+native↔WASM bit-identity via `bravais3-parity.mjs`; provenance
+`bravais3_gitrev() == d34434b` stamped at build time
+(`BRAVAIS3_REV` tracks the last commit touching `bravais3.c`);
+the three carrier arms; the `ε* = 0.2929` baseline dashboard; and
+numeric gates on the `dirac-*` spec harnesses (`1/γ` worst
+deviation `< 0.05`, the `B = 10` clock floor, the `112/16/2`
+census, `resid = 0` seals, the `2·m_eff` top-3 bracket). A weekly
+GitHub Actions job runs the `--fast` suite so drift fails loudly,
+not at deploy time. Frozen kernel: `d34434b`, tag `v3.0.0`; live
+companion: `/belt3-demo`.
+
+**Seams & open frontier.** What remains authored, floating-point,
+or unproven — kept visible per the program's honesty conditions:
+
+- `hop_rate()` and `rf()` are `double`; `bondTab` stores `float`
+  spinors. The wave/gauge/exchange dynamics are integer; these
+  seams are not.
+- Thermal radiation is walker-mediated — bare `heat` on an empty
+  site stays dark; a carrier antenna is required.
+- `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* —
+  harnesses must release it with `wave_axis(-1)` or the ambient
+  wave locks to the forced axis.
+- Emergent (unseeded) 3-way shared-past correlation — whether
+  lattice dynamics can *produce* `(s1, s2)`-type parity rather than
+  transport it — is the superdeterminism experiment the Z₂ gap was
+  built for; `moore26`'s dissipative packets washed out
+  (`I → 0.00004` by t=400). Paper V territory.
+- `bondTab` itself: synthesizing the pair sector from local rules
+  is the deepest open question — the per-site `S ≤ 2` wall is
+  measured, so any successor must beat a proven bound, not a
+  conjecture.
+- `bravais3_rg_refresh` packed-RGBA8 export for `64³` volume
+  rendering — deferred deliberately to keep `d34434b` frozen; the
+  demo packs JS-side at `16³`.
