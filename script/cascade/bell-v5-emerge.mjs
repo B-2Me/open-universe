@@ -149,18 +149,24 @@ function trial(seed,cfg){
   cfg.seed();
   for(let t=0;t<cfg.T;t++){if(cfg.drv&&t%(cfg.drvK||1)===0)drvSeed(cfg.R,cfg.drvA||SWS);g('tick')();}
   const R=cfg.R;
-  let A,B;                                   // read A,B BEFORE the
-  if(cfg.ro==='quad'){A=quadEdge(5);B=quadEdge(5+R);}   // probe's
-  else if(cfg.ro==='walk'){A=wparAt(5,5,5);B=wparAt(5,5+R,5);}// 2 extra
-  else{A=fluxA(R);B=fluxB(R);}               // ticks move state
+  // readout ordering: for ro=flux the link bits are read AFTER the
+  // probe so A,B,Q all refer to t=T+2 (the probe's 2 forced ticks
+  // drift the lattice ~1%/window — measured 0.013/0.000/0.013 on
+  // laneA/laneB/E).  quad/walk keep pre-probe reads (their own
+  // probe ticks run inside the readout).
   const pr=plaqProbe(R);
-  return{A,B,Q:pr.qt,e:fluxA(R)^fluxB(R)^pr.qt};  // e: bulk-noise residual
+  let A,B;
+  if(cfg.ro==='quad'){A=quadEdge(5);B=quadEdge(5+R);}
+  else if(cfg.ro==='walk'){A=wparAt(5,5,5);B=wparAt(5,5+R,5);}
+  else{A=fluxA(R);B=fluxB(R);}
+  return{A,B,Q:pr.qt,e:A^B^pr.qt};            // e: bulk-noise residual
 }
 // ---------- synergy over N trials with shuffle-null ----------
 function measure(tag,N,cfg){
   const A=[],B=[],Q=[];let en=0,dep=0;
   const ab={'0|0':0,'0|1':0,'1|0':0,'1|1':0};
-  for(let t=0;t<N;t++){const r=trial(5000+t,cfg);
+  const base=+arg('base',5000);
+  for(let t=0;t<N;t++){const r=trial(base+t,cfg);
     A.push(r.A);B.push(r.B);Q.push(r.Q);en+=r.e;ab[r.A+'|'+r.B]++;}
   const pairs=A.map((a,i)=>a*2+B[i]);
   const iab=MI(A,B),iqa=MI(Q,A),iqb=MI(Q,B),iqab=MI(Q,pairs);
