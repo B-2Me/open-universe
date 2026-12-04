@@ -67,7 +67,17 @@
 //   <C>=0.477, <S_opt>=2.274 (pred 0.5, 2.295) — EXACT match.
 // The contact ensemble contains real entanglement in 5/6 of mints;
 // fixed-axis Bell fails only because each pair's axes are private.
-// A sector filter on dot<0 yields a contact-minted Tsirelson set.
+//
+// S^2-CONSERVATION MEASURED (the symProd singlet+triplet split):
+//   contact + --filter=anti (dot<0 only): every surviving pair is
+//     C=1 S_opt=2.828, but the fixed-axis ensemble is Werner-mixed
+//     (v~1/3): S_fix=0.814 < 2 — axis filtering alone CANNOT
+//     produce a coherent Bell table (verified closed-form).
+//   --mint=spin0 (EXCH_MODE=2 antisymmetric-overlap gate at the
+//     mint site — a co-located local check): 111/600 refused;
+//     survivors all C=1.000; S_fix=2.962 — Tsirelson from
+//     substrate collisions via a local spin-0 selector (the
+//     mechanism decay() provides by construction).
 //
 // APPARATUS CATCHES resolved this arc:
 //   seed_walker gives mass=0 -> hop_rate v=c always -> ke never
@@ -76,6 +86,9 @@
 //   painted isolated defect: vb=4 -> dE=-32 -> crossing RELEASES
 //     +32ke (heal-with-gain), erases the paint.  Clean-link write
 //     costs +32; corridor economics = 32/hop on clean rows.
+//     ("invisible to dynamics" holds only at wmass=0 / v=c; with
+//     --wmass>0 heals/writes perturb hop timing + latency, though
+//     R(h) stays protected — PE is central.)
 //   sopt degenerate-branch bug fixed (was 2sqrt3 on singlets).
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
@@ -130,6 +143,13 @@ const symProd=(sa,sb)=>{
 const MINTS={
   singlet:()=>[0,0,0.70710678,0,-0.70710678,0,0,0],
   contact:(fa,fb)=>symProd(spinorOf(fa),spinorOf(fb)),
+  spin0:(fa,fb)=>{ // EXCH_MODE=2 spin-0 selector: mint only if the
+    // antisymmetric overlap is nonzero; yields canonical singlet.
+    const sa=spinorOf(fa),sb=spinorOf(fb);
+    const sr=(sa[0]*sb[2]-sa[1]*sb[3])-(sa[2]*sb[0]-sa[3]*sb[1]),
+          si=(sa[0]*sb[3]+sa[1]*sb[2])-(sa[2]*sb[1]+sa[3]*sb[0]);
+    if(sr*sr+si*si<1e-6)return null;
+    return[0,0,0.70710678,0,-0.70710678,0,0,0];},
   product:(fa,fb)=>{ // raw product — anti-counterfeit control
     const sa=spinorOf(fa),sb=spinorOf(fb),psi=new Array(8).fill(0);
     for(let i=0;i<2;i++)for(let j=0;j<2;j++){
@@ -243,6 +263,14 @@ function trial(seed,axA,axB,T){
     wa=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48));
     wb=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48));
     if(wa<0||wb<0)return null;
+    // --filter: local mint-site gate on the Bloch dot product of
+    // the two contact frames (co-located check — honest locality).
+    const flt=arg('filter','');
+    if(flt){
+      const d=bloch(spinorOf(g('walker_get')(wa,3)))
+        .reduce((s,x,i)=>s+x*bloch(spinorOf(g('walker_get')(wb,3)))[i],0);
+      if(flt==='anti'&&d>-0.5)return{dropped:true,why:'filtered'};
+      if(flt==='ortho'&&Math.abs(d)>0.5)return{dropped:true,why:'filtered'};}
     g('wset')(wa,5,0);g('wset')(wb,5,1);}
   const WKE=+arg('wke',2048),WM=+arg('wmass',0);
   g('wset')(wa,8,WKE);g('wset')(wb,8,WKE);
@@ -281,6 +309,7 @@ function trial(seed,axA,axB,T){
       // substrate-conditioned mint: reconstruct psi from the two
       // carried mint frames + the mint rule — no authored singlet.
       const psi=MINTS[arg('mint','singlet')](file[wa].F0,file[wb].F0);
+      if(!psi)return{dropped:true,why:'mintrefused'};
       const E=Eab(psi,ae,be);
       const{oa,ob}=bornPair(psi,ae,be);
       res={outA:oa,outB:ob,E,hA:file[wa].hdet,hB:file[wb].hdet,
@@ -296,7 +325,7 @@ const N=+arg('n',400),T=+arg('T',16);
 const SWEEP=arg('sweep',null);
 const axis=th=>[Math.sin(th),0,Math.cos(th)];
 const As=[],Bs=[],Oa=[],Ob=[],Es=[],Ha=[],Hb=[],Ts=[],Ls=[],SO=[],CC=[],DT=[];
-let met=0,unan=0;
+let met=0;const drops={};
 for(let t=0;t<N;t++){
   let a,b,ak,bk;
   if(SWEEP!==null){a=axis(0);b=axis(+SWEEP);ak='0';bk=SWEEP;}
@@ -305,7 +334,7 @@ for(let t=0;t<N;t++){
     ak=ai?'x':'z';bk=bi2?'135':'45';}
   const r=trial(6000+t,a,b,T);
   if(!r)continue;
-  if(r.dropped){if(r.why==='unanalyzed')unan++;continue;}
+  if(r.dropped){if(r.why)drops[r.why]=(drops[r.why]||0)+1;continue;}
   met++;As.push(ak);Bs.push(bk);Oa.push(r.outA);Ob.push(r.outB);
   Es.push(r.E);Ha.push(r.hA);Hb.push(r.hB);Ts.push(r.tMet);Ls.push(r.latency);
   SO.push(r.sopt);CC.push(r.C);DT.push(r.dot);}
@@ -314,7 +343,8 @@ for(let i=0;i<As.length;i++){
   const k=As[i]+','+Bs[i],oa=Oa[i]?1:-1,ob=Ob[i]?1:-1;
   E[k]=(E[k]||0)+oa*ob;nC[k]=(nC[k]||0)+1;mA+=oa;mB+=ob;eSum+=Es[i];eAbs+=Math.abs(Es[i]);}
 const e={};for(const k in E)e[k]=E[k]/nC[k];
-console.log(`met=${met}/${N} unanalyzed=${unan}  I(a:b)=${MI(As,Bs).toFixed(4)}  mA=${(mA/met).toFixed(3)} mB=${(mB/met).toFixed(3)}  <E_theory>=${(eSum/met).toFixed(3)} <|E|>=${(eAbs/met).toFixed(3)}`);
+const dropStr=Object.entries(drops).map(([k,v])=>k+'='+v).join(' ');
+console.log(`met=${met}/${N} ${dropStr}  I(a:b)=${MI(As,Bs).toFixed(4)}  mA=${(mA/met).toFixed(3)} mB=${(mB/met).toFixed(3)}  <E_theory>=${(eSum/met).toFixed(3)} <|E|>=${(eAbs/met).toFixed(3)}`);
 if(Ts.length)console.log(`tMet mean=${(Ts.reduce((a,b)=>a+b)/Ts.length).toFixed(1)}  latency mean=${(Ls.reduce((a,b)=>a+b)/Ls.length).toFixed(1)}  hA set=${new Set(Ha).size} hB set=${new Set(Hb).size}`);
 // adaptive-axis diagnostic (state quality, NOT a Bell test):
 // per-pair concurrence C, optimal CHSH S_opt=2 sqrt(l1+l2), and
