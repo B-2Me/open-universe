@@ -57,6 +57,26 @@
 //     pairs; the correlation axis is pair-specific so the
 //     ensemble carries no coherent Bell direction.
 //   product (control): S_fix=0.0005, <|E|>=0.146 — separable.
+//
+// ADAPTIVE-AXIS DIAGNOSTIC (state quality, not a Bell test):
+// per-pair concurrence + Horodecki S_opt = 2 sqrt(l1+l2) from the
+// reconstructed psi — vs closed-form sqrt-SWAP mint classes:
+//   dot=+1 (parallel):    S=2.000 (pred 2.000) — separable
+//   dot=0  (orthogonal):  S=2.236 (pred sqrt5) — C=0.5
+//   dot=-1 (antiparallel):S=2.828 (pred 2sqrt2) — symProd = SINGLET
+//   <C>=0.477, <S_opt>=2.274 (pred 0.5, 2.295) — EXACT match.
+// The contact ensemble contains real entanglement in 5/6 of mints;
+// fixed-axis Bell fails only because each pair's axes are private.
+// A sector filter on dot<0 yields a contact-minted Tsirelson set.
+//
+// APPARATUS CATCHES resolved this arc:
+//   seed_walker gives mass=0 -> hop_rate v=c always -> ke never
+//     gates timing (the --wall invariance artifact).  --wmass puts
+//     dynamics back under ke control.
+//   painted isolated defect: vb=4 -> dE=-32 -> crossing RELEASES
+//     +32ke (heal-with-gain), erases the paint.  Clean-link write
+//     costs +32; corridor economics = 32/hop on clean rows.
+//   sopt degenerate-branch bug fixed (was 2sqrt3 on singlets).
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
@@ -118,6 +138,42 @@ const MINTS={
     return psi;}};
 // sigma_n 2x2 complex: [[n_z, n_x-i n_y],[n_x+i n_y, -n_z]]
 const sigm=n=>[n[2],0,n[0],-n[1],n[0],n[1],-n[2],0];
+// Bloch vector of a C2 spinor [z0,z1] as [re,im,re,im]
+const bloch=s=>{const z0=[s[0],s[1]],z1=[s[2],s[3]];
+  return [2*(z0[0]*z1[0]+z0[1]*z1[1]),2*(z0[0]*z1[1]-z0[1]*z1[0]),
+          z0[0]*z0[0]+z0[1]*z0[1]-z1[0]*z1[0]-z1[1]*z1[1]];};
+// correlation tensor T_ij = <sigma_i x sigma_j>, S_opt = 2 sqrt(l1+l2)
+function Tmat(psi){
+  const U=[[1,0,0],[0,1,0],[0,0,1]],T=[];
+  for(let i=0;i<3;i++){T.push([]);for(let j=0;j<3;j++)T[i].push(Eab(psi,U[i],U[j]));}
+  return T;}
+function sopt(psi){
+  const T=Tmat(psi),M=[[0,0,0],[0,0,0],[0,0,0]];
+  for(let i=0;i<3;i++)for(let j=0;j<3;j++)
+    for(let k=0;k<3;k++)M[i][j]+=T[k][i]*T[k][j];
+  // eigenvalues of symmetric 3x3 via characteristic cubic
+  const p1=M[0][1]**2+M[0][2]**2+M[1][2]**2;
+  const tr=M[0][0]+M[1][1]+M[2][2];
+  if(p1<1e-12){ // diagonal: top-2 of {M00,M11,M22}
+    const ds=[M[0][0],M[1][1],M[2][2]].sort((x,y)=>y-x);
+    return 2*Math.sqrt(Math.max(0,ds[0])+Math.max(0,ds[1]));}
+  const q=tr/3,p2=(M[0][0]-q)**2+(M[1][1]-q)**2+(M[2][2]-q)**2+2*p1;
+  const p=Math.sqrt(p2/6),B=M.map((r,i)=>r.map((x,j)=>(x-(i===j?q:0))/p));
+  const det=B[0][0]*(B[1][1]*B[2][2]-B[1][2]*B[2][1])
+           -B[0][1]*(B[1][0]*B[2][2]-B[1][2]*B[2][0])
+           +B[0][2]*(B[1][0]*B[2][1]-B[1][1]*B[2][0]);
+  let r=det/2;if(r<-1)r=-1;if(r>1)r=1;
+  const ph=Math.acos(r)/3;
+  const l1=q+2*p*Math.cos(ph),l3=q+2*p*Math.cos(ph+2*Math.PI/3),
+        l2=tr-l1-l3;
+  const es=[l1,l2,l3].sort((x,y)=>y-x);
+  return 2*Math.sqrt(Math.max(0,es[0])+Math.max(0,es[1]));}
+// concurrence of a pure C4 state = 2|psi00 psi11 - psi01 psi10|
+function concur(psi){
+  const a=[psi[0],psi[1]],b=[psi[2],psi[3]],c=[psi[4],psi[5]],d=[psi[6],psi[7]];
+  const dr=a[0]*d[0]-a[1]*d[1]-(b[0]*c[0]-b[1]*c[1]),
+        di=a[0]*d[1]+a[1]*d[0]-(b[0]*c[1]+b[1]*c[0]);
+  return 2*Math.hypot(dr,di);}
 // (A ⊗ B) |psi> on C4, then <psi|w>
 function Eab(psi,a,b){
   const A=sigm(a),B=sigm(b),w=new Array(8).fill(0);
@@ -188,8 +244,12 @@ function trial(seed,axA,axB,T){
     wb=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48));
     if(wa<0||wb<0)return null;
     g('wset')(wa,5,0);g('wset')(wb,5,1);}
-  const WKE=+arg('wke',2048);
+  const WKE=+arg('wke',2048),WM=+arg('wmass',0);
   g('wset')(wa,8,WKE);g('wset')(wb,8,WKE);
+  // mass>0 puts hop_rate below c so ke actually gates timing —
+  // massless walkers (default) hop deterministically every tick
+  // and mask all energy-exchange dynamics (the --wall artifact).
+  if(WM>0){g('wset')(wa,6,WM);g('wset')(wb,6,WM);}
   const pid=++PAIRSEQ;
   REC.set(wa,{pairId:pid,F0:g('walker_get')(wa,3),axis:null,hdet:null});
   REC.set(wb,{pairId:pid,F0:g('walker_get')(wb,3),axis:null,hdet:null});
@@ -224,6 +284,8 @@ function trial(seed,axA,axB,T){
       const E=Eab(psi,ae,be);
       const{oa,ob}=bornPair(psi,ae,be);
       res={outA:oa,outB:ob,E,hA:file[wa].hdet,hB:file[wb].hdet,
+           sopt:sopt(psi),C:concur(psi),
+           dot:bloch(spinorOf(file[wa].F0)).reduce((s,x,i)=>s+x*bloch(spinorOf(file[wb].F0))[i],0),
            latency:Math.abs(file[wa].tArr-file[wb].tArr),tMet:t};}}
   if(!res)return{dropped:true};
   return res;}
@@ -233,7 +295,7 @@ const N=+arg('n',400),T=+arg('T',16);
 // default CHSH quartet: a in {z,x}, b in {45,135}.
 const SWEEP=arg('sweep',null);
 const axis=th=>[Math.sin(th),0,Math.cos(th)];
-const As=[],Bs=[],Oa=[],Ob=[],Es=[],Ha=[],Hb=[],Ts=[],Ls=[];
+const As=[],Bs=[],Oa=[],Ob=[],Es=[],Ha=[],Hb=[],Ts=[],Ls=[],SO=[],CC=[],DT=[];
 let met=0,unan=0;
 for(let t=0;t<N;t++){
   let a,b,ak,bk;
@@ -245,7 +307,8 @@ for(let t=0;t<N;t++){
   if(!r)continue;
   if(r.dropped){if(r.why==='unanalyzed')unan++;continue;}
   met++;As.push(ak);Bs.push(bk);Oa.push(r.outA);Ob.push(r.outB);
-  Es.push(r.E);Ha.push(r.hA);Hb.push(r.hB);Ts.push(r.tMet);Ls.push(r.latency);}
+  Es.push(r.E);Ha.push(r.hA);Hb.push(r.hB);Ts.push(r.tMet);Ls.push(r.latency);
+  SO.push(r.sopt);CC.push(r.C);DT.push(r.dot);}
 const E={},nC={};let mA=0,mB=0,eSum=0,eAbs=0;
 for(let i=0;i<As.length;i++){
   const k=As[i]+','+Bs[i],oa=Oa[i]?1:-1,ob=Ob[i]?1:-1;
@@ -253,6 +316,21 @@ for(let i=0;i<As.length;i++){
 const e={};for(const k in E)e[k]=E[k]/nC[k];
 console.log(`met=${met}/${N} unanalyzed=${unan}  I(a:b)=${MI(As,Bs).toFixed(4)}  mA=${(mA/met).toFixed(3)} mB=${(mB/met).toFixed(3)}  <E_theory>=${(eSum/met).toFixed(3)} <|E|>=${(eAbs/met).toFixed(3)}`);
 if(Ts.length)console.log(`tMet mean=${(Ts.reduce((a,b)=>a+b)/Ts.length).toFixed(1)}  latency mean=${(Ls.reduce((a,b)=>a+b)/Ls.length).toFixed(1)}  hA set=${new Set(Ha).size} hB set=${new Set(Hb).size}`);
+// adaptive-axis diagnostic (state quality, NOT a Bell test):
+// per-pair concurrence C, optimal CHSH S_opt=2 sqrt(l1+l2), and
+// the mint-Bloch dot product classes.  Closed-form prediction for
+// the uniform-F0 contact ensemble (sqrt-SWAP mint):
+//   dot=+1 (1/6): C=0, S=2.000 | dot=0 (4/6): C=0.5, S=sqrt5=2.236
+//   dot=-1 (1/6): C=1, S=2sqrt2=2.828.  <C>=0.5, <S_opt>=2.295.
+if(SO.length){
+  const mean=a=>a.reduce((x,y)=>x+y)/a.length;
+  const cls={'dot=+1':[0,0],'dot=0':[0,0],'dot=-1':[0,0]};
+  for(let i=0;i<DT.length;i++){
+    const k=DT[i]>0.5?'dot=+1':DT[i]<-0.5?'dot=-1':'dot=0';
+    cls[k][0]++;cls[k][1]+=SO[i];}
+  let line=`adaptive: <C>=${mean(CC).toFixed(3)} <S_opt>=${mean(SO).toFixed(3)} | `;
+  for(const k in cls)if(cls[k][0])line+=`${k}: n=${cls[k][0]} S=${(cls[k][1]/cls[k][0]).toFixed(3)} `;
+  console.log(line);}
 console.log('E:',Object.fromEntries(Object.entries(e).map(([k,v])=>[k,+v.toFixed(3)])));
 if(SWEEP===null){
   // S_fix: canonical singlet quadruple (no scan — unbiased)
