@@ -18,11 +18,23 @@
 //   => <ZZ>=<XX>=+1, <YY>=-1, flat marginals, E(a,b)=cos(thA-thB)
 //   on the xz analyzer plane; CHSH optimum S=2sqrt2.
 //
-// PROBES:
-//   --probe=algebra : pure descriptor math, no engine.
-//       Setup1 E(theta) + S_fix; Setup2 heralded swap (unconditioned
-//       ~0, 4 herald sectors -> 2sqrt2); K-cap sweep; recoil eta;
-//       bath-scramble sweep (extra labels -> monogamy emergence).
+// PROBES (--probe=algebra):
+//   --setup=1      E(a,b) + --chsh=1 four-cell S
+//   --setup=chshk  S(K) under bath (--nb --kick --ks=list)
+//   --setup=2      heralded swap: 4 conditioned sectors + uncond
+//   --setup=bath   E_zz vs --nb/--kick/--K (Kmax + desc_heat)
+//   --setup=eraser kicks then inverse — arrow of time = K-cap
+//                  (K=inf: E recovers to exactly 1.0000)
+//   --setup=audit  {X,Z}/X^2/Y^2 norms per stage + G2 repeat
+//   --setup=recoil S(eta) — stochastic classical recoil records;
+//                  NOTE: 't Hooft z-labels cannot dephase (eval +1
+//                  -> coherent sin^2 attenuation, revives at lam=pi/2)
+//                  — only a Bernoulli env record decoheres.  eta=1
+//                  -> S=sqrt2 exactly (one basis recorded, conj dead).
+//
+// MEASURED: S=2.8284 / uncond=0.0000 / E_cond exact / {X,Z}=0 /
+//   K=inf eraser->1.0000, K=16->0.989, K=4->0.910 /
+//   recoil S: 2.83,2.16,1.73,1.51,1.414 at eta=0..1.
 //   --probe=engine  : descriptors mounted on unbonded bravais3
 //       walkers (bond=-1, bondTab dormant); native F-holonomy
 //       rotates descriptors in flight; analyzer/bench/counter
@@ -87,85 +99,117 @@ const oeval=o=>{let s=0;for(const t of o){
 const onorm2=o=>oeval(omul(o,o)); // <O^2> proxy for ledger audit
 
 // ---------- subsystem descriptors ----------
-// sub = {Z:op, X:op} over labels; labels minted fresh per source.
+// sub = {X,Y,Z:op} over labels — triple carried explicitly so
+// Clifford transport (2O: signed permutations) stays zero-growth.
 let LBL=0;const nlab=()=>++LBL;
 const DESC=new Map();
 const HEAT={v:0};
 const KMAX={v:0};
-const K=+arg('K',0);   // 0 = uncapped
+let K=+arg('K',0);   // 0 = uncapped; mutable for sweeps
 function subNew(id){
-  const l1=nlab(),l2=nlab(); // two Z2 labels per birth
-  DESC.set(id,{l1,l2,Z:O(new Map([[l1,'Z']])),X:O(new Map([[l1,'X']]))});
+  const l=nlab();
+  DESC.set(id,{l,Z:O(new Map([[l,'Z']])),X:O(new Map([[l,'X']])),
+               Y:O(new Map([[l,'Y']]))});
   return id;}
-// entangled pair birth on two fresh labels (|Phi+> sector)
+// entangled pair birth on two fresh labels (|Phi+> sector):
+//   Z_A=x1 X_A=z1 x2 Y_A=-y1 x2 ; Z_B=x1 z2 X_B=x2 Y_B=x1 y2
 function mintPair(idA,idB){
   const l1=nlab(),l2=nlab();
   DESC.set(idA,{l1,l2,Z:O(new Map([[l1,'X']])),
-                        X:O(new Map([[l1,'Z'],[l2,'X']]))});
+                        X:O(new Map([[l1,'Z'],[l2,'X']])),
+                        Y:[{c:[-1,0],w:new Map([[l1,'Y'],[l2,'X']])}]});
   DESC.set(idB,{l1,l2,Z:O(new Map([[l1,'X'],[l2,'Z']])),
-                        X:O(new Map([[l2,'X']]))});}
+                        X:O(new Map([[l2,'X']])),
+                        Y:O(new Map([[l1,'X'],[l2,'Y']]))});}
 // the single local rule — G1 enforced by callers passing site tags
 const POS=new Map();
 function interact(a,b,fn,site){
   if(POS.get(a)!==POS.get(b)||POS.get(a)!==site)
     throw new Error('G1 locality violation: '+a+'@'+POS.get(a)+' vs '+b+'@'+POS.get(b)+' need '+site);
   fn();}
-// two-body mixes:
+// two-body mixes — every op in the triple updated so X,Y,Z stay
+// algebraically consistent (Y=iXZ convention):
 const CNOT=(i,j)=>{const I=DESC.get(i),J=DESC.get(j);
-  I.X=canon(omul(I.X,J.X),K,HEAT);J.Z=canon(omul(J.Z,I.Z),K,HEAT);
-  KMAX.v=Math.max(KMAX.v,I.X.length,J.Z.length);};
-const HAD=i=>{const I=DESC.get(i),t=I.Z;I.Z=I.X;I.X=t;};
+  // c: X->X X_t, Z->Z ;  t: Z->Z_c Z, X->X ;  Y_c->Y_c X_t, Y_t->Z_c Y_t
+  const nXI=omul(I.X,J.X),nYI=omul(I.Y,J.X),
+        nZJ=omul(J.Z,I.Z),nYJ=omul(J.Y,I.Z);
+  I.X=canon(nXI,K,HEAT);I.Y=canon(nYI,K,HEAT);
+  J.Z=canon(nZJ,K,HEAT);J.Y=canon(nYJ,K,HEAT);
+  KMAX.v=Math.max(KMAX.v,I.X.length,I.Y.length,J.Z.length,J.Y.length);};
+const HAD=i=>{const I=DESC.get(i),t=I.Z;I.Z=I.X;I.X=t;
+  I.Y=oscale(I.Y,-1);}; // H: X<->Z, Y->-Y
 const RY=(i,th)=>{const I=DESC.get(i),c=Math.cos(th),s=Math.sin(th);
   const Zp=canon(oadd(oscale(I.Z,c),oscale(I.X,s)),K,HEAT),
         Xp=canon(oadd(oscale(I.X,c),oscale(I.Z,-s)),K,HEAT);
   I.Z=Zp;I.X=Xp;KMAX.v=Math.max(KMAX.v,Zp.length,Xp.length);};
 
+// ---------- algebraic audits ----------
+// G3': X^2 / Z^2 norms (contraction) + {X,Z} anticommutator
+// (algebraic breaking -> unphysical probabilities)
+const audit=id=>{const I=DESC.get(id);
+  const ac=omul(I.X,I.Z).concat(omul(I.Z,I.X));
+  return{x2:oeval(omul(I.X,I.X)),z2:oeval(omul(I.Z,I.Z)),
+         y2:oeval(omul(I.Y,I.Y)),acom:oeval(ac)};};
+const fmtAudit=id=>{const a=audit(id);
+  return `${id}: X2=${a.x2.toFixed(3)} Z2=${a.z2.toFixed(3)} Y2=${a.y2.toFixed(3)} {X,Z}=${a.acom.toFixed(3)}`;};
+
+// ---------- Setup-1 chain builder ----------
+// mint -> optional bath kicks on B -> bench(a,b) -> {ZA,ZB} ops at
+// the meeting.  Returns detector Z ops + marginals.
+function runChain(a,b,{nb=0,kick=0,eta=0,seed=777,erase=0}={}){
+  rs=seed;DESC.clear();POS.clear();LBL=0;KMAX.v=0;HEAT.v=0;
+  mintPair('A','B');POS.set('A','x');POS.set('B','x');
+  const kicks=[];
+  for(let i=0;i<nb;i++){
+    const e='env'+i;subNew(e);POS.set(e,'x');
+    const phi=(rnd()-0.5)*2*kick;kicks.push(phi);
+    interact('B',e,()=>{RY('B',phi);CNOT('B',e);},'x');}
+  if(erase){ // uncompute: replay inverses through the same envs
+    for(let i=nb-1;i>=0;i--){
+      const e='env'+i;
+      interact('B',e,()=>{CNOT('B',e);RY('B',-kicks[i]);},'x');}}
+  subNew('DA');subNew('DB');
+  POS.set('A','wA');POS.set('DA','wA');POS.set('B','wB');POS.set('DB','wB');
+  // recoil leak BEFORE bench: stochastic classical recoil — with
+  // probability eta each wing CNOTs onto an env mode that never
+  // reaches the counter (records one basis -> conjugate dephases).
+  // eta is a probability; runChain callers average over trials.
+  if(eta>0){
+    for(const w of['A','B']){
+      const e=w+'_env';subNew(e);POS.set(e,POS.get(w));
+      if(rnd()<eta)interact(w,e,()=>{CNOT(w,e);},POS.get(w));}}
+  interact('A','DA',()=>{RY('A',a);CNOT('A','DA');},'wA');
+  interact('B','DB',()=>{RY('B',b);CNOT('B','DB');},'wB');
+  POS.set('DA','ctr');POS.set('DB','ctr');
+  return{ZA:DESC.get('DA').Z,ZB:DESC.get('DB').Z};}
+const Eof=(a,b,opt)=>{const{ZA,ZB}=runChain(a*Math.PI/180,b*Math.PI/180,opt);
+  return oeval(omul(ZA,ZB));};
+
 // ---------- probe=algebra ----------
 const PROBE=arg('probe','algebra');
 if(PROBE==='algebra'){
-  const T=+arg('T',0); // transport rotation angle (0 = clean)
-  const ETA=+arg('eta',0); // recoil leak (probe 2)
   const SETUP=arg('setup','1');
+  const OPT={nb:+arg('nb',0),kick:+arg('kick',0),eta:+arg('eta',0),
+             seed:+arg('cseed',777),erase:+arg('erase',0)};
   if(SETUP==='1'){
-    // direct pair -> bench -> coincidence (pure descriptor eval)
-    mintPair('A','B');
-    POS.set('A','x');POS.set('B','x');
-    // transport: independent local rotations on each carrier
-    if(T){RY('A',+arg('hA',0));RY('B',+arg('hB',0));}
-    // bench: rotate by analyzer axis (xz plane), CNOT to detectors
-    const thA=+arg('a',0)*Math.PI/180,thB=+arg('b',0)*Math.PI/180;
-    subNew('DA');subNew('DB');
-    POS.set('A','wA');POS.set('DA','wA');POS.set('B','wB');POS.set('DB','wB');
-    interact('A','DA',()=>{RY('A',thA);CNOT('A','DA');},'wA');
-    interact('B','DB',()=>{RY('B',thB);CNOT('B','DB');},'wB');
-    // recoil leak (probe 2): detector mixes with an env label that
-    // never reaches the counter — partial which-way information.
-    if(ETA>0){
-      const leak=d=>{const D=DESC.get(d),l=nlab();
-        D.Z=canon(omul(D.Z,oadd(O(new Map()),
-          oscale(O(new Map([[l,'X']])),Math.tan(ETA)))),K,HEAT);};
-      leak('DA');leak('DB');}
-    // coincidence: all records at one site, evaluate Z_DA Z_DB
-    POS.set('DA','ctr');POS.set('DB','ctr');
-    const ZA=DESC.get('DA').Z,ZB=DESC.get('DB').Z;
-    const E=oeval(omul(ZA,ZB)),mA=oeval(ZA),mB=oeval(ZB);
-    console.log(`E=${E.toFixed(4)} mA=${mA.toFixed(3)} mB=${mB.toFixed(3)}  Kmax=${KMAX.v} heat=${HEAT.v.toExponential(2)}`);
+    const E=Eof(+arg('a',0),+arg('b',0),OPT);
+    console.log(`E=${E.toFixed(4)}  Kmax=${KMAX.v} heat=${HEAT.v.toExponential(2)}`);
     if(+arg('chsh',0)){
       const cells={};
-      for(const[a,b]of[[0,45],[0,-45],[90,45],[90,-45]]){
-        rs=777;DESC.clear();LBL=0;KMAX.v=0;
-        mintPair('A','B');
-        subNew('DA');subNew('DB');
-        POS.set('A','wA');POS.set('DA','wA');POS.set('B','wB');POS.set('DB','wB');
-        interact('A','DA',()=>{RY('A',a*Math.PI/180);CNOT('A','DA');},'wA');
-        interact('B','DB',()=>{RY('B',b*Math.PI/180);CNOT('B','DB');},'wB');
-        const Z1=DESC.get('DA').Z,Z2=DESC.get('DB').Z;
-        cells[a+','+b]=oeval(omul(Z1,Z2));}
+      for(const[a,b]of[[0,45],[0,-45],[90,45],[90,-45]])
+        cells[a+','+b]=Eof(a,b,OPT);
       const S=Math.abs(cells['0,45']+cells['0,-45']+cells['90,45']-cells['90,-45']);
-      console.log('E cells:',cells,' S='+S.toFixed(4)+'  (want 2sqrt2=2.828)');}
-  }
+      console.log('E cells:',cells,' S='+S.toFixed(4)+'  (2sqrt2=2.828)');}}
+  if(SETUP==='chshk'){
+    // S(K) under bath: does K-cap eviction break CHSH before E_zz?
+    for(const k of(arg('ks','0,16,8,4,2').split(',').map(Number))){
+      K=k;
+      const cells={};
+      for(const[a,b]of[[0,45],[0,-45],[90,45],[90,-45]])
+        cells[a+','+b]=Eof(a,b,OPT);
+      const S=Math.abs(cells['0,45']+cells['0,-45']+cells['90,45']-cells['90,-45']);
+      console.log(`K=${k||'inf'}: S=${S.toFixed(4)}  cells=${Object.values(cells).map(v=>v.toFixed(3))}`);}}
   if(SETUP==='2'){
-    // heralded swap: mints (A,B) labels(1,2), (C,D) labels(3,4)
     mintPair('A','B');mintPair('C','D');
     subNew('DA');subNew('DD');
     const thA=+arg('a',0)*Math.PI/180,thD=+arg('b',0)*Math.PI/180;
@@ -182,36 +226,54 @@ if(PROBE==='algebra'){
     interact('B','H2',()=>{HAD('B');CNOT('B','H2');},'mid');
     interact('C','H1',()=>{CNOT('C','H1');},'mid');
     const H1=DESC.get('H1').Z,H2=DESC.get('H2').Z;
-    // herald records: H1 should equal Z_B Z_C, H2 = X_B X_C
     const ZA=DESC.get('DA').Z,ZD=DESC.get('DD').Z;
-    // conditioned correlator via herald projector
-    // Pi_mz = (1+mz*H1)/2, Pi_mx = (1+mx*H2)/2
+    const one=O(new Map());
     for(const mz of[1,-1])for(const mx of[1,-1]){
-      const one=O(new Map());
       const Pmz=oadd(oscale(one,0.5),oscale(H1,0.5*mz));
       const Pmx=oadd(oscale(one,0.5),oscale(H2,0.5*mx));
       const Pi=omul(Pmz,Pmx);
       const num=oeval(omul(omul(ZA,ZD),Pi)),den=oeval(Pi);
       console.log(`herald mz=${mz} mx=${mx}: E_cond=${(num/den).toFixed(4)} (den=${den.toFixed(4)})`);}
-    console.log(`unconditioned <ZA ZD>=${oeval(omul(ZA,ZD)).toFixed(4)}  Kmax=${KMAX.v} heat=${HEAT.v.toExponential(2)}`);
-  }
+    console.log(`unconditioned <ZA ZD>=${oeval(omul(ZA,ZD)).toFixed(4)}  Kmax=${KMAX.v} heat=${HEAT.v.toExponential(2)}`);}
   if(SETUP==='bath'){
-    // probe 1: scrambling — pair + bath labels colliding with B
-    const nb=+arg('nb',8);
-    mintPair('A','B');
-    POS.set('A','x');POS.set('B','x');
-    // each bath hit: (a) random rotation kick on B (collision
-    // transfers angular momentum) (b) one-way leak CNOT(B->e):
-    // env records B's frame; B.X absorbs an unpaired x_e label ->
-    // conjugate correlations die first (dephasing channel).
-    const kick=+arg('kick',0.2); // rad per hit
+    const E=Eof(0,0,{...OPT,nb:+arg('nb',8),kick:+arg('kick',0.2)});
+    console.log(`nb=${+arg('nb',8)} kick=${+arg('kick',0.2)} K=${K||'inf'}: E_zz=${E.toFixed(4)}  Kmax=${KMAX.v}  desc_heat=${HEAT.v.toExponential(3)}`);}
+  if(SETUP==='eraser'){
+    // kicks then exact inverse — at K=inf fully reversible; finite
+    // K turns capacity eviction into an arrow of time.
+    const nb=+arg('nb',8),kick=+arg('kick',0.2);
+    const{ZA,ZB}=runChain(0,0,{nb,kick,seed:OPT.seed});
+    const Eb=oeval(omul(ZA,ZB));
+    const{ZA:Z2,ZB:Z3}=runChain(0,0,{nb,kick,seed:OPT.seed,erase:1});
+    const Ea=oeval(omul(Z2,Z3));
+    console.log(`nb=${nb} kick=${kick} K=${K||'inf'}: E_post-bath=${Eb.toFixed(4)}  E_post-eraser=${Ea.toFixed(4)}  desc_heat=${HEAT.v.toExponential(3)}  (K=inf -> Ea=1)`);}
+  if(SETUP==='audit'){
+    // G3' audit through the chain stages
+    mintPair('A','B');POS.set('A','x');POS.set('B','x');
+    console.log('post-mint   ',fmtAudit('A'),' | ',fmtAudit('B'));
+    const nb=+arg('nb',8),kick=+arg('kick',0.2);
     for(let i=0;i<nb;i++){
       const e='env'+i;subNew(e);POS.set(e,'x');
       interact('B',e,()=>{RY('B',(rnd()-0.5)*2*kick);CNOT('B',e);},'x');}
-    subNew('DA');subNew('DB');
-    POS.set('A','wA');POS.set('DA','wA');POS.set('B','wB');POS.set('DB','wB');
-    interact('A','DA',()=>{RY('A',0);CNOT('A','DA');},'wA');
-    interact('B','DB',()=>{RY('B',0);CNOT('B','DB');},'wB');
-    const E=oeval(omul(DESC.get('DA').Z,DESC.get('DB').Z));
-    console.log(`nb=${nb} K=${K||'inf'}: E_zz=${E.toFixed(4)}  Kmax=${KMAX.v}  desc_heat=${HEAT.v.toExponential(3)}`);}
+    console.log('post-bath   ',fmtAudit('B'));
+    subNew('DB');POS.set('B','wB');POS.set('DB','wB');
+    interact('B','DB',()=>{RY('B',Math.PI/4);CNOT('B','DB');},'wB');
+    console.log('post-bench  ',fmtAudit('DB'));
+    // G2 repeatability: second probe on DB must read +1
+    subNew('DB2');POS.set('DB2','wB');
+    interact('DB','DB2',()=>{CNOT('DB','DB2');},'wB');
+    const rep=oeval(omul(DESC.get('DB').Z,DESC.get('DB2').Z));
+    console.log(`G2 repeatability <Z_DB Z_DB2>=${rep.toFixed(4)} (want +1), <Z_DB>=${oeval(DESC.get('DB').Z).toFixed(4)} (want ~0)`);}
+  if(SETUP==='recoil'){
+    // S(eta): eta = per-wing probability of a definite env record.
+    // Ensemble: XX survives only if NEITHER wing leaked -> XX_eff
+    // = (1-eta)^2.  ZZ untouched -> floor S = sqrt2 at eta=1.
+    const nt=+arg('nt',400);
+    for(const e of(arg('etas','0,0.25,0.5,0.75,1.0').split(',').map(Number))){
+      const cells={};
+      for(const[a,b]of[[0,45],[0,-45],[90,45],[90,-45]]){
+        let s=0;for(let t=0;t<nt;t++)s+=Eof(a,b,{eta:e,seed:OPT.seed+t*131});
+        cells[a+','+b]=s/nt;}
+      const S=Math.abs(cells['0,45']+cells['0,-45']+cells['90,45']-cells['90,-45']);
+      console.log(`eta=${e}: S=${S.toFixed(4)}  cells=${Object.values(cells).map(v=>v.toFixed(3))}  (XX_eff pred=${((1-e)**2).toFixed(3)})`);}}
 }
