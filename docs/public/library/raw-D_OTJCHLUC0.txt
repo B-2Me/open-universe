@@ -1,0 +1,536 @@
+Source: https://youtu.be/D_OTJCHLUC0
+Title: "Nobody Explained E = mc² Like THIS! (In Depth)"
+Transcript (user-supplied):
+
+[00:00:00] A hot cup of coffee weighs more than the
+[00:00:02] same cup of coffee after it cools down.
+[00:00:04] Not because it evaporated, not because
+[00:00:06] of steam. Seal it in a perfect
+[00:00:08] container, so nothing can escape. Put it
+[00:00:10] on an impossibly precise scale and the
+[00:00:12] hot one is still heavier. A fully
+[00:00:14] charged phone weighs more than a dead
+[00:00:16] one.
+[00:00:17] A stretched rubber band weighs more than
+[00:00:19] a loose one. And you, right now, sitting
+[00:00:21] still, weigh what you weigh, mostly
+[00:00:23] because of things moving at incredible
+[00:00:25] speeds inside every atom of your body.
+[00:00:27] All of that comes from five characters.
+[00:00:30] E equals mc [music] squared. It's the
+[00:00:32] most famous equation in the world. It's
+[00:00:34] on t-shirts, coffee mugs, and movie
+[00:00:36] posters. Most people can recite it, but
+[00:00:39] almost nobody is ever told what it
+[00:00:40] actually means. We're usually taught
+[00:00:42] that it's about turning matter into
+[00:00:44] energy, about atomic bombs and nuclear
+[00:00:46] power. And that's part of the story, but
+[00:00:48] it's the smallest part.
+[00:00:50] The real meaning is much stranger and
+[00:00:52] much more personal. It's about what you
+[00:00:54] are made of. By the end of this video,
+[00:00:57] you'll understand E equals squared
+[00:00:59] better than most people who've studied
+[00:01:00] it, and you'll never look at your own
+[00:01:02] weight the same way again. Let's go back
+[00:01:04] to where it started.
+[00:01:06] In 1905, Albert Einstein was 26 years
+[00:01:09] old and working as a patent clerk in
+[00:01:11] Switzerland.
+[00:01:12] That year, in his spare time, he
+[00:01:14] published a series of papers that
+[00:01:16] changed physics forever. One explained
+[00:01:18] that light comes in tiny packets.
+[00:01:20] Another proved that atoms are real.
+[00:01:23] Another introduced his special theory of
+[00:01:24] relativity. And then, in late September,
+[00:01:27] almost as an afterthought, he sent in
+[00:01:29] one more. It was only three pages long,
+[00:01:32] and its title wasn't E equals mc
+[00:01:35] squared. It was a question. Does the
+[00:01:37] inertia of a body depend upon its energy
+[00:01:39] content? Inertia is just a fancy word
+[00:01:44] for how hard something is to get moving.
+[00:01:44] A bowling ball has more inertia than a
+[00:01:46] tennis ball. In other words, inertia is
+[00:01:49] basically mass. So Einstein's question
+[00:01:51] was really this. Does an object's mass
+[00:01:54] depend on how much energy it contains?
+[00:01:56] His answer was yes.
+[00:01:58] In that short paper, he showed that if
+[00:02:00] an object gives off energy, its mass
+[00:02:02] goes down by that amount of energy
+[00:02:04] divided by the speed of light squared.
+[00:02:07] He didn't even write it the famous way.
+[00:02:09] He used different letters. The neat
+[00:02:11] version, E = mc squared, came later. But
+[00:02:15] notice which way he was thinking.
+[00:02:17] Einstein wasn't asking, how do we turn
+[00:02:19] matter into energy? He was asking, does
+[00:02:21] energy have weight? That's a completely
+[00:02:23] different question, and it leads
+[00:02:25] somewhere far more surprising. So here's
+[00:02:27] our plan in four parts. Part one, we'll
+[00:02:30] flip the equation around and see that
+[00:02:32] energy has weight.
+[00:02:34] Hot coffee, wound up springs, charged
+[00:02:36] batteries. Part two, we'll figure out
+[00:02:39] what that mysterious c squared is really
+[00:02:41] doing and why there's so much energy in
+[00:02:44] such a tiny amount of stuff. Part three,
+[00:02:47] we'll see where this equation shows up
+[00:02:48] in the real world, from the sun to your
+[00:02:51] local hospital. And part four, we'll
+[00:02:53] discover that the mass of your own body
+[00:02:55] is almost entirely trapped energy. Stay
+[00:02:58] with all four because by the end, the
+[00:03:01] word mass won't mean what you thought it
+[00:03:03] meant. Part one, let's flip the
+[00:03:05] equation. E = mc squared can also be
+[00:03:09] written as m = E divided by c squared.
+[00:03:13] Same equation, just rearranged. But read
+[00:03:15] it that way, and it says something wild.
+[00:03:18] Anything that has energy also has mass.
+[00:03:21] Add energy to an object and it gets
+[00:03:23] heavier. Take energy away and it gets
+[00:03:25] lighter. Let's go back to that cup of
+[00:03:27] coffee. When you heat coffee, you're
+[00:03:29] giving its molecules more energy.
+[00:03:32] They jiggle and bounce around faster.
+[00:03:34] And according to Einstein, that extra
+[00:03:36] energy has mass. So the hot coffee
+[00:03:38] really does weigh more than the cold
+[00:03:40] coffee. How much more? Take a 12 oz mug
+[00:03:43] and heat it from room temperature to
+[00:03:44] steaming hot. The extra weight is about
+[00:03:47] a billionth of a gram.
+[00:03:49] That's far too small for any scale on
+[00:03:51] Earth to detect, but it's real. Now
+[00:03:54] here's where it gets even stranger.
+[00:03:56] Imagine a wound up toy car. When you
+[00:03:58] twist the key, you're squeezing a metal
+[00:04:00] spring and storing energy in it. A
+[00:04:03] wound-up toy weighs more than the same
+[00:04:05] toy after it's run down by an
+[00:04:07] unimaginably tiny amount.
+[00:04:09] Nothing was added. No atoms came or
+[00:04:12] went. The only difference is energy.
+[00:04:14] Same with your phone. A fully charged
+[00:04:16] battery holds more energy than a dead
+[00:04:18] one. So a charged phone is heavier by
+[00:04:21] less than a billionth of a gram. And
+[00:04:23] here's the strangest example of all.
+[00:04:25] Picture a box with perfectly mirrored
+[00:04:27] walls on the inside. Now fill it with
+[00:04:29] light bouncing back and forth endlessly
+[00:04:31] between the mirrors. Light itself has no
+[00:04:33] mass. A single particle of light, a
+[00:04:35] photon, weighs nothing at all. But the
+[00:04:38] box full of trapped light weighs more
+[00:04:39] than the same box when it's empty and
+[00:04:41] dark.
+[00:04:42] Read that again. Massless light trapped
+[00:04:45] inside a box adds mass to the box. So
+[00:04:48] what's going on? Here's the key idea
+[00:04:50] that most explanations skip. Mass isn't
+[00:04:52] a measure of how much stuff is in
+[00:04:54] something. Mass is a measure of how much
+[00:04:56] energy is inside something that's
+[00:04:58] sitting still. Count up all the energy
+[00:05:00] inside an object. The motion of its
+[00:05:02] molecules, the energy stored in its
+[00:05:04] springs and chemical bonds, the light
+[00:05:06] bouncing around inside it, all of it.
+[00:05:09] Divide by C squared. That's its mass.
+[00:05:12] Think of it like a piggy bank. You can't
+[00:05:14] see inside it, but you can weigh it. The
+[00:05:16] more coins you put in, the heavier it
+[00:05:18] gets. Mass is like the weight of the
+[00:05:21] piggy bank. Energy is the money inside.
+[00:05:24] Different coins, different bills, all
+[00:05:26] count toward the total. This is why
+[00:05:29] Einstein asked his question the way he
+[00:05:30] did. He wasn't really saying matter can
+[00:05:33] explode into energy. He was saying
+[00:05:35] something deeper. Mass and energy are
+[00:05:37] the same thing measured in different
+[00:05:39] units. But if that's true, there's an
+[00:05:42] obvious question. Why don't we notice
+[00:05:44] it? Why does heating coffee change its
+[00:05:46] weight by only a billionth of a gram?
+[00:05:48] The answer is hiding in the C squared.
+[00:05:50] Part two.
+[00:05:52] The most misunderstood part of the
+[00:05:53] equation. When people see the C in E
+[00:05:56] equals MC squared, they usually think
+[00:05:58] speed of light. So this must be about
+[00:06:00] light. Something about light being
+[00:06:02] involved when mass turns into energy.
+[00:06:04] But [snorts] there's no light anywhere
+[00:06:05] in that hot cup of coffee or the
+[00:06:07] wound-up toy
+[00:06:09] or your phone battery. So, why is the
+[00:06:12] speed of light in there? Here's the
+[00:06:14] simplest way to think about it. C
+[00:06:16] squared is a conversion factor. It's
+[00:06:18] there to translate between two different
+[00:06:18] units. You already do this all the time.
+[00:06:21] If you want to turn dollars into cents,
+[00:06:23] you multiply by 100.
+[00:06:25] If you want to turn feet into inches,
+[00:06:27] you multiply by 12. The number 100 isn't
+[00:06:30] about cents in any deep way. It's just
+[00:06:32] the exchange rate between two ways of
+[00:06:34] measuring the same money. For most of
+[00:06:36] history, people thought mass and energy
+[00:06:38] were completely different things, so we
+[00:06:41] invented completely different units for
+[00:06:43] them.
+[00:06:43] We measure mass in pounds or kilograms.
+[00:06:46] We measure energy in calories, joules,
+[00:06:48] or kilowatt hours. Then Einstein came
+[00:06:50] along and showed they're the same thing.
+[00:06:52] So now we need an exchange rate to go
+[00:06:54] between them, and that exchange rate
+[00:06:56] turns out to be the speed of light
+[00:06:58] squared. The universe's built-in speed
+[00:07:01] limit multiplied by itself. In fact,
+[00:07:04] many physicists simplify their math by
+[00:07:06] choosing units where C equals one.
+[00:07:08] Then the equation just becomes E equals
+[00:07:10] M. Energy equals mass. That's really all
+[00:07:14] it's saying.
+[00:07:15] So why does it matter so much? Because
+[00:07:17] of how enormous C squared is. The speed
+[00:07:19] of light is about 300 million meters per
+[00:07:22] second. Square that and you get about 90
+[00:07:24] quadrillion. That's a nine followed by
+[00:07:27] 16 zeros. So when you convert mass into
+[00:07:30] energy, a tiny bit of mass is worth a
+[00:07:32] staggering amount of energy. Let's make
+[00:07:34] that real. Take a single nickel out of
+[00:07:36] your pocket.
+[00:07:38] It weighs about 5 grams. If you could
+[00:07:40] convert all of that mass completely into
+[00:07:42] energy, you'd get about 450 trillion
+[00:07:44] joules. How much is that? It's roughly
+[00:07:47] enough electricity to power around
+[00:07:51] 12,000 American homes for an entire
+[00:07:53] year. It's about the same energy you'd
+[00:07:55] get from burning nearly 4 million
+[00:07:57] gallons of gasoline. All from the mass
+[00:07:59] of one nickel. Now flip it around. This
+[00:08:01] is why the hot coffee only gains a
+[00:08:03] billionth of a gram. The energy you
+[00:08:05] added by heating it is tiny compared to
+[00:08:07] the energy already locked up in its
+[00:08:07] mass. Dividing by 90 quadrillion makes
+[00:08:10] almost any everyday amount of energy
+[00:08:12] disappear into a speck of weight.
+[00:08:14] Here's another way to see it. When a car
+[00:08:16] burns a gallon of gasoline, it releases
+[00:08:18] about 120 million joules. That's enough
+[00:08:21] to push a car more than 20 miles down
+[00:08:23] the highway. But the exhaust and
+[00:08:25] leftover gases weigh less than the
+[00:08:27] gasoline and oxygen that went in by only
+[00:08:30] about 1 millionth of a gram.
+[00:08:32] One gallon of gas lost about a millionth
+[00:08:34] of a gram of mass, and that tiny loss
+[00:08:36] became all that energy. So here's what C
+[00:08:39] squared really tells us. Mass is the
+[00:08:41] most concentrated form of energy there
+[00:08:43] is. Every ordinary object is a vault
+[00:08:45] packed with an almost unimaginable
+[00:08:47] amount of energy, but there's a catch.
+[00:08:50] Almost all of that energy is locked
+[00:08:51] away, and there's no easy key. Burning,
+[00:08:54] chemistry, batteries, they barely
+[00:08:56] scratch the surface. To unlock any
+[00:08:58] meaningful fraction of it, you have to
+[00:09:00] go much deeper into the heart of the
+[00:09:02] atom. Part three, the whole weighs less
+[00:09:06] than its parts. Here's a puzzle. Take
+[00:09:08] two protons and two neutrons, weigh them
+[00:09:11] separately. Now stick them together into
+[00:09:13] a helium nucleus and weigh that. Common
+[00:09:15] sense says the total should be the same.
+[00:09:18] Four pieces in, four pieces out. But the
+[00:09:20] helium nucleus is lighter by about 0.7%.
+[00:09:25] The whole literally weighs less than the
+[00:09:27] sum of its parts.
+[00:09:30] To understand why, grab a fridge magnet.
+[00:09:32] When it's stuck to the fridge, you have
+[00:09:34] to pull on it to get it off. You have to
+[00:09:36] put energy in to separate them. That
+[00:09:38] means the magnet stuck to the fridge has
+[00:09:40] less energy than the magnet and fridge
+[00:09:43] sitting apart, and less energy means
+[00:09:44] less mass.
+[00:09:44] The pieces of an atomic nucleus are held
+[00:09:46] together by the strong nuclear force,
+[00:09:49] which is unbelievably powerful at tiny
+[00:09:50] distances. When protons and neutrons
+[00:09:52] snap together, they release a huge
+[00:09:55] amount of energy. That released energy
+[00:09:57] carries mass away with it. What's left
+[00:09:59] behind is lighter. This is exactly how
+[00:10:02] the sun shines. Deep in its core,
+[00:10:04] hydrogen nuclei fuse step by step into
+[00:10:07] helium. Each helium nucleus that forms
+[00:10:09] is lighter than the hydrogen that built
+[00:10:11] it. That missing mass streams out as
+[00:10:13] energy. Eventually, some of it reaches
+[00:10:16] Earth as sunlight. Nuclear power plants
+[00:10:18] do the opposite. Very heavy nuclei, like
+[00:10:20] uranium, are actually a bit overstuffed.
+[00:10:24] When a uranium nucleus splits into two
+[00:10:26] smaller ones, the pieces are more
+[00:10:28] tightly bound, so they weigh less than
+[00:10:30] the original. About 1/10 of 1% of the
+[00:10:32] mass disappears and becomes heat. That
+[00:10:35] heat boils water, spins turbines, and
+[00:10:38] lights up cities. 1/10 of a percent
+[00:10:40] doesn't sound like much, but remember
+[00:10:43] E=mc². It's millions of times more
+[00:10:45] energy per pound than burning coal or
+[00:10:48] gasoline.
+[00:10:50] The first experimental confirmation came
+[00:10:52] in 1932 when John Cockcroft and Ernest
+[00:10:54] Walton used a particle accelerator to
+[00:10:57] split lithium nuclei. The energy that
+[00:10:59] came out matched the mass that went
+[00:11:01] missing, and scientists have kept
+[00:11:03] checking ever since. In 2005, a team
+[00:11:07] from MIT and the National Institute of
+[00:11:09] Standards and Technology ran the most
+[00:11:11] precise direct test yet. They carefully
+[00:11:14] measured the tiny loss of mass when
+[00:11:15] certain silicon and sulfur nuclei gave
+[00:11:18] off gamma rays and compared it with the
+[00:11:20] energy of those gamma rays. Einstein's
+[00:11:22] equation held up to within at least
+[00:11:24] 0.00004%.
+[00:11:27] Now, everything so far has converted
+[00:11:29] only a small fraction of mass into
+[00:11:31] energy. Is there a way to convert all of
+[00:11:33] it? Yes, with antimatter. Every kind of
+[00:11:35] particle has an antimatter twin with the
+[00:11:38] opposite charge. The electron's twin is
+[00:11:41] called the positron. When an electron
+[00:11:43] and a positron meet, they completely
+[00:11:45] annihilate. Every bit of their mass
+[00:11:47] becomes energy in the form of two bursts
+[00:11:49] of gamma rays flying off in opposite
+[00:11:51] directions. This sounds like science
+[00:11:53] fiction, but it happens in hospitals
+[00:11:55] across the country every day. It's
+[00:11:58] called a PET scan. Before the scan, a
+[00:12:00] patient receives a tiny dose of a
+[00:12:01] special tracer, often a form of sugar
+[00:12:04] tagged with a radioactive atom. That
+[00:12:06] atom gives off positrons. Each positron
+[00:12:08] quickly meets an electron in the body
+[00:12:10] and they annihilate. The scanner
+[00:12:12] surrounding the patient detects the
+[00:12:14] pairs of gamma rays shooting out in
+[00:12:16] opposite directions and traces them back
+[00:12:18] to where they came from.
+[00:12:20] Doctors use this to spot things like
+[00:12:21] tumors, which tend to soak up more
+[00:12:23] sugar. So E = mc² isn't just in the sun
+[00:12:28] or in power plants.
+[00:12:29] It's being used to help diagnose cancer,
+[00:12:31] and it works in reverse too. At giant
+[00:12:33] particle colliders like the Large Hadron
+[00:12:35] Collider, scientists smash protons
+[00:12:38] together at nearly the speed of light.
+[00:12:40] Their energy of motion turns into brand
+[00:12:42] new particles that didn't exist before.
+[00:12:44] In 2012, this is how they discovered the
+[00:12:47] Higgs boson, a particle more than 130
+[00:12:50] times heavier than a single proton.
+[00:12:52] Energy became mass, which brings us to
+[00:12:54] the most personal part of this whole
+[00:12:56] story because the Higgs boson is often
+[00:12:58] described as the thing that gives
+[00:13:00] everything mass. And as it turns out,
+[00:13:03] that's only a tiny part of the truth.
+[00:13:05] Part four, what your weight is really
+[00:13:07] made of. Let's zoom into your body.
+[00:13:09] You're made of cells. Cells are made of
+[00:13:11] molecules. Molecules are made of atoms.
+[00:13:14] And almost all of an atom's mass, more
+[00:13:17] than 99.9% of it is packed into its tiny
+[00:13:20] nucleus, made of protons and neutrons.
+[00:13:23] So your weight is basically the weight
+[00:13:25] of all the protons and neutrons in your
+[00:13:27] body. So far, so good. But protons and
+[00:13:29] neutrons aren't the smallest pieces.
+[00:13:32] Each one is made of three even tinier
+[00:13:34] particles called quarks. So you'd expect
+[00:13:37] a proton's mass to be the mass of its
+[00:13:39] three quarks added up. It isn't, not
+[00:13:41] even close. Add up the masses of the
+[00:13:44] three quarks inside a proton, and you
+[00:13:46] get only about 1% of the proton's actual
+[00:13:48] mass. So where does the other 99% come
+[00:13:51] from? Remember the mirrored box full of
+[00:13:53] light? The box weighed more because of
+[00:13:55] the energy trapped inside it, even
+[00:13:57] though light has no mass. A proton is
+[00:13:59] like that box.
+[00:14:01] Inside it, the quarks are zipping around
+[00:14:03] at close to the speed of light, and
+[00:14:05] they're held together by particles
+[00:14:06] called gluons, which, just like light,
+[00:14:08] have zero mass. The force between quarks
+[00:14:10] is so strong that it actually gets
+[00:14:13] stronger as they pull apart, like a
+[00:14:14] rubber band that tightens the more you
+[00:14:17] stretch it. That trapped, buzzing,
+[00:14:19] furiously moving energy is enormous, and
+[00:14:21] that energy is what gives the proton its
+[00:14:24] mass.
+[00:14:25] what that means. The vast majority of a
+[00:14:28] proton's mass isn't the mass of its
+[00:14:30] parts. It's the energy of motion and
+[00:14:32] binding inside it divided by c squared.
+[00:14:36] Some detailed calculations credit the
+[00:14:38] quarks with a somewhat bigger share once
+[00:14:40] you count all the ways they interact.
+[00:14:42] But either way, the overwhelming
+[00:14:44] majority of a proton's mass comes from
+[00:14:46] energy, not from the built-in masses of
+[00:14:48] its ingredients. So what about the Higgs
+[00:14:50] boson, the so-called god particle that
+[00:14:53] supposedly gives everything mass?
+[00:14:55] The Higgs field does give [music] mass
+[00:14:57] to fundamental particles like quarks and
+[00:14:59] electrons. Without it, the universe
+[00:15:01] would be unrecognizable. But those
+[00:15:03] fundamental masses are tiny. For a
+[00:15:06] typical person, the part of your weight
+[00:15:08] that comes directly from the Higgs is
+[00:15:10] only around 1%. If you weigh 150 lbs,
+[00:15:14] that's roughly a pound and a half.
+[00:15:16] The other 148 or so pounds, that's
+[00:15:18] energy, motion and binding energy
+[00:15:21] trapped inside every proton and neutron
+[00:15:23] in your body. You are almost entirely
+[00:15:26] made of trapped energy. When you step on
+[00:15:28] a bathroom scale, you're mostly weighing
+[00:15:30] the energy of quarks and gluons racing
+[00:15:32] around inside your protons and neutrons.
+[00:15:35] And this leads to one
+[00:15:38] last secret that almost nobody mentions.
+[00:15:40] E equals mc squared isn't actually the
+[00:15:42] whole equation. The full version, which
+[00:15:43] Einstein's theory also gives us,
+[00:15:45] includes motion. It says that an
+[00:15:47] object's total energy squared equals its
+[00:15:49] mass energy squared plus its momentum
+[00:15:51] energy squared. If that sounds familiar,
+[00:15:54] it should.
+[00:15:55] It has the exact same shape as the
+[00:15:57] Pythagorean theorem, a squared plus b
+[00:15:59] squared equals c squared. Picture a
+[00:16:02] right triangle. One side is the energy
+[00:16:04] an object has just from its mass, even
+[00:16:06] when it's sitting still. The other side
+[00:16:09] is the energy it has from moving. The
+[00:16:11] long side, the hypotenuse, is its total
+[00:16:13] energy. For anything sitting still, the
+[00:16:16] motion side is zero. The triangle
+[00:16:18] flattens into a single line, and you get
+[00:16:20] the famous version, E equals MC squared.
+[00:16:23] That's why the short version is really
+[00:16:25] the equation for things at rest. But now
+[00:16:28] consider light. Light has zero mass, so
+[00:16:31] the mass side of the triangle is zero.
+[00:16:33] All of light's energy comes from its
+[00:16:35] motion. That's how something with no
+[00:16:37] mass can still carry energy and even
+[00:16:39] push on things. And light really does
+[00:16:42] push. Spacecraft with huge, ultra-thin
+[00:16:44] sails have been pushed through space by
+[00:16:47] sunlight alone. No fuel, no engine, just
+[00:16:50] the momentum of massless light. So E
+[00:16:53] equals MC squared isn't a law about
+[00:16:55] explosions. It's one corner of a much
+[00:16:58] bigger idea. Mass, motion, and energy
+[00:17:01] are all parts of one thing. So let's put
+[00:17:03] it all together. In part one, we flipped
+[00:17:06] the equation and found that energy has
+[00:17:08] weight, hot coffee, a wound-up spring, a
+[00:17:11] charged phone, even a box full of
+[00:17:13] massless light. Add energy and an object
+[00:17:16] gets heavier.
+[00:17:18] In part two, we saw that C squared is
+[00:17:20] just an exchange rate between two units
+[00:17:22] we invented separately. And because that
+[00:17:24] rate is so huge, about 90 quadrillion,
+[00:17:27] ordinary objects hold staggering amounts
+[00:17:29] of energy. A single nickel holds enough
+[00:17:31] to power thousands of homes for a year.
+[00:17:33] In part three, we found the equation at
+[00:17:35] work everywhere.
+[00:17:37] In the sun, where helium weighs less
+[00:17:39] than the hydrogen that made it. In
+[00:17:41] nuclear power plants. In hospital pet
+[00:17:43] scans, where matter and antimatter
+[00:17:45] vanish into pure energy. And in particle
+[00:17:48] colliders, where energy turns into brand
+[00:17:50] new mass. And in part four, we
+[00:17:53] discovered that you are made mostly of
+[00:17:54] trapped energy. Around 99% of your
+[00:17:57] weight comes not from the built-in mass
+[00:17:59] of your tiniest particles, but from the
+[00:18:01] energy of quarks and gluons racing
+[00:18:03] around inside your protons and neutrons.
+[00:18:06] So here's what E equals MC squared
+[00:18:08] really means. Mass isn't stuff. Mass is
+[00:18:11] energy that's sitting still. Energy
+[00:18:14] that's trapped, bound up, held in place.
+[00:18:17] When energy is free and moving like
+[00:18:19] light, we call it energy. When it's
+[00:18:21] locked up inside something at rest, we
+[00:18:23] call it mass. But it was always the same
+[00:18:25] thing, just wearing a different costume.
+[00:18:28] That's why the equation isn't really
+[00:18:30] about bombs or even about converting one
+[00:18:33] thing into another. It's a statement
+[00:18:35] about identity. Mass and energy aren't
+[00:18:37] two things that can be traded. They're
+[00:18:39] one thing that we use to measure in two
+[00:18:41] different ways. And once you see it like
+[00:18:43] that, the world around you looks
+[00:18:45] different. That coffee mug on your desk
+[00:18:47] isn't just ceramic and coffee.
+[00:18:49] It's a container of trapped energy,
+[00:18:52] holding enough to power a city the size
+[00:18:53] of New York for about two months. The
+[00:18:56] chair you're sitting on, the phone in
+[00:18:57] your hand, the air in your lungs, all of
+[00:19:00] it, energy that's sitting still. And
+[00:19:02] you. Every time you step on a scale, the
+[00:19:05] number you see isn't really measuring
+[00:19:08] stuff.
+[00:19:08] It's measuring motion, countless quarks
+[00:19:10] and gluons moving at nearly the speed of
+[00:19:12] light, trapped inside you since the
+[00:19:14] early universe and adding up to you. You
+[00:19:16] don't just use energy, you are energy,
+[00:19:19] mostly very, very still. If this made
+[00:19:22] you look at E = mc squared differently,
+[00:19:25] there's one more piece of the puzzle.
+[00:19:27] We said c squared is just an exchange
+[00:19:30] rate. But why is the speed of light the
+[00:19:32] number the universe uses for that
+[00:19:33] exchange? It turns out that speed was
+[00:19:35] never really about light at all. That
+[00:19:38] story is in this video right here.
+[00:19:40] Thanks for watching. And the next time
+[00:19:42] you step on a scale, remember, you're
+[00:19:44] weighing energy.

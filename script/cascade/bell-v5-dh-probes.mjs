@@ -31,12 +31,14 @@
 //                  -> coherent sin^2 attenuation, revives at lam=pi/2)
 //                  — only a Bernoulli env record decoheres.  eta=1
 //                  -> S=sqrt2 exactly (one basis recorded, conj dead).
-//   --quant=N      int16 coeff grid (1/N, sat +-32768/N); residue
-//                  banked to desc_heat.  MEASURED quant=8192:
-//                  S_fix=2.8286 (float 2.8284), swap cond E=+-1.0000,
-//                  |{X,Z}|op = EXACTLY 0 (integer cancellation beats
-//                  float dust), eraser 0.9994 ~ float 0.9995 (residue
-//                  is a negligible heat channel vs K-cap evictions).
+//   --quant=N      int16 coeff grid (1/N, sat +-32768/N); STRICTLY
+//                  CONTRACTIVE Math.trunc + true norm-delta x^2-q^2
+//                  banked to desc_heat (round mints norm past
+//                  Tsirelson: 2.8286; trunc: 2.8281 < 2sqrt2).
+//                  Bit-depth cliff = pure staircase 4*trunc(.7071*N)/N:
+//                  N>=256 -> 2.8281; 64->2.8125; 32/16->2.75;
+//                  8->2.5; <=4 -> 2.0 (classical bound).  {X,Z}op
+//                  EXACTLY 0 at all depths; eraser 0.9994 ~ float.
 //   --lblmax=M     bounded birth-tag space with dead-id recycling.
 //                  Census (live-id requirement): pair+2 records=4,
 //                  swap=8, bath=4+nb.  lblmax=4 -> S=2.8284 exact;
@@ -126,9 +128,14 @@ const wkey=w=>[...w.entries()].sort().map(([l,p])=>l+p).join(',');
 // the single write point for stored descriptors; meeting-time
 // readout products stay exact.
 const QUANT=+arg('quant',0);
+// Math.trunc (toward zero): STRICTLY CONTRACTIVE — Math.round
+// mints norm past the Tsirelson bound (cos45*8192=5792.62 ->
+// 5793 -> S=2.8286 > 2sqrt2); truncation gives 5792 -> S=2.8281.
+// Ledger banks the TRUE squared-norm delta x^2 - q^2 (>=0 under
+// trunc), not (x-q)^2 — the latter undercounts ~19000x at Q2.13.
 const qint=x=>{if(!QUANT)return x;
-  const m=Math.min(Math.max(Math.round(x*QUANT),-32768),32767),q=m/QUANT;
-  HEAT.v+=(x-q)*(x-q);return q;};
+  const m=Math.min(Math.max(Math.trunc(x*QUANT),-32768),32767),q=m/QUANT;
+  HEAT.v+=x*x-q*q;return q;};
 function canon(o,K,heat){
   const m=new Map();
   for(const t of o){const k=wkey(t.w);const e=m.get(k);
