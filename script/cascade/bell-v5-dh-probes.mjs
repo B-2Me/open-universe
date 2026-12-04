@@ -56,14 +56,21 @@
 //       slab x=8 (CNOT+HAD+copies -> single herald courier,
 //       <=c transit to counter x=10-12), A/D outward to
 //       benches (t=4, before BSM at t=6 — delayed choice).
-//       16-projector Born sampler -> single-shot clicks;
-//       wire-parity calibration folds transported record
-//       sign conventions into effective herald bits (gamma =
-//       sgn<ZA ZD H1>/sgn(cAcD) — the herald bits' MEANING
-//       rides wire holonomy, lab-calibrated per trial).
+//       16-projector Born sampler -> single-shot clicks.
+//       Parked/filed walkers are TRAPPED (ke=0 -> frozen F):
+//       filed records cannot be re-scrambled; BSM requires
+//       TRUE co-location posOf(B)==posOf(C) (G1 honest).
+//       Wire parity gamma = STATIC corridor calibration:
+//       measured once at fixed settings (zc at 0,0 ; xc at
+//       90,90) on the canonical geometry, then applied to
+//       every trial — never recomputed per trial (that
+//       would be an oracle erasing real transport noise).
 //       Herald-aware CHSH S=|mz(Ez45-Ez135)+mx(Ex45+Ex135)|.
-//       MEASURED n=1200: met=1135, neg=0, S_uncond=0.0456,
-//       S_cond = 2.86/2.81/2.67/2.82 per sector (~2sqrt2);
+//       MEASURED n=1200 canonical: cal=(+1,+1), met=1077,
+//       neg=0, S_uncond=0.108, S_cond=2.82/2.81/2.82/2.90.
+//       FALSIFICATION --bx=1 (B odd hop parity): cal still
+//       (+1,+1), S_cond collapses to 0.01-0.09 — the flip
+//       lands in the zz channel, cancels the xx channel.
 //       sweep=0 conditioned E = +-1.0000 exactly.
 //
 // HONESTY GATES (hard assertions):
@@ -506,7 +513,13 @@ if(PROBE==='engine'){
           CTRA=+arg('ctra',10),CTRB=+arg('ctrb',12), // counter slab
           BENCHA=+arg('bena',14), // A bench (A going -x from 2)
           BENCHD=+arg('bend',2);  // D bench (D going +x from 14)
-    function stri(seed,thA,thD,T){
+    // STATIC corridor calibration: the herald bits' meaning rides
+    // transported wire parity (Q8 sign flips per x/y hop).  A lab
+    // measures this convention ONCE per apparatus geometry and
+    // applies it to every run — recomputing it per trial would
+    // silently un-flip genuine scrambling (Pattern #2 oracle).
+    let AZ=1,AX=1;
+    function stri(seed,thA,thD,T,bx){
       DESC.clear();POS.clear();LBL=0;KMAX.v=0;HEAT.v=0;
       g('init')(DD,DD,DD,seed);
       g('gauge_mode')(1,8);g('couple_mode')(1,0);g('setmu')(0.3);
@@ -515,9 +528,10 @@ if(PROBE==='engine'){
         const x=1+Math.floor(rnd()*14),y=3+Math.floor(rnd()*10),z=3+Math.floor(rnd()*10);
         const w=g('seed_walker')(x,y,z,2*bit());
         if(w>=0){g('wset')(w,5,-1);g('wset')(w,8,16+Math.floor(rnd()*33));}}
-      // two independent pair mints — A,B at x=2 ; C,D at x=14
+      // two independent pair mints — A,B at x=bx ; C,D at x=14
+      const BX=bx!==undefined?bx:+arg('bx',2);
       const wa=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48)),
-            wb=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48)),
+            wb=g('seed_walker')(BX,5,5,2*Math.floor(rnd()*48)),
             wc=g('seed_walker')(14,5,5,2*Math.floor(rnd()*48)),
             wd=g('seed_walker')(14,5,5,2*Math.floor(rnd()*48));
       if(wa<0||wb<0||wc<0||wd<0)return null;
@@ -544,13 +558,13 @@ if(PROBE==='engine'){
         for(const[id,w]of carriers){
           const fn=g('walker_get')(w,3),h=bmul(binv(Fp[w]),fn);
           if(fn!==Fp[w]){
-            if(id==='H'){if(READROT){transport('H1',h);transport('H2',h);}}
+            if(id==='H'){if(READROT&&file.H===undefined){transport('H1',h);transport('H2',h);}}
             else transport(id,h);
             Fp[w]=fn;}
           if(id==='H'){POS.set('H1',site(w));POS.set('H2',site(w));}
           else POS.set(id,site(w));
-          // bench records ride their wing walkers
-          if(rec[id]&&READROT){const hid='D'+id;
+          // bench records ride their wing walkers until filing
+          if(rec[id]&&READROT&&file[id]===undefined){const hid='D'+id;
             if(DESC.get(hid)){transport(hid,h);POS.set(hid,site(w));}}}
         // benches: A at BENCHA going -x, D at BENCHD going +x
         for(const[id,w,ang,site]of[
@@ -559,16 +573,18 @@ if(PROBE==='engine'){
             const hid='D'+id;subNew(hid);POS.set(hid,posOf(w));
             interact(id,hid,()=>{RY(id,ang);CNOT(id,hid);},posOf(w));
             rec[id]={t};}}
-        // BSM: B,C parked at mid cell -> CNOT + copies to heralds
+        // BSM: B,C trapped at the mid slab (ke=0 -> hop_rate=0:
+        // frozen in place, F stops evolving, descriptor transport
+        // halts).  Fire ONLY on true physical co-location — the
+        // G1 interact() assertion then bites honestly.
         for(const[id,w,face]of[['B',wb,'lo'],['C',wc,'hi']]){
           if(!bsm&&!parked[id]&&onRow(w)){
             const x=g('walker_get')(w,0);
             const hit=face==='lo'?x>=BSX:x<=BSX;
-            if(hit){g('wset')(w,5,-1);parked[id]=t;}}}
-        if(!bsm&&parked.B!==undefined&&parked.C!==undefined){
-          // both co-located at the mid cell — fire the swap
-          const mid=site(wb);
-          POS.set('B',mid);POS.set('C',mid);
+            if(hit){g('wset')(w,8,0);parked[id]=t;}}}
+        if(!bsm&&parked.B!==undefined&&parked.C!==undefined
+           &&posOf(wb)===posOf(wc)){
+          const mid=posOf(wb);
           hw=g('seed_walker')(g('walker_get')(wb,0),5,5,2*Math.floor(rnd()*48));
           if(hw<0)return{dropped:true,why:'heraldseed'};
           g('wset')(hw,5,0);g('wset')(hw,8,+arg('wke',2048));
@@ -579,29 +595,28 @@ if(PROBE==='engine'){
           interact('B','H2',()=>{HAD('B');CNOT('B','H2');},mid);
           interact('C','H1',()=>{CNOT('C','H1');},mid);
           bsm=t;}
-        // counter filing: herald courier + wing records park at slab
+        // counter filing: herald courier + wing records trap at
+        // slab (ke=0 -> frozen register; filed records cannot be
+        // re-scrambled by post-arrival wandering)
         const inCtr=(w,face)=>{const x=g('walker_get')(w,0);
           if(!onRow(w))return false;
           return face==='lo'?x>=CTRA&&x<=CTRA+1:x>=CTRB-1&&x<=CTRB;};
-        if(hw>=0&&!file.H&&inCtr(hw,'lo')){g('wset')(hw,5,-1);file.H=t;}
+        if(hw>=0&&!file.H&&inCtr(hw,'lo')){g('wset')(hw,8,0);file.H=t;}
         for(const[id,w]of[['A',wa],['D',wd]])
           if(rec[id]&&!file[id]&&inCtr(w,id==='A'?'hi':'lo')){
-            g('wset')(w,5,-1);file[id]=t;}
+            g('wset')(w,8,0);file[id]=t;}
         if(file.H!==undefined&&file.A!==undefined&&file.D!==undefined){
           // meeting: 16-outcome projector table -> single-shot click
           const ZA=DESC.get('DA').Z,ZD=DESC.get('DD').Z,
                 H1=DESC.get('H1').Z,H2=DESC.get('H2').Z,one=O(new Map());
-          // wire-parity calibration: the herald bits' meaning rides
-          // the transported record signs.  alpha = sign of the
-          // oa*od*mz projector coefficient, de-angled — read off
-          // the arrived records (local data at the meeting).
-          const sgn=v=>v>1e-9?1:v<-1e-9?-1:0;
+          // wire parity folded via the STATIC corridor calibration
+          // (AZ/AX measured once before the run — below).  zc/xc
+          // are the raw projector coefficients, exported so the
+          // calibrator can read the convention off a fixed-setting
+          // trial; recomputing the convention per trial would be an
+          // oracle that silently erases real transport noise.
           const zc=oeval(omul(omul(ZA,ZD),H1)),
                 xc=oeval(omul(omul(ZA,ZD),H2));
-          // de-angle: gamma is the wire parity only, not the
-          // cos/sin sign of this cell's bench angles.
-          const az=sgn(zc)*Math.sign(Math.cos(thA)*Math.cos(thD))||1,
-                ax=sgn(xc)*Math.sign(Math.sin(thA)*Math.sin(thD))||1;
           const probs=[];
           let neg=false;
           for(const oa of[1,-1])for(const od of[1,-1])
@@ -618,8 +633,8 @@ if(PROBE==='engine'){
           for(const p of probs){rr-=p[0];if(rr<=0){pick=p;break;}}
           if(+arg('dump',0)){
             console.log('  probs:',probs.map(p=>p[0].toFixed(4)).join(' '),'tot='+tot.toFixed(3),'pick='+pick.slice(1).join(','));}
-          res={oa:pick[1],od:pick[2],mz:pick[3]*az,mx:pick[4]*ax,
-               az,ax,neg,
+          res={oa:pick[1],od:pick[2],mz:pick[3]*AZ,mx:pick[4]*AX,
+               zc,xc,neg,
                tBs:bsm,lat:Math.max(file.A,file.D,file.H)-
                     Math.min(file.A,file.D,file.H),tMet:t,
                kmax:KMAX.v,heat:HEAT.v};
@@ -632,6 +647,20 @@ if(PROBE==='engine'){
             console.log('  uncond <ZAZD>='+oeval(omul(ZA,ZD)).toFixed(3),' <ZAZD H1H2>='+oeval(pcond).toFixed(3));}}}
       if(!res)return{dropped:true,bsm};
       return res;}
+    // calibrate once on the canonical geometry (bx=2): zc at
+    // (0,0) reads gamma_z; xc at (90,90) reads gamma_x.  The
+    // constants then stay fixed for the whole run — asymmetric
+    // paths (--bx), soup hits and wmass jitter show up honestly
+    // as degraded S_cond instead of being calibrated away.
+    const TCAL=+arg('T',24);
+    AZ=0;AX=0;
+    for(let i=0;(AZ===0||AX===0)&&i<16;i++){
+      if(AZ===0){const c=stri(880000+i,0,0,TCAL,2);
+        if(c&&!c.dropped&&Math.abs(c.zc)>1e-9)AZ=Math.sign(c.zc);}
+      if(AX===0){const c=stri(881000+i,Math.PI/2,Math.PI/2,TCAL,2);
+        if(c&&!c.dropped&&Math.abs(c.xc)>1e-9)AX=Math.sign(c.xc);}}
+    AZ=AZ||1;AX=AX||1;
+    console.log(`corridor calibration: gamma_z=${AZ} gamma_x=${AX}`);
     const cells={},ccnt={},mzc={},un={},unN={};
     let met=0,drops=0,negs=0;const Ls=[],Ts=[];
     for(let t=0;t<N;t++){
