@@ -60,6 +60,7 @@ itself — true by definition, informative about nothing.
 | conditioned selection's Tsirelson signature | `bell-remnant-switch`: conditioning fakes violation, never QM shape |
 | `deny=0` 50/50 inside g:u | phase-space accounting (96 vs 48 reachable frames), not selective trapping |
 | `P²=e` "reversibility" | reciprocal by construction → any trapping claim is suspect on its face |
+| `Syn=0.66` spanning-probe synergy (bell-v5-emerge arm3) | the interferometer traverses the dial links it correlates — Syn is bounded by XOR channel capacity, not dynamics; any independent dial source reads the same (T=0 flip control) |
 
 **Tell:** ask "could this metric read its claimed value even if the
 physics were wrong?"  If yes, it's tautological.

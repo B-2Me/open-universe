@@ -74,3 +74,51 @@ scheduling.*
 
 `node script/verify-v3.mjs` gates the whole record; harness map and
 the `wave_axis` trap are in [Build & Validation](/interference/reproduce).
+
+## Post-v3.0.0 — Paper V Phase 1 (`bell-v5-emerge.mjs`)
+
+Unseeded 3-way shared-past parity on the frozen kernel (`bondTab`
+off, `COUPLE_MODE=1`).  Gate: `Syn(Q;A,B) = I(Q:(A,B)) − I(Q:A) −
+I(Q:B) ≥ 0.05` bits with `I(A:B), I(Q:A), I(Q:B) < 0.01`, flat
+`P(A,B)`, trial-shuffled bias subtraction.
+
+**Measured map.** Driven corridor (`seedShell` marchers +
+throttled wave driver, `ke ∈ [32,48)`, single-write band):
+
+| config | Syn net | I(A:B) | I(Q:A) | I(Q:B) | ε/Φ_E | verdict |
+|---|---|---|---|---|---|---|
+| arm1 homogeneous soup | 0.010 | 0.000 | 0.066 | 0.062 | 0.020 | FAIL — starved/pairwise |
+| arm2 fireball | ≤0.044 | ~0 | 0.06–0.10 | 0.08–0.11 | 0.12–0.15 | FAIL — pairwise |
+| arm3 spanning probe, R=2, N=2000 | **0.658** | 0.0001 | 0.0044 | 0.0020 | 0.063 | **PASS** |
+| arm3 spanning probe, R=4 | 0.652 | 0.000 | 0.024 | 0.002 | 0.060 | marginal (pairwise gate) |
+| arm4 disjoint downstream (x≥7 links) | ~0 | 0.004 | 0.000 | 0.001 | — | FAIL — carrier severed |
+| arm5 disjoint box faces (13-face Φ_E) | 0.001 | 0.0001 | 0.002 | 0.006 | 0.480 | FAIL — surface randomizes |
+
+**What it proves.** Arm 3 is a *spanning* probe — its
+interferometer physically traverses the A/B dial links, so
+`Syn ≈` XOR-channel capacity by construction (see
+[engineering-patterns §2](/engineering-patterns)).  The honest
+positive: **write-depletion self-gaps the bulk.**  Writes cost
+`4·E_v=32`; heals are unconditional.  A walker in the single-write
+band writes its lane edge once and arrives at every E leg below
+threshold — the gap is *per-crossing and mobile*, which is why
+`ε ≈ 0.06` is R-independent (R=2,4 both 0.06).  Over-funding
+(`ke ≫ 64` via wave sipping) re-opens E.
+
+**The cross-engine wall.** Disjoint emergence fails in v3 for the
+same structural reason it failed in rel-link-2 and moore26: the
+conservation ledger forbids silent bit-copying.  Crossing a
+defect link either debits `4E_v` (write → depleted) or collects
+`+4E_v` (heal → erases the source) — the same mechanism that
+self-gaps the bulk severs walker-carried parity to disjoint
+detectors (`I(Q:(A,B)) = 0.002` at x≥7).  Campaign map to date:
+transport works (`s1,s2` carrier, spanning probe — both
+PR-class), unseeded disjoint 3-way synergy: **not observed on any
+channel**.
+
+**Instrument audit trail** (all fixed and re-verified): `R ≥ 4`
+probe degeneracy (delta paths need `R/2` y-ticks to overlap —
+earlier R=4 numbers were void), probe-window simultaneity
+(~1.3%/window drift), `--base` for independent engine-seed
+replicates, `--tab` now ports the real `TAB[Q]` dashboard
+(wing outcomes via fresh `r,u`, `S = |E00+E01+E10−E11|`).

@@ -162,9 +162,9 @@ const BOX=[
   ['xz',4,5,5],['xz',5,5,5],['xz',4,7,5],['xz',5,7,5]];  // y faces
 const plaqFlux=([p,x,y,z])=>p==='xy'?plaqXY(x,y,z):p==='yz'?plaqYZ(x,y,z):plaqXZ(x,y,z);
 const pA=()=>plaqXY(4,5,5), pB=()=>plaqXY(5,5,6), pS=()=>plaqXY(5,6,5);
-const E_FLUX_SKIP=new Set(['4,5,5','5,5,6','5,6,5']);
+const E_FLUX_SKIP=new Set(['xy,4,5,5','xy,5,5,6','xy,5,6,5']);
 const fluxE=()=>{let e=0;
-  for(const f of BOX){const k=f[1]+','+f[2]+','+f[3];
+  for(const f of BOX){const k=f.join(',');
     if(!E_FLUX_SKIP.has(k))e^=plaqFlux(f);}
   return e;};
 
