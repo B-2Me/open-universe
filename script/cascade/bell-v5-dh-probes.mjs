@@ -32,9 +32,21 @@
 //                  — only a Bernoulli env record decoheres.  eta=1
 //                  -> S=sqrt2 exactly (one basis recorded, conj dead).
 //
-// MEASURED: S=2.8284 / uncond=0.0000 / E_cond exact / {X,Z}=0 /
-//   K=inf eraser->1.0000, K=16->0.989, K=4->0.910 /
-//   recoil S: 2.83,2.16,1.73,1.51,1.414 at eta=0..1.
+// MEASURED (algebra): S=2.8284 / uncond=0.0000 / E_cond exact /
+//   {X,Z}=0 / K=inf eraser->1.0000, K=16->0.989, K=4->0.910 /
+//   recoil S: 2.83,2.16,1.73,1.51,1.414 at eta=0..1 /
+//   detleak: S(lam)=sqrt2(1+cos^2 lam) EXACT at all lam.
+//
+// MEASURED (engine, frozen v3.0.0, D=16, unbonded walkers):
+//   clean corridor bell=psi: met=400/400, S_fix=2.8284.
+//   transport: bax=14/13/12 -> S_fix 2.828/0/2.828 — one extra hop
+//     flips one cell sector (180deg-about-x holonomy), exact match
+//     to bell-v5-coinc's rotI law but carried IN the descriptor.
+//   --readrot=0 (frame-locked readout wire) vs 1 (spin-coupled):
+//     same signature, different cell sector — readout convention.
+//   --nS=48 soup: 397/400 met, S=2.8284 (soup has no descriptors;
+//     bath affects survival/geometry only — carrier-env GATE
+//     coupling not yet wired).
 //   --probe=engine  : descriptors mounted on unbonded bravais3
 //       walkers (bond=-1, bondTab dormant); native F-holonomy
 //       rotates descriptors in flight; analyzer/bench/counter
@@ -338,4 +350,124 @@ if(PROBE==='algebra'){
         cells[a+','+b]=s/nt;}
       const S=Math.abs(cells['0,45']+cells['0,-45']+cells['90,45']-cells['90,-45']);
       console.log(`eta=${e}: S=${S.toFixed(4)}  cells=${Object.values(cells).map(v=>v.toFixed(3))}  (XX_eff pred=${((1-e)**2).toFixed(3)})`);}}
+}
+// ---------- probe=engine : descriptors on unbonded bravais3 walkers ----------
+// Each carrier's (X,Y,Z) op-triple is transported by the native
+// per-hop frame update h_step = F_prev^{-1} F_now — a signed
+// permutation (2O is Clifford -> ZERO growth in K).  The bench
+// couples carrier->detector descriptor at the analyzer site; the
+// record rides the carrier to the counter slab.  --readrot=0 parks
+// the bench record's frame (locked cable) vs rotating with F.
+if(PROBE==='engine'){
+  const file=fileURLToPath(new URL('../../docs/public/wasm/belt/bravais3.js',import.meta.url));
+  const src=readFileSync(file,'utf8');
+  const mod={exports:{}};
+  new Function('module','exports','require','__dirname','__filename',src)(
+    mod,mod.exports,require,dirname(file),file);
+  const M=await(mod.exports.createBravais3||mod.exports)({});
+  const g=n=>M[`_bravais3_${n}`];
+  const{EL,CAY,INV}=R;
+  const bmul=(a,b)=>(CAY[a>>1][b>>1]<<1)|((a^b)&1);
+  const binv=a=>(INV[a>>1]<<1)|(a&1);
+  const rotI=(f,v)=>{
+    const q=EL[f>>1];const w=q[0],x=-q[1],y=-q[2],z=-q[3];
+    const tx=2*(y*v[2]-z*v[1]),ty=2*(z*v[0]-x*v[2]),tz=2*(x*v[1]-y*v[0]);
+    return[v[0]+w*tx+(y*tz-z*ty),v[1]+w*ty+(z*tx-x*tz),v[2]+w*tz+(x*ty-y*tx)];};
+  // signed permutation of (X,Y,Z) from a BV element (PE ignored:
+  // sheet flips are central — invisible to the spin triple).
+  const XYZ=['X','Y','Z'];
+  const bvperm=f=>{
+    const e=[[1,0,0],[0,1,0],[0,0,1]];
+    return e.map(v=>{const r=rotI(f,v);
+      for(let j=0;j<3;j++)if(Math.abs(r[j])>0.5)return[Math.sign(r[j])|0||1,j];
+      throw new Error('non-Clifford transport?');});};
+  // transport a subsystem's op triple by a signed permutation —
+  // pure pointer shuffle + sign: zero monomial growth.
+  const transport=(id,f)=>{
+    const I=DESC.get(id),p=bvperm(f);
+    const n=[0,1,2].map(i=>oscale(I[XYZ[p[i][1]]],p[i][0]));
+    I.X=n[0];I.Y=n[1];I.Z=n[2];};
+  const DD=16,axis=th=>[Math.sin(th),0,Math.cos(th)];
+  const N=+arg('n',400),T=+arg('T',16);
+  const SWEEP=arg('sweep',null);
+  const bax=+arg('bax',14),aax=+arg('aax',6);
+  const READROT=+arg('readrot',1); // does the bench record rotate with F?
+  let PAIRSEQ=0;
+  function etrial(seed,aAng,bAng,T){
+    DESC.clear();POS.clear();LBL=0;KMAX.v=0;HEAT.v=0;
+    g('init')(DD,DD,DD,seed);
+    g('gauge_mode')(1,8);g('couple_mode')(1,0);g('setmu')(0.3);
+    const nSoup=+arg('nS',0);
+    for(let i=0;i<nSoup;i++){
+      const x=1+Math.floor(rnd()*14),y=3+Math.floor(rnd()*10),z=3+Math.floor(rnd()*10);
+      const w=g('seed_walker')(x,y,z,2*bit());
+      if(w>=0){g('wset')(w,5,-1);g('wset')(w,8,16+Math.floor(rnd()*33));}}
+    const rho=+arg('wall',0);
+    if(rho>0)for(let x=3;x<=15;x++)if(rnd()<rho)g('link_flip')(x,5,5,0);
+    // mint: two unbonded walkers at (2,5,5), descriptor pair born
+    const wa=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48)),
+          wb=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48));
+    if(wa<0||wb<0)return null;
+    g('wset')(wa,5,0);g('wset')(wb,5,1);
+    g('wset')(wa,8,+arg('wke',2048));g('wset')(wb,8,+arg('wke',2048));
+    if(+arg('wmass',0)>0){g('wset')(wa,6,+arg('wmass'));g('wset')(wb,6,+arg('wmass'));}
+    const pid=++PAIRSEQ;
+    mintPair('c'+wa,'c'+wb); // DH pair descriptors (labels fresh)
+    const Fp={};Fp[wa]=g('walker_get')(wa,3);Fp[wb]=g('walker_get')(wb,3);
+    const rec={};
+    const posOf=w=>`${g('walker_get')(w,0)},${g('walker_get')(w,1)},${g('walker_get')(w,2)}`;
+    POS.set('c'+wa,posOf(wa));POS.set('c'+wb,posOf(wb));
+    let res=null;const file={};
+    const inCtr=(w,side)=>{
+      const x=g('walker_get')(w,0),y=g('walker_get')(w,1),z=g('walker_get')(w,2);
+      if(y!==5||z!==5)return false;
+      return side==='A'?x>=9&&x<=10:x>=10&&x<=11;};
+    for(let t=0;t<T&&!res;t++){
+      g('tick')();
+      // transport: per-hop holonomy rotates each carrier's triple
+      for(const w of[wa,wb]){
+        const fn=g('walker_get')(w,3);
+        const h=bmul(binv(Fp[w]),fn);
+        if(fn!==Fp[w]){transport('c'+w,h);Fp[w]=fn;}
+        POS.set('c'+w,posOf(w));
+        if(rec[w]&&READROT){ // bench record descriptor rides back
+          const hid='D'+w;if(DESC.get(hid)){transport(hid,h);POS.set(hid,posOf(w));}}}
+      // bench: at the analyzer site couple carrier->detector desc
+      for(const[w,ang,site]of[[wa,aAng,aax],[wb,bAng,bax]]){
+        if(!rec[w]&&g('walker_get')(w,0)===site){
+          const hid='D'+w;subNew(hid);POS.set(hid,posOf(w));
+          interact('c'+w,hid,()=>{
+            RY('c'+w,ang);CNOT('c'+w,hid);},posOf(w));
+          rec[w]={axis:ang,t:t,pid};}}
+      // counter slab filing
+      for(const[w,side]of[[wa,'A'],[wb,'B']]){
+        if(rec[w]&&!(w in file)&&inCtr(w,side)){
+          g('wset')(w,5,-1);
+          file[w]={t:t,pid};}}
+      if(wa in file&&wb in file&&file[wa].pid===file[wb].pid){
+        const E=oeval(omul(DESC.get('D'+wa).Z,DESC.get('D'+wb).Z));
+        res={E,lat:Math.abs(file[wa].t-file[wb].t),tMet:t,
+             kmax:KMAX.v,heat:HEAT.v};}}
+    if(!res)return{dropped:true};
+    return res;}
+  const Es={},nC={};let met=0;const drops={};
+  const Ls=[],Ts=[];
+  for(let t=0;t<N;t++){
+    let a,b,ak,bk;
+    if(SWEEP!==null){a=0;b=+SWEEP*Math.PI/180;ak='0';bk=SWEEP;}
+    else{const ai=bit(),bi2=bit();
+      a=ai*Math.PI/2;b=Math.PI/4+bi2*Math.PI/2;
+      ak=ai?'x':'z';bk=bi2?'135':'45';}
+    const r=etrial(6000+t,a,b,T);
+    if(!r)continue;
+    if(r.dropped){drops.why=(drops.why||0)+1;continue;}
+    met++;const k=ak+','+bk;
+    Es[k]=(Es[k]||0)+r.E;nC[k]=(nC[k]||0)+1;Ls.push(r.lat);Ts.push(r.tMet);}
+  const e={};for(const k in Es)e[k]=Es[k]/nC[k];
+  console.log(`met=${met}/${N}  bell=${arg('bell','phi')}  E:`,Object.fromEntries(Object.entries(e).map(([k,v])=>[k,+v.toFixed(3)])));
+  if(Ts.length)console.log(`tMet=${(Ts.reduce((a,b)=>a+b)/Ts.length).toFixed(1)} lat=${(Ls.reduce((a,b)=>a+b)/Ls.length).toFixed(1)}`);
+  if(SWEEP===null){
+    const fx=k=>e[k]||0;
+    const Sfix=Math.abs(fx('x,45')+fx('x,135')+fx('z,45')-fx('z,135'));
+    console.log(`S_fix=${Sfix.toFixed(4)}  (2sqrt2=2.828)`);}
 }
