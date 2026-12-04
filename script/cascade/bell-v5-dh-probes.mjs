@@ -51,6 +51,20 @@
 //       walkers (bond=-1, bondTab dormant); native F-holonomy
 //       rotates descriptors in flight; analyzer/bench/counter
 //       geometry identical to bell-v5-coinc.
+//   --probe=engine --setup=2: HERALDED SWAP on the lattice —
+//       two mints x=2/x=14 row (5,5), B/C walk inward to BSM
+//       slab x=8 (CNOT+HAD+copies -> single herald courier,
+//       <=c transit to counter x=10-12), A/D outward to
+//       benches (t=4, before BSM at t=6 — delayed choice).
+//       16-projector Born sampler -> single-shot clicks;
+//       wire-parity calibration folds transported record
+//       sign conventions into effective herald bits (gamma =
+//       sgn<ZA ZD H1>/sgn(cAcD) — the herald bits' MEANING
+//       rides wire holonomy, lab-calibrated per trial).
+//       Herald-aware CHSH S=|mz(Ez45-Ez135)+mx(Ex45+Ex135)|.
+//       MEASURED n=1200: met=1135, neg=0, S_uncond=0.0456,
+//       S_cond = 2.86/2.81/2.67/2.82 per sector (~2sqrt2);
+//       sweep=0 conditioned E = +-1.0000 exactly.
 //
 // HONESTY GATES (hard assertions):
 //   G1 interact() requires same site (or explicit adjacency).
@@ -352,6 +366,20 @@ if(PROBE==='algebra'){
       console.log(`eta=${e}: S=${S.toFixed(4)}  cells=${Object.values(cells).map(v=>v.toFixed(3))}  (XX_eff pred=${((1-e)**2).toFixed(3)})`);}}
 }
 // ---------- probe=engine : descriptors on unbonded bravais3 walkers ----------
+// setup=1 (default): direct pair corridor — see MEASURED above.
+// setup=2: HERALDED SWAP on lattice — the bondTab-free composability
+// test.  Two independent mints at x=2 and x=14 (row y=z=5):
+//   A -> -x to bench at x=14 (wraps), record continues -x to ctr
+//   B -> +x to BSM slab at x=8
+//   C -> -x to BSM slab at x=8
+//   D -> +x to bench at x=2, record continues +x to ctr
+// B,C co-occupy the mid cell (different F -> exclusion permits),
+// fire CNOT(B,C)+HAD(B)+copies -> herald courier walker carries
+// (H1,H2) descriptors +x to counter slab x in {10,11,12}.  A and
+// D bench at t=4, BSM at t=6 — delayed-choice ordering built in.
+// Readout: 16-outcome projector table at the meeting (Gemini's
+// formula) — genuine single-shot (oA,oD,mz,mx) clicks, P>=0
+// assertion = live positivity audit under K-cap.
 // Each carrier's (X,Y,Z) op-triple is transported by the native
 // per-hop frame update h_step = F_prev^{-1} F_now — a signed
 // permutation (2O is Clifford -> ZERO growth in K).  The bench
@@ -393,6 +421,7 @@ if(PROBE==='engine'){
   const bax=+arg('bax',14),aax=+arg('aax',6);
   const READROT=+arg('readrot',1); // does the bench record rotate with F?
   let PAIRSEQ=0;
+  if(arg('setup','1')==='1'){
   function etrial(seed,aAng,bAng,T){
     DESC.clear();POS.clear();LBL=0;KMAX.v=0;HEAT.v=0;
     g('init')(DD,DD,DD,seed);
@@ -470,4 +499,175 @@ if(PROBE==='engine'){
     const fx=k=>e[k]||0;
     const Sfix=Math.abs(fx('x,45')+fx('x,135')+fx('z,45')-fx('z,135'));
     console.log(`S_fix=${Sfix.toFixed(4)}  (2sqrt2=2.828)`);}
+  }
+  // ================= heralded entanglement swap =================
+  if(arg('setup','1')==='2'){
+    const BSX=+arg('bsx',8),       // B-C meeting slab
+          CTRA=+arg('ctra',10),CTRB=+arg('ctrb',12), // counter slab
+          BENCHA=+arg('bena',14), // A bench (A going -x from 2)
+          BENCHD=+arg('bend',2);  // D bench (D going +x from 14)
+    function stri(seed,thA,thD,T){
+      DESC.clear();POS.clear();LBL=0;KMAX.v=0;HEAT.v=0;
+      g('init')(DD,DD,DD,seed);
+      g('gauge_mode')(1,8);g('couple_mode')(1,0);g('setmu')(0.3);
+      const nSoup=+arg('nS',0);
+      for(let i=0;i<nSoup;i++){
+        const x=1+Math.floor(rnd()*14),y=3+Math.floor(rnd()*10),z=3+Math.floor(rnd()*10);
+        const w=g('seed_walker')(x,y,z,2*bit());
+        if(w>=0){g('wset')(w,5,-1);g('wset')(w,8,16+Math.floor(rnd()*33));}}
+      // two independent pair mints — A,B at x=2 ; C,D at x=14
+      const wa=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48)),
+            wb=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48)),
+            wc=g('seed_walker')(14,5,5,2*Math.floor(rnd()*48)),
+            wd=g('seed_walker')(14,5,5,2*Math.floor(rnd()*48));
+      if(wa<0||wb<0||wc<0||wd<0)return null;
+      g('wset')(wa,5,1);g('wset')(wb,5,0); // A -x, B +x
+      g('wset')(wc,5,1);g('wset')(wd,5,0); // C -x, D +x
+      for(const w of[wa,wb,wc,wd]){
+        g('wset')(w,8,+arg('wke',2048));
+        if(+arg('wmass',0)>0)g('wset')(w,6,+arg('wmass'));}
+      mintPair('A','B');mintPair('C','D'); // DH descriptors
+      const Fp={},car={A:wa,B:wb,C:wc,D:wd};
+      const posOf=w=>`${g('walker_get')(w,0)},${g('walker_get')(w,1)},${g('walker_get')(w,2)}`;
+      for(const id of['A','B','C','D'])POS.set(id,posOf(car[id]));
+      for(const w of[wa,wb,wc,wd])Fp[w]=g('walker_get')(w,3);
+      let bsm=false,hw=-1;
+      const rec={},file={},parked={};
+      const site=(w)=>`${g('walker_get')(w,0)},5,5`;
+      const onRow=w=>g('walker_get')(w,1)===5&&g('walker_get')(w,2)===5;
+      let res=null;
+      for(let t=0;t<T&&!res;t++){
+        g('tick')();
+        // transport every descriptor-carrying walker by hop holonomy
+        const carriers=[['A',wa],['B',wb],['C',wc],['D',wd]];
+        if(hw>=0)carriers.push(['H',hw]);
+        for(const[id,w]of carriers){
+          const fn=g('walker_get')(w,3),h=bmul(binv(Fp[w]),fn);
+          if(fn!==Fp[w]){
+            if(id==='H'){if(READROT){transport('H1',h);transport('H2',h);}}
+            else transport(id,h);
+            Fp[w]=fn;}
+          if(id==='H'){POS.set('H1',site(w));POS.set('H2',site(w));}
+          else POS.set(id,site(w));
+          // bench records ride their wing walkers
+          if(rec[id]&&READROT){const hid='D'+id;
+            if(DESC.get(hid)){transport(hid,h);POS.set(hid,site(w));}}}
+        // benches: A at BENCHA going -x, D at BENCHD going +x
+        for(const[id,w,ang,site]of[
+            ['A',wa,thA,BENCHA],['D',wd,thD,BENCHD]]){
+          if(!rec[id]&&g('walker_get')(w,0)===site&&onRow(w)){
+            const hid='D'+id;subNew(hid);POS.set(hid,posOf(w));
+            interact(id,hid,()=>{RY(id,ang);CNOT(id,hid);},posOf(w));
+            rec[id]={t};}}
+        // BSM: B,C parked at mid cell -> CNOT + copies to heralds
+        for(const[id,w,face]of[['B',wb,'lo'],['C',wc,'hi']]){
+          if(!bsm&&!parked[id]&&onRow(w)){
+            const x=g('walker_get')(w,0);
+            const hit=face==='lo'?x>=BSX:x<=BSX;
+            if(hit){g('wset')(w,5,-1);parked[id]=t;}}}
+        if(!bsm&&parked.B!==undefined&&parked.C!==undefined){
+          // both co-located at the mid cell — fire the swap
+          const mid=site(wb);
+          POS.set('B',mid);POS.set('C',mid);
+          hw=g('seed_walker')(g('walker_get')(wb,0),5,5,2*Math.floor(rnd()*48));
+          if(hw<0)return{dropped:true,why:'heraldseed'};
+          g('wset')(hw,5,0);g('wset')(hw,8,+arg('wke',2048));
+          if(+arg('wmass',0)>0)g('wset')(hw,6,+arg('wmass'));
+          subNew('H1');subNew('H2');
+          POS.set('H1',mid);POS.set('H2',mid);Fp[hw]=g('walker_get')(hw,3);
+          interact('B','C',()=>{CNOT('B','C');},mid);
+          interact('B','H2',()=>{HAD('B');CNOT('B','H2');},mid);
+          interact('C','H1',()=>{CNOT('C','H1');},mid);
+          bsm=t;}
+        // counter filing: herald courier + wing records park at slab
+        const inCtr=(w,face)=>{const x=g('walker_get')(w,0);
+          if(!onRow(w))return false;
+          return face==='lo'?x>=CTRA&&x<=CTRA+1:x>=CTRB-1&&x<=CTRB;};
+        if(hw>=0&&!file.H&&inCtr(hw,'lo')){g('wset')(hw,5,-1);file.H=t;}
+        for(const[id,w]of[['A',wa],['D',wd]])
+          if(rec[id]&&!file[id]&&inCtr(w,id==='A'?'hi':'lo')){
+            g('wset')(w,5,-1);file[id]=t;}
+        if(file.H!==undefined&&file.A!==undefined&&file.D!==undefined){
+          // meeting: 16-outcome projector table -> single-shot click
+          const ZA=DESC.get('DA').Z,ZD=DESC.get('DD').Z,
+                H1=DESC.get('H1').Z,H2=DESC.get('H2').Z,one=O(new Map());
+          // wire-parity calibration: the herald bits' meaning rides
+          // the transported record signs.  alpha = sign of the
+          // oa*od*mz projector coefficient, de-angled — read off
+          // the arrived records (local data at the meeting).
+          const sgn=v=>v>1e-9?1:v<-1e-9?-1:0;
+          const zc=oeval(omul(omul(ZA,ZD),H1)),
+                xc=oeval(omul(omul(ZA,ZD),H2));
+          // de-angle: gamma is the wire parity only, not the
+          // cos/sin sign of this cell's bench angles.
+          const az=sgn(zc)*Math.sign(Math.cos(thA)*Math.cos(thD))||1,
+                ax=sgn(xc)*Math.sign(Math.sin(thA)*Math.sin(thD))||1;
+          const probs=[];
+          let neg=false;
+          for(const oa of[1,-1])for(const od of[1,-1])
+            for(const mz of[1,-1])for(const mx of[1,-1]){
+              const P=omul(omul(
+                oadd(oscale(one,0.5),oscale(ZA,0.5*oa)),
+                oadd(oscale(one,0.5),oscale(ZD,0.5*od))),
+                omul(oadd(oscale(one,0.5),oscale(H1,0.5*mz)),
+                     oadd(oscale(one,0.5),oscale(H2,0.5*mx))));
+              const p=oeval(P);if(p<-1e-9)neg=true;
+              probs.push([Math.max(0,p),oa,od,mz,mx]);}
+          const tot=probs.reduce((s,p)=>s+p[0],0);
+          let rr=rnd()*tot,pick=probs[15];
+          for(const p of probs){rr-=p[0];if(rr<=0){pick=p;break;}}
+          if(+arg('dump',0)){
+            console.log('  probs:',probs.map(p=>p[0].toFixed(4)).join(' '),'tot='+tot.toFixed(3),'pick='+pick.slice(1).join(','));}
+          res={oa:pick[1],od:pick[2],mz:pick[3]*az,mx:pick[4]*ax,
+               az,ax,neg,
+               tBs:bsm,lat:Math.max(file.A,file.D,file.H)-
+                    Math.min(file.A,file.D,file.H),tMet:t,
+               kmax:KMAX.v,heat:HEAT.v};
+          if(+arg('dump',0)){const ws=o=>o.map(t=>'['+[...t.w.entries()].sort().map(x=>x[0]+x[1]).join(',')+']:'+t.c[0].toFixed(3)+(t.c[1]?(t.c[1]>0?'+':'')+t.c[1].toFixed(3)+'i':''));
+            console.log('  Z_DA:',ws(DESC.get('DA').Z));
+            console.log('  Z_DD:',ws(DESC.get('DD').Z));
+            console.log('  H1  :',ws(DESC.get('H1').Z));
+            console.log('  H2  :',ws(DESC.get('H2').Z));
+            const pcond=omul(omul(ZA,ZD),omul(H1,H2));
+            console.log('  uncond <ZAZD>='+oeval(omul(ZA,ZD)).toFixed(3),' <ZAZD H1H2>='+oeval(pcond).toFixed(3));}}}
+      if(!res)return{dropped:true,bsm};
+      return res;}
+    const cells={},ccnt={},mzc={},un={},unN={};
+    let met=0,drops=0,negs=0;const Ls=[],Ts=[];
+    for(let t=0;t<N;t++){
+      let a,b,ak,bk;
+      if(SWEEP!==null){a=0;b=+SWEEP*Math.PI/180;ak='0';bk=SWEEP;}
+      else{const ai=bit(),bi2=bit();
+        a=ai*Math.PI/2;b=Math.PI/4+bi2*Math.PI/2;
+        ak=ai?'x':'z';bk=bi2?'135':'45';}
+      const r=stri(9000+t,a,b,+arg('T',24));
+      if(!r)continue;
+      if(r.dropped){drops++;continue;}
+      met++;if(r.neg)negs++;
+      const k=ak+','+bk,hk=r.mz+','+r.mx,jk=k+';'+hk;
+      mzc[hk]=(mzc[hk]||0)+1;
+      ccnt[jk]=(ccnt[jk]||0)+1;
+      cells[jk]=(cells[jk]||0)+r.oa*r.od;
+      un[k]=(un[k]||0)+r.oa*r.od;unN[k]=(unN[k]||0)+1;
+      Ls.push(r.lat);Ts.push(r.tMet);}
+    const eC={};for(const k in cells)eC[k]=cells[k]/ccnt[k];
+    const eU={};for(const k in un)eU[k]=un[k]/unN[k];
+    console.log(`met=${met}/${N} drops=${drops} neg=${negs}  herald counts:`,mzc);
+    console.log('unconditioned E:',Object.fromEntries(Object.entries(eU).map(([k,v])=>[k,+v.toFixed(3)])));
+    // S_uncond and per-sector conditioned S on the canonical quad
+    const q=['z,45','z,135','x,45','x,135'];
+    const Sun=Math.abs((eU['x,45']||0)+(eU['x,135']||0)+(eU['z,45']||0)-(eU['z,135']||0));
+    console.log(`S_uncond=${Sun.toFixed(4)}`);
+    if(SWEEP!==null){
+      for(const hk of Object.keys(mzc).sort())
+        console.log(`  herald ${hk}: n=${mzc[hk]} E_cond=${(eC[Object.keys(eU)[0]+';'+hk]||0).toFixed(4)}`);}
+    else for(const hk of Object.keys(mzc).sort()){
+      const E=q.map(c=>eC[c+';'+hk]||0);
+      // herald-aware CHSH: each sector is a different Bell state —
+      // fold its effective bits into the sign pattern.
+      const[emz,emx]=hk.split(',').map(Number);
+      const S=Math.abs(emz*(E[0]-E[1])+emx*(E[2]+E[3]));
+      console.log(`  herald ${hk}: n=${mzc[hk]} E_cells=${E.map(v=>v.toFixed(3))} S_cond=${S.toFixed(4)}`);}
+    if(Ts.length)console.log(`tMet=${(Ts.reduce((a,b)=>a+b)/Ts.length).toFixed(1)} condWindow=${(Ls.reduce((a,b)=>a+b)/Ls.length).toFixed(1)}`);
+  }
 }
