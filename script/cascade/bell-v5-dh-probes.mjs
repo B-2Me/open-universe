@@ -31,6 +31,19 @@
 //                  -> coherent sin^2 attenuation, revives at lam=pi/2)
 //                  — only a Bernoulli env record decoheres.  eta=1
 //                  -> S=sqrt2 exactly (one basis recorded, conj dead).
+//   --quant=N      int16 coeff grid (1/N, sat +-32768/N); residue
+//                  banked to desc_heat.  MEASURED quant=8192:
+//                  S_fix=2.8286 (float 2.8284), swap cond E=+-1.0000,
+//                  |{X,Z}|op = EXACTLY 0 (integer cancellation beats
+//                  float dust), eraser 0.9994 ~ float 0.9995 (residue
+//                  is a negligible heat channel vs K-cap evictions).
+//   --lblmax=M     bounded birth-tag space with dead-id recycling.
+//                  Census (live-id requirement): pair+2 records=4,
+//                  swap=8, bath=4+nb.  lblmax=4 -> S=2.8284 exact;
+//                  lblmax=6 swap -> 191/200 lblExhaust drops (honest
+//                  register exhaustion).  Tags live ~subsystem
+//                  lifetime within a trial — recycling matters across
+//                  subsystem death (persistent lattice).
 //
 // MEASURED (algebra): S=2.8284 / uncond=0.0000 / E_cond exact /
 //   {X,Z}=0 / K=inf eraser->1.0000, K=16->0.989, K=4->0.910 /
@@ -106,6 +119,16 @@ function wmul(w1,w2){ // -> {c:[re,im], w:Map} or null
   return{c,w};}
 const wkey=w=>[...w.entries()].sort().map(([l,p])=>l+p).join(',');
 // op = [{c:[re,im], w:Map}] — canonicalized (merged words, trimmed)
+// --quant=N: int16 fixed-point registers — coefficients rounded to
+// the 1/N grid (N=8192 ~ Q2.13), saturated at +-32768/N; rounding
+// residue banked into desc_heat like K-cap evictions (sealed
+// side-ledger, same G3 pattern).  Quantize-on-write only: canon is
+// the single write point for stored descriptors; meeting-time
+// readout products stay exact.
+const QUANT=+arg('quant',0);
+const qint=x=>{if(!QUANT)return x;
+  const m=Math.min(Math.max(Math.round(x*QUANT),-32768),32767),q=m/QUANT;
+  HEAT.v+=(x-q)*(x-q);return q;};
 function canon(o,K,heat){
   const m=new Map();
   for(const t of o){const k=wkey(t.w);const e=m.get(k);
@@ -115,6 +138,8 @@ function canon(o,K,heat){
   if(K>0&&a.length>K){
     a.sort((x,y)=>Math.hypot(x.c[0],x.c[1])-Math.hypot(y.c[0],y.c[1]));
     while(a.length>K){const d=a.shift();heat.v+=d.c[0]*d.c[0]+d.c[1]*d.c[1];}}
+  if(QUANT){for(const t of a){t.c[0]=qint(t.c[0]);t.c[1]=qint(t.c[1]);}
+    a=a.filter(t=>t.c[0]!==0||t.c[1]!==0);}
   return a;}
 const O=w=>[{c:[1,0],w}];
 const oadd=(o1,o2)=>o1.concat(o2);
@@ -134,13 +159,28 @@ const onorm2=o=>oeval(omul(o,o)); // <O^2> proxy for ledger audit
 // ---------- subsystem descriptors ----------
 // sub = {X,Y,Z:op} over labels — triple carried explicitly so
 // Clifford transport (2O: signed permutations) stays zero-growth.
-let LBL=0;const nlab=()=>++LBL;
+let LBL=0;
+// --lblmax=M: bounded local label space — birth tags recycle.
+// Once M mints are used, a dead id (absent from every word in
+// every subsystem's Z/X/Y ops) is reused; if none is dead the
+// mint throws lblExhaust (hard register exhaustion -> drop).
+const LBLMAX=+arg('lblmax',0);
+const LMAX={v:0};              // max concurrent live-label census
+const liveIds=()=>{const s=new Set();
+  for(const I of DESC.values())for(const k of['Z','X','Y'])
+    for(const t of I[k])for(const l of t.w.keys())s.add(l);
+  return s;};
+const nlab=()=>{
+  if(!LBLMAX||LBL<LBLMAX)return ++LBL;
+  const live=liveIds();LMAX.v=Math.max(LMAX.v,live.size);
+  for(let i=1;i<=LBLMAX;i++)if(!live.has(i))return i;
+  return -1;};
 const DESC=new Map();
 const HEAT={v:0};
 const KMAX={v:0};
 let K=+arg('K',0);   // 0 = uncapped; mutable for sweeps
 function subNew(id){
-  const l=nlab();
+  const l=nlab();if(l<0)throw new Error('lblExhaust:'+id);
   DESC.set(id,{l,Z:O(new Map([[l,'Z']])),X:O(new Map([[l,'X']])),
                Y:O(new Map([[l,'Y']]))});
   return id;}
@@ -148,6 +188,7 @@ function subNew(id){
 //   Z_A=x1 X_A=z1 x2 Y_A=-y1 x2 ; Z_B=x1 z2 X_B=x2 Y_B=x1 y2
 function mintPair(idA,idB){
   const l1=nlab(),l2=nlab();
+  if(l1<0||l2<0)throw new Error('lblExhaust:'+idA+','+idB);
   DESC.set(idA,{l1,l2,Z:O(new Map([[l1,'X']])),
                         X:O(new Map([[l1,'Z'],[l2,'X']])),
                         Y:[{c:[-1,0],w:new Map([[l1,'Y'],[l2,'X']])}]});
@@ -158,6 +199,10 @@ function mintPair(idA,idB){
   // X_B->-X_B, Z_B->-Z_B, Y_B->+Y_B  (T: diag(1,-1,1) -> -I)
   if(arg('bell','phi')==='psi'){const B=DESC.get(idB);
     B.X=oscale(B.X,-1);B.Z=oscale(B.Z,-1);}}
+// label-exhaustion -> honest drop (bounded register ran out)
+const tryTrial=f=>{try{return f()}catch(e){
+  if(String(e).includes('lblExhaust'))return{dropped:true,why:'lbl'};
+  throw e;}};
 // the single local rule — G1 enforced by callers passing site tags
 const POS=new Map();
 function interact(a,b,fn,site){
@@ -494,13 +539,14 @@ if(PROBE==='engine'){
     else{const ai=bit(),bi2=bit();
       a=ai*Math.PI/2;b=Math.PI/4+bi2*Math.PI/2;
       ak=ai?'x':'z';bk=bi2?'135':'45';}
-    const r=etrial(6000+t,a,b,T);
+    const r=tryTrial(()=>etrial(6000+t,a,b,T));
     if(!r)continue;
     if(r.dropped){drops.why=(drops.why||0)+1;continue;}
-    met++;const k=ak+','+bk;
+    met++;LMAX.v=Math.max(LMAX.v,liveIds().size);
+    const k=ak+','+bk;
     Es[k]=(Es[k]||0)+r.E;nC[k]=(nC[k]||0)+1;Ls.push(r.lat);Ts.push(r.tMet);}
   const e={};for(const k in Es)e[k]=Es[k]/nC[k];
-  console.log(`met=${met}/${N}  bell=${arg('bell','phi')}  E:`,Object.fromEntries(Object.entries(e).map(([k,v])=>[k,+v.toFixed(3)])));
+  console.log(`met=${met}/${N}  bell=${arg('bell','phi')}${QUANT?' quant='+QUANT:''}${LBLMAX?' lblmax='+LBLMAX+' LMAX='+LMAX.v:''}  E:`,Object.fromEntries(Object.entries(e).map(([k,v])=>[k,+v.toFixed(3)])));
   if(Ts.length)console.log(`tMet=${(Ts.reduce((a,b)=>a+b)/Ts.length).toFixed(1)} lat=${(Ls.reduce((a,b)=>a+b)/Ls.length).toFixed(1)}`);
   if(SWEEP===null){
     const fx=k=>e[k]||0;
@@ -633,8 +679,9 @@ if(PROBE==='engine'){
           for(const p of probs){rr-=p[0];if(rr<=0){pick=p;break;}}
           if(+arg('dump',0)){
             console.log('  probs:',probs.map(p=>p[0].toFixed(4)).join(' '),'tot='+tot.toFixed(3),'pick='+pick.slice(1).join(','));}
+          LMAX.v=Math.max(LMAX.v,liveIds().size);
           res={oa:pick[1],od:pick[2],mz:pick[3]*AZ,mx:pick[4]*AX,
-               zc,xc,neg,
+               zc,xc,neg,ll:liveIds().size,
                tBs:bsm,lat:Math.max(file.A,file.D,file.H)-
                     Math.min(file.A,file.D,file.H),tMet:t,
                kmax:KMAX.v,heat:HEAT.v};
@@ -655,23 +702,23 @@ if(PROBE==='engine'){
     const TCAL=+arg('T',24);
     AZ=0;AX=0;
     for(let i=0;(AZ===0||AX===0)&&i<16;i++){
-      if(AZ===0){const c=stri(880000+i,0,0,TCAL,2);
+      if(AZ===0){const c=tryTrial(()=>stri(880000+i,0,0,TCAL,2));
         if(c&&!c.dropped&&Math.abs(c.zc)>1e-9)AZ=Math.sign(c.zc);}
-      if(AX===0){const c=stri(881000+i,Math.PI/2,Math.PI/2,TCAL,2);
+      if(AX===0){const c=tryTrial(()=>stri(881000+i,Math.PI/2,Math.PI/2,TCAL,2));
         if(c&&!c.dropped&&Math.abs(c.xc)>1e-9)AX=Math.sign(c.xc);}}
     AZ=AZ||1;AX=AX||1;
     console.log(`corridor calibration: gamma_z=${AZ} gamma_x=${AX}`);
     const cells={},ccnt={},mzc={},un={},unN={};
-    let met=0,drops=0,negs=0;const Ls=[],Ts=[];
+    let met=0,drops=0,negs=0,dlbl=0;const Ls=[],Ts=[];
     for(let t=0;t<N;t++){
       let a,b,ak,bk;
       if(SWEEP!==null){a=0;b=+SWEEP*Math.PI/180;ak='0';bk=SWEEP;}
       else{const ai=bit(),bi2=bit();
         a=ai*Math.PI/2;b=Math.PI/4+bi2*Math.PI/2;
         ak=ai?'x':'z';bk=bi2?'135':'45';}
-      const r=stri(9000+t,a,b,+arg('T',24));
+      const r=tryTrial(()=>stri(9000+t,a,b,+arg('T',24)));
       if(!r)continue;
-      if(r.dropped){drops++;continue;}
+      if(r.dropped){drops++;if(r.why==='lbl')dlbl++;continue;}
       met++;if(r.neg)negs++;
       const k=ak+','+bk,hk=r.mz+','+r.mx,jk=k+';'+hk;
       mzc[hk]=(mzc[hk]||0)+1;
@@ -681,7 +728,7 @@ if(PROBE==='engine'){
       Ls.push(r.lat);Ts.push(r.tMet);}
     const eC={};for(const k in cells)eC[k]=cells[k]/ccnt[k];
     const eU={};for(const k in un)eU[k]=un[k]/unN[k];
-    console.log(`met=${met}/${N} drops=${drops} neg=${negs}  herald counts:`,mzc);
+    console.log(`met=${met}/${N} drops=${drops}${dlbl?' (lblExhaust='+dlbl+')':''} neg=${negs} LMAX=${LMAX.v}${QUANT?' quant='+QUANT:''}${LBLMAX?' lblmax='+LBLMAX:''}  herald counts:`,mzc);
     console.log('unconditioned E:',Object.fromEntries(Object.entries(eU).map(([k,v])=>[k,+v.toFixed(3)])));
     // S_uncond and per-sector conditioned S on the canonical quad
     const q=['z,45','z,135','x,45','x,135'];
