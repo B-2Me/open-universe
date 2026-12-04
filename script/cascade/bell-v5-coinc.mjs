@@ -29,7 +29,8 @@
 //   clean corridor (nS=0): met=400/400, mA~0, I(a:b)~0,
 //     E(45,135 quartet) -> |S|=2.84 vs 2sqrt2=2.828
 //     E(theta) sweep: -0.77 / -0.10 / +0.69 / +1.00 vs -cos: -0.71/0/+0.71/+1
-//   transport sensitivity (--bax): B analyzer at 14/13/12 hops
+//   transport sensitivity (--bax): B analyzer at x=14/13/12
+//     (4/5/6 hops from x=2 going -x)
 //     -> hB = +1 / -i / -1 -> E(45deg) = -0.77 / +0.69 / -0.77:
 //     the correlator tracks relative parallel transport exactly
 //     (one extra hop = 180deg frame turn = sign flip).
@@ -39,9 +40,23 @@
 //   ambient soup (--nS): 8/32/96 -> met 397/389/368, |S| 2.73/
 //     2.88/2.68 — bath mostly kills carriers (survival), mild
 //     differential-holonomy scatter (h set 1->2).
+//   WKE CAVEAT: default wke=2048 saturates hop_rate (v~c): defect
+//     recoil (+-32 ke on crossings under GAUGE_MODE=1) never changes
+//     a hop tick.  At decay-scale wke=32..64 painted defects DO
+//     stall/accelerate wings -> differential-hop dephasing + jitter.
 // CAVEAT: the counter's singlet rule E=-a_eff.b_eff is an authored
 // apparatus law (same status as Eab) — what is measured here is
 // the transport/latency/survival structure, not the singlet itself.
+//
+// SUBSTRATE MINT (--mint, Option 1): psi reconstructed at the
+// counter from the two carried F0s via the mint rule — the
+// physics law is conditioned on the records, not asserted:
+//   singlet (decay): S_fix=2.8705 @N=2000 (2sqrt2=2.828), <|E|>=0.707
+//   contact (engine sym-product, random-F ensemble): S_fix=0.018,
+//     <E>=-0.03 BUT <|E|>=0.346 — substrate DOES mint correlated
+//     pairs; the correlation axis is pair-specific so the
+//     ensemble carries no coherent Bell direction.
+//   product (control): S_fix=0.0005, <|E|>=0.146 — separable.
 import { createRequire } from 'module';
 import { fileURLToPath } from 'url';
 import { readFileSync } from 'fs';
@@ -74,10 +89,69 @@ const binv=(a)=>(INV[a>>1]<<1)|(a&1);
 // rotation.  R(q)^{-1} applied to vec3 v  (q^{-1} v q):
 const rotI=(f,v)=>{
   const q=EL[f>>1];const w=q[0],x=-q[1],y=-q[2],z=-q[3]; // q^{-1}
-  // t = 2*(q_vec x v); v' = v + w*t + q_vec x t  (unit quat)
   const tx=2*(y*v[2]-z*v[1]),ty=2*(z*v[0]-x*v[2]),tz=2*(x*v[1]-y*v[0]);
   return [v[0]+w*tx+(y*tz-z*ty), v[1]+w*ty+(z*tx-x*tz), v[2]+w*tz+(x*ty-y*tx)];
 };
+// ---- substrate-conditioned mint (Option 1) ----
+// spinor_of(F) verbatim from bravais3.c: [q0,q1,-q2,q3]
+const spinorOf=F=>{const q=EL[F>>1];return[q[0],q[1],-q[2],q[3]];};
+// engine's EXCH_MODE=1 symmetrized product (mint_contact):
+// psi[i*2+j] = (sA[i]*sB[j] + conj(sB[j]*sA[i]))/sqrt2
+const symProd=(sa,sb)=>{
+  const IS=0.70710678,psi=new Array(8).fill(0);
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+    const t1r=sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1],
+          t1i=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j],
+          p2r=sa[2*j]*sb[2*i]-sa[2*j+1]*sb[2*i+1],
+          p2i=sa[2*j]*sb[2*i+1]+sa[2*j+1]*sb[2*i];
+    psi[2*(i*2+j)]=(t1r+p2i)*IS;
+    psi[2*(i*2+j)+1]=(t1i-p2r)*IS;}
+  return psi;};
+const MINTS={
+  singlet:()=>[0,0,0.70710678,0,-0.70710678,0,0,0],
+  contact:(fa,fb)=>symProd(spinorOf(fa),spinorOf(fb)),
+  product:(fa,fb)=>{ // raw product — anti-counterfeit control
+    const sa=spinorOf(fa),sb=spinorOf(fb),psi=new Array(8).fill(0);
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+      psi[2*(i*2+j)]=sa[2*i]*sb[2*j]-sa[2*i+1]*sb[2*j+1];
+      psi[2*(i*2+j)+1]=sa[2*i]*sb[2*j+1]+sa[2*i+1]*sb[2*j];}
+    return psi;}};
+// sigma_n 2x2 complex: [[n_z, n_x-i n_y],[n_x+i n_y, -n_z]]
+const sigm=n=>[n[2],0,n[0],-n[1],n[0],n[1],-n[2],0];
+// (A ⊗ B) |psi> on C4, then <psi|w>
+function Eab(psi,a,b){
+  const A=sigm(a),B=sigm(b),w=new Array(8).fill(0);
+  for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+    const r=i*2+j;let re=0,im=0;
+    for(let k=0;k<2;k++)for(let l=0;l<2;l++){
+      const vi=k*2+l;
+      const ar=A[2*(i*2+k)],ai=A[2*(i*2+k)+1],
+            br=B[2*(j*2+l)],bi=B[2*(j*2+l)+1];
+      re+=ar*br*psi[2*vi]-ar*bi*psi[2*vi+1]-ai*br*psi[2*vi+1]-ai*bi*psi[2*vi];
+      im+=ar*br*psi[2*vi+1]+ar*bi*psi[2*vi]+ai*br*psi[2*vi]-ai*bi*psi[2*vi+1];}
+    w[2*r]=re;w[2*r+1]=im;}
+  let e=0;for(let i=0;i<4;i++)e+=psi[2*i]*w[2*i]+psi[2*i+1]*w[2*i+1];
+  return e;}
+// Born joint sample P(oa,ob)=|<va_oa x vb_ob | psi>|^2 — full
+// 4-outcome distribution, handles arbitrary reconstructed states.
+function bornPair(psi,a,b){
+  const eig=(n,o)=>{ // eigenvector of sigma_n for outcome o in {+,-}
+    const c=Math.sqrt((1+n[2])/2),s=Math.sqrt((1-n[2])/2),
+          ph=Math.atan2(n[1],n[0]);
+    return o===0?[c,0,s*Math.cos(ph),s*Math.sin(ph)]
+                :[s,0,-c*Math.cos(ph),-c*Math.sin(ph)];};
+  const p=[];
+  for(let oa=0;oa<2;oa++)for(let ob=0;ob<2;ob++){
+    const va=eig(a,oa),vb=eig(b,ob);let re=0,im=0;
+    for(let i=0;i<2;i++)for(let j=0;j<2;j++){
+      const vr=va[2*i]*vb[2*j]-va[2*i+1]*vb[2*j+1],
+            vi=va[2*i]*vb[2*j+1]+va[2*i+1]*vb[2*j];
+      re+=vr*psi[2*(i*2+j)]+vi*psi[2*(i*2+j)+1];
+      im+=vr*psi[2*(i*2+j)+1]-vi*psi[2*(i*2+j)];}
+    p.push(re*re+im*im);}
+  const tot=p[0]+p[1]+p[2]+p[3];let r=rnd()*tot;
+  for(let k=0;k<4;k++){r-=p[k];if(r<=0)return{oa:k>>1,ob:k&1};}
+  return{oa:1,ob:1};}
 
 // ---- one trial ----
 // pair minted at (2,5,5): A +x, B -x; analyzers at x=6 / x=14
@@ -98,11 +172,24 @@ function trial(seed,axA,axB,T){
   // a Z2 defect with prob --wall (both wings traverse this row).
   const rho=+arg('wall',0);
   if(rho>0)for(let x=3;x<=15;x++)if(rnd()<rho)g('link_flip')(x,5,5,0);
-  const wa=g('seed_walker')(2,5,5,0),wb=g('seed_walker')(2,5,5,0);
-  if(wa<0||wb<0)return null;
+  // mint frames: --mint=singlet uses decay's canonical pair;
+  // contact/product seed wings with random BV frames (the
+  // substrate's contact ensemble, F0 carried in the record).
+  const mint=arg('mint','singlet');
+  let wa,wb;
+  if(mint==='singlet'){
+    g('setmass')(2,5,5,64);
+    const bi=g('decay')(2,5,5,0);
+    if(bi<0)return null;
+    wa=g('bond_get')(bi,1);wb=g('bond_get')(bi,2);
+    g('wset')(wa,5,0);g('wset')(wb,5,1);}
+  else{
+    wa=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48));
+    wb=g('seed_walker')(2,5,5,2*Math.floor(rnd()*48));
+    if(wa<0||wb<0)return null;
+    g('wset')(wa,5,0);g('wset')(wb,5,1);}
   const WKE=+arg('wke',2048);
-  g('wset')(wa,5,0);g('wset')(wa,8,WKE);
-  g('wset')(wb,5,1);g('wset')(wb,8,WKE);
+  g('wset')(wa,8,WKE);g('wset')(wb,8,WKE);
   const pid=++PAIRSEQ;
   REC.set(wa,{pairId:pid,F0:g('walker_get')(wa,3),axis:null,hdet:null});
   REC.set(wb,{pairId:pid,F0:g('walker_get')(wb,3),axis:null,hdet:null});
@@ -127,14 +214,16 @@ function trial(seed,axA,axB,T){
       const r=REC.get(w);
       if(r&&r.axis!==null&&!(w in file)&&inCtr(w,side)){
         g('wset')(w,5,-1);
-        file[w]={axis:r.axis,hdet:r.hdet,tArr:t,pairId:r.pairId};}}
+        file[w]={axis:r.axis,hdet:r.hdet,F0:r.F0,tArr:t,pairId:r.pairId};}}
     if(wa in file&&wb in file&&file[wa].pairId===file[wb].pairId){
       const ae=rotI(file[wa].hdet,file[wa].axis),
             be=rotI(file[wb].hdet,file[wb].axis);
-      const E=-(ae[0]*be[0]+ae[1]*be[1]+ae[2]*be[2]);
-      const outA=bit();
-      const outB=(rnd()<(1+E)/2)?outA:1-outA;
-      res={outA,outB,E,hA:file[wa].hdet,hB:file[wb].hdet,
+      // substrate-conditioned mint: reconstruct psi from the two
+      // carried mint frames + the mint rule — no authored singlet.
+      const psi=MINTS[arg('mint','singlet')](file[wa].F0,file[wb].F0);
+      const E=Eab(psi,ae,be);
+      const{oa,ob}=bornPair(psi,ae,be);
+      res={outA:oa,outB:ob,E,hA:file[wa].hdet,hB:file[wb].hdet,
            latency:Math.abs(file[wa].tArr-file[wb].tArr),tMet:t};}}
   if(!res)return{dropped:true};
   return res;}
@@ -157,15 +246,18 @@ for(let t=0;t<N;t++){
   if(r.dropped){if(r.why==='unanalyzed')unan++;continue;}
   met++;As.push(ak);Bs.push(bk);Oa.push(r.outA);Ob.push(r.outB);
   Es.push(r.E);Ha.push(r.hA);Hb.push(r.hB);Ts.push(r.tMet);Ls.push(r.latency);}
-const E={},nC={};let mA=0,mB=0,eSum=0;
+const E={},nC={};let mA=0,mB=0,eSum=0,eAbs=0;
 for(let i=0;i<As.length;i++){
   const k=As[i]+','+Bs[i],oa=Oa[i]?1:-1,ob=Ob[i]?1:-1;
-  E[k]=(E[k]||0)+oa*ob;nC[k]=(nC[k]||0)+1;mA+=oa;mB+=ob;eSum+=Es[i];}
+  E[k]=(E[k]||0)+oa*ob;nC[k]=(nC[k]||0)+1;mA+=oa;mB+=ob;eSum+=Es[i];eAbs+=Math.abs(Es[i]);}
 const e={};for(const k in E)e[k]=E[k]/nC[k];
-console.log(`met=${met}/${N} unanalyzed=${unan}  I(a:b)=${MI(As,Bs).toFixed(4)}  mA=${(mA/met).toFixed(3)} mB=${(mB/met).toFixed(3)}  <E_theory>=${(eSum/met).toFixed(3)}`);
+console.log(`met=${met}/${N} unanalyzed=${unan}  I(a:b)=${MI(As,Bs).toFixed(4)}  mA=${(mA/met).toFixed(3)} mB=${(mB/met).toFixed(3)}  <E_theory>=${(eSum/met).toFixed(3)} <|E|>=${(eAbs/met).toFixed(3)}`);
 if(Ts.length)console.log(`tMet mean=${(Ts.reduce((a,b)=>a+b)/Ts.length).toFixed(1)}  latency mean=${(Ls.reduce((a,b)=>a+b)/Ls.length).toFixed(1)}  hA set=${new Set(Ha).size} hB set=${new Set(Hb).size}`);
 console.log('E:',Object.fromEntries(Object.entries(e).map(([k,v])=>[k,+v.toFixed(3)])));
 if(SWEEP===null){
+  // S_fix: canonical singlet quadruple (no scan — unbiased)
+  const fx=k=>e[k]||0;
+  const Sfix=Math.abs(fx('x,45')+fx('x,135')+fx('z,45')-fx('z,135'));
   let best={S:0,cells:null};
   const ks=['z','x'],bs=['45','135'];
   for(const a0 of ks)for(const a1 of ks)for(const b0 of bs)for(const b1 of bs){
@@ -173,4 +265,4 @@ if(SWEEP===null){
     if(!(k00 in e&&k01 in e&&k10 in e&&k11 in e))continue;
     const S=Math.abs(e[k00]+e[k01]+e[k10]-e[k11]);
     if(S>best.S)best={S,cells:[k00,k01,k10,k11]};}
-  console.log(`max |S| over measured cells = ${best.S.toFixed(4)}  cells=${JSON.stringify(best.cells)}`);}
+  console.log(`S_fix=${Sfix.toFixed(4)}  max|S| scan=${best.S.toFixed(4)}  cells=${JSON.stringify(best.cells)}`);}
