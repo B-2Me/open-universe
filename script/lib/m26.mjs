@@ -103,6 +103,18 @@ export function nodeOff(q) {
 // 1000 ticks at 128^3 after NodeState grew to 568B). Always init
 // through this.
 export function initM26(q, w, h, d) {
+  // moore26_init FLOORS each dim to a power of 2 >= 8 — init(24) silently
+  // runs 16^3, init(33) 16^3, init(36) 32^3 — while the harness's own
+  // idx(x,y,z)=x+w*y+w*h*z map then reads a scrambled layout and any
+  // coord >= the floored dim writes OUT OF BOUNDS (the setters have NO
+  // bounds check — parity check only). halobind v1/v2, break-ledger and
+  // binddefect all measured phantom cells this way. Refuse non-pow2.
+  const pw2 = v => v >= 8 && (v & (v - 1)) === 0;
+  if (!pw2(w) || !pw2(h) || !pw2(d)) {
+    const f = v => { let p = 8; while (p * 2 <= v) p *= 2; return p; };
+    console.error(`init ${w}x${h}x${d} refused — moore26 requires power-of-2 dims >= 8; engine would floor to ${f(w)}x${f(h)}x${f(d)} and every coord/index >= that silently corrupts`);
+    process.exit(1);
+  }
   q._moore26_init(w, h, d);
   if (!q._moore26_grid_ready()) {
     console.error(`init ${w}x${h}x${d} FAILED — NodeState*2 buffers exceed the wasm heap (max ~64^3 at 568B/node)`);

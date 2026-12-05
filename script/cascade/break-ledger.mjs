@@ -21,7 +21,7 @@ import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 const M = await loadM26();
 const OFF = nodeOff(M);
-const N = 36;
+const N = 32;
 const idx = (x, y, z) => x + y * N + z * N * N;
 const nb = M._moore26_node_size();
 const U16 = () => new Uint16Array(M.wasmMemory.buffer);

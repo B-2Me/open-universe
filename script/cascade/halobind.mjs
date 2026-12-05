@@ -30,7 +30,7 @@ import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 const q = await loadM26();
 const OFF = nodeOff(q);
-const N = 33, FEEDT = +arg('feed', 200), RELAX = +arg('relax', 200);
+const N = 32, FEEDT = +arg('feed', 200), RELAX = +arg('relax', 200);
 const FLUX = +arg('flux', 1.0);
 const SHELL = 3, LO = SHELL, HI = N - 1 - SHELL;
 const idx = (x, y, z) => x + y * N + z * N * N;
