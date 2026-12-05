@@ -48,6 +48,9 @@ function seed(arm) {
   q._moore26_momentum_set(255);
   q._moore26_mode_ledger_set(1);
   q._moore26_openbox_set(SHELL);
+  const HF = +arg('heatflow', 0);
+  if (HF) q._moore26_heat_flow_set(HF);   // Laplacian conduction —
+  // exactly conserved; lets parked cancellation heat reach the shell
   for (const k of ARMS[arm].knots)  q._moore26_mass_set(...k, 512);   // line~32 < nu: absorbable
   for (const e of ARMS[arm].feed)   q._moore26_mass_set(...e, 512);   // emitter mass
 }
@@ -69,7 +72,7 @@ function ledger() {
         L.w += u16[(b + OFF.winding + 2 * c) >> 1];
         L.mf += u16[(b + OFF.massFlight + 2 * c) >> 1];
         L.pk += u8[b + OFF.packet + c] * u8[b + OFF.packetNu + c];
-        L.inc += u8[b + OFF.incip + c] * (u8[b + OFF.incipNu + c] & 0x7f);
+        L.inc += u8[b + OFF.incip + c] * (arg('ml', '1') === '1' ? u8[b + OFF.incipNu + c] : (u8[b + OFF.incipNu + c] & 0x7f));
       }
     }
   L.E = L.m + L.w + L.mf + L.pk + L.inc;
@@ -79,7 +82,7 @@ function ledger() {
 const F = l => `m=${l.m} w=${l.w} h=${l.h} mf=${l.mf} pk=${l.pk} inc=${l.inc} E=${l.E}`;
 
 const R = {};
-for (const arm of ['vacA', 'vacBn', 'vacBf', 'vac2', 'vac2f', 'isoA', 'isoBn', 'isoBf', 'near', 'far']) {
+for (const arm of arg('arms', 'vacA,vacBn,vacBf,vac2,vac2f,isoA,isoBn,isoBf,near,far').split(',')) {
   seed(arm);
   for (let t = 1; t <= TICKS; t++) {
     feed(arm);
@@ -89,15 +92,20 @@ for (const arm of ['vacA', 'vacBn', 'vacBf', 'vac2', 'vac2f', 'isoA', 'isoBn', '
   R[arm] = ledger();
 }
 console.log('\n=== halo verdicts — grown structure net of vacuum wear floor ===');
-// per-knot grown increment: arm E minus matched vacuum background,
-// minus the seeded knot+emitter mass (same seeds every arm)
 const KNOT = 512;   // emitter mass already sits in the vac floors
-const haloA  = R.isoA.E  - R.vacA.E  - KNOT;
-const haloBn = R.isoBn.E - R.vacBn.E - KNOT;
-const haloBf = R.isoBf.E - R.vacBf.E - KNOT;
-const haloNear = R.near.E - R.vac2.E - 2 * KNOT;
-const haloFar  = R.far.E  - R.vac2f.E - 2 * KNOT;
-console.log(`grown increment: A=${haloA} Bn=${haloBn} Bf=${haloBf} near=${haloNear} far=${haloFar}`);
-console.log(`near defect: ${haloNear} - (${haloA}+${haloBn}) = ${haloNear - haloA - haloBn}`);
-console.log(`far  defect: ${haloFar} - (${haloA}+${haloBf}) = ${haloFar - haloA - haloBf}`);
-console.log('Δ<0 = overlap sheds grown structure (halo cancellation); Δ>=0 = additive/costly');
+const has = (...a) => a.every(k => R[k]);
+if (has('isoA', 'isoBn', 'isoBf', 'near', 'far', 'vacA', 'vacBn', 'vacBf', 'vac2', 'vac2f')) {
+  const haloA  = R.isoA.E  - R.vacA.E  - KNOT;
+  const haloBn = R.isoBn.E - R.vacBn.E - KNOT;
+  const haloBf = R.isoBf.E - R.vacBf.E - KNOT;
+  const haloNear = R.near.E - R.vac2.E - 2 * KNOT;
+  const haloFar  = R.far.E  - R.vac2f.E - 2 * KNOT;
+  console.log(`grown increment: A=${haloA} Bn=${haloBn} Bf=${haloBf} near=${haloNear} far=${haloFar}`);
+  console.log(`near defect: ${haloNear} - (${haloA}+${haloBn}) = ${haloNear - haloA - haloBn}`);
+  console.log(`far  defect: ${haloFar} - (${haloA}+${haloBf}) = ${haloFar - haloA - haloBf}`);
+  console.log('Δ<0 = overlap sheds grown structure (halo cancellation); Δ>=0 = additive/costly');
+}
+for (const arm of Object.keys(R)) {
+  const L = R[arm];
+  console.log(`  ${arm.padEnd(5)} FINAL ${F(L)}  exp=[${L.exp}]`);
+}
