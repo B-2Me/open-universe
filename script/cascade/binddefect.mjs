@@ -44,12 +44,12 @@ function lump(cx, cy, bp) {  // 2x2 wound lump on even cells, z=12
     if (bp) q._moore26_bondpar_set(x, y, 12, bp);
   }
 }
-function beam() {  // weak sustained vice toward contact (hop attempts
-  const p = q._moore26_state_pointer(), u16 = U16();   // fire the arm law)
+function beam() {  // weak sustained vice along the (1,-1,0) contact
+  const p = q._moore26_state_pointer(), u16 = U16();   // edge = pair 4
   for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
     for (let x = LO; x <= HI; x++)
       if (u16[(p + idx(x, y, z) * nb + OFF.mass) >> 1] >= 200)
-        q._moore26_momentum_at_set(x, y, z, 0, x < 11 ? 4000 : -4000);
+        q._moore26_momentum_at_set(x, y, z, 4, x < 11 ? 4000 : -4000);
 }
 function ledger() {
   const p = q._moore26_state_pointer(), u16 = U16(), u8 = U8();
@@ -93,7 +93,8 @@ function trial(arm) {
   q._moore26_mode_ledger_set(1);
   q._moore26_openbox_set(SHELL);
   const bpA = arm === 'bare' ? 0 : 1, bpB = arm === 'opp' ? -1 : bpA;
-  lump(8, 8, bpA); lump(11, 8, bpB);             // face-adjacent: (10,8)/(10,10) touch (11,8)/(11,10)
+  lump(8, 8, bpA); lump(11, 9, bpB);             // both EVEN parity:
+  // (10,10)<->(11,9) and (10,8)<->(11,9) are <110> edge contacts
   console.log(`\n=== arm=${arm}  bp=(${bpA},${bpB})  beam cut@${CUT} pert@${PERT} ===`);
   for (let t = 1; t <= TICKS; t++) {
     if (t <= CUT) beam();
@@ -107,12 +108,13 @@ function trial(arm) {
     }
     if (t === CUT || t === PERT || t % 100 === 0) {
       const L = ledger();
+      if (t === CUT) L0ref = L;                   // baseline at beam-cut
       console.log(`  t=${String(t).padStart(3)}  ${F(L)}  exp=[${L.exp}]  clamps[M${L.clampM} H${L.clampH} P${L.clampP} sat${L.sat}] sep=${sep()} ev9=${q._moore26_events(9)} ev76=${q._moore26_events(76)}`);
     }
   }
   const L0 = L0ref, L1 = ledger();
   const resid = {
-    mass: L0.mass - L1.mass - (L1.exp[1] - L0.exp[1]),
+    mass: (L0.mass + L0.mfly) - (L1.mass + L1.mfly) - (L1.exp[1] - L0.exp[1]),
     wind: L0.wind - L1.wind,
     heat: L0.heat - L1.heat - (L1.exp[2] - L0.exp[2]),
     pknu: L0.pknu - L1.pknu - (L1.exp[0] - L0.exp[0]),
