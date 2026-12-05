@@ -104,7 +104,7 @@ function trial(arm) {
       for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
         for (let x = LO; x <= HI; x++)
           if (u16[(p + idx(x, y, z) * nb + OFF.mass) >> 1] >= 200)
-            q._moore26_momentum_at_set(x, y, z, 0, 3200);
+            q._moore26_momentum_at_set(x, y, z, 3, 3200);
     }
     if (t === CUT || t === PERT || t % 100 === 0) {
       const L = ledger();
@@ -113,6 +113,15 @@ function trial(arm) {
     }
   }
   const L0 = L0ref, L1 = ledger();
+  {  // post-run cell map: real co-location vs divider crossing
+    const p = q._moore26_state_pointer(), u16 = U16(), cells = [];
+    for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+      for (let x = LO; x <= HI; x++) {
+        const m = u16[(p + idx(x, y, z) * nb + OFF.mass) >> 1];
+        if (m >= 200) cells.push(`(${x},${y},${z})m${m}bp${q._moore26_bondpar_get(x, y, z)}`);
+      }
+    console.log('  cells: ' + cells.join(' '));
+  }
   const resid = {
     mass: (L0.mass + L0.mfly) - (L1.mass + L1.mfly) - (L1.exp[1] - L0.exp[1]),
     wind: L0.wind - L1.wind,

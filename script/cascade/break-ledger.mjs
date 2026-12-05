@@ -21,7 +21,7 @@ import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 const M = await loadM26();
 const OFF = nodeOff(M);
-const N = 32;
+const N = 36;
 const idx = (x, y, z) => x + y * N + z * N * N;
 const nb = M._moore26_node_size();
 const U16 = () => new Uint16Array(M.wasmMemory.buffer);
@@ -55,9 +55,9 @@ function trial(L, parity, ctrl) {
   M._moore26_string_set(ctrl ? 0 : 32);
   M._moore26_slack_set(2);
   M._moore26_openbox_set(3);
-  const sh = parity === 'even' ? 1 : 0;
-  const A = [13 + sh, 16, 16], B = [14 + L + sh, 17 + L, 16];
-  const fil = Array.from({ length: L }, (_, k) => [14 + k + sh, 17 + k, 16]);
+  const sh = parity === 'odd' ? 1 : 0;   // base fixture is even-parity
+  const A = [4 + sh, 4, 16], B = [5 + L + sh, 5 + L, 16];
+  const fil = Array.from({ length: L }, (_, k) => [5 + k + sh, 5 + k, 16]);
   for (const [x, y, z] of fil) {
     M._moore26_winding_set(x, y, z, 6, 128);
     M._moore26_winding_set(x, y, z, 7, 128);
