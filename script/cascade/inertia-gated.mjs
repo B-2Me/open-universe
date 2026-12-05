@@ -109,6 +109,9 @@ function trial(tag, kind) {
   initM26(q, N, N, N);
   q._moore26_vac_rate_set(0);
   q._moore26_momentum_set(255);
+  const BS = +arg('bondshare', 0);
+  if (BS) q._moore26_bond_share_set(BS);   // impulse equilibrates
+  // through committed conduits — candidate advection mechanism
   q._moore26_mode_ledger_set(1);
   q._moore26_lens_set(1);
   q._moore26_wellmode_set(1, 512);

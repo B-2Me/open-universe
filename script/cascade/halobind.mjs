@@ -51,6 +51,8 @@ function seed(arm) {
   const HF = +arg('heatflow', 0);
   if (HF) q._moore26_heat_flow_set(HF);   // Laplacian conduction —
   // exactly conserved; lets parked cancellation heat reach the shell
+  if (+arg('wearsplit', 0)) q._moore26_wearsplit_set(1); // honest nu/2
+  // deposit — legacy 0 double-books wear (2x mint per caught quantum)
   for (const k of ARMS[arm].knots)  q._moore26_mass_set(...k, 512);   // line~32 < nu: absorbable
   for (const e of ARMS[arm].feed)   q._moore26_mass_set(...e, 512);   // emitter mass
 }
