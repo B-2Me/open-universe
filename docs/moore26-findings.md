@@ -1895,7 +1895,7 @@ normal-directed wave pressure (P ∝ fluxV^2 pushing along the
 face normal, even in field sign) — the linear qFieldReact
 coupling time-averages to zero under symmetric drive.
 
-## fluxcasimir3 — quadratic wave press: a real boundary-shaped force, Casimir sign confirmed
+## fluxcasimir3 — quadratic wave press: spectral-gradient force, Casimir sign in both directions
 
 New coupling `qWavePress` (moore26.c, ev83): the committed
 conduit's strain energy |fluxV|^2 pushes each touching odd cell
@@ -1913,137 +1913,43 @@ interior link (pushes -y), so plate momentum decouples the two
 sides' energy densities directly. Maintained bath at both far
 ends; plates m=30000 accumulate the press as signed momentum.
 
-Results (amp=1500, wp=15, 200 measurement ticks):
+### Audit history (three rounds, all catches verified + fixed)
 
-sine bath T0=96:             white-noise bath:
-  L  u_in/out inA  inB        L  u_in/out inA  inB
-   6  0.709   -18  +21         6  0.475  +139 +375
-  10  1.042   -18  -99        10  0.466  +134  +43
-  14  0.871   -18  +12        14  0.427  +131 +162
-  18  0.623   -18  +48        18  0.399  +132 +113
+* **Driven-end pollution**: the exterior energy average included
+  wire[0]/wire[39], force-held at fluxV=+-AMP every tick —
+  u_out inflated 1.52-1.71x, GROWING with L; the white arm's
+  apparent L-trend was entirely this artifact (true unpinned
+  ratio flat ~0.7). Fixed in all three harnesses.
+* **Correlated white bath**: one draw per axis injected at BOTH
+  ends — coherent excitation, not independent baths. Fixed.
+* **Ghost fossils** (the big one): the m=30000 plate HOPS OFF the
+  wire as soon as |p| reaches ~118 (mass_get(PA)=0 by t=50). The
+  vacated cell freezes with one tick's deposit — the "600/-2244
+  plateaus" in early tables were abandoned cells, NOT bleed
+  equilibria (-2244 = 4*561 = one near-peak tick's 3-axis press).
+  ALL pre-load-cell magnitude tables in this campaign are
+  RETRACTED — sign structure survived, magnitudes did not.
+* **Fix = true load cell**: read momentum[0..12] post-tick, zero
+  BOTH buffers via momentum_at_set every tick. The hop gate reads
+  pre-tick grid_current -> pr=0 forever: the plate cannot hop,
+  bleed, or saturate. Per-tick sample = exact impulse/tick.
+* **Mirror symmetry**: PA straddles (i1-1,i1), PB (i2,i2+1) —
+  both read (exterior link, pinned wall) under --side=out;
+  --side=in flips both to (pin, interior). Wall residue agrees
+  across the two plate positions within ~10-15%.
+* **True cavity**: kappa=0.3 leaky-Dirichlet pins at i1,i2 (the
+  original "interior" was a marked span on a continuous wire).
+* **Threshold dead-zone**: t_a=v_a^2>>wp is zero below
+  |v|=2^(wp/2) (=181 at wp15) — plates >~10 links from the bath
+  need amp>=2500 to be in-range.
+* **The right observable** is the across-wall differential
+  F_left = u(i1-1) - u(i1+1), F_right = u(i2+1) - u(i2-1) —
+  exterior vs interior field energy adjacent to each wall, read
+  through the quadratic press on the four gauge faces (the wall
+  link itself piles up ~2-3x boundary residue; neighbor-vs-
+  neighbor cancels it).
 
-* THE FORCE FOLLOWS THE SPECTRAL DIFFERENTIAL: inwardB vs
-  u_in/u_out is monotonic (+375 at 0.475 ... -99 at 1.042) —
-  depleted interior => net INWARD press (attraction); lit
-  interior => net OUTWARD press (repulsion). Genuine Casimir
-  sign structure, not a mechanical artifact: plate A is a
-  fixed-position control and reads constant (-18/+132) while
-  only B's neighborhood changes with L.
-* White bath => systematic attraction at every L, but the
-  interior suppression is L-INDEPENDENT (~0.45 flat) — a
-  constant attractive bias from boundary dilution, not a
-  mode-selective L-law.
-* The selective component rides resonance windows (T0=96 lights
-  L=10 to parity -> inB flips to -99) — discrete 40-link cavity
-  modes, not a continuum power law. Exactly what a lattice
-  Casimir should look like.
-
-Campaign verdict: committed-medium flux/fluxV DOES carry a
-boundary-shaped force with the correct sign structure — the
-first non-null Casimir channel in moore26 (ballistic packets
-were nulls; v1/v2 measured apparatus artifacts). What it does
-NOT produce is a smooth 1/L^n law: the force is real but
-spectrally structured — resonant windows on top of a flat
-attractive floor.
-
-## Harness audit (post-commit review) — three real flags, one corrected conclusion
-
-Walk-through of the flux Casimir harnesses found:
-
-1. DRIVEN-END POLLUTION (material): the exterior energy average
-   included wire[0]/wire[39], force-held at fluxV=+-AMP every
-   tick — u_out inflated 1.52-1.71x, GROWING with L (2 driven
-   links / 27->21 exterior links). The white arm's apparent
-   L-trend (0.475->0.399) was entirely this artifact; the
-   corrected ratio is flat ~0.7 (unpinned). Fixed in all three
-   harnesses (exterior now excludes the driven ends).
-2. CORRELATED WHITE BATH: one draw per axis injected at BOTH
-   ends — perfectly correlated excitation, not independent
-   baths. Now independent draws.
-3. WRONG FORCE ESTIMATOR + REGISTER BLEED: plate momentum
-   integrates the press but BLEEDS (qMomentum recoil-emission on
-   bare -p faces + stall-denial carrier->conduit) — a post-settle
-   slope measures the relaxation, not the force; the register
-   equilibrates at ~600 (force-balance plateau). Readout is now
-   the end-value impulse; magnitudes saturate, sign reads true.
-4. THRESHOLD DEAD-ZONE: t_a=v_a^2>>wp is zero below
-   |v|=2^(wp/2) (=181 at wp15) — plates >~10 links from the bath
-   ends are force-blind at amp<=1500. amp=2500 partially clears.
-5. NO PINS (conceptual): v3 originally had a marked span on a
-   continuous wire — now kappa=0.3 leaky-Dirichlet pins at i1,i2
-   bound a true cavity (u_in/u_out drops to ~0.1-0.15 under
-   white, vs ~0.7 unpinned).
-
-Corrected fluxcasimir3 (kappa=0.3 pins, amp=2500, end-impulse):
-  white bath: inwardA +8..+12, inwardB -4..+112 — consistent
-  attraction on a real suppressed interior (~0.12).
-  T0=96 sine: plate A saturates at the 600 plateau (inward);
-  B's reads ride the EXTERIOR standing-wave pattern (coherent
-  drive => position-dependent antinodes confound the local
-  press) — coherent-drive arms need position-averaged reads.
-
-## fluxcasimir3 src=mid — the repulsive arm: lit cavity pushes plates apart
-
-Interior-only coherent drive (fluxV sine at the two interior
-links adjacent to the pins, exterior dark) isolates the
-mode-occupancy arm without the exterior standing-wave confound:
-
-  L  T0   u_in/u_out  inwardA  inwardB
-  10 32   6.0         -1572    -132
-  10 48   63.4        -2244    -972
-  10 64   16.2        +66*     -1152
-  10 96   10.5        -1452    -1800
-   6 96   5.3         -1200    -1668
-  16 96   23.4        -1476    -1308
-
-* BOTH PLATES REPELLED in 11/12 reads (inward negative
-  -132..-2244) — ~20x larger than the white-bath attraction
-  (+8..+112). The one exception (+66 on A at T0=64): both of A's
-  faces lit nearly equally (JxA=+795 vs JyA=-729) — the local
-  antinode straddled the boundary.
-* FORCE SIGN TRACKS MODE OCCUPANCY: depleted interior =>
-  attract, populated interior => repel — the Casimir sign
-  structure, now demonstrated in BOTH directions.
-* L-dependence on the ENERGY side: u_in/out 5.3->23.4 at fixed
-  T0=96 — longer cavities hold lambda~30 modes (consistent with
-  the fluxcav-modes ridge). Force saturates at the register
-  bleed plateau (~-1300..-2244; JyA pins at -2244) — sign is
-  the robust observable, magnitude is not.
-
-CAMPAIGN VERDICT (final): committed-medium flux/fluxV carries
-a real boundary-shaped force — quadratic wave press on plate
-boundaries. Broadband bath + leaky-Dirichlet cavity => net
-inward (attractive) impulse tracking interior spectral
-suppression. The selective structure is discrete cavity modes
-(resonance windows), not a continuum 1/L^n law — exactly what
-a finite 40-link lattice should produce. Force magnitude
-readouts saturate at the momentum-bleed plateau; next cleaner
-readout is a light plate's drift displacement.
-
-## fluxcasimir3 v3 — load-cell readout: the ghost fossils were vacated cells
-
-Third-round audit catches, all confirmed and fixed:
-
-1. THE PLATE HOPS OFF. mass_get(PA)=0 already at t=50 — the
-   "600/-2244 plateaus" were abandoned cells frozen with one
-   tick's deposit (-2244 = 4*561 = exactly one near-peak tick's
-   3-axis press at T0=48/amp=2500/wp15). NOT a bleed equilibrium.
-2. FIX = true load cell: read momentum[0..12] each tick post-tick
-   then zero BOTH buffers via momentum_at_set. The hop gate reads
-   pre-tick grid_current -> pr=0 forever: the plate cannot hop,
-   bleed, or saturate. Per-tick sample = exact impulse/tick.
-3. MIRROR ASYMMETRY fixed: PA straddles (i1-1,i1), PB (i2,i2+1)
-   — both read (exterior link, pinned wall) under --side=out;
-   --side=in flips both to (pin, interior). Wall residue reads
-   agree across the two plate positions within ~10-15%.
-4. THE RIGHT OBSERVABLE is the across-wall differential:
-   F_left = u(i1-1) - u(i1+1), F_right = u(i2+1) - u(i2-1)
-   — exterior vs interior field energy adjacent to each wall,
-   read through the quadratic press on the four gauge faces.
-   (u(wall) ~2-3x u(ext-adjacent) — leaky pins pile up a
-   boundary layer; neighbor-vs-neighbor cancels it.)
-
-Corrected force table (load-cell, per-tick impulse units):
+### Corrected force table (load-cell, per-tick impulse units)
 
 ends-drive L=10, T0 sweep — force tracks the across-wall
 spectral gradient, strongest where interior is relatively dark:
@@ -2062,15 +1968,7 @@ src=mid L=10 T0=64 (interior lit, u_in/out=20):
   F_left = u(i1-1) - u(i1+1) = 26.9 - 140.0 = -113 REPULSION
   F_right = u(i2+1) - u(i2-1) = 11.3 - 118.7 = -107 REPULSION
 
-FINAL VERDICT (replaces the fossil table): the quadratic wave
-press carries a real spectral-gradient force across cavity
-walls — attractive when the interior spectrum is depleted
-relative to exterior (all ends-drive arms), repulsive when the
-interior is populated (src=mid). Magnitude tracks the LOCAL
-across-wall u difference, which is mode-spectrum-dependent —
-the discrete-mode Casimir structure, honestly measured.
-
-## 1-pin control — white-noise suppression is multiplicative barrier attenuation
+### 1-pin control — white-noise suppression is parallel-barrier attenuation
 
 pins=1 (only wire[i1] clamped; interior span open on the right):
 
@@ -2080,17 +1978,101 @@ pins=1 (only wire[i1] clamped; interior span open on the right):
   14   0.350            0.106
   18   0.337            0.092
 
-Each leaky-Dirichlet wall transmits tau~0.35 under broadband
-noise; TWO walls give exactly tau^2 = 0.12 — the white-bath
-interior suppression is multiplicative single-barrier
-attenuation, NOT cavity-mode selectivity (audit catch #3
-confirmed quantitatively). The white-arm attraction (+30..+52)
-is a real radiation-pressure differential, but its mechanism
-is the barrier shadow.
+The baths drive BOTH ends, so the walls act in PARALLEL: 0 pins
+gives u_in/out ~0.70 (each end contributes ~0.35 after resistive
+decay); 1 pin blocks one bath (~0.06 + 0.35 ~ 0.35); 2 pins
+block both (~0.06 + ~0.06 ~ 0.12). True single-wall energy
+transmission is tau ~ 0.12/0.70 ~ 0.17 — the white-bath interior
+suppression is multiplicative single-barrier attenuation, NOT
+cavity-mode selectivity (audit catch #3 confirmed
+quantitatively). The white-arm attraction (+30..+52) is a real
+radiation-pressure differential, but its mechanism is the
+barrier shadow.
 
 The mode-selective force lives in the coherent-drive arms only:
 at L=10, ends-drive T0=32/64 lights the interior ~3x above the
-white floor (u_in/out ~0.3 vs 0.11) and F collapses toward
-zero proportionally (F_right +30 at T0=64 vs +163 at T0=48) —
-the force tracks the across-wall spectral gradient, which IS
-the discrete-mode physics.
+white floor (u_in/out ~0.3 vs 0.11) and F collapses toward zero
+proportionally (F_right +30 at T0=64 vs +163 at T0=48) — the
+force tracks the across-wall spectral gradient, which IS the
+discrete-mode physics.
+
+### Campaign verdict
+
+Committed-medium flux/fluxV carries a real spectral-gradient
+force across cavity walls — quadratic wave press on plate
+boundaries, the first non-null Casimir channel in moore26
+(ballistic packets were nulls; v1/v2 measured apparatus
+artifacts). Attractive when the interior spectrum is depleted
+relative to exterior (every ends-drive arm), repulsive when the
+interior is populated (src=mid) — correct Casimir sign
+structure in both directions. What it is NOT: a broadband
+1/L^n law — the suppression under white noise is single-barrier
+attenuation in parallel, and selectivity enters only through
+the discrete cavity mode spectrum. Exactly what a finite
+40-link lattice should produce.
+
+## desc[32] closing pass — single-shot Born positivity + persistent-lattice tag aging
+
+Two remaining checks on the desc[32] corridor chapter, both pure-JS.
+
+### desc-swap: 16-projector single-shot clicks + Born positivity audit
+
+Ported the bell-v5-dh-probes 16-outcome Born sampler onto the
+desc[32] counter readout: at each meeting, the full projector
+table P(oA,oD,mz,mx) = <(I+oA*ZA)/2 (I+oD*ZD)/2 (I+mz*H1)/2
+(I+mx*H2)/2> is evaluated and ONE click sampled per trial (240
+trials, seed=2025). `neg` flags any projector coefficient
+p < -1e-9, split by clean vs tag-collided trials.
+
+* **neg = 0 in all 240 trials** — 218 clean AND 22 collided.
+  Q2.8 descriptor truncation stays strictly positive: 8-bit tag
+  collisions dilute S_cond but never push a Born probability
+  negative. The descriptor algebra is a positive operator even
+  under label aliasing.
+* Single-shot S_cond scatters 2.28-3.06 across sectors (n~60
+  clicks each) around the analytic 2.70-2.75 — consistent with
+  ~0.37 sampling noise, no systematic bias.
+
+### desc-age: persistent-lattice tag aging (desc-age.mjs)
+
+Same swap corridor run REPEATEDLY on ONE lattice — no initM26
+reset, no ORACLE.clear; epochs = 4 settings x 8 trials each.
+
+**arm=exit (records consumed at readout, tags self-recycle):**
+the corridor is effectively IMMORTAL — 192 trials / 1501 births
+on one lattice, liveTags return to 0 every epoch, S stays
+2.56-2.83 with no trend, collision rate flat ~5/epoch (within-
+trial collisions only). 8-bit tags suffice indefinitely.
+
+**arm=park (parked records + tags linger):** the corridor dies
+in ~5-6 epochs (~150-200 trials), by a debris cascade not by
+tag exhaustion:
+
+  epoch met/32  liveTags  S_analytic    signature
+  0-2   5-13    165->243  2.83          honest S on met trials
+  3     13      251       3.06 (+neg=1) ABOVE Tsirelson: stale
+                                       herald reads correlate
+                                       records across trials
+  4-5   3-8     252       2.12 -> 0.71  S collapse
+  6-9   0       255       0             all 32 no-bsm; lanes
+                                       clogged, BSM can't fire
+
+* Death mode is DEBRIS GEOMETRY first: stale parked records
+  alias into the lane scans (no-meet drops ~60% from epoch 0),
+  then block the BSM adjacency entirely.
+* Tag-space saturation arrives second (255/255 by epoch 7) but
+  is nearly harmless for S while trials still meet — collided
+  tags only corrupt when the colliding records INTERACT; stale
+  debris never meets the fresh trial. S held a clean 2.83 at
+  ~90% draw collision rate through epoch 2.
+* The corruption signature is ABOVE-Tsirelson S (3.06, epoch 3)
+  + the only neg event in the run — stale-herald reads mix
+  records across conditioning sectors, breaking the no-
+  signaling consistency that bounds S<=2.83.
+
+Answer to the tag-width question: with records exiting, 8-bit
+uncoordinated tags are sufficient FOREVER — the tag space
+self-recycles. With parked debris, the corridor corrupts at
+~100 trials and dies at ~200 — but the killer is lane debris
+(stale records read as live), not tag collisions; widening tags
+to 12/16 bits would not save a debris-clogged corridor.

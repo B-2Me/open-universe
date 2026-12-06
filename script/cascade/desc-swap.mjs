@@ -272,6 +272,27 @@ function trial(thAdeg, thDdeg) {
         const den = oeval(Pi), num = oeval(omul(omul(ZA, ZD), Pi));
         out.sectors[`${mz},${mx}`] = { E: den ? num / den : 0, den };
       }
+      /* ---- single-shot Born click (16-projector sampler, from
+       * bell-v5-dh-probes): P(oA,oD,mz,mx) =
+       * <(I+oA*ZA)/2 (I+oD*ZD)/2 (I+mz*H1)/2 (I+mx*H2)/2> — one
+       * click sampled per trial; neg flags any projector
+       * coefficient < -1e-9 (Q2.8/transport positivity audit). */
+      const probs = []; let neg = false;
+      for (const oa of [1, -1]) for (const od of [1, -1])
+        for (const mz of [1, -1]) for (const mx of [1, -1]) {
+          const P = omul(omul(
+            oadd(oscale(one, 0.5), oscale(ZA, 0.5 * oa)),
+            oadd(oscale(one, 0.5), oscale(ZD, 0.5 * od))),
+            omul(oadd(oscale(one, 0.5), oscale(H1, 0.5 * mz)),
+                 oadd(oscale(one, 0.5), oscale(H2, 0.5 * mx))));
+          const pv = oeval(P); if (pv < -1e-9) neg = true;
+          probs.push([Math.max(0, pv), oa, od, mz, mx]);
+        }
+      const tot = probs.reduce((s, p) => s + p[0], 0);
+      let rr = rnd() * tot, pick = probs[15];
+      for (const p of probs) { rr -= p[0]; if (rr <= 0) { pick = p; break; } }
+      out.click = { oa: pick[1], od: pick[2], mz: pick[3], mx: pick[4] };
+      out.neg = neg;
       return out;
     }
   }
@@ -299,16 +320,26 @@ const TRIALS = +arg('trials', 20), BSM = +arg('bsm', 1);
 const SETTINGS = [[0, 45], [0, 135], [90, 45], [90, 135]];
 console.log(`=== desc-swap: heralded swap on desc[32], bsm=${BSM}, trials=${TRIALS} ===`);
 const cells = {}, secCells = { '1,1': {}, '1,-1': {}, '-1,1': {}, '-1,-1': {} };
-const stats = { met: 0, drop: {}, imWarn: 0, collis: 0 };
+// single-shot click cells: [setting][sector] -> sum(oa*od), count
+const ssCells = {}, ssCnt = {};
+const stats = { met: 0, drop: {}, imWarn: 0, collis: 0, negClean: 0, negCollis: 0, clean: 0, collided: 0 };
 for (const [a, d] of SETTINGS) {
   let Eu = 0, n = 0; const Es = {};
   for (let i = 0; i < TRIALS; i++) {
     const r = trial(a, d);
     if (r.drop) { stats.drop[r.drop] = (stats.drop[r.drop] || 0) + 1; continue; }
     stats.imWarn += r.imWarn; stats.collis += r.collis; stats.met++;
+    if (r.collis > 0) stats.collided++; else stats.clean++;
+    if (r.neg) { if (r.collis > 0) stats.negCollis++; else stats.negClean++; }
     Eu += r.uncond; n++;
     if (r.sectors) for (const k in r.sectors)
       (Es[k] = Es[k] || []).push(r.sectors[k].E);
+    if (r.click) {
+      const sk = `${a},${d}`, hk = `${r.click.mz},${r.click.mx}`;
+      ssCells[sk] = ssCells[sk] || {}; ssCnt[sk] = ssCnt[sk] || {};
+      ssCells[sk][hk] = (ssCells[sk][hk] || 0) + r.click.oa * r.click.od;
+      ssCnt[sk][hk] = (ssCnt[sk][hk] || 0) + 1;
+    }
   }
   cells[`${a},${d}`] = n ? Eu / n : 0;
   for (const k in Es) secCells[k][`${a},${d}`] = Es[k].reduce((x, y) => x + y, 0) / Es[k].length;
@@ -320,7 +351,19 @@ if (BSM) {
   for (const k in secCells) {
     const [mz, mx] = k.split(',').map(Number), c = secCells[k];
     const S = Math.abs(mz * ((c['0,45'] || 0) - (c['0,135'] || 0)) + mx * ((c['90,45'] || 0) + (c['90,135'] || 0)));
-    console.log(`  sector(${k}) S_cond = ${S.toFixed(4)}`);
+    console.log(`  sector(${k}) S_cond = ${S.toFixed(4)}  (analytic)`);
+  }
+  // single-shot sector E + CHSH from sampled clicks
+  const ssE = {};
+  for (const sk in ssCells) for (const hk in ssCells[sk]) {
+    ssE[hk] = ssE[hk] || {};
+    ssE[hk][sk] = ssCells[sk][hk] / ssCnt[sk][hk];
+  }
+  for (const k of ['1,1', '1,-1', '-1,1', '-1,-1']) {
+    const c = ssE[k] || {}, [mz, mx] = k.split(',').map(Number);
+    const S = Math.abs(mz * ((c['0,45'] || 0) - (c['0,135'] || 0)) + mx * ((c['90,45'] || 0) + (c['90,135'] || 0)));
+    const n = Object.keys(c).reduce((s, sk) => s + (ssCnt[sk][k] || 0), 0);
+    console.log(`  sector(${k}) S_cond = ${S.toFixed(4)}  (single-shot, n=${n} clicks)`);
   }
 }
-console.log(`met=${stats.met} drops=${JSON.stringify(stats.drop)} collisions=${stats.collis} imWarn=${stats.imWarn} heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
+console.log(`met=${stats.met} clean=${stats.clean} collided=${stats.collided} negClean=${stats.negClean} negCollis=${stats.negCollis} drops=${JSON.stringify(stats.drop)} collisions=${stats.collis} imWarn=${stats.imWarn} heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
