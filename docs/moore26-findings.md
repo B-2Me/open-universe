@@ -1686,3 +1686,31 @@ conduit injection following each tracked cell):
   real dispersion, partly a tracker artifact now FIXED: trackOdd's
   nearest-id map let two adjacent live cells claim the same id,
   silently dropping cells (greedy unique matching added).
+
+## desc-bell — DH Bell corridor live on desc[32] (S=2.8281 clean; birthday floor measured)
+
+desc-bell.mjs: full Deutsch-Hayden {Z,X} descriptors packed into
+NodeState.desc[32] — 2B header + 6B tag dictionary + 8x3B monomial
+slots (12-bit signed Q2.8 real amplitude + 12-bit Pauli word, 6
+dict slots x 2b). Real coefficients suffice: {Z,X} is a closed
+subsystem under RY/CNOT/HAD (Y never feeds back). All descriptor
+state lives ONLY in cell bytes — every gate is desc_get ->
+transform -> desc_set.
+
+Corridor: pair minted on carrier lane (x-y=-1, z=16) s=29/31,
+kicked -/+p (saturated march, ~1 odd hop/tick). Benches at s=23/37
+edge-adjacent staging cells: detector records are CREATED at the
+bench event (mass+desc+kick in one step) — a pre-parked mass next
+to a conveyor gets dragged by junction coupling before the carrier
+arrives (measured: parked detector marched 1 hop/tick un-kicked).
+Detectors ride lanes (+1,16) and (0,15) — they pass edge-adjacent
+in different z-planes, meeting ~4 ticks after benches with no
+head-on cell merge.
+
+* 240/240 meetings across quiescent chunks, zero drops.
+* Clean trials: E = +-0.7070 exactly -> S = 2.8281 = the Q2.8
+  Tsirelson floor, matching bell-v5-dh-probes --quant=256.
+* Uncoordinated 8-bit birth tags: 9/240 trials collided (oracle
+  audit; records meet by tag VALUE so a collision silently
+  conflates qubits), diluting S to 2.781 — the measured birthday
+  floor at 4 tags/trial.
