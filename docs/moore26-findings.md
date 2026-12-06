@@ -2019,3 +2019,53 @@ suppression. The selective structure is discrete cavity modes
 a finite 40-link lattice should produce. Force magnitude
 readouts saturate at the momentum-bleed plateau; next cleaner
 readout is a light plate's drift displacement.
+
+## fluxcasimir3 v3 — load-cell readout: the ghost fossils were vacated cells
+
+Third-round audit catches, all confirmed and fixed:
+
+1. THE PLATE HOPS OFF. mass_get(PA)=0 already at t=50 — the
+   "600/-2244 plateaus" were abandoned cells frozen with one
+   tick's deposit (-2244 = 4*561 = exactly one near-peak tick's
+   3-axis press at T0=48/amp=2500/wp15). NOT a bleed equilibrium.
+2. FIX = true load cell: read momentum[0..12] each tick post-tick
+   then zero BOTH buffers via momentum_at_set. The hop gate reads
+   pre-tick grid_current -> pr=0 forever: the plate cannot hop,
+   bleed, or saturate. Per-tick sample = exact impulse/tick.
+3. MIRROR ASYMMETRY fixed: PA straddles (i1-1,i1), PB (i2,i2+1)
+   — both read (exterior link, pinned wall) under --side=out;
+   --side=in flips both to (pin, interior). Wall residue reads
+   agree across the two plate positions within ~10-15%.
+4. THE RIGHT OBSERVABLE is the across-wall differential:
+   F_left = u(i1-1) - u(i1+1), F_right = u(i2+1) - u(i2-1)
+   — exterior vs interior field energy adjacent to each wall,
+   read through the quadratic press on the four gauge faces.
+   (u(wall) ~2-3x u(ext-adjacent) — leaky pins pile up a
+   boundary layer; neighbor-vs-neighbor cancels it.)
+
+Corrected force table (load-cell, per-tick impulse units):
+
+ends-drive L=10, T0 sweep — force tracks the across-wall
+spectral gradient, strongest where interior is relatively dark:
+  T0   u_in/out  F_left  F_right
+  32   ~0.3      +101    +80
+  48   0.10      +198    +163
+  64   ~0.3      +154    +30
+  96   0.06      +91     +63
+  white ~0.11    +52*    +30*   (*L=6)
+
+  -> attraction at EVERY ends-drive arm (never flips: the bath
+     energizes exterior links harder than the leaky pins let the
+     interior fill), magnitude varying ~6x with drive spectrum.
+
+src=mid L=10 T0=64 (interior lit, u_in/out=20):
+  F_left = u(i1-1) - u(i1+1) = 26.9 - 140.0 = -113 REPULSION
+  F_right = u(i2+1) - u(i2-1) = 11.3 - 118.7 = -107 REPULSION
+
+FINAL VERDICT (replaces the fossil table): the quadratic wave
+press carries a real spectral-gradient force across cavity
+walls — attractive when the interior spectrum is depleted
+relative to exterior (all ends-drive arms), repulsive when the
+interior is populated (src=mid). Magnitude tracks the LOCAL
+across-wall u difference, which is mode-spectrum-dependent —
+the discrete-mode Casimir structure, honestly measured.
