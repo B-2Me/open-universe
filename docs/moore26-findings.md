@@ -2069,3 +2069,28 @@ relative to exterior (all ends-drive arms), repulsive when the
 interior is populated (src=mid). Magnitude tracks the LOCAL
 across-wall u difference, which is mode-spectrum-dependent —
 the discrete-mode Casimir structure, honestly measured.
+
+## 1-pin control — white-noise suppression is multiplicative barrier attenuation
+
+pins=1 (only wire[i1] clamped; interior span open on the right):
+
+  L    u_in/out 1-pin   u_in/out 2-pin
+  6    0.346            0.126
+  10   0.353            0.116
+  14   0.350            0.106
+  18   0.337            0.092
+
+Each leaky-Dirichlet wall transmits tau~0.35 under broadband
+noise; TWO walls give exactly tau^2 = 0.12 — the white-bath
+interior suppression is multiplicative single-barrier
+attenuation, NOT cavity-mode selectivity (audit catch #3
+confirmed quantitatively). The white-arm attraction (+30..+52)
+is a real radiation-pressure differential, but its mechanism
+is the barrier shadow.
+
+The mode-selective force lives in the coherent-drive arms only:
+at L=10, ends-drive T0=32/64 lights the interior ~3x above the
+white floor (u_in/out ~0.3 vs 0.11) and F collapses toward
+zero proportionally (F_right +30 at T0=64 vs +163 at T0=48) —
+the force tracks the across-wall spectral gradient, which IS
+the discrete-mode physics.
