@@ -57,7 +57,8 @@ function run(L) {
   const PA = [wire[I1][0] + 1, wire[I1][1], 16];   /* +x face of link i1 */
   const PB = [wire[i2][0] + 1, wire[i2][1], 16];
   const interior = wire.slice(I1 + 1, i2);         /* strictly between plates */
-  const exterior = wire.slice(0, I1).concat(wire.slice(i2 + 1));
+  const exterior = wire.slice(1, I1).concat(wire.slice(i2 + 1, WLEN - 1));
+                                          /* excl. driven end links */
   initM26(q, W, W, W);
   q._moore26_vac_pol_set(VS);
   q._moore26_field_react_set(RX);

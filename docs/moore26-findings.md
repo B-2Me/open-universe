@@ -1945,3 +1945,39 @@ were nulls; v1/v2 measured apparatus artifacts). What it does
 NOT produce is a smooth 1/L^n law: the force is real but
 spectrally structured — resonant windows on top of a flat
 attractive floor.
+
+## Harness audit (post-commit review) — three real flags, one corrected conclusion
+
+Walk-through of the flux Casimir harnesses found:
+
+1. DRIVEN-END POLLUTION (material): the exterior energy average
+   included wire[0]/wire[39], force-held at fluxV=+-AMP every
+   tick — u_out inflated 1.52-1.71x, GROWING with L (2 driven
+   links / 27->21 exterior links). The white arm's apparent
+   L-trend (0.475->0.399) was entirely this artifact; the
+   corrected ratio is flat ~0.7 (unpinned). Fixed in all three
+   harnesses (exterior now excludes the driven ends).
+2. CORRELATED WHITE BATH: one draw per axis injected at BOTH
+   ends — perfectly correlated excitation, not independent
+   baths. Now independent draws.
+3. WRONG FORCE ESTIMATOR + REGISTER BLEED: plate momentum
+   integrates the press but BLEEDS (qMomentum recoil-emission on
+   bare -p faces + stall-denial carrier->conduit) — a post-settle
+   slope measures the relaxation, not the force; the register
+   equilibrates at ~600 (force-balance plateau). Readout is now
+   the end-value impulse; magnitudes saturate, sign reads true.
+4. THRESHOLD DEAD-ZONE: t_a=v_a^2>>wp is zero below
+   |v|=2^(wp/2) (=181 at wp15) — plates >~10 links from the bath
+   ends are force-blind at amp<=1500. amp=2500 partially clears.
+5. NO PINS (conceptual): v3 originally had a marked span on a
+   continuous wire — now kappa=0.3 leaky-Dirichlet pins at i1,i2
+   bound a true cavity (u_in/u_out drops to ~0.1-0.15 under
+   white, vs ~0.7 unpinned).
+
+Corrected fluxcasimir3 (kappa=0.3 pins, amp=2500, end-impulse):
+  white bath: inwardA +8..+12, inwardB -4..+112 — consistent
+  attraction on a real suppressed interior (~0.12).
+  T0=96 sine: plate A saturates at the 600 plateau (inward);
+  B's reads ride the EXTERIOR standing-wave pattern (coherent
+  drive => position-dependent antinodes confound the local
+  press) — coherent-drive arms need position-averaged reads.

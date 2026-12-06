@@ -18,7 +18,10 @@ for (const L of [4,6,8,10,12,16,20]) {
     for(const c of wire){q._moore26_winding_set(...c,6,64);q._moore26_winding_set(...c,7,64);}
     const i1=12,i2=i1+L,KAP=0.3,AMP=400;
     let rs=rs0;const rnd=()=>{rs^=rs<<13;rs^=rs>>>17;rs^=rs<<5;return (rs>>>0)/4294967296;};
-    const interior=wire.slice(i1+1,i2), exterior=wire.slice(0,i1).concat(wire.slice(i2+1));
+    const interior=wire.slice(i1+1,i2), exterior=wire.slice(1,i1).concat(wire.slice(i2+1,39));
+    /* exterior excludes the driven end links — their forced
+     * fluxV^2 (~3*AMP^2) inflated u_out 1.5-1.7x and GREW with L,
+     * faking an L-trend (audit catch, fluxcasimir3) */
     const clamp=(c)=>{for(let a=0;a<3;a++){
       q._moore26_flux_set(...c,a,Math.round(q._moore26_flux_get(...c,a)*(1-KAP)));
       q._moore26_fluxv_set(...c,a,Math.round(q._moore26_fluxv_get(...c,a)*(1-KAP)));}};
