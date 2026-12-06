@@ -3929,12 +3929,26 @@ void moore26_tick(void){
                         if(n->packet[c2]<fo){fo=n->packet[c2];fc=c2;}
                     }
                 }
-                if(n->packet[fc]<255)n->packet[fc]++;
+                int em=n->packet[fc]<255;
+                if(em)n->packet[fc]++;
                 else{n->heat++;if(n->sat<255)n->sat++;}
                 n->packetNu[fc]=(uint8_t)nu;
                 n->packetFrame[fc-6]=
                     IS_EDGE(c)?n->packetFrame[c-6]:0;
                 n->packet[c]--;
+                /* DEFLECT RECOIL — the scatterer absorbs the incoming
+                 * quantum on pair(c) and re-emits it on pair(fc):
+                 * +sgn_c on axis c, -sgn_fc on axis fc. Degenerates
+                 * cleanly: fc==c^1 is a bounce (2*sgn on one pair,
+                 * matching the reflect arm), fc==c nets zero; a
+                 * saturated fc thermalizes instead of re-emitting,
+                 * so only the absorb component books. The last
+                 * momentum sink — scattered flux now pushes too. */
+                {int sA=(c&1)?-1:1,sB=(fc&1)?-1:1;
+                 if(!route_catch_recoil(x,y,z,c>>1,sA))
+                     n->momentum[c>>1]+=sA;
+                 if(em&&!route_catch_recoil(x,y,z,fc>>1,-sB))
+                     n->momentum[fc>>1]-=sB;}
                 qEvents[30]++;
                 continue;
             }

@@ -1649,6 +1649,18 @@ The bundled engine change (one Docker cycle):
   cr=0: conduit |p| saturates at 22, knot p3=0, never moves;
   cr=1: conduit pool empty, knot p3 accumulates 10->34 and the
   knot begins drifting (s=31->35). Radiation pressure works.
+* **The deflect sink, closed (follow-up commit).** The last
+  momentum leak: the DECLINED->deflect arm (ev30) re-channeled a
+  packet c->fc with zero recoil — scattered flux pushed nothing.
+  Now books +sgn_c on pair(c) and -sgn_fc on pair(fc) through the
+  same route_catch_recoil path (degenerates to the reflect arm's
+  sgn*2 on fc==c^1, zero on fc==c, absorb-only when fc saturates).
+  Verified by convergent injection — 12 edge-channel packets onto
+  one conduit cell beside an m=800 knot, cap=1/reflect=0 so
+  declines all deflect (ev30=8): cr=0 conduitP=45 knot~0;
+  cr=1 conduitP=0, knot momentum spread across pairs 3,5,6,7,8
+  (+9,-11,-11,+3,+9) — scattered flux now pushes the knot on the
+  axes it actually scatters onto.
 * **desc[32] — the boundary-carried record.** A 32-byte dead-by-
   construction payload field: nothing reads it but the complete-
   handoff copy (k==mass, nonzero-guarded like phase/bondDist —
