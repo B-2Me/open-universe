@@ -1758,3 +1758,47 @@ no drag window), identical algebra to the probe bath arm.
   deeper baths evict terms into heat rather than corrupting.
 * Collision floor scales with draws: 22/80=27.5% at nb=8
   (4+nb tags, C(12,2)/255~26%).
+
+## desc-eraser — physical eraser: hardware arrow-of-time, dict cap is the cliff
+
+desc-eraser.mjs: B marches forward past nb env modes (RY(phi)+CNOT
+at designated hops, lane(0,17) staging), flips momentum at
+bPath(3+nb+1), and marches BACK over its own trail replaying
+CNOT(B,env_k);RY(B,-phi_k) in reverse geometric order, then benches
+on the return leg.  DB chases a slow-crawling DA and the readout
+asks whether S revives to 2.8281.  All forward couplings AND the
+reverse uncompute complete before benchB — every env lies in DB's
+causal past.
+
+Post-eraser S (trials=20/setting, met=80/80 every arm, zero drops):
+
+| nb | kick=0.2 | kick=0.6 | evictions |
+|----|----------|----------|-----------|
+| 1  | 2.811    | —        | 0         |
+| 2  | 2.791    | 2.789    | 0         |
+| 3  | 2.740    | 2.659    | ~1360     |
+| 4  | 2.712    | 2.511    | ~3800     |
+| 5  | 1.373    | 1.174    | ~7750     |
+| 6  | 1.366    | —        | ~8000     |
+
+* Reversible regime confirmed: nb<=2 revives to S~2.79-2.81, i.e.
+  back to the uncoordinated-tag corridor value — the which-way
+  record is genuinely erased, not merely hidden.  E(90,·) jumps
+  from ~0 (decohered) back to ~0.70.
+* The predicted 8-slot cliff (nb=3,4) is SOFT, not hard: revival
+  degrades gradually and kick-dependently (2.71->2.51 at nb=4 as
+  kick grows 0.2->0.6) because evicted norm sits in small
+  sin(phi)^k cross-terms — exactly why the kick sweep was needed.
+* The HARD cliff is the 6-tag dictionary at nb=5: B carries
+  {l1,l2} + nb env tags = 7 tags > 6, whole env tags drop from the
+  dictionary, the uncompute can no longer ADDRESS those env modes,
+  and the which-way record persists in truncated form — S falls
+  back to 1.37, the exact desc-bath decohered floor.
+* Register-capacity, not transport: envMoved=0, envLost=0,
+  uncomputeMiss=0 across all 480 meetings — parked envs on
+  lane(0,17) survive B's return pass intact (no junction drag);
+  every loss is byte-budget eviction booked to desc_heat.
+* Finite-byte overhead visible: even clean revival lands at
+  E~0.697-0.703 not 0.7070 — each extra RY/CNOT round-trip
+  re-quantizes through packDesc (Q2.8 truncation banks ~1.5% more
+  norm to heat than the forward-only bath at same depth).
