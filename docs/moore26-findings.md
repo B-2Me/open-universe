@@ -1581,3 +1581,52 @@ qMergeGate's op-phase gate, heat-sealed, bit-inert when off
 (fringes.mjs verified unchanged). This is the mechanism the bravais
 generation assumes native — now measured working as a moore26
 channel first.
+
+## Matter-sublattice transport arc — inertia, payload, and the bond's snap
+
+The storage/transport map, settled in one pass (harnesses
+chunkseam / deadreg / bondshare / relaycarry / tagconveyor /
+inertiasweep / bondcohesion, all N=32, vac0/mom255/openbox3/
+wearsplit1):
+
+* **Chunk boundaries are transparent.** `build_proc` processes
+  live U full-3x3 halo — every 1-cell hop lands in a processed
+  chunk; face/edge/donation/heat/quiescent-entry all cross
+  exactly (-96/+96 boundary hop, closure resid -2/4000 on the
+  heat arm). The only flight debit is the FUNDED per-hop wear
+  toll (moore26.c:1296): pool-1 -> heat remainder + winding+1,
+  exempt on worn lanes. Residual ~1-5 units at catch/donation
+  events is integer truncation, not a seam leak.
+* **Quiescence IS the persistence shield.** `rescan_live`
+  memsets processed-but-dead chunks: dead registers (12 free
+  fields, ~312B/odd cell) survive only inside a >=1-chunk
+  quiescent margin around all live traffic. Descriptor storage
+  in dead registers = storage where nothing ticks.
+* **Inertia exists — on the ODD sublattice** (inertiasweep):
+  hop rate ~ p/m per tick, saturating at 1 odd-site/tick once
+  p>=m. m=400 and m=800 at equal p/m give identical v to 3
+  digits; the m-dependence cancels. Option A's "no inertia"
+  verdict was seeded on the even transport sublattice, which
+  cannot hold momentum — wrong substrate, not absent physics.
+  Mechanism: launch quantum k=min(mass>>4,|p|>>2)/tick bleeds
+  through the shared conduit (moore26.c:3419) while momentum
+  exempts only the knot's TRAILING-edge de-bind threshold
+  (mtilt=4, ~5522) — the knot walks its own directional
+  unwind/wind cycle, both legs ~p/m.
+* **bondPar is the riding payload** (tagconveyor): signed ~8-bit
+  magnitude (bp=85) rides 14+ hops bit-perfect and stamps the
+  FULL value on every crossed conduit under qTransPar — the
+  lane is a readable transit log. phase does NOT ride (hop
+  rewrites it ~2); charge is derived (~43.9x mass, recomputed);
+  dead regs stay home (relaycarry). Mobile descriptor capacity
+  today = 8 signed bits per cell + mass low-bits.
+* **Committed conduits do NOT travel** (bondcohesion):
+  sub-luminal drive (m=800, p=500, p/m=0.63 -> ~0.5 hop/tick)
+  on the A-conduit-B pair: qBondShare pumps A's p one-way into
+  B (A p3 500->83, B p3->416), B escapes at its own p/m rate,
+  no conduit ever re-forms between or ahead of the partners
+  (shared=0 all ticks). The bondshare "composite" was parallel
+  saturation — at sub-ceiling speed the bond SNAPS inside 5
+  ticks. Composites are trails (static records left behind),
+  not traveling bonds; multi-knot formation flight is momentum-
+  coupled only while both partners touch the SAME conduit.

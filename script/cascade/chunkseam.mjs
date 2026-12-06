@@ -58,8 +58,8 @@ function ledger() {
       for (let c = 0; c < 26; c++) {
         e += u16[(b + OFF.winding + 2 * c) >> 1]
            + u16[(b + OFF.massFlight + 2 * c) >> 1]
-           + u8[b + OFF.packet + c] * (u8[b + OFF.packetNu + c] & 0x7f)
-           + u8[b + OFF.incip + c] * (u8[b + OFF.incipNu + c] & 0x7f);
+           + u8[b + OFF.packet + c] * u8[b + OFF.packetNu + c]
+           + u8[b + OFF.incip + c] * u8[b + OFF.incipNu + c];
       }
       L[(z >> 3) * CN * CN + (y >> 3) * CN + (x >> 3)] += e;
     }
