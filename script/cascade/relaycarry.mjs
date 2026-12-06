@@ -18,7 +18,7 @@ const U16 = () => new Uint16Array(q.wasmMemory.buffer);
 initM26(q, N, N, N);
 q._moore26_vac_rate_set(0); q._moore26_momentum_set(255);
 q._moore26_openbox_set(3); q._moore26_wearsplit_set(1);
-const K = [8, 12, 16];                          // odd cell conveyor knot
+const K = [9, 12, 16];                          // odd cell conveyor knot (8+12+16=36 was EVEN — sum must be odd)
 q._moore26_mass_set(...K, 256);
 q._moore26_momentum_at_set(...K, 3, P0);        // pair3 = (1,1,0)
 
