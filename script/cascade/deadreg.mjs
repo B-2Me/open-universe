@@ -29,7 +29,7 @@ const U8 = () => new Uint8Array(q.wasmMemory.buffer);
 const ALL = ['packetNu', 'incipNu', 'incipBorn', 'incipOp', 'incipPar',
   'packetBorn', 'packetPar', 'packetGen', 'incipGen', 'ack', 'ackTtl',
   'ackRtt', 'chargeFlight', 'packetFrame', 'incipFrame'];
-const CH8 = arg('fields', ALL.join(',')).split(',');
+let CH8 = arg('fields', ALL.join(',')).split(',');
 const NONEDGE = [...Array(6).keys(), ...Array(8).keys().map(v => v + 18)]; // 0-5 faces, 18-25 corners
 
 function seedScene() {
@@ -156,14 +156,75 @@ function run(pokes) {
   }
   return { d: liveDump(), dead: sampleDead() };
 }
+/* persistence gate: after the poked run, count poked bytes that still
+ * read 0xA5 over the SAME cells+channels poke() touched. A field the
+ * engine zeroes/writes each tick can't hold state (chargeFlight). */
+function persist() {
+  const p = q._moore26_state_pointer(), u8 = U8();
+  const out = {};
+  for (const f of CH8) {
+    if (f === 'massFlightNE' || f === 'bondDist') { /* handled below */ continue; }
+    let hit = 0, tot = 0;
+    const chs = arg('ch', 'nonedge') === 'all' ? [...Array(26).keys()] : NONEDGE;
+    for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+      for (let x = LO; x <= HI; x++) {
+        const odd = (x + y + z) & 1;
+        if (!odd && arg('cells', 'both') === 'odd') continue;
+        if (odd && arg('cells', 'both') === 'even') continue;
+        const b = p + idx(x, y, z) * nb;
+        for (const c of chs) { tot++; if (u8[b + OFF[f] + c] === 0xA5) hit++; }
+      }
+    out[f] = `${hit}/${tot}`;
+  }
+  if (CH8.includes('bondDist')) {
+    let hit = 0, tot = 0;
+    for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+      for (let x = LO; x <= HI; x++) {
+        if (!((x + y + z) & 1)) continue;
+        tot++; if (u8[p + idx(x, y, z) * nb + OFF.bondDist] === 0xA5) hit++;
+      }
+    out.bondDist = `${hit}/${tot}`;
+  }
+  if (CH8.includes('massFlightNE')) {
+    let hit = 0, tot = 0;
+    for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+      for (let x = LO; x <= HI; x++) {
+        if ((x + y + z) & 1) continue;
+        const b = p + idx(x, y, z) * nb;
+        for (const c of NONEDGE) { tot++; if (u8[b + OFF.massFlight + 2 * c] === 0xA5) hit++; }
+      }
+    out.massFlightNE = `${hit}/${tot}`;
+  }
+  return out;
+}
+
 run(false);                       // warm-up: the qJTick journal ring is
 // not reset by init — run1 is contaminated vs run2+ (verified:
 // run2==run3 bit-exact). Discard it so A and B share journal state.
+
+if (arg('scan', '0') === '1') {
+  /* both gates per field: non-interference + persistence */
+  const FIELDS = [...ALL, 'bondDist', 'massFlightNE'];
+  const cells = arg('cells', 'both'), ch = arg('ch', 'nonedge');
+  console.log(`field            identical  persistent   verdict`);
+  for (const f of FIELDS) {
+    CH8 = [f];
+    const A = run(false), B = run(true);
+    const same = liveHash(A.d) === liveHash(B.d);
+    const pv = persist()[f] || 'n/a';
+    const [h, t] = pv.split('/').map(Number);
+    const verdict = !same ? 'LIVE (read)' : (h === t ? 'FREE' : (h === 0 ? 'WRITTEN (unusable)' : 'DECAYED'));
+    console.log(`${f.padEnd(16)} ${String(same).padEnd(10)} ${pv.padEnd(12)} ${verdict}`);
+  }
+  process.exit(0);
+}
+
 const A = run(false), B = run(true);
 const ha = liveHash(A.d), hb = liveHash(B.d);
 console.log(`control hash : ${ha}`);
 console.log(`poked   hash : ${hb}`);
 console.log(`live-state identical: ${ha === hb}`);
+console.log(`poked-byte persistence:`, persist());
 if (ha !== hb) {
   let shown = 0;
   const cap = +arg('maxdiff', 12);
