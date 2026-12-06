@@ -1739,3 +1739,22 @@ impossible by construction.
 * imWarn channel confirmed live: 9 discarded-imaginary events, all
   on collided trials — tag aliasing conflates qubits and produces
   anti-Hermitian terms, now logged rather than silently zeroed.
+
+## desc-bath — env bath on the live corridor: which-way limit at S~1.36-1.38
+
+desc-bath.mjs: desc-bell corridor with B's bench pushed to s=45 and
+env modes staged on lane(0,17) edge-adjacent to B's path — each env
+is CREATED at its CNOT tick (mass+desc+RY(kick)+CNOT in one step,
+no drag window), identical algebra to the probe bath arm.
+
+* Decoherence saturates by nb=2: recorded (zz) basis holds
+  E~0.68 while the conjugate (xx) basis dies to ~0 -> S~1.36-1.38,
+  the 'one basis recorded' limit (probe eta=1 -> sqrt2=1.414).
+* The 8-slot cap is real pressure: evictions grow ~linearly
+  (564 @ nb=2 -> 5398 @ nb=8) with ~1e2 norm units banked to
+  desc_heat — the hardware register tracks the probe K-cap
+  eviction semantics.
+* nb=4 saturates the 6-tag dictionary exactly ({l1,l2,e1..e4});
+  deeper baths evict terms into heat rather than corrupting.
+* Collision floor scales with draws: 22/80=27.5% at nb=8
+  (4+nb tags, C(12,2)/255~26%).
