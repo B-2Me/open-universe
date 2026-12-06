@@ -1714,3 +1714,28 @@ head-on cell merge.
   audit; records meet by tag VALUE so a collision silently
   conflates qubits), diluting S to 2.781 — the measured birthday
   floor at 4 tags/trial.
+
+## desc-swap — heralded entanglement swap live on desc[32] (S_cond=2.69-2.74)
+
+desc-swap.mjs: two |Phi+> pairs on separate odd-conveyor lanes;
+inner partners B,C meet edge-adjacent at the BSM slab (t=5) while
+outer partners A,D are benched EARLIER (t=2,3 — delayed-choice
+ordering).  The herald courier is C's own knot: the BSM consumes
+its descriptor and overwrites it with {Z:[H1.Z, H2.Z]} — 6 tags,
+single courier, zero engine rebuild.  DA (lane 0,15), DD (lane
+-2,15), herald (lane -3,16) park at a 3-cell counter cluster
+spanning two z-planes; distinct (x-y,z) lanes make cell merges
+impossible by construction.
+
+* 160/160 swap meetings + 80/80 control, zero drops.
+* S_cond = 2.7397/2.7044/2.7221/2.6867 per herald sector — every
+  sector violates S<=2 on live lattice transport.
+* unconditioned E ~ 0 both with BSM (sector averaging) and in the
+  bsm=0 control — herald conditioning carries the correlation.
+* Birthday floor at 8 tags/trial: 19/160 collisions = 11.9%
+  (predicted C(8,2)/255 ~ 11%) — dilutes S_cond ~0.09 below the
+  clean Q2.8 floor.  Persistent multi-swap corridors will need
+  12/16-bit tags.
+* imWarn channel confirmed live: 9 discarded-imaginary events, all
+  on collided trials — tag aliasing conflates qubits and produces
+  anti-Hermitian terms, now logged rather than silently zeroed.

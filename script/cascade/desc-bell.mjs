@@ -44,26 +44,30 @@ const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >
 // ---------- desc[32] codec ----------
 const P2B = { I: 0, X: 1, Y: 2, Z: 3 }, B2P = ['I', 'X', 'Y', 'Z'];
 const HEAT = { v: 0 }, EVICT = { n: 0 };
-/* desc = {Z:[{a,w:Map(tag->'X'|'Y'|'Z')}], X:[...]} -> Uint8Array(32) */
+/* desc = {Z:[{a,w:Map(tag->'X'|'Y'|'Z')}], X:[...]} -> Uint8Array(32)
+ * Eviction is amplitude-ordered (smallest |a| first) for BOTH the
+ * 6-tag dictionary cap and the 8-slot cap — insertion-order drops
+ * break {X,Z}=0 asymmetrically; nzs counts SURVIVING Z terms so a
+ * dict-evicted Z can't mislabel an X term as Z (audit). */
 function packDesc(d, flags = 1) {
   const b = new Uint8Array(32);
   const terms = [];
-  for (const t of d.Z) terms.push({ ...t });
-  const nZraw = terms.length;
-  for (const t of d.X) terms.push({ ...t });
+  for (const t of d.Z) terms.push({ ...t, op: 'Z' });
+  for (const t of d.X) terms.push({ ...t, op: 'X' });
+  // dict: tags needed by the largest-|a| terms first
   const dict = [];
-  for (const t of terms) for (const tag of t.w.keys())
-    if (!dict.includes(tag)) dict.push(tag);
+  for (const t of [...terms].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)))
+    for (const tag of t.w.keys()) if (!dict.includes(tag)) dict.push(tag);
   const useDict = dict.slice(0, 6), over = new Set(dict.slice(6));
-  const slots = [];
-  for (const t of terms) {
-    if (slots.length >= 8) { HEAT.v += t.a * t.a; EVICT.n++; continue; }
-    let bad = false;
-    for (const tag of t.w.keys()) if (over.has(tag)) { bad = true; break; }
-    if (bad) { HEAT.v += t.a * t.a; EVICT.n++; continue; }
-    slots.push(t);
+  let slots = terms.filter(t => {
+    for (const tag of t.w.keys()) if (over.has(tag)) { HEAT.v += t.a * t.a; EVICT.n++; return false; }
+    return true;
+  });
+  if (slots.length > 8) {
+    const keep = new Set([...slots].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)).slice(0, 8));
+    slots = slots.filter(t => { if (!keep.has(t)) { HEAT.v += t.a * t.a; EVICT.n++; return false; } return true; });
   }
-  const nzs = Math.min(nZraw, slots.length), nxs = slots.length - nzs;
+  const nzs = slots.filter(t => t.op === 'Z').length, nxs = slots.length - nzs;
   b[0] = nzs | (nxs << 4); b[1] = useDict.length | (flags << 4);
   useDict.forEach((t, i) => b[2 + i] = t);
   slots.forEach((t, i) => {
@@ -151,10 +155,13 @@ const newTag = () => {
   if (ORACLE.has(t)) COLLIS++; else ORACLE.set(t, ++BIRTH);
   return t;
 };
+const IMWARN = { n: 0 };   // imaginary terms discarded by toR —
+                           // flags tag-alias conflation (two
+                           // subsystems sharing one qubit)
 /* minted pair |Phi+>: A{Z=x1, X=z1x2}  B{Z=x1z2, X=x2}
  * (--bell=psi conjugates B by Y: X_B->-X_B, Z_B->-Z_B)          */
 function mintPair() {
-  const l1 = newTag(); let l2 = newTag(); if (l2 === l1) l2 = newTag();
+  const l1 = newTag(); let l2 = newTag(); while (l2 === l1) l2 = newTag();
   const A = { Z: O(new Map([[l1, 'X']])), X: O(new Map([[l1, 'Z'], [l2, 'X']])) };
   const B = { Z: O(new Map([[l1, 'X'], [l2, 'Z']])), X: O(new Map([[l2, 'X']])) };
   if (arg('bell', 'phi') === 'psi') { B.X = oscale(B.X, -1); B.Z = oscale(B.Z, -1); }
@@ -257,7 +264,7 @@ function trial(thAdeg, thBdeg, t0) {
       if (!dA.flags || !dB.flags || (!dA.Z.length && !dA.X.length) || (!dB.Z.length && !dB.X.length))
         return { drop: 'desc-lost', ev };
       const E = oeval(omul(toC(dA).Z, toC(dB).Z));
-      return { E, ev, t, metAt: [L.da.c, L.db.c], collis: COLLIS - c0 };
+      return { E, ev, t, metAt: [L.da.c, L.db.c], collis: COLLIS - c0, imWarn: ev.imWarn | 0 };
     }
   }
   return { drop: ev.benchA && ev.benchB ? 'no-meet' : 'no-bench', ev };
@@ -292,6 +299,7 @@ for (const [a, b] of SETTINGS) {
   for (let i = 0; i < TRIALS; i++) {
     const r = trial(a, b, i);
     if (r.drop) { stats.drop[r.drop] = (stats.drop[r.drop] || 0) + 1; continue; }
+    if (r.imWarn) IMWARN.n++;
     list.push(r.E.toFixed(3));
     if (r.collis) { Ec += r.E; nc++; } else { Es += r.E; n++; }
   }
@@ -303,4 +311,4 @@ for (const [a, b] of SETTINGS) {
 }
 const S = Math.abs(cells['0,45'] + cells['0,-45'] + cells['90,45'] - cells['90,-45']);
 console.log(`S = ${S.toFixed(4)}  (2sqrt2=2.8284; Q2.8 floor 2.8281)`);
-console.log(`met=${stats.met}  drops=${JSON.stringify(stats.drop)}  tag collisions(oracle)=${COLLIS}  heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
+console.log(`met=${stats.met}  drops=${JSON.stringify(stats.drop)}  tag collisions(oracle)=${COLLIS}  imWarn(discarded-im)=${IMWARN.n}  heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
