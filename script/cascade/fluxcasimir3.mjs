@@ -42,6 +42,13 @@ const SETTLE = +arg('settle', 80), TICKS = +arg('ticks', 300);
 const PMASS = +arg('plate', 30000), WEAR = 64;
 const LS = arg('Ls', '6,10,14,18').split(',').map(Number);
 const T0 = +arg('T0', 96);
+const SRC = arg('src', 'ends');            /* 'ends' = bath at far
+    * ends (Casimir geometry); 'mid' = coherent drive injected at
+    * the two interior links adjacent to the pins — lights the
+    * cavity alone with the exterior dark. If force follows mode
+    * occupancy, 'mid' should push both plates OUTWARD (net
+    * negative inward), peaking at the cavity resonance
+    * T0 ~ 2L/c with c~0.31 links/tick. */
 const KAPPA = +arg('kappa', 0.3);          /* leaky-Dirichlet pin
     * strength at links i1,i2 — makes the interior a true bounded
     * cavity (0 disables). The plate press then reads the real
@@ -82,7 +89,11 @@ function run(L, T0) {
   const fxA = [], fyA = [], fxB = [], fyB = [];
   for (let t = 1; t <= TICKS; t++) {
     for (let a = 0; a < 3; a++) {
-      if (T0 > 0) {
+      if (SRC === 'mid') {
+        const s = Math.round(AMP * Math.sin(2 * Math.PI * t / T0));
+        q._moore26_fluxv_set(...wire[I1 + 1], a, s);
+        q._moore26_fluxv_set(...wire[i2 - 1], a, s);
+      } else if (T0 > 0) {
         const s = Math.round(AMP * Math.sin(2 * Math.PI * t / T0));
         q._moore26_fluxv_set(...eL, a, s);
         q._moore26_fluxv_set(...eR, a, s);
@@ -116,7 +127,7 @@ function run(L, T0) {
   /* inward impulse: A reads u(i1 ext) as +x vs u(i1+1 int) as -y;
    * B reads u(i2 int) as +x vs u(i2+1 ext) as -y. */
   const inA = end(fxA) + end(fyA), inB = -(end(fxB) + end(fyB));
-  console.log(`  L=${String(L).padStart(2)} T0=${String(T0).padStart(3)}` +
+  console.log(`  L=${String(L).padStart(2)} T0=${String(T0).padStart(3)} src=${SRC}` +
     `  u_in/u_out=${(rIn / (rOut || 1)).toFixed(3)}` +
     `  JxA=${end(fxA).toFixed(0)} JyA=${end(fyA).toFixed(0)}` +
     `  JxB=${end(fxB).toFixed(0)} JyB=${end(fyB).toFixed(0)}` +

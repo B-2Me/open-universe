@@ -1981,3 +1981,41 @@ Corrected fluxcasimir3 (kappa=0.3 pins, amp=2500, end-impulse):
   B's reads ride the EXTERIOR standing-wave pattern (coherent
   drive => position-dependent antinodes confound the local
   press) — coherent-drive arms need position-averaged reads.
+
+## fluxcasimir3 src=mid — the repulsive arm: lit cavity pushes plates apart
+
+Interior-only coherent drive (fluxV sine at the two interior
+links adjacent to the pins, exterior dark) isolates the
+mode-occupancy arm without the exterior standing-wave confound:
+
+  L  T0   u_in/u_out  inwardA  inwardB
+  10 32   6.0         -1572    -132
+  10 48   63.4        -2244    -972
+  10 64   16.2        +66*     -1152
+  10 96   10.5        -1452    -1800
+   6 96   5.3         -1200    -1668
+  16 96   23.4        -1476    -1308
+
+* BOTH PLATES REPELLED in 11/12 reads (inward negative
+  -132..-2244) — ~20x larger than the white-bath attraction
+  (+8..+112). The one exception (+66 on A at T0=64): both of A's
+  faces lit nearly equally (JxA=+795 vs JyA=-729) — the local
+  antinode straddled the boundary.
+* FORCE SIGN TRACKS MODE OCCUPANCY: depleted interior =>
+  attract, populated interior => repel — the Casimir sign
+  structure, now demonstrated in BOTH directions.
+* L-dependence on the ENERGY side: u_in/out 5.3->23.4 at fixed
+  T0=96 — longer cavities hold lambda~30 modes (consistent with
+  the fluxcav-modes ridge). Force saturates at the register
+  bleed plateau (~-1300..-2244; JyA pins at -2244) — sign is
+  the robust observable, magnitude is not.
+
+CAMPAIGN VERDICT (final): committed-medium flux/fluxV carries
+a real boundary-shaped force — quadratic wave press on plate
+boundaries. Broadband bath + leaky-Dirichlet cavity => net
+inward (attractive) impulse tracking interior spectral
+suppression. The selective structure is discrete cavity modes
+(resonance windows), not a continuum 1/L^n law — exactly what
+a finite 40-link lattice should produce. Force magnitude
+readouts saturate at the momentum-bleed plateau; next cleaner
+readout is a light plate's drift displacement.
