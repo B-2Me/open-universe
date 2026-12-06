@@ -1630,3 +1630,33 @@ wearsplit1):
   ticks. Composites are trails (static records left behind),
   not traveling bonds; multi-knot formation flight is momentum-
   coupled only while both partners touch the SAME conduit.
+
+## qCatchRecoil + desc[32] — absorption force reaches the knot, payload rides
+
+The bundled engine change (one Docker cycle):
+
+* **The absorption sink, mapped and closed.** Packets never arm on
+  odd cells — every bath photon interacting with an odd knot
+  transacts on its even CONDUIT, and the confirm kick
+  (nu>>qRecoilLaw), reflect kick (sgn*2), and massFlight catch all
+  booked momentum onto the conduit cell where it could only escape
+  via off-by-default toggles (qBondShare committed conduits,
+  qWallPress). Under `qCatchRecoil=1` the signed impulse routes to
+  the odd mass-bearing face-neighbor (deepest mass wins at a
+  junction); massFlight catch additionally books the arriving
+  lump's signed momentum split across donations. Verified:
+  directed conduit injection (ch6, nu=96) at a m=800 knot —
+  cr=0: conduit |p| saturates at 22, knot p3=0, never moves;
+  cr=1: conduit pool empty, knot p3 accumulates 10->34 and the
+  knot begins drifting (s=31->35). Radiation pressure works.
+* **desc[32] — the boundary-carried record.** A 32-byte dead-by-
+  construction payload field: nothing reads it but the complete-
+  handoff copy (k==mass, nonzero-guarded like phase/bondDist —
+  bare cells can't clobber a parked descriptor), invisible to
+  node_live (quiescent freeze preserved — needs the same >=1-
+  chunk quiet margin as any dead register), setter writes both
+  ping-pong buffers WITHOUT mark_chunk (waking a desc-only chunk
+  would let rescan_live erase it). Verified: 0xDE..0x42 rides
+  10 hops bit-perfect on a marching m=200 knot. Capacity: 256
+  bits/cell vs bondPar's 8 signed — a K=2 non-commuting triple
+  fits with K=4 headroom.

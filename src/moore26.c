@@ -306,6 +306,16 @@ typedef struct {
     uint8_t  incipFrame[12];   /* the standing offer's frozen 2O frame —
      * packetFrame copied at arming; the sheet the merge gate
      * compares arriving packets against. */
+    uint8_t  desc[32];         /* descriptor payload — the boundary-
+     * carried record. Dead-by-construction storage: nothing reads it
+     * except the complete-handoff copy, so it is inert under EVERY
+     * toggle suite (unlike the nominally-dead registers, whose
+     * liveness is suite-dependent). Deliberately absent from
+     * node_live: a quiescent chunk holding only a descriptor still
+     * freezes — desc needs the same >=1-chunk quiet margin as any
+     * dead register. Relocates whole on k==mass handoffs, same rule
+     * as bondPar; torn hops keep it at the majority site. 32B fits a
+     * K=2 non-commuting triple with headroom for K=4 bath work. */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -445,6 +455,14 @@ static int qRecoilLaw=4;   /* 0 = legacy flat minted ±1 confirm kick.
     * from the structure deposit (p=E/c quantized), and hop-transit
     * bookkeeping records (incipNu 0x40) clear the ledger without
     * force, acks or thermalized expiry — paperwork, not offers. */
+static int qCatchRecoil=0;  /* 0 = baseline: absorption kicks (confirm,
+    * reflect, massFlight catch) book onto the transacting cell — but
+    * packets never arm on odd cells, so radiation pressure always
+    * lands on the even CONDUIT and dies there unless a share/press
+    * toggle moves it. Nonzero: the signed impulse routes to the odd
+    * mass-bearing face-neighbor — the knot takes the push its
+    * surface conduit confirmed. Orthogonal to qRecoilLaw: it only
+    * retargets the same write, never adds a second booking. */
 static int qCatchGate=16;
 static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity */
 static int qRecon=0;     /* reconnection settlement quantum/tick on
@@ -875,6 +893,29 @@ static inline uint8_t rand_site(int si,int salt){
 
 static inline int REFLECT(int si,int c){
     return qReflect&&((int)(rand_site(si,60+c)&255)<qReflect);
+}
+/* qCatchRecoil route: the impulse lands on the odd mass-bearing
+ * face-neighbor — the knot takes the push its surface conduit
+ * transacted. Deepest mass wins at a junction (the core side of
+ * the contact); no odd mass in contact -> caller keeps the
+ * baseline even-cell booking. imp is SIGNED on momentum pair pe.
+ * Writes grid_next[ni] — same benign cross-node pattern as the
+ * donation/hop writes. */
+static inline int route_catch_recoil(int x,int y,int z,int pe,int32_t imp){
+    if(!qCatchRecoil||!imp)return 0;
+    int bi=-1;uint32_t bm=0;
+    for(int d=0;d<6;d++){
+        int nx=x+(d==0)-(d==1),ny=y+(d==2)-(d==3),nz=z+(d==4)-(d==5);
+        if(nx<0||nx>=QWidth||ny<0||ny>=QHeight||nz<0||nz>=QDepth)continue;
+        int ni=(nz*QHeight+ny)*QWidth+nx;
+        uint32_t m=grid_current[ni].mass;
+        if(m>bm){bm=m;bi=ni;}
+    }
+    if(bi<0)return 0;
+    int32_t *mp=&grid_next[bi].momentum[pe];
+    if(imp>0){if(*mp<(1<<30)-imp)(*mp)+=imp;}
+    else     {if(*mp>-(1<<30)-imp)(*mp)+=imp;}
+    return 1;
 }
 /* confinement shelter: meson rule = any pair bidirectional;
  * baryon rule (qConfineVol) = at least one committed bidir pair
@@ -1686,6 +1727,15 @@ void moore26_tick(void){
             if(catch_){
                 uint32_t pk=in[2*e]+in[2*e+1];
                 if(pk){
+                    /* qCatchRecoil: the arriving flight carries signed
+                     * momentum (1 mass unit at 1 cell/tick = 1 p
+                     * quantum). Book it where the mass lands instead
+                     * of sinking it at the catch — donation carries
+                     * its proportional share, truncation stays with
+                     * the catcher. */
+                    int32_t netP=qCatchRecoil
+                        ?(int32_t)in[2*e]-(int32_t)in[2*e+1]:0;
+                    uint32_t pk0=pk;
                     /* even->odd donation: caught mass on an even cell
                      * donates a share to its odd face-neighbors — the
                      * matter lattice draws it down. Flight lands even;
@@ -1705,9 +1755,22 @@ void moore26_tick(void){
                             uint32_t m2=grid_next[ni].mass+give;
                             grid_next[ni].mass=(uint16_t)(m2>65535?65535:m2);
                             pk-=give;   /* conservation: donated share leaves the catch */
+                            if(netP){
+                                int32_t dp=(int32_t)((int64_t)netP*(int32_t)give
+                                                     /(int32_t)pk0),
+                                        v2=grid_next[ni].momentum[e]+dp;
+                                grid_next[ni].momentum[e]=
+                                    v2>(1<<30)?(1<<30):v2<-(1<<30)?-(1<<30):v2;
+                                netP-=dp;
+                            }
                         }
                     }
                     uint32_t m=grid_next[si].mass+pk;
+                    if(netP){
+                        int32_t v2=grid_next[si].momentum[e]+netP;
+                        grid_next[si].momentum[e]=
+                            v2>(1<<30)?(1<<30):v2<-(1<<30)?-(1<<30):v2;
+                    }
                     grid_next[si].mass=(uint16_t)(m>65535?65535:m);
                     /* the parked mass lands with its carried charge */
                     int32_t ch=(int32_t)grid_next[si].charge+(int)cin[2*e]+(int)cin[2*e+1];
@@ -3237,6 +3300,21 @@ void moore26_tick(void){
                     if(o->phase)grid_next[ni].phase=o->phase;
                     for(int e=0;e<QChannels/2;e++)
                         if(o->bondDist[e])grid_next[ni].bondDist[e]=o->bondDist[e];
+                    /* descriptor payload relocates with the body —
+                     * the boundary-carried record moves entire on a
+                     * clean handoff (dead-by-construction: nothing
+                     * reads it but this copy). Nonzero-guarded like
+                     * phase/bondDist — a bare cell handing off must
+                     * NOT erase a descriptor already parked on the
+                     * destination; only a genuinely vacated origin
+                     * drops its copy. */
+                    int dz=0;
+                    for(int i2=0;i2<32;i2++)if(o->desc[i2]){dz=1;break;}
+                    if(dz){
+                        memcpy(grid_next[ni].desc,o->desc,sizeof(o->desc));
+                        if(!grid_next[si].mass)
+                            memset(grid_next[si].desc,0,sizeof(o->desc));
+                    }
                 }
                 /* chirality rides a COMPLETE handoff — bondPar is the
                  * pattern's handedness record: whole-residue
@@ -3810,7 +3888,8 @@ void moore26_tick(void){
                         if(IS_EDGE(c))
                             n->packetFrame[mc-6]=n->packetFrame[c-6];
                         int sgn=(c&1)?-1:1;
-                        n->momentum[c>>1]+=sgn*2;
+                        if(!route_catch_recoil(x,y,z,c>>1,sgn*2))
+                            n->momentum[c>>1]+=sgn*2;
                         qEvents[53]++;
                         n->packet[c]--;
                         continue;
@@ -3893,7 +3972,8 @@ void moore26_tick(void){
                             if(IS_EDGE(c))
                                 n->packetFrame[mc-6]=n->packetFrame[c-6];
                             int sgn=(c&1)?-1:1;
-                            n->momentum[c>>1]+=sgn*2;
+                            if(!route_catch_recoil(x,y,z,c>>1,sgn*2))
+                                n->momentum[c>>1]+=sgn*2;
                             qEvents[53]++;
                             n->packet[c]--;
                             qEvents[50]++;
@@ -3987,7 +4067,8 @@ void moore26_tick(void){
                             if(IS_EDGE(c))
                                 n->packetFrame[mc-6]=n->packetFrame[c-6];
                             int sgn=(c&1)?-1:1;
-                            n->momentum[c>>1]+=sgn*2;
+                            if(!route_catch_recoil(x,y,z,c>>1,sgn*2))
+                                n->momentum[c>>1]+=sgn*2;
                             qEvents[53]++;
                             n->packet[c]--;
                             qEvents[50]++;
@@ -4464,9 +4545,11 @@ void moore26_tick(void){
                      * sub-quantum offers book no force). */
                     int kick=qRecoilLaw?(int)(nu>>qRecoilLaw):1;
                     uint32_t nuIn=nu-(uint32_t)kick;
-                    {int pe=c>>1;int32_t *mp=&n->momentum[pe];
-                     if(c&1){if(*mp>-(1<<30)+kick)(*mp)-=kick;}
-                     else   {if(*mp<(1<<30)-kick)(*mp)+=kick;}}
+                    {int pe=c>>1;
+                     if(!route_catch_recoil(x,y,z,pe,(c&1)?-kick:kick)){
+                         int32_t *mp=&n->momentum[pe];
+                         if(c&1){if(*mp>-(1<<30)+kick)(*mp)-=kick;}
+                         else   {if(*mp<(1<<30)-kick)(*mp)+=kick;}}}
                     if(qSpecMem&&p==h-1&&nuIn&&!n->incip[c]
                        &&(rand_site(si,211+c)&255)<qSpecMem){
                         /* SPECTRAL MEMORY — the heard line stands as a
@@ -4656,9 +4739,11 @@ void moore26_tick(void){
                         n->incip[c]--;         /* landed — consume */
                         TXN_WORK(n);
                         int kick=(int)(nu>>qRecoilLaw);
-                        int pe=c>>1;int32_t *mp=&n->momentum[pe];
-                        if(c&1){if(*mp>-(1<<30)+kick)(*mp)-=kick;}
-                        else   {if(*mp<(1<<30)+kick)(*mp)+=kick;}
+                        int pe=c>>1;
+                        if(!route_catch_recoil(x,y,z,pe,(c&1)?-kick:kick)){
+                            int32_t *mp=&n->momentum[pe];
+                            if(c&1){if(*mp>-(1<<30)+kick)(*mp)-=kick;}
+                            else   {if(*mp<(1<<30)+kick)(*mp)+=kick;}}
                         nuIn2=nu-(uint32_t)kick;
                     }
                     int fe=-1;int32_t dd=0;
@@ -6252,6 +6337,7 @@ int moore26_node_off(int fid){
         case 37: return offsetof(NodeState,spent);
         case 38: return offsetof(NodeState,packetFrame);
         case 39: return offsetof(NodeState,incipFrame);
+        case 40: return offsetof(NodeState,desc);
         default: return -1;
     }
 }
@@ -6438,6 +6524,21 @@ void moore26_bondpar_set(int x,int y,int z,int v){
 int moore26_bondpar_get(int x,int y,int z){
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return 0;
     return grid_current[(z*QHeight+y)*QWidth+x].bondPar;}
+void moore26_catch_recoil_set(int v){qCatchRecoil=v?1:0;}
+/* desc[] — the boundary-carried descriptor payload. Writes BOTH
+ * ping-pong buffers so a poke mid-sequence stays consistent, but
+ * deliberately does NOT mark_chunk: desc is invisible to node_live
+ * by design, so waking its chunk would let rescan_live erase it as
+ * a dead record — the descriptor needs the same quiescent margin
+ * as any dead register. */
+void moore26_desc_set(int x,int y,int z,int i,int v){
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=32)return;
+    uint32_t si=(z*QHeight+y)*QWidth+x;
+    grid_current[si].desc[i]=(uint8_t)v;
+    grid_next[si].desc[i]=(uint8_t)v;}
+int moore26_desc_get(int x,int y,int z,int i){
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=32)return 0;
+    return grid_current[(z*QHeight+y)*QWidth+x].desc[i];}
 void moore26_rail_gate_set(int v){qRailGate=v;}
 void moore26_wear_decay_set(int v){qWearDecay=v<0?0:v>16?16:v;}
 int moore26_localtime_get(int x,int y,int z){
