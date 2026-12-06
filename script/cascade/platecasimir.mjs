@@ -1,7 +1,8 @@
-/* platecasimir — two odd plates in directed exterior flux: does
- * radiation pressure close the gap? The Casimir analog in this
- * substrate: exterior conduits take sustained packet flux, the
- * inter-plate gap stays dark (empty volume = the shadow).
+/* platecasimir — two odd plates under directed exterior thruster
+ * flux: does radiation pressure close the gap?  NOTE (audit):
+ * this is radiation-pressure convergence, NOT shadowing — the
+ * dark gap is authored by the injector (no interior flux), not
+ * cast by the plates; each plate rides its own one-sided beam.
  *
  * Geometry: march axis (1,1,0) = s=x+y. Plate A: 12 odd cells at
  * s=18 (x in 10..15, z in {15,17}); plate B: same at s=26.
@@ -46,18 +47,26 @@ function census(cells) {
  * radius 2 of its position in the previous frame (cells hop 1/tick) */
 function trackOdd(prevMap) {
   const p = q._moore26_state_pointer(), u16 = U16();
-  const found = new Map();
+  const found = new Map(), cand = [];
   for (let z = 12; z <= 20; z++) for (let y = 6; y <= 28; y++) for (let x = 6; x <= 28; x++) {
     if (!((x + y + z) & 1)) continue;
     const m = u16[(p + idx(x, y, z) * nb + OFF.mass) >> 1];
     if (m < 40) continue;
-    /* assign to nearest previous position within 2 hops */
-    let best = null, bd = 99;
     for (const [id, pp] of prevMap) {
       const d = Math.abs(x - pp[0]) + Math.abs(y - pp[1]) + Math.abs(z - pp[2]);
-      if (d < bd) { bd = d; best = id; }
+      if (d <= 2) cand.push([d, id, [x, y, z, m]]);
     }
-    if (bd <= 2) found.set(best, [x, y, z, m]);
+  }
+  /* greedy nearest-unique assignment: sort all (live,prev) pairs by
+   * distance, claim ids once — the old found.set(best,...) let two
+   * adjacent live cells claim the SAME id, silently dropping cells */
+  cand.sort((a, b) => a[0] - b[0]);
+  const usedId = new Set(), usedCell = new Set();
+  for (const [, id, c] of cand) {
+    const ck = c[0] + ',' + c[1] + ',' + c[2];
+    if (usedId.has(id) || usedCell.has(ck)) continue;
+    usedId.add(id); usedCell.add(ck);
+    found.set(id, c);
   }
   return found;
 }

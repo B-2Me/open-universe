@@ -1668,17 +1668,21 @@ odd plates at s=18/s=26, m=400/cell, qCatchRecoil=1, sustained
 conduit injection following each tracked cell):
 
 * gap-dark (exterior-only flux): gap closes 8.0 -> 1.0 by t=55 —
-  plates converge under radiation-pressure asymmetry. The dark
-  inter-plate volume IS the shadow; the mechanistic Casimir analog
-  works end-to-end (absorption -> routed kick -> multi-body
-  convergence).
+  plates converge under radiation-pressure asymmetry. AUDIT
+  CORRECTION: this is radiation-pressure convergence of two
+  independently-thrusted plates, NOT shadowing — the dark gap is
+  authored by the injector (exterior-only beams that chase each
+  tracked cell), not cast by the plates. Each plate closes ~3.5
+  cells on its own thruster (solo arm confirms). What it proves:
+  the absorption->routed-kick->motion chain scales to multi-body
+  ensembles. What it does not prove: mutual shadowing.
 * gap-lit (flooded interior): gap opens 8.0 -> 13.1 — interior
   flux pushes plates APART, overriding the exterior push (interior
   injection was heavier than exterior — sign separation is the
   result, not the magnitude balance).
 * solo: lone plate accelerates +3.5 cells under upstream flux —
   single-body radiation-pressure baseline.
-* Caveat: plates shed tracked cells (12 -> ~4-6 by t=60) —
-  independent odd cells disperse/evaporate; the force measurement
-  is on the surviving centroid. A bonded plate (committed intra-
-  plate conduits) would test coherent multi-cell translation.
+* Caveat: plates shed tracked cells (12 -> ~4-6 by t=60) — partly
+  real dispersion, partly a tracker artifact now FIXED: trackOdd's
+  nearest-id map let two adjacent live cells claim the same id,
+  silently dropping cells (greedy unique matching added).
