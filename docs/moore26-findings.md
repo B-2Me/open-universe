@@ -1814,3 +1814,40 @@ Post-eraser S (trials=20/setting, met=80/80 every arm, zero drops):
   E~0.697-0.703 not 0.7070 — each extra RY/CNOT round-trip
   re-quantizes through packDesc (Q2.8 truncation banks ~1.5% more
   norm to heat than the forward-only bath at same depth).
+
+## fluxcasimir — committed-medium cavity force: real channel, no L-law yet
+
+First committed-medium (flux/fluxV, qVacPol+qFieldReact) force
+test — the candidate channel for TRUE mode exclusion that the
+ballistic-packet Casimir tests could never reach (packets live
+1-2 hops; committed medium rings for ~20-30t).
+
+* **The force channel is real and strong.** fluxcav-probe: a
+  strained conduit's fluxV presses an adjacent odd cell
+  (qFieldReact, ev27). Under a driven sinusoidal boundary a heavy
+  plate (m=30000, immobile) shows SIGNED tracking of fluxV but
+  strongly asymmetric excursion: +731/-81 — the stall gate
+  rectifies the oscillating push (inward pushes denied/dumped,
+  outward accumulate) -> a ringing wire delivers sustained net
+  away-press ~1e3 momentum units. DC arm: constant fluxV pushes
+  steadily (mom=375/pair, plate drifts).
+* **Noise-seeded cavity, no L-law.** fluxcasimir.mjs: interior
+  wire (L links, dead ends = mode-filtered) between two plates,
+  exterior reservoir wires on outer faces, white-noise fluxV
+  seeded everywhere. Across 6 seeds the signed press scatters
+  +-1000..2500 with realization-dependent sign — the 20-30t
+  coherence does not equilibrate mode density into a systematic
+  Casimir force; each shot reads its own random mode content.
+* **Coherent drive shows L/T-dependent press.** Center-driven
+  cavity (plate not adjacent to drive): plate-A press grows with
+  L and T (~+2200 at L=14,T=60 vs ~+400-800 at short L/T) while
+  plate B sits ~+300 — mostly a through-cavity radiation wind
+  plus an inward component on A. Boundary-shaped modes DO mediate
+  force, just driven rather than exclusion-based.
+* E_in/E_out end-link spectral energy rises with L (~0.45 @L=4 ->
+  ~0.9 @L=16) — partly the trivial seed-energy ~L/EXT scaling.
+
+Next lever for a real exclusion law: ensemble-average the noise
+arm over many seeds, or continuously re-seed the exterior
+reservoir while the interior rings — steady-state rather than
+single-shot.
