@@ -783,6 +783,20 @@ static int qFieldReact=0;  /* 0=off. Nonzero = right-shift REACTION
  * reservoir, not a sink; it spends exactly what it stores.
  * Authored kicks become internal force pairs (cell +p, field -p);
  * erosion attempts HARDEN the walls. ev27 = press delivered. */
+static int qWavePress=0;   /* 0=off. Nonzero = right-shift WAVE
+ * PRESSURE: radiation press on a boundary — the committed
+ * conduit's strain energy |fluxV|^2 pushes each touching odd
+ * cell along the face normal AWAY from the medium (the kick
+ * laws' 4-pair spread). Strictly EVEN in field sign: a standing
+ * wave's oscillating strain delivers a NET push where the
+ * linear qFieldReact press time-averages to zero — the missing
+ * Casimir channel, interior vs exterior mode energy finally
+ * reading as a signed force on the wall. Conserving: each axis
+ * debits 4*t_a of its own fluxV (capped 4t<=|v| like the react
+ * drain guard) — the field spends strain to do work. The shift
+ * doubles as the drain-strength knob: large shift = weak
+ * drain = reflecting wall, small = absorbing. ev83 = press
+ * delivered (4t units, matching the ev27 scale). */
 static int qPackPress=0;   /* 0=off. Nonzero = ELASTIC DEGENERACY
  * at the mass relay: the momentum handoff follows the MOVED mass
  * fraction (p2*k/m — the same proportionality charge/localTime
@@ -2039,7 +2053,8 @@ void moore26_tick(void){
                      * 0 = off (strictly per-cell momentum, baseline). */
                     if(qBondShare||qChargeKick||qChargeFlow||qMagKick
                        ||qMagRange||qMagInd||qVacPol||qPolProp
-                       ||qWallPress||qFieldReact||qPackPress){
+                       ||qWallPress||qFieldReact||qPackPress
+                       ||qWavePress){
                         uint32_t mn=0;
                         for(int e2=0;e2<QChannels/2;e2++){
                             uint32_t mm=en->winding[2*e2]<en->winding[2*e2+1]
@@ -2410,6 +2425,43 @@ void moore26_tick(void){
                                         qEvents[27]+=4*(t<0?-t:t);
                                     }
                                 }
+                            /* WAVE PRESSURE (qWavePress) — radiation
+                             * press on the boundary: the conduit's
+                             * strain energy |fluxV|^2 pushes this odd
+                             * cell along -v_d (AWAY from the medium),
+                             * even in field sign so oscillating strain
+                             * rectifies to a net push. Per-axis
+                             * t_a = v_a^2>>shift with the same 4t<=|v|
+                             * debit guard — the conduit pays 4t of
+                             * signed strain per axis, so the press
+                             * weakens as the reservoir drains. ev83. */
+                            if(qWavePress){
+                                int64_t tt=0;int32_t dbt[3];
+                                for(int a3=0;a3<3;a3++){
+                                    int32_t v=grid_next[ei].fluxV[a3];
+                                    int32_t vv=v>0?v:-v;
+                                    int64_t ta=((int64_t)v*v)
+                                              >>qWavePress;
+                                    int64_t mt=vv>>2;
+                                    if(ta>mt)ta=mt;
+                                    dbt[a3]=(int32_t)ta;tt+=ta;}
+                                if(tt>0){
+                                    int sgn=(d&1)?1:-1;
+                                    for(int i2=0;i2<4;i2++){
+                                        int e=AXP[d>>1][i2];
+                                        grid_next[si].momentum[e]+=
+                                            sgn*(int32_t)tt
+                                               *QChannelVec[2*e][d>>1];
+                                    }
+                                    for(int a3=0;a3<3;a3++){
+                                        int32_t v=
+                                            grid_next[ei].fluxV[a3];
+                                        grid_next[ei].fluxV[a3]=
+                                            (int16_t)
+                                            (v-(v>0?1:-1)*4*dbt[a3]);}
+                                    qEvents[83]+=4*(uint64_t)tt;
+                                }
+                            }
                             /* WALL-PRESSURE NOTE: incident face momentum
                              * is NOT written to fluxV here — a free
                              * strain record would be spendable by the
@@ -6501,6 +6553,7 @@ int  moore26_creep_get(int x,int y,int z){
     if(!grid_current)return 0;
     return grid_current[z*QWidth*QHeight+y*QWidth+x].creep;}
 void moore26_field_react_set(int v){qFieldReact=v>0&&v<16?v:0;}
+void moore26_wave_press_set(int v){qWavePress=v>0&&v<32?v:0;}
 void moore26_diode_set(int v){qDiode=v?1:0;}
 int32_t moore26_flux_get(int x,int y,int z,int a){
     if(!grid_current||a<0||a>2)return 0;

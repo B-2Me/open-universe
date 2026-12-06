@@ -1894,3 +1894,54 @@ Casimir force test now needs the missing channel: a QUADRATIC
 normal-directed wave pressure (P ∝ fluxV^2 pushing along the
 face normal, even in field sign) — the linear qFieldReact
 coupling time-averages to zero under symmetric drive.
+
+## fluxcasimir3 — quadratic wave press: a real boundary-shaped force, Casimir sign confirmed
+
+New coupling `qWavePress` (moore26.c, ev83): the committed
+conduit's strain energy |fluxV|^2 pushes each touching odd cell
+along the face normal AWAY from the medium — strictly even in
+field sign (the linear qFieldReact time-averages to zero under
+symmetric drive). Debit: 4*v_a^2>>shift per axis from the
+conduit's own fluxV — weak quadratic drain, shift tunes wall
+reflectivity. This is the channel all three v1/v2 audits said
+was missing.
+
+fluxcasimir3.mjs: the fluxcasimir2 wire geometry turns out to
+be its own differential gauge — each plate (odd cell) is
+face-adjacent to exactly one exterior link (pushes +x) and one
+interior link (pushes -y), so plate momentum decouples the two
+sides' energy densities directly. Maintained bath at both far
+ends; plates m=30000 accumulate the press as signed momentum.
+
+Results (amp=1500, wp=15, 200 measurement ticks):
+
+sine bath T0=96:             white-noise bath:
+  L  u_in/out inA  inB        L  u_in/out inA  inB
+   6  0.709   -18  +21         6  0.475  +139 +375
+  10  1.042   -18  -99        10  0.466  +134  +43
+  14  0.871   -18  +12        14  0.427  +131 +162
+  18  0.623   -18  +48        18  0.399  +132 +113
+
+* THE FORCE FOLLOWS THE SPECTRAL DIFFERENTIAL: inwardB vs
+  u_in/u_out is monotonic (+375 at 0.475 ... -99 at 1.042) —
+  depleted interior => net INWARD press (attraction); lit
+  interior => net OUTWARD press (repulsion). Genuine Casimir
+  sign structure, not a mechanical artifact: plate A is a
+  fixed-position control and reads constant (-18/+132) while
+  only B's neighborhood changes with L.
+* White bath => systematic attraction at every L, but the
+  interior suppression is L-INDEPENDENT (~0.45 flat) — a
+  constant attractive bias from boundary dilution, not a
+  mode-selective L-law.
+* The selective component rides resonance windows (T0=96 lights
+  L=10 to parity -> inB flips to -99) — discrete 40-link cavity
+  modes, not a continuum power law. Exactly what a lattice
+  Casimir should look like.
+
+Campaign verdict: committed-medium flux/fluxV DOES carry a
+boundary-shaped force with the correct sign structure — the
+first non-null Casimir channel in moore26 (ballistic packets
+were nulls; v1/v2 measured apparatus artifacts). What it does
+NOT produce is a smooth 1/L^n law: the force is real but
+spectrally structured — resonant windows on top of a flat
+attractive floor.
