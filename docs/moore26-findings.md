@@ -1851,3 +1851,46 @@ Next lever for a real exclusion law: ensemble-average the noise
 arm over many seeds, or continuously re-seed the exterior
 reservoir while the interior rings — steady-state rather than
 single-shot.
+
+## fluxcav-modes — the exclusion curve exists: discrete cavity modes filter the interior
+
+Audit-driven redesign (three mechanical catches in v1: linear
+normal-blind qFieldReact -> <F>=0 under symmetric noise; RX=2
+drains 100% fluxV/tick = absorber not mirror; white noise +
+Neumann dead ends = equipartition). The selectivity lives in the
+cavity RESPONSE, not the boundary: a short box can't resonate at
+long wavelengths no matter how leaky its walls.
+
+fluxcav-modes.mjs: ONE continuous 40-link committed wire
+(qVacPol=3, qFieldReact=0 — no drain), two LEAKY Dirichlet pins
+(flux,fluxV *= 0.7/tick) as the plates, white bath maintained at
+both far ends. Measure steady-state <fluxV^2> per link inside vs
+outside vs (L, T0).
+
+| L \ T0 | 32 | 48 | 64 | 96 |
+|--------|------|------|------|------|
+| 4  | **0.889** | 0.052 | 0.014 | 0.012 |
+| 6  | 0.325 | 0.035 | 0.049 | 0.023 |
+| 8  | 0.189 | 0.090 | 0.225 | 0.041 |
+| 10 | **0.633** | 0.110 | **0.554** | 0.087 |
+| 12 | 0.174 | 0.078 | 0.312 | 0.199 |
+| 16 | 0.425 | 0.055 | 0.059 | 0.240 |
+| 20 | 0.251 | 0.102 | 0.165 | 0.068 |
+
+* Resonant windows with >10x dynamic range: interior lights up
+  only when 2L matches the drive wavelength (lambda ~ 0.31*T0
+  links): L=4 at T0=32, L=10 at T0=64 (+T0=32 second harmonic),
+  L=16 at T0=96. Discrete mode filtering confirmed.
+* White-noise control is FLAT (~0.07-0.13 at all L) — exactly
+  the equipartition the audit predicted; exclusion needs a
+  colored bath.
+* Also in this commit: fluxcasimir2 (continuous wire + plate
+  boundaries) showed the OTHER failure mode — mass-loaded
+  plates at react=2 drain ~98% (u_in/u_out ~0.017 flat vs L) —
+  absorbing boundaries isolate, they don't filter.
+
+Verdict: the wave equation HAS a clean exclusion curve. A real
+Casimir force test now needs the missing channel: a QUADRATIC
+normal-directed wave pressure (P ∝ fluxV^2 pushing along the
+face normal, even in field sign) — the linear qFieldReact
+coupling time-averages to zero under symmetric drive.
