@@ -11,6 +11,19 @@
  *   --arm=park  parked-debris corridors: records linger (parked
  *               detectors/herald + in-transit debris) and their
  *               tags stay live in ORACLE, colliding with new births.
+ *   --arm=kick  ejection model: after readout, every live record in
+ *               the corridor gets momentum pair3 toward the nearest
+ *               rim — records physically exit and absorbWall wipes
+ *               them mid-flight (emulates an odd-mass openbox sink).
+ *               Same decay/heat/wall setters as native; ORACLE resync
+ *               from live cells.
+ *   --arm=native NATIVE self-cleaning: no harness purge at all —
+ *               qUnbound=256|rate (phonon decay mass->heat, drains
+ *               to 0), qHeatFlow=4 (conducts odd heat to even cells
+ *               where ev44 leaks it), qAbsorbWall=1 (rim wipe).
+ *               ORACLE is resynced from actually-live cells' desc
+ *               dicts after each trial — a tag frees only when its
+ *               record's mass is physically gone. --urate=rate.
  *
  * Measures how many epochs a live corridor stays above S>2 before
  * tag exhaustion / debris require 12/16-bit tags.
@@ -208,6 +221,7 @@ function scan() {
 
 /* engine init — ONCE for the whole persistent run */
 let latticeUp = false;
+const URATE = +arg('urate', 128);
 function bringUp() {
   if (latticeUp) return;
   initM26(q, N, N, N);
@@ -216,6 +230,12 @@ function bringUp() {
   q._moore26_openbox_set(3);
   q._moore26_wearsplit_set(1);
   q._moore26_transpar_set(0);
+  const A = arg('arm', 'exit');
+  if (A === 'native' || A === 'kick') {
+    q._moore26_unbound_set(256 | URATE);   // phonon decay: mass->heat to 0
+    q._moore26_heat_flow_set(4);           // odd heat conducts to even cells
+    q._moore26_absorb_set(1);              // rim-stalled carriers wiped
+  }
   latticeUp = true;
 }
 
@@ -229,6 +249,49 @@ function purgeRegion() {
       q._moore26_mass_set(x, y, z, 0); dset(x, y, z, zero);
     }
   }
+}
+
+/* kick arm: eject every live odd cell in the corridor region along
+ * the z-moving edge channel (ch10..17 = momentum pairs 5-8, sign +
+ * on even ch) that reaches the rim fastest — models measurement
+ * ejection + an odd-mass openbox sink (absorbWall wipes at the rim).
+ * Off-plane kicks leave the z=15/16 lanes within ~2 hops instead of
+ * riding them like the pair-3 conveyors do. */
+function kickRegion() {
+  const p = q._moore26_state_pointer(), u16 = U16(), P0K = 500;
+  const DIRS = [[1, 0, 1], [-1, 0, -1], [1, 0, -1], [-1, 0, 1],
+                [0, 1, 1], [0, -1, -1], [0, 1, -1], [0, -1, 1]];
+  for (let z = 13; z <= 19; z++) for (let y = 6; y <= 31; y++) for (let x = 6; x <= 31; x++) {
+    if (!((x + y + z) & 1)) continue;
+    if (!u16[(p + idx(x, y, z) * nb + OFF.mass) >> 1]) continue;
+    let best = 99, bi = 0;
+    for (let i = 0; i < 8; i++) {
+      const [dx, dy, dz] = DIRS[i];
+      const d = Math.min(dx > 0 ? 31 - x : dx < 0 ? x : 99,
+                         dy > 0 ? 31 - y : dy < 0 ? y : 99,
+                         dz > 0 ? 31 - z : dz < 0 ? z : 99);
+      if (d < best) { best = d; bi = i; }
+    }
+    const ch = 10 + bi, pair = 3 + ((ch - 6) >> 1);
+    q._moore26_momentum_at_set(x, y, z, pair, (ch & 1) ? -P0K : P0K);
+  }
+}
+
+/* native arm: rebuild ORACLE from physically-live cells — scan the
+ * whole lattice for mass>0 odd cells and keep only the tags their
+ * desc dicts still carry.  A tag frees exactly when its record's
+ * mass evaporates to 0 (or a rim stall gets wiped by absorbWall). */
+function resyncOracle() {
+  const p = q._moore26_state_pointer(), u16 = U16();
+  const live = new Set();
+  for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (!((x + y + z) & 1)) continue;
+    if (!u16[(p + idx(x, y, z) * nb + OFF.mass) >> 1]) continue;
+    const b = dget(x, y, z), nt = b[1] & 15;
+    for (let i = 0; i < nt; i++) live.add(b[2 + i]);
+  }
+  for (const t of [...ORACLE.keys()]) if (!live.has(t)) ORACLE.delete(t);
+  return live.size;
 }
 
 /* one swap trial: a,d wing settings in degrees (persistent lattice) */
@@ -373,7 +436,12 @@ for (let e = 0; e < EPOCHS; e++) {
     for (let i = 0; i < TRIALS; i++) {
       const r = trial(a, d);
       if (ARM === 'exit') { purgeRegion(); for (const t of trialTags) ORACLE.delete(t); }
-      if (r.drop) { st.drop[r.drop] = (st.drop[r.drop] || 0) + 1; continue; }
+      if (ARM === 'native' || ARM === 'kick') { if (ARM === 'kick') kickRegion(); resyncOracle(); }
+      if (r.drop) {
+        st.drop[r.drop] = (st.drop[r.drop] || 0) + 1;
+        if (+arg('dbg', 0)) console.log(`    drop ${r.drop} ev=${JSON.stringify(r.ev)}`);
+        continue;
+      }
       st.collis += r.collis; st.met++;
       if (r.neg) st.neg++;
       if (r.sectors) for (const k in r.sectors)

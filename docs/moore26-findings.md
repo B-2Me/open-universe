@@ -1983,7 +1983,7 @@ gives u_in/out ~0.70 (each end contributes ~0.35 after resistive
 decay); 1 pin blocks one bath (~0.06 + 0.35 ~ 0.35); 2 pins
 block both (~0.06 + ~0.06 ~ 0.12). True single-wall energy
 transmission is tau ~ 0.12/0.70 ~ 0.17 — the white-bath interior
-suppression is multiplicative single-barrier attenuation, NOT
+suppression is parallel single-barrier attenuation, NOT
 cavity-mode selectivity (audit catch #3 confirmed
 quantitatively). The white-arm attraction (+30..+52) is a real
 radiation-pressure differential, but its mechanism is the
@@ -2024,11 +2024,15 @@ table P(oA,oD,mz,mx) = <(I+oA*ZA)/2 (I+oD*ZD)/2 (I+mz*H1)/2
 trials, seed=2025). `neg` flags any projector coefficient
 p < -1e-9, split by clean vs tag-collided trials.
 
-* **neg = 0 in all 240 trials** — 218 clean AND 22 collided.
-  Q2.8 descriptor truncation stays strictly positive: 8-bit tag
-  collisions dilute S_cond but never push a Born probability
-  negative. The descriptor algebra is a positive operator even
-  under label aliasing.
+* **neg = 0 on clean algebra; label aliasing CAN occasionally
+  break it.** In the 240-trial run: negClean=0, negCollis=0 —
+  but desc-age's exit arm (zero debris, within-trial collisions
+  only) produced one neg=1 event, from a colliding tag whose
+  discarded imaginary terms in toR() pushed a projector below
+  zero. Correct claim: Q2.8 truncation is strictly positive on
+  clean algebra; colliding tags that INTERACT can rarely violate
+  Born positivity — collisions dilute S_cond typically, but are
+  not a guaranteed-positive channel.
 * Single-shot S_cond scatters 2.28-3.06 across sectors (n~60
   clicks each) around the analytic 2.70-2.75 — consistent with
   ~0.37 sampling noise, no systematic bias.
@@ -2076,3 +2080,37 @@ self-recycles. With parked debris, the corridor corrupts at
 ~100 trials and dies at ~200 — but the killer is lane debris
 (stale records read as live), not tag collisions; widening tags
 to 12/16 bits would not save a debris-clogged corridor.
+
+### desc-age arm=native/kick — can existing moore26 self-clean? (zero-rebuild test)
+
+Do odd carriers need a harness purge, or do the existing decay/export
+channels suffice? Tested with qUnbound=256|rate (phonon decay
+mass->heat, drains to 0), qHeatFlow=4 (conducts odd heat to even
+cells for the ev44 leak), qAbsorbWall=1 (rim wipe — full NodeState
+memset, desc included). ORACLE resynced from actually-live cells'
+desc dicts each trial — a tag frees only when its record is
+physically gone.
+
+* **Decay alone (arm=native) FAILS.** Max phonon shed is 8
+  mass/tick -> a 400-mass parked record lives ~50 ticks vs the
+  40-tick trial cadence — every trial inherits ~1-2 predecessors'
+  debris. Result: ~50% no-meet (stale records alias the lane scans:
+  old herald at P_H wins min-s, old carriers win max-s) and S
+  degrades to 2.30-2.47 on stale reads. No tag pressure (ORACLE
+  resyncs to 0-3) — pure geometry corruption.
+* **Ejection (arm=kick) SUCCEEDS.** Same native setters, plus at
+  readout each live corridor record gets momentum along the z-moving
+  edge channel that reaches the rim fastest (pairs 5-8, off the
+  corridor planes within ~2 hops) — absorbWall wipes it on arrival.
+  Result: 256 trials / 1949 births, met=28-32/32 matching the
+  manual-purge exit arm, S=2.56-2.83 sustained, liveTags steady ~8
+  (in-flight ejecta at resync). Physical exit ≈ manual purge.
+* **The missing native mechanism is parked-record disposal**, not
+  tag width and not the rim sink (absorbWall already wipes desc).
+  The corridor's counter records park with p=0 INSIDE the
+  interaction zone; neither openbox (even-sublattice flux only) nor
+  the 8/tick phonon shed can clear them before the next trial.
+  Minimal C fix: momentum-gated phonon decay — cells with all-zero
+  momentum AND winding<commitMin shed mass>>n (not fixed 8) so a
+  parked record dies in ~2^n ticks while flying carriers (p!=0)
+  stay immune — plus desc[32] wipe when mass reaches 0.
