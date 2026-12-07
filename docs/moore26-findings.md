@@ -2316,54 +2316,59 @@ couldn't find in the free-radiation window: a knot that outruns its
 skeleton leaves bound field energy behind as trail — bound→unbound
 conversion driven by motion, not radiation.
 
-**membrane-casimir — 2D committed-membrane Casimir (qWavePress):**
-scales fluxcasimir3's 1D wire (deg=2, 40 links — which gave discrete
-resonance windows on a flat barrier shadow) up to the
-strain-membrane sheet: a 31×31 (m,n) block on basis a=(1,1,0),
-b=(1,-1,0) at CZ=16, every interior cell deg=4. Two damped pin
-lines at m=±L/2 span the full sheet width = leaky-Dirichlet walls.
-Load cells are unpainted odd-sublattice mass straddles at each wall
-cell's ±x face (the fluxcasimir3 plate geometry tilted 45°) —
-committed cells can't hold a press deposit (the conduit drains
-momentum within the tick), so the load cell must sit off-conduit;
-that design rule carries straight over from 1D. Bath = white-noise
-fluxV on the sheet perimeter.
+**membrane-casimir — 2D committed-membrane Casimir (qWavePress),
+falsified-attribution pass:** scales fluxcasimir3's 1D wire (deg=2,
+40 links — which gave discrete resonance windows on a flat barrier
+shadow) up to the strain-membrane sheet: a 31×31 (m,n) block on
+basis a=(1,1,0), b=(1,-1,0) at CZ=16, every interior cell deg=4.
+Two kappa-damped pin lines at m=m1,m2 span the sheet width =
+leaky-Dirichlet walls. Load cells are unpainted odd-sublattice mass
+straddles at each wall cell's ±x face (the fluxcasimir3 plate
+geometry tilted 45°) — committed cells can't hold a press deposit
+(the conduit drains momentum within the tick), so the load cell
+must sit off-conduit. Bath = white-noise fluxV on the perimeter.
 
-Wall-A-pinned run (--fixA=-8: wall A fixed, only B moves — removes
-the rim-proximity confound that inflated the symmetric sweep's
-p_out from 54 to 71):
+First-pass result (--fixA=-8, open channel, rim drive) looked like
+a clean L-law: inF_A 64.7→51.7 monotone over L=4..12, press_in
+rising 9.8→21.9 with u_in/u_out 0.175→0.378. **The code audit
+falsified it — it was open-end channel pumping, not 2D mode
+counting:**
 
-| L | u_in/u_out | press_out | press_in | inF_A | inF_B |
-|---|-----------|-----------|----------|-------|-------|
-| 4  | 0.175 | 74.5 | 9.8  | 64.7 | 35.4 |
-| 6  | 0.256 | 74.2 | 14.6 | 59.7 | 31.6 |
-| 8  | 0.318 | 73.9 | 17.5 | 56.4 | 38.6 |
-| 10 | 0.354 | 73.8 | 19.8 | 54.0 | 39.0 |
-| 12 | 0.378 | 73.5 | 21.9 | 51.7 | 40.0 |
+- **End-feed confound (the whole "law"):** the rim drive includes
+  the n=±15 cells BETWEEN the walls — the cavity is an open channel
+  whose two ends pump the interior through 2(L-1) driven cells,
+  scaling with L. Two killswitches: --drive=m (drive only |m|=15
+  columns) → press_in collapses to ≈-1 at every L, u_in/u_out
+  ~0.06, and **inF_A goes FLAT: 71.2/71.0/71.9/71.8/71.8** — zero
+  L-dependence. --box=1 (closed L×L box, n-walls at ±L/2) →
+  press_in ≈ 0, u_in/u_out 0.055-0.062 at all L, inF_A 82.8→76.7
+  (the residual ~8% slide is wall-B echo + probe-count variation).
+- **Probe-drain absorption:** the kappa=0 "half-amplitude mirror"
+  (inA 30.9→24.1) was the probe curtain itself — qWavePress
+  debits fluxV into each touching massive probe and JS zeroes it.
+  At wp=18 (8× weaker drain) kappa=0 reads u_in/u_out=0.725 ≈ the
+  open-bath floor and inA=2.2 ≈ 0 — the probes go transparent and
+  the "mirror" disappears. **wp=18 is the non-invasive gauge
+  setting**; the damped-wall signal survives it (u=0.427,
+  inA=11.5 at L=8).
+- **tan≈+53 was rim-corner contact:** the probe lines reached
+  n=±HM-1 where the end probes touch two driven rim cells
+  diagonally — constructive on the b-component. Trimming probes to
+  |n|≤HM-2 collapses tan to ~5-7 (and walls=0 gives 0 — the force
+  is genuine, the offset was geometry).
+- **Single-wall floor:** walls=1 (wA alone at -8): inA=39.4 —
+  press_out 74.2 vs press_in 34.8 in its own shadow. The two-wall
+  number decomposes as ~39 shadow floor + cavity excess decaying
+  25.3→12.3 over L=4..12 — and that excess is itself the end-feed
+  fill (it vanishes under --drive=m).
 
-- **A real L-law, not windows.** inF_A falls smoothly and
-  monotonically (≈linear ~1.6/tick over L=4-12) — the dense
-  transverse b-spectrum inside each a-mode smooths the 1D discrete
-  windows into a monotone decay. The mechanism is legible in the
-  decomposition: press_out is pinned at ~74 by construction while
-  press_in climbs 9.8→21.9 and u_in/u_out climbs 0.175→0.378 —
-  **the force curve IS the interior-mode-filling curve**; the wider
-  the cavity, the more modes fit inside, the weaker the push
-  together. Sign is attraction throughout (press_out > press_in).
-- **kappa=0 control** (probe lines present, no damped wall): same
-  monotone law at ~half amplitude (inA 30.9→24.1) — the double
-  probe-mass lines are themselves weak mirrors; the damped wall
-  doubles the shadow (u_in/u_out 0.40→0.32) and the force.
-  walls=0: all forces identically 0, and u_in/u_out=0.78 — the
-  rim-driven open sheet never fully equilibrates its interior even
-  with no walls (the honest denominator for "darkness").
-- **Coherent drive is a different instrument:** sine T0=96 on the
-  rim gives 5-10x larger forces but sign-mixed (inA −233 repulsive
-  vs inB +488 at L=10, u_in/u_out~0.07) — a global standing-wave
-  pattern whose press at each wall reads the drive phase at that
-  position, not the cavity mode count. Broadband white drive is the
-  vacuum analog; coherent drive measures the resonator, not the
-  vacuum.
-- Tangential press ~53 on all runs including walls=0 — drive
-  anisotropy (rim geometry), not a wall effect; it cancels in the
-  net-force difference.
+**The corrected 2D verdict:** the membrane gives the SAME flat
+single-barrier radiation-pressure shadow as the 1D wire —
+press_out 70-82, press_in ≈ 0 in a sealed cavity, net force =
+exterior press, L-independent. No separation-dependent Casimir
+force is resolved on the sheet. The 2D extension yields
+*consistency* with 1D, not distinction: an L-law, if it exists on
+this substrate, sits below the shadow floor or needs a
+resonance-resolved probe (the open-channel interior fill under rim
+drive is classical bath transport through the mouth, available as
+a *channel conductance* measurement but not as Casimir force).
