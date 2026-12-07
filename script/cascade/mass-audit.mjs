@@ -34,12 +34,15 @@ const M0 = 2048;
 
 /* R-ball lump (thrust-probe recipe): mass/site + winding/site on
  * edge pairs 3-5 (channels 6-11). This geometry translates under
- * the standard 3^3 momentum kick — flat patches just evaporate. */
-function lump(cx, cy, cz, mass, wsite, R = 3) {
+ * the standard 3^3 momentum kick — flat patches just evaporate.
+ * oddOnly paints only (x+y+z)-odd sites — the matter sublattice —
+ * for the falsify arm's sublattice-isolation control. */
+function lump(cx, cy, cz, mass, wsite, R = 3, oddOnly = 0) {
   let n = 0;
   for (let dz = -R; dz <= R; dz++) for (let dy = -R; dy <= R; dy++)
     for (let dx = -R; dx <= R; dx++) {
       if (dx * dx + dy * dy + dz * dz > R * R) continue;
+      if (oddOnly && !(((cx + dx) + (cy + dy) + (cz + dz)) & 1)) continue;
       q._moore26_mass_set(cx + dx, cy + dy, cz + dz, mass);
       if (wsite) for (let e = 3; e < 6; e++) {
         q._moore26_winding_set(cx + dx, cy + dy, cz + dz, 2 * e, wsite);
@@ -51,14 +54,16 @@ function lump(cx, cy, cz, mass, wsite, R = 3) {
 }
 const W64 = 64, C64 = W64 >> 1;
 function lumpGet(x, y, z) { return q._moore26_mass_get(x, y, z); }
-function driftRun(tag, mass, wind, ticks) {
+function driftRun(tag, mass, wind, ticks, opt = {}) {
   /* sustained-drive weigh on a 64^3 box (the kick geometry needs
    * room): pair-3 momentum field re-minted on mass cells each tick
-   * at amplitude A — the lump surfs at terminal v ~ A/M^0.73 */
+   * at amplitude A — the lump surfs at terminal v ~ A/M^0.73.
+   * opt.oddOnly: paint matter sublattice only; opt.recoil: qRecoilLaw. */
   const A = +arg('drive', 256);
   q._moore26_init(W64, W64, W64);
   q._moore26_momentum_set(255);
-  lump(C64, C64, C64, mass, wind);
+  q._moore26_recoil_law_set(opt.recoil ?? 4);   /* explicit per-run: tuners persist across _moore26_init */
+  lump(C64, C64, C64, mass, wind, 3, opt.oddOnly);
   for (let t = 0; t < 10; t++) q._moore26_tick();
   const c0 = centroidX();
   for (let t = 0; t < ticks; t++) {
@@ -135,6 +140,36 @@ function armWeigh() {
   wellRun('equiM2', MW * 4 + 6 * WW, 0);
 }
 
+/* ---------- arm=falsify ----------
+ * Code audit flagged three confounds in weigh/defect:
+ * (a) "winding inertia" may be the EVEN-cell recoil-boundary launch
+ *     block: interior even cells whose trailing cell carries
+ *     winding>=qCommitMin(32) on the launch pair never emit massFlight
+ *     (moore26.c:3581) — a binary threshold at W=32, not energy-
+ *     proportional inertia. The odd hop gate reads only o->mass.
+ * (b) the "1:1 crush conversion" is qRecoilLaw=4 funded trail paving
+ *     (moore26.c:3228: hop -> mass--, winding++).
+ * (c) "dewound evaporation" is the unblocked even-cell spray below
+ *     the mass>=100 census floor — no evaporation channel was on.
+ * Probes: (a) W-step at fixed M — smooth scaling says inertia, a
+ * discontinuous step at W=32 says threshold; (b) odd-only lump with
+ * qRecoilLaw=0 — v(wound)==v(bare) means odd-sublattice winding
+ * carries zero inertia (consistent with the well's 0.000). */
+function armFalsify() {
+  const T = +arg('n', 80);
+  console.log(`=== falsify: winding inertia vs commitMin launch-block, ${T}t ===`);
+  console.log('  (a) W-step at M=256 — step at W=32 => threshold block, not inertia');
+  for (const w of [0, 24, 32, 48, 96, 256])
+    driftRun(`W${String(w).padStart(3)}`, MW, w, T);
+  driftRun('bare1k', 1024, 0, T);            /* missing baseline for 'heavy' */
+  console.log('  (b) odd-only lump, qRecoilLaw=0 — v(wound)==v(bare) => odd winding inertia = 0');
+  driftRun('odd-b256',  MW,   0,  T, { oddOnly: 1, recoil: 0 });
+  driftRun('odd-w256',  MW,   WW, T, { oddOnly: 1, recoil: 0 });
+  driftRun('odd-b1k',   1024, 0,  T, { oddOnly: 1, recoil: 0 });
+  driftRun('odd-w1k',   1024, WW, T, { oddOnly: 1, recoil: 0 });
+  q._moore26_recoil_law_set(4);
+}
+
 /* ---------- arm=defect ---------- */
 function ledger(lo, hi) {
   const p = q._moore26_state_pointer(), u16 = U16(), u8 = U8();
@@ -189,6 +224,8 @@ function armDefect() {
   q._moore26_momentum_set(255);
   q._moore26_mode_ledger_set(1);
   q._moore26_openbox_set(1);
+  q._moore26_recoil_law_set(+arg('recoil', 4));   /* --recoil=0 shows
+    the books without funded trail paving (1:1 mass->winding per hop) */
   /* two R=3 wound lumps (thrust-probe recipe) 24 apart on x, beam
    * vice squeezes them together — binding energy releases DURING the
    * crush, so the reference ledger is the pristine t=0 state. */
@@ -349,4 +386,4 @@ function armRadial() {
 
 console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
 for (const a of arg('arm', 'weigh').split(','))
-  ({ weigh: armWeigh, defect: armDefect, radial: armRadial })[a]();
+  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial })[a]();

@@ -48,13 +48,17 @@ rest energy. This is the deepest structural deviation from
 `m = E_rest/c²` in the engine.
 
 *Measured* (`mass-audit.mjs`, see [findings](/moore26-findings)):
-on free lumps under sustained drive, committed `winding` drags at
-~23–70% of equivalent mass depending on host mass (partial, not
-zero); on a grown W/M=10 remnant it *pins* the object entirely
-(v=0.009 — commitment locks mobility); and to the `well` it
-couples at exactly 0% (wound E=832 sources wellmax=2883, identical
-to bare M=256; the same 832 as mass sources 9357). The gap is not
-one number — three probes give three different couplings.
+the initial "winding drags ~23–70%" reading was **falsified** —
+it's the even-cell `commitMin` launch-block threshold (v steps at
+W=32, flat to 96), not inertia. On the matter sublattice an
+odd-only lump drifts **bit-identically** wound vs bare (0.371 both
+at M=256; 0.133 both at M=1024): winding's inertial mass is
+**0.000**. Same for gravity (wound E=832 sources wellmax=2883 =
+bare's; the same 832 as mass sources 9357). What winding does
+instead is *hold*: ≥commitMin it cages even-cell launches, catches
+arriving flight, and pins the grown remnant (v=0.009; de-wound, it
+disperses — cage, not glue). Confined field energy weighs nothing
+on any scale in moore26 — it only holds the mass that does.
 
 **2. Field energy doesn't feed particle mass (the n−p gap).** The
 video's neutron–proton tug-of-war needs the proton's electric-field
@@ -106,15 +110,16 @@ accreted flux, not a Yukawa coupling.
 1. ~~**The mass-defect ratio + inertial weigh**~~ — **RUN**
    (`mass-audit.mjs`): no mass-defect radiation exists — free-window
    release=0, the remnant sheds only intact mass flight; the
-   crush converts mass→winding ~1:1 internally instead. Inertial
-   weigh: winding drags ~23–70% of mass-equivalence on free lumps;
-   the bound remnant is pinned (v=0.009) and dies if de-wound —
-   winding is load-bearing, not ballast.
+   formation-window mass→winding shift is qRecoilLaw hop wear,
+   not binding conversion. Inertial weigh: winding carries **zero**
+   inertia on the matter sublattice (odd-only, bit-identical) and
+   zero gravitational source — but it cages the bound remnant
+   (v=0.009 pinned; de-wound, it disperses — cage, not glue).
 2. ~~**The internal mass budget + radial profiles**~~ — **RUN**:
    grown-remnant r_mass=2.02 < r_wind=2.96 (mass core tighter than
-   the winding field; r_chg/r_bank unpopulated — crush-minted
-   charge doesn't bind). Caveat: authored lumps never redistribute
-   — only grown objects give a real Ji profile.
+   the winding halo — itself the vice's paved trail record;
+   r_chg/r_bank unpopulated). Caveat: authored lumps never
+   redistribute — only grown objects give a real Ji profile.
 3. ~~**The mass-clock readout**~~ — **dropped**: with `qMassCap=0`
    the sweep returns flat zero mass dependence; with `qMassCap>0`
    it reads back the authored `mass*qMassCap>>4` formula. For an
@@ -154,10 +159,10 @@ accreted flux, not a Yukawa coupling.
 - **Rest vs flight** → `qRestDecay`'s `momentum==0` gate — the
   rest-frame distinction is load-bearing, but as decay protection,
   not inertial mass.
-- **Inertial equivalence** → *fails, now a measured spectrum*: hop
-  gate and `well` read only `o->mass`; winding drags ~23–70% of
-  mass-equivalence on free lumps, pins committed remnants entirely,
-  gravitates at exactly 0 (`mass-audit`).
+- **Inertial equivalence** → *fails, measured at 0.000 twice*: hop
+  gate and `well` read only `o->mass`; odd-only drift is
+  bit-identical wound vs bare, and wellmax is identical — confined
+  non-mass energy weighs nothing (it only cages, `mass-audit`).
 - **EM field → mass (n−p gap)** → *fails*: `charge` field energy
   never feeds `o->mass`.
 - **Oscillation needs mass** → *fails*: `qParFlip`/`qParAsym` flip
