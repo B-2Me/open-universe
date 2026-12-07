@@ -1,0 +1,352 @@
+/* mass-audit — the MIT/NIST + Ji protocol on the moore26 ledger.
+ * The "what is mass" push-back: Phase-1c hop gate (pr=|p|*255/mass)
+ * and the gravitational well source (nw+=o->mass) read ONLY o->mass.
+ * A knot's energy census is ~71.5% winding/bank — how much does each
+ * register actually weigh? m_inert != E_rest, measured as a spectrum.
+ *
+ *   --arm=weigh   inertial + gravitational audit. R=3 lumps on 64^3
+ *   under a SUSTAINED pair-3 drive (re-minted each tick — one-shot
+ *   kicks saturate the hop gate into a fixed ~5.4-cell displacement
+ *   independent of mass and kick). v~1/M => tracks o->mass; v~1/E =>
+ *   tracks total energy. Plus a qAttract wellmax audit per config.
+ *   --arm=defect  MIT/NIST sealed-ledger bind: two R=3 wound lumps
+ *   merged by beam vice (one-shot kicks never merge — they scatter).
+ *   Ledgers at parts/post-crush/final split formation (vice-pumped)
+ *   from free-radiation (clean) windows; BFS-component Ji radial
+ *   profile of the grown remnant; save/restore weigh A/B — wound
+ *   remnant vs the same object de-wound.
+ *   --arm=radial  authored-lump CONTROL: seeded charge + qChargeFlow
+ *   on a painted lump — shows authored registers never redistribute
+ *   (the grown-remnant profile in defect is the real Ji arm).
+ *
+ * node script/cascade/mass-audit.mjs --arm=weigh,defect,radial
+ */
+import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
+const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
+const q = await loadM26();
+const OFF = nodeOff(q);
+const N = 32;
+const nb = q._moore26_node_size();
+const U16 = () => new Uint16Array(q.wasmMemory.buffer);
+const U8 = () => new Uint8Array(q.wasmMemory.buffer);
+const s16 = v => v > 32767 ? v - 65536 : v;   /* charge is int16 — raw u16 reads mis-sign */
+const M0 = 2048;
+
+/* R-ball lump (thrust-probe recipe): mass/site + winding/site on
+ * edge pairs 3-5 (channels 6-11). This geometry translates under
+ * the standard 3^3 momentum kick — flat patches just evaporate. */
+function lump(cx, cy, cz, mass, wsite, R = 3) {
+  let n = 0;
+  for (let dz = -R; dz <= R; dz++) for (let dy = -R; dy <= R; dy++)
+    for (let dx = -R; dx <= R; dx++) {
+      if (dx * dx + dy * dy + dz * dz > R * R) continue;
+      q._moore26_mass_set(cx + dx, cy + dy, cz + dz, mass);
+      if (wsite) for (let e = 3; e < 6; e++) {
+        q._moore26_winding_set(cx + dx, cy + dy, cz + dz, 2 * e, wsite);
+        q._moore26_winding_set(cx + dx, cy + dy, cz + dz, 2 * e + 1, wsite);
+      }
+      n++;
+    }
+  return n;
+}
+const W64 = 64, C64 = W64 >> 1;
+function lumpGet(x, y, z) { return q._moore26_mass_get(x, y, z); }
+function driftRun(tag, mass, wind, ticks) {
+  /* sustained-drive weigh on a 64^3 box (the kick geometry needs
+   * room): pair-3 momentum field re-minted on mass cells each tick
+   * at amplitude A — the lump surfs at terminal v ~ A/M^0.73 */
+  const A = +arg('drive', 256);
+  q._moore26_init(W64, W64, W64);
+  q._moore26_momentum_set(255);
+  lump(C64, C64, C64, mass, wind);
+  for (let t = 0; t < 10; t++) q._moore26_tick();
+  const c0 = centroidX();
+  for (let t = 0; t < ticks; t++) {
+    for (let z = 0; z < W64; z++) for (let y = 0; y < W64; y++)
+      for (let x = 0; x < W64; x++)
+        if (lumpGet(x, y, z) >= 100)
+          q._moore26_momentum_at_set(x, y, z, 3, A);
+    q._moore26_tick();
+  }
+  const d = centroidX() - c0;
+  const e = mass + 6 * wind;
+  console.log(`  ${tag.padEnd(8)} M/site=${mass} W/site=${wind} E/site=${e} ` +
+    `drift=${d.toFixed(2)} v=${(d / ticks).toFixed(3)}/tick ` +
+    `v*M=${(d / ticks * mass).toFixed(0)} v*E=${(d / ticks * e).toFixed(0)}`);
+  return { v: d / ticks, m: mass, e };
+}
+function centroidX() {
+  let n = 0, d = 0;
+  for (let z = 0; z < W64; z++) for (let y = 0; y < W64; y++)
+    for (let x = 0; x < W64; x++) {
+      const m = lumpGet(x, y, z); n += x * m; d += m;
+    }
+  return d ? n / d : -1;
+}
+let DIM = N;                                 /* arm-local grid size */
+const didx = (x, y, z) => x + y * DIM + z * DIM * DIM;
+function centroidAll(lo, hi) {
+  const p = q._moore26_state_pointer(), u16 = U16();
+  let m = 0, sx = 0, sy = 0, sz = 0, cells = 0;
+  for (let z = lo; z <= hi; z++) for (let y = lo; y <= hi; y++)
+    for (let x = lo; x <= hi; x++) {
+      const mm = u16[(p + didx(x, y, z) * nb + OFF.mass) >> 1];
+      if (mm >= 100) { m += mm; sx += mm * x; sy += mm * y; sz += mm * z; cells++; }
+    }
+  return m ? { m, cx: sx / m, cy: sy / m, cz: sz / m, cells } : null;
+}
+
+function wellRun(tag, mass, wind) {
+  /* gravitational-source audit: well only computes with qAttract on.
+   * Peak well depth the lump sources — if winding gravitated, wound
+   * would sit between bare and equiM. */
+  q._moore26_init(W64, W64, W64);
+  q._moore26_momentum_set(255);
+  q._moore26_attract_set(1);
+  lump(C64, C64, C64, mass, wind);
+  for (let t = 0; t < 12; t++) q._moore26_tick();
+  let wmax = 0;
+  for (let z = 0; z < W64; z++) for (let y = 0; y < W64; y++)
+    for (let x = 0; x < W64; x++) {
+      const w = q._moore26_well_get(x, y, z);
+      if (w > wmax) wmax = w;
+    }
+  console.log(`  ${tag.padEnd(8)} M/site=${mass} W/site=${wind} E/site=${mass + 6 * wind} wellmax=${wmax}`);
+  return wmax;
+}
+
+/* ---------- arm=weigh ---------- */
+const MW = 256, WW = 96;                  /* thrust-probe site values */
+function armWeigh() {
+  const T = +arg('n', 80);
+  console.log(`=== weigh: sustained pair-3 drive (A=${+arg('drive',256)}) on a 64^3 box, ${T}t ===`);
+  console.log('  (v~1/M => inertia tracks o->mass; v~1/E => tracks total energy)');
+  driftRun('bare',    MW, 0, T);           // mass only
+  driftRun('wound',   MW, WW, T);          // same mass + winding (E=832)
+  driftRun('equiM',   MW + 6 * WW, 0, T);  // E=832 all in mass
+  driftRun('heavy',   MW * 4, WW, T);      // E=1600 mass-heavy
+  driftRun('equiM2',  MW * 4 + 6 * WW, 0, T);
+  driftRun('maxM',    MW * 8, 0, T);       // mass-sweep endpoint
+  console.log('  --- gravitational source audit (qAttract=1, well field) ---');
+  wellRun('bare',   MW, 0);
+  wellRun('wound',  MW, WW);
+  wellRun('equiM',  MW + 6 * WW, 0);
+  wellRun('heavy',  MW * 4, WW);
+  wellRun('equiM2', MW * 4 + 6 * WW, 0);
+}
+
+/* ---------- arm=defect ---------- */
+function ledger(lo, hi) {
+  const p = q._moore26_state_pointer(), u16 = U16(), u8 = U8();
+  const L = { mass: 0, wind: 0, heat: 0, pknu: 0, mfly: 0, chg: 0 };
+  for (let z = lo; z <= hi; z++) for (let y = lo; y <= hi; y++)
+    for (let x = lo; x <= hi; x++) {
+      const b = p + didx(x, y, z) * nb;
+      L.mass += u16[(b + OFF.mass) >> 1];
+      L.heat += u16[(b + OFF.heat) >> 1];
+      L.chg += Math.abs(s16(u16[(b + OFF.charge) >> 1]));
+      for (let c = 0; c < 26; c++) {
+        L.wind += u16[(b + OFF.winding + 2 * c) >> 1];
+        L.mfly += u16[(b + OFF.massFlight + 2 * c) >> 1];
+        L.pknu += u8[b + OFF.packet + c] * u8[b + OFF.packetNu + c];
+      }
+    }
+  L.exp = [0, 1, 2, 3].map(i => Number(q._moore26_export_get(i)));
+  return L;
+}
+/* sustained pair-3 drive on every massive cell; returns drift/tick */
+function driveWeigh(A, ticks, lo, hi) {
+  const c0 = centroidAll(lo, hi);
+  for (let t = 0; t < ticks; t++) {
+    const p = q._moore26_state_pointer(), u16 = U16();
+    for (let z = lo; z <= hi; z++) for (let y = lo; y <= hi; y++)
+      for (let x = lo; x <= hi; x++)
+        if (u16[(p + didx(x, y, z) * nb + OFF.mass) >> 1] >= 100)
+          q._moore26_momentum_at_set(x, y, z, 3, A);
+    q._moore26_tick();
+  }
+  const c1 = centroidAll(lo, hi);
+  return c1 && c0 ? { v: (c1.cx - c0.cx) / ticks, c: c1 } : { v: 0, c: c1 };
+}
+/* zero the winding register on every cell that carries it */
+function dewind(lo, hi) {
+  const p = q._moore26_state_pointer(), u16 = U16();
+  for (let z = lo; z <= hi; z++) for (let y = lo; y <= hi; y++)
+    for (let x = lo; x <= hi; x++) {
+      const b = p + didx(x, y, z) * nb;
+      for (let c = 0; c < 26; c++)
+        if (u16[(b + OFF.winding + 2 * c) >> 1])
+          q._moore26_winding_set(x, y, z, c, 0);
+    }
+}
+
+function armDefect() {
+  DIM = 64;
+  const C = DIM >> 1, LO = 2, HI = DIM - 3, CUT = +arg('cut', 150),
+        T = +arg('n', 350), A = +arg('drive', 256);
+  initM26(q, DIM, DIM, DIM);
+  q._moore26_vac_rate_set(0);
+  q._moore26_momentum_set(255);
+  q._moore26_mode_ledger_set(1);
+  q._moore26_openbox_set(1);
+  /* two R=3 wound lumps (thrust-probe recipe) 24 apart on x, beam
+   * vice squeezes them together — binding energy releases DURING the
+   * crush, so the reference ledger is the pristine t=0 state. */
+  lump(C - 12, C, C, MW, WW);
+  lump(C + 12, C, C, MW, WW);
+  const Lpre = ledger(LO, HI);
+  console.log(`=== defect: merge 2x R3 wound lumps on 64^3, vice cut@${CUT}, ${T}t ===`);
+  let Lcut = null;
+  for (let t = 1; t <= T; t++) {
+    if (t <= CUT) {
+      const pp = q._moore26_state_pointer(), uu = U16();
+      for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+        for (let x = LO; x <= HI; x++)
+          if (uu[(pp + didx(x, y, z) * nb + OFF.mass) >> 1] >= 100)
+            q._moore26_momentum_at_set(x, y, z, 4, x < C ? 4000 : -4000);
+    }
+    q._moore26_tick();
+    if (t === CUT) Lcut = ledger(LO, HI);
+  }
+  const L1 = ledger(LO, HI);
+  /* two windows: formation (pre->cut, vice pumps energy in — dirty)
+   * and free radiation (cut->end, no input — the clean MIT/NIST
+   * window: release = bound lost net of intact escape = emitted). */
+  for (const [tag, A0, A1] of [['formation', Lpre, Lcut], ['free-rad', Lcut, L1]]) {
+    const dE = A1.exp.map((e, i) => e - A0.exp[i]);
+    const dM = (A1.mass + A1.mfly) - (A0.mass + A0.mfly), dW = A1.wind - A0.wind;
+    const dH = A1.heat - A0.heat, dP = A1.pknu - A0.pknu;
+    const release = -(dM + dW) - dE[1];
+    const emitted = dP + dE[0] + dH + dE[2];
+    console.log(`  ${tag}: Δbound=${dM + dW} (M ${dM}, W ${dW}) Δheat=${dH} Δpknu=${dP} ` +
+      `Δexp=[${dE}] |chg|=${A0.chg}->${A1.chg}`);
+    console.log(`      release=${release} emitted=${emitted} resid=${release - emitted}`);
+  }
+  /* grown-remnant radial profile — the Ji arm on a real bound object
+   * (crush-minted charge included), not an authored lump. BFS from the
+   * densest cell over the bound component so shed fragments in flight
+   * don't inflate the radii. */
+  {
+    const p = q._moore26_state_pointer(), u16 = U16();
+    const live = (x, y, z) => {
+      const b = p + didx(x, y, z) * nb;
+      let w = 0; for (let c = 0; c < 26; c++) w += u16[(b + OFF.winding + 2 * c) >> 1];
+      return u16[(b + OFF.mass) >> 1] >= 40 || w >= 40;
+    };
+    let seed = -1, smax = 0;
+    for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+      for (let x = LO; x <= HI; x++) {
+        const b = p + didx(x, y, z) * nb;
+        const m = u16[(b + OFF.mass) >> 1];
+        if (m > smax) { smax = m; seed = didx(x, y, z); }
+      }
+    const comp = new Set(), stack = [seed];
+    while (stack.length) {
+      const i = stack.pop();
+      if (comp.has(i)) continue;
+      const x = i % DIM, y = (i / DIM | 0) % DIM, z = i / (DIM * DIM) | 0;
+      if (x < LO || x > HI || y < LO || y > HI || z < LO || z > HI || !live(x, y, z)) continue;
+      comp.add(i);
+      for (let dz = -1; dz <= 1; dz++) for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) stack.push(i + dx + dy * DIM + dz * DIM * DIM);
+    }
+    let tm = 0, cx = 0, cy = 0, cz = 0;
+    for (const i of comp) {
+      const m = u16[(p + i * nb + OFF.mass) >> 1];
+      const x = i % DIM, y = (i / DIM | 0) % DIM, z = i / (DIM * DIM) | 0;
+      tm += m; cx += m * x; cy += m * y; cz += m * z;
+    }
+    if (tm) {
+      cx /= tm; cy /= tm; cz /= tm;
+      const r = { mass: [], wind: [], chg: [], bank: [] };
+      for (const i of comp) {
+        const b = p + i * nb;
+        const x = i % DIM, y = (i / DIM | 0) % DIM, z = i / (DIM * DIM) | 0;
+        const rr = (x - cx) ** 2 + (y - cy) ** 2 + (z - cz) ** 2;
+        const m = u16[(b + OFF.mass) >> 1];
+        let w = 0; for (let c = 0; c < 26; c++) w += u16[(b + OFF.winding + 2 * c) >> 1];
+        const ch = Math.abs(s16(u16[(b + OFF.charge) >> 1]));
+        const bk = u16[(b + OFF.strainBank) >> 1];
+        if (m >= 40) r.mass.push([m, rr]);
+        if (w >= 40) r.wind.push([w, rr]);
+        if (ch >= 4) r.chg.push([ch, rr]);
+        if (bk >= 4) r.bank.push([bk, rr]);
+      }
+      const rms = a => { let s = 0, n = 0; for (const [w, rr] of a) { s += w * rr; n += w; }
+        return n ? Math.sqrt(s / n).toFixed(2) : '-'; };
+      console.log(`  remnant radii (component=${comp.size} cells): r_mass=${rms(r.mass)} ` +
+        `r_wind=${rms(r.wind)} r_chg=${rms(r.chg)} r_bank=${rms(r.bank)}  (JLab: scaffolding<charge?)`);
+    }
+  }
+  /* remnant weigh A/B — save/restore the merged state: identical
+   * starting condition, winding on vs zeroed. If the de-wound remnant
+   * can't hold together, winding is load-bearing structure, not
+   * inert ballast. */
+  const wsum = L1.wind;
+  q._moore26_save();
+  const r1 = driveWeigh(A, +arg('weighn', 80), LO, HI);
+  q._moore26_restore();
+  dewind(LO, HI);
+  const r2 = driveWeigh(A, +arg('weighn', 80), LO, HI);
+  const m1 = r1.c ? r1.c.m : 0, m2 = r2.c ? r2.c.m : 0;
+  console.log(`  remnant: cells=${r1.c ? r1.c.cells : 0} M=${m1} W=${wsum} (W/M=${m1 ? (wsum / m1).toFixed(1) : '?'})`);
+  console.log(`  weigh A/B: v_wound=${r1.v.toFixed(3)} (M1=${m1}) ` +
+    `v_dewound=${r2.v.toFixed(3)} (M2=${m2}${m2 ? '' : ' — evaporated: winding load-bearing'})`);
+}
+
+/* ---------- arm=radial ---------- */
+function armRadial() {
+  DIM = N;
+  const T = +arg('n', 500);
+  initM26(q, N, N, N);
+  q._moore26_vac_rate_set(0);
+  q._moore26_momentum_set(255);
+  q._moore26_mode_ledger_set(1);
+  q._moore26_openbox_set(1);
+  q._moore26_charge_flow_set(8);   /* charge diffuses odd->odd on
+    committed conduits — without this r_chg just echoes authoring */
+  /* CONTROL: an authored lump never evolves — seeded charge stays
+   * where painted even with qChargeFlow. The real Ji measurement is
+   * the grown-remnant profile in --arm=defect; this arm is the null
+   * baseline showing authored registers don't redistribute. */
+  lump(16, 16, 16, M0, WW);
+  for (const [x, y] of [[16, 18], [16, 19], [17, 18]])
+    q._moore26_charge_set(x, y, 16, 300);
+  console.log(`=== radial(control): R3 authored lump, qChargeFlow=8, ${T}t ===`);
+  for (let t = 1; t <= T; t++) {
+    q._moore26_tick();
+    if (t === 1 || t === 10 || t === 50 || t === 200 || t === T) {
+      const p = q._moore26_state_pointer(), u16 = U16();
+      let tm = 0, cx = 0, cy = 0, cz = 0;
+      const r = { mass: [], wind: [], chg: [], bank: [] };
+      for (let z = 8; z <= 24; z++) for (let y = 8; y <= 24; y++)
+        for (let x = 8; x <= 24; x++) {
+          const m = u16[(p + didx(x, y, z) * nb + OFF.mass) >> 1];
+          if (m >= 200) { tm += m; cx += m * x; cy += m * y; cz += m * z; }
+        }
+      if (!tm) { console.log(`  t=${t} knot gone`); break; }
+      cx /= tm; cy /= tm; cz /= tm;
+      for (let z = 8; z <= 24; z++) for (let y = 8; y <= 24; y++)
+        for (let x = 8; x <= 24; x++) {
+          const b = p + didx(x, y, z) * nb;
+          const rr = (x - cx) * (x - cx) + (y - cy) * (y - cy) + (z - cz) * (z - cz);
+          const m = u16[(b + OFF.mass) >> 1];
+          let w = 0; for (let c = 0; c < 26; c++) w += u16[(b + OFF.winding + 2 * c) >> 1];
+          const ch = Math.abs(s16(u16[(b + OFF.charge) >> 1]));
+          const bk = u16[(b + OFF.strainBank) >> 1];
+          if (m >= 40) r.mass.push([m, rr]);
+          if (w >= 40) r.wind.push([w, rr]);
+          if (ch >= 4)  r.chg.push([ch, rr]);
+          if (bk >= 4)  r.bank.push([bk, rr]);
+        }
+      const rms = arr => { let s = 0, n = 0; for (const [w, rr] of arr) { s += w * rr; n += w; }
+        return n ? Math.sqrt(s / n).toFixed(2) : '-'; };
+      console.log(`  t=${String(t).padStart(3)} r_mass=${rms(r.mass)} r_wind=${rms(r.wind)} ` +
+        `r_chg=${rms(r.chg)} r_bank=${rms(r.bank)}  (JLab: scaffolding<charge?)`);
+    }
+  }
+}
+
+console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
+for (const a of arg('arm', 'weigh').split(','))
+  ({ weigh: armWeigh, defect: armDefect, radial: armRadial })[a]();

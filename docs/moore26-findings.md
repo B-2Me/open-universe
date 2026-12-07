@@ -2176,3 +2176,72 @@ survives its own trial's ~6-tick parked window, dead before the
 next trial's meeting) and runaways exit via odd-mass openbox.
 Residual drops are pure no-bsm adjacency misses at the same rate
 as the manual-purge arm — the native lifecycle is at full parity.
+
+### mass-audit — the m_inert != E_rest spectrum, measured (weigh/defect/radial)
+
+`script/cascade/mass-audit.mjs` quantifies the what-is-mass push-back:
+Phase-1c's hop gate (`pr = |p|*255/o->mass`) and the well source
+(`nw += o->mass`) read only the `mass` register — but a knot's energy
+ledger is ~71.5% winding. How much does each register actually weigh?
+
+Harness physics (earned the hard way): the lump recipe that translates
+is thrust-probe's — R=3 ball (123 cells), mass/site + winding/site on
+edge pairs 3-5, on a **64^3** box (at W=32 the identical recipe never
+moves). A **one-shot** kick saturates the hop gate into a fixed
+~5.4-cell displacement independent of mass (20x sweep) and kick (8x
+sweep) — `pr` pins whenever `|p| > mass`. Velocity only exists under a
+**sustained** drive (pair-3 momentum re-minted on mass cells each
+tick, A=256): the lump surfs at terminal v ~ M^-0.73.
+
+**weigh arm — inertia tracks `o->mass`, winding drags partially:**
+
+| config | M/site | W/site | E/site | v/tick | wellmax (qAttract=1) |
+|--------|--------|--------|--------|--------|----------------------|
+| bare   | 256    | 0      | 256    | 0.287  | 2883                 |
+| wound  | 256    | 96     | 832    | 0.211  | 2883                 |
+| equiM  | 832    | 0      | 832    | 0.121  | 9357                 |
+| heavy  | 1024   | 96     | 1600   | 0.082  | 11518                |
+| equiM2 | 1600   | 0      | 1600   | 0.078  | 17992                |
+| maxM   | 2048   | 0      | 2048   | 0.064  | —                    |
+
+- **Inertial**: wound(E=832) drifts at 0.211 vs equiM(E=832) at 0.121 —
+  winding drags but not like mass. Equivalent-mass normalization:
+  W=96/site on an M=256 host adds ~134 mass-equivalent (~23% of the
+  576 energy-equivalent); on M=1024 heavy(1600E)=0.082 ~= equiM2=0.078
+  (~70%). Partial, mass-dependent coupling — not zero, not unity.
+- **Gravitational**: exactly register-blind — wound sources the same
+  wellmax as bare (2883) while the same 832 in mass sources 9357.
+  Winding gravitates at 0.000.
+
+**defect arm — MIT/NIST protocol (vice merge, save/restore A/B):**
+
+Two R=3 wound lumps fused by a beam vice (one-shot kicks do NOT merge:
+they converge, collide ~t=20, re-separate and freeze — sustained
+pressure is required to form a bound object). Ledgers split into
+formation (vice pumping, dirty) and free-radiation (post-cut, clean):
+
+- **formation**: the crush converts mass->winding ~1:1 *inside* the
+  bound inventory (dM=-14,956 / dW=+15,056); charge minting is
+  negligible (|chg| 0 -> 12, none bound to the remnant).
+- **free-radiation**: release = 0. The remnant sheds only *intact*
+  mass flight (14,532 -> exp[1]); zero bound->radiation conversion.
+  **moore26 has no mass-defect photon**: binding energy does not leave
+  as radiation — it converts internally or escapes as whole mass.
+- **remnant weigh A/B** (save/restore, identical start): the W/M=10
+  remnant is inertially *pinned* — v=0.009 under the sustained drive
+  (committed structure doesn't surf). De-wound, it sheds 96% of mass
+  (15,785 -> 731) and the freed fragment flies at v=0.301: winding is
+  **load-bearing structure**, not inert ballast.
+
+**Ji radial profile** (BFS-isolated 62-cell remnant component):
+r_mass=2.02 < r_wind=2.96 — the mass core sits tighter than the
+winding field (r_chg/r_bank unpopulated on the bound object). The
+authored-lump control (radial arm, qChargeFlow=8) never redistributes:
+r_mass=r_wind=2.40, seeded charge drifts 2.45->2.41 and freezes —
+authored registers don't evolve, only grown ones mean anything.
+
+**The spectrum**: the same winding register couples to mobility three
+different ways — ~23-70% of mass-equivalent on free lumps (drag),
+~100% pinning on the committed remnant (structure), and exactly 0% to
+the well (gravity). m_inert != E_rest is not one gap; it's three
+different answers depending on which probe reads the register.

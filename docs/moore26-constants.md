@@ -628,3 +628,18 @@ swarm economics is a separate, longer-lived regime.
 | desc bath which-way limit | S~1.36-1.38 at nb>=2 (zz basis E~0.68, xx dead); evictions 564->5398, heat ~1e2 | N=32 corridor, kick=0.2, envs on lane(0,17), m=400 p=500 | desc-bath |
 | desc eraser reversibility | nb<=2: S revives to 2.79-2.81 (full erasure); nb=3,4: soft slot-cap erosion 2.74->2.51 kick-dependent; nb>=5: HARD dict-cap cliff S~1.37 = bath floor (7 tags > 6) | N=32 return-leg uncompute, kick 0.2/0.6, 80/80 met per arm, envs stable (0 moved/lost) | desc-eraser |
 | deflect recoil (ev30 closed) | declined packet c->fc books +sgn_c on pair(c), -sgn_fc on pair(fc) via route_catch_recoil; cr=0 conduitP=45 knot~0, cr=1 knot mom spread pairs 3,5,6,7,8 | convergent 12-channel injection cap=1 reflect=0, ev30=8, m=800 knot | deflect recoil |
+
+## Inertial mass & the m_inert != E_rest spectrum (mass-audit)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| lump surfing law | terminal v ~ M^-0.73 under sustained drive: 0.287 (M=256) -> 0.064 (M=2048) per tick | R=3 ball, pair-3 re-minted momentum A=256/tick, 64^3, mom=255 | mass-audit --arm=weigh |
+| one-shot kick saturation | fixed ~5.4-cell displacement, independent of mass (20x sweep) and kick amplitude (8x) — hop gate pins when \|p\|>mass | same recipe, single impulse then free | mass-audit (development control) |
+| winding inertial share (free lump) | ~23% of mass-equivalence at M=256 host (W96 adds ~134 m-equiv), ~70% at M=1024 — partial, mass-dependent drag | E-matched A/B: wound v=0.211 vs equiM v=0.121 at E=832; heavy 0.082 vs equiM2 0.078 at E=1600 | mass-audit --arm=weigh |
+| winding gravitational share | **0.000 exactly** — wellmax identical wound vs bare (2883) while same E=832 as mass sources 9357; well reads o->mass only | qAttract=1, peak well depth scan, 64^3 | mass-audit --arm=weigh |
+| crush mass->winding conversion | ~1:1 inside bound inventory (dM=-14,956 / dW=+15,056) — binding "release" is internal conversion, not radiation | beam-vice merge of 2 R=3 wound lumps, cut@150 | mass-audit --arm=defect |
+| mass-defect radiation | **none** — free-window release=0; remnant sheds only intact mass flight (14,532 -> exp[1]); no bound->radiation defect channel | post-cut 200t free evolution | mass-audit --arm=defect |
+| crush charge minting | negligible: \|chg\| 0 -> 12 during formation, none on the remnant (r_chg unpopulated) — no pair production in the bind channel | same merge | mass-audit --arm=defect |
+| remnant inertial pinning | v=0.009 under sustained drive — committed structure doesn't surf; de-wound sheds 96% mass (15,785->731), freed fragment v=0.301 → winding load-bearing | save/restore A/B on merged remnant, W/M=10 | mass-audit --arm=defect |
+| grown-remnant radii | r_mass=2.02 < r_wind=2.96 (62-cell BFS component) — mass core tighter than winding field; authored-lump control static at 2.40 (authored registers never redistribute) | remnant profile vs authored lump + qChargeFlow=8, 500t | mass-audit --arm=defect,radial |
+| spontaneous fusion | none — one-shot opposing kicks converge (sep 24->12.6), collide, re-separate and freeze; bound objects need sustained confinement pressure | 64^3, ch4 +-4000 single impulse | mass-audit (development control) |
