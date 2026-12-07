@@ -18,12 +18,13 @@
  *               Same decay/heat/wall setters as native; ORACLE resync
  *               from live cells.
  *   --arm=native NATIVE self-cleaning: no harness purge at all —
- *               qUnbound=256|rate (phonon decay mass->heat, drains
- *               to 0), qHeatFlow=4 (conducts odd heat to even cells
- *               where ev44 leaks it), qAbsorbWall=1 (rim wipe).
+ *               qRestDecay=n (momentum-gated phonon decay: parked
+ *               bare mass sheds mass>>n/tick to heat, floor 1,
+ *               drains to 0; flying carriers p!=0 are immune),
+ *               qHeatFlow=4, qAbsorbWall=1 (rim wipe).
  *               ORACLE is resynced from actually-live cells' desc
  *               dicts after each trial — a tag frees only when its
- *               record's mass is physically gone. --urate=rate.
+ *               record's mass is physically gone. --rdecay=n.
  *
  * Measures how many epochs a live corridor stays above S>2 before
  * tag exhaustion / debris require 12/16-bit tags.
@@ -227,14 +228,20 @@ function bringUp() {
   initM26(q, N, N, N);
   q._moore26_vac_rate_set(0);
   q._moore26_momentum_set(255);
-  q._moore26_openbox_set(3);
+  const A = arg('arm', 'exit');
+  /* openbox per arm — the odd-mass export is load-bearing now:
+   * shell = last qOpenBox cells before each face.  park = sealed
+   * torus (stall at edge, the old engine's behavior).  export arms
+   * = 1: the D carrier benches at (27,30) one hop before its
+   * destination hits the true rim — openbox>=3 would export it at
+   * y>=29 BEFORE the bench (corridor was built on stall-at-rim). */
+  q._moore26_openbox_set(A === 'park' ? 0 : 1);
   q._moore26_wearsplit_set(1);
   q._moore26_transpar_set(0);
-  const A = arg('arm', 'exit');
   if (A === 'native' || A === 'kick') {
-    q._moore26_unbound_set(256 | URATE);   // phonon decay: mass->heat to 0
-    q._moore26_heat_flow_set(4);           // odd heat conducts to even cells
-    q._moore26_absorb_set(1);              // rim-stalled carriers wiped
+    q._moore26_rest_decay_set(+arg('rdecay', 4));  // parked bare mass sheds mass>>n
+    q._moore26_heat_flow_set(4);                   // odd heat conducts to even cells
+    q._moore26_absorb_set(1);                      // rim-stalled carriers wiped
   }
   latticeUp = true;
 }
@@ -436,7 +443,13 @@ for (let e = 0; e < EPOCHS; e++) {
     for (let i = 0; i < TRIALS; i++) {
       const r = trial(a, d);
       if (ARM === 'exit') { purgeRegion(); for (const t of trialTags) ORACLE.delete(t); }
-      if (ARM === 'native' || ARM === 'kick') { if (ARM === 'kick') kickRegion(); resyncOracle(); }
+      if (ARM === 'native' || ARM === 'kick') {
+        if (ARM === 'kick') kickRegion();
+        const GAP = +arg('gap', 0);
+        for (let g = 0; g < GAP; g++) q._moore26_tick();  // ballistic
+        // clearance: parked records decay, in-flight debris exits
+        resyncOracle();
+      }
       if (r.drop) {
         st.drop[r.drop] = (st.drop[r.drop] || 0) + 1;
         if (+arg('dbg', 0)) console.log(`    drop ${r.drop} ev=${JSON.stringify(r.ev)}`);

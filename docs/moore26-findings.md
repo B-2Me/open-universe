@@ -2114,3 +2114,65 @@ physically gone.
   momentum AND winding<commitMin shed mass>>n (not fixed 8) so a
   parked record dies in ~2^n ticks while flying carriers (p!=0)
   stay immune — plus desc[32] wipe when mass reaches 0.
+
+### carrier lifecycle C upgrade — native self-cleaning corridor (desc-age arm=native + qRestDecay)
+
+The parked-record disposal gap above is now closed in moore26.c
+(three pieces, all default-off / inert by construction):
+
+* **Odd-mass openbox export** — Phase 1c's odd relay now checks
+  on_shell(nx,ny,nz) before completing a hop: an odd cell stepping
+  onto the shell books its mass to qExport[1] and |charge| to
+  qExport[3], then zeroes mass/momentum/winding/bondPar and wipes
+  desc[32] + oddFrame. The rim exit is now ledger-conserving instead
+  of an unbooked absorbWall memset — and openbox became load-bearing
+  geometry: openbox=3 eats the D carrier mid-flight (its +p3 path
+  crosses the y=29 shell one tick before DD-adjacency), so export
+  arms run openbox=1 (D benches at (27,30), exits at the true rim)
+  while the park arm keeps a sealed torus.
+* **qRestDecay (moore26_rest_decay_set, default 0=off)** —
+  momentum-gated exponential decay for parked bare odd mass: cells
+  with all-zero momentum AND winding<commitMin shed
+  k=(mass>>n)?(mass>>n):1 per tick (the floor kills the
+  integer-shift fossil: mass<2^n stalls at k=0 without it) into
+  heat, draining to mass=0. Flying carriers are immune by
+  construction — the momentum gate replaces qUnbound's ungated
+  erosion AND qPropTime's spent-flag exemption: a parked record
+  dies in ~2^n ticks, a saturated v=c carrier never sheds.
+  DESC_WIPE (desc[32] memset + oddFrame=0) fires whenever mass
+  reaches 0 — wired into rest decay, both qUnbound branches, and
+  the range-2/handover annihilation paths.
+* **oddFrame (uint8, NodeState off 702 — tail padding)** — the 2O
+  path-frame byte, riding complete odd mass handoffs
+  (k==o->mass): right-multiplied by M26GAUGE[ch-6] on edge
+  channels 6-17, copied straight on non-edge channels, cleared at
+  a fully vacated origin. Same update packetFrame gets on even
+  packets — desc[32] and 2O path memory now share one carrier.
+
+**oddFrame verification (oddframe-test.mjs):** one bare pair-3
+carrier, 8 hops down the (±1,±1,0) corridor — observed orbit
+0 -> 36 -> 1 -> 39 -> 0, period 4: each hop right-multiplies by
+the edge's pi-rotation (gauge element 36 for the pair-3 channel),
+g^2 = -e (index 1), g^4 = +e — the double-cover holonomy measured
+directly on an odd conveyor.
+
+**Native self-cleaning phase diagram (arm=native, rdecay=3,
+openbox=1, zero harness intervention):**
+
+| gap ticks | met        | residual drops      | verdict |
+|-----------|------------|---------------------|---------|
+| 0,10      | 15-16/32   | no-meet ~14         | dead — in-flight aliasing |
+| 15        | 28-31/32   | no-meet ~1-2        | marginal |
+| 20        | 29-32/32   | no-bsm only         | clean |
+| 25        | 30-32/32   | no-bsm only         | clean (8-epoch run: 1948 births, S=2.55-2.83, tags steady ~8) |
+
+Phase boundary at **gap ~ 18-20 ticks = the ballistic flight
+time** of trial N's outgoing carriers (1 hop/tick, ~15-18 hops to
+the openbox rim). Below it, momentum-immune in-flight carriers
+alias the next trial's lane scans; at/above it they have exited.
+The corridor self-cleans with no purgeRegion, no ejection kicks:
+parked records evaporate via qRestDecay (~17 ticks at n=3 —
+survives its own trial's ~6-tick parked window, dead before the
+next trial's meeting) and runaways exit via odd-mass openbox.
+Residual drops are pure no-bsm adjacency misses at the same rate
+as the manual-purge arm — the native lifecycle is at full parity.

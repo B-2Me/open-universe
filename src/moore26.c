@@ -67,6 +67,13 @@ static int8_t QChannelVec[26][3] = {
  * member — the artificial 1.7:1 self-polarizing runaway. */
 #define PAR_SIGN(n_,c_) ((n_)->winding[(c_)&~1]>(n_)->winding[(c_)|1]?1:(n_)->winding[(c_)&~1]<(n_)->winding[(c_)|1]?-1:0)
 #define PAR_MERGE(n_,c_,p_) do{int32_t acc_=(int32_t)(n_)->packetPar[c_]+(p_);(n_)->packetPar[c_]=(int8_t)(acc_>127?127:acc_<-127?-127:acc_);}while(0)
+/* descriptor + frame lifecycle — a cell whose mass reached zero is
+ * no longer a record: the boundary-carried payload and the 2O
+ * frame wipe with it, on every mass-zeroing path (annihilation,
+ * decay, handoff vacancy). Dead bytes on an empty cell are fossil
+ * debris — desc-age's stale-herald corruption, in miniature. */
+#define DESC_WIPE(n_) do{if(!(n_)->mass){ \
+    memset((n_)->desc,0,32);(n_)->oddFrame=0;}}while(0)
 /* count a transaction-work item on a node (saturates — the meter
  * only needs ~32 of dynamic range, 255 is headroom, not overflow) */
 #define TXN_WORK(n_) do{if((n_)->txnWork<255)(n_)->txnWork++;}while(0)
@@ -316,6 +323,13 @@ typedef struct {
      * dead register. Relocates whole on k==mass handoffs, same rule
      * as bondPar; torn hops keep it at the majority site. 32B fits a
      * K=2 non-commuting triple with headroom for K=4 bath work. */
+    uint8_t  oddFrame;         /* 2O path-sheet register for ODD
+     * carriers (0..47): right-multiplied by M26GAUGE on each
+     * complete edge handoff — the same non-abelian "how you got
+     * here" compression packetFrame gives even-channel traffic.
+     * Inert by construction: nothing reads it but the harness
+     * (dead-register liveness, same suite as desc). Clears with
+     * the vacated site on mass==0. */
 } NodeState;
 /* eff_dd: effective directional imbalance — committed winding plus
  * parity-weighted HELD offers. The standing-offer cloud steers every
@@ -484,6 +498,13 @@ static int qBathEq=0;    /* thermal occupation 0-15: two-way bath
      * sheds to heat, below it the bath invests heat->winding at a
      * gap-proportional rate — a detailed-balance pair with a fixed
      * point at w̄(T), formation-independent. ev79 erode, ev80 invest. */
+static int qRestDecay=0; /* rest decay shift 0-15: 0=off. A cell with
+     * ZERO momentum on every pair AND no committed lane sheds
+     * mass>>n per tick into heat (floor 1 — the mass<2^n fixed-point
+     * fossil never forms; drains to 0). Flying carriers carry p!=0
+     * and are immune by construction — rest-frame decay, free time
+     * dilation. The corridor-lifecycle dial: a parked record dies in
+     * ~2^n ticks. Conserving: mass->heat 1:1, phonon product. ev85. */
 static int qUnbound=0;   /* metastability gate 0-255: mass at a node
  * with NO held pair radiates packets — free lumps are unpaired
  * positions, bound states are the attractors. Emission inverts pair
@@ -1889,6 +1910,16 @@ void moore26_tick(void){
                         grid_next[si].mass=0;
                         ((NodeState*)nb)->mass=0;
                         grid_next[ni2].mass=0;
+                        /* the record dies with the body: desc+frame
+                         * wipe in BOTH buffers too (same oscillation
+                         * hazard as mass) */
+                        memset(o->desc,0,32);o->oddFrame=0;
+                        memset(((NodeState*)nb)->desc,0,32);
+                        ((NodeState*)nb)->oddFrame=0;
+                        memset(grid_next[si].desc,0,32);
+                        grid_next[si].oddFrame=0;
+                        memset(grid_next[ni2].desc,0,32);
+                        grid_next[ni2].oddFrame=0;
                         jrn(si,ni2,63,(int32_t)a);
                         jrn(ni2,si,63,(int32_t)b);
                     }
@@ -2878,6 +2909,8 @@ void moore26_tick(void){
                          qEvents[52]+=(uint64_t)a+b;
                          grid_next[si].mass-=a;
                          grid_next[ni].mass-=b;
+                         DESC_WIPE(&grid_next[si]);
+                         DESC_WIPE(&grid_next[ni]);
                          jrn(si,ni,63,(int32_t)a);
                          jrn(ni,si,63,(int32_t)b);
                      }
@@ -3096,12 +3129,33 @@ void moore26_tick(void){
                  * debit u16-wraps to 65535 — third instance of the
                  * hazard. Debit only what is staged. */
                 grid_next[si].mass-=k;
+                DESC_WIPE(&grid_next[si]);   /* full handoff vacates —
+                 * the record can't fossil on an empty cell */
                 /* AUDITED — the offer lands as INCIPIENT state on the
                  * destination odd cell (a transaction in flight through
                  * the shared even conduit), then confirms into mass next
                  * tick: odd->even-recorded->odd, a real transaction */
-                uint32_t m2=grid_next[ni].mass+k;
-                grid_next[ni].mass=(uint16_t)(m2>65535?65535:m2);
+                if(on_shell(nx,ny,nz)){
+                    /* ODD-MASS OPENBOX EXPORT — the handoff lands on
+                     * the window edge: the mass exits the lattice
+                     * ledger-conserved (booked to qExport[1], the
+                     * relocating |charge| share to qExport[3]) rather
+                     * than absorbed-wall deleted. The destination
+                     * stays empty — record relocation below lands on
+                     * a massless shell cell (dead storage only). ev84. */
+                    #pragma omp atomic
+                    qExport[1]+=k;
+                    int64_t cq=o->charge
+                        ?(int64_t)o->charge*(int64_t)k
+                         /(int64_t)(o->mass?o->mass:1):0;
+                    if(cq<0)cq=-cq;
+                    #pragma omp atomic
+                    qExport[3]+=(uint64_t)cq;
+                    qEvents[84]++;
+                }else{
+                    uint32_t m2=grid_next[ni].mass+k;
+                    grid_next[ni].mass=(uint16_t)(m2>65535?65535:m2);
+                }
                 jrn(si,ni,59,(int32_t)k);   /* journal the hop —
                  * God's-eye audit: replayable conservation */
                 if(qPropTime){grid_next[si].spent=1;
@@ -3367,6 +3421,16 @@ void moore26_tick(void){
                         if(!grid_next[si].mass)
                             memset(grid_next[si].desc,0,sizeof(o->desc));
                     }
+                    /* 2O frame rides the complete handoff — right-
+                     * multiplied by the walked edge's pi-rotation,
+                     * the same path-sheet update packetFrame gets on
+                     * even-channel hops. Non-edge channels carry no
+                     * gauge: the frame copies straight. */
+                    grid_next[ni].oddFrame=(uint8_t)
+                        (ch>=6&&ch<=17
+                         ?M26CAY[o->oddFrame][M26GAUGE[ch-6]]
+                         :o->oddFrame);
+                    if(!grid_next[si].mass)grid_next[si].oddFrame=0;
                 }
                 /* chirality rides a COMPLETE handoff — bondPar is the
                  * pattern's handedness record: whole-residue
@@ -5226,10 +5290,12 @@ void moore26_tick(void){
                     uint32_t h=grid_next[si].heat+k;   /* 1:1 — heat<->nu is 1:1 */
                     grid_next[si].mass-=k;
                     grid_next[si].heat=(uint16_t)(h>65535?65535:h);
+                    DESC_WIPE(&grid_next[si]);
                     jrn(si,-1,75,(int32_t)k);
                     qEvents[75]++;
                 } else {
                     grid_next[si].mass-=k;
+                    DESC_WIPE(&grid_next[si]);
                     grid_next[si].packet[ch]++;
                     /* book-neutral round-trip follows the engine's
                      * own emission convention (nu = shed/2): deposit
@@ -5246,6 +5312,41 @@ void moore26_tick(void){
                     jrn(si,-1,75,(int32_t)k);
                     qEvents[75]++;
                 }
+                }
+            }
+        }
+        /* REST DECAY (qRestDecay) — parked bare mass evaporates
+         * exponentially. The parked-record disposal the persistent
+         * corridor needs: a retired detector/herald sits with p=0
+         * inside the interaction zone where neither openbox nor the
+         * fixed-8 phonon shed reaches it in time. Momentum is the
+         * gate (not spent/busy — a jammed carrier still has p and
+         * stays immune): rest-frame lifetime ~2^n ticks, mass->heat
+         * 1:1 so qHeatFlow/ev44 conduct the residue out. ev85. */
+        if(qRestDecay&&o->mass){
+            int64_t pm=0;
+            for(int e=0;e<QChannels/2;e++){
+                int32_t a2=o->momentum[e];pm+=a2<0?-a2:a2;}
+            if(!pm){
+                uint32_t dm=0;
+                for(int c2=0;c2<QChannels;c2++)
+                    if(o->winding[c2]>dm)dm=o->winding[c2];
+                if(dm<qCommitMin){
+                    uint32_t k=o->mass>>qRestDecay;
+                    if(!k)k=1;
+                    if(k>grid_next[si].mass)k=grid_next[si].mass;
+                    /* stale-state clamp — same hazard as qUnbound's:
+                     * o->mass is pre-tick; launch/hop may already
+                     * have drained the live register. */
+                    if(k){
+                        uint32_t h2=grid_next[si].heat+k;
+                        grid_next[si].mass-=k;
+                        grid_next[si].heat=
+                            (uint16_t)(h2>65535?65535:h2);
+                        DESC_WIPE(&grid_next[si]);
+                        jrn(si,-1,85,(int32_t)k);
+                        qEvents[85]++;
+                    }
                 }
             }
         }
@@ -6404,6 +6505,7 @@ int moore26_node_off(int fid){
         case 38: return offsetof(NodeState,packetFrame);
         case 39: return offsetof(NodeState,incipFrame);
         case 40: return offsetof(NodeState,desc);
+        case 41: return offsetof(NodeState,oddFrame);
         default: return -1;
     }
 }
@@ -6430,6 +6532,7 @@ uint32_t moore26_pairof_get(int x,int y,int z,int c){
            +((y&QMaskY)*QWidth)+(x&QMaskX)].pairOf[c&31]:0;
 }
 void moore26_unbound_set(int v){qUnbound=v<0?0:v>511?511:v;}  /* bits 0-7 gate, bit 8 = phonon product */
+void moore26_rest_decay_set(int v){qRestDecay=v<0?0:v>15?15:v;}  /* parked bare mass sheds mass>>n to heat */
 void moore26_openbox_set(int v){qOpenBox=v<0?0:v>8?8:v;}  /* boundary
  * shell thickness in cells (0 = sealed torus). Content exported is
  * not destroyed — it's booked to qExport so the ledger closes:
