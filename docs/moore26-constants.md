@@ -648,3 +648,14 @@ swarm economics is a separate, longer-lived regime.
 | qEnergyMass quasi-static inertia | smooth sub-threshold term appears: W=24 drags 0.232 vs bare 0.284 (was 0.280 — below commitMin winding now gates); W=32 launch-block step persists (0.232->0.187) on top | W-step sweep, M=256, em=1 | mass-audit --arm=falsify --em=1 |
 | in-flight skeleton lag (inertial weight loss) | single odd carrier p=128, 150t: wound flies = bare (cx=63 both) while equiM reaches only x=49 — mass hands off k=o->mass in full but skeleton bleeds winding>>shift (1/8 surface, 1/64 interior) per hop; E_rest collapses to ~mass in 2-3 hops | one odd knot, em=1, skel=0, sustained pair-3 momentum | mass-audit --arm=carrier --em=1 |
 | skeleton co-migration restores inertial equivalence | --skel=3 (surface bleed ->>0 = full handoff): wound lands x=49, bit-identical to equiM. m_inert = E_rest in flight only when the skeleton migrates whole (interior shift=6 needs skel=6) | same carrier probe, qSkeletonShift=3 | mass-audit --arm=carrier --em=1 --skel=3 |
+
+## 2D membrane Casimir (membrane-casimir)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| 2D wall-wall force law (white bath) | inF_A falls smoothly 64.7 -> 51.7 over L=4..12 (~linear -1.6/tick); attraction throughout. Mechanism: press_out pinned ~74 (fixed wall), press_in rises 9.8->21.9 and u_in/u_out 0.175->0.378 — the force curve IS interior mode filling; no discrete windows (contrast 1D wire's flat shadow + windows) | 31x31 deg=4 sheet, walls = kappa=0.3 pin lines spanning width, load cells = unpainted odd-sublattice straddles, fixA=-8 | membrane-casimir --fixA=-8 |
+| rim-proximity confound | symmetric sweep moves both walls toward the driven rim: press_out inflates 54->71 with L — fixA removes it | same sheet, walls at +-L/2 | membrane-casimir |
+| undamped-barrier control | kappa=0 (probe-mass lines only): same monotone law at ~half amplitude, inA 30.9->24.1 — probe masses are weak mirrors on their own; damping doubles shadow (u_in/u_out 0.40->0.32) and force | same geometry, no pin | membrane-casimir --kappa=0 |
+| open-bath interior floor | u_in/u_out = 0.780 with no walls — rim-driven sheet interior never fully equilibrates; wall shadows measure below this floor, not below 1.0 | walls=0 | membrane-casimir --walls=0 |
+| coherent-drive artifact | sine rim drive: 5-10x larger forces but sign-mixed and phase-entangled (inA -233 repulsive / inB +488 at L=10) — global standing pattern, not cavity mode counting; broadband white is the vacuum analog | T0=96 | membrane-casimir --T0=96 |
+| load-cell design rule | press deposits must be read on UNCOMMITTED (odd-sublattice) cells — committed cells drain momentum through the conduit within the tick (in-wall reads were exactly 0.000) | straddle probes at wall+-(1,0,0) | membrane-casimir (design finding) |
