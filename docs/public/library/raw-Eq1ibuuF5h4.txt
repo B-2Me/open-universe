@@ -1,0 +1,562 @@
+Source: https://youtu.be/Eq1ibuuF5h4
+Topic: what mass is — the kilogram redefinition, binding energy, the
+proton mass budget, lattice QCD, electron self-energy, neutrinos, and
+the Compton-frequency mass clock. Archived transcript.
+
+[00:00:00] For 130 years, every kilogram on Earth
+[00:00:03] was measured against one particular lump
+[00:00:05] of metal, a small, polished cylinder of
+[00:00:08] platinum and iridium, about the size of
+[00:00:10] a golf ball, kept under three glass
+[00:00:12] domes in a locked vault just outside
+[00:00:15] Paris. If you bought a kilo of apples
+[00:00:17] anywhere in the world, the scale that
+[00:00:19] weighed them had been checked through a
+[00:00:21] long chain of copies against that
+[00:00:23] cylinder.
+[00:00:24] Then scientists noticed something
+[00:00:26] embarrassing. When they compared the
+[00:00:27] master cylinder with its official
+[00:00:29] copies, the numbers had drifted apart.
+[00:00:32] Over a century, the difference had grown
+[00:00:34] to around 50 millionths of a gram,
+[00:00:36] roughly a grain of fine sand. Either the
+[00:00:39] master had lost a speck or the copies
+[00:00:41] had gained one. Nobody could say which
+[00:00:43] because by definition the master always
+[00:00:46] weighed exactly 1 kilogram. So in 2019,
+[00:00:49] the world did something remarkable. It
+[00:00:51] retired the lump of metal. Today, the
+[00:00:54] kilogram is defined by a number from
+[00:00:56] quantum physics, the same number that
+[00:00:58] sets the size of the tiny energy packets
+[00:01:00] in light. That change hides a much
+[00:01:02] bigger story because when physicists
+[00:01:05] went looking for what mass really is,
+[00:01:07] deep down they found it isn't a quantity
+[00:01:09] of stuff at all. It's something far
+[00:01:11] stranger.
+[00:01:12] In this video, we'll follow mass all the
+[00:01:15] way down through atoms that weigh less
+[00:01:17] than their own parts, into protons where
+[00:01:20] most of the weight comes from things
+[00:01:21] that weigh nothing, to a quantum effect
+[00:01:23] that supplies about a quarter of your
+[00:01:25] body's mass, and finally to a clock that
+[00:01:27] ticks using nothing but the mass of an
+[00:01:30] atom. How do you define a kilogram
+[00:01:32] without a lump of metal to point at? The
+[00:01:34] answer came from a machine invented in
+[00:01:36] 1975 by Brian Kibble, a British
+[00:01:39] physicist at the National Physical
+[00:01:41] Laboratory near London. Today it's
+[00:01:43] called a Kibble balance and it works a
+[00:01:45] bit like an old-fashioned kitchen scale
+[00:01:47] with one big difference.
+[00:01:49] Instead of balancing a weight against
+[00:01:50] another weight, it balances a weight
+[00:01:52] against electricity. On one side, you
+[00:01:55] place the object you want to measure.
+[00:01:57] Gravity pulls it down. On the other
+[00:01:59] side, a coil of wire sits inside a
+[00:02:02] powerful magnet. Send an electric
+[00:02:04] current through that coil, and the
+[00:02:06] magnet pushes it upward. Adjust the
+[00:02:08] current until the push exactly matches
+[00:02:10] the pull, and the balance sits perfectly
+[00:02:12] level. Now you know the object's weight
+[00:02:14] in terms of electrical quantities. And
+[00:02:16] here's where quantum physics comes in.
+[00:02:18] The current and voltage aren't measured
+[00:02:20] with ordinary meters. They're measured
+[00:02:22] using two quantum effects that happen in
+[00:02:24] super cooled electronic devices. Those
+[00:02:27] effects produce readings that depend on
+[00:02:29] just two of nature's fixed numbers, the
+[00:02:31] charge of a single electron and
+[00:02:33] something called Planck's constant.
+[00:02:35] Planck's constant is the number that
+[00:02:37] ties energy to frequency. It tells you
+[00:02:39] how much energy each tiny packet of
+[00:02:41] light carries for a given color. It sits
+[00:02:44] among the deepest constants in physics,
+[00:02:46] and it's the same everywhere in the
+[00:02:48] universe.
+[00:02:49] In November 2018, scientists from around
+[00:02:51] the world gathered at Versailles in
+[00:02:53] France and voted.
+[00:02:55] From 20 May 2019, Planck's constant
+[00:02:58] would be fixed at an exact value
+[00:03:00] forever, and the kilogram would be
+[00:03:02] whatever mass makes that value come out
+[00:03:04] right. Pause on that. A unit of mass is
+[00:03:07] now tied to a quantity that measures
+[00:03:09] energy and time, not to stuff, not to a
+[00:03:12] number of atoms, to energy. That choice
+[00:03:15] wasn't just a clever piece of
+[00:03:16] engineering. It reflects something
+[00:03:18] physicists had suspected since 1905,
+[00:03:21] when Einstein first showed that the two
+[00:03:23] are connected. Mass isn't a separate
+[00:03:25] ingredient sitting alongside energy.
+[00:03:27] Mass is a way of measuring energy,
+[00:03:30] specifically the energy something has
+[00:03:32] when it isn't moving as a whole.
+[00:03:34] In principle, [music] you could now
+[00:03:35] define a kilogram by counting quanta. A
+[00:03:38] certain amount of energy at a certain
+[00:03:40] frequency corresponds to exactly 1 kg.
+[00:03:43] [music]
+[00:03:43] Nobody can do that directly yet, but the
+[00:03:46] definition says it's possible, and the
+[00:03:48] measurement standards of the entire
+[00:03:49] planet are built on it, which raises the
+[00:03:52] obvious question. If mass is energy, can
+[00:03:55] we actually catch it happening? Can we
+[00:03:57] watch an object lose mass when it loses
+[00:03:59] energy? Here's a puzzle. Take one proton
+[00:04:02] one electron and weigh them separately
+[00:04:05] very carefully. Now let them come
+[00:04:07] together into a hydrogen atom and weigh
+[00:04:09] that. The atom is lighter. When the
+[00:04:11] electron settles in around the proton,
+[00:04:14] it gives off a flash of light carrying
+[00:04:16] away a little energy. And because mass
+[00:04:18] is energy, the atom has lost a tiny
+[00:04:20] amount of mass too. Not much, about one
+[00:04:23] part in 70 million, but it's real. A
+[00:04:26] hydrogen atom weighs less than the
+[00:04:28] pieces it's made [music] from. This
+[00:04:30] happens everywhere in nature. Whenever
+[00:04:32] things bind together and release energy,
+[00:04:34] the combination becomes lighter than its
+[00:04:36] parts. The tighter the bond, the bigger
+[00:04:38] the loss. Inside atomic nuclei, the
+[00:04:41] bonds are millions of times stronger
+[00:04:43] than in atoms, so the effect is far
+[00:04:45] larger.
+[00:04:46] A helium nucleus is built from two
+[00:04:48] protons and two neutrons, but weigh it
+[00:04:51] and it comes up about 3/4 of a percent
+[00:04:54] lighter than those four particles
+[00:04:55] weighed one by one. That missing mass
+[00:04:58] left as energy when the nucleus formed.
+[00:05:00] For a long time, this was understood in
+[00:05:05] theory and checked roughly. Then in
+[00:05:05] 2005, two teams set out to test
+[00:05:08] Einstein's link between mass and energy
+[00:05:11] more directly than ever before.
+[00:05:13] At MIT, a group led by David Pritchard
+[00:05:16] could weigh single atoms by trapping
+[00:05:18] them in magnetic and electric fields and
+[00:05:20] timing how fast they circled. They
+[00:05:22] weighed atoms of silicon and sulfur,
+[00:05:25] then weighed the same kinds of atoms
+[00:05:26] after their nuclei had absorbed one
+[00:05:28] extra neutron. Adding a neutron makes a
+[00:05:30] nucleus heavier, obviously.
+[00:05:33] But it doesn't add the full weight of a
+[00:05:34] neutron. Some mass goes missing.
+[00:05:37] Meanwhile, at a research reactor in
+[00:05:39] Grenoble, France, American scientists
+[00:05:41] from NIST, the country's National
+[00:05:43] Measurement Laboratory, measured the
+[00:05:45] gamma rays, extremely energetic light
+[00:05:48] that those nuclei shoot out when they
+[00:05:50] swallow a neutron.
+[00:05:52] That light carries off the missing
+[00:05:53] energy. Then they compared the two
+[00:05:55] numbers, the mass that went missing on
+[00:05:58] the scale and the energy that flew out
+[00:06:00] as light. They matched to about four
+[00:06:02] parts in 10 million. At that time, the
+[00:06:05] most precise direct test of Einstein's
+[00:06:07] equation ever made. [music] So mass
+[00:06:09] isn't a fixed count of material. When a
+[00:06:11] system loses energy, it loses mass, even
+[00:06:14] if every single particle is still there.
+[00:06:17] That tells us mass belongs to whole
+[00:06:19] systems, not just to the bits they're
+[00:06:21] built from. And that idea becomes
+[00:06:23] enormously important the moment we look
+[00:06:25] inside a proton. Nearly all the mass of
+[00:06:27] your body is packed into atomic nuclei
+[00:06:30] made of protons and neutrons. So if we
+[00:06:33] want to know what mass is made of, a
+[00:06:35] proton is the place [music] to look.
+[00:06:37] The first real look inside came in 1968
+[00:06:40] at a 2-mile long particle accelerator at
+[00:06:43] Stanford University in California. A
+[00:06:45] team led by Jerome Friedman, Henry
+[00:06:47] Kendall, and Richard Taylor fired fast
+[00:06:50] electrons into a target of hydrogen and
+[00:06:53] studied the way they scattered. If a
+[00:06:55] proton were a soft even ball, the
+[00:06:57] electrons would mostly glance off
+[00:06:59] gently. Instead, some ricocheted sharply
+[00:07:03] as if they'd struck small hard things
+[00:07:05] inside. It was a bit like firing pellets
+[00:07:07] into a cushion and finding some bounce
+[00:07:09] back off hidden marbles.
+[00:07:11] Those hidden things turned out to be
+[00:07:13] quarks, and the discovery won the 1990
+[00:07:16] Nobel Prize in Physics.
+[00:07:18] The simple textbook picture says a
+[00:07:19] proton is three quarks, two of a kind
+[00:07:22] called up and one called down. So let's
+[00:07:25] do the obvious thing and add up their
+[00:07:26] masses. Measured in the units particle
+[00:07:29] physicists use, an up quark weighs about
+[00:07:31] two and a down quark about five. Two ups
+[00:07:34] and a down come to roughly nine. The
+[00:07:36] proton weighs about 938
+[00:07:39] nine out of a total near 1,000. The
+[00:07:41] parts list is almost empty.
+[00:07:44] And the picture gets stranger the harder
+[00:07:45] you look.
+[00:07:47] Fire electrons at protons with more and
+[00:07:49] more energy, so you see finer and finer
+[00:07:52] detail, and the three quarks stop being
+[00:07:54] the whole story.
+[00:07:56] You start to find extra quarks paired
+[00:07:58] with their antimatter twins, flickering
+[00:08:00] into existence and vanishing again.
+[00:08:02] And you find gluons, the particles that
+[00:08:05] carry the strong force between quarks in
+[00:08:07] ever-growing numbers.
+[00:08:09] Gluons are completely massless.
+[00:08:12] Yet, when physicists measured how a
+[00:08:13] fast-moving proton's momentum was shared
+[00:08:16] out among its contents, about half of it
+[00:08:18] was being carried by gluons.
+[00:08:20] Half the proton's
+[00:08:22] carried by particles that weigh nothing.
+[00:08:24] So a proton doesn't have a fixed list of
+[00:08:26] ingredients like a cake recipe. What you
+[00:08:29] find depends on how closely you look. At
+[00:08:31] low resolution, three quarks. At high
+[00:08:34] resolution, a seething crowd of quarks,
+[00:08:37] antiquarks, and gluons constantly
+[00:08:39] appearing and disappearing.
+[00:08:41] The only thing that stays fixed is the
+[00:08:43] total, the proton's mass, the same for
+[00:08:46] every proton in the universe, known to
+[00:08:48] about 10 digits of precision. Somehow,
+[00:08:52] from this restless crowd of mostly
+[00:08:53] weightless particles, a perfectly
+[00:08:55] precise mass appears. The question is
+[00:08:58] how. Start with something quantum
+[00:09:00] physics says about confinement. The more
+[00:09:02] tightly you squeeze something into a
+[00:09:04] small space, the more wildly it must
+[00:09:06] jiggle. It's not a matter of being
+[00:09:08] disturbed. It's built into nature. A
+[00:09:11] particle that's pinned down in position
+[00:09:13] can't also be calm in its motion. A
+[00:09:15] proton is unimaginably small, roughly a
+[00:09:18] trillionth of a millimeter across. Trap
+[00:09:21] quarks and gluons inside a space that
+[00:09:23] tiny, and they're forced to whirl around
+[00:09:25] with enormous energy. That energy alone,
+[00:09:28] the energy of being cramped, already
+[00:09:30] dwarfs the quarks' own masses many times
+[00:09:32] over.
+[00:09:33] Then there's the strong force itself.
+[00:09:35] Between the quarks, the gluon field
+[00:09:38] stores energy, much as a stretched sheet
+[00:09:40] stores tension. That stored energy
+[00:09:42] counts, too. In 1995, the
+[00:09:45] Chinese-American physicist Xiangdong Ji
+[00:09:48] showed how to split the proton's mass
+[00:09:50] into separate pieces using the exact
+[00:09:52] theory of quarks and gluons.
+[00:09:55] Years later, a team using supercomputers
+[00:09:57] put numbers on each piece. Roughly
+[00:09:59] speaking, their answer went like this.
+[00:10:02] About a third of the proton mass is the
+[00:10:04] energy of quarks in motion. About
+[00:10:06] another third is energy stored in the
+[00:10:08] gluon field. Roughly a tenth is
+[00:10:10] connected to the quarks' own small
+[00:10:12] masses, amplified by their surroundings.
+[00:10:15] And the last quarter or so comes from
+[00:10:17] something with a strange name, the
+[00:10:19] quantum anomaly. [music] Here's what
+[00:10:21] that means in plain terms.
+[00:10:23] If you ignore the tiny quark masses, the
+[00:10:26] equations of the strong force contain no
+[00:10:28] built-in size at all. Nothing in them
+[00:10:31] says, this is how big things should be.
+[00:10:34] They look exactly the same whether you
+[00:10:35] zoom in or zoom out, like a pattern that
+[00:10:38] repeats forever at every scale. A theory
+[00:10:40] like that shouldn't produce any
+[00:10:42] particular mass because there's no ruler
+[00:10:44] inside it to measure mass with. But
+[00:10:46] quantum physics breaks that rule.
+[00:10:49] Thanks to the constant fizz of particles
+[00:10:51] appearing and disappearing, the strength
+[00:10:53] of the strong force changes with
+[00:10:54] distance. It's weak when quarks are very
+[00:10:57] close together and grows fierce as they
+[00:10:59] move apart.
+[00:11:01] That change sneaks a scale into a theory
+[00:11:03] that started without one. The theory
+[00:11:05] builds its own ruler.
+[00:11:07] And the ruler it builds happens to be
+[00:11:09] proton-sized.
+[00:11:10] That broken symmetry, a rule the
+[00:11:12] equations obey on paper but quantum
+[00:11:15] physics refuses to honor in reality,
+[00:11:17] shows up directly as mass. According to
+[00:11:20] those calculations, about a quarter of
+[00:11:22] the weight of every proton and neutron
+[00:11:24] in your body, so roughly a quarter of
+[00:11:26] you exists because of it.
+[00:11:28] The exact percentages depend on how you
+[00:11:30] choose to divide things up, and
+[00:11:32] physicists still debate the best way.
+[00:11:34] But in 2023, experiments at Jefferson
+[00:11:37] Lab in Virginia measured how the gluon's
+[00:11:39] share of mass is spread inside the
+[00:11:41] proton. They found it packed more
+[00:11:43] tightly towards the center than the
+[00:11:45] proton's electric charge. The invisible
+[00:11:48] gluon scaffolding can now be mapped. For
+[00:11:51] decades, the strong force had a
+[00:11:53] frustrating problem. Physicists knew its
+[00:11:56] equations, but they couldn't solve them
+[00:11:58] for something as everyday as a proton.
+[00:12:00] The force is so strong at proton-sized
+[00:12:02] distances that the usual shortcuts,
+[00:12:05] which work beautifully for electricity
+[00:12:07] and magnetism, completely fall apart. In
+[00:12:10] In
+[00:12:11] the American physicist Kenneth Wilson
+[00:12:13] suggested a brute force way around this.
+[00:12:16] Chop space and time into a grid of
+[00:12:18] points, like the squares on a
+[00:12:20] chessboard, but in four dimensions.
+[00:12:23] Put the quark fields on the points and
+[00:12:25] the gluon fields on the links between
+[00:12:26] them. Then let a computer work through
+[00:12:28] the possibilities one step at a time.
+[00:12:31] The method came to be called lattice
+[00:12:33] calculation. It's beautifully simple in
+[00:12:35] idea and monstrously hard in practice.
+[00:12:38] The number of possibilities to explore
+[00:12:40] is so vast that the method had to wait
+[00:12:42] decades for computers to catch up. In
+[00:12:44] 2008, an international team known as the
+[00:12:47] Budapest-Marseille-Wuppertal
+[00:12:49] Collaboration, led by physicists
+[00:12:52] including Zoltán Fodor and Stephan Dürr,
+[00:12:55] published the result in the journal
+[00:12:56] Science.
+[00:12:57] Starting from the theory of the strong
+[00:12:59] force alone and feeding in only a few
+[00:13:01] measured numbers to set the scale and
+[00:13:03] the quark masses, they calculated the
+[00:13:06] masses of the proton, the neutron, and a
+[00:13:09] whole family of related particles. Their
+[00:13:11] answers matched the real-world values to
+[00:13:13] within a few percent. Stop and
+[00:13:15] appreciate that. A computer, given the
+[00:13:18] rules of quarks and gluons and very
+[00:13:20] little else, produced the mass of the
+[00:13:22] proton, the weight of every atom in your
+[00:13:25] body worked out from first principles.
+[00:13:27] Then they went for something even
+[00:13:29] harder. A neutron outweighs a proton
+[00:13:31] very slightly, by about a seventh of a
+[00:13:34] percent.
+[00:13:35] That small gap decides a great deal,
+[00:13:37] including how long a free neutron
+[00:13:39] survives and which kinds of atoms are
+[00:13:41] stable. The gap comes from a delicate
+[00:13:43] tug of war. The down quark is a bit
+[00:13:46] heavier than the up quark, which pushes
+[00:13:48] the neutron's mass upward, but the
+[00:13:50] proton carries electric charge and the
+[00:13:52] energy in its electric field pushes the
+[00:13:55] proton's mass upward, too.
+[00:13:57] In 2015, the same collaboration
+[00:14:00] calculated both effects together using
+[00:14:02] some of Europe's largest supercomputers
+[00:14:05] and got the gap right.
+[00:14:06] They reproduced one of the most finely
+[00:14:08] balanced numbers in nature from scratch.
+[00:14:11] So when we say a proton's mass comes
+[00:14:13] from quark motion, gluon fields, and
+[00:14:15] quantum effects. That's not hand-waving.
+[00:14:18] It's been computed. The mass of ordinary
+[00:14:21] matter is almost entirely something the
+[00:14:24] strong force generates for itself out of
+[00:14:26] energy inside a space far too small to
+[00:14:29] ever see. So far, we've been talking
+[00:14:31] about protons and neutrons, but your
+[00:14:34] body also contains electrons, and they
+[00:14:36] hold a puzzle of their own.
+[00:14:38] An electron's basic mass is set by how
+[00:14:40] it interacts with the Higgs field, which
+[00:14:42] deserves a whole story of its own. But
+[00:14:44] there's a twist on top of that. An
+[00:14:46] electron carries electric charge, and
+[00:14:49] its electric field stores energy. Energy
+[00:14:51] has mass, so part of what we measure as
+[00:14:54] the electron's mass should be the energy
+[00:14:56] of its own field.
+[00:14:58] Here's the problem. The smaller the
+[00:15:00] electron, the more concentrated its
+[00:15:02] field and the more energy that field
+[00:15:04] holds. If you squeeze the electron's
+[00:15:06] charge into a ball a few trillionths of
+[00:15:09] a millimeter across, the field energy
+[00:15:11] alone would equal the electron's whole
+[00:15:13] measured mass.
+[00:15:15] Yet experiments show the electron is far
+[00:15:17] smaller than that. Down to the finest
+[00:15:19] scales we can probe, it shows no size at
+[00:15:22] all. By old-fashioned reckoning, its
+[00:15:24] field should weigh more than the entire
+[00:15:26] electron.
+[00:15:27] Quantum physics rescued the situation.
+[00:15:30] In 1939, the physicist Victor Weisskopf
+[00:15:33] showed that an electron is never alone.
+[00:15:36] Around it, short-lived pairs of
+[00:15:38] electrons and anti-electrons keep
+[00:15:40] popping up and disappearing again. That
+[00:15:42] restless cloud spreads out and partly
+[00:15:44] shields the charge, so the extra energy
+[00:15:46] grows only very gently as you shrink the
+[00:15:49] electron. The mass we measure is the
+[00:15:51] whole package, the electron plus its
+[00:15:53] fizzing cloud, impossible to separate.
+[00:15:56] And we measure it astonishingly well. In
+[00:15:59] 2014, a team in Heidelberg, Germany
+[00:16:02] studied a single electron bound to a
+[00:16:04] carbon nucleus in a trap and pinned down
+[00:16:06] the electron's mass to around 11 digits.
+[00:16:10] Then there are neutrinos, the lightest
+[00:16:12] known particles with any mass.
+[00:16:14] Trillions of them pass through you every
+[00:16:16] second without touching anything.
+[00:16:18] For decades, nobody could weigh them. In
+[00:16:21] Karlsruhe, Germany, an experiment called
+[00:16:23] KATRIN tries to do it indirectly by
+[00:16:26] measuring the energy of electrons that
+[00:16:28] fly out when a radioactive form of
+[00:16:30] hydrogen decays. Its main chamber is so
+[00:16:32] huge, as wide as a three-story building,
+[00:16:35] that it couldn't fit along the roads.
+[00:16:38] So in 2006, it went the long way. From
+[00:16:41] the factory in Bavaria, it sailed down
+[00:16:43] the Danube to the Black Sea, through the
+[00:16:45] Mediterranean, around Spain and
+[00:16:47] Portugal, up past France, and then along
+[00:16:50] the Rhine, nearly 9,000 km to reach a
+[00:16:53] lab about 400 km away by road.
+[00:16:57] In 2025, KATRIN reported that a neutrino
+[00:17:00] weighs less than about a millionth of an
+[00:17:02] electron. We know it isn't zero because
+[00:17:04] experiments catch neutrinos switching
+[00:17:06] between their three types, something
+[00:17:08] only possible with mass.
+[00:17:10] But where that tiny mass comes from is
+[00:17:12] still an open mystery. Now we can return
+[00:17:14] to that kilogram and to the strangest
+[00:17:16] idea in this whole story.
+[00:17:18] Quantum physics links energy to
+[00:17:20] frequency.
+[00:17:21] Planck's constant is the exchange rate.
+[00:17:24] Einstein links energy to mass. Put the
+[00:17:27] two together and something remarkable
+[00:17:28] follows. Every mass has a frequency
+[00:17:31] built into it, a natural rate of
+[00:17:33] oscillation hidden inside it simply
+[00:17:36] because it has mass. For a single
+[00:17:38] electron, that rate is roughly 120
+[00:17:40] quintillion cycles every second. For a
+[00:17:43] whole kilogram, the number has 51
+[00:17:45] digits. These aren't vibrations you
+[00:17:47] could see or hear. They're a property of
+[00:17:49] the quantum wave that describes any
+[00:17:51] object at rest. The heavier something
+[00:17:54] is, the faster its inner rhythm. In
+[00:17:56] 2013, a team at the University of
+[00:17:59] California, Berkeley, led by Holger
+[00:18:01] Müller, tried to put that idea to work.
+[00:18:04] Using clouds of cesium atoms split apart
+[00:18:07] and recombined with lasers, they built
+[00:18:09] what they called a clock directed by
+[00:18:11] mass.
+[00:18:12] Its ticking was tied through a chain of
+[00:18:14] clever steps to the inner frequency of a
+[00:18:17] single atom, not to the atom's
+[00:18:19] electrons jumping between energy levels,
+[00:18:21] which is how ordinary atomic clocks
+[00:18:23] work, to the atom's mass itself. Some
+[00:18:26] physicists argued about how to interpret
+[00:18:28] the experiment, and that debate is worth
+[00:18:30] knowing about. But the core idea holds
+[00:18:32] firm, and it's exactly what the 2019
+[00:18:35] kilogram definition builds in. Fix
+[00:18:37] Planck's constant, fix the speed of
+[00:18:39] light, fix the length of a second, and
+[00:18:42] mass and frequency become two ways of
+[00:18:44] saying the same thing. So here's the
+[00:18:46] picture quantum physics leaves us with.
+[00:18:48] Mass isn't a substance. It isn't the
+[00:18:51] amount of material in something. It's
+[00:18:53] the total energy a system holds while it
+[00:18:55] sits at rest, whatever form that energy
+[00:18:57] takes. The motion of trapped quarks,
+[00:19:00] tension in gluon fields, a quantum
+[00:19:03] effect that gives a scale-free theory
+[00:19:04] its own ruler, the fizzing cloud around
+[00:19:07] an electron, and a small share from the
+[00:19:09] Higgs field.
+[00:19:10] Notice that nothing on that list is a
+[00:19:12] solid little ball. Every item is energy
+[00:19:15] in some shape. Add all of that up inside
+[00:19:17] any object you like, and nature hands
+[00:19:20] you a single precise number. That number
+[00:19:22] is mass.
+[00:19:23] Let's put the journey together. A lump
+[00:19:26] of metal outside Paris drifted, so the
+[00:19:28] world rebuilt the [music] kilogram on a
+[00:19:30] quantum constant.
+[00:19:31] Atoms proved lighter than the pieces
+[00:19:33] they're built from by exactly the energy
+[00:19:36] they gave away. Protons turned out to
+[00:19:38] hold almost none of their weight in
+[00:19:40] their quarks. Most of it is motion,
+[00:19:42] field energy, and a quantum effect that
+[00:19:44] breaks a perfect symmetry.
+[00:19:46] Supercomputers have rebuilt that mass
+[00:19:48] from the rules alone.
+[00:19:50] And even the electron's mass includes a
+[00:19:52] restless cloud that never goes away. So
+[00:19:54] next time you step on a scale, think
+[00:19:56] about what the number really measures,
+[00:19:58] not how much stuff you're made of. It's
+[00:20:00] a measure of energy. Countless quarks
+[00:20:03] racing in cramped spaces, gluon fields
+[00:20:06] straining between them, a quantum quirk
+[00:20:08] holding up roughly one part in four, and
+[00:20:11] at the very bottom a rhythm, a frequency
+[00:20:14] set by Planck's constant, ticking at a
+[00:20:16] rate no instrument could ever count
+[00:20:17] directly. You are not a pile of tiny
+[00:20:20] marbles. You're a vast, humming
+[00:20:22] collection of energy bound so tightly
+[00:20:24] that it behaves like solid weight.
+[00:20:26] Every gram of you has a beat. Every
+[00:20:28] kilogram is a rhythm, far too fast to
+[00:20:31] hear, but as real as anything you'll
+[00:20:33] ever measure. Which part surprised you
+[00:20:35] most? The drifting kilogram, the proton
+[00:20:38] built inside a computer, or the quarter
+[00:20:40] of your weight that comes from a broken
+[00:20:41] rule? Tell me in a comment. Thanks for
+[00:20:44] watching.

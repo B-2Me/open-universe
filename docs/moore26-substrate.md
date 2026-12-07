@@ -129,6 +129,20 @@ the 4-hop double swap returns `dF=+e` and admits — path memory, not
 phase, arbitrating the join.
 [Transcript + substrate mappings](/refs/electron-spin)
 
+**What is mass — rest energy, counted in quanta.** The kilogram's arc
+from a Pt-Ir artifact to a fixed Planck constant: binding-energy
+deficits, the proton's empty parts list (⅓ motion + ⅓ field + ¼
+anomaly), lattice QCD, and the Compton "clock directed by mass." The
+substrate's `mass` register is already rest-energy booked as an integer
+flux count; the mass:bond 47:161 equilibrium makes the "stuff" share a
+minority constituent, `incip`/`qVacPol` are the Weisskopf cloud, and
+`phase`/`localTime` (spent-gated, dilating in flight) is the mass
+clock mechanized. Push-backs: knot constituents stay definite (no
+resolution-dependent sea inside the bound state), the confinement
+scale is authored not anomalous, and the lattice cutoff makes the
+self-energy divergence moot.
+[Transcript + substrate mappings](/refs/what-is-mass)
+
 **Dirac's zig-zag — the two-halves bridge.** Greene's lecture carries
 spin past Stern–Gerlach to Penrose's zig/zag: the massive electron as
 two massless `C²` halves exchanging at light speed, mass = coupling,
