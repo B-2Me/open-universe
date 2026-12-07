@@ -135,12 +135,14 @@ deficits, the proton's empty parts list (⅓ motion + ⅓ field + ¼
 anomaly), lattice QCD, and the Compton "clock directed by mass." The
 substrate's `mass` register is already rest-energy booked as an integer
 flux count; the mass:bond 47:161 equilibrium makes the "stuff" share a
-minority constituent, `incip`/`qVacPol` are the Weisskopf cloud, and
-`phase`/`localTime` (spent-gated, dilating in flight) is the mass
-clock mechanized. Push-backs: knot constituents stay definite (no
-resolution-dependent sea inside the bound state), the confinement
-scale is authored not anomalous, and the lattice cutoff makes the
-self-energy divergence moot.
+minority constituent, and `incip`/`qVacPol` are the Weisskopf cloud.
+Sharpest push-back: the hop gate and gravitational `well` read only
+`o->mass` — the ~71.5% `winding`/field share of a knot's energy carries
+zero inertial or gravitational weight (`m_inert ≠ E_rest`); charge
+field energy likewise never feeds mass, and `qParFlip` oscillation runs
+on massless packets at v=c. The mass clock is also *not* moore26's:
+`phase`/`localTime` are an authored-rate headroom odometer — the real
+Compton link is bravais3's Dirac zig-zag (`2μ`).
 [Transcript + substrate mappings](/refs/what-is-mass)
 
 **Dirac's zig-zag — the two-halves bridge.** Greene's lecture carries
