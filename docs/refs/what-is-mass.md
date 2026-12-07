@@ -60,6 +60,16 @@ arriving flight, and pins the grown remnant (v=0.009; de-wound, it
 disperses — cage, not glue). Confined field energy weighs nothing
 on any scale in moore26 — it only holds the mass that does.
 
+The gap is now a build knob: `qEnergyMass=1` reads E_rest =
+mass+Σwinding+heat+strainBank at both sites. Gravity flips to
+exact equivalence (wound wellmax 2883→9357 = equiM), and a
+sub-threshold inertial term appears — but a *moving* carrier sheds
+its E_rest because mass hands off in full per hop while the
+skeleton bleeds only `>>shift` (wound flies at bare speed until
+`qSkeletonShift=3` migrates the skeleton whole — then it's
+bit-identical to equiM). m_grav = E_rest always; m_inert = E_rest
+only while the skeleton keeps up.
+
 **2. Field energy doesn't feed particle mass (the n−p gap).** The
 video's neutron–proton tug-of-war needs the proton's electric-field
 energy to push its mass upward. In moore26 `charge` is a signed
@@ -159,10 +169,14 @@ accreted flux, not a Yukawa coupling.
 - **Rest vs flight** → `qRestDecay`'s `momentum==0` gate — the
   rest-frame distinction is load-bearing, but as decay protection,
   not inertial mass.
-- **Inertial equivalence** → *fails, measured at 0.000 twice*: hop
-  gate and `well` read only `o->mass`; odd-only drift is
-  bit-identical wound vs bare, and wellmax is identical — confined
-  non-mass energy weighs nothing (it only cages, `mass-audit`).
+- **Inertial equivalence** → *fails by default, measured at 0.000
+  twice*: hop gate and `well` read only `o->mass`; odd-only drift
+  is bit-identical wound vs bare, and wellmax is identical —
+  confined non-mass energy weighs nothing (it only cages,
+  `mass-audit`). Under `qEnergyMass=1`: gravity restores exactly
+  (wellmax flips to equiM), inertia restores only for quasi-static
+  or fully-co-migrating (`qSkeletonShift=3`) objects — in flight
+  the carrier sheds its skeleton and reverts to bare-mass inertia.
 - **EM field → mass (n−p gap)** → *fails*: `charge` field energy
   never feeds `o->mass`.
 - **Oscillation needs mass** → *fails*: `qParFlip`/`qParAsym` flip

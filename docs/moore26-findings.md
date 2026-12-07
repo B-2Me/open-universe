@@ -2276,3 +2276,42 @@ commitMin it cages even-cell launches and catches arriving flight,
 and on the bound remnant it pins mobility altogether. Confined
 field energy in moore26 weighs nothing on any scale — it only
 *holds* the mass that does.
+
+**qEnergyMass — the E_rest toggle, measured:** the gap above is now
+a build knob. `qEnergyMass=1` (default 0; `moore26_energy_mass_set`,
+harness `--em=1`) substitutes total confined rest energy —
+E_rest = mass + Σwinding + heat + strainBank — for `o->mass` at the
+three register-blind sites the audit identified: the odd hop gate
+(pr = |p|·255/m0) and both gravitational well-source branches
+(Jacobi + eikonal). Verdict by arm:
+
+- **Gravity: exact equivalence.** wellmax(wound) 2883 → **9357**,
+  identical to equiM; wellmax(heavy) → 17992 = equiM2. The well now
+  reads E_rest 1:1 — the cleanest flip in the series.
+- **Inertia, quasi-static: a smooth sub-threshold term appears.**
+  W-step at M=256 under em=1: W=24 drags (0.232 vs bare 0.284 —
+  below commitMin the winding now counts in the gate denominator)
+  while the W=32 step persists on top (0.232→0.187 — the structural
+  launch block, correctly unaffected).
+- **Inertia, in flight: the skeleton can't keep up.** The carrier
+  probe (--arm=carrier: one odd knot, sustained p=128, 150t) shows
+  wound flying **identical to bare** (cx=63 both) while equiM only
+  reaches x=49 — the gate reads E_rest, but a moving carrier's
+  E_rest isn't there to be read. Mechanism (:3130/:3264): mass
+  hands off in full per hop (k = o->mass) while the skeleton bleeds
+  only `winding>>shift` (1/8 surface, 1/64 interior) — E_rest
+  collapses to ~mass within 2-3 hops. **A moving knot sheds its
+  rest energy; confined energy weighs only while it keeps up.**
+- **Full equivalence requires skeleton co-migration:** --skel=3
+  (qSkeletonShift opens the surface bleed to >>0 = full handoff)
+  makes wound land x=49 — bit-identical to equiM. Interior cells
+  (shift=6) would need skel=6.
+
+So Einstein equivalence in moore26 is conditional, not automatic:
+m_grav = E_rest exactly under em=1, while m_inert = E_rest only for
+quasi-static or fully-co-migrating objects — in flight, inertial
+mass reverts toward bare mass as the winding wake lags. That lag is
+itself a candidate channel for the mass defect the defect arm
+couldn't find in the free-radiation window: a knot that outruns its
+skeleton leaves bound field energy behind as trail — bound→unbound
+conversion driven by motion, not radiation.

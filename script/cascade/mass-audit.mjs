@@ -15,6 +15,11 @@
  *   from free-radiation (clean) windows; BFS-component Ji radial
  *   profile of the grown remnant; save/restore weigh A/B — wound
  *   remnant vs the same object de-wound.
+ *   --arm=carrier single odd knot hop-gate probe (the cleanest
+ *   inertia read): wound vs equiM vs bare flight distance. With
+ *   --em=1 (qEnergyMass) E_rest gates per hop, but mass hands off
+ *   100%/hop while winding bleeds >>shift — in-flight weight loss
+ *   unless --skel=3 migrates the skeleton whole (wound==equiM).
  *   --arm=radial  authored-lump CONTROL: seeded charge + qChargeFlow
  *   on a painted lump — shows authored registers never redistribute
  *   (the grown-remnant profile in defect is the real Ji arm).
@@ -124,7 +129,9 @@ function wellRun(tag, mass, wind) {
 const MW = 256, WW = 96;                  /* thrust-probe site values */
 function armWeigh() {
   const T = +arg('n', 80);
-  console.log(`=== weigh: sustained pair-3 drive (A=${+arg('drive',256)}) on a 64^3 box, ${T}t ===`);
+  q._moore26_energy_mass_set(+arg('em', 0));
+  q._moore26_skeleton_shift_set(+arg('skel', 0));
+  console.log(`=== weigh: sustained pair-3 drive (A=${+arg('drive',256)}) on a 64^3 box, ${T}t, em=${+arg('em',0)} ===`);
   console.log('  (v~1/M => inertia tracks o->mass; v~1/E => tracks total energy)');
   driftRun('bare',    MW, 0, T);           // mass only
   driftRun('wound',   MW, WW, T);          // same mass + winding (E=832)
@@ -157,7 +164,9 @@ function armWeigh() {
  * carries zero inertia (consistent with the well's 0.000). */
 function armFalsify() {
   const T = +arg('n', 80);
-  console.log(`=== falsify: winding inertia vs commitMin launch-block, ${T}t ===`);
+  q._moore26_energy_mass_set(+arg('em', 0));
+  q._moore26_skeleton_shift_set(+arg('skel', 0));
+  console.log(`=== falsify: winding inertia vs commitMin launch-block, ${T}t, em=${+arg('em',0)} ===`);
   console.log('  (a) W-step at M=256 — step at W=32 => threshold block, not inertia');
   for (const w of [0, 24, 32, 48, 96, 256])
     driftRun(`W${String(w).padStart(3)}`, MW, w, T);
@@ -168,6 +177,54 @@ function armFalsify() {
   driftRun('odd-b1k',   1024, 0,  T, { oddOnly: 1, recoil: 0 });
   driftRun('odd-w1k',   1024, WW, T, { oddOnly: 1, recoil: 0 });
   q._moore26_recoil_law_set(4);
+}
+
+/* ---------- arm=carrier ----------
+ * Single odd-sublattice knot: one cell with mass + winding on edge
+ * pairs 3-5, pair-3 momentum re-minted at the launch site each tick.
+ * The hop gate pr=|p|*255/m0 resolves per hop — under --em=1, m0 is
+ * E_rest, so a wound carrier should hop at the equiM rate IF its
+ * skeleton migrates with it. It doesn't at default: mass hands off
+ * in full (k=o->mass) while winding bleeds only >>shift (1/8 edge,
+ * 1/64 interior) per hop — a moving carrier sheds its E_rest within
+ * 2-3 hops and flies at bare speed (in-flight weight loss). --skel
+ * opens qSkeletonShift: at 3 the bleed is >>0 = full handoff and
+ * wound lands exactly on equiM. Wall-saturated runs (cx=63 on a
+ * 64-box) are inconclusive — drop --p or --n. */
+function carrierRun(tag, mass, wind, p, T) {
+  DIM = 64;
+  initM26(q, DIM, DIM, DIM);
+  q._moore26_momentum_set(255);
+  q._moore26_recoil_law_set(0);
+  q._moore26_energy_mass_set(+arg('em', 0));
+  q._moore26_skeleton_shift_set(+arg('skel', 0));
+  const cx = 21, cy = 20, cz = 32;        /* odd-sum site: matter sublattice */
+  q._moore26_mass_set(cx, cy, cz, mass);
+  if (wind) for (let e = 3; e < 6; e++) {
+    q._moore26_winding_set(cx, cy, cz, 2 * e, wind);
+    q._moore26_winding_set(cx, cy, cz, 2 * e + 1, wind);
+  }
+  for (let t = 0; t < T; t++) {
+    q._moore26_momentum_at_set(cx, cy, cz, 3, p);
+    q._moore26_tick();
+  }
+  const sp = q._moore26_state_pointer(), u16 = U16();
+  let tot = 0, sx = 0, cells = 0;
+  for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++)
+    for (let x = 0; x < DIM; x++) {
+      const m = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+      if (m >= 50) { tot += m; sx += m * x; cells++; }
+    }
+  console.log(`  ${tag.padEnd(6)} M=${mass} W=${wind} E=${mass + 6 * wind} p=${p}: ` +
+    `cells=${cells} totM=${tot} cx=${tot ? (sx / tot).toFixed(2) : '-'} (start x=${cx})`);
+}
+function armCarrier() {
+  const T = +arg('n', 150), P = +arg('p', 128);
+  console.log(`=== carrier: single odd knot, em=${+arg('em', 0)} skel=${+arg('skel', 0)}, ${T}t, p=${P} ===`);
+  console.log('  (wound==equiM => in-flight E_rest inertia; wound==bare => skeleton shed)');
+  carrierRun('bare',  MW, 0, P, T);
+  carrierRun('wound', MW, WW, P, T);
+  carrierRun('equiM', MW + 6 * WW, 0, P, T);
 }
 
 /* ---------- arm=defect ---------- */
@@ -226,6 +283,8 @@ function armDefect() {
   q._moore26_openbox_set(1);
   q._moore26_recoil_law_set(+arg('recoil', 4));   /* --recoil=0 shows
     the books without funded trail paving (1:1 mass->winding per hop) */
+  q._moore26_energy_mass_set(+arg('em', 0));
+  q._moore26_skeleton_shift_set(+arg('skel', 0));
   /* two R=3 wound lumps (thrust-probe recipe) 24 apart on x, beam
    * vice squeezes them together — binding energy releases DURING the
    * crush, so the reference ledger is the pristine t=0 state. */
@@ -386,4 +445,4 @@ function armRadial() {
 
 console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
 for (const a of arg('arm', 'weigh').split(','))
-  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial })[a]();
+  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier })[a]();

@@ -461,6 +461,19 @@ static int qFusionWall=256;   /* pair-production energy threshold —
      * nua+nub must clear it (each packet above ~mc2, not a crowd
      * of weak ones) */
 static int qCommitMin=32;
+static int qEnergyMass=0;   /* 0 = hop gate + well source read o->mass
+    * only (the m_inert != E_rest gap mass-audit measured at 0.000).
+    * 1 = both read total confined REST energy E_rest = mass +
+    * SUM(winding) + heat + strainBank — the same currency the
+    * conservation ledger already books 1:1. In-flight registers
+    * (massFlight, packet) and virtual offers (incip) stay out:
+    * they're kinetic or unconfirmed, not rest. */
+static inline uint32_t EREST(const NodeState *o){
+    uint64_t e=o->mass;
+    for(int c=0;c<QChannels;c++)e+=o->winding[c];
+    e+=o->heat; e+=o->strainBank;
+    return e>65535?65535:(uint32_t)e;
+}
 static int qGroundFloor=512;
 static int qLaunchMode=0;   /* 0=massFlight 1=packet+fwd 2=packet-bck 3=direct */
 static int qConfirmCap=160;
@@ -2924,7 +2937,8 @@ void moore26_tick(void){
                  * p raises v; viscosity drains p lowers v — the
                  * Stokes law lives in this gate. */
                 {int32_t pm=o->momentum[be];if(pm<0)pm=-pm;
-                 uint32_t m0=o->mass?o->mass:1;
+                 uint32_t m0=qEnergyMass?EREST(o):(o->mass?o->mass:1);
+                 if(!m0)m0=1;
                  int pr=(int)((int64_t)pm*255/(int64_t)m0);
                  if(pr>255)pr=255;
                  if((rand_site(si,88)&255)>=pr)continue;}
@@ -6143,7 +6157,8 @@ void moore26_tick(void){
                 if(frac&&(rand_site(si,95)%qWellDiff)<(frac<0?-frac:frac))
                     inc+=frac>0?1:-1;
                 int32_t nw=(int32_t)o->well+inc
-                         +(o->mass?(int32_t)(o->mass>65535?65535:(int32_t)o->mass):0)
+                         +(qEnergyMass?(int32_t)EREST(o)
+                          :(o->mass?(int32_t)(o->mass>65535?65535:(int32_t)o->mass):0))
                          -((int32_t)o->well>>qWellLeak);
                 grid_next[si].well=(uint16_t)(nw<0?0:nw>65535?65535:nw);
             }else{
@@ -6163,7 +6178,8 @@ void moore26_tick(void){
                 if(nw<(int32_t)o->well)nw=o->well;   /* the cone
                      * holds itself — erosion is the leak's job,
                      * not the front's */
-                if(o->mass)nw+=(int32_t)(o->mass>65535?65535:o->mass);
+                if(qEnergyMass)nw+=(int32_t)EREST(o);
+                else if(o->mass)nw+=(int32_t)(o->mass>65535?65535:o->mass);
                 nw-=(int32_t)o->well>>qWellLeak;
                 grid_next[si].well=(uint16_t)(nw<0?0:nw>65535?65535:nw);
             }
@@ -6517,6 +6533,7 @@ const char *moore26_gitrev(void){return GIT_REV;}
 int moore26_channel_count(void){return QChannels;}
 void moore26_fusion_wall_set(int v){qFusionWall=v;}
 void moore26_commit_min_set(int v){qCommitMin=v;}
+void moore26_energy_mass_set(int v){qEnergyMass=v?1:0;}
 void moore26_ground_floor_set(int v){qGroundFloor=v;}
 void moore26_confirm_cap_set(int v){qConfirmCap=v;}
 void moore26_recoil_law_set(int v){qRecoilLaw=v<0?0:v>7?7:v;}
