@@ -424,6 +424,9 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | fusion null | two objects at gap 4/6/8 coexist 120t, no merger or drift — no inter-object attractive channel in this config | inline pair probe |
 | exchange channel | mutual resonant capture between gap-4 pair: partner retains m=200 vs isolated 198 (~2 units/100t) — Kirchhoff exchange between bodies | inline pair probe |
 | vacuum opacity | lone-quantum transmission ~0.38-0.50 over ~10-link transit (drip ~1/8/hop virgin lane) — vacuum itself is an absorptive medium | xsec.mjs --blank |
+| per-hop paving toll | lone quantum loses exactly -1.000 nu/link on unworn lanes (8/8 corridors, deterministic — nu-pool pays +1 winding per hop) | the toll IS the redshift: radiation pays to write its path record | dedx.mjs |
+| worn-lane toll exemption | committed conduit (winding>=qWornGate=16) rides toll-free: dE/dx = 0.000 nu/link, 15+ hops incl. torus re-entry | required for exact-nu mode purity (boundcond went deaf under the toll) | dedx.mjs |
+| mass stopping power | **zero** — mass=200 block (5x6 cells) on unpaved lane: -1.000 nu/link + identical drip sites as vacuum; on paved lane: 0.000 — the mass register is never consulted in packet flight | Bethe-Bloch inversion: medium history, not density, sets energy loss; bare mass stops light only via resonant catch | dedx.mjs |
 | isotropic line re-emission | object absorbing nu=150 probes re-radiates isotropically at nu~7-8 (its settled line): fwd 642 + side 231 + back 373 detected E; 50+ hits at the line | detect.mjs, M=4000, 24 probes |
 | field-deepened capture | same object + eikonal well (65535 core, 62K@r=6): fwd E 642->300, total detE 1246->678 — the well eats beam AND escaping products | detect.mjs --lens hop=512 |
 | absorption partition | of 3600 beam E: ~1200 radiated (detector), ~2600 thermalized (ev7), residue into structure — prompt emission, no metastable tail | detect.mjs M=4000 |

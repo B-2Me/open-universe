@@ -2793,3 +2793,33 @@ diffraction minima. What the apparatus actually measures:
   would need nu ~ 100-200 (lambda ~ 1-2.5 hops) against a
   dressed r~4 object — reserved if the elastic channel ever
   turns on.
+
+## dedx — stopping power is a lane-wear cost, not a material interaction (dedx.mjs, targets D.51)
+
+Single-probe nu-tracking on a ch6 corridor (`y-x=c`, z=16), 8
+parallel corridors (independent rand_site sequences), nu0=96:
+
+| medium | dE/dx (nu/link) | lone-quantum kill/hop |
+|---|---|---|
+| virgin vacuum | **-1.000 deterministic** (8/8 corridors) | ~1/7 (44 hops, ~6 deaths) |
+| committed conduit (winding=64) | **0.000** — toll-free, 15+ hops | ~1/32 |
+| mass slab (mass=200, unpaved ch6) | **-1.000 — identical to vacuum** | identical kill sites |
+| mass slab ON paved lane | **0.000 in-structure** | same |
+
+Mechanism (moore26.c flight): the per-hop wear toll decrements
+the nu-pool by 1 to write +1 winding — a lone quantum loses
+exactly 1 nu/hop on unworn lanes (the paving/redshift cost), and
+`winding >= qWornGate(16)` exempts it entirely (required for
+exact-nu mode purity). The drip is a packet-count tax:
+`rand&7==0` virgin (~1/8), `rand&31` on winding>=64 (~1/32),
+exempt on rails. The mass register is never consulted — bare
+material exerts zero dE/dx. c=10 probe even wrapped the torus
+and re-surfed the wire toll-free on re-entry.
+
+**Verdict (D.51):** the substrate's stopping power is the cost
+of *writing the path record*, not density — an inversion of
+Bethe-Bloch where the medium's history, not its material, sets
+energy loss. Bare mass stops nothing; real absorption needs the
+catch/arming channel (resonance-prepared absorber), not generic
+dE/dx. A worn lane is a zero-loss waveguide — radiation through
+committed structure is cheaper than through vacuum.

@@ -48,7 +48,7 @@ needs curve/systematics; **open** = not yet attempted.
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
 | nuclear attenuation length | beam dump depth | beam survival vs penetration depth | **done**: capture disk + density-tax profiles |
-| stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | open |
+| stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | **done (Bethe-Bloch inversion)**: -1.000 nu/link paving toll on virgin lanes, 0.000 on worn lanes (w>=qWornGate), mass contributes exactly zero — stopping is path-record cost, not density |
 | refraction/lensing | phase shifts | qLens deflection vs b | **done** post-fix: 273 bends, sign-correct |
 | Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | **done (measured on medium)**: packet front on bare vacuum/carved lanes = exactly 1 edge-hop/tick (v_g=1 is the causal cone) — BUT `strain-cherenkov` measured a real Mach cone on a `qVacPol` sheet (~30° vs arcsin(0.43)=25.5° at c=0.43), and `qPhaseSync` carries a ~5–6c Jacobi phase wire (`bell-suiteA`). The effective speed bound is medium-dependent, not universal |
 
