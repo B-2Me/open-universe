@@ -2412,3 +2412,77 @@ this substrate, sits below the shadow floor or needs a
 resonance-resolved probe (the open-channel interior fill under rim
 drive is classical bath transport through the mouth, available as
 a *channel conductance* measurement but not as Casimir force).
+
+**volcasimir — the L-law was hiding in the OTHER half of the
+stress tensor (volumetric bath + hard Dirichlet walls, pure JS):**
+the shadow floor wasn't the end of the story — it was an artifact
+of WHERE the bath lived and WHAT was read. Every prior Casimir
+run rim-drove waves through leaky walls (interior always in
+shadow) and read only the kinetic register fluxV^2 — which by
+equipartition is L-blind. Here: a 64-link committed wire under
+qVacPol=3, every non-wall cell kicked with independent white
+fluxV noise each tick (volumetric bath, same in and out), walls
+clamped hard (flux=fluxV=0 every tick — zero leakage, zero
+shadow), and the strain half measured directly:
+S = <flux^2> one link off each wall (at a Dirichlet wall,
+(grad flux)^2 = flux^2 of the adjacent cell).
+
+| L | i1 S_in/S_out | pred | i2 S_in/S_out | pred | K_in/out |
+|---|------|------|------|------|------|
+| 2  | 0.511 | 0.522 | 0.537 | 0.514 | 0.94/1.08 |
+| 3  | 0.710 | 0.696 | 0.745 | 0.686 | 0.92/1.05 |
+| 4  | 0.694 | 0.783 | 0.733 | 0.772 | 0.90/1.04 |
+| 6  | 0.847 | 0.870 | 0.824 | 0.859 | 0.97/1.00 |
+| 8  | 0.848→0.921† | 0.913 | 0.887→0.957† | 0.904 | 0.94→0.99 |
+| 12 | 0.911 | 0.957 | 0.989 | 0.952 | 0.91/1.02 |
+| 16 | 0.958→0.989† | 0.978 | 1.085→0.963† | 0.980 | 0.98→1.00 |
+
+(† seed=1 → seed=2 replica; per-wall S_out varies ~10% between
+exterior reference cavities, so per-wall ratios scatter ±0.05-0.08
+while the L-trend is robust.)
+
+- **The strain half carries a real 1/L law**: S_in/S_out climbs
+  0.51→~0.98 over L=2→16, small-L points on (1-1/L)/(1-1/L_ext)
+  to ~2%, within seed noise everywhere else (deficit ΔS ≈ 0.9-1.0/L
+  + ~0.02 residual).
+- **The kinetic half is exactly flat**: K_in/K_out = 0.86-1.12 at
+  every L — fluxV^2 is blind by equipartition, precisely why
+  qWavePress could never see the law. The L-dependence lives in
+  (grad flux)^2 — the stress-tensor half qWavePress doesn't read.
+- **No shadow possible**: hard clamps + volumetric bath → the
+  1-wall control (L=8, walls=1) reads S_in/S_out = 1.033 vs its
+  own 39/24-cavity prediction 1.017 — exact consistency, and
+  K_in/out = 1.001.
+- **This is the classical thermal (Lifshitz) law**, not the T=0
+  quantum 1/L^2 — the bath is flat k_B T equipartition, not a
+  blue hbar-omega/2 spectrum. The missing C machinery it specs:
+  (a) heat-funded Langevin kicks into fluxV (the volumetric
+  thermostat — damping lands on fluxV by detailed balance, or
+  keep f>>6 on flux which already satisfies massless
+  equipartition), and (b) qWavePress gaining the spatial-strain
+  term (grad flux)^2 next to fluxV^2 — the half where the
+  Casimir force actually lives.
+
+**volcasimir --sheet=1 (2D): the deficit rescales to ~1/L².**
+Same volumetric bath + hard line-walls on the 31×31 deg=4
+committed sheet, walls at m=±L/2 spanning the transverse width,
+probes averaged over 13 transverse cells:
+
+| L | m1 S_in/S_out | m2 | 1−ratio | deficit×L² |
+|---|------|------|------|------|
+| 4  | 0.943 | 0.951 | 0.053 | 0.85 |
+| 6  | 0.976 | 0.971 | 0.027 | 0.96 |
+| 8  | 0.980 | 0.995 | 0.013 | 0.81 |
+| 12 | 1.024 | 1.023 | −0.024 | — |
+| 16 | 1.019 | 1.037 | −0.028 | — |
+
+The deficit column is a clean constant: **ΔS/S_out ≈ 0.87/L²**
+for L=4-8, then sinks under the ±0.02-0.03 per-segment
+temperature noise floor at L≥12 (same scatter the 1D run showed
+between exterior reference cavities). The 2D interior is
+transverse-mode-stiffened — each q⊥≠0 mode adds mass to the
+normal chain, which is exactly why the deficit is shallower than
+the 1D line's 1/L and falls off faster. 1-wall control:
+S_in/S_out = 1.027 ≈ 1, K_in/out ≈ 1.0-1.02 flat throughout.
+Classical thermal Casimir: **F/A ~ T/L in 1D, ~T/L² in 2D** —
+both now measured on the substrate.

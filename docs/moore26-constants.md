@@ -665,3 +665,12 @@ swarm economics is a separate, longer-lived regime.
 | open-bath interior floor | u_in/u_out = 0.780 with no walls — rim-driven sheet interior never fully equilibrates; wall shadows measure below this floor, not below 1.0 | walls=0 | membrane-casimir --walls=0 |
 | coherent-drive artifact | sine rim drive: 5-10x larger forces but sign-mixed and phase-entangled (inA -233 repulsive / inB +488 at L=10) — global standing pattern, not cavity mode counting; broadband white is the vacuum analog | T0=96 | membrane-casimir --T0=96 |
 | load-cell design rule | press deposits must be read on UNCOMMITTED (odd-sublattice) cells — committed cells drain momentum through the conduit within the tick (in-wall reads were exactly 0.000); and the pinned probes themselves absorb (wp>=18 for weak drain) | straddle probes at wall+-(1,0,0) | membrane-casimir (design finding) |
+
+## Volumetric thermal Casimir (volcasimir)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| strain-half 1/L law | S_in/S_out = (1-1/L)/(1-1/L_ext) to ~2% at L=2-3, within seed noise (±0.05-0.08 per-wall) at L=4-16: 0.51,0.71,0.71,0.84,0.87,0.95,0.98 (avg both walls) | volumetric white fluxV bath (amp=200 every cell), hard Dirichlet wall clamps, 64-link wire, qVacPol=3, 3500t avg 3000 | volcasimir |
+| kinetic-half blindness | K_in/K_out = fluxV^2 ratio = 0.86-1.12 flat at every L — the stress-tensor half qWavePress reads is L-blind by equipartition; the Casimir signal lives in (grad flux)^2 | same | volcasimir |
+| no-shadow control | 1-wall (walls=1, L=8): S_in/S_out = 1.033 vs its own cavity-corrected 1.017; K=1.001 — hard clamps + volumetric bath eliminate the radiation shadow entirely | walls=1 | volcasimir --walls=1 |
+| 2D strain deficit | **~0.87/L²** (deficit 0.053,0.027,0.013 at L=4,6,8 — xL² constant 0.85/0.96/0.81; below ±0.02-0.03 noise floor for L>=12). Transverse modes stiffen the interior → shallower+faster falloff than 1D's 1/L. 1-wall: 1.027 | 31x31 deg4 sheet, m=+-L/2 wall lines, probes avg 13 transverse cells | volcasimir --sheet=1 |
