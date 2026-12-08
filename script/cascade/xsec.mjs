@@ -48,6 +48,11 @@ const IDX = (x, y, z) => (z * N * N + y * N + x) * NS;
 const op = OFF.packet, on = OFF.packetNu, oi = OFF.incip, oin = OFF.incipNu;
 
 const BLANK = opt('blank');        // vacuum control — no target
+const DRESS = num('dress', 0);     // cloud-growth ticks before scanning
+                                   // (hot core + vac mint + arming —
+                                   //  the incip cloud IS what
+                                   //  intercepts probes; grown to
+                                   //  r~3-6 it resolves sigma(b))
 function newTarget() {
   initM26(q, N, N, N);
   NS = q._moore26_node_size();
@@ -62,6 +67,15 @@ function newTarget() {
   for (const [e, w] of [[3, 160], [4, 240], [5, 320]]) {
     q._moore26_winding_set(TX, TY, TZ, 2 * e, w);
     q._moore26_winding_set(TX, TY, TZ, 2 * e + 1, w);
+  }
+  if (DRESS) {   /* dress: sustained bath mints packets that arm
+    * into the incipient cloud (modecloud recipe) */
+    q._moore26_vac_rate_set(num('drate', 8));
+    q._moore26_catch_gate_set(num('gate', 8));
+    q._moore26_heat_set(TX, TY, TZ, num('dheat', 2000));
+    q._moore26_heat_set(TX + 1, TY + 1, TZ, num('dheat', 2000));
+    for (let t = 0; t < DRESS; t++) q._moore26_tick();
+    q._moore26_vac_rate_set(0);
   }
   for (let t = 0; t < SETTLE; t++) q._moore26_tick();
 }
@@ -202,7 +216,7 @@ if (SCAN === 'b') {
     }
   }
   for (const y0 of Y0_LIST) {
-    const b = Math.abs(12 - y0) / Math.SQRT2, t = tally[y0];
+    const b = Math.abs(TY - (TX - SRCX) - y0) / Math.SQRT2, t = tally[y0];
     console.log(`b=${b.toFixed(2)} (y0=${y0})  past=${t.past}/${t.n}  ` +
       `absorbed=${t.absorbed} armed=${t.armed} shattered=${t.shattered}  P_past=${(t.past / t.n).toFixed(2)}`);
   }

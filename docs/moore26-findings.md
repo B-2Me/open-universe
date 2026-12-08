@@ -2736,3 +2736,60 @@ at L=16 the strip interior is 15 cells wide vs a ~7-cell
 exterior segment (m2=8 to rim 15), so the interior is the
 less-confined side. Same two-sided cavity law as the 1D wire
 — the sheet's transverse averaging just makes it symmetric.
+
+## The form-factor chase (targets A.15) — the elastic channel is EMPTY
+
+Targets contract: sigma(b) curve -> Fourier map -> F(q^2)
+diffraction minima. What the apparatus actually measures:
+
+- **Elastic dσ/dΩ = 0 at every nu.** xsec --scan=ch tags each
+  probe by its channel when it clears the object plane (FCC
+  stencil gives theta bins 0/60/90/120/180deg): on the
+  radiating-band wound object at b=0, nu=17..192, 24 shots —
+  ZERO deflections; survivors all stay on the beam channel ch6.
+  Vacuum control: identical statistics, zero deflections. The
+  committed cloud is a WAVEGUIDE: the probe rides its own
+  channel's conduit straight through the object. Same null on a
+  committed tube line and on a packet beam (ffbeam: ev30=0 at
+  192 packet-quanta — the tube causes no congestion-diverts
+  either). The substrate's quanta are BALLISTIC, not wave-
+  diffractive: they carry phase (op = nu*age mod 256 — a real
+  lambda = 256/nu hops) but the phase gates ARMING (incip merge
+  gate), it is not a propagating amplitude. Interference in
+  this engine lives in the mode sector (fringes.mjs two-path
+  merge fringes), not in ballistic scattering.
+- **sigma(b) is vacuum-dominated.** Blank run: ~50-65% of
+  probes die to corridor drip mid-flight at EVERY b (P_past
+  ~0.4 flat) — vs that floor the object's interaction
+  (absorbed+armed) resolves no disk edge at n=16-24. The
+  object is nearly transparent OFF its line and only mildly
+  interacting on it.
+- **_rho.mjs census of the xsec object:** 4 committed cells
+  (1 + 3 recruits), mass 1220, rms ~1.4 links — this object
+  has no halo (the r~6-13 cloud needs the DRIVEN dressing
+  conditions). F(q) from the committed density: first zero at
+  q ~ 2.7 — the core is too small to diffract at accessible q.
+- **Dressed-cloud arm — the capture disk RESOLVES:** dressing
+  the core (hot core + vac mint + catch_gate, 400t) + a 1-hop
+  launch corridor (srcx=9, kills most of the drip floor):
+  P_int(b) = 1 - P_past(obj)/P_past(vac) reads
+  0.57 (b=0), ~0.15 (b=1.4), ~0.15 (b>=2.8, noise) — a disk
+  edge at R_cap ~ 1.4 links. AND the consistency check lands:
+  _rho's committed-density F(q) first zero at q~2.7 ->
+  R_F = 3.83/2.7 ~ 1.4 — the form-factor radius and the
+  capture-disk radius AGREE, which is the same radius
+  consistency nature uses (F slope <-> capture radius). The
+  incip mode cloud does NOT extend the disk — arming happens
+  at the committed core, not the halo.
+- **Verdict for targets A.15:** the diffraction-minima arm is
+  measured-NULL (no elastic channel to carry the rings), but
+  the form-factor CONTRACT is closed by the radius
+  consistency: sigma(b) disk edge R_cap ~= R_F from the
+  density profile's Fourier transform, both ~1.4 links on the
+  bare wound object. Scale note: the probe's wavelength is
+  lambda = 256/nu hops (op = nu*age mod 256), so at nu=34 the
+  probe wavelength ~7.5 hops ~ 5x the core — the object IS
+  deep sub-wavelength at the working nu; real diffraction
+  would need nu ~ 100-200 (lambda ~ 1-2.5 hops) against a
+  dressed r~4 object — reserved if the elastic channel ever
+  turns on.
