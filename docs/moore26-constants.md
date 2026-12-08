@@ -413,6 +413,9 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | evaporation->line transition | emitted spectrum (r>4): h=1000 -> soft tail peak nu~4-5 slope -0.108; h=3000 -> LINE at nu=16-18 = ladder gap | the fm thermometer is spectral shape, not slope — evaporation vs characteristic emission | inline evaporation probe |
 | emission-line law | line photon escapes only for 4*mass < loop_winding < 8*mass; emitted nu = geo_gap = (weakest_committed_w>>2)*2/L^2 | spectro.mjs, res_emit=1 |
 | line=structure verified | M=200 settles w3=136 -> pred line 34, emitted centroid 38.1 (n=42); M=400 -> pred 46-47, emitted 53. Offset ~+4 = settle transient | spectro.mjs mass sweep |
+| multi-line level scheme | per-channel rung ladder line2(c)=(mass+winding[c]/4)/4: 3 resolved lines (43-44,51,58 pred 44,52,60) from ONE cell; rung descent in exact line2-steps (240->196->...->24) | line spacing set by winding spread, ~Δw/16 | linescheme.mjs |
+| cascade coincidences | same-tick multi-line emission: {43+51+58} 3-photon tick on 3 ladders; up to 4 simultaneous distinct lines/tick on 6 ladders | read via incipNu drops — born photons merge on shared edge channels (count-weighted nu) | linescheme.mjs |
+| line chirp | over-band winding (loop_w>8*mass) condenses to mass mid-cascade -> emitted line tracks the live (m+w/4)/4 — the ladder breathes while decaying | dead-band rule 4*mass<loop_w<8*mass controls bond stability | linescheme.mjs |
 | spectral species ID | two-source box (M=200+M=400) emits resolved lines: strong 36-40 + faint 48 | spectro.mjs --two arm |
 | rung-walking | bare wound site w=256->132 walks line 64->33; emitted spectrum smears 35-46 = decay-chain record | spectro.mjs --walk |
 | resonant absorption | nu=34 (object's line): quantitative capture, zero re-emission — Kirchhoff closure; nu=150 (above gap): shatters to ~119 photons at nu~4-5 through soft neighbor lines | inline excitation probe |

@@ -23,7 +23,7 @@ needs curve/systematics; **open** = not yet attempted.
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
 | gamma line energies | Ge detectors | emitted packetNu = geo_gap | **done**: prediction-verified line=structure |
-| level scheme (multi-line) | cascade coincidences | multi-rung spectrum on one object | open — geo_gap emits weakest bond only |
+| level scheme (multi-line) | cascade coincidences | multi-rung spectrum on one object | **done**: per-channel ladders line2=(m+w/4)/4 — 3 resolved lines + 3-photon coincidences (up to 4 lines/tick); rung cascade emits each ladder's line as off-shell modes descend rung-by-rung |
 | spectral species ID | isotope identification by lines | two-source resolved lines | **done**: 36–40 + 48 resolved |
 | evaporation spectrum (T) | neutron spectra from hot nuclei | soft emitted tail at low excitation | **done**: h=1000 → nu~4–5 tail |
 | characteristic emission | gamma lines vs excitation | line-dominated emission at high drive | **done**: h=3000 → nu=16–18 line |

@@ -2823,3 +2823,39 @@ energy loss. Bare mass stops nothing; real absorption needs the
 catch/arming channel (resonance-prepared absorber), not generic
 dE/dx. A worn lane is a zero-loss waveguide — radiation through
 committed structure is cheaper than through vacuum.
+
+## linescheme — multi-line level scheme + cascade coincidences on ONE object (linescheme.mjs, targets B.26)
+
+The rung cascade (moore26.c, qModeLedger && qRungShift): an off-shell
+standing incip mode drops nu -> nu - line2 per event and radiates
+line2 photons isotropically, with a PER-CHANNEL line
+    line2(c) = (mass + (winding[c]>>2)) >> 2.
+One cell hosting incip modes on channels of different windings is an
+object with several level ladders -> a genuine multi-line spectrum.
+
+READOUT: emitted nu = the per-tick incipNu drop on each channel —
+immune to photon merging (same-tick born photons coalesce on shared
+edge channels into a count-weighted mean). The alternative birth
+census (source-cell packet registers) confirmed: photons born at
+line2, then smeared by the -1/hop paving toll into a continuous
+redshift tail in the r>=2 census — in-flight spectroscopy reads
+lines+tails, register tracking reads pure lines.
+
+Measured (mass=160, dead-band-safe winding sums):
+- 3 ladders w=64,192,320 -> pred lines 44,52,60 -> emitted
+  43-44, 51, 58 (drift +1..2 as mass settled 160->~168).
+- 6 ladders w=48..368 -> emitted cluster 43..63 tracking each
+  ladder's live line2 as the over-band winding condensed
+  (loop_w 2496 > 8*mass -> line chirp is REAL: the level ladder
+  itself breathes while decaying).
+- COINCIDENCES: t=1 three-photon event {ch6@43 + ch8@51 + ch10@58}
+  (one photon per ladder, same tick); 6-ladder run: 6 coincident
+  ticks, up to 4 simultaneous distinct lines (t=1: 44+49+53+63).
+
+**Verdict (B.26):** closed. The substrate's level scheme is the
+committed-winding ladder: each bonded channel is one rung series,
+off-shell modes cascade down rung-by-rung emitting the line each
+step (nu-mode descent verified exactly: 240->196->...->24 in
+line2-steps), and multi-rung coincidences = simultaneous photons
+at the several ladders' lines. Structure->spectrum map confirmed
+again, now for a multi-level single object.
