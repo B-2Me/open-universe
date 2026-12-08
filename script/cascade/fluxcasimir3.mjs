@@ -72,6 +72,9 @@ function run(L, T0) {
   const interior = wire.slice(I1 + 1, i2);   /* strictly between pins */
   const exterior = wire.slice(1, I1).concat(wire.slice(i2 + 1, WLEN - 1));
   initM26(q, W, W, 8);
+  q._moore26_vac_rate_set(0);   /* qVacFloor=128 + heat=40000 would
+    * boil nu=255 packets every ~64t — they ride the winding guide
+    * THROUGH the flux-clamped walls and drag-kick the plates */
   q._moore26_vac_pol_set(VS);
   q._moore26_field_react_set(0);
   q._moore26_wave_press_set(WP);
@@ -124,8 +127,16 @@ function run(L, T0) {
     }
     if (KAPPA > 0 && NPINS >= 1) pin(wire[I1]);
     if (KAPPA > 0 && NPINS >= 2) pin(wire[i2]);
-    if (BATH) { pin(wire[0]); pin(wire[WLEN - 1]); }   /* bath mode:
-      * exterior segments are reference cavities — fixed ends */
+    if (BATH) {
+      pin(wire[0]); pin(wire[WLEN - 1]);   /* reference-cavity ends */
+      /* isothermal reservoir: re-pin heat so ev44 + the G(x,x)
+       * boundary-layer payback can't cool the wire — every cell
+       * radiates at the SAME local T for this measurement */
+      wire.forEach((c, k) => {
+        if (k !== I1 && k !== i2 && k !== 0 && k !== WLEN - 1)
+          q._moore26_heat_set(...c, BHEAT);
+      });
+    }
     q._moore26_tick();
     /* load-cell: sample this tick's deposit, then pin p=0 */
     const [xa, ya] = readP(PA), [xb, yb] = readP(PB);

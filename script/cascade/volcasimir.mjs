@@ -84,6 +84,8 @@ const reg3 = (i16, b, off) => {
 function run(L) {
   const { cells, walls, probes } = build(L);
   initM26(q, 64, 64, DZ);
+  q._moore26_vac_rate_set(0);   /* heat>floor would boil packets
+    * that ride the winding THROUGH the clamped walls */
   q._moore26_vac_pol_set(VS);
   q._moore26_field_react_set(0);
   q._moore26_wave_press_set(0);
@@ -115,7 +117,13 @@ function run(L) {
         }
         continue;
       }
-      if (EMBATH) continue;
+      if (EMBATH) {   /* isothermal reservoir: re-pin heat so the
+        * native kicks all run at the same local T (kills ev44 +
+        * the G(x,x) boundary-layer cooling for the measurement) */
+        const u16 = new Uint16Array(q.wasmMemory.buffer);
+        u16[(b + OFF.heat) >> 1] = BATHHEAT;
+        continue;
+      }
       for (let a = 0; a < 3; a++) {
         const o = (b + OFF.fluxV + 2 * a) >> 1;
         const v = i16[o] + Math.round(AMP * (2 * rnd() - 1));

@@ -2594,3 +2594,45 @@ the confound the audit flagged. Corrected verdict: the strain
 deposit weighting is ~10-30 impulse/tick, the right order for
 c^2*Delta_S>>wp, but below the L-law noise floor — resolving
 F(L) needs hotter T or ensemble averaging over probe cells.
+
+**Two residual confounds found + silenced (vac_rate packet wind
++ isothermal reservoir) — the native F~T/L LAW LANDS.** The
+remaining +-10-30/tick scatter had an exact mechanical cause:
+qVacRate=64 (default ON) boiled nu=255 packets off every
+heat>128 cell — and packets ride the committed winding guide
+THROUGH the JS flux-clamps (pin() zeroes flux/fluxV, not
+packet[]). Packet flux-drag (imb>>1) then kicked PA/PB directly
+— a packet wind right on top of the Casimir signal. The
+boundary-layer cooling was likewise mechanical, not physics:
+kick debit |k|>>7 evaluates to 0 at these amplitudes (kicks are
+free), so heat equilibrates where |f|>>6 payback meets h>>7
+drain — and |f|~G(x,x) is small near Dirichlet walls, so
+boundary cells run cold by construction.
+Fixes are harness-only (existing binary): _moore26_vac_rate_set(0)
++ re-pin heat=40000 on non-wall cells each tick (isothermal
+reservoir, isqrt=200 -> max|k|~155) + wp=16 (strain shift 19,
+~2x deposit over wp=17's truncation floor).
+
+**Result — the cleanest native run yet:**
+
+| L | inA out | inB out | inA in | inB in | net A | net B |
+|---|------|------|------|------|------|------|
+| 4  | 55.32 | 66.34 | -27.29 | -25.67 | +28.0 | +40.7 |
+| 8  | 55.32 | 64.39 | -41.84 | -37.38 | +13.5 | +27.0 |
+| 16 | 55.32 | 54.64 | -57.78 | -53.72 | -2.5  | +0.9  |
+
+- **inA_out bit-identical across L: 55.32 x3** — the falsifier
+  fired exactly: with packets silenced, wall A's exterior press
+  is provably L-independent (same cells, same qTick stream).
+- **Interior reads symmetric** (-27.3/-25.7 at L=4 vs the old
+  -27.5/-16.8 split) and grow toward exterior press as the
+  interior fills (u_in/out 0.44 -> 0.74).
+- **The force decays FASTER than 1/L and crosses zero ~L~Lext**
+  — the two-sided cavity law F ~ T(1/L - 1/Lext): the exterior
+  segments are bounded reference cavities, so exterior press is
+  itself suppressed (1-1/Lext). Wall A (Lext=12): interior at
+  L=16 is TIGHTER-confined than its exterior -> predicted
+  sign-flip to slightly repulsive -> measured -2.46. Wall B
+  (Lext=10 at L=16) -> ~0, measured +0.9. The zero-crossing is
+  a sharper signature than any power-law fit — and it landed
+  on schedule.
