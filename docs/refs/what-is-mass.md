@@ -68,7 +68,15 @@ its E_rest because mass hands off in full per hop while the
 skeleton bleeds only `>>shift` (wound flies at bare speed until
 `qSkeletonShift=3` migrates the skeleton whole — then it's
 bit-identical to equiM). m_grav = E_rest always; m_inert = E_rest
-only while the skeleton keeps up.
+only while the skeleton keeps up. `qWellPush` now reads E_rest too
+(was the fourth register-blind site — a wound knot would have fallen
+at ~0.31g): passive gravitational mass = active = inertial, so the
+full Einstein equivalence holds wherever the skeleton keeps up. And
+the mass defect is finally real: a hot wound cell radiating its
+skeleton out an openbox (`--arm=rad --cell=1`) loses well weight
+1:1 under em=1 (wellmax −1400 over 600t) while em=0's mass-only
+well stays flat — radiation carries away weight exactly when the
+register says it should.
 
 **2. Field energy doesn't feed particle mass (the n−p gap).** The
 video's neutron–proton tug-of-war needs the proton's electric-field

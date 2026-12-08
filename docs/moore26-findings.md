@@ -2316,6 +2316,46 @@ couldn't find in the free-radiation window: a knot that outruns its
 skeleton leaves bound field energy behind as trail — bound→unbound
 conversion driven by motion, not radiation.
 
+**qWellPush fix — passive gravitational mass now E_rest too:** the
+fourth register-blind site the audit missed on the first pass was
+the push itself — `momentum[e] += (o->mass·(wp−wn))>>qWellPush`
+read bare mass while the hop gate divided by E_rest, so under em=1
+a wound knot would fall at ~m/E ≈ 0.31g. The deposit now reads
+`(qEnergyMass?EREST(o):o->mass)`. Unit check (painted linear ramp
+well=200·x, leak=0, wp=8, one tick): em=0 deposits 400/axis
+(=256·400≫8), em=1 deposits **1300/axis = 832·400≫8 exactly** —
+passive gravitational mass = E_rest, force scales with the same
+register the gate divides by, so a = slope for every composition.
+The macroscopic drop (--arm=gdrop: bare/wound/equiM released on the
+ramp) is qualitatively consistent — all three drift down-slope a few
+cells in 150t with no resolved hierarchy — but not a precision WEP
+probe: a pure-x gradient projects onto 8 of 13 pair axes, so the
+knot sprays in a fan and single cells shed mass into massFlight.
+
+**rad arm — the first real radiative mass defect (MIT/NIST sign):**
+a single hot wound EVEN cell (odd cells skip the transport phase
+entirely — moore26.c:1328) in a 16³ openbox: mass=256 + skeleton
+96×6 + heat 2000, mutfric=64, vacrate=1. mutfric grinds
+winding→heat 1:1, vac_floor mints heat→packets, ~a third of mints
+survive the virgin-vacuum drip (~1/7/hop × ~7 hops) to export.
+E_region 2690→1624 over 600t (exp[0]=744 nu escaped). **em=1:
+wellmax peaks 3760 at t≈100 then decays monotonically to 2362 —
+the well loses weight as the knot radiates. em=0: same radiation,
+wellmax rises flat 256→1192 and never declines — mass-only gravity
+is blind to the whole event.** The defect sign the crush window
+couldn't produce is real once energy can actually leave. Design
+note earned the hard way: wired antennas FAIL — committed rays
+condense mass into an opaque pipe that conducts the knot's own
+mass out (exp[1]) and thermalizes minted packets (exp[0]=0);
+bare vacuum + a short hop count is the working radiator. And the
+--track trace quantifies the skeleton lag: at skel=0 the carrier's
+cellW hits 0 by t=15 — the skeleton is abandoned at the launch
+site whole (boxW stays 576), not bled gradually; E_rest collapses
+to mass on the first hops. At skel=3 cellW still reads 0 in flight
+(the skeleton migrates a hop behind the mass) yet wound lands
+x=42 ≡ equiM — the gate reads the skeleton where it lands, not
+where it currently sits.
+
 **membrane-casimir — 2D committed-membrane Casimir (qWavePress),
 falsified-attribution pass:** scales fluxcasimir3's 1D wire (deg=2,
 40 links — which gave discrete resonance windows on a flat barrier

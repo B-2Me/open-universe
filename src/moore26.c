@@ -6199,7 +6199,8 @@ void moore26_tick(void){
                         QChannelVec[2*e+1][0],QChannelVec[2*e+1][1],
                         QChannelVec[2*e+1][2])].well;
                     grid_next[si].momentum[e]+=(int32_t)
-                        (((int64_t)o->mass*(wp-wn))>>qWellPush);
+                        (((int64_t)(qEnergyMass?EREST(o):o->mass)
+                         *(wp-wn))>>qWellPush);
                 }
             }
         }

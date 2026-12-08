@@ -23,6 +23,10 @@
  *   --arm=radial  authored-lump CONTROL: seeded charge + qChargeFlow
  *   on a painted lump — shows authored registers never redistribute
  *   (the grown-remnant profile in defect is the real Ji arm).
+ *   --arm=rad     radiative defect: hot wound lump (or --cell=1
+ *   single-cell starburst radiator) grinds winding->heat->packets
+ *   out openbox; em=1 wellmax should track E_rest decline 1:1
+ *   with escaped nu while em=0 stays mass-flat (MIT/NIST sign).
  *
  * node script/cascade/mass-audit.mjs --arm=weigh,defect,radial
  */
@@ -204,9 +208,27 @@ function carrierRun(tag, mass, wind, p, T) {
     q._moore26_winding_set(cx, cy, cz, 2 * e, wind);
     q._moore26_winding_set(cx, cy, cz, 2 * e + 1, wind);
   }
+  const track = +arg('track', 0);
   for (let t = 0; t < T; t++) {
     q._moore26_momentum_at_set(cx, cy, cz, 3, p);
     q._moore26_tick();
+    if (track && (t + 1) % 15 === 0) {
+      /* skeleton-lag trace: find the carrier (max-mass cell), read
+       * its remaining winding + E_rest, and total box winding — does
+       * the skeleton keep up with the mass handoff? */
+      const sp2 = q._moore26_state_pointer(), u2 = U16();
+      let mx = 0, mi = 0, wtot = 0;
+      for (let i = 0; i < DIM * DIM * DIM; i++) {
+        const m = u2[(sp2 + i * nb + OFF.mass) >> 1];
+        if (m > mx) { mx = m; mi = i; }
+        for (let c = 0; c < 26; c++) wtot += u2[(sp2 + i * nb + OFF.winding + 2 * c) >> 1];
+      }
+      const b2 = sp2 + mi * nb;
+      let w = 0;
+      for (let c = 0; c < 26; c++) w += u2[(b2 + OFF.winding + 2 * c) >> 1];
+      const E = mx + w + u2[(b2 + OFF.heat) >> 1] + u2[(b2 + OFF.strainBank) >> 1];
+      console.log(`    t=${t + 1} carrier x=${mi % DIM} m=${mx} cellW=${w} E_rest=${E} boxW=${wtot}`);
+    }
   }
   const sp = q._moore26_state_pointer(), u16 = U16();
   let tot = 0, sx = 0, cells = 0;
@@ -225,6 +247,153 @@ function armCarrier() {
   carrierRun('bare',  MW, 0, P, T);
   carrierRun('wound', MW, WW, P, T);
   carrierRun('equiM', MW + 6 * WW, 0, P, T);
+}
+
+/* ---------- arm=rad ----------
+ * Radiative mass defect under qEnergyMass. A HOT wound lump sits
+ * still (no drive) while its skeleton is converted winding->heat
+ * (qMutFric, rate ~ heat*mf>>8 per lane) and the heat re-emits as
+ * packets (qVacFloor thermal re-radiation) that fly out openbox ->
+ * exp[0]. The lump radiates NON-mass energy — the exact register
+ * em=0's well cannot see. Prediction: em=0 wellmax stays pinned
+ * to mass (radiation invisible); em=1 wellmax tracks E_rest =
+ * m+Σw+h+bk, so Delta m_grav = -E_rad — the MIT/NIST defect that
+ * the crush window couldn't produce (it had no radiation channel).
+ * Per-epoch: lump-region E_rest decomposition, wellmax, exports. */
+function armRad() {
+  DIM = +arg('cell', 0) ? +arg('dim', 16) : 64;
+  const C = DIM >> 1, LO = +arg('cell', 0) ? 2 : C - 8,
+        HI = +arg('cell', 0) ? DIM - 3 : C + 8;
+  const T = +arg('n', 300), EPOCH = +arg('epoch', 25), H0 = +arg('heat', 200);
+  const cellLedger = () => {
+    const p = q._moore26_state_pointer(), u16 = U16();
+    let m = 0, w = 0, h = 0, bk = 0, wmax = 0;
+    for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+      for (let x = LO; x <= HI; x++) {
+        const b = p + didx(x, y, z) * nb;
+        m += u16[(b + OFF.mass) >> 1];
+        h += u16[(b + OFF.heat) >> 1];
+        bk += u16[(b + OFF.strainBank) >> 1];
+        for (let c = 0; c < 26; c++) w += u16[(b + OFF.winding + 2 * c) >> 1];
+        const wl = u16[(b + OFF.well) >> 1]; if (wl > wmax) wmax = wl;
+      }
+    return { m, w, h, bk, wmax, E: m + w + h + bk };
+  };
+  console.log(`=== rad: hot wound lump radiates skeleton->heat->packets, ` +
+    `mutfric=${+arg('mf', 64)} heat0=${H0} vacrate=${+arg('vr', 1)} floor=${+arg('vf', 128)}, ${T}t ===`);
+  for (const em of [+arg('em', 0), 1]) {
+    initM26(q, DIM, DIM, DIM);
+    q._moore26_vac_rate_set(+arg('vr', 1));
+    q._moore26_vac_floor_set(+arg('vf', 128));
+    q._moore26_momentum_set(255);
+    q._moore26_openbox_set(1);
+    q._moore26_mutfric_set(+arg('mf', 64));
+    q._moore26_attract_set(1);
+    q._moore26_energy_mass_set(em);
+    q._moore26_skeleton_shift_set(+arg('skel', 0));
+    if (+arg('cell', 0)) {
+      /* single-cell radiator: one EVEN cell (odd cells skip the whole
+       * transport/emission phase — moore26.c:1328) with mass +
+       * skeleton + heat in a SMALL box (--dim, default 16^3 → ~7
+       * hops to the openbox face; virgin-lane drip ~1/7/hop → ~1/3
+       * of mints escape). Wired antennas FAIL here: committed rays
+       * condense mass into an opaque pipe that both conducts the
+       * knot's mass out (exp[1]) and thermalizes minted packets
+       * (exp[0]=0) — vacuum is the lossless waveguide's opposite. */
+      const cx = C, cy = C, cz = C;
+      q._moore26_mass_set(cx, cy, cz, MW);
+      for (let e = 3; e < 6; e++) {
+        q._moore26_winding_set(cx, cy, cz, 2 * e, WW);
+        q._moore26_winding_set(cx, cy, cz, 2 * e + 1, WW);
+      }
+      q._moore26_heat_set(cx, cy, cz, H0);
+    } else {
+      lump(C, C, C, MW, WW);
+      /* seed heat on the lump's cells — bootstrap for mutfric + the
+       * thermal re-emission supply */
+      for (let z = LO; z <= HI; z++) for (let y = LO; y <= HI; y++)
+        for (let x = LO; x <= HI; x++)
+          if (q._moore26_mass_get(x, y, z) > 0)
+            q._moore26_heat_set(x, y, z, H0);
+    }
+    console.log(`  --- em=${em} ---`);
+    for (let t = 1; t <= T; t++) {
+      q._moore26_tick();
+      if (t % EPOCH === 0 || t === 1) {
+        const L = cellLedger();
+        console.log(`  t=${String(t).padStart(3)} E=${L.E} (m=${L.m} w=${L.w} h=${L.h} bk=${L.bk}) ` +
+          `wellmax=${L.wmax} exp=[${Number(q._moore26_export_get(0))},` +
+          `${Number(q._moore26_export_get(1))},${Number(q._moore26_export_get(2))}]`);
+      }
+    }
+  }
+}
+
+/* ---------- arm=gdrop ----------
+ * Galileo drop under qWellPush. A LINEAR well ramp is painted raw
+ * (state_pointer IS grid_current; no well_set export): well=slope*x
+ * is harmonic, so the Jacobi step leaves it fixed with leak=0. Three
+ * knots release on odd cells at x=24 and drift toward the deep end.
+ * Post-fix the push deposits momentum ∝ EREST(o)·slope while the hop
+ * gate's inertia reads the same E_rest under em=1 — push/inertia
+ * cancel for every composition: universal free fall. Pre-fix em=1
+ * pushed on bare mass while the gate divided by E_rest — a wound
+ * knot would fall ~mass/E_rest ≈ 0.31g. Expect wound ≡ bare ≡ equiM
+ * under BOTH em (that IS the Galileo statement on this substrate). */
+function armGdrop() {
+  DIM = 64;
+  const T = +arg('n', 150), SLOPE = +arg('slope', 200),
+        EPOCH = +arg('epoch', 25);
+  const PARTS = [
+    ['bare',  MW, 0,  24, 29],
+    ['wound', MW, WW, 24, 33],
+    ['equiM', MW + 6 * WW, 0, 24, 37],
+  ];
+  console.log(`=== gdrop: linear well ramp slope=${SLOPE} wp=${+arg('wp', 8)}, ` +
+    `em=${+arg('em', 0)}&1, ${T}t — universal free fall = all three fall together ===`);
+  for (const em of [+arg('em', 0), 1]) {
+    initM26(q, DIM, DIM, DIM);
+    q._moore26_momentum_set(255);
+    q._moore26_welltune_set(104, 0);      /* leak=0: painted ramp holds */
+    q._moore26_wellpush_set(+arg('wp', 8));
+    q._moore26_energy_mass_set(em);
+    q._moore26_skeleton_shift_set(+arg('skel', 0));
+    { const p = q._moore26_state_pointer(), u16 = U16();
+      for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++)
+        for (let x = 0; x < DIM; x++)
+          u16[(p + didx(x, y, z) * nb + OFF.well) >> 1] = SLOPE * x; }
+    for (const [, m, w, x, y] of PARTS) {
+      if (+arg('lump', 0)) lump(x, y, 32, m, w, +arg('lump', 1));
+      else {
+        q._moore26_mass_set(x, y, 32, m);
+        if (w) for (let e = 3; e < 6; e++) {
+          q._moore26_winding_set(x, y, 32, 2 * e, w);
+          q._moore26_winding_set(x, y, 32, 2 * e + 1, w);
+        }
+      }
+    }
+    console.log(`  --- em=${em} ---`);
+    for (let t = 1; t <= T; t++) {
+      q._moore26_tick();
+      if (t % EPOCH === 0 || t === 1) {
+        const p = q._moore26_state_pointer(), u16 = U16();
+        let line = `  t=${String(t).padStart(3)}`;
+        for (const [tag, , , x0, y0] of PARTS) {
+          /* mass-weighted centroid along the ramp: a pure-x gradient
+           * projects onto 8 of 13 pair axes, so the knot sprays in a
+           * fan — the centroid along ∇w is the Galileo observable */
+          let tm = 0, sx = 0;
+          for (let dy = -3; dy <= 3; dy++) for (let dz = -3; dz <= 3; dz++)
+            for (let x = 2; x < DIM - 2; x++) {
+              const mm = u16[(p + didx(x, y0 + dy, 32 + dz) * nb + OFF.mass) >> 1];
+              if (mm > 0) { tm += mm; sx += mm * x; }
+            }
+          line += `  ${tag}:cx=${tm ? (sx / tm).toFixed(1) : '-'} m=${tm}`;
+        }
+        console.log(line);
+      }
+    }
+  }
 }
 
 /* ---------- arm=defect ---------- */
@@ -445,4 +614,4 @@ function armRadial() {
 
 console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
 for (const a of arg('arm', 'weigh').split(','))
-  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier })[a]();
+  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, rad: armRad, gdrop: armGdrop })[a]();
