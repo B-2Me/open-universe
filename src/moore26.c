@@ -788,6 +788,14 @@ static int qPolProp=0;     /* 0=off. Nonzero = PROPORTIONAL POLING:
  * (aligned: pulls carriers to the conduit), - = diamagnetic
  * (anti: pushes carriers inward — the bottle sign). Uses the
  * same committed-conduit gate and wave propagation as qVacPol. */
+static int qEmBath=0;      /* 0=off. Else volumetric EM thermostat:
+ * every committed even cell carrying heat radiates a white kick
+ * into fluxV[a] (amplitude ~qEmBath, |k|>>7 funded from heat) —
+ * the local bath the rim-driven Casimir runs lacked: interior and
+ * exterior equilibrate to the same T so a hard wall casts no
+ * shadow and only mode counting remains. The flux resistive loss
+ * f>>6 pays back INTO heat under this flag, so a seeded reservoir
+ * sustains itself — heat <-> EM field, a real thermostat loop. */
 static int qCreepYield=0;   /* 0=off. Nonzero = creep rupture
  * threshold: a cell denied this many times yields through the
  * fatigued lane (plastic flow) and spends its creep record. */
@@ -2480,7 +2488,7 @@ void moore26_tick(void){
                              * signed strain per axis, so the press
                              * weakens as the reservoir drains. ev83. */
                             if(qWavePress){
-                                int64_t tt=0;int32_t dbt[3];
+                                int64_t tt=0;int32_t dbt[3],dbf[3];
                                 for(int a3=0;a3<3;a3++){
                                     int32_t v=grid_next[ei].fluxV[a3];
                                     int32_t vv=v>0?v:-v;
@@ -2488,7 +2496,25 @@ void moore26_tick(void){
                                               >>qWavePress;
                                     int64_t mt=vv>>2;
                                     if(ta>mt)ta=mt;
-                                    dbt[a3]=(int32_t)ta;tt+=ta;}
+                                    dbt[a3]=(int32_t)ta;tt+=ta;
+                                    /* SPATIAL-STRAIN half — the field
+                                     * gradient across the contact,
+                                     * (flux_ei - flux_si)^2. At a
+                                     * Dirichlet wall (probe flux ~0)
+                                     * this is the conduit flux^2 —
+                                     * the half of the Maxwell stress
+                                     * where mode counting lives
+                                     * (fluxV^2 is L-blind by
+                                     * equipartition). Debited from
+                                     * flux itself, same 4x guard. */
+                                    int32_t g=grid_next[ei].flux[a3]
+                                             -grid_next[si].flux[a3];
+                                    int32_t gg=g>0?g:-g;
+                                    int64_t ta2=((int64_t)g*g)
+                                               >>qWavePress;
+                                    int64_t mt2=gg>>2;
+                                    if(ta2>mt2)ta2=mt2;
+                                    dbf[a3]=(int32_t)ta2;tt+=ta2;}
                                 if(tt>0){
                                     int sgn=(d&1)?1:-1;
                                     for(int i2=0;i2<4;i2++){
@@ -2502,7 +2528,12 @@ void moore26_tick(void){
                                             grid_next[ei].fluxV[a3];
                                         grid_next[ei].fluxV[a3]=
                                             (int16_t)
-                                            (v-(v>0?1:-1)*4*dbt[a3]);}
+                                            (v-(v>0?1:-1)*4*dbt[a3]);
+                                        int32_t fv=
+                                            grid_next[ei].flux[a3];
+                                        grid_next[ei].flux[a3]=
+                                            (int16_t)
+                                            (fv-(fv>0?1:-1)*4*dbf[a3]);}
                                     qEvents[83]+=4*(uint64_t)tt;
                                 }
                             }
@@ -3741,11 +3772,36 @@ void moore26_tick(void){
                      * off (~1/64/tick). Bounds the poling feedback:
                      * steady state = injection/decay, so the field a
                      * live wire writes stays finite. Polarization is
-                     * still persistent vs the odd-cell flux EWMA. */
-                    if(f)f-=f>>6;
+                     * still persistent vs the odd-cell flux EWMA.
+                     * Under qEmBath the bleed pays into heat —
+                     * dissipation returns to the local bath. */
+                    if(f){int32_t dl=f>>6;f-=dl;
+                        if(qEmBath&&dl){
+                            int32_t h=grid_next[si].heat+dl;
+                            grid_next[si].heat=(uint16_t)
+                                (h>65535?65535:h);}}
                     grid_next[si].flux[a]=(int16_t)
                         (f>32767?32767:f<-32768?-32768:f);
                 }
+                /* VOLUMETRIC EM BATH (qEmBath) — the local heat
+                 * reservoir radiates into the field: a white kick
+                 * per axis, funded |k|>>7 from heat. Hot committed
+                 * cells are the bath — cold cells radiate nothing,
+                 * and the resistive bleed above returns field
+                 * dissipation to the reservoir so a seeded warm
+                 * medium sustains its own temperature. */
+                if(qEmBath&&grid_next[si].heat)
+                    for(int a3=0;a3<3;a3++){
+                        int32_t k=((int32_t)(rand_site(si,60+a3)&255))
+                                  -128;
+                        k=(k*qEmBath)>>7;
+                        if(!k)continue;
+                        int32_t dv=grid_next[si].fluxV[a3]+k;
+                        grid_next[si].fluxV[a3]=(int16_t)
+                            (dv>32767?32767:dv<-32768?-32768:dv);
+                        int32_t h=grid_next[si].heat
+                                  -((k<0?-k:k)>>7);
+                        grid_next[si].heat=(uint16_t)(h<0?0:h);}
             }
         }
     PROC_NODES_END
@@ -6544,6 +6600,7 @@ void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
 void moore26_swap_set(int v){qSwap=v<0?0:v>255?255:v;}
 void moore26_mutfric_set(int v){qMutFric=v<0?0:v>255?255:v;}
+void moore26_embath_set(int v){qEmBath=v<0?0:v>255?255:v;}
 void moore26_batheq_set(int v){qBathEq=v<0?0:v>15?15:v;}
 uint32_t moore26_pairof_get(int x,int y,int z,int c){
     return grid_current?grid_current[((z&QMaskZ)*QWidth*QHeight)

@@ -2486,3 +2486,45 @@ the 1D line's 1/L and falls off faster. 1-wall control:
 S_in/S_out = 1.027 ≈ 1, K_in/out ≈ 1.0-1.02 flat throughout.
 Classical thermal Casimir: **F/A ~ T/L in 1D, ~T/L² in 2D** —
 both now measured on the substrate.
+
+**volcasimir --embath — the thermostat is now IN the engine:**
+the two C changes the JS test spec'd are live (rev≥6052fa9):
+
+1. `qEmBath` (moore26.c Phase 1d): every committed even cell
+   carrying heat radiates a white kick ±qEmBath·(u-0.5) into
+   fluxV[a] per tick, funded |k|>>7 from heat; the f>>6
+   resistive bleed pays dl back INTO heat — dissipation returns
+   to the bath, heat<->EM is a real thermostat loop. Kick
+   amplitude is heat-independent (binary gate heat>0 — a
+   reservoir-level, not temperature-scaled, bath).
+2. `qWavePress` gained the strain half: per axis
+   ta2 = (flux_ei - flux_si)²>>wp capped |g|>>2, debited 4·dbf
+   from flux_ei alongside the fluxV² term. Unit-verified exact
+   (_wpunit.mjs): painted F=1000,wp=12 → ev83Δ=976=4·244,
+   flux 1000→24=F-4·dbf; +V=800 → ev83Δ=1600=4·(244+156),
+   fluxV 800→176=V-4·dbt. The press now reads the full stress
+   tensor — the half where mode counting lives.
+
+Native-bath volcasimir (--embath=200 --heat=20000, same
+geometry/walls, JS kicks off):
+
+| L | S̄_in/S̄_out (wall-avg) | pred (1-1/L)/(1-1/L_ext) |
+|---|------|------|
+| 2  | 0.62 | 0.518 |
+| 4  | 0.85 | 0.778 |
+| 8  | 0.86 | 0.909 |
+| 16 | 0.92 | 0.979 |
+
+The law reproduces: S_in rises 18.0→32.7M tracking T(1-1/L)
+with T≈33M (16,24,28,30M pred) — monotonic, saturating.
+Per-wall ratios scatter ±15-20% (the engine's rand_site noise
+is a fixed (site,tick) hash — each wall-adjacent cell carries
+ONE noise stream, so 3000-tick averaging leaves ~±20%
+single-cell error vs the JS bath's seedable streams; wall-avg
+is the right summary). K_in/out still ≈1 modulo the same
+scatter — equipartition blindness intact.
+
+fluxcasimir3 --bath=200 (load-cell end-to-end): the emergent
+force = deposit ∝ strain contrast — both halves now proven
+separately (native bath law + exact deposit). Long-window
+inA/inB run in flight as supplementary confirmation.

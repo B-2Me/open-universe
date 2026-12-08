@@ -49,6 +49,9 @@ const T0 = +arg('T0', 96);
 const SRC = arg('src', 'ends'), SIDE = arg('side', 'out');
 const NPINS = +arg('pins', 2);
 const KAPPA = +arg('kappa', 0.3);
+const BATH = +arg('bath', 0), BHEAT = +arg('heat', 20000);   /* volumetric
+  * embath mode: replaces rim drive + kappa pins with native
+  * heat-gated kicks + hard JS Dirichlet clamps */
 const WLEN = 40, I1 = 12;
 const X0 = 12, Y0 = 12;
 
@@ -74,7 +77,11 @@ function run(L, T0) {
   q._moore26_wave_press_set(WP);
   q._moore26_wall_stall_set(4);
   q._moore26_momentum_set(255);
-  for (const c of wire) { q._moore26_winding_set(...c, 6, WEAR); q._moore26_winding_set(...c, 7, WEAR); }
+  for (const c of wire) {
+    q._moore26_winding_set(...c, 6, WEAR); q._moore26_winding_set(...c, 7, WEAR);
+    if (BATH) q._moore26_heat_set(...c, BHEAT);
+  }
+  if (BATH && q._moore26_embath_set) q._moore26_embath_set(BATH);
   q._moore26_mass_set(...PA, PMASS);
   q._moore26_mass_set(...PB, PMASS);
   let rs = rs0;
@@ -82,8 +89,9 @@ function run(L, T0) {
   const eL = wire[0], eR = wire[WLEN - 1];
   const mid = wire[I1 + (L >> 1)];
   const pin = (c) => { for (let a = 0; a < 3; a++) {
-    q._moore26_flux_set(...c, a, Math.round(q._moore26_flux_get(...c, a) * (1 - KAPPA)));
-    q._moore26_fluxv_set(...c, a, Math.round(q._moore26_fluxv_get(...c, a) * (1 - KAPPA)));
+    const k = BATH ? 0 : 1 - KAPPA;   /* bath mode = hard Dirichlet */
+    q._moore26_flux_set(...c, a, Math.round(q._moore26_flux_get(...c, a) * k));
+    q._moore26_fluxv_set(...c, a, Math.round(q._moore26_fluxv_get(...c, a) * k));
   } };
   let eIn = 0, eOut = 0, n = 0, hopTick = 0;
   const fxA = [], fyA = [], fxB = [], fyB = [];
@@ -98,6 +106,7 @@ function run(L, T0) {
   const zeroP = (c) => { for (let e = 0; e < 13; e++) q._moore26_momentum_at_set(...c, e, 0); };
   for (let t = 1; t <= TICKS; t++) {
     for (let a = 0; a < 3; a++) {
+      if (BATH) break;   /* volumetric bath: kicks happen in-engine */
       if (SRC === 'mid') {
         const s = Math.round(AMP * Math.sin(2 * Math.PI * t / T0));
         q._moore26_fluxv_set(...mid, a, s);
@@ -147,4 +156,4 @@ function run(L, T0) {
 console.log(`=== fluxcasimir3: quadratic wave press, load-cell readout ===`);
 console.log(`    wire=${WLEN} links, pin links ${I1},${I1}+L, amp=${AMP}, wp=${WP}, pmass=${PMASS}, side=${SIDE}`);
 for (const L of LS) run(L, T0);
-if (SRC !== 'mid') for (const L of LS) run(L, 0);   /* white null */
+if (SRC !== 'mid' && !BATH) for (const L of LS) run(L, 0);   /* white null */

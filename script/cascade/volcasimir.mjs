@@ -42,6 +42,7 @@ let rs0 = (+arg('seed', 1)) >>> 0 || 1;
 
 const SHEET = +arg('sheet', 0);
 const AMP = +arg('amp', 200), SETTLE = +arg('settle', 500), TICKS = +arg('ticks', 3500);
+const EMBATH = +arg('embath', 0), BATHHEAT = +arg('heat', 20000);
 const I1 = +arg('i1', 24), NWALLS = +arg('walls', 2), VS = +arg('vs', 3);
 const LS = arg('Ls', '2,3,4,6,8,12,16').split(',').map(Number);
 
@@ -86,14 +87,21 @@ function run(L) {
   q._moore26_vac_pol_set(VS);
   q._moore26_field_react_set(0);
   q._moore26_wave_press_set(0);
-  for (const c of cells) { q._moore26_winding_set(...c, 6, 64); q._moore26_winding_set(...c, 7, 64); }
+  for (const c of cells) {
+    q._moore26_winding_set(...c, 6, 64); q._moore26_winding_set(...c, 7, 64);
+    if (EMBATH) q._moore26_heat_set(...c, BATHHEAT);   /* native bath:
+      * heat-gated kicks in-engine (|k|>>7 funded, f>>6 pays back) */
+  }
+  if (EMBATH && q._moore26_embath_set) q._moore26_embath_set(EMBATH);
   let rs = rs0;
   const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
   let n = 0, maxF = 0;
   const acc = probes.map(() => ({ so: 0, si: 0, ko: 0, ki: 0 }));
   for (let t = 1; t <= TICKS; t++) {
     /* volumetric bath: independent white kick to fluxV[0..2] on
-     * every non-wall cell — the SAME bath in and out */
+     * every non-wall cell — the SAME bath in and out. --embath>0
+     * replaces the JS kicks with the in-engine thermostat
+     * (heat-gated, funded); walls still clamped either way. */
     const sp = q._moore26_state_pointer(), i16 = I16();
     for (let k = 0; k < cells.length; k++) {
       const b = sp + idx(...cells[k]) * nb;
@@ -104,6 +112,7 @@ function run(L) {
         }
         continue;
       }
+      if (EMBATH) continue;
       for (let a = 0; a < 3; a++) {
         const o = (b + OFF.fluxV + 2 * a) >> 1;
         const v = i16[o] + Math.round(AMP * (2 * rnd() - 1));
