@@ -38,6 +38,7 @@ const SCAN = opt('scan', 'nu');
 const NUFIX = num('nu', 34) | 0;
 const NU_LIST = opt('nus', '8,17,25,34,50,80,150').split(',').map(Number);
 const Y0_LIST = opt('y0s', '4,6,8,10,12,14,16,18,20').split(',').map(Number);
+const SRCX = num('srcx', 6) | 0;          // launch x — closer = less vacuum drip
 
 const q = await loadM26();
 const OFF = nodeOff(q);
@@ -83,18 +84,33 @@ function shot(y0, nu, jitter) {
   for (let j = 0; j < jitter + 10; j++) q._moore26_tick();
   const h0 = heap();
   const iE0 = incipE(h0), m0 = objMass();
-  q._moore26_packet_set(6, y0, TZ, 6, 1);
-  q._moore26_packet_nu_set(6, y0, TZ, 6, nu);
+  q._moore26_packet_set(SRCX, y0, TZ, 6, 1);
+  q._moore26_packet_nu_set(SRCX, y0, TZ, 6, nu);
   const lo = Math.max(2, nu * 0.6), hi = nu * 1.6;
   // track: seen = probe reached the object's plane on its corridor;
   // fwdSeen = probe got PAST the object (then may still drip — that's
   // vacuum loss, not interaction — the vacuum control normalizes it).
   let seen = false, fwdSeen = false;
+  /* per-tick probe tag for the channel scan: the strongest in-window
+   * packet each tick — the probe usually DIES downstream before the
+   * post-flight census, so the exit channel must be caught live:
+   * lastCh = channel at the deepest-past-object tick. A probe that
+   * never clears x>TX+1 reports 'gone' (drip/absorbed). */
+  let lastCh = -1, lastX = -1;
   for (let t = 0; t < FLIGHT; t++) {
     q._moore26_tick();
     const h = heap();
+    let bp = 0, bc = -1, bx = -1;
+    for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+      const i = IDX(x, y, z);
+      for (let c = 6; c < 18; c++) {
+        const p = h[i + op + c], pn = h[i + on + c];
+        if (p > bp && pn >= lo && pn <= hi) { bp = p; bc = c; bx = x; }
+      }
+    }
+    if (bx > TX + 1) { lastCh = bc; lastX = bx; }
     for (let x = TX - 1; x <= TX + 8; x++) for (let y = 0; y < N; y++) for (let z = TZ - 1; z <= TZ + 1; z++) {
-      if (Math.abs(y - x - (y0 - 6)) > 2) continue;
+      if (Math.abs(y - x - (y0 - SRCX)) > 2) continue;
       const i = IDX(x, y, z);
       for (let c = 6; c < 18; c++) {
         const pn = h[i + on + c];
@@ -108,7 +124,7 @@ function shot(y0, nu, jitter) {
   const h = heap();
   let fwd = 0, fwdNu = 0, fwdCh = -1, shower = 0, showerE = 0;
   for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
-    const beamD = Math.abs(y - x - (y0 - 6));
+    const beamD = Math.abs(y - x - (y0 - SRCX));
     const near = Math.hypot(x - TX, y - TY, z - TZ) <= 10;
     const fw = x > TX && beamD <= 2;
     if (!near && !fw) continue;
@@ -122,6 +138,19 @@ function shot(y0, nu, jitter) {
       } else { shower += p; showerE += p * pn; }
     }
   }
+  /* probe tag for the channel scan: the STRONGEST packet in the
+   * probe's nu window anywhere in the grid — a deflected probe
+   * leaves the forward corridor entirely (60deg cones, even
+   * backscatter), so fwd/beamD would miss it. Off-line nu keeps the
+   * window probe-pure vs the object's own line emission. */
+  let probeP = 0, probeCh = -1, probeX = -1;
+  for (let x = 0; x < N; x++) for (let y = 0; y < N; y++) for (let z = 0; z < N; z++) {
+    const i = IDX(x, y, z);
+    for (let c = 6; c < 18; c++) {
+      const p = h[i + op + c], pn = h[i + on + c];
+      if (p > probeP && pn >= lo && pn <= hi) { probeP = p; probeCh = c; probeX = x; }
+    }
+  }
   const dIE = incipE(h) - iE0, dm = objMass() - m0;
   let cls;
   if (fwd > 0) cls = fwdCh === 6 ? 'transmitted' : 'deflected';
@@ -130,7 +159,7 @@ function shot(y0, nu, jitter) {
   else if (dIE >= nu * 0.5) cls = 'armed';
   else if (showerE >= nu) cls = 'shattered';
   else cls = 'absorbed';
-  return { cls, seen, fwdSeen, fwd, fwdNu, shower, showerE, dIE, dm };
+  return { cls, seen, fwdSeen, fwd, fwdNu, shower, showerE, dIE, dm, probeP, probeCh, probeX, lastCh, lastX };
 }
 
 if (SCAN === 'nu') {
@@ -176,5 +205,33 @@ if (SCAN === 'b') {
     const b = Math.abs(12 - y0) / Math.SQRT2, t = tally[y0];
     console.log(`b=${b.toFixed(2)} (y0=${y0})  past=${t.past}/${t.n}  ` +
       `absorbed=${t.absorbed} armed=${t.armed} shattered=${t.shattered}  P_past=${(t.past / t.n).toFixed(2)}`);
+  }
+}
+
+if (SCAN === 'ch') {
+  /* CHANNEL-RESOLVED ELASTIC MAP — the form-factor read. Beam is
+   * ch6=(1,1,0). Exit channels give the scattering angle on the FCC
+   * stencil: ch6->0deg (transmitted), {10,12,14,16}->60deg,
+   * {8,9}->90deg, {11,13,15,17}->120deg, ch7->180deg (backscatter).
+   * q = 2*k(nu)*sin(theta/2); sweeping nu at fixed theta scans q
+   * along that ray — a diffraction minimum shows as a dip-then-rise
+   * in that bin, at a nu* that should SCALE as 1/sin(theta/2)
+   * across bins if k is linear in nu. */
+  const THETA = { 6: 0, 10: 60, 12: 60, 14: 60, 16: 60, 8: 90, 9: 90,
+                  11: 120, 13: 120, 15: 120, 17: 120, 7: 180 };
+  const Y0CH = num('y0', 12) | 0;
+  console.log(`xsec ch-scan: M=${M} y0=${Y0CH} srcx=${SRCX} shots=${SHOTS}/nu ${BLANK ? 'VACUUM CONTROL' : ''}`);
+  newTarget();
+  for (const nu of NU_LIST) {
+    const bins = { 0: 0, 60: 0, 90: 0, 120: 0, 180: 0 };
+    let gone = 0;
+    for (let s = 0; s < SHOTS; s++) {
+      const r = shot(Y0CH, nu, (s + nu) % 8);
+      if (r.lastCh >= 0) bins[THETA[r.lastCh]]++;
+      else gone++;
+    }
+    const arr = SHOTS;   // every surviving probe reports an angle
+    console.log(`nu=${String(nu).padStart(3)}  0deg=${bins[0]} 60deg=${bins[60]} ` +
+      `90deg=${bins[90]} 120deg=${bins[120]} 180deg=${bins[180]} gone=${gone}/${arr}`);
   }
 }

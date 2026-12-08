@@ -2710,3 +2710,29 @@ only a uniformly pinned T lets the interior back-pressure fill
 to bulk and overtake at L>Lext. A self-thermostated cavity
 stratifies — and stratification pushes the repulsive regime
 out past the measured range.
+**Heat conduction added (qEmBath):** committed reservoirs now
+relax heat toward committed edge-neighbors at hlap>>4 — the
+two-phase islands diffuse away (heatprobe: smooth gradient,
+hot band spreads ~25 links instead of piling; wall cells
+thermalize but their kicks die in the JS flux-clamps).
+
+**fluxcasimir2d — the 2D native load cell:** plate STRIPS
+(13 odd-parity mass cells at n in [-6,6], each at sheet_cell
+(m,n)+(1,0,0) straddling the m->m+1 conduit) on the
+volcasimir --sheet=1 geometry under qEmBath + isothermal
+heat=40000 + wp=16 + vac_rate=0. Strip-averaging kills the
+single-cell probe noise that plagued the 1D wall-B reads —
+A and B agree at every L:
+
+| L | inA out | inA in | net A | inB out | inB in | net B |
+|---|------|------|------|------|------|------|
+| 4  | 65.43 | -37.88 | +27.5 | 65.75 | -37.99 | +27.8 |
+| 8  | 65.10 | -53.72 | +11.4 | 65.40 | -54.01 | +11.4 |
+| 16 | 60.72 | -63.09 | -2.4  | 61.76 | -63.60 | -1.8  |
+
+Interior back-pressure grows through the exterior press and
+crosses it at L=16 — repulsive again, and here REQUIRED:
+at L=16 the strip interior is 15 cells wide vs a ~7-cell
+exterior segment (m2=8 to rim 15), so the interior is the
+less-confined side. Same two-sided cavity law as the 1D wire
+— the sheet's transverse averaging just makes it symmetric.

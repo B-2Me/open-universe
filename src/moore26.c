@@ -3767,7 +3767,7 @@ void moore26_tick(void){
             for(int a=0;a<3;a++)
                 grid_next[si].fluxP[a]=o->flux[a];
             if(mn>=qCommitMin){
-                int deg=0;int32_t lap[3]={0,0,0};
+                int deg=0;int32_t lap[3]={0,0,0};int32_t hlap=0;
                 for(int c=6;c<18;c++){
                     const int8_t *v=QChannelVec[c];
                     int hx=x+v[0],hy=y+v[1],hz=z+v[2];
@@ -3782,6 +3782,7 @@ void moore26_tick(void){
                         if(mm2>mnn)mnn=mm2;}
                     if(mnn<qCommitMin)continue;
                     deg++;
+                    hlap+=(int32_t)hn->heat-(int32_t)o->heat;
                     for(int a=0;a<3;a++)lap[a]+=hn->flux[a]-o->flux[a];
                 }
                 int vs=qVacPol<0?-qVacPol:qVacPol;
@@ -3845,6 +3846,25 @@ void moore26_tick(void){
                         int32_t h=grid_next[si].heat
                                   -((k<0?-k:k)>>7);
                         grid_next[si].heat=(uint16_t)(h<0?0:h);}}
+                /* HEAT CONDUCTION between committed reservoirs:
+                 * without it each cell is its own thermostat and
+                 * the bath stratifies into self-heating/cooling
+                 * islands (the two-phase atmosphere _heatprobe
+                 * showed). Relax heat toward committed neighbors'
+                 * at ~1/16 of the imbalance per tick — slow
+                 * enough to keep T local, fast enough to kill
+                 * frozen gradients. Ungated on heat>0 so a
+                 * zero-heat cell can still RECEIVE from
+                 * neighbors (heat=0 walls stay cold: no
+                 * committed neighbors contribute... they do —
+                 * they conduct INTO the wall; the wall stays a
+                 * sink only while its own h stays low). Gate:
+                 * qEmBath only. */
+                if(qEmBath&&deg){
+                    int32_t hh=(int32_t)grid_next[si].heat
+                               +(hlap>>4);
+                    grid_next[si].heat=(uint16_t)
+                        (hh<0?0:hh>65535?65535:hh);}
             }
         }
     PROC_NODES_END
