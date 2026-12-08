@@ -41,7 +41,7 @@ needs curve/systematics; **open** = not yet attempted.
 | threshold behavior | σ onset vs E | capture vs shatter vs transmit boundary in nu | partial — qualitative only |
 | multiplicity ⟨n⟩ vs E | shower counting | emitted-shower quanta per absorbed probe | partial — one point (150→119) |
 | fusion/merge σ | compound-nucleus formation | two bound objects at overlapping wells → merger | **done (contact menu)**: `chiral-collide.mjs` mapped the six-state two-body contact table — fuse, annihilate, co-move, standoff, ghost, bound-composite |
-| elastic differential dσ/dΩ | angular scans | outgoing channel/angle vs b | partial — contact-menu census per event (`chiral-collide`); b-differential channel map open |
+| elastic differential dσ/dΩ | angular scans | outgoing channel/angle vs b | **done (measured-null)**: b-differential channel map on dressed object (nu=17/34/96 × b=0..5.66, n=16) — every survivor exits 0°; dσ/dΩ(θ>0) ≡ 0 at all b. Pure absorptive interaction, no elastic angular channel |
 
 ## D. Medium/transport observables (what flight THROUGH matter does)
 

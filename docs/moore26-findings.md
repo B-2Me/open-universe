@@ -2859,3 +2859,25 @@ step (nu-mode descent verified exactly: 240->196->...->24 in
 line2-steps), and multi-rung coincidences = simultaneous photons
 at the several ladders' lines. Structure->spectrum map confirmed
 again, now for a multi-level single object.
+
+## dσ/dΩ b-differential channel map — the elastic differential is a pure forward delta (xsec.mjs --scan=b)
+
+The last open targets row: exit-channel (scattering-angle) histogram
+per impact parameter, nu = 17/34/96 x b = 0..5.66, 16 shots each on
+the dressed wound object (dress=400).
+
+Result — identical at every (nu,b): every surviving probe exits on
+ch6 (0deg). ZERO counts in the 60/90/120/180deg bins at any impact
+parameter, on and off resonance. The interaction is purely
+absorptive: capture + arming carries the whole cross-section
+(absorbed ~4-6/16 at all b — the corridor drip floor — armed 2/16
+at b=0 on the line).
+
+**Verdict (elastic dσ/dΩ):** measured-NULL, closing the partial.
+dσ/dΩ(theta>0) == 0 for all nu, b — the differential cross-section
+is a pure delta at theta=0. Consistent with the A.15 finding:
+packets are ballistic quanta surfing committed conduits, not
+diffracting waves — there is no elastic channel to carry an
+angular distribution. Scattering in this substrate is
+channel-transport (absorption/arming/merge-gate), not
+angular deflection.

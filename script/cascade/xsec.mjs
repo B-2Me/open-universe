@@ -202,8 +202,10 @@ if (SCAN === 'b') {
   // normalization: P_int(b) = 1 - P_past(obj,b)/P_past(vac).
   console.log(`xsec b-scan: M=${M} nu=${NUFIX} shots=${SHOTS}/b ${BLANK ? 'VACUUM CONTROL' : ''}`);
   newTarget();
+  const THETA = { 6: 0, 10: 60, 12: 60, 14: 60, 16: 60, 8: 90, 9: 90,
+                  11: 120, 13: 120, 15: 120, 17: 120, 7: 180 };
   const tally = {};
-  for (const y0 of Y0_LIST) tally[y0] = { n: 0, past: 0, absorbed: 0, armed: 0, shattered: 0 };
+  for (const y0 of Y0_LIST) tally[y0] = { n: 0, past: 0, absorbed: 0, armed: 0, shattered: 0, ch: { 0: 0, 60: 0, 90: 0, 120: 0, 180: 0 } };
   for (let s = 0; s < SHOTS; s++) {
     for (const y0 of Y0_LIST) {
       const r = shot(y0, NUFIX, (s + y0) % 8);
@@ -213,12 +215,14 @@ if (SCAN === 'b') {
       if (r.cls === 'absorbed') t.absorbed++;
       if (r.cls === 'armed') t.armed++;
       if (r.cls === 'shattered') t.shattered++;
+      if (r.lastCh >= 0) t.ch[THETA[r.lastCh]]++;   // exit-angle of survivors
     }
   }
   for (const y0 of Y0_LIST) {
     const b = Math.abs(TY - (TX - SRCX) - y0) / Math.SQRT2, t = tally[y0];
+    const chs = `0deg=${t.ch[0]} 60=${t.ch[60]} 90=${t.ch[90]} 120=${t.ch[120]} 180=${t.ch[180]}`;
     console.log(`b=${b.toFixed(2)} (y0=${y0})  past=${t.past}/${t.n}  ` +
-      `absorbed=${t.absorbed} armed=${t.armed} shattered=${t.shattered}  P_past=${(t.past / t.n).toFixed(2)}`);
+      `absorbed=${t.absorbed} armed=${t.armed} shattered=${t.shattered}  P_past=${(t.past / t.n).toFixed(2)}  [${chs}]`);
   }
 }
 
