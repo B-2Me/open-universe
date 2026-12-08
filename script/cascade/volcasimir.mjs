@@ -43,6 +43,9 @@ let rs0 = (+arg('seed', 1)) >>> 0 || 1;
 const SHEET = +arg('sheet', 0);
 const AMP = +arg('amp', 200), SETTLE = +arg('settle', 500), TICKS = +arg('ticks', 3500);
 const EMBATH = +arg('embath', 0), BATHHEAT = +arg('heat', 20000);
+const ISOTHERM = +arg('isotherm', 1);   /* 0: heat seeded once,
+   * never re-pinned — tests the self-sustaining fluxV-Langevin
+   * thermostat (no JS reservoir crutch) */
 const I1 = +arg('i1', 24), NWALLS = +arg('walls', 2), VS = +arg('vs', 3);
 const LS = arg('Ls', '2,3,4,6,8,12,16').split(',').map(Number);
 
@@ -117,11 +120,12 @@ function run(L) {
         }
         continue;
       }
-      if (EMBATH) {   /* isothermal reservoir: re-pin heat so the
-        * native kicks all run at the same local T (kills ev44 +
-        * the G(x,x) boundary-layer cooling for the measurement) */
-        const u16 = new Uint16Array(q.wasmMemory.buffer);
-        u16[(b + OFF.heat) >> 1] = BATHHEAT;
+      if (EMBATH) {
+        if (ISOTHERM) {   /* isothermal reservoir: re-pin heat so
+          * the native kicks all run at the same local T */
+          const u16 = new Uint16Array(q.wasmMemory.buffer);
+          u16[(b + OFF.heat) >> 1] = BATHHEAT;
+        }
         continue;
       }
       for (let a = 0; a < 3; a++) {

@@ -52,6 +52,8 @@ const KAPPA = +arg('kappa', 0.3);
 const BATH = +arg('bath', 0), BHEAT = +arg('heat', 20000);   /* volumetric
   * embath mode: replaces rim drive + kappa pins with native
   * heat-gated kicks + hard JS Dirichlet clamps */
+const ISOTHERM = +arg('isotherm', 1);   /* 0: seed heat once only —
+   * tests the self-sustaining fluxV-Langevin thermostat */
 const WLEN = 40, I1 = 12;
 const X0 = 12, Y0 = 12;
 
@@ -136,7 +138,7 @@ function run(L, T0) {
       /* isothermal reservoir: re-pin heat so ev44 + the G(x,x)
        * boundary-layer payback can't cool the wire — every cell
        * radiates at the SAME local T for this measurement */
-      wire.forEach((c, k) => {
+      if (ISOTHERM) wire.forEach((c, k) => {
         if (k !== I1 && k !== i2 && k !== 0 && k !== WLEN - 1)
           q._moore26_heat_set(...c, BHEAT);
       });

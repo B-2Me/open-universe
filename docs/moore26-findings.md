@@ -2657,3 +2657,56 @@ reservoir, isqrt=200 -> max|k|~155) + wp=16 (strain shift 19,
   exterior's low-omega v^2 enhancement.) Irreducible
   remainder: PA debits its own probe cell every tick —
   self-loading inherent to the straddle gauge.
+
+**qEmBath v2 — Langevin drag on fluxV: the self-sustaining
+isothermal thermostat.** The one remaining crutch (JS heat
+re-pin) had a root cause, and the C fix kills it: under qEmBath
+the 1/64 drain moved from flux to fluxV — v -= v>>6, |debit|
+paid to heat. Damping the VELOCITY leaves the massless k->0
+modes alive, so <v^2>=T is uniform at every site by
+equipartition regardless of cavity geometry — the G(x,x)
+boundary-layer cooling is gone at the root, not pinned away.
+(flux itself gets NO resistive bleed under embath: undamped
+position + damped velocity = the Langevin wave equation;
+bounded segments have no k=0 mode to wander.) Self-sustaining
+test — volcasimir --embath=200 --heat=40000 --isotherm=0, heat
+seeded ONCE at init, never re-pinned: the reservoir stays alive
+on every cell (heat ~240-1900 after 3500t — a self-consistent
+low-T fixed point: payback 3*E|v|/64 vs drain h/128 ->
+h_eq ~ 6*E|v|), and h_in/out = ~1.00 at every L>=4. Raw
+S_in/S_out now reads the law DIRECTLY, no T-normalization:
+0.789/0.795 at L=4 (pred 0.78/0.77), 0.846/0.812 at L=6 (pred
+0.87/0.86), 0.971/1.011 at L=8 (pred 0.91/0.90), 0.959/0.988 at
+L=12 (pred 0.96/0.95), 1.010/1.142 at L=16 (pred 0.98/0.98).
+At L<=3 the 1-2-cell interior genuinely equilibrates colder
+(h_in/out=0.79-0.87 — the whole cavity IS boundary layer) and
+Tn still lands on prediction (0.53/0.53 vs 0.52/0.51). Two
+honest residues: (a) reservoirs have no conduction channel, so
+stratification persists — the right-exterior band runs hot and
+the single-cell i2 probe reads it (S=1.14, h=1.12 at L=16) — a
+real two-phase atmosphere, not a bug; (b) the self-set T is low
+(~240 vs the 40000 seed), so the signal sits deeper in the
+noise floor.
+**fluxcasimir3 --bath --isotherm=0 (fully self-sustaining
+load cell):**
+
+| L | inA out | inB out | inA in | inB in | net A | net B |
+|---|------|------|------|------|------|------|
+| 4  | 23.32 | 31.40 | -14.54 | -12.94 | +8.8 | +18.5 |
+| 8  | 23.32 | 24.72 | -20.76 | -23.04 | +2.6 | +1.7 |
+| 16 | 23.32 | 25.46 | -20.66 | -18.84 | +2.7 | +6.6 |
+
+inA_out bit-identical AGAIN (23.32 x3 — the self-sustaining
+exterior is still provably L-independent); inB_out correctly
+varies (its exterior segment shrinks with L). The force stays
+weakly ATTRACTIVE at all L — the repulsive flip is gone — and
+the reason is physical, not apparatus: the interior press
+saturates (-20.8,-20.7 at L=8,16) instead of growing toward
+the exterior press, because the cavity's self-set T plateaus
+below exterior T (back-computed T_in/T_ext ~ 0.76/0.93/0.87,
+tracking u_in/u_out = 0.58/0.91/0.71). The zero-crossing
+F~T(1/L-1/Lext) is therefore an ISOTHERMAL-reservoir result:
+only a uniformly pinned T lets the interior back-pressure fill
+to bulk and overtake at L>Lext. A self-thermostated cavity
+stratifies — and stratification pushes the repulsive regime
+out past the measured range.

@@ -3791,25 +3791,34 @@ void moore26_tick(void){
                     int32_t dv=grid_next[si].fluxV[a]+(lap[a]>>vs);
                     grid_next[si].fluxV[a]=(int16_t)
                         (dv>32767?32767:dv<-32768?-32768:dv);
-                    int32_t f=grid_next[si].flux[a]+grid_next[si].fluxV[a];
-                    /* resistive loss — an unsustained field bleeds
-                     * off (~1/64/tick). Bounds the poling feedback:
-                     * steady state = injection/decay, so the field a
-                     * live wire writes stays finite. Polarization is
-                     * still persistent vs the odd-cell flux EWMA.
-                     * Under qEmBath the bleed pays into heat —
-                     * dissipation returns to the local bath. */
-                    if(f){int32_t dl=f>>6;f-=dl;
-                        if(qEmBath&&dl){
-                            /* dissipation is |dl| regardless of field
-                             * sign — a signed add would subtract on
-                             * negative half-cycles and wrap the
-                             * uint16 reservoir to ~65535 on
-                             * underflow (minting max heat) */
+                    int32_t f;
+                    if(qEmBath){
+                        /* LANGEVIN DRAG ON THE VELOCITY (replaces the
+                         * flux bleed under qEmBath): v -= v>>6, the
+                         * debit paid to heat. Damping the velocity —
+                         * not the field — leaves the massless k->0
+                         * modes alive, so <v^2>=T is uniform at EVERY
+                         * site regardless of cavity geometry (no
+                         * G(x,x) boundary-layer cooling) and detailed
+                         * balance with the kicks below is exact. */
+                        int32_t v=grid_next[si].fluxV[a];
+                        if(v){int32_t dl=v>>6;
+                            grid_next[si].fluxV[a]=(int16_t)(v-dl);
                             int32_t adl=dl<0?-dl:dl;
                             int32_t h=grid_next[si].heat+adl;
                             grid_next[si].heat=(uint16_t)
-                                (h>65535?65535:h);}}
+                                (h>65535?65535:h);}
+                        f=grid_next[si].flux[a]
+                            +grid_next[si].fluxV[a];
+                    }else{
+                        f=grid_next[si].flux[a]+grid_next[si].fluxV[a];
+                        /* resistive loss — an unsustained field bleeds
+                         * off (~1/64/tick). Bounds the poling feedback:
+                         * steady state = injection/decay, so the field a
+                         * live wire writes stays finite. Polarization is
+                         * still persistent vs the odd-cell flux EWMA. */
+                        if(f){int32_t dl=f>>6;f-=dl;}
+                    }
                     grid_next[si].flux[a]=(int16_t)
                         (f>32767?32767:f<-32768?-32768:f);
                 }
