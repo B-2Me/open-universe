@@ -87,16 +87,19 @@ function run(L) {
   q._moore26_vac_pol_set(VS);
   q._moore26_field_react_set(0);
   q._moore26_wave_press_set(0);
-  for (const c of cells) {
+  for (let k = 0; k < cells.length; k++) {
+    const c = cells[k];
     q._moore26_winding_set(...c, 6, 64); q._moore26_winding_set(...c, 7, 64);
-    if (EMBATH) q._moore26_heat_set(...c, BATHHEAT);   /* native bath:
-      * heat-gated kicks in-engine (|k|>>7 funded, f>>6 pays back) */
+    /* native bath: heat-gated kicks in-engine (|k|>>7 funded,
+     * |f|>>6 pays back). Walls stay COLD — a hot wall would kick
+     * itself mid-tick and leak through the Dirichlet clamp */
+    if (EMBATH && !walls.has(k)) q._moore26_heat_set(...c, BATHHEAT);
   }
   if (EMBATH && q._moore26_embath_set) q._moore26_embath_set(EMBATH);
   let rs = rs0;
   const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
   let n = 0, maxF = 0;
-  const acc = probes.map(() => ({ so: 0, si: 0, ko: 0, ki: 0 }));
+  const acc = probes.map(() => ({ so: 0, si: 0, ko: 0, ki: 0, ho: 0, hi: 0 }));
   for (let t = 1; t <= TICKS; t++) {
     /* volumetric bath: independent white kick to fluxV[0..2] on
      * every non-wall cell — the SAME bath in and out. --embath>0
@@ -122,11 +125,14 @@ function run(L) {
     q._moore26_tick();
     if (t <= SETTLE) continue;
     const p2 = q._moore26_state_pointer(), j16 = I16();
+    const u16 = new Uint16Array(q.wasmMemory.buffer);
     probes.forEach((pr, i) => {
       for (const k of pr.out) { const b = p2 + idx(...cells[k]) * nb;
-        acc[i].so += reg3(j16, b, OFF.flux); acc[i].ko += reg3(j16, b, OFF.fluxV); }
+        acc[i].so += reg3(j16, b, OFF.flux); acc[i].ko += reg3(j16, b, OFF.fluxV);
+        acc[i].ho += u16[(b + OFF.heat) >> 1]; }
       for (const k of pr.inn) { const b = p2 + idx(...cells[k]) * nb;
-        acc[i].si += reg3(j16, b, OFF.flux); acc[i].ki += reg3(j16, b, OFF.fluxV); }
+        acc[i].si += reg3(j16, b, OFF.flux); acc[i].ki += reg3(j16, b, OFF.fluxV);
+        acc[i].hi += u16[(b + OFF.heat) >> 1]; }
     });
     for (let k = 0; k < cells.length; k++) {
       const b = p2 + idx(...cells[k]) * nb;
@@ -140,9 +146,14 @@ function run(L) {
   const line = acc.map((a, i) => {
     const pr = probes[i], no = pr.out.length, ni = pr.inn.length;
     const So = a.so / (n * no), Si = a.si / (n * ni), Ko = a.ko / (n * no), Ki = a.ki / (n * ni);
+    const Ho = a.ho / (n * no), Hi = a.hi / (n * ni);
     const pred = ((1 - 1 / L) / (1 - 1 / pr.Lext)).toFixed(3);
+    /* embath scales kick^2 ~ heat -> local EM temperature T ~ h:
+     * S/h is the T-normalized strain; its in/out ratio is the
+     * mode-counting law at LOCAL reservoir temperature */
+    const tnorm = EMBATH ? ` Tn(S/h)=${((Si / Hi) / (So / Ho)).toFixed(3)} h_in/out=${(Hi / Ho).toFixed(3)}` : '';
     return ` ${pr.tag}[Lext=${pr.Lext},n=${no}/${ni}] S_out=${So.toFixed(0)} S_in=${Si.toFixed(0)} ` +
-      `S_in/out=${(Si / So).toFixed(3)}(pred ${pred}) K_in/out=${(Ki / Ko).toFixed(3)}`;
+      `S_in/out=${(Si / So).toFixed(3)}(pred ${pred}) K_in/out=${(Ki / Ko).toFixed(3)}${tnorm}`;
   }).join('\n   ');
   console.log(`  L=${String(L).padStart(2)} walls=${NWALLS} sheet=${SHEET}\n  ${line}\n` +
     `    max|flux|=${maxF}${maxF > 30000 ? '  **CLAMPED**' : ''}`);

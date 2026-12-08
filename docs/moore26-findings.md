@@ -2544,3 +2544,53 @@ the strain-ratio law and the exact deposit, the chain closes:
 **volumetric bath -> mode-counted strain -> (grad flux)^2
 deposit -> F ~ T/L attractive force on the walls** — the
 classical thermal Casimir force, native to the engine.
+
+**Audit pass on qEmBath+qWavePress (rev>=next): three real bugs
+fixed.** (a) The f>>6 heat payback was SIGNED — dl<0 on negative
+field half-cycles subtracted from the uint16 reservoir, and
+heat+|dl|<0 wrapped to ~65535 minting max-heat cells alongside
+dead 0-heat cells (the real source of the earlier +-15-20%
+per-wall scatter and the L=16 Wall-B glitch). Now |dl|, clamped.
+(b) Kick had a -1.3/tick DC bias (u-128 offset + floor-shift)
+and shared salt 60+ with qReflect/qWearDecay — now symmetric
+(2u-255)*qEmBath*isqrt(heat)/65536 on salt 110+, exact zero
+mean. (c) The strain deposit missed the wave stiffness
+c^2=2^-vs — it was 8x overweight at vs=3 and drained ~40%/tick
+of the conduit's flux next to the probe (the probe-as-sink
+loading that pushed inA_in/inA_out to 0.573 at L=4). Now
+>>(wp+vs_eff) with the same qVacPol->qPolProp->6 fallback, and
+the debit cap moved to |flux_ei|>>2 so a loaded probe can't
+sign-flip an empty conduit. _wpunit re-verified exact:
+F=1000,wp=12,vs=6 -> ev83D=12=4*3, flux 1000->988; +V=800 ->
+ev83D=648, fluxV 800->176.
+**Upgrade: kick amplitude = isqrt(heat).** Kick VARIANCE ~heat,
+so the reservoir level IS the local EM temperature — hot cells
+radiate harder. Consequence measured by _heatprobe + the new
+volcasimir heat readout: the bath now self-consistently carries
+REAL temperature gradients — wall-adjacent cells dissipate less
+(damped field -> less |dl| payback) so a ~2-3-cell boundary
+layer runs cold, and a small cavity's whole interior sits below
+exterior T: h_in/out = 0.70 (L=2) -> ~1.0 (L=16). L=2 still
+lands S_in/S_out=0.52 on prediction; L=8-16 track the law on
+the warm wall with the interior cooler than equipartition
+assumes. Caveat: reservoir heat is a dissipation-balance
+measure, not a field-variance-per-mode thermometer — the
+T-normalized ratio Tn=(S/h)_in/(S/h)_out reads 0.74-1.03 vs
+pred, so for the cleanest LAW measurement the flat-amp JS bath
+remains the reference instrument; the native bath is now the
+honest thermostat — F ~ T_local/L physics, gradients included.
+
+**fluxcasimir3 --bath re-run under the fixes** (wp=17, cold
+walls, endpoints clamped, 64x64x8): the apparatus reads honest
+now — exterior press symmetric wall-to-wall (45/46, 37/35,
+37/37 vs the inflated 842/1165 pre-fix split). But the net
+force dropped ~20x with the c^2-corrected deposit weight and
+sits at the single-cell SNR floor: net inward A=+17.6,-4.9,-7.8
+/ B=+29.5,+17.0,+22.2 at L=4,8,16 — positive at wall B at all
+L, no resolved 1/L decay. The earlier F·L~1390 was inflated by
+the 8x-overweighted strain term + probe-sink loading — exactly
+the confound the audit flagged. Corrected verdict: the strain
+(field-level) 1/L law stands; the load-cell force at honest
+deposit weighting is ~10-30 impulse/tick, the right order for
+c^2*Delta_S>>wp, but below the L-law noise floor — resolving
+F(L) needs hotter T or ensemble averaging over probe cells.

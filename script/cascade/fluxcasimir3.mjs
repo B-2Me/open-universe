@@ -58,29 +58,32 @@ const X0 = 12, Y0 = 12;
 const VE = [[1,1,0],[1,-1,0],[1,0,1],[1,0,-1],[0,1,1],[0,1,-1]];
 const VX = VE.map(v => v[0]), VY = VE.map(v => v[1]);
 const wire = [];
-for (let k = 0; k < WLEN; k++) wire.push([X0 + k, Y0 + k, 16]);
+for (let k = 0; k < WLEN; k++) wire.push([X0 + k, Y0 + k, 4]);
 
 function run(L, T0) {
   const i2 = I1 + L;
   /* mirror-symmetric straddles */
   const PA = SIDE === 'out'
-    ? [wire[I1 - 1][0] + 1, wire[I1 - 1][1], 16]   /* (-x: i1-1 ext, +y: i1 pin) */
-    : [wire[I1][0] + 1, wire[I1][1], 16];         /* (-x: i1 pin, +y: i1+1 int) */
+    ? [wire[I1 - 1][0] + 1, wire[I1 - 1][1], 4]   /* (-x: i1-1 ext, +y: i1 pin) */
+    : [wire[I1][0] + 1, wire[I1][1], 4];         /* (-x: i1 pin, +y: i1+1 int) */
   const PB = SIDE === 'out'
-    ? [wire[i2][0] + 1, wire[i2][1], 16]          /* (-x: i2 pin, +y: i2+1 ext) */
-    : [wire[i2 - 1][0] + 1, wire[i2 - 1][1], 16]; /* (-x: i2-1 int, +y: i2 pin) */
+    ? [wire[i2][0] + 1, wire[i2][1], 4]          /* (-x: i2 pin, +y: i2+1 ext) */
+    : [wire[i2 - 1][0] + 1, wire[i2 - 1][1], 4]; /* (-x: i2-1 int, +y: i2 pin) */
   const interior = wire.slice(I1 + 1, i2);   /* strictly between pins */
   const exterior = wire.slice(1, I1).concat(wire.slice(i2 + 1, WLEN - 1));
-  initM26(q, W, W, W);
+  initM26(q, W, W, 8);
   q._moore26_vac_pol_set(VS);
   q._moore26_field_react_set(0);
   q._moore26_wave_press_set(WP);
   q._moore26_wall_stall_set(4);
   q._moore26_momentum_set(255);
-  for (const c of wire) {
+  wire.forEach((c, k) => {
     q._moore26_winding_set(...c, 6, WEAR); q._moore26_winding_set(...c, 7, WEAR);
-    if (BATH) q._moore26_heat_set(...c, BHEAT);
-  }
+    /* walls + free ends stay cold: a hot boundary cell would kick
+     * itself mid-tick and soften the Dirichlet clamp */
+    if (BATH && k !== I1 && k !== i2 && k !== 0 && k !== WLEN - 1)
+      q._moore26_heat_set(...c, BHEAT);
+  });
   if (BATH && q._moore26_embath_set) q._moore26_embath_set(BATH);
   q._moore26_mass_set(...PA, PMASS);
   q._moore26_mass_set(...PB, PMASS);
@@ -121,6 +124,8 @@ function run(L, T0) {
     }
     if (KAPPA > 0 && NPINS >= 1) pin(wire[I1]);
     if (KAPPA > 0 && NPINS >= 2) pin(wire[i2]);
+    if (BATH) { pin(wire[0]); pin(wire[WLEN - 1]); }   /* bath mode:
+      * exterior segments are reference cavities — fixed ends */
     q._moore26_tick();
     /* load-cell: sample this tick's deposit, then pin p=0 */
     const [xa, ya] = readP(PA), [xb, yb] = readP(PB);
