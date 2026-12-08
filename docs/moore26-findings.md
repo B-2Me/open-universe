@@ -2630,9 +2630,30 @@ reservoir, isqrt=200 -> max|k|~155) + wp=16 (strain shift 19,
 - **The force decays FASTER than 1/L and crosses zero ~L~Lext**
   — the two-sided cavity law F ~ T(1/L - 1/Lext): the exterior
   segments are bounded reference cavities, so exterior press is
-  itself suppressed (1-1/Lext). Wall A (Lext=12): interior at
-  L=16 is TIGHTER-confined than its exterior -> predicted
-  sign-flip to slightly repulsive -> measured -2.46. Wall B
-  (Lext=10 at L=16) -> ~0, measured +0.9. The zero-crossing is
-  a sharper signature than any power-law fit — and it landed
-  on schedule.
+  itself suppressed (1-1/Lext). Wall A (Lext=12): at L=16 the
+  interior is WIDER (less confined) than the exterior, so
+  interior press exceeds exterior press (1/16 - 1/12 < 0) ->
+  predicted sign-flip to slightly repulsive -> measured -2.46.
+  Wall B (Lext=11 at L=16: wire[29..38] between walls 28,39) ->
+  ~0, measured +0.9. The zero-crossing is a sharper signature
+  than any power-law fit — and it landed on schedule.
+- **Residual apparatus note (mutual plate drain):** in side=in
+  BOTH plates sit inside the cavity debiting wire[I1+1] and
+  wire[i2-1] every tick — 2 of 3 interior cells at L=4 (67%),
+  2 of 7 at L=8 — so the plates sit inside each other's
+  ~11-22-link drain halo at small L, cooling the interior
+  (u_in/u_out = 0.44, not the equipartition-flat ~1.0) and
+  inflating the small-L inward reads above pure mode counting.
+  This STRENGTHENS the L=16 flip: plates 14 links apart are
+  outside each other's halo, and drain alone would bias
+  net A > 0 — repulsive anyway means genuine mode counting won.
+- **pb=0 single-plate control (Wall A only):** removing PB
+  raised u_in/u_out to 0.556/0.672/0.842 and STRENGTHENED the
+  interior reads (-37.1,-49.8,-64.9): net A = +18.3,+5.5,-9.6.
+  The L=4 mutual-drain inflation was real (+28.0 -> +18.3), the
+  repulsive flip grew (-2.5 -> -9.6), and the zero-crossing
+  lands at L ~= Lext = 12 exactly. (u_in/u_out < 1 is also
+  partially physical: the bounded interior lacks the
+  exterior's low-omega v^2 enhancement.) Irreducible
+  remainder: PA debits its own probe cell every tick —
+  self-loading inherent to the straddle gauge.

@@ -89,7 +89,11 @@ function run(L, T0) {
   });
   if (BATH && q._moore26_embath_set) q._moore26_embath_set(BATH);
   q._moore26_mass_set(...PA, PMASS);
-  q._moore26_mass_set(...PB, PMASS);
+  const PB_ON = +arg('pb', 1);   /* --pb=0: drop the far plate —
+    * kills mutual plate-drain inside small cavities (the
+    * u_in/u_out<1 confound in side=in) while keeping wall B's
+    * Dirichlet clamp */
+  if (PB_ON) q._moore26_mass_set(...PB, PMASS);
   let rs = rs0;
   const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
   const eL = wire[0], eR = wire[WLEN - 1];
@@ -142,7 +146,7 @@ function run(L, T0) {
     const [xa, ya] = readP(PA), [xb, yb] = readP(PB);
     zeroP(PA); zeroP(PB);
     if (t > SETTLE) {
-      if (q._moore26_mass_get(...PA) !== PMASS || q._moore26_mass_get(...PB) !== PMASS) {
+      if (q._moore26_mass_get(...PA) !== PMASS || (PB_ON && q._moore26_mass_get(...PB) !== PMASS)) {
         hopTick = t; break;   /* apparatus failure — a plate moved */
       }
       fxA.push(xa); fyA.push(ya); fxB.push(xb); fyB.push(yb);
