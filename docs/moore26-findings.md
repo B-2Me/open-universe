@@ -2989,8 +2989,9 @@ Seven mini-scenarios reproduce the flagship measurements:
 |----------------|------------------------------|----------------------------------|----------------------------------|---------|
 | dedx wire      | in-struct slope 0.000 nu/link | 0.000 (identical)                | 0.000 (identical)                | PASS — immune |
 | linescheme     | lines 43/44/51/58, coinc=3    | bit-identical                    | bit-identical                    | PASS — immune |
-| xsec (b=0)     | 0deg=5 120=1 gone=2 armed=0/8 | 0deg=4 120=1 gone=3 armed=3/8    | same as vac_rate=0               | WEAK — incip_ttl keeps cloud armed |
-| cavity L=4     | i1 .651 i2 .708 (pred .82/.80)| bit-identical                    | i1 .717 i2 .563, S_out -30%      | COLLIDE at vr=64 only |
+| xsec (b=0)     | 0deg=5 120=1 gone=2 armed=0/8 | 0deg=4 120=1 gone=3 armed=3/8    | same as vac_rate=0               | WEAK — qMomentum confirm-stall (bisected; 120=1 is a settle artifact) |
+| sheet (frame-rw A) | P1 f7 armed, P2 f6 declined (ev50+1,ev52+8,h+8) | bit-identical, 0 packets near absorber | —      | PASS — frame-gate decline is REFLECT-proof |
+| cavity L=4     | i1 .651 i2 .708 (pred .82/.80)| bit-identical                    | i1 .717 i2 .563, S_out -30%      | COLLIDE at vr=64 only — off-wire EM stubs (148 cells censused) |
 | plate PA       | 30000 held, press-dep 0.0     | 30000->15736->8256->4334->2276, press 27.8/tick | same decay, press 27.4 | COLLIDE — fixture eaten |
 | anchor         | 500 held                      | 500->266->143->79->45            | (same — no heat)                 | COLLIDE — fixture eaten |
 | conveyor       | carrier to (0,1,16) m=46, tag 32/32 | identical                  | identical                        | PASS — immune |
@@ -3008,13 +3009,25 @@ mass_get!==PMASS hop-abort trips immediately), calibration
 masses. The flag that was built to self-clean desc corridors
 deletes the scaffolding of the entire measurement program.
 
-**2. qVacRate fights qEmBath over the same `heat` register.**
+**2. qVacRate mutates the EM medium's TOPOLOGY — not its heat.**
 At vr=64 on the heat-pinned cavity wire: S_out drops 30%
 (3.21M->2.26M) and the suppression skews ASYMMETRICALLY —
-i1 0.651->0.717, i2 0.708->0.563. Boiling packets consume the
-heat that funds the Langevin kicks AND ride the waveguide,
-damping flux unevenly on the two exteriors. Two thermostats,
-one register — the known Seam-A fault line, now measured.
+i1 0.651->0.717, i2 0.708->0.563. The first-pass explanation
+("two thermostats drain the same heat register") is WRONG —
+the harness re-pins heat=20000 every tick, so a boiled
+nu=255 packet's <0.02% heat debit cannot matter. The real
+mechanism, verified in code AND censused empirically: each
+boiled nu=255 packet is minted on a random edge — 10/12 step
+OFF the wire — and when caught on a bare cell,
+nu=255 > qConfirmCap=160 routes internally (moore26.c ~4987):
+~240 winding lands on BOTH members of a pair, paving the bare
+cell past commitMin=32. Those cells become random EM-conducting
+side-branches (deg>2) draining flux/fluxV sideways into dead-end
+stubs. Census: **148 committed off-wire cells after 800t at
+vr=64, 0 at vr=0.** The overload that makes winding
+simultaneously "matter structure" and "the only wave medium" is
+the actual Seam-A fault — thermal radiation literally rewrites
+the geometry the waves propagate on.
 
 ### Three sharper observations
 
@@ -3036,11 +3049,17 @@ one register — the known Seam-A fault line, now measured.
   universe you cannot hold a bare plate still long enough to
   read it.
 
-- **incip_ttl is a cross-sector dial.** xsec arming went
-  0/8->3/8 under preset with NO other mechanism active — a TTL
-  bump meant for desc-corridor lifetime kept the dressed cloud
-  alive longer and changed the elastic-sector population. TTL
-  is a shared resource, not a per-subsystem knob.
+- **armed attribution corrected by bisection (not incip_ttl —
+  qMomentum).** The original draft blamed incip_ttl=200 for xsec
+  arming 0/8->3/8 — wrong on its face (TTL can't act inside a
+  16-tick flight). Bisect: --drop=momentum restores armed=0/8;
+  --drop=incip_ttl still shows 2/8. The driver is qMomentum=255's
+  boundary-selective confirm: offers inside committed cells stall
+  confirming and stand as armed. (The 120deg=1 counts in the
+  short-settle arms are an artifact — settle=10 leaves tv>512 so
+  the target spontaneously emits geo_gap~40 photons inside the
+  [20.4,54.4] tracking window; settle=400 gives 0deg=8, 120=0,
+  gone=0 — the "scatter" was target emission, not deflection.)
 
 ### What is immune (and why)
 
@@ -3050,9 +3069,22 @@ Everything on committed EVEN-sublattice structure survives all
 doesn't touch riding packets, mode ledger has no packet
 conflicts), the level scheme (linescheme bit-identical — the
 cascade's heat stays below vacFloor so vr=64 boils nothing),
-and the desc conveyor (carrier mass 60->46 is scenario-
-intrinsic launch cost — identical in every arm — and the tag
-rides intact 32/32).
+and the desc conveyor (carrier mass 60->46 is qRecoilLaw=4
+funded hop-wear — 14 hops x -1/hop, identical in every arm —
+and the tag rides intact 32/32; the carrier also survives
+qRestDecay=4 because its stalled momentum[3]=-500 stays
+nonzero — parked WITHOUT momentum is what restDecay eats).
+
+**sheet (frame-rw Arm A) added to the suite:** the conjugate-
+sheet decline is REFLECT-PROOF — under the full preset
+(qReflect=255, qModeLedger=1, qMergeGate=32 live): P1 frame=7
+armed, P2 frame=6 declined, ev50+1 ev52+8 heat+8, bit-identical
+to baseline, ZERO packets left near the absorber. REFLECT can't
+mirror this decline because the frame gate consumes the packet
+directly to heat at arbitration — REFLECT only lives inside the
+congestion/merge-decline paths (~4125/~4228), which the aligned
+(equal-op) merge gate never reaches. The sheet sector survives
+the preset intact.
 
 ### Architectural read
 

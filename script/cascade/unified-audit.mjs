@@ -39,6 +39,7 @@ const SHOTS = +arg('shots', 8) | 0;
  * confirm — the highest-signal collision dial). vac_rate is the
  * explicit axis. */
 function applyUnifiedPreset() {
+  const DROP = arg('drop', '').split(',').filter(Boolean);
   const D = [
     ['energy_mass_set', 1], ['skeleton_shift_set', 3],
     ['vac_pol_set', 3], ['embath_set', 200],
@@ -48,7 +49,11 @@ function applyUnifiedPreset() {
     ['momentum_set', 255], ['reflect_set', 255],
     ['incip_ttl_set', 200],
   ];
-  for (const [s, v] of D) q[`_moore26_${s}`](v);
+  for (const [s, v] of D) {
+    const key = s.replace(/_set$/, '');
+    if (DROP.includes(key) || DROP.includes(s)) continue;
+    q[`_moore26_${s}`](v);
+  }
   q._moore26_vac_rate_set(VACRATE);
 }
 
@@ -149,7 +154,8 @@ if (SCEN === 'xsec') {
     q._moore26_winding_set(TX, TY, TZ, 2 * e + 1, w);
   }
   if (PRESET_ON) applyUnifiedPreset();
-  for (let t = 0; t < 10; t++) q._moore26_tick();
+  const SETTLE_X = +arg('settle', 10) | 0;
+  for (let t = 0; t < SETTLE_X; t++) q._moore26_tick();
   const THETA = { 6: 0, 10: 60, 12: 60, 14: 60, 16: 60, 8: 90, 9: 90, 11: 120, 13: 120, 15: 120, 17: 120, 7: 180 };
   const bins = { 0: 0, 60: 0, 90: 0, 120: 0, 180: 0 }; let gone = 0, int = 0, armed = 0;
   const iE = () => { const h = heap(); let s = 0;
@@ -250,6 +256,25 @@ if (SCEN === 'cavity') {
     const a = acc[i], pr = PR[i], pred = ((1 - 1 / L) / (1 - 1 / pr.Lext)).toFixed(3);
     say(`  ${pr.tag}[Lext=${pr.Lext}] S_out=${(a.so / n).toFixed(0)} S_in=${(a.si / n).toFixed(0)}  S_in/out=${(a.si / a.so).toFixed(3)} (pred ${pred})  h_in/out=${(a.hi / a.ho).toFixed(2)}`);
   }
+  /* side-branch census — the vr=64 mechanism under test: boiled
+   * nu=255 packets step off the wire, get caught, fail the
+   * confirmCap=160 gate, and internally-route ~240 winding onto
+   * a pair — paving the bare cell past commitMin=32 and turning
+   * it into an EM-conducting stub (deg>2). Count off-wire cells
+   * within the box carrying committed winding. */
+  const p3 = q._moore26_state_pointer(), m16 = u16();
+  const wireSet = new Set(cells.map(c => c[0] + c[1] * 64 + c[2] * 4096));
+  let stubs = 0, stubList = [];
+  for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    if (wireSet.has(x + y * 64 + z * 4096)) continue;
+    const b = p3 + IDX(x, y, z);
+    let committed = false;
+    for (let e = 0; e < 13 && !committed; e++) {
+      if (m16[(b + OFF.winding + 4 * e) >> 1] >= 32 && m16[(b + OFF.winding + 4 * e + 2) >> 1] >= 32) committed = true;
+    }
+    if (committed) { stubs++; if (stubList.length < 8) stubList.push(`${x},${y},${z}`); }
+  }
+  say(`  side-branch census: ${stubs} committed off-wire cells ${stubList.join(' | ')}`);
   say(`  VERDICT: baseline hits ~pred; suppression collapse/blow-up = collision`);
 }
 
@@ -284,6 +309,66 @@ if (SCEN === 'plate' || SCEN === 'anchor') {
   }
   say(`  fixture ${PA} parity=${par ? 'odd' : 'EVEN(bad!)'} mass=${PMASS}  survival: ${series.join(' -> ')}${isPlate ? `  press-dep=${(dep / T).toFixed(1)}/tick` : ''}`);
   say(`  VERDICT: baseline holds ${PMASS}; preset qRestDecay=4 predicted to DRAIN it (bare odd mass, p~0, winding<commitMin)`);
+}
+
+/* ============ sheet — frame-rw Arm A under the preset ============
+ * Two 2-hop walks into one absorber: P1=6->8 (admit, frame -k=7),
+ * P2=8->6 (dF=-e -> DECLINE via frame gate, ev50 fires). Collision
+ * suspects: qReflect=255 redirects the decline to ch^1 backscatter
+ * instead of ev52 heat; qModeLedger strips bit-7 stim + enforces
+ * mode purity on the absorber's standing incip. */
+if (SCEN === 'sheet') {
+  /* wrap at the ENGINE's grid size — the torus wraps at N, and a
+   * mismatched JS modulo makes reads/writes land on wrong cells */
+  const wrap = (x, y, z) => [(x + N) % N, (y + N) % N, (z + N) % N];
+  const VEC = { 6: [1, 1, 0], 8: [1, -1, 0] };
+  const NU = 8;
+  /* frame-rw apparatus (its own universe — scenario setters) */
+  q._moore26_catch_gate_set(1);
+  q._moore26_rail_gate_set(16);
+  q._moore26_rail_sigma_set(255);
+  q._moore26_incip_ttl_set(249);
+  q._moore26_merge_min_set(256);
+  q._moore26_merge_gate_set(32);
+  q._moore26_frame_gate_set(1);
+  const pave = (x, y, z, c) => q._moore26_winding_set(...wrap(x, y, z), c, 256);
+  pave(1, 1, 0, 6); pave(2, 0, 0, 8); pave(1, -1, 0, 8); pave(2, 0, 0, 6);
+  q._moore26_mass_set(...wrap(2, 0, 0), 512);
+  if (PRESET_ON) applyUnifiedPreset();
+  const evc = i => Number(q._moore26_events(i));
+  const walk = seq => {
+    let [x, y, z] = wrap(0, 0, 0), frame = 0;
+    for (let i = 0; i < seq.length; i++) {
+      const c = seq[i];
+      q._moore26_packet_set(x, y, z, c, 1);
+      q._moore26_packet_nu_set(x, y, z, c, NU);
+      q._moore26_packet_frame_set(x, y, z, c, frame);
+      const [nx, ny, nz] = wrap(x + VEC[c][0], y + VEC[c][1], z + VEC[c][2]);
+      q._moore26_tick();
+      const inc = q._moore26_incipient_get(nx, ny, nz, c);
+      if (inc) {
+        frame = q._moore26_incip_frame_get(nx, ny, nz, c);
+        if (i + 1 < seq.length) q._moore26_incipient_set(nx, ny, nz, c, 0);
+      } else {
+        frame = q._moore26_packet_frame_get(nx, ny, nz, c);
+      }
+      [x, y, z] = [nx, ny, nz];
+    }
+    return { frame, armed: q._moore26_incipient_get(x, y, z, seq[seq.length - 1]) };
+  };
+  const p1 = walk([6, 8]);
+  const e50 = evc(50), e52 = evc(52), h0 = q._moore26_heat_get(...wrap(2, 0, 0));
+  const p2 = walk([8, 6]);
+  const dh = q._moore26_heat_get(...wrap(2, 0, 0)) - h0;
+  /* post-decline: did the declined P2 come back as a reflected
+   * packet? check the absorber + its upstream neighbor for packets
+   * on ch6^1=7 (the mirror of the arrival direction) */
+  let refl = 0;
+  for (const cell of [wrap(2, 0, 0), wrap(1, -1, 0)])
+    for (let c = 6; c < 18; c++) refl += q._moore26_packet_get(...cell, c);
+  say(`  P1[6,8] frame=${p1.frame} armed=${p1.armed}  P2[8,6] frame=${p2.frame} armed=${p2.armed}`);
+  say(`  ev50+${evc(50) - e50} ev52+${evc(52) - e52} heat+${dh}  packets-left-near-absorber=${refl}`);
+  say(`  VERDICT: baseline P1 f7/armed + P2 f6/decline(ev50,heat+${NU}). Collision = P2 admitted, sheet corrupted, or decline mirrored to ch7 reflection instead of ev52`);
 }
 
 /* ============ conveyor — desc[32] carrier integrity ============ */
