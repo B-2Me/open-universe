@@ -2860,7 +2860,7 @@ construction. At v=64 the same mass=200 slab bites hard:
 
 | medium (v=64) | dE/dx (nu/link) | count attrition (v/link) |
 |---|---|---|
-| virgin vacuum | -1.000 (toll is -1 pool unit; n2=floor((v*nu-1)/v)=nu-1) | ~-0.24 (drip+trail) |
+| virgin vacuum | -1.000 (toll: pool-1 then n2=floor((v*nu-1)/v)=nu-1 for ALL v quanta; the v-1 remainder dumps to heat via ev52 — unpaved hops strip v energy units/hop, v x MORE dissipative not amortized) | ~-0.24 (drip+trail) |
 | mass slab, unpaved lane | -1.000 | **-2.0 .. -2.5** (~10x vacuum; exit-v ~31-47/64) |
 | mass slab, paved lane (w=64) | **0.000** | ~0 .. -0.6 (waveguide halvings /4) |
 
@@ -2925,22 +2925,45 @@ again, now for a multi-level single object.
 
 ## dσ/dΩ b-differential channel map — the elastic differential is a pure forward delta (xsec.mjs --scan=b)
 
-The last open targets row: exit-channel (scattering-angle) histogram
-per impact parameter, nu = 17/34/96 x b = 0..5.66, 16 shots each on
-the dressed wound object (dress=400).
+Exit-channel (scattering-angle) histogram per impact parameter on
+the dressed wound object (dress=400). TWO generations of the
+measurement, because a real detector bug was found between them:
 
-Result — identical at every (nu,b): every surviving probe exits on
-ch6 (0deg). ZERO counts in the 60/90/120/180deg bins at any impact
-parameter, on and off resonance. The interaction is purely
-absorptive: capture + arming carries the whole cross-section
-(absorbed ~4-6/16 at all b — the corridor drip floor — armed 2/16
-at b=0 on the line).
+- **Pre-fix run** (nu=17/34/96 x b=0..5.66, n=16): every survivor
+  on ch6 (0deg), zero counts in 60/90/120/180 bins.
+- **Detector bug disclosed + fixed:** the exit tag gated on
+  bx>TX+1 while reflect=255 mirrored declined offers onto ch7
+  (180deg, dx=-1 — moore26.c REFLECT runs BEFORE the
+  DECLINED->deflect block). Every dx<=0 channel was invisible;
+  real backscatter would have filed as 'absorbed'. Fixed:
+  proximity-tracked probe + scatCh = first non-beam channel
+  post-contact, ungated on x.
+- **Re-measured** (nu=34 AND nu=96, reflect in {255,0}, n=16,
+  b=0..5.66): scat=0 at every b in ALL FOUR arms — the null is
+  genuine across all 12 channels, not a detector artifact.
+- **Positive control (--misnu):** a standing incip mode seeded
+  on the target's ch6 at incipNu=50; probe nu=34 -> mode-purity
+  decline -> REFLECT -> ch7: **180deg=2/16 detected** (rate set
+  by the ~1/lvl catch-gate engagement + corridor drip — the
+  engine scattered, the detector saw it). Matched arm
+  (incipNu=34=probe): 0deg=14/16, 180=0 — same-nu probes STACK
+  on the mode (boson-like sharing) and transmit. The instrument
+  is now proven in both directions.
 
-**Verdict (elastic dσ/dΩ):** measured-NULL, closing the partial.
-dσ/dΩ(theta>0) == 0 for all nu, b — the differential cross-section
-is a pure delta at theta=0. Consistent with the A.15 finding:
-packets are ballistic quanta surfing committed conduits, not
-diffracting waves — there is no elastic channel to carry an
-angular distribution. Scattering in this substrate is
-channel-transport (absorption/arming/merge-gate), not
-angular deflection.
+**Exact scope of the null:** dσ/dΩ(theta>0) == 0 holds for LONE
+probes hitting an UNCROWDED (armed<cap=13), empty-channel or
+same-nu target with qLens=0 — i.e., an unpumped composite. The
+engine DOES have elastic channels, none of which engage here:
+ch7 backscatter off a mismatched standing mode (mode purity,
+the positive control), ev30 freest-channel deflection off a
+saturated armed>=cap cell (needs sustained pumping — the dressed
+incip cloud expires past incip_ttl=120 mid-scan), and qLens
+well-gradient bending (untested arm, flag exists: --lens).
+
+**Verdict (elastic dσ/dΩ):** measured-NULL within scope.
+Consistent with the A.15 finding: packets are ballistic quanta
+surfing committed conduits, not diffracting waves — the elastic
+channels that exist are contact-transaction channels (mode
+mismatch, saturation), not a propagating amplitude. Scattering
+in this substrate is channel-transport (absorption/arming/
+merge-gate/mode-purity bounce), not angular deflection.

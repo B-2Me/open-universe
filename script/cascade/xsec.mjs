@@ -43,6 +43,11 @@ const REFL = num('reflect', 255) | 0;     // declined-offer mirror prob (255=alw
                                           //   ->ch7 backscatter; 0=freest-channel deflect)
 const DALIGN = num('dalign', 0) | 0;      // qDeflectAlign: forward-60deg deflects only
 const LENS = num('lens', 0) | 0;          // qLens refractive arm (well-gradient bending)
+const MISNU = num('misnu', 0) | 0;        // POSITIVE CONTROL: stand an incip mode
+                                          // at incipNu=MISNU on the target's ch6.
+                                          // Probe nu != MISNU -> mode-purity
+                                          // decline -> REFLECT -> ch7 (180deg) —
+                                          // proves the detector sees backscatter.
 
 const q = await loadM26();
 const OFF = nodeOff(q);
@@ -104,6 +109,13 @@ function shot(y0, nu, jitter) {
   for (let j = 0; j < jitter + 10; j++) q._moore26_tick();
   const h0 = heap();
   const iE0 = incipE(h0), m0 = objMass();
+  if (MISNU) {   /* re-arm the standing mode each shot (incip_ttl
+    * refreshes): probe nu != MISNU must mode-purity decline ->
+    * REFLECT onto ch7 — the detector's positive control. nu ==
+    * MISNU stacks (boson-like sharing) = the negative arm. */
+    q._moore26_incipient_set(TX, TY, TZ, 6, 1);
+    h0[IDX(TX, TY, TZ) + oin + 6] = MISNU;
+  }
   q._moore26_packet_set(SRCX, y0, TZ, 6, 1);
   q._moore26_packet_nu_set(SRCX, y0, TZ, 6, nu);
   const lo = Math.max(2, nu * 0.6), hi = nu * 1.6;

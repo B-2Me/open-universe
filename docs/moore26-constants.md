@@ -537,10 +537,16 @@ the engine is `src/moore26.c`; builds through `src/build.sh` only.*
 | member-lock fraction | 167/685 pairs within \|a-b\|≤2 | same census — most committed pairs run imbalanced members | depthhist |
 
 REGIME NOTE (funded wear): lane paving still +1/arrival but the
-nu-POOL pays — swarms amortize the tax, lone quanta don't. The
+nu-POOL pays — CORRECTED (dedx --v=64 falsified the amortization
+claim): pool=v*nu decrements 1/hop and floor((v*nu-1)/v)=nu-1
+drops EVERY quantum's nu by 1 while the remainder (v-1) dumps to
+heat (ev52) — an unpaved hop strips v energy units from a
+v-quantum swarm (1 to winding, v-1 thermalized): the toll is v x
+MORE dissipative in total energy, not amortized. Only the count
+drip amortizes (decay=1 removes 1 quantum at any v). The
 warm-lane constants (6.22/8.53 depth, ~35t half-life, 100-120t
 extinction) were lone-quantum conditions and remain valid there;
-swarm economics is a separate, longer-lived regime.
+swarm economics is a separate, MORE dissipative nu regime.
 
 | P/C/CP structure of contact annihilation | burn iff sign(q·bondPar)<0, side-independent, rate 4·|q| mass/60t; P and C violated maximally, CP preserved — the weak pattern | chiral lumps vs ±20 charge, 6 faces | chiral-burn.mjs |
 

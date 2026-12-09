@@ -34,7 +34,7 @@ needs curve/systematics; **open** = not yet attempted.
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
 | total cross-section σ_tot | transmission vs target thickness | interaction probability vs impact parameter b | **partial**: capture disk on bare mass; `xsec.mjs` b-scan run; bound-object σ(b) = current chase |
-| elastic σ / dσ/dΩ | scattering at fixed E | probe survives, deflected — channel-resolved | partial — `xsec.mjs` b-scan disk run |
+| elastic σ / dσ/dΩ | scattering at fixed E | probe survives, deflected — channel-resolved | **done — folded into the detector-fixed dσ/dΩ row below** (elastic σ ≡ 0; capture/arming carries the cross-section) |
 | absorption σ_abs | transmission loss | probe deposits into structure (resonant whole-capture) | **done** once: nu=34 → 100% capture |
 | inelastic/fragmentation σ | shower products, missing energy | above-gap shattering → soft shower | **done** once: nu=150 → ~119×nu≈5 |
 | excitation function σ(E) | beam-energy sweep, resonances | σ(nu) sweep → absorption peak at nu=line | partial — `xsec.mjs` b=0 nu-scan run |
@@ -48,7 +48,7 @@ needs curve/systematics; **open** = not yet attempted.
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
 | nuclear attenuation length | beam dump depth | beam survival vs penetration depth | **done**: capture disk + density-tax profiles |
-| stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | **done (Bethe-Bloch inversion)**: -1.000 nu/link paving toll on virgin lanes, 0.000 on worn lanes (w>=qWornGate), mass contributes exactly zero — stopping is path-record cost, not density |
+| stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | **done (Bethe-Bloch inversion, lone-quantum)**: -1.000 nu/link paving toll on virgin lanes, 0.000 on worn lanes (w>=qWornGate), mass contributes exactly zero TO THE nu-LOSS CHANNEL at any v — swarms DO attenuate in mass via the count channel: v=64 → −2.0..−2.5 quanta/link unpaved (opacity tax (v·live)>>8 truncates to 0 only at v=1) |
 | refraction/lensing | phase shifts | qLens deflection vs b | **done** post-fix: 273 bends, sign-correct |
 | Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | **done (measured on medium)**: packet front on bare vacuum/carved lanes = exactly 1 edge-hop/tick (v_g=1 is the causal cone) — BUT `strain-cherenkov` measured a real Mach cone on a `qVacPol` sheet (~30° vs arcsin(0.43)=25.5° at c=0.43), and `qPhaseSync` carries a ~5–6c Jacobi phase wire (`bell-suiteA`). The effective speed bound is medium-dependent, not universal |
 
