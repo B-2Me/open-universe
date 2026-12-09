@@ -3177,3 +3177,66 @@ drift into each other (benches were separated onto different
 z-planes); bench detectors stage on fixed meeting lanes far from
 parked mass (a stage edge-adjacent to a bench carrier re-merges
 and never flies).
+
+### qVacWave — the live-vacuum inversion (Seam A)
+
+`qVacWave` (moore26_vac_wave_set, clamps 0..65535) inverts the
+medium assumption: `flux`/`fluxV` conduct on EVERY in-bounds
+lattice cell regardless of committed winding. N>0 doubles as the
+Dirichlet mass threshold — `o->mass >= qVacWave` clamps
+`flux=fluxV=0` and skips the update (Dirichlet mirror + qEmBath/
+hlap insulation in one `continue`); committed-winding massless
+cells get `vsl=vs+1` (n=sqrt2 lossless refraction). `node_live`
+counts flux content as live only under the dial (protects
+legacy bit-identity at 0 — verified: unified-audit cavity
+vr=0 i1 .436 / i2 1.020 identical to HEAD binary). Conduit gate
+opens qWavePress/qMagInd/write-side on `mn>=qCommitMin || qVacWave`;
+qWavePress additionally requires `o->mass` under the dial
+(vacuum cells must not debit press or bank ghost momentum).
+deg counts <=12 in-bounds edge neighbors, vs floored at 3
+(FCC lambda_max=16 CFL).
+
+Occupancy ladder (threshold = dial value): pair-produced dust
+mass=15 < plate even cells mass=24 < even-launch ceiling 32.
+`qVacWave=16` makes dust + recoil chips transparent while
+plates stay watertight mirrors.
+
+### freecavity — the zero-clamp free-space Casimir measurement
+
+`script/cascade/freecavity.mjs`: 32x16x8 box, full-cross-section
+mass plates (even cells mass=24 Dirichlet, odd cells mass=30000
+load cells reading fx=Sum momentum[e=3..8] via XPRJ), isothermal
+bath 255/60000, --boxwalls Dirichlet x-ends. Single-run
+differential readout: netfx = fxA - fxB cancels the common-mode
+field tilt — mandatory, because the live medium carries a
+slowly-wandering spatial tilt (~+-300/tick) that reverses sign
+by epoch; any single-plate read inherits it (the earlier -320
+"bias" was transient tilt, not engine asymmetry — per-face
+unit test showed +43/-43 exact cancellation).
+
+**Confound 1 — wp plate-drain masquerade.** At wp=14,
+K_in/K_out = 0.437/0.606/0.711 for L=3/5/7 matched sink-cooling
+(L-1)/(L-1+2.6) to three digits and netfx*L stayed const (~1/L
+costume). wp=18 still drained (K~0.66, predicted 0.664 from
+4*(v^2>>18)~7/tick vs 1/64 Langevin drag). At the int16 ceiling
+there is NO non-invasive wp window for a ~2% 3D signal — the
+field-level S_in/S_out with K-normalization is the honest
+observable; netfx at wp<=18 is drain cooling, not Casimir.
+
+**Confound 2 — vr=64 pair-production mirrors + photoevaporation.**
+Boiled nu=255 packets fuse (nua+nub>=256) on bare even cells into
+mass=15 dust = instant Dirichlet mirrors (dust=429, S_out crushed
+~3x); recoil confirms debit mass=1 plate cells to 0 (holes=106,
+plus ~69 launched chips). fwall=600 suppressed fusion (dust 429->69)
+but NOT recoil holes (106->125) — the two are independent.
+
+**Clean arm (wp=0, boxwalls=1, vwall=16, emass=24, pinmass=1):**
+vr=0 gives K_in/K_out ~1.00 (equipartition) and the
+temperature-normalized deficit Tn=(S_in/K_in)/(S_out/K_out) =
+0.925/0.987/0.997/0.996 at L=2/3/5/7 — Tn*L^3 ~0.4-0.6 flat,
+the 3D ~0.5/L^3 mode-counting signature (vs 1D ~1/L, 2D
+~0.87/L^2). vr=64 same flags: dust=765 optically transparent
+(S_out ROSE 2.4M->3.5M — lossless refraction halves c^2 so
+<f^2>~T/c^2 rises, the equipartition signature of stubs acting
+as soft dielectric not mirrors) and the cavity deficit survives
+the stub disorder (S_ratio 0.94-0.99 tracks clean within noise).

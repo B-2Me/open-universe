@@ -815,6 +815,23 @@ static int qPolProp=0;     /* 0=off. Nonzero = PROPORTIONAL POLING:
  * (aligned: pulls carriers to the conduit), - = diamagnetic
  * (anti: pushes carriers inward — the bottle sign). Uses the
  * same committed-conduit gate and wave propagation as qVacPol. */
+static int qVacWave=0;     /* 0=off. N>0 = SEAM A INVERSION + the
+ * Dirichlet mass threshold: the empty lattice IS the wave medium —
+ * Phase 1d runs the flux/fluxV leapfrog across every in-bounds edge
+ * neighbor (deg<=12) instead of only committed-committed links.
+ * Occupancy re-enters as the BOUNDARY:
+ *   mass>=qVacWave     -> Dirichlet mirror (flux=fluxV=0, insulated
+ *                        from qEmBath kicks and heat conduction)
+ *   0<mass<qVacWave    -> optically transparent dust (real matter,
+ *                        no wave effect)
+ *   mn>=commitMin, no mass -> refractive defect (local vs+1,
+ *                        n=sqrt(2) slowdown, lossless)
+ *   bare vacuum       -> open lossless medium
+ * Ladder: pair-production dust ~15 < mirror plates ~24 < even
+ * launch 32 — qVacWave=16 seats a watertight plate above dust.
+ * flux/fluxV count in node_live under the dial (the well lesson:
+ * a propagating field must survive the phantom-seal) but stay
+ * invisible to node_opaque (light crosses, it isn't absorbed). */
 static int qEmBath=0;      /* 0=off. Else volumetric EM thermostat:
  * every committed even cell carrying heat radiates a white kick
  * into fluxV[a] (amplitude ~qEmBath, |k|>>7 funded from heat) —
@@ -1088,6 +1105,13 @@ static int node_live(const NodeState *n){
         * a cell with a pending "not clear to send" must stay on the
         * process list until the semaphore times out, or vacuum-skip
         * freezes a stale refuse that detours traffic forever */
+    /* under qVacWave a live vacuum field IS content — without this
+     * the phantom-resurrection seal would memset an advancing
+     * wavefront the tick its chunk falls out of the halo (the well
+     * cone dying at r=8). fluxP is a snapshot, not content. */
+    if(qVacWave)
+        for(int a=0;a<3;a++)
+            if(n->flux[a]||n->fluxV[a])return 1;
     return 0;
 }
 
@@ -2150,7 +2174,15 @@ void moore26_tick(void){
                             uint32_t mm=en->winding[2*e2]<en->winding[2*e2+1]
                                       ?en->winding[2*e2]:en->winding[2*e2+1];
                             if(mm>mn)mn=mm;}
-                        if(mn>=qCommitMin){
+                        if(mn>=qCommitMin||qVacWave){
+                            /* qVacWave: the conduit block opens to
+                             * uncommitted vacuum — the carrier poles
+                             * the bare medium (qVacPol write side),
+                             * qWavePress reads vacuum flux on free-
+                             * space plates, qMagInd EMF fires on
+                             * vacuum waves. All inner blocks stay
+                             * dial-gated; only the conduit-membership
+                             * test is bypassed. */
                             int ex=x+((d==0)-(d==1)),
                                 ey=y+((d==2)-(d==3)),
                                 ez=z+((d==4)-(d==5));
@@ -2525,7 +2557,14 @@ void moore26_tick(void){
                              * debit guard — the conduit pays 4t of
                              * signed strain per axis, so the press
                              * weakens as the reservoir drains. ev83. */
-                            if(qWavePress){
+                            /* under qVacWave every odd cell touches
+                             * live conduits — without a mass gate the
+                             * press rains deposits on massless vacuum
+                             * cells AND lets them drain the conduit
+                             * reservoir 4t/contact in iteration
+                             * order, biasing plate readouts. Legacy
+                             * path unchanged (committed-only medium). */
+                            if(qWavePress&&(!qVacWave||o->mass)){
                                 /* strain stiffness c^2 = 2^-vs — the
                                  * SAME vs Phase 1d evolves the wave
                                  * with (qVacPol -> qPolProp -> 6).
@@ -2536,6 +2575,9 @@ void moore26_tick(void){
                                 int vsp=qVacPol<0?-qVacPol:qVacPol;
                                 if(!vsp){vsp=qPolProp<0?-qPolProp:qPolProp;}
                                 if(!vsp)vsp=6;
+                                if(qVacWave&&vsp<3)vsp=3; /* same 3D
+                                 * CFL floor as Phase 1d — strain and
+                                 * wave must quote the same c^2 */
                                 int64_t tt=0;int32_t dbt[3],dbf[3];
                                 for(int a3=0;a3<3;a3++){
                                     int32_t v=grid_next[ei].fluxV[a3];
@@ -3782,7 +3824,7 @@ void moore26_tick(void){
      * exactly like a partner cell's — induction doesn't care
      * whose flux changed). Polarization is persistent, not EWMA:
      * a static field needs no upkeep — only its CHANGE induces. */
-    if(qVacPol||qPolProp)
+    if(qVacPol||qPolProp||qVacWave)
     PROC_NODES
         if(IS_EVEN(x,y,z)){
             const NodeState *o=&grid_current[si];
@@ -3793,7 +3835,20 @@ void moore26_tick(void){
                 if(mm>mn)mn=mm;}
             for(int a=0;a<3;a++)
                 grid_next[si].fluxP[a]=o->flux[a];
-            if(mn>=qCommitMin){
+            if(mn>=qCommitMin||qVacWave){
+                /* SEAM A: under qVacWave occupancy is the BOUNDARY,
+                 * not the conductor. A massive cell clamps flat —
+                 * its zero flux still enters neighbors' lap as the
+                 * Dirichlet restoring term, and wall cells are
+                 * insulated: no update, no bath kicks, no hlap
+                 * (kicks read |dv|=0 so they pay nothing while ev44
+                 * still drains h>>7 — an uninsulated wall would be
+                 * an artificial cold sink under its own plates). */
+                if(qVacWave&&o->mass>=(uint32_t)qVacWave){
+                    for(int a=0;a<3;a++){
+                        grid_next[si].fluxV[a]=0;
+                        grid_next[si].flux[a]=0;}
+                    continue;}
                 int deg=0;int32_t lap[3]={0,0,0};int32_t hlap=0;
                 for(int c=6;c<18;c++){
                     const int8_t *v=QChannelVec[c];
@@ -3802,21 +3857,40 @@ void moore26_tick(void){
                        ||hz<0||hz>=QDepth)continue;
                     int hi=(hz*QHeight+hy)*QWidth+hx;
                     const NodeState *hn=&grid_current[hi];
-                    uint32_t mnn=0;
-                    for(int e3=0;e3<QChannels/2;e3++){
-                        uint32_t mm2=hn->winding[2*e3]<hn->winding[2*e3+1]
-                                    ?hn->winding[2*e3]:hn->winding[2*e3+1];
-                        if(mm2>mnn)mnn=mm2;}
-                    if(mnn<qCommitMin)continue;
+                    if(!qVacWave){
+                        uint32_t mnn=0;
+                        for(int e3=0;e3<QChannels/2;e3++){
+                            uint32_t mm2=hn->winding[2*e3]<hn->winding[2*e3+1]
+                                        ?hn->winding[2*e3]:hn->winding[2*e3+1];
+                            if(mm2>mnn)mnn=mm2;}
+                        if(mnn<qCommitMin)continue;}
                     deg++;
-                    hlap+=(int32_t)hn->heat-(int32_t)o->heat;
+                    /* wall-leak: a Dirichlet wall is heat-frozen —
+                     * draining INTO it via hlap makes every plate an
+                     * artificial cold sink for its own cavity. Skip
+                     * wall-mass neighbors under qVacWave (legacy
+                     * has no mass walls in the wave medium). */
+                    if(!qVacWave||hn->mass<(uint32_t)qVacWave)
+                        hlap+=(int32_t)hn->heat-(int32_t)o->heat;
                     for(int a=0;a<3;a++)lap[a]+=hn->flux[a]-o->flux[a];
                 }
                 int vs=qVacPol<0?-qVacPol:qVacPol;
                 if(!vs){vs=qPolProp<0?-qPolProp:qPolProp;}
                 if(!vs)vs=6;
+                /* 3D FCC CFL under qVacWave: deg<=12 gives the exact
+                 * Laplacian ceiling lambda_max=16 (k=(pi,pi,0)), so
+                 * leapfrog lambda*2^-vs<=4 needs vs>=2 boundary,
+                 * vs>=3 interior — c=2^(1-vs/2)=1/sqrt(2) at vs=3.
+                 * Legacy wiring (deg<=4, lambda_max=8) never needed
+                 * this floor. */
+                if(qVacWave&&vs<3)vs=3;
+                /* refractive band: committed-but-massless winding
+                 * stiffens locally (vsl=vs+1 -> n=sqrt(2)) instead
+                 * of mirroring — a vac_rate stub slows the wave,
+                 * doesn't eat it. */
+                int vsl=qVacWave&&mn>=qCommitMin?vs+1:vs;
                 for(int a=0;a<3;a++){
-                    int32_t dv=grid_next[si].fluxV[a]+(lap[a]>>vs);
+                    int32_t dv=grid_next[si].fluxV[a]+(lap[a]>>vsl);
                     grid_next[si].fluxV[a]=(int16_t)
                         (dv>32767?32767:dv<-32768?-32768:dv);
                     int32_t f;
@@ -6823,6 +6897,7 @@ void moore26_mag_range_set(int v){qMagRange=v>0&&v<32?v:0;}
 void moore26_mag_ind_set(int v){qMagInd=v>0&&v<32?v:0;}
 void moore26_ind_load_set(int v){qIndLoad=v?1:0;}
 void moore26_vac_pol_set(int v){qVacPol=v>-16&&v<16?v:0;}
+void moore26_vac_wave_set(int v){qVacWave=v<0?0:v>65535?65535:v;}
 void moore26_pol_prop_set(int v){qPolProp=v>-16&&v<16?v:0;}
 void moore26_wall_press_set(int v){qWallPress=v>0&&v<16?v:0;}
 void moore26_pack_press_set(int v){qPackPress=v>0&&v<16?v:0;}
@@ -6842,6 +6917,9 @@ void moore26_flux_set(int x,int y,int z,int a,int v){
     if(!grid_current||a<0||a>2)return;
     grid_current[z*QWidth*QHeight+y*QWidth+x].flux[a]=(int16_t)v;
     grid_next[z*QWidth*QHeight+y*QWidth+x].flux[a]=(int16_t)v;
+    /* under qVacWave a vacuum seed is content — wake its chunk so
+     * rescan_live doesn't memset the pulse before it propagates */
+    if(qVacWave)mark_chunk(x,y,z);
 }
 int32_t moore26_fluxv_get(int x,int y,int z,int a){
     if(!grid_current||a<0||a>2)return 0;
@@ -6851,6 +6929,7 @@ void moore26_fluxv_set(int x,int y,int z,int a,int v){
     if(!grid_current||a<0||a>2)return;
     grid_current[z*QWidth*QHeight+y*QWidth+x].fluxV[a]=(int16_t)v;
     grid_next[z*QWidth*QHeight+y*QWidth+x].fluxV[a]=(int16_t)v;
+    if(qVacWave)mark_chunk(x,y,z);
 }
 void moore26_skeleton_shift_set(int v){qSkeletonShift=v<0?0:v>6?6:v;}
 void moore26_chain_share_set(int v){qChainShare=v;}
