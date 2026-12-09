@@ -2967,3 +2967,102 @@ channels that exist are contact-transaction channels (mode
 mismatch, saturation), not a propagating amplitude. Scattering
 in this substrate is channel-transport (absorption/arming/
 merge-gate/mode-purity bounce), not angular deflection.
+
+## unified-audit — the single-preset collision map (unified-audit.mjs)
+
+The campaign's "good" flags were each proven in ISOLATION. This
+audit asks whether they coexist: one unified preset —
+
+    qEnergyMass=1, qSkeletonShift=3, qVacPol=3, qEmBath=200,
+    qWavePress=16, qFrameGate=1, qModeLedger=1, qRungShift=1,
+    qCatchRecoil=1, qRestDecay=4, qMomentum=255, qReflect=255,
+    incip_ttl=200,  + qVacRate as an explicit axis (0 vs 64)
+
+— applied AFTER each scenario's own setup (harness setters would
+mask it otherwise), in a fresh process per run so no q* state
+leaks, against a --preset=0 baseline in the SAME code path.
+Seven mini-scenarios reproduce the flagship measurements:
+
+### Collision matrix
+
+| scenario       | baseline (no preset)         | preset, vac_rate=0              | preset, vac_rate=64             | verdict |
+|----------------|------------------------------|----------------------------------|----------------------------------|---------|
+| dedx wire      | in-struct slope 0.000 nu/link | 0.000 (identical)                | 0.000 (identical)                | PASS — immune |
+| linescheme     | lines 43/44/51/58, coinc=3    | bit-identical                    | bit-identical                    | PASS — immune |
+| xsec (b=0)     | 0deg=5 120=1 gone=2 armed=0/8 | 0deg=4 120=1 gone=3 armed=3/8    | same as vac_rate=0               | WEAK — incip_ttl keeps cloud armed |
+| cavity L=4     | i1 .651 i2 .708 (pred .82/.80)| bit-identical                    | i1 .717 i2 .563, S_out -30%      | COLLIDE at vr=64 only |
+| plate PA       | 30000 held, press-dep 0.0     | 30000->15736->8256->4334->2276, press 27.8/tick | same decay, press 27.4 | COLLIDE — fixture eaten |
+| anchor         | 500 held                      | 500->266->143->79->45            | (same — no heat)                 | COLLIDE — fixture eaten |
+| conveyor       | carrier to (0,1,16) m=46, tag 32/32 | identical                  | identical                        | PASS — immune |
+
+### Only two mechanisms do all the damage
+
+**1. qRestDecay eats every static bare-mass fixture — at exactly
+mass>>4 per tick.** Anchor 500->266->143->79->45 and plate
+30000->15736->8256->4334->2276 both track (15/16)^t10 exactly —
+a pure exponential drain of bare odd mass with p~0 and
+winding<commitMin. Under the unified universe, every p=0 fixture
+in the existing apparatus dies on tick ~1: gravity anchors
+(mass-audit), Casimir load cells (fluxcasimir3's PA/PB — the
+mass_get!==PMASS hop-abort trips immediately), calibration
+masses. The flag that was built to self-clean desc corridors
+deletes the scaffolding of the entire measurement program.
+
+**2. qVacRate fights qEmBath over the same `heat` register.**
+At vr=64 on the heat-pinned cavity wire: S_out drops 30%
+(3.21M->2.26M) and the suppression skews ASYMMETRICALLY —
+i1 0.651->0.717, i2 0.708->0.563. Boiling packets consume the
+heat that funds the Langevin kicks AND ride the waveguide,
+damping flux unevenly on the two exteriors. Two thermostats,
+one register — the known Seam-A fault line, now measured.
+
+### Three sharper observations
+
+- **The wave sector is hermetic.** Cavity under the full preset
+  is BIT-IDENTICAL to baseline: 10 of 13 preset dials
+  (restDecay, skeletonShift, momentum, modeLedger, rungShift,
+  reflect, catchRecoil, frameGate, incipTTL, energyMass) cannot
+  touch a fluxV wave on committed winding at all. The only
+  observed cross-talk channel between the wave world and the
+  packet/mass world is `heat` — that is Seam A measured, not
+  asserted.
+
+- **The vacPol false-pass confirmed live.** Plate baseline
+  press-dep=0.0 — qWavePress was silently OFF because vac_pol=0
+  (the embath/press block sits inside if(qVacPol||qPolProp)).
+  The preset's vac_pol=3 is what switched the load cell ON —
+  and qRestDecay simultaneously eats the plate. The flags that
+  enable the sensor destroy the fixture: under the unified
+  universe you cannot hold a bare plate still long enough to
+  read it.
+
+- **incip_ttl is a cross-sector dial.** xsec arming went
+  0/8->3/8 under preset with NO other mechanism active — a TTL
+  bump meant for desc-corridor lifetime kept the dressed cloud
+  alive longer and changed the elastic-sector population. TTL
+  is a shared resource, not a per-subsystem knob.
+
+### What is immune (and why)
+
+Everything on committed EVEN-sublattice structure survives all
+13 dials + both vac_rate arms: the wire waveguide (dedx slope
+0.000 — restDecay/skeletonShift are odd-only, momentum confirm
+doesn't touch riding packets, mode ledger has no packet
+conflicts), the level scheme (linescheme bit-identical — the
+cascade's heat stays below vacFloor so vr=64 boils nothing),
+and the desc conveyor (carrier mass 60->46 is scenario-
+intrinsic launch cost — identical in every arm — and the tag
+rides intact 32/32).
+
+### Architectural read
+
+The collisions are not uniform — they cluster exactly on the
+predicted seams. Seam A (three carriers sharing one NodeState):
+the wave world only couples to the rest through `heat`, and the
+two thermostats already fight over it. Seam B (fixture vs
+dynamics): static bare mass — the apparatus itself — is what
+the housekeeping dials eat. A unified universe needs (a) one
+thermostat authority over `heat`, and (b) fixture immunity —
+either restDecay must exempt p=0 apparatus by construction, or
+fixtures need the committed-winding commitment that everything
+else already uses to survive.
