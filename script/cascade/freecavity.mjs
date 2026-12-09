@@ -22,7 +22,7 @@
  *   arms   : --mode=ctrl   single plate at x=16 (symmetry: S,K ~1)
  *            --mode=sweep  L in --Ls (default 2,4,6,8)
  *            --vrate=64    Test b: winding stubs vs wave topology
- *            --boxwalls=1  mass=1 on x=0,31 (Dirichlet-Dirichlet)
+ *            --boxwalls=1  EMASS on x=0,31 (Dirichlet-Dirichlet)
  *
  * Run: node script/cascade/freecavity.mjs --mode=ctrl
  *      [--vs=3] [--wp=14] [--bath=255] [--heat=60000]
@@ -47,6 +47,7 @@ const PINMASS = +arg('pinmass', 0);   /* re-assert plate mass each
 const FWALL = +arg('fwall', 0);   /* >0: raise fusion wall so boiled
   * packets can't pair-produce mass>0 dust mirrors in the cavity */
 const MODE = arg('mode', 'sweep');
+const PRESET = +arg('preset', 0);   /* 1: apply unified-audit dial set */
 const LS = arg('Ls', '3,5,7').split(',').map(Number);   /* odd L only:
   * centered pairs need x1+x2=31 */
 const COMMIT = 32;   /* qCommitMin default — stub census threshold */
@@ -67,6 +68,14 @@ function run(xs) {
   q._moore26_wall_stall_set(4);
   q._moore26_momentum_set(255);
   if (FWALL > 0) q._moore26_fusion_wall_set(FWALL);
+  if (PRESET) for (const [s, v] of [   /* unified-audit 13-dial
+    * preset (minus vac_pol/embath/wave_press/vac_rate/momentum —
+    * already flags) + qVacWave via --vwall */
+    ['energy_mass_set', 1], ['skeleton_shift_set', 3],
+    ['frame_gate_set', 1], ['mode_ledger_set', 1],
+    ['rung_shift_set', 1], ['catch_recoil_set', 1],
+    ['rest_decay_set', 4], ['reflect_set', 255],
+    ['incip_ttl_set', 200]]) q[`_moore26_${s}`](v);
 
   const massed = new Set(), plateOdds = [[], []], plateCells = [];
   xs.forEach((x1, pi) => {
@@ -80,7 +89,8 @@ function run(xs) {
   });
   if (BOXWALLS) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++)
     for (const xb of [0, W - 1]) if (!massed.has(key(xb, y, z))) {
-      q._moore26_mass_set(xb, y, z, 1); massed.add(key(xb, y, z)); }
+      q._moore26_mass_set(xb, y, z, EMASS); massed.add(key(xb, y, z));
+      plateCells.push([xb, y, z, EMASS]); }
 
   const hotCells = [];
   for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++)

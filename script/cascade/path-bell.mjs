@@ -228,6 +228,19 @@ function trial(armA, armB) {
   q._moore26_openbox_set(3);
   q._moore26_wearsplit_set(1);
   q._moore26_transpar_set(0);
+  if (PRESET) {   /* unified-audit dials — the A+B live/death boundary
+    * test: restDecay drains desc-bearing parked mass, qVacWave opens
+    * the vacuum wave sector on the same engine */
+    for (const [s, v] of [
+      ['energy_mass_set', 1], ['skeleton_shift_set', 3],
+      ['vac_pol_set', 3], ['embath_set', 200],
+      ['wave_press_set', 16], ['frame_gate_set', 1],
+      ['mode_ledger_set', 1], ['rung_shift_set', 1],
+      ['catch_recoil_set', 1], ['rest_decay_set', 4],
+      ['reflect_set', 255], ['incip_ttl_set', 200]])
+      q[`_moore26_${s}`](v);
+    q._moore26_vac_wave_set(+arg('vwall', 16));
+  }
   ORACLE.clear(); BIRTH = 0;
   const pair = mintPair();
   /* Bob's +45 anchor is AUTHORED STATE PREP — RY2(pi/4) applied once
@@ -334,6 +347,7 @@ function trial(armA, armB) {
 
 // ---------- settings ----------
 const TRIALS = +arg('trials', 8);
+const PRESET = +arg('preset', 0);   /* 1: unified-audit dial set (+ --vwall) */
 const SPEC = arg('arm', '') === 'b1k'
   ? [['A0', 'B0'], ['A0', 'B1K'], ['A1', 'B0'], ['A1', 'B1K']]
   : [['A0', 'B0'], ['A0', 'B1'], ['A1', 'B0'], ['A1', 'B1']];

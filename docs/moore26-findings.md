@@ -3189,7 +3189,9 @@ hlap insulation in one `continue`); committed-winding massless
 cells get `vsl=vs+1` (n=sqrt2 lossless refraction). `node_live`
 counts flux content as live only under the dial (protects
 legacy bit-identity at 0 — verified: unified-audit cavity
-vr=0 i1 .436 / i2 1.020 identical to HEAD binary). Conduit gate
+vr=0 identical to HEAD binary at BOTH --t=40 (i1 .436/i2 1.020
+= the 28-post-settle-tick transient) and --t=1500 (i1 .651/i2
+.708 = the catalog baseline exactly). Conduit gate
 opens qWavePress/qMagInd/write-side on `mn>=qCommitMin || qVacWave`;
 qWavePress additionally requires `o->mass` under the dial
 (vacuum cells must not debit press or bank ghost momentum).
@@ -3233,10 +3235,41 @@ but NOT recoil holes (106->125) — the two are independent.
 **Clean arm (wp=0, boxwalls=1, vwall=16, emass=24, pinmass=1):**
 vr=0 gives K_in/K_out ~1.00 (equipartition) and the
 temperature-normalized deficit Tn=(S_in/K_in)/(S_out/K_out) =
-0.925/0.987/0.997/0.996 at L=2/3/5/7 — Tn*L^3 ~0.4-0.6 flat,
+0.925/0.987/0.997/0.996 at L=2/3/5/7 — (1-Tn)*L^3 ~0.4-0.6 flat,
 the 3D ~0.5/L^3 mode-counting signature (vs 1D ~1/L, 2D
-~0.87/L^2). vr=64 same flags: dust=765 optically transparent
+~0.87/L^2). Post-BOXWALLS fix (x=0,31 at EMASS not mass=1 —
+the earlier 51 "holes" were all boxwall cells, cavity plates
+clean): holes=0 exact, Tn=0.924/0.982/0.997/0.995 — unchanged,
+interior plates sit 14-15 cells from the walls. vr=64 same flags: dust=765 optically transparent
 (S_out ROSE 2.4M->3.5M — lossless refraction halves c^2 so
 <f^2>~T/c^2 rises, the equipartition signature of stubs acting
 as soft dielectric not mirrors) and the cavity deficit survives
 the stub disorder (S_ratio 0.94-0.99 tracks clean within noise).
+
+### 14-dial unified re-audit (Seam A + Seam B active together)
+
+`--vwall=N` added as the 14th preset dial (default 0 keeps wire
+scenarios on the legacy regression path); `--preset=1` added to
+freecavity/path-bell. Results:
+
+- freecavity preset vr=0: **bit-identical** to non-preset
+  (S_in=2228890.6777 both arms) — wave-sector hermeticity holds;
+  the packet-sector dials have no surface to act on at vr=0.
+- freecavity preset vr=64: holes=0, plates watertight; dust
+  731->1755 and stubs 1589->1924 (energy_mass=1 accelerates
+  packet->mass conversion — still transparent at vwall=16).
+  S_ratio L=3 inverts to 1.037 (interior refractive load exceeds
+  exterior — more stubs, not a collision); L=2 deficit intact
+  0.9245. Tiny netfx ~4/tick = packet wind via flux-drag under
+  momentum=255.
+- plate: mass 30000 held (desc-gate), press-dep 0.0/tick — the
+  predicted 3D dilution: wire flux radiates into open vacuum
+  instead of staying 1D-confined, so the strain gradient at the
+  plate face quantizes below the wp floor.
+- anchor 500 held; conveyor 32/32 intact; **path-bell S=2.8281
+  under the full preset + qVacWave=16** — the holonomy vertex
+  and the live vacuum share an engine with zero collision.
+- BOXWALLS bug found + fixed: x=0,31 were seeded mass=1 (below
+  the vwall=16 threshold -> unclamped boundaries, and PINMASS
+  never re-pinned them — all 51 "holes" were boxwall cells).
+  Now EMASS + added to plateCells.
