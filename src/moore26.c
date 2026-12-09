@@ -126,6 +126,10 @@ static double   M26EL[48][4];   /* quaternion (w,x,y,z) per element */
 static uint8_t  M26CAY[48][48]; /* M26CAY[a][b] = a*b (2O product) */
 static uint8_t  M26INV[48];     /* group inverse                  */
 static uint8_t  M26GAUGE[12];   /* edge channel c-6 -> pi-rotation */
+static int8_t   M26ROT[48][3];  /* conjugation action: M26ROT[g][ax]
+                                 = signed image of Pauli axis ax
+                                 (x=0,y=1,z=2) under g(.)g^-1 — the
+                                 element's Clifford map as ±(ax+1) */
 static void build_frames(void){
     const double S2=0.70710678118654752,H=0.5;
     M26EL[0][0]=1;M26EL[1][0]=-1;
@@ -173,6 +177,29 @@ static void build_frames(void){
     for(int e=0;e<6;e++){
         if(M26CAY[M26GAUGE[2*e]][M26GAUGE[2*e+1]]!=0)abort();
         if(M26CAY[M26GAUGE[2*e]][M26GAUGE[2*e]]!=1)abort();}
+    /* conjugation table: P' = q P q^-1 for P in {x,y,z} — every 2O
+     * element is a Clifford (signed axis permutation) */
+    for(int a=0;a<48;a++){
+        const double *qv=M26EL[a];
+        const double qi[4]={qv[0],-qv[1],-qv[2],-qv[3]};
+        for(int ax=0;ax<3;ax++){
+            double p[4]={0,0,0,0};p[ax+1]=1;
+            double r1[4]={qv[0]*p[0]-qv[1]*p[1]-qv[2]*p[2]-qv[3]*p[3],
+                          qv[0]*p[1]+qv[1]*p[0]+qv[2]*p[3]-qv[3]*p[2],
+                          qv[0]*p[2]-qv[1]*p[3]+qv[2]*p[0]+qv[3]*p[1],
+                          qv[0]*p[3]+qv[1]*p[2]-qv[2]*p[1]+qv[3]*p[0]};
+            double r[4]={r1[0]*qi[0]-r1[1]*qi[1]-r1[2]*qi[2]-r1[3]*qi[3],
+                         r1[0]*qi[1]+r1[1]*qi[0]+r1[2]*qi[3]-r1[3]*qi[2],
+                         r1[0]*qi[2]-r1[1]*qi[3]+r1[2]*qi[0]+r1[3]*qi[1],
+                         r1[0]*qi[3]+r1[1]*qi[2]-r1[2]*qi[1]+r1[3]*qi[0]};
+            int best=-1,sgn=1;double bd=1e9;
+            for(int i=0;i<3;i++){
+                double dp=fabs(r[i+1]-1),dn=fabs(r[i+1]+1);
+                if(dp<bd){bd=dp;best=i;sgn=1;}
+                if(dn<bd){bd=dn;best=i;sgn=-1;}}
+            M26ROT[a][ax]=(int8_t)(sgn*(best+1));
+        }
+    }
 }
 
 /* AoS NodeState — one cache line per node. The SoA flat arrays of
@@ -5464,7 +5491,13 @@ void moore26_tick(void){
                 uint32_t dm=0;
                 for(int c2=0;c2<QChannels;c2++)
                     if(o->winding[c2]>dm)dm=o->winding[c2];
-                if(dm<qCommitMin){
+                /* payload gate: only descriptor-carrying parked
+                 * records evaporate — bare apparatus (gravity
+                 * anchors, load plates, calibration masses) is NOT
+                 * a corridor record and survives untouched */
+                int dz=0;
+                for(int i2=0;i2<32;i2++)if(o->desc[i2]){dz=1;break;}
+                if(dm<qCommitMin&&dz){
                     uint32_t k=o->mass>>qRestDecay;
                     if(!k)k=1;
                     if(k>grid_next[si].mass)k=grid_next[si].mass;
@@ -5476,7 +5509,12 @@ void moore26_tick(void){
                         grid_next[si].mass-=k;
                         grid_next[si].heat=
                             (uint16_t)(h2>65535?65535:h2);
-                        DESC_WIPE(&grid_next[si]);
+                        /* desc persists while mass persists — the
+                         * record is wiped only when the carrier is
+                         * fully gone (a mid-drain wipe would unlock
+                         * the payload gate and freeze the decay) */
+                        if(!grid_next[si].mass)
+                            DESC_WIPE(&grid_next[si]);
                         jrn(si,-1,85,(int32_t)k);
                         qEvents[85]++;
                     }
@@ -6847,6 +6885,65 @@ void moore26_desc_set(int x,int y,int z,int i,int v){
 int moore26_desc_get(int x,int y,int z,int i){
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=32)return 0;
     return grid_current[(z*QHeight+y)*QWidth+x].desc[i];}
+/* moore26_desc_apply_frame — the native path-holonomy vertex:
+ * conjugate the cell's desc[32] descriptor by its accumulated
+ * oddFrame 2O element. The descriptor's {Z,X} term blocks
+ * transform as an observable pair under the element's Clifford
+ * rotation: newZ = s*old[src(Z)], newX = s'*old[src(X)] where
+ * src() is the axis the rotation maps each register onto.
+ * Elements sending Z or X to +/-Y return -1 and leave the record
+ * untouched (the {Z,X}-closed format carries no Y block — the
+ * experiment picks xz-closed paths). On success oddFrame resets
+ * to +e: the holonomy is CONSUMED into the descriptor, so a
+ * second call is a no-op, not a double-rotation. Returns the
+ * applied element index, or -1 on Y-leak. */
+int moore26_desc_apply_frame(int x,int y,int z){
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return -1;
+    uint32_t si=(z*QHeight+y)*QWidth+x;
+    NodeState *n=&grid_current[si];
+    int g=n->oddFrame;
+    if(g<0||g>47)g=0;
+    int iz=M26ROT[g][2],ix=M26ROT[g][0];
+    int az=iz<0?-iz:iz,ax=ix<0?-ix:ix;
+    if(az==2||ax==2)return -1;              /* Y-leak */
+    int srcZ=az==3?0:1,srcX=ax==3?0:1;      /* 0=Z-block,1=X-block */
+    if(srcZ==0&&srcX==1&&iz>0&&ix>0){n->oddFrame=0;
+        grid_next[si].oddFrame=0;return g;} /* identity — consumed */
+    uint8_t terms[8][3];
+    int nz=n->desc[0]&15,nx=n->desc[0]>>4,nt=nz+nx;
+    if(nt>8)nt=8;
+    memcpy(terms,n->desc+8,nt*3);
+    uint8_t out[24];int nz2=0,nx2=0,oi=0;
+    for(int blk=0;blk<2;blk++){
+        int src=blk?srcX:srcZ;
+        int sgn=(blk?ix:iz)<0?-1:1;
+        int cnt=src?nx:nz,base=src?nz:0;
+        if(!blk)nz2=cnt;else nx2=cnt;
+        for(int i=0;i<cnt;i++){
+            memcpy(out+oi,terms[base+i],3);
+            if(sgn<0){
+                int am=out[oi]|((out[oi+1]&0xF)<<8);
+                am=(-am)&0xFFF;
+                out[oi]=(uint8_t)(am&0xFF);
+                out[oi+1]=(uint8_t)((out[oi+1]&0xF0)|((am>>8)&0xF));
+            }
+            oi+=3;
+        }
+    }
+    n->desc[0]=(uint8_t)(nz2|(nx2<<4));
+    memset(n->desc+8,0,24);
+    memcpy(n->desc+8,out,oi);
+    grid_next[si].desc[0]=n->desc[0];
+    memset(grid_next[si].desc+8,0,24);
+    memcpy(grid_next[si].desc+8,out,oi);
+    n->oddFrame=0;
+    grid_next[si].oddFrame=0;
+    return g;
+}
+/* read-only: the accumulated 2O frame index a cell carries */
+int moore26_odd_frame_get(int x,int y,int z){
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return 0;
+    return grid_current[(z*QHeight+y)*QWidth+x].oddFrame;}
 void moore26_rail_gate_set(int v){qRailGate=v;}
 void moore26_wear_decay_set(int v){qWearDecay=v<0?0:v>16?16:v;}
 int moore26_localtime_get(int x,int y,int z){

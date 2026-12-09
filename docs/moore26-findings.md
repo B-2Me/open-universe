@@ -2981,7 +2981,7 @@ audit asks whether they coexist: one unified preset —
 — applied AFTER each scenario's own setup (harness setters would
 mask it otherwise), in a fresh process per run so no q* state
 leaks, against a --preset=0 baseline in the SAME code path.
-Seven mini-scenarios reproduce the flagship measurements:
+Eight mini-scenarios reproduce the flagship measurements:
 
 ### Collision matrix
 
@@ -3035,10 +3035,11 @@ the geometry the waves propagate on.
   is BIT-IDENTICAL to baseline: 10 of 13 preset dials
   (restDecay, skeletonShift, momentum, modeLedger, rungShift,
   reflect, catchRecoil, frameGate, incipTTL, energyMass) cannot
-  touch a fluxV wave on committed winding at all. The only
-  observed cross-talk channel between the wave world and the
-  packet/mass world is `heat` — that is Seam A measured, not
-  asserted.
+  touch a fluxV wave on committed winding at all — and the
+  wave world can ONLY be reached through `winding` writes
+  (the vr=64 stub census above): packet/mass machinery never
+  speaks to flux/fluxV except by mutating the medium's
+  topology. That is Seam A measured, not asserted.
 
 - **The vacPol false-pass confirmed live.** Plate baseline
   press-dep=0.0 — qWavePress was silently OFF because vac_pol=0
@@ -3090,11 +3091,89 @@ the preset intact.
 
 The collisions are not uniform — they cluster exactly on the
 predicted seams. Seam A (three carriers sharing one NodeState):
-the wave world only couples to the rest through `heat`, and the
-two thermostats already fight over it. Seam B (fixture vs
-dynamics): static bare mass — the apparatus itself — is what
-the housekeeping dials eat. A unified universe needs (a) one
-thermostat authority over `heat`, and (b) fixture immunity —
-either restDecay must exempt p=0 apparatus by construction, or
-fixtures need the committed-winding commitment that everything
-else already uses to survive.
+the wave world and the packet/mass world never exchange
+quantities directly — they only collide through `winding`,
+which is overloaded as BOTH the structural record AND the
+wave-conductivity medium (every thermal packet is a potential
+topology write). Seam B (fixture vs dynamics): static bare
+mass — the apparatus itself — is what the housekeeping dials
+eat. A unified universe needs (a) a wave medium that does not
+depend on `winding >= commitMin` (live-vacuum substrate where
+structure acts as boundary/defect, not the sole conductor),
+and (b) fixture immunity — restDecay gating on payload
+(desc-bearing parked records die; bare apparatus lives).
+
+## Seam B landed — desc-gated restDecay + native oddFrame->desc[32] path holonomy (path-bell.mjs)
+
+The unified audit spec'd two fixes; this pass builds and verifies
+both in one wasm (rev unchanged — same commit):
+
+### qRestDecay gated on desc payload (the fixture fix)
+
+`moore26.c`: the rest-decay branch now requires a nonzero desc[32]
+payload before draining a parked odd cell — parked descriptor
+records evaporate; bare mass fixtures are exempt. `DESC_WIPE` moved
+to fire only at full drain (mass->0), not per drain-tick (the old
+per-tick wipe erased a desc while its mass record still lived).
+
+Verification (unified-audit, full 13-dial preset):
+- `plate`: mass 30000->30000->30000->30000 held (was decaying to
+  2276), press-dep 27.8/tick — the vac_pol=3 load cell now reads
+  against an intact fixture. COLLIDE -> PASS.
+- `anchor`: 500 held (was 500->266->143->79->45). COLLIDE -> PASS.
+- `conveyor`: desc tag INTACT 32/32 (unchanged — parked carrier
+  kept alive by stalled momentum[3]=-500 as before).
+- Control `desc-age --arm=native --epochs=3 --trials=4`:
+  liveTags=0 — parked desc records still self-clean under the
+  gate. The gate splits exactly on payload, not on decay.
+
+### M26ROT + moore26_desc_apply_frame — the native holonomy vertex
+
+`build_frames()` now computes `M26ROT[48][3]`: per-2O-element
+signed Pauli conjugation (extract the rotation part of each
+quaternion; `sgn*(best+1)` per axis). `oddFrame` accumulates
+`M26GAUGE[ch-6]` per complete edge-channel handoff (ch 6-17);
+`moore26_desc_apply_frame(x,y,z)` consumes it: the descriptor's
+{Z,X} term blocks transform as an operator pair —
+newZ = sgn(R(Z))*old[src], newX = sgn(R(X))*old[src]. Elements
+whose rotation maps Z or X onto +/-Y return -1 and leave the
+record untouched (the {Z,X}-closed format has no Y block — the
+xz-plane edges ch10-13 are the only single-hop paths that stay
+inside the subspace). oddFrame resets to +e on apply: the
+holonomy is CONSUMED into the descriptor, not re-applied.
+
+### path-bell — the setting is the walked path, S = 2.8281
+
+`script/cascade/path-bell.mjs`: Bell carriers carry desc[32]
+descriptors; the measurement setting is the geometric path each
+carrier walks on the FCC lattice — no authored angle at the bench
+(Bob's +45 anchor is authored ONCE at mint as state prep; the
+path supplies only the rotation between B0 and B1):
+
+| arm | path | oddFrame at bench | conjugation | observable |
+|---|---|---|---|---|
+| A0 | 2 x ch7 straight | -e (elem 1) | identity | Z (0 deg) |
+| A1 | 1 x ch10 xz-edge | g10 (elem 40) | Z->+X | X (90 deg) |
+| B0 | 2 x ch6 straight | -e (elem 1) | identity | (Z+X)/sqrt2 (+45) |
+| B1 | 1 x ch12 xz-edge | g12 (elem 41) | Z->-X | (Z-X)/sqrt2 (-45) |
+
+12 trials/setting: E(A0,B0)=+0.7070, E(A0,B1)=+0.7070,
+E(A1,B0)=+0.7070, E(A1,B1)=-0.7070 ->
+**S = 2.8281** (2sqrt2 truncated to the Q2.8 amplitude floor —
+identical to the desc-bell Tsirelson floor, but the settings now
+come from accumulated lattice holonomy instead of bench RY2).
+Three birth-tag collisions excluded per desc-bell convention.
+
+Spec-literal control (`--arm=b1k`): Bob's originally-spec'd 2-hop
+xy-detour [ch6,ch8] gives g6g8 = -k -> conjugation Z->+Z, X->-X —
+which PRESERVES the +45 anchor's Z-block under block-conjugation,
+i.e. a B0-equivalent arm: E(A0,B1K)=+0.7070, E(A1,B1K)=+0.7070,
+S=1.4141. The -45 setting needs R(Z)=-X — an xz-plane edge
+(ch12/13), not an xy detour. The mechanism is right; the channel
+assignment needed the correction.
+
+Harness notes: carriers on adjacent cells merge into one lump and
+drift into each other (benches were separated onto different
+z-planes); bench detectors stage on fixed meeting lanes far from
+parked mass (a stage edge-adjacent to a bench carrier re-merges
+and never flies).
