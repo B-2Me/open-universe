@@ -21,6 +21,8 @@ const ARM = arg('arm', 'vac');
 const K0 = +arg('k0', 10), K1 = +arg('k1', 20);   // corridor k: cell (6+k, 6+k+cj)
 const WDEP = +arg('w', 64);                       // committed winding depth
 const NU0 = +arg('nu', 96) | 0;
+const V0 = +arg('v', 1) | 0;                          // packet count — swarm arm: the
+                                                      // density tax (v*live)>>8 only bites v>1
 const SHOTS = +arg('shots', 1) | 0;
 const C0 = +arg('c0', 6);                         // first corridor y-x offset (even)
 const offs = Array.from({ length: SHOTS }, (_, j) => C0 + 2 * j);
@@ -56,7 +58,7 @@ if (ARM === 'wire') {
 }
 
 for (const cj of offs) {
-  q._moore26_packet_set(6, 6 + cj, TZ, 6, 1);
+  q._moore26_packet_set(6, 6 + cj, TZ, 6, V0);
   q._moore26_packet_nu_set(6, 6 + cj, TZ, 6, NU0);
 }
 const trajs = offs.map(() => []);
@@ -75,26 +77,28 @@ for (let t = 0; t < 40; t++) {
         if (p > bp && pn > 0) { bp = p; bx = x; bn = pn; bch = c; }
       }
     }
-    if (bp > 0) trajs[j].push([bx, bn, bch]);
+    if (bp > 0) trajs[j].push([bx, bn, bch, bp]);
   }
 }
-const fit = pts => {
+const fit = (pts, k) => {
   const m = pts.length; if (m < 3) return NaN;
-  const sx = pts.reduce((s, p) => s + p[0], 0) / m, sy = pts.reduce((s, p) => s + p[1], 0) / m;
+  const sx = pts.reduce((s, p) => s + p[0], 0) / m, sy = pts.reduce((s, p) => s + p[k], 0) / m;
   let num = 0, den = 0;
-  for (const p of pts) { num += (p[0] - sx) * (p[1] - sy); den += (p[0] - sx) ** 2; }
+  for (const p of pts) { num += (p[0] - sx) * (p[k] - sy); den += (p[0] - sx) ** 2; }
   return num / den;
 };
-console.log(`dedx arm=${ARM} k=[${K0},${K1}] w=${WDEP} nu0=${NU0} shots=${SHOTS} c0=${C0}`);
+console.log(`dedx arm=${ARM} k=[${K0},${K1}] w=${WDEP} nu0=${NU0} v0=${V0} shots=${SHOTS} c0=${C0}`);
 let maxX = [], exitNu = [];
 for (let j = 0; j < SHOTS; j++) {
   const tr = trajs[j];
   const cj = offs[j];
-  console.log(`  corridor c=${cj}: ${tr.map(p => `x${p[0]}:nu${p[1]}`).join(' ')}${tr.length ? '' : ' (no packet)'}`);
+  console.log(`  corridor c=${cj}: ${tr.map(p => `x${p[0]}:nu${p[1]}/v${p[3]}`).join(' ')}${tr.length ? '' : ' (no packet)'}`);
   if (tr.length) { maxX.push(tr[tr.length - 1][0]); exitNu.push(tr[tr.length - 1][1]); }
   if (tr.length > 2) {
     const inSt = tr.filter(([x]) => x >= 6 + K0 && x <= 6 + K1);
-    console.log(`    slope all=${fit(tr).toFixed(3)}  in-struct=${isNaN(fit(inSt)) ? 'n/a' : fit(inSt).toFixed(3)} nu/link`);
+    const cs = fit(inSt, 3);
+    console.log(`    slope all=${fit(tr, 1).toFixed(3)}  in-struct=${isNaN(fit(inSt, 1)) ? 'n/a' : fit(inSt, 1).toFixed(3)} nu/link` +
+      `  count: in-struct=${isNaN(cs) ? 'n/a' : cs.toFixed(2)} v/link  exit-v=${tr[tr.length - 1][3]}`);
   }
 }
 if (maxX.length)

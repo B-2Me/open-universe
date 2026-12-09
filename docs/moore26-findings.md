@@ -2704,12 +2704,21 @@ the reason is physical, not apparatus: the interior press
 saturates (-20.8,-20.7 at L=8,16) instead of growing toward
 the exterior press, because the cavity's self-set T plateaus
 below exterior T (back-computed T_in/T_ext ~ 0.76/0.93/0.87,
-tracking u_in/u_out = 0.58/0.91/0.71). The zero-crossing
-F~T(1/L-1/Lext) is therefore an ISOTHERMAL-reservoir result:
-only a uniformly pinned T lets the interior back-pressure fill
-to bulk and overtake at L>Lext. A self-thermostated cavity
-stratifies — and stratification pushes the repulsive regime
-out past the measured range.
+tracking u_in/u_out = 0.58/0.91/0.71). ATTRIBUTION CAVEAT:
+the interior cooling is not purely spontaneous stratification —
+side=in puts PA/PB inside the cavity where qWavePress debits
+fluxV+flux into momentum that JS zeroes post-tick: an
+unreturned energy sink that cools the interior below its
+self-set T (volcasimir --isotherm=0, which has NO plates,
+self-thermalized to h_in/out ~ 1.00). A pb=0 or wp=18 control
+under --isotherm=0 would split probe-drain from genuine
+stratification; both push the same direction. The
+zero-crossing F~T(1/L-1/Lext) is therefore an
+ISOTHERMAL-reservoir result: only a uniformly pinned T lets
+the interior back-pressure fill to bulk and overtake at
+L>Lext. A self-thermostated cavity stratifies — and
+stratification pushes the repulsive regime out past the
+measured range.
 **Heat conduction added (qEmBath):** committed reservoirs now
 relax heat toward committed edge-neighbors at hlap>>4 — the
 two-phase islands diffuse away (heatprobe: smooth gradient,
@@ -2736,18 +2745,37 @@ at L=16 the strip interior is 15 cells wide vs a ~7-cell
 exterior segment (m2=8 to rim 15), so the interior is the
 less-confined side. Same two-sided cavity law as the 1D wire
 — the sheet's transverse averaging just makes it symmetric.
+(The L=4 net reads +27.5 vs 65.4 raw — a ~42% deficit vs
+volcasimir --sheet=1's ~5%/L^2 pure-strain deficit: the same
+mutual plate-drain halo as the 1D side=in probes. Residual
+strip drain works AGAINST the negative flip, which makes the
+L=16 repulsive crossing stronger evidence for genuine 2D
+mode-counting, not weaker.)
 
 ## The form-factor chase (targets A.15) — the elastic channel is EMPTY
 
 Targets contract: sigma(b) curve -> Fourier map -> F(q^2)
 diffraction minima. What the apparatus actually measures:
 
-- **Elastic dσ/dΩ = 0 at every nu.** xsec --scan=ch tags each
-  probe by its channel when it clears the object plane (FCC
-  stencil gives theta bins 0/60/90/120/180deg): on the
-  radiating-band wound object at b=0, nu=17..192, 24 shots —
-  ZERO deflections; survivors all stay on the beam channel ch6.
-  Vacuum control: identical statistics, zero deflections. The
+- **Elastic dσ/dΩ = 0 at every nu — re-verified after a real
+  detector bug was found and fixed.** The first channel map had
+  a blind spot: reflect=255 mirrors declined offers onto ch7
+  (180deg backscatter, dx=-1 — moore26.c REFLECT runs BEFORE the
+  DECLINED->deflect block), while the exit tag required
+  bx>TX+1 — every dx<=0 channel (ch7/9/11/13 backward, ch14-17
+  dx=0) was dropped, so genuine backscatter would have filed as
+  'absorbed'. Fixed harness: proximity-tracked probe tag
+  (nearest in-window packet to last position — also immune to
+  the object's own line photons at nu~34) + scatCh = first
+  non-beam channel ridden after contact, ungated on x.
+  Re-measured on the dressed object, nu=34 AND nu=96, BOTH
+  decline policies (reflect=255 mirror arm, reflect=0
+  freest-deflect arm), 16 shots/b over b=0..5.66:
+  **scat=0 at every b, all 11 non-forward bins empty in all
+  four arms** — survivors exit 0deg (ch6) or interact
+  absorptively (armed=7/16 at b=0 nu=34 confirms contact
+  events register). The null is genuine across all 12
+  channels, not a detector artifact. The
   committed cloud is a WAVEGUIDE: the probe rides its own
   channel's conduit straight through the object. Same null on a
   committed tube line and on a packet beam (ffbeam: ev30=0 at
@@ -2775,18 +2803,23 @@ diffraction minima. What the apparatus actually measures:
   P_int(b) = 1 - P_past(obj)/P_past(vac) reads
   0.57 (b=0), ~0.15 (b=1.4), ~0.15 (b>=2.8, noise) — a disk
   edge at R_cap ~ 1.4 links. AND the consistency check lands:
-  _rho's committed-density F(q) first zero at q~2.7 ->
-  R_F = 3.83/2.7 ~ 1.4 — the form-factor radius and the
-  capture-disk radius AGREE, which is the same radius
-  consistency nature uses (F slope <-> capture radius). The
-  incip mode cloud does NOT extend the disk — arming happens
-  at the committed core, not the halo.
+  _rho's committed-density F(q) first zero at q~2.7 — with
+  the correct 3D transform constants (NOT the 2D disk's
+  J1 zero 3.83): a uniform sphere's first zero sits at
+  qR=4.493 -> R_F ~ 1.7, a thin shell's at qR=pi ->
+  R_F ~ 1.2 — both BRACKET R_cap ~ 1.4 (the census is a
+  4-cell core, between the two shape limits). The
+  form-factor radius and the capture-disk radius AGREE,
+  which is the same radius consistency nature uses
+  (F slope <-> capture radius). The incip mode cloud does
+  NOT extend the disk — arming happens at the committed
+  core, not the halo.
 - **Verdict for targets A.15:** the diffraction-minima arm is
   measured-NULL (no elastic channel to carry the rings), but
   the form-factor CONTRACT is closed by the radius
-  consistency: sigma(b) disk edge R_cap ~= R_F from the
-  density profile's Fourier transform, both ~1.4 links on the
-  bare wound object. Scale note: the probe's wavelength is
+  consistency: sigma(b) disk edge R_cap ~ 1.4 sits inside
+  R_F's shape bracket ~1.2-1.7 from the density profile's
+  Fourier transform, both on the bare wound object. Scale note: the probe's wavelength is
   lambda = 256/nu hops (op = nu*age mod 256), so at nu=34 the
   probe wavelength ~7.5 hops ~ 5x the core — the object IS
   deep sub-wavelength at the working nu; real diffraction
@@ -2816,13 +2849,39 @@ exempt on rails. The mass register is never consulted — bare
 material exerts zero dE/dx. c=10 probe even wrapped the torus
 and re-surfed the wire toll-free on re-entry.
 
-**Verdict (D.51):** the substrate's stopping power is the cost
-of *writing the path record*, not density — an inversion of
-Bethe-Bloch where the medium's history, not its material, sets
-energy loss. Bare mass stops nothing; real absorption needs the
-catch/arming channel (resonance-prepared absorber), not generic
-dE/dx. A worn lane is a zero-loss waveguide — radiation through
-committed structure is cheaper than through vacuum.
+**Swarm arm (v=64 quanta/packet) — the lone-vs-swarm split:**
+the mass-independence above is exact ONLY in the single-quantum
+regime. The proportional density tax is
+`decay = (v*live)>>8` quanta/hop (live = opaque-neighbor count
+of the flight node, mass+heat+winding+packets all count —
+moore26.c node_opaque). At v=1 it truncates identically to 0
+(live <= 26 < 256) — a lone quantum is opacity-BLIND by
+construction. At v=64 the same mass=200 slab bites hard:
+
+| medium (v=64) | dE/dx (nu/link) | count attrition (v/link) |
+|---|---|---|
+| virgin vacuum | -1.000 (toll is -1 pool unit; n2=floor((v*nu-1)/v)=nu-1) | ~-0.24 (drip+trail) |
+| mass slab, unpaved lane | -1.000 | **-2.0 .. -2.5** (~10x vacuum; exit-v ~31-47/64) |
+| mass slab, paved lane (w=64) | **0.000** | ~0 .. -0.6 (waveguide halvings /4) |
+
+So dense matter DOES attenuate swarms — proportionally to local
+opacity — while the SAME slab is transparent to a lone quantum.
+The paving toll is material-independent in BOTH regimes (its
+floor-division still charges nu-1/hop to a v=64 packet).
+
+**Verdict (D.51):** the substrate's stopping power splits by
+channel. The nu-loss channel (spectral redshift) is the cost
+of *writing the path record* — an inversion of Bethe-Bloch
+where the medium's history, not its material, sets energy
+loss: -1/hop on virgin lanes, 0 on worn ones, independent of
+mass at every v. The count-loss channel (particle attrition)
+is conventional: proportional to swarm size x local opacity,
+and it is the ONLY channel where mass registers — invisible
+to a lone quantum (v*live < 256 truncates to 0), ~-2.5/hop
+to a swarm in dense mass. A worn lane is a zero-loss
+waveguide in BOTH channels — radiation through committed
+structure is cheaper than through vacuum, at any beam
+intensity.
 
 ## linescheme — multi-line level scheme + cascade coincidences on ONE object (linescheme.mjs, targets B.26)
 
@@ -2832,6 +2891,10 @@ line2 photons isotropically, with a PER-CHANNEL line
     line2(c) = (mass + (winding[c]>>2)) >> 2.
 One cell hosting incip modes on channels of different windings is an
 object with several level ladders -> a genuine multi-line spectrum.
+(The populations are SEEDED directly onto incipNu via nodeOff writes —
+this is a de-excitation/level-scheme test of the cascade mechanics,
+not a beam-excitation experiment: no incoming high-nu photon pumps
+the rungs.)
 
 READOUT: emitted nu = the per-tick incipNu drop on each channel —
 immune to photon merging (same-tick born photons coalesce on shared
