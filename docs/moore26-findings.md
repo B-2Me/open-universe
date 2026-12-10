@@ -3516,6 +3516,61 @@ sphere — pairs 3+4 diagonals -> net +x. em=1, vf=1, skel x bs sweep,
   one-line conservation patch at moore26.c:3453 that should turn
   skel=3..4 into the actual sweet spot (compact + conserved E).
 
+### ball post-fix — Phase 4 underflow clamps + transport-bandwidth ceiling
+
+**Mechanism correction**: the actual u16 wrap was in **Phase 4
+(winding conduction)**, not :3453 — nothing before :3453 ever
+decrements `grid_next[si].winding` on an odd cell, so the :3453
+debit always had headroom. The trace: (1) two w=96 odd cells merge
+onto A -> A holds 192 >= qSat=128; (2) next tick A hops at skel>=3
+(sh=0 full handoff) draining grid_next[A]->0; (3) same tick Phase 4
+runs on A: guard reads `o=&grid_current[A]` (192>=128), computes
+k=(192-127)>>3=8, checks `avail=o->winding-sent=192`, and executes
+`grid_next[A].winding[2*e]-=8` on 0 -> wraps to 65528. Explains the
+whole mask pattern: skel<=2 left 7/8..1/2 of winding in grid_next
+(always >k); the single-cell carrier stayed at w=96<qSat under the
+Meissner lock; only the multi-cell ball pushed merged cells past
+saturation on the exact tick Phase 1c vacated them.
+
+**Fix landed**: every Phase 4 deduction now intersects
+`o->winding-sent` with the live staged register —
+`dav`/`sav`/`rav` (qDdShift/qBendShift/qRadShift branches) and
+`av0`/`av1` (balanced a==b branch) all clamp to
+`grid_next[si].winding[...]`, plus the defensive :3453 clamp. The
+three other winding-subtraction sites were already safe (:5974 and
+:6154 read grid_next directly; :1296 reads/writes the same object).
+
+Post-fix sweep (p=170, wO = odd-cell skeleton inside sphere / odd
+painted share; boxW = whole-grid winding ratio — v is per-10t-epoch,
+so v/tick = v/10 — the pre-fix table's "v~0.28 ~ 0.3c" row was
+really ~0.03c):
+
+  skel=0:  v=1.13  wO=0.23  boxW=0.99  E=31k    rms=8.9  SPRAY (unchanged)
+  skel=2:  v=0.90  wO=0.48  boxW=0.99  E=70k    rms=7.4  partial (unchanged)
+  skel=3:  v=0.36  wO=0.78  boxW=0.99  E=140k   rms=3.4  INTACT, conserved
+  skel=4:  v=0.37  wO=0.78  boxW=0.99  E=140k   rms=3.4  INTACT, conserved
+  skel=6:  v=0.34  wO=0.82  boxW=0.99  E=143k   rms=3.3  INTACT, conserved
+
+- **Runaway dead**: boxW=0.99-1.00 at EVERY dial and drive — the
+  ~5M mint is gone; the composite now flies with real E_rest
+  (E=m+w~159k held, not 4.7M). skel=0/2 spray regimes are
+  bit-for-bit the pre-fix failure modes — the clamps only bite
+  where a wrap would have occurred.
+- **New physical ceiling — skeleton transport bandwidth ~0.1c**:
+  raising the drive strips the skeleton while the MASS CORE stays
+  intact (m=17408 exact at every drive): p=800 -> v=0.18/tick,
+  wO->0 by t~50, E->200; p=1700 -> v=0.39/tick (nuclear-collision
+  speed!), wO->0 by t~30, E->0. The per-hop odd-cell handoff can't
+  sustain co-migration above ~0.05-0.1 cells/tick — the composite
+  arrives at collision speed as bare mass with its entire winding
+  parked in the wake. Intact-flight window: v <~0.1/tick; above it,
+  knots travel structurally naked.
+- Harness: wRet (all-cell) caps ~0.55 by construction (55/123
+  painted cells are massless even cells whose winding never hops);
+  `wO`/`boxW` columns added — wO~1 = honest co-migration, boxW~1 =
+  global conservation (Phase 6 condensation would show as boxW<1
+  with total boxE exact).
+
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
 `vac_flight` joins `applyUnifiedPreset` as the 15th dial

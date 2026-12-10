@@ -3449,6 +3449,11 @@ void moore26_tick(void){
                      * bleed rate, 0 clamps to full handoff. */
                     int sh=shift-qSkeletonShift; if(sh<0)sh=0;
                     uint32_t w2=o->winding[c]>>sh;
+                    /* defensive: o is the snapshot — the staged
+                     * register may already hold less (earlier
+                     * same-tick debit). Clamp to what's actually
+                     * there before subtracting. */
+                    if(w2>grid_next[si].winding[c])w2=grid_next[si].winding[c];
                     if(w2){
                         grid_next[si].winding[c]-=w2;
                         uint32_t d=grid_next[ni].winding[c]+w2;
@@ -5265,6 +5270,7 @@ void moore26_tick(void){
                     if(qDdShift>=1){
                         uint32_t dk=ex>>qDdShift;
                         uint32_t dav=o->winding[big]-sent[big];
+                        if(dav>grid_next[si].winding[big])dav=grid_next[si].winding[big];
                         if(dk>dav)dk=dav;
                         if(dk){
                             #pragma omp atomic
@@ -5289,6 +5295,7 @@ void moore26_tick(void){
                         if(w<=0)continue;
                         uint32_t s=(ex*(uint32_t)w)>>qBendShift;
                         uint32_t sav=o->winding[big]-sent[big];
+                        if(sav>grid_next[si].winding[big])sav=grid_next[si].winding[big];
                         if(s>sav)s=sav;
                         if(!s)continue;
                         grid_next[si].winding[t]+=s;
@@ -5299,6 +5306,7 @@ void moore26_tick(void){
                 if(qRadShift>=1){
                     uint32_t rad=ex>>qRadShift;
                     uint32_t rav=o->winding[big]-sent[big];
+                    if(rav>grid_next[si].winding[big])rav=grid_next[si].winding[big];
                     if(rad>rav)rad=rav;
                     if(rad){
                         grid_next[si].winding[big]-=rad;
@@ -5328,6 +5336,8 @@ void moore26_tick(void){
              * the deduction to what's actually staged (a uint16 wrap
              * to ~65k minted the conduction flood). */
             uint32_t av0=o->winding[2*e]-sent[2*e],av1=o->winding[2*e+1]-sent[2*e+1];
+            if(av0>grid_next[si].winding[2*e])  av0=grid_next[si].winding[2*e];
+            if(av1>grid_next[si].winding[2*e+1])av1=grid_next[si].winding[2*e+1];
             uint32_t avail=av0<av1?av0:av1;
             if(k>avail)k=avail;
             if(!k)continue;

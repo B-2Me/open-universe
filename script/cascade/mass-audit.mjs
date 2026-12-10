@@ -275,29 +275,38 @@ function ballRun(skel, bs, R, p, T) {
   const BM = +arg('bm', 256), BW = +arg('bw', 96);
   const CX = 20, CY = 32, CZ = 32;
   const massCells = [];
-  let w0 = 0;
+  let w0 = 0, w0o = 0;
   for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
     const dx = x - CX, dy = y - CY, dz = z - CZ;
     if (dx * dx + dy * dy + dz * dz > R * R) continue;
+    const odd = ((x + y + z) & 1) === 1;
     for (let e = 3; e < 9; e++) {           /* committed skeleton */
       q._moore26_winding_set(x, y, z, 2 * e, BW);
       q._moore26_winding_set(x, y, z, 2 * e + 1, BW);
       w0 += 2 * BW;
+      if (odd) w0o += 2 * BW;               /* mobile share only —
+       * even cells never hop in Phase 1c, so their winding stays
+       * parked at CX=20 and caps the all-cell wRet near ~0.55 */
     }
-    if (((x + y + z) & 1) === 1) { q._moore26_mass_set(x, y, z, BM); massCells.push([x, y, z]); }
+    if (odd) { q._moore26_mass_set(x, y, z, BM); massCells.push([x, y, z]); }
   }
   const p3 = Math.round(p / 2), p4 = p - p3;    /* net +x via diagonals */
   const survey = (cx, cy, cz) => {              /* sphere census */
     const sp = q._moore26_state_pointer(), u16 = U16();
-    let m = 0, sx = 0, sy = 0, sz = 0, r2 = 0, cells = 0, w = 0, E = 0;
+    let m = 0, sx = 0, sy = 0, sz = 0, r2 = 0, cells = 0, w = 0, wo = 0, E = 0, boxW = 0;
     for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
       const b = sp + didx(x, y, z) * nb, mm = u16[(b + OFF.mass) >> 1];
       if (mm >= 100) { m += mm; sx += mm * x; sy += mm * y; sz += mm * z; cells++; }
+      let cw = 0;
+      for (let c = 0; c < 26; c++) cw += u16[(b + OFF.winding + 2 * c) >> 1];
+      boxW += cw;                            /* whole-grid conservation
+       * check: mint/runaway shows as boxW/w0 >> 1, condensation
+       * (Phase 6 winding->mass) shows as boxW/w0 < 1 with boxE exact */
       const dx = x - cx, dy = y - cy, dz = z - cz;
       if (dx * dx + dy * dy + dz * dz <= (R + 2) * (R + 2)) {
-        let cw = 0;
-        for (let c = 0; c < 26; c++) cw += u16[(b + OFF.winding + 2 * c) >> 1];
         w += cw;
+        if ((x + y + z) & 1) wo += cw;       /* odd-cell winding inside
+         * the tracking sphere: the skeleton that actually co-migrated */
         E += mm + cw + u16[(b + OFF.heat) >> 1] + u16[(b + OFF.strainBank) >> 1];
       }
     }
@@ -306,9 +315,9 @@ function ballRun(skel, bs, R, p, T) {
         const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
         if (mm >= 100) r2 += mm * ((x - cxm) ** 2 + (y - cym) ** 2 + (z - czm) ** 2);
       }
-      return { m, cx: cxm, cells, rms: Math.sqrt(r2 / m), w, E };
+      return { m, cx: cxm, cells, rms: Math.sqrt(r2 / m), w, wo, boxW, E };
     }
-    return { m: 0, cx, cells, rms: 0, w, E };
+    return { m: 0, cx, cells, rms: 0, w, wo, boxW, E };
   };
   let cx = CX, last = null, vsum = 0, vn = 0;
   for (let t = 0; t < T; t++) {
@@ -330,13 +339,14 @@ function ballRun(skel, bs, R, p, T) {
     if ((t + 1) % 10 === 0) {
       const s = survey(cx, CY, CZ);
       if (last) { vsum += s.cx - last.cx; vn++; }
-      console.log(`    t=${t + 1} x=${s.cx.toFixed(1)} cells=${s.cells} rms=${s.rms.toFixed(1)} wRet=${(s.w / w0).toFixed(2)} E=${s.E} m=${s.m}`);
+      console.log(`    t=${t + 1} x=${s.cx.toFixed(1)} cells=${s.cells} rms=${s.rms.toFixed(1)} wRet=${(s.w / w0).toFixed(2)} wO=${(s.wo / w0o).toFixed(2)} boxW=${(s.boxW / w0).toFixed(2)} E=${s.E} m=${s.m}`);
       last = s; cx = Math.round(s.cx);
     }
   }
   const f = survey(cx, CY, CZ);
   console.log(`  skel=${skel} bs=${bs} R=${R} p=${p}: v=${(vsum / vn).toFixed(3)} ` +
-    `cells=${massCells.length}->${f.cells} wRet=${(f.w / w0).toFixed(2)} E=${f.E} rms=${f.rms.toFixed(1)}`);
+    `cells=${massCells.length}->${f.cells} wRet=${(f.w / w0).toFixed(2)} wO=${(f.wo / w0o).toFixed(2)} ` +
+    `boxW=${(f.boxW / w0).toFixed(2)} E=${f.E} rms=${f.rms.toFixed(1)}`);
 }
 function armBall() {
   const T = +arg('n', 60), P = +arg('p', 170), R = +arg('r', 3);
