@@ -1381,42 +1381,59 @@ each row is a measured/observable difference. Left column =
 what the observed phenomenology requires of any adequate
 description (not a claim about nature's internal ontology):
 
-  internal state space: continuous spinor, +-1 along ANY axis
-    vs binary Z2 chirality — BUT discreteness is not the gap
-    (finite 2O is Bell-complete, rel-link-4: exact alpha=2sin
-    law reaching Tsirelson); the gap splits into per-node
-    orientability and NodeState[N] factorizability (rel-link-8:
-    S<=2 per-site vs 2sqrt2 joint-sector)
-  rotational symmetry: unbroken to ~1e-18 (anisotropy searches)
-    vs FCC lattice preferred directions, aliases at high p
-  simultaneity: no preferred foliation observed (Lorentz tests)
-    vs global synchronous tick — preferred frame built in
-  spectra: continuous resonance masses/widths
-    vs integer ledger quanta (mass=896) — smooth only coarse
-  stochasticity: irreducibly random outcomes
-    vs rand_site deterministic hash — replay ATTENUATES
-    (S=1.603, -0.46), doesn't lift: no conspiratorial
-    setting-correlation available
-  correlation function: -cos(theta) in decay kinematics
-    vs fixed-basis perfect anti-correlation only
-  boost structure: continuous gamma, no saturation observed
-    vs c = 1 link/tick hard cap — high-gamma regime absent
-  flavor: 3 families, CKM mixing, complex delta_CP
-    vs one real asym dial — rate phenomenology only
+Reassessed post-`e9e11f6` (the original 8-row list predated
+frame-rw, desc[32]/path-bell/desc-eraser, mass-audit/qEnergyMass,
+eos-wall, vacspec-power, spectro-xsec, volcasimir/freecavity,
+qVacWave, qVacFlight, wave-optics, and wireless):
 
-The deviations share one shape: every adequate *description* of
-the observations demands continuous internal registers —
-orientable spinor axes, foliation-free simultaneity, continuous
-spectra — while the engine's are binary and integer-quantized.
-Whether nature itself carries continuous registers is exactly
-the open question this substrate probes (measured outcomes are
-always discrete clicks; continuity is a property of the
-formalism, not an observed fact — like the continuity of time).
-So the honest asymmetry is narrower: every process is present
-(pair production, arbitration, ledger, phase evolution); the
-gap is in what the engine can register, not in its laws — and
-whether that gap is fundamental or merely descriptive is what
-the ledger/emergence program is trying to find out.
+| Observational domain | What observations require | moore26 measured reality (post-e9e11f6) | Status |
+|---|---|---|---|
+| **Vacuum & wave optics** | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); static Coulomb `1/r^2` still requires a committed wire; wave/particle carriers live in *two disjoint registers* with different speeds (`~0.71` vs `sqrt2` cells/tick) | **Substantially narrowed** |
+| **Quantum vacuum (Casimir)** | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
+| **Stopping power & scattering (A.15, D.51)** | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). **Gaps:** the packet-sector elastic differential stays a pure forward delta (angular structure lives only in the wave sector); pure odd-cell mass is wave-invisible — a composite couples to the vacuum wave only through its committed-winding halo | **Packet flight + wave-sector form factor closed** |
+| **Spinors, correlations & Bell** | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[32]` + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure (`nb <= 2`). **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[32]` is `{Z,X}`-closed (no `Y` block), hits a hard 6-tag byte cliff at `nb = 5`, and runs vertex-side algebra rather than emerging from bare winding | **Split: double-cover & DH corridor work; bare NodeState[N] stays LHV (S <= 2)** |
+| **Mass, gravity & equivalence** | `m_inert = m_grav = E_rest/c^2`, `1/r^2` long-range gravity, binding-energy radiation, Compton `R*M = const` | Under `qEnergyMass=1`, active and passive `m_grav = E_rest` (`1:1`), and radiative mass defect works (`wellmax` drops `3760 -> 2362` as packets escape). **Gaps:** zero binding-energy photon during fusion (`release = 0`); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); gravity is short-range Yukawa (`lambda ~ 5-7`) or linear eikonal, not `1/r^2`; knots obey `R ~ M^{1/3}` (density-set, no Compton scaling) | **Partial; 1/r^2 & fusion defect missing** |
+| **Spectra & blackbody thermodynamics** | Multi-line level cascades, Planck spectrum, Stefan-Boltzmann `P ~ T^4`, sharp absorption lines | `linescheme` delivers multi-ladder cascades and simultaneous 3-4 photon coincidences on one cell; `qVacSpec` yields Wien-like energy-peak migration (`nu^2` mode density + Bose bunching). **Gaps:** radiated power stays `P(h) ~ h^{0.78-1.01}` (no `T^4`), `nu_peakE/h ~ 0.02-0.03` vs. `2.82`, hard `nu <= 255` ceiling, and `spectro-xsec` falsified sharp delta-absorption lines in both ground (`tv <= 512` arrested) and excited states | **Level schemes closed; blackbody ceiling** |
+| **Hadron structure & nuclear EOS** | Confined baryons/mesons, string breaking (~1.2 fm, ~0.9 GeV/fm), stiff rising hard-core `P(rho)` | `qConfineVol` gives 3-plane baryon shelter; string breaking lands untuned on light-baryon scales (`r_break = 12` links, `704-960u ~ 1.0-1.35 GeV`); `eos-wall v7` yields a cohesive self-bound drop (`rho ~ 160-260`). **Gaps:** compressed wall pressure is flat-to-declining (`0.565 -> 0.404` across `7x` compression — surface/drive-set, no stiff bulk `P(rho)` branch before parity-shedding attrition `~50%`/leg) | **Confinement strong; bulk EOS ceiling** |
+| **Weak symmetries & flavor** | Maximal P & C violation, CP violation, CPT conservation, 3 families / CKM | Contact burn realizes exact P-odd, C-odd, T-even, CP-even, CPT-even; CPV lives in the mixing channel (`qParAsym`, mirror-exact `R+(a) = R-(256-a)`). **Gaps:** one real mixing dial — no 3 generations, no complex `delta_CP` phase, no flavor eigenstates | **Discrete symmetry table closed; flavor minimal** |
+| **Lorentz invariance & proper time** | No preferred frame, continuous `gamma`, isotropic continuum to `~1e-18`, rigid boosts | Far-field wavefronts circularize (`aniso 1.39` at 6 cells -> `1.03` at 20+ cells), and `qPropTime` slows moving decay (`0.915` at `15%` hops). **Gaps:** global synchronous tick (preferred frame); `phase` runs `15-25x` *faster* under work (wrong sign); `qPropTime` is linear in hop fraction, not Lorentzian `gamma`; `c = 1` link/tick hard cap; moving lumps erode as density waves rather than rigidly translating | **Hard structural ceiling** |
+| **Stochasticity** | Irreducible outcome randomness | `rand_site` deterministic SplitMix64 hash; `'t Hooft` shared-past leaks closed in-engine (`bell-internal-switch`: `I -> 0.00004`, `S <= 2.04`) and hash replay *attenuates* Bell (`1.603`, `-0.46`) rather than lifting it | **Falsification-clean (no loophole)** |
+| **Cross-sector unification** | Single medium + single carrier family | 15-dial unified preset holds all Seam B fixtures (`plate`, `anchor`, `conveyor`, `path-bell S = 2.8281`) and cold `freecavity`. **Remaining seam:** under hot `vr = 64` + `qVacFlight=1`, drip-free packets ablate unpinned plates (`holes = 60/42/56`), and `flux/fluxV` vs. `packet[]` remain separate registers coupled only through mass/winding occupancy and `qMagInd`/`qWavePress` | **Seam A/A'/B closed; dual-carrier split remains** |
+
+### The deeper shift in verdict
+
+The old summary claimed *"every process is present; the gap is
+in what the engine can register (continuous vs. discrete), not
+in its laws."* Post-`e9e11f6`, the evidence sharpens that into
+**four genuine architectural walls** of moore26 — none of which
+are simple dial fixes:
+
+1. **Wave-particle split (`flux/fluxV` vs. `packet[]`)**: moore26
+   now has textbook wave optics *and* lossless discrete quanta,
+   but in **two separate register layers** moving at different
+   speeds (`0.681` vs. `sqrt2` cells/tick) with odd-cell mass
+   invisible to waves. Nature's photon is one carrier that both
+   interferes and clicks.
+2. **Scalar vs. gauge/vector EM**: `qVacWave` propagates three
+   independent scalar components — enough for wireless Faraday
+   induction and Snell's law, not enough for transverse Maxwell
+   polarization (`div.E = 0`) or free-space static `1/r^2`
+   Coulomb/gravity fields.
+3. **Factorized per-site storage (`NodeState[N]`)**: bare
+   registers cannot break `S <= 2` without signaling or
+   conditioning; reaching `S = 2.8281` required a side-channel
+   operator payload (`desc[32]`) whose finite byte budget caps
+   coherent depth at 6 tags.
+4. **Synchronous preferred frame & non-rigid matter**: global
+   tick foliation, linear hop-budget dilation, and density-wave
+   lump erosion rule out true Lorentz boosts and high-gamma
+   kinematics at the substrate level.
+
+That is the honest stopping boundary for moore26 at `0.1 fm/node`:
+everything reachable inside a local AoS `NodeState[N]` architecture
+has been pushed to its quantitative limit, and every remaining
+deviation maps directly onto an architectural choice rather than
+an unbuilt dial.
 
 
 ## qVacSpec power law — spectral channels bend the spectrum, not the exponent (vacspec-power.mjs)
