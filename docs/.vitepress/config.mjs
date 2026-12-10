@@ -116,6 +116,7 @@ const instrumentItems = [
 // the provenance of the current model, kept for context.
 const historyItems = [
   { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
+  { text: 'Moore26 Chirality–Bell', link: '/interference/archive/moore26-findings-chirality-bell' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Methodology', link: '/interference/archive/methodology' },
   { text: 'Open Frontier', link: '/interference/archive/frontier' },

@@ -1,0 +1,2124 @@
+---
+title: Moore26 Findings — Chirality & Bell-Corridor Campaigns
+---
+
+> **CAMPAIGN ARCHIVE** — the second concluded moore26 arcs: the
+> chirality/discrete-symmetry/domain-wall campaign (P & C violation,
+> earned-bath selection, qTransGate, Sakharov null, CPV), the
+> amplitude/Born/EPR program, clock & dilation probes, the EOS arc,
+> the Bell/desc[32] corridor program (path-bell S = 2.8281, heralded
+> swap, eraser, fluxcasimir), the carrier-lifecycle work, and the
+> transport/spectral arcs around them. The live record continues at
+> [Moore26 Findings](/moore26-findings); the first campaign
+> (transport foundations → thermal/bunching) is in
+> [Campaign Archive 1](/interference/archive/moore26-findings-legacy).
+> Kept intact for provenance; the [Constants Catalog](/moore26-constants)
+> still cites the harnesses logged below.
+
+# Moore26 Findings — Campaign Archive 2
+
+## The P-violation is found: the annihilation rule is P-x, C-x, CP-preserving
+
+Census (chiral-burn.mjs): odd-cell lump (mass=500, bondPar=+/-127/0)
+adjacent to a charged cell (q=+/-20), 6 face sides each, 60t:
+   q=+20: +127 -> 0 all sides | -127 -> 80 all sides | 0 -> 0
+   q=-20: +127 -> 80 all sides | -127 -> 0 all sides | 0 -> 0
+Burn iff sign(q)*sign(bondPar) < 0, exactly side-independent,
+charge-limited at 4x|q|.
+
+SYMMETRY GROUPING (burn is the observable; bondPar is P-odd — a
+direction tally — charge is a scalar, P-even):
+  P mirror  (+h,+d,+q -> -h,-d,+q): 0 vs 80 -> P VIOLATED, maximal
+  C mirror  (+h,+d,+q -> +h,+d,-q): 0 vs 80 -> C VIOLATED, maximal
+  CP mirror (+h,+d,+q -> -h,-d,-q): 0 vs 0  -> CP PRESERVED
+The weak-interaction pattern exactly: maximal parity and charge-
+conjugation violation with joint CP conservation.
+
+THE PHYSICAL CHAIN (all authored, all already in the engine):
+  emitters sign exhaust chargeFlight by sign(bondPar) -> conduits
+  conduct that charge as a chirality signal -> contact annihilation
+  burns lumps whose handedness disagrees. Charge does double duty
+  as the parity carrier — the substrate's weak-charge analog.
+
+EMERGENT CONSEQUENCE (predicted, unmeasured): anywhere net charge
+develops, one handedness of mass burns preferentially — an
+environmental chirality selection: a charge-biased bath is a
+chirality-biased bath (a route to matter/antimatter asymmetry).
+
+Honest flag: the selection rule is authored (designed as
+matter+antimatter contact burn); the measured part is its symmetry
+structure. Production remains exactly P-symmetric (replay, prior
+census) — the violation enters at the annihilation channel, not
+the creation channel: asymmetric universe in, asymmetric debris out.
+
+## Environmental chirality selection — the charge bias is a filter
+
+chiral-select.mjs: 6 isolated lumps (3x +h, 3x -h, mass=400, >=4
+apart — outside mutual-annihilation range) each adjacent to its own
+charged cell:
+  q=0   control        : +1200/−1200  (all survive 200t)
+  q=+20 sustained      : +1200/−0     (−h eliminated by t40)
+  q=−20 sustained      : +0/−1200     (mirror — selects +h... −h survives)
+  q=+20 finite         : +1200/−960   (reservoir-limited: 4|q| per lump)
+A sustained charge bias ELIMINATES the mismatched chirality
+completely; the mirror charge flips the survivor — the bath selects,
+the lattice itself has no preferred sign.
+
+Preliminary to this (mutual arm): opposite-bondPar lumps at range-2
+annihilate INSTANTLY (both mass=0 same tick — the dead cell still
+takes its partner). So range-2 contact is a symmetric both-die rule
+— chirality selection needs the environmental (charge) channel.
+
+THE FEEDBACK LOOP (predicted, then measured — see below): chiral
+emitters sign exhaust chargeFlight by bondPar -> conducted charge
+biases the bath -> bath burns the opposite handedness -> chirality
+imbalance amplifies toward monopoly. A candidate spontaneous-
+symmetry-breaking route to matter/antimatter asymmetry.
+
+## The loop closes: earned-bath chirality selection (chiral-feedback.mjs)
+
+Every leg now measured end-to-end. Two apparatus findings en route:
+
+1. MASS LAUNCH IS EVEN-CELL-ONLY. The launch block (~line 3180, the
+   "even launch threshold" comment is literal) sits AFTER the odd-
+   cell relay block — every odd-cell path ends in continue. An odd
+   cell needs momentum to relay (be<0 skips it entirely, ~line 2589);
+   only an even cell carrying mass>=32 + a dd>=32 winding pair
+   bleeds massFlight+chargeFlight signed by bondPar. In physical
+   terms: the crawling knot IS an even-cell launch front — the mass
+   marches conduit to conduit, signing its wake.
+
+2. DEPOSIT GEOMETRY. The signed chargeFlight lands ~6-8 cells off
+   the launch lane and pools on an anti-diagonal band (x+y=22 for a
+   y=16 row, z=16) — strength ~+25/cell near the ends, residue ~2
+   on the emitters, ~1 trailing. Selectees ON the flight plane
+   intercept the charge-bearing massFlight and park the charge on
+   their OWN register — invisible to the burn (which reads even
+   faces). Selectees must sit one step off-plane (z=15/17), seeing
+   the bath through a z-face.
+
+Census: 8 emitters (even cells, mass=6000, dd=100 pairs on ch6/7,
+bondPar by arm) + 6 selectees (3+h layer z=17, 3-h layer z=15,
+mass=60) face-adjacent to the bath band, chargeFlow=3, t=100:
+
+  A emit all +h : +h 828 (fed)   -h  81 (burned 55%)
+  B emit all -h : +h  72 (burned) -h 837 (fed)   — mirror
+  C emit 0      : +h 828          -h 837 — feed, no selection
+  D silent      : 180 / 180 baseline
+  E mixed 4+/2- : +h 317          -h 592 — DOMAIN-RESOLVED
+
+Arm E is the physical payoff: the bath is not one averaged bias —
+each emitter's deposit carries its own sign locally, and the
+selectees answer to their LOCAL domain. +(10,12,17) burned (over
+the -23 deposit of the -h emitters) while +(8,14,17) survived;
+-(9,13,15) burned while -(11,11,15)/-(13,9,15) survived. Chiral
+domains, exactly the structure matter/antimatter domains should
+show.
+
+So: emitter chirality -> locally-signed bath -> handedness
+selection of foreign matter — the first EMERGENT chirality
+phenomenon (the bath was earned, not injected; chiral-select's
+was authored). Burn capacity is reservoir-limited (4|q| spent per
+burn) — ~55% kills at these deposit strengths, not monopoly yet.
+
+## The missing link found: bondPar never reaches the launch register
+
+Follow-up audit (the honest plumbing check): bondPar writes go ONLY
+to odd cells (production endpoints, relay handoff, string-break
+minting) — even cells can never hold it naturally, so the launch's
+`o->bondPar` exhaust signature had no writer. A natural odd-cell
+knot beside a dd-conduit emits UNSIGNED exhaust (measured: qnet=0).
+The loop was open at exactly one write.
+
+Added `qTransPar` (transit soil, default 0): on a successful relay
+hop, the x-face conduit keeps the transiting lump's bondPar —
+winding records HOW MUCH crossed, bondPar records WHAT crossed
+(contested lanes: last crossing wins, same rule as wear). One
+write; the launch's existing `o->bondPar` read does the rest.
+
+Endogenous loop verified (chiral-feedback.mjs): odd knots with
+bondPar + momentum relay ONCE through the conduit row (x-face
+conduit = emitter cell), are retired at t6 (else they march the
+deposit plane and eat the flight), and the soiled conduits launch
+matter-chirality-signed exhaust:
+
+  A knots +h : conduit bp all +127 -> -h 180->117, +h 594 (fed)
+  B knots -h : conduit bp all -127 -> +h 180->111, -h 600 (fed)
+  C knots +h, tp=0 : conduit bp 0 -> 594/600 NO selection (control)
+  D silent         : conduit bp 0 -> 606/612 (baseline)
+  E knots +-+-+-   : conduit bp [+,-,+,-,+,-] exact transit record
+                     -> domain-resolved partial selection
+
+Matter chirality now propagates: knot bondPar -> conduit record ->
+signed exhaust -> earned bath -> opposite-handed burn. The
+self-amplification ingredients are all measured: a knot's transit
+soils its own lane; the lane's wake burns opposite-chirality
+foreign matter. Population imbalance -> shared bath bias ->
+minority dies preferentially -> imbalance amplifies.
+
+## Selection on a moving population: the conveyor (chiral-amplify.mjs)
+
+The last claim tested with a knot CONVEYOR — a stream of immigrant
+knots (mass=100, momentum pair3) marching +x+y through a row of
+loaded emitter conduits on the trail — (6,16),(9,19),(12,22). Two
+phases:
+
+  earn   : 6 single-handedness knots transit, soiling all gates
+           (qTransPar on); the earned signature then drives ~40-80
+           ticks of signed exhaust -> charge pools on the emitters
+           (equilibrium ~|q|~19 on (9,19,16) — conduction outflow
+           balances inflow regardless of emitter count).
+  select : qTransPar off (signatures frozen), a MIXED stream
+           (+,-,+,-,+,-) transits the persisting bath. The orbit's
+           own face cell (8,19,16) is face-adjacent to the pooled
+           charge — the stream is exposed to the bath it earned.
+
+Apparatus notes learned the hard way:
+- Knots refuse to relay past the y-boundary (ny>=QHeight) — a closed
+  orbit stalls at the edge and followers rear-end the leader (same-
+  sign merge, opposite-sign annihilate). Torus wrap does NOT apply
+  to the relay direction. Sustained populations need a conveyor +
+  retirement, not recirculation.
+- Static selectees inside the orbit's Manhattan-2 envelope are
+  removed by the stream itself before the bath can act: -h probes
+  annihilate with +h knots; +h probes are MERGE-ABSORBED — the mass
+  leaves with the knot (reads as 0, not growth).
+
+Result (mass=100 knots; burn cap 4|q|~80 vs ~93 at transit):
+
+  A bath+ / mixed : +h probes 92-96 intact; -h probe burns the pool
+                    (q 19->0 at its transit) — near-lethal
+  B bath- / mixed : -h probes 94-96 intact; +h probe 93->12 (~85%
+                    mass loss in ONE transit), pool -19->0 — mirror
+  C no bath       : all probes transit (one fed to 216 by unsigned
+                    exhaust mass)
+  D bath+ / all+  : every probe intact, pool holds 19 all run —
+                    aligned chirality feels zero pressure
+
+The endogenous loop now selects on the moving population itself:
+knot chirality -> transit soil -> signed exhaust -> earned bath ->
+~85% mass loss for a mismatched knot in a single transit. Reservoir
+honesty: the pool is single-shot — one burn decrements the face
+charge to zero (charge -= burn/4 = the whole pool), and conduction
+equilibrium caps |q|~19-27. Selection is one minority maiming per
+recharge cycle (~20-40t to rebuild), not monopoly. Amplification in
+embryo: in arm E (tp on during select) each transit re-soils the
+gate, so sustained MAJORITY traffic keeps re-earning its own sign
+while each minority transit only briefly flips it — the bath tracks
+the stream's majority, and the bath taxes the minority. The missing
+ingredient for runaway is pool depth, not mechanism.
+
+## The routing reconciliation: qTransGate — the soil IS the wall
+
+First attempt gated transit on conduit CHARGE (the bath): vacuous —
+the burn drains the very charge the gate reads (charge -= burn/4
+same tick), so the pool empties, the gate releases, and the knot
+transits and re-soils. Measured: gate arms bit-identical to ungated.
+A wall cannot be built of the fluid it restrains — charge is the
+signal register, spent by the transactions it gates.
+
+Corrected: gate on conduit bondPar — the SOIL, a record not a
+fluid. The soil writes only on a COMPLETED transit, so a refused
+lump can never overwrite it: the record protects itself. At the
+relay hop, each pressed face conduit holding bondPar that
+disagrees with the lump's refuses the crossing (denied impulse
+backs up as creep, convention of qParCore/qChargeCore; ev81 counts).
+
+Unit-verified: -knot pinned at +soil wall intact (no charge -> no
+burn -> pure segregation); +knot passes; virgin conduit neutral
+(first crossing owns the lane — nucleation); gate-off control passes.
+
+Conveyor with gate (chiral-amplify.mjs, phase-1 earns +soil on the
+whole x-face corridor, phase-2 mixed probes):
+
+  E bath+/mixed : -probes PINNED at first hop, mass intact, for the
+                  full run; +probes transit 92-96 — segregation
+                  upstream of destruction
+  F bath-/mixed : exact mirror (+probes pinned)
+  G tp=1 phase 2: identical — refused transit writes no soil, the
+                  wall defends its own record
+  C no earn     : all pass — the gate acts on EARNED soil only
+  D all+        : full permeability, bath pool undisturbed (q=19)
+
+The chirality loop short-circuits cleanly: knot bondPar -> transit
+soil -> selective permeability — the lane's history directly laws
+who crosses, no charge needed. Where a held knot DOES sit adjacent
+to bath charge, the burn still composes (stall + burn = kill at
+the wall). Register arcs now complete: winding = HOW MUCH crossed
+became law (decay tiers, dd routing); bondPar = WHAT crossed became
+law (transit gate); charge stays the transactional fluid. Domains
+segregate without annihilation flux — matching the observational
+null (no boundary-burn signature). qCreepYield leaves the erosion
+channel: accumulated wall pressure can rupture through once — a
+breach dynamic, measurable.
+
+### Wall stamina: creep-yield breach (measured)
+
+qCreepYield now composes with the gate: each refusal banks creep;
+at creep>=yield the lump ruptures through ONCE, spends the record —
+and because the transit completes, the soil stamp FIRES: the wall
+flips to the breaching chirality. Measured: yield=0 pins forever,
+yield=6 breaches after ~7 assaults and the wall records -127,
+yield=2 breaches after ~2. Domain walls have stamina, not
+absoluteness — sustained minority pressure erodes and flips them.
+The wall stamina vs minority arrival rate is now the amplification
+knob, replacing pool depth.
+
+### Provenance caveat: conduit bondPar has two writers
+
+Confirmed offers drift the node's bondPar toward incipPar
+(direction parity) at +-1/confirm (~line 4223) — saturating ~127
+confirms. Transit soil writes +-127 in one crossing. The gate reads
+either — consistent physics (the lane's handedness, however
+earned), but harnesses should know: a heavily-trafficked lane can
+form a chirality wall with NO matter-chirality cause. Same confirm
+mints the zero-sum charge dipole (~4232): +q at the confirmer,
+-q upstream — the third provenance link in the charge record.
+
+Also resolved this session: bondpar-census's pooled corr(dir*par)=0
+is NOT a regression — pooling both parent orderings cancels the
+mirror pairs exactly (81/81/81/81): the pooled 0 IS P-symmetry.
+Per-ordering replay verified directly: every production gives
+(+parent side -> -h product on -d; -parent -> +h on +d), 6/6
+deterministic.
+
+### Sustained assault: wall sign tracks the flux-weighted last transit
+
+chiral-amplify.mjs, majority-biased stream (++-++-)x2 vs earned
++corridor, tp=1, gate=1, yield arms:
+
+  Y0 (yield=0)  : 0 minority crossings, pinned at first wall —
+                  absolute segregation; majority 17/17 cross
+  Y4 (yield=4)  : minority breaches each wall (~4 stalls) AND
+                  flips it; walls flicker [127,-127,0]/[-127,127,0];
+                  flipped walls then stall the MAJORITY (+94 knots
+                  held at t140/200/240); minority crossings 4
+  Y2 (yield=2)  : same, faster flicker
+  G0 (gate off) : transit still re-soils every wall — flicker
+                  without the hold
+
+The bath pool (q~17) survives until the FIRST minority breach
+(~t140) then drains — the charge wall is a first-strike resource
+even when the soil wall is a durable one. Measured verdict on
+self-amplification: a domain holds where its side's transit FLUX
+dominates — wall sign = last transit's chirality, stability
+~ yield / assault-rate. Selection happens as boundary warfare:
+minority knots pay ~yield ticks of burn per wall crossed (when
+charged), majority transits free; the minority that wins a wall
+flips the burden onto the majority.
+
+### The discrete-symmetry table closes itself
+
+T resolves analytically — no harness needed. bondPar is
+helicity-like (a direction tally: under T both momentum and the
+tally reverse, so the record is T-EVEN); charge is a T-even
+scalar. The burn's invariant q*bp is then: P-odd, C-odd, T-even,
+CP-even, CPT-even — SELF-CONSISTENT CPT conservation, since T
+follows from CP+CPT rather than needing independent violation.
+The substrate's contact annihilation realizes the weak
+interaction's complete discrete-symmetry table at its
+CP-conserving idealization. Consequence for the program: any CP
+violation must live OUTSIDE the contact channel — in the mixing/
+oscillation slot (shared-attractor composites, the flavour ref's
+mapping) — exactly where nature keeps it.
+
+### The survivor census: a closed box, stirred
+
+chiral-gas.mjs — ~N knots (mass=200), alternating bondPar +-127,
+seeded momentum on the 6 edge pairs, in a 32^3 box. No charge
+seeded: pure matter-matter channel, no burns possible. First
+unstirred run froze at t25 (every relay hop bounds-checks ALL
+axes — no wrap — so knots stall at whichever boundary their
+momentum points at). Fix: every 15t every knot is re-aimed to a
+random edge dir — a thermal driver, positions untouched.
+
+N=48 symmetric, walls (tp=1,gate=1,yield=0) vs flat, 800t:
+
+  walls : 31/48 survive, mass frac 0.43, soil saturates ~1300
+  yield4: 39/48 survive — breaches permit mixing, less attrition
+  flat  : 36/48 survive, mass frac 0.49
+  +2/3 bias walls: +3185(25) vs -1587(11) — bias preserved ~2:1,
+          proportional attrition on both signs, no amplification
+
+### Density inverts the walls' role (the free-space result)
+
+Density sweep, sym bias, stirred, 800t (knot mortality is the
+annihilation signal; mass loss is decay+hop tolls):
+
+  N=12  walls: 10/12 survive, residual |D|/surv=0.102
+  N=12  flat : 10/12 survive, residual 0.091 — walls inert
+  N=144 walls: 62/144 survive, residual 0.073, soil=2464
+  N=144 flat : 76/144 survive, residual 0.041
+
+Free space is the encounter regulator: annihilation rate tracks
+contact rate tracks density. But the wall's function INVERTS with
+density — at N=144 the soil saturates the box (2464 cells), every
+knot pins adjacent to whatever it last met, and the gate holds
+combatants in contact instead of segregating them: MORE knot
+mortality than flat (82 vs 68 deaths). Dense+walls = a frustrated
+pin-mosaic (map: mixed +- blocks, no macroscopic domains), not
+segregation. Sparse = separation already geometric, walls
+decorative. Real segregation work needs the intermediate band —
+enough free space to separate INTO, enough population to matter.
+Matches the observation structure: nature's segregated regime is
+the vacuum-dominated one, not the dense one.
+
+### The Sakharov null, measured
+
+Residual chirality |kp-km|/survivors = 0.04-0.10 across ALL arms —
+always BELOW the 1/sqrt(N_surv) fluctuation scale (0.12-0.32).
+Nothing in the box generates bias; it can't: mutual annihilation
+consumes +- pairwise (C-symmetric channel), so it transports the
+seed fluctuation without ever manufacturing any — |D| stays ~seed
+scale while the pool drains. The substrate measures the real
+Sakharov problem: blind dynamics cannot beat sqrt(N). The ONLY
+C-odd process available is the conduit-charge burn (charge*bp
+invariant) — pure matter-matter contact is provably blind, so any
+asymmetry-generation must route through the charge register.
+
+### The charged bath — asymmetry generation through the C-odd channel
+
+chiral-gas.mjs bath arms: same sym N=48 stirred gas, plus a
+maintained charge reservoir (even cells x<16 re-seeded to q=+-20
+each tick — the thermostat/battery convention). The bath slab
+never drains (q pinned at +-143360 = slab capacity all 800t —
+reservoir beats conduction+burn).
+
+  B+ walls : D=+1685 (0.57 of survivors) — -knots 24->4 by t50
+  B+ flat  : D=+2066 (0.77) — -knots -> 2
+  B- walls : D=-1769 (0.57) — exact mirror, +knots -> 4
+  no-bath control: |D|/surv ~0.10 (fluctuation-scale)
+
+The Sakharov structure completes: matter-matter contact CANNOT
+make asymmetry (pairwise +- annihilation is C-symmetric -> seed
+fluctuation only), and the one C-odd channel CAN — charge*bp burn
+drains the mismatched chirality, sign tracks bath sign, magnitude
+3x the sqrt(N) floor. Substrate asymmetry requires a C-odd
+background, exactly as the discrete-symmetry table demands.
+
+And the outcome is nature-shaped, not total extermination: a
+MINORITY REMNANT persists indefinitely — ~4 knots / ~650 mass of
+the disfavored sign holds through t800, pinned in the uncharged
+territory behind soil walls (walls protect the pocket: the flat
+arm's remnant is smaller). Asymmetric destruction + geometric
+quarantine = segregation with a protected minority domain, no
+ongoing annihilation boundary.
+
+### Recapture gate (qParGate) — the 0nu2beta probe, mostly null
+
+recap-gate.mjs — ch6 torus ring (32 committed cells, w=64 pair
+6/7), mono-helicity train (128 packets @ nu=32, packetPar=+1),
+tagged absorber cell(s) via bondPar. Radiation parity IS just
+direction parity: every birth site sets packetPar=(ch&1)?-1:1 —
+"bare mass has no circulation to align it" — the emitter's bondPar
+never stamps its quanta; incipPar inherits the tag at arming.
+
+  single tagged absorber (8,8,16):
+    gate=0 / +127 / untagged : absW 128->158 (drinks the train)
+    gate=1 abs=-127          : absW 128 FLAT, ev82=1 decline —
+                               the vertex refuses mismatched parity
+  all-ring tagged -127:
+    gate=1 : 12 declines, ringM=+36 (decline recoil lands as real
+             mass), but the train STILL dies by t100
+    gate=0 : identical drain, no declines — tag inert
+
+Why the gate can't produce nature's streaming radiation: the
+absorption vertex has TWO channels. Confirm is parity-gateable
+(qParGate, default off — the emit/reabsorb equilibrium NEEDS the
+open vertex: line 1224 comment says so). But incipient EXPIRY dumps
+nu->heat on TTL and is parity-blind by construction — ~90% of the
+population drains there before ever reaching the gate. A declined
+offer does emit a counter-parity recoil on c^1 (refusal radiates),
+but it is a small share of the sink.
+
+Measured verdict on the 0nu2beta analog: emission carries no
+chirality tag (direction parity only), default absorption is
+ungated, and — the structural finding — radiation has a
+parity-BLIND thermalization path (incipient expiry + the vac-floor
+heat->packet re-emission mints untagged packets too). Matter
+chirality is legislative (the transit gate's soil record protects
+itself: refusal can't overwrite); radiation parity is ADVISORY —
+every radiation sink erases it. A persistent unabsorbable
+background (the neutrino signature) cannot form while any
+parity-blind sink exists.
+
+### The streaming answer: rails carry radiation forever — and shield the vertex
+
+recap-gate.mjs rail geometry — the resolution of "can tagged
+radiation stream". A w=64 ch6 ring + one w=32 detector cell:
+
+  railGate=64: the whole train relocates ch6->ch7 within ~25t —
+     qRailGate's REAL semantics (code ~3500): an arriving packet is
+     moved onto the node's deepest pair channel and SKIPS
+     negotiation entirely. On the (64,64) ring the tiebreak picks
+     the odd member. ~20/32 packets persist on ch7 for 400t —
+     LOSSLESS counter-stream (rail arrival: decay=0). THIS is the
+     substrate's radiation vacuum: a rail is a free wire.
+  railGate=0 (true off — verified via probe): no relocation, no
+     decay exemption; train dies by t100 (ev7=672 decay nu +
+     11 gate declines + 176 expiry heat).
+
+  Tagged vertex (detector): -127 -> detW 96 FLAT + decline debris
+  (+3 mass, +16 heat); matched/untagged -> +30 winding deposit.
+  The gate works — but on a rail most flux never negotiates:
+  the wire relocates it around the vertex. Streaming XOR
+  interaction — the substrate gives you one or the other.
+
+Nature-map: rail = free vacuum propagation (the neutrino's whole
+life), non-rail cell = the rare vertex. The substrate CAN hold a
+persistent radiation background, but only where the medium is a
+committed wire — radiation never just "flies through empty space";
+empty space here is dissipative (transport decay, density-scaled
++ stochastic floor). A neutrino analog needs rail transport with
+occasional non-rail interaction cells — this geometry works but
+the vertex is weak (1 decline/400t on a 1/cell train).
+
+### Discovery: string-break fires on tube-HEAD nomination
+
+w=256 ring first attempt: ringM=7592 minted mass by t25 — NOT
+fusion (nu 32+32 << qFusionWall=256). Phase-7 string-breaking: a
+>=12-node continuous tube with winding[2e]==winding[2e+1]>=qSat
+fractures, draining min(w,64)/pair/cell and minting
+(drain-128)/2 mass + chargeFlight at both endpoints (the meson
+-> q+qbar signature). A closed saturated ring has no head —
+EXCEPT my detector cell's (32,256) asymmetry made it the
+"unsaturated upstream" that nominated k=9 as head -> ~3-4
+sequential fractures until cells dropped below 128. Substrate
+hadronization, triggered by an asymmetric winding drop.
+
+### Harness hygiene: dial globals persist across init
+
+qRailGate (and every q* tuner) is a file-scope global —
+moore26_init resets the GRID, not the tuning. An arm that skips
+a setter inherits the previous arm's value: arm D "no-rail
+control" ran with railGate=64 leaked from arm A. Convention:
+set every dial explicitly every arm, including zeros.
+
+### The 0nbb null: qParFlip is structurally inert — flip writes next-buffer, gate reads current
+
+recap-flip.mjs — ring+detector, detector tagged -127 vs +parity
+train, gate on, ML on, vac=0. flip swept 0/16/64/128/255 x
+rail 64/0 (10 runs): ALL bit-identical. detW=96 flat, ev82=1,
+stream persists only under rail. Forbidden recapture rate = 0
+at every flip probability.
+
+Mechanism, located exactly: the flip (moore26.c ~3988) reads/
+writes n->incipPar — the NEXT buffer. The gate (~4180) reads
+o->incipPar — the CURRENT buffer. The decline CONSUMES the
+offer same-tick. A mismatched offer dies on its first standing
+tick; the flipped parity lands one tick too late, on a dead
+record. At untagged cells the gate doesn't consult parity at
+all, so flip is invisible there too — the dial's write side
+never meets a read side in time.
+
+Nature-map: the Majorana channel inverts helicity DURING
+PROPAGATION — the neutrino presents flipped handedness at the
+vertex because its state evolved in flight. The substrate's
+flip is vertex-local AND post-dated, acting on the one register
+the gate can't see — while flight parity ("a flying packet
+never flips") is explicitly excluded. Same conclusion as the
+streaming sector, sharper: helicity must be allowed to evolve
+during transport for a measurable 0nbb rate to exist.
+
+Counter anatomy at the detector: ~228 incipient-mints/400t
+(ev5 counts paperwork too — ML hop-ledger records are incipNu=0
+and clear silently), ~1 REAL offer reaches the confirm loop —
+the gate check is a ~0.5% event. The weak vertex is real: weak
+upstream, not at the gate.
+
+### The flight sector works: sterile wire + weak vertex + forbidden recapture in one matrix
+
+recap-flip v2 — qParFlip RELOCATED to act on packetPar in flight
+(matching its own docstring: "a quantum can invert helicity in
+flight") + new qRailSigma (per-hop probability rail flux
+negotiates at a crossed cell instead of riding sterile).
+railGate=32 < w=64 -> every ring cell is TRUE rail from t0;
+detector = tagged RAIL cell (-127) so sigma alone controls
+whether the stream presents offers there.
+
+  sigma=0  (any flip): arm=0 pg=0 detW=128 p7=32/32 at t400 —
+     PERFECTLY STERILE WIRE: the whole train rides, zero
+     negotiation, zero loss. flip=255 bit-identical to flip=0 —
+     in-flight evolution is observationally invisible without a
+     vertex. Correct phenomenology.
+  sigma=16/64 flip=0:  arm=32/107 (~sigma-linear), pg=1,
+     p7=30/26 — rare vertex events; stream attenuates into
+     untagged cells (absorption = events, not a toll).
+  sigma=64 flip=64:    identical to flip=0 — no recapture.
+  sigma=64 flip=255:   detW 128->158 (+30), pg=0 — FORBIDDEN
+     RECAPTURE: a -parity offer (flipped en route) CONFIRMED at
+     the -127 tag; the gate never even declined it (pg=0 —
+     the arriving offer was already matched).
+
+The observable bundle, measured in one matrix: persistent
+radiation background (sigma=0), vertex event rate ~ sigma,
+tag-selective declines (pg), forbidden recapture CONDITIONAL on
+in-flight evolution (rate 0 without it). Both are flight-sector
+properties — the vertex doesn't need to be strong, propagation
+needs to be free and the tag needs to evolve en route.
+
+Caveats: packetPar is per-CHANNEL — the stream flips in lockstep
+(coherent oscillation, not per-packet mixing) -> the forbidden
+rate is thresholded/collective (0 at flip<=64, fires at 255),
+not smooth-scaling. And the rail threshold is strict-mm>gate:
+cells seeded at exactly railGate are NOT rail yet — they cross
+into rail only after confirms grow the pair (the detector in v1
+absorbed once then railed itself — a self-saturating vertex).
+
+### CPV measured in the mixing channel: asymmetric helicity evolution splits CP-conjugate rates
+
+recap-cpv.mjs — qParAsym added (0-255, default 128 symmetric:
+forward flip thr = flip*asym/128, reverse = flip*(256-asym)/128).
+Beam on true-rail ring, sigma=64 tagged rail detector, flip=255.
+
+Beam helicity census (raw packetPar readback): steady-state
+-parity fraction tracks the two-state Markov prediction
+asym/256 — measured 0.000/0.332/0.500/0.668/0.997 vs
+0/0.25/0.50/0.75/1.0. Monotonic, damped toward 1/2 (the
+per-channel collective register + parity-merge pulls toward
+even). The dial IS the beam's time-averaged helicity.
+
+Forbidden recapture — the CP observable:
+
+  asym   R+ (+beam -> -127 det)   R- (-beam -> +127 det)
+   0     flat                    +30
+   64    flat                    +30
+  128    +30                     +30        <- CP-conserving point
+  192    +30                     flat
+  255    +30                     flat
+
+R+(a) = R-(256-a) EXACTLY — the rate table is mirror-complete
+under CP conjugation. Symmetric mixing equalizes conjugate
+rates; off-symmetric splitting has its direction set by which
+flip direction is favored. In this substrate CP violation lives
+where nature puts it: asymmetric EVOLUTION RATES in the mixing
+channel, not vertex rules. The vertex stays tag-selective; what
+differs is which handedness arrives.
+
+Caveat: single-seed, the vertex sees ~1 real offer/run, so the
+per-seed "rate" is binary — ensemble needed for a smooth curve.
+
+### Per-particle parity: packetPar promoted to net count — mixture semantics replace lockstep
+
+PAR_MERGE already computed net parity (sign*count + p) then
+collapsed it to sign — the register now KEEPS the net
+(-127..127). Births merge-add, transport moves the net with the
+count, census reads net directly. Backward-compatible by
+construction: every sign-reader sees sign(net) = what the old
+merge returned; the magnitude was the only thing discarded.
+
+qParFlip rewritten per-particle: expected flips/hop =
+(n+*thrF + n-*thrR)/256, each event flips ONE quantum drawn
+from the population — a birth-death walk that decoheres to the
+stationary ratio instead of swinging the whole channel as one
+sign. And the OFFER samples its helicity from the mixture
+(+ with prob n+/n): the mixture is the state, arming is the
+measurement — the no-amplitudes version of superposition ->
+collapse at a vertex.
+
+recap-cpv rerun under mixture semantics: R+(a)=R-(256-a)
+STILL mirror-exact — CPV structure survives. pg now counts
+per-offer samples (2 declines where a sampled minority
+handedness reached the vertex — impossible under lockstep).
+Residual damping toward 1/2 (minus-frac 0.84 vs Markov 1.0 at
+asym=255) is now a real substrate mixing rate — population
+dynamics + merge — measurable decoherence, not artifact.
+
+## Methodology canon — what "authoring" means in this substrate
+
+Three classes of change, all observed this campaign:
+  REPOINTER — an existing law wired to the wrong register
+     (qParFlip documented "in flight" but acted on incipPar,
+     the stale-buffer register the gate couldn't see in time).
+  COMPOSITION — a new law built from existing primitives
+     (qRailSigma = a rand_site roll gating the existing
+     negotiation path; qParAsym = direction-dependent
+     thresholds on the existing flip).
+  PROMOTION — a semantic fix: the engine already computed the
+     value then discarded it (PAR_MERGE kept sign, dropped the
+     net count it had just summed).
+
+No new interaction types have been authored. Every gap so far
+was probability structure or register semantics, not a missing
+process — the substrate had the machinery.
+
+The locality discipline (the campaign's implicit rules):
+  1. rules read own registers + stencil neighbors only — a weak
+     vertex is a local roll at the crossed cell, never an
+     attraction at distance;
+  2. stochasticity = rand_site(si,salt) only — per-site
+     deterministic hashing, no shared RNG;
+  3. new dials default-off (sigma=0 reproduces legacy bitwise);
+  4. gate an existing path rather than add a path;
+  5. every dial ships with a falsifiable signature.
+
+Where shuffling provably runs out (candidate walls):
+  - amplitudes / coherent phase (complex mixing, interference
+    cross-terms) — would need a new register class + arithmetic
+  - nonlocal correlations (entanglement-type observables) —
+    unreachable by local rules, by construction
+
+## The amplitude question — is |psi|^2 a statistical proxy here?
+
+Decompose what an amplitude DOES:
+  a. carries a phase that evolves along paths (nu*distance)
+  b. alternatives COMBINE before the outcome (a+b, not a^2+b^2)
+  c. |amplitude|^2 = ensemble outcome distribution
+
+What the substrate already HAS, mechanically:
+  a. phase in flight: nu (frequency) x packetBorn (epoch) ->
+     incipOp = nu*age mod 256 — a real per-arrival phase
+  c. ensemble distributions from per-tick rand_site rolls —
+     the substrate's native statistics
+  b is the open piece: offers currently select INDEPENDENTLY —
+     each passes/fails its own gate. The cross-term needs
+     alternatives to interact before the outcome decides.
+
+Candidate mechanical proxy already in the engine: the CELL
+carries a phase record (the Jacobi wake / phase register) —
+arrivals don't combine with each other, they combine with the
+MEDIUM's accumulated phase record. qPhaseGate already does the
+alignment test (offer phase vs site receptive window). If
+fringe statistics fall out of "arrival phase vs wake record"
+selection — the pilot-wave picture, mechanized — then amplitude
+is a statistical stand-in for phase-selective mechanics that
+already exist. TEST: two-path interferometer (split ring,
+unequal arms, sweep arm-length difference -> detection rate
+fringes in nu*dL). The honest-list claim "no amplitudes"
+should then read "no complex register — interference, if it
+exists, lives in ensemble statistics of phase-gated events."
+
+## The fringe reproduced — amplitude IS ensemble statistics here
+
+Re-ran script/cascade/fringes.mjs (the legacy two-rail-termini
+fixture: mass-512 even absorber, ch6 arm=4 hops, ch8 arm=8 hops,
+incipTtl=249, mergeGate=32, mergeMin=256, nu sweep at constant
+geometry) under the post-flight-sector engine:
+
+  nu*d%256:  32   64   96  128  160  192  224    0
+  ev50:       0   10    7    9    9    6    3    0   (~90% modulation)
+
+K-cloud readout makes the mechanics visible: nu=8 parks both
+channels (op32/op64 coexisting); nu=16-48 parks only ch8 — the
+stored cloud wins the occupancy race and ch6 declines; nu=64
+parks everything at op0. The fringe survives net-parity +
+per-offer sampling unchanged (merge gate reads phase, not parity).
+
+The lost context (why the v1-v5 interferometer failed):
+  - incipTtl=6 evaporates the reference cloud between arrivals —
+    armed=0 whenever an offer arms, gate never engages
+  - non-rail relay transport re-times arrivals stochastically —
+    op jitter ~TTL*nu smears the phase to noise. Fringe needs
+    deterministic-path delivery (committed corridors)
+  - shared-channel two-way flow self-admits; separate channels
+    converging on one absorber discriminate
+  - ev50 conflates decline species — read incipOp census for
+    phase attribution (the legacy confound note, relearned)
+
+So the amplitude question is MEASURED, not suspected: the
+standing-offer cloud is the substrate's amplitude — a phase-
+tagged candidate ensemble; merge-gate arbitration prunes it
+phase-coherently (in-phase join = constructive, anti-phase
+thermalize = destructive); the decline/join histogram vs
+nu*deltaL is the |psi|^2 observable. The complex number is the
+bookkeeper's compression; the mechanics run on registers.
+
+## Born-correlated pairs — the "looks nonlocal" measurement (epr-pair.mjs)
+
+String-break mints endpoint pairs whose registers are written in ONE
+transaction; measuring both ends gives the entanglement-looking
+correlation while the carrier stays fully inspectable:
+
+  t0: q=[+8,-8] b=[+127,-127] ms=[896,896]  — EVERY axis, EVERY head
+  D (even head): cf=[+8,-8] mf=64 — same correlation on flight quanta
+  conduit post-fracture: w~79-111 < qSat=128 — SEVERED
+
+  Cq = sign(q_h)*sign(q_t) = -1 on all 5 arms
+  Cb = sign(b_h)*sign(b_t) = -1 on all odd-head arms
+
+Attribution chain (this is the point of the exercise):
+  - Correlation written at fracture into LOCAL endpoint registers;
+    the connecting conduit is drained below saturation in the same
+    event — correlation persists on a CUT conduit => common-cause
+    carrier, not a propagated signal. Bell-trivial by construction.
+  - Two observables simultaneously anti-correlated: an observer at
+    either endpoint on either "basis" the substrate offers reads the
+    conjugate value — the singlet-look, classically explained.
+  - Even-head arm puts the same correlation on chargeFlight (moving
+    quanta): the correlation is LEDGER CONTENT; the register class
+    (static vs in-flight) is a detail.
+  - E = A bit-for-bit: deterministic, no stochastic HV — the hidden
+    variable is sitting in charge/bondPar, inspectable by any harness.
+  - t20: odd-endpoint mints evaporate (A,C,E all zeros) or re-mint
+    (B tail -16/1792 = second fracture, ev6 +2 per arm). The
+    correlation is real but the pair is not yet stable matter.
+
+The honest boundary stands: the substrate has no rotated measurement
+bases, so no local-rule correlation can exceed the classical bound —
+whatever "looks nonlocal" decomposes into common cause or extended
+object, and here we measured which.
+
+## Bell structure at 0.1fm — what observations require vs what we have
+
+What femtoscale experiments actually measure is NOT spacelike
+nonlocality (no fm experiment has ever closed that loophole —
+the loophole-free Bell tests are photonic, meter-to-km scale).
+Every femtoscale entanglement datum is timelike and statistical:
+ttbar spin correlations at the LHC (decay-product angular
+distributions), CPLEAR kaon pairs, hyperon polarization. The
+observational demand is a correlation FUNCTION, E(theta) ~ -cos
+theta in decay kinematics — sustained across rotated axes.
+
+Decomposed into mechanism, that needs three pieces:
+
+  1. A two-level internal state with continuous orientation
+     (nature: Bloch sphere). We have binary Z2 chirality
+     (bondPar +-127). BUT the angular asset exists: `phase`
+     is a 0-511 register with an explicit DOUBLE COVER — 720deg
+     periodicity is the defining spinor topology. The register
+     class is right; fracture just never writes it onto the
+     pair (it writes charge/bondPar, not a shared angle).
+  2. A projective readout (detector "setting" = orientation).
+     The merge gate already discriminates by angular distance
+     (incipOp vs standing cloud within qMergeGate window) — a
+     detector at setting theta is mechanically a parked
+     reference cloud at phase theta. The basis choice becomes
+     WRITEABLE MATTER — honest: in nature the magnet is matter
+     too. Shuffle of existing arbitration, not new mechanics.
+  3. Born-shared conjugate angle — fracture writing phi and
+     phi+256 at the endpoints. Repointer-class change.
+
+The honest bound: with independent local responses, any E(theta)
+sits inside the classical polytope (the sphere-model hidden
+variable gives linear, E = -1+2|theta|/pi). Exceeding the bound
+locally requires the first measurement's effect to reach the
+second member through a PERSISTING SHARED OBJECT — subluminal
+backaction. The current fracture severs the conduit in the same
+transaction, so nothing persists; nothing prevents a remnant
+(scar/bondDist, drained-but-live link) surviving into the
+measurement window. And every femtoscale measurement is timelike
+anyway — subluminal backaction is observationally
+indistinguishable from collapse at this scale. Whether such a
+mechanism yields -cos(theta) or an alien curve is a genuine open
+question, answerable only by running it.
+
+The gap decomposes: inheritance = repointer (cheap); readout =
+shuffle (exists); response function = THE EXPERIMENT; second
+angle (out-of-plane basis) = the first place the register
+inventory runs dry — optimal CHSH settings are coplanar so one
+circle suffices for the test.
+
+## Bell structure measured — the remnant conduit is a classical bulk wire (bell-arms.mjs)
+
+Ran it. The experiment the previous section called "THE
+EXPERIMENT" is done — six arms, one unmodified binary
+(rev=6052fa9), forced-outcome binning (eta ~ 1.0, zero dropped
+trials) closing the detection loophole.
+
+**Fixture.** Even-head saturated tube L=22, string-break ->
+two massive endpoints sharing dphi=0 exactly (unseeded). The
+drained remnant conduit stays node_live and Jacobi-relaxes
+phase at ~5-6c under qPhaseSync=1. Massive endpoints are DEAF
+(refuse all offers, 12/12 channels, qCatchGate=1) — detectors
+are remnant cells c1/c20, 19 hops apart, gated by
+qPhaseGate=64 on site.phase. Setting angles ride on packet op
+= nu*age (nu=16, age set via raw packetBorn write — exact
+after pre-wearing the ARRIVAL cell's lane, see wear-toll note
+below). Readout = credited arm: incipient>0 with
+incipOp==target on any of ~10 free FCC edge channels, first
+post-tick boundary.
+
+**Arm-by-arm verdicts** (N=200-4000/setting):
+
+| arm | carrier tested | result |
+|---|---|---|
+| 1. sync=0, jitter ON | LHV baseline (authored uniform lambda) | linear sawtooth, S=2.066 (~0.2sigma of 2.00) |
+| 2. sync=0, jitter OFF | SplitMix64 replay ('t Hooft door) | S=1.603 — replay ATTENUATES (−0.46), doesn't lift |
+| 3. sync=1, tq=2, dt=0 | spacelike remnant | exact 9/16 inclusive-gate curve, S_rot=2.000, asym=0.000 |
+| 4. sync=1, tq=0, dt=4..6 | stock-default / winding-wear | flat S=2.000, dNS=0 — lift is torque-gated, scalar wear can't beat Bell |
+| 5. sync=1, tq=2, dt sweep | timelike remnant | dt<=4 flat; dt=6: S=2.773; dt=8: **S=3.373** (+10.5sigma Bell, +4.2sigma Tsirelson), dNS=0.686 |
+| 6. midpoint interception | carrier attribution | 2-cell cut: damped (dNS 0.386->0.143); 3x3x3 slab: S=2.000, dNS=0.000 — full severance |
+
+**What it is.** A ~5-6c bulk Jacobi phase field through live
+winding — the remnant conduit — carrying an outcome-only
+binary signal (armed-offer torque pushes the wire into the
+wrap-valley ~230&255 regardless of op sign; Regime B). The
+fixed-gamma boundary quartet (48,128,176,0) blows past both
+Bell (S=3.373) and Tsirelson because it is NOT quantum — it is
+a classical hidden channel violating no-signaling by
+construction (dNS=0.686 = the flip fraction; S=2+2q exactly).
+Under uniform gamma-rotation the same wire yields the Regime-B
+tilted-sawtooth fingerprint instead of a violation: signed
++/-theta asymmetry +0.31/+0.38/+0.37 at |theta|=32/64/96,
+cusp depression E(0)=+0.75..0.81 (from +1.00), marginal drift
+dPB=+0.156, and rotated S<=2.00 (1.75-1.94 across seeds).
+Replicated identical on a second seed (asym=+0.313, dPB=+0.156).
+
+**What it is not.** Not spacelike (flat through dt=4, matching
+the 19-hop transit). Not winding-wear (Arm 4 flat — scalar
+reweighting provably can't lift S>2). Not quantum (exceeds
+Tsirelson; the curve is an alien tilted sawtooth, not
+-cos theta). Not a hash leak (Arm 2's replay channel
+attenuates). The midpoint-cut ladder — 0 attenuation, partial
+attenuation through a 1-cell radial live collar, full
+severance under a 3-cubed slab — brackets the carrier's
+cross-section exactly.
+
+**'t Hooft audit.** moore26_clear resets qTick=0, so
+rand_site(si,salt) — a SplitMix64 of site+salt+qTick — replays
+identical streams across trials unless jittered. Proven
+load-bearing: same-site/same-tick "ensembles" are literally
+the same trial. Every arm except 2 jitters
+(dx,dy,dz,dt0,settings) on an external xorshift. Arm 2's
+replay-attenuates result closes the door empirically.
+
+**Stratified-variance note.** Suite B used full-factorial
+(gamma x theta) stratified sampling, so within-cell variance
+is ~0 on the ~13 non-boundary gamma cells — the true
+SE(asym) ~ 0.09-0.13 at 2 passes, not the unstratified 0.25.
+
+**Engine findings filed alongside (post-campaign fix queue).**
+(1) Cross-buffer torque read: Phase-5 offer-torque reads
+incip count from grid_next but INU/incipBorn from
+grid_current — same-tick armed offers compute op=0 and never
+torque; only standing offers (surviving a buffer swap)
+couple. The suite's sustained-injection protocol reaches the
+intended physics around it. (2) Funded wear-toll detunes nu
+16->15 on unworn lanes (op grid shifts to 15*age); the
+exemption keys on the ARRIVAL cell's channel winding, so
+detector lanes must be pre-worn for exact settings.
+(3) Torque pulls phase TOWARD the armed op (dp=op-phi) —
+an op=0 arm is a dead zone: setting choice must carry
+nonzero op to signal.
+
+Raw telemetry: results/bell/ (per-trial JSONs + logs).
+Harnesses: script/cascade/bell-arms.mjs (Arms 1-2),
+bell-suiteA.mjs (fixed-gamma cliff + cuts), bell-suiteB.mjs
+(stratified signed-theta curve).
+
+## Internal-switch Bell arm — 't Hooft door closed in-engine (bell-internal-switch.mjs)
+
+The last open Bell arm: settings latched from inside the lattice itself,
+not injected. 256x8x8 toroidal bar; two chaotic "quasar" zones (x<16,
+x in [128,144), antipodal => min separation ~112 cells) seeded with
+independent random baths (heat/mass/phase/flux/sparse packets); source =
+22-cell ch6/7 tube at x=61, Phase-7 fracture mints the pair, remnant
+cells 1/20 are detectors; latch bit -> angle {A:0/64, B:32/224};
+op-matched incipient readout (incipOp==setting, pre-worn det lanes).
+
+Gates (all pass): replay signalLeak 0/300 exact (save/restore at latch,
+flip Bob's angle -> Alice bit-identical); bias <=3% all taps; I(i:j)
+<=0.007 at T_past=0; zero fracture misfires in ~3800 trials.
+
+Butterfly sensitivity of the latched bit (+1 heat unit at t=0, T_past=60):
+  mass 0.000 | phase 0.000 | flux 0.000 | pack 0.000 | heat 0.610
+  -> only the heat parity bit is chaotic. mass is conserved; phase is
+     Jacobi-frozen (phaseAdv=0, no self-advance); flux/pack are static
+     seeded registers. Caveat: a +1 heat bump sits below every dynamic
+     threshold (emission is h>floor), so 0-flip partly measures
+     "perturbation too weak" — a stronger poke (channel swap) would
+     test true sensitivity.
+
+Sweep results (N=500/cell, all S<=2):
+  tpast | heat I(i:j) | notes
+    0   | 0.0000      | zones independent (baseline)
+   60   | 0.0068      | peak — past cones just crossed
+  180   | 0.0037      | dilution phase
+  400   | 0.00004     | correlation forgotten
+
+The rise-and-decay curve is the measured answer: open-boundary transport
+DOES build inter-zone correlation once past cones cross (~60 ticks in
+this geometry), but it dilutes back to zero as the shared volume grows.
+I(source:i/j) never resolved above the ~0.0014 estimator floor at any
+T_past, on any tap — the source's minted pair carries no exploitable
+link to the latched settings. S<=2 held on every cell (max 2.038,
+within noise): deterministic shared origin cannot manufacture the
+structured (+,+,+,-) correlation CHSH requires.
+
+'t Hooft audit closed in-engine: correlation-through-shared-past exists
+(a real, measurable, transient effect) but is both unstructured and
+self-erasing — the substrate forgets its own shared past faster than it
+could ever leak a Bell violation.
+
+Harness caveat: a +1-heat butterfly probe sits below every dynamic
+threshold (emission is h>floor gated), so 0-flip on stable taps partly
+measures "perturbation too weak" — a channel-swap or large-delta poke
+would test true sensitivity.
+
+## The idle medium DOES something — committed structure rings (vacpol-probe/modes.mjs)
+
+Follow-up on the dead-vacuum question: the undriven vacuum is
+0/0 (no ambient modes, the casimir.mjs null), but COMMITTED
+structure is a live wave medium even with zero packets. With
+qVacPol=4 the remnant conduit carries a discrete flux/fluxV
+wave with conjugate momentum — oscillatory (a flux pulse at c1
+rings +-1600 for 100+ ticks, overshooting negative and
+swinging back), propagating ~0.25 cells/tick on the 1-D chain
+(deg=2 committed nbrs, shift=4) with ~1.6%/tick resistive
+loss, and the endpoints reflect. A seeded half-sine mode
+(sin(pi*s/20)) holds a coherent spatial profile ~20-30 ticks
+then disperses into traveling disturbances — a heavily damped
+resonator, not a sharp cavity. The medium is earned, not
+ambient: uncommitted cells freeze (deg=0 -> fluxV=0), so the
+wave exists only where winding committed the lattice. A second
+wave register (flux/fluxV) also lives on the same remnant —
+much slower than the phase Jacobi's ~6c and equally local.
+
+## The 720-spinor audit — the sheet bit does no work (code read)
+
+Register-level audit of the double-cover claim:
+
+  - phase is declared "bound-state phase 0-511 (double-cover)"
+    (moore26.c:137) but EVERY interaction masks &255: the
+    qPhaseGate acceptance check sits directly under the comment
+    "The 720 spinor register finally does work" — and drops
+    bit 8 with (o->phase&255) (moore26.c:3598); offer-torque
+    also masks ph&255 (4780).
+  - &511 appears only in the Jacobi sync wrap (dp>255 -> dp-511),
+    phaseA/phaseB, and phase_set's clamp. The wrap makes it
+    WORSE: on a 511-circle, phase 256 vs 0 gives dp=256->-255 —
+    the "upper sheet" is antipodal, not a same-state sign flip.
+    Bit 8 is just more angle on an odd-modulus ring.
+  - No gate/confirm/merge/arm discriminates sheets: +-sheets are
+    transaction-identical; bit 8 is felt only by the relaxation
+    pull. No harness performs a 2pi rotation -> sign-flip test;
+    no mechanic exists to carry one.
+  - Face channels ch0-5 are a 3-axis chirality record, not a
+    spinor: scarPar bit d = parity sign of the +d-side cell
+    (0x40 = "annihilation wrote this" tag); pair production
+    mints bondPar=+-127 pairs and the AXP table projects axis d
+    onto its 4 containing edge pairs (the acceptance cone). The
+    only pair records minted on separated products are bondPar
+    + cone geometry — Bertlmann-with-axes at the register level.
+
+Verdict: moore26's conserved currency is per-site scalars —
+every ledger entry is an independent tally at one address, and
+every legality rule is a function of the 26-neighborhood. The
+double-cover register exists but its sign does no work.
+
+Architecture caveat (do not chase the mirage): even a TRUE
+local 720 spinor per cell still locks S<=2. Two separated
+particles holding psi_A at address A and psi_B at address B
+are still a local hidden-variable model — the 4pi symmetry gap
+(single-particle spinor, Stern-Gerlach, fermionic exchange) is
+a DIFFERENT gap from Bell. A NodeState[N] array has two
+structural ceilings for Bell: per-cell storage can't express a
+non-factorizable relational invariant (sA+sB=0 is one object,
+not two pointers), and a free external main() can paint any
+joint (source, dial-A, dial-B) configuration, so a global
+sparse-ledger legality constraint is inexpressible — every
+grid state handed to a local rule is legal by construction.
+
+## Transport probe — clock is work-keyed, registers are scalar-local (path-probe.mjs)
+
+Two-path discriminator on a transported bound body (demo wound
+lump + seeded uniform phase/bondPar=+127 record, momentum-kick
+driven):
+
+  - The lump's phase clock is nearly FROZEN at rest (~0.04
+    units/tick drift) and advances ~0.25-0.38 units/tick under
+    momentum-kick load — a ~15-25x acceleration. Same family as
+    the 22x congestion dilation: the bound body's clock is
+    WORK-keyed (ages under transport work), NOT velocity-keyed,
+    and it runs FASTER under load, not slower.
+  - Phase advance does NOT track distance: 0.68 cells -> dp=22.8
+    vs 8.6 cells -> dp=15.3. It tracks injected work per tick,
+    not path length.
+  - bondPar is transport-INVARIANT: 127 -> 127 across 10+ cells
+    and a diagonal (pair-6 xz) detour — pure identity record,
+    zero path signature. Sites that lose it lose bound status.
+  - No path record, no holonomy: an out-and-back leg leaves
+    nothing beyond the work cost. Registers are endpoint/
+    activity-determined — scalar-local at the register level.
+    The 720/sheet question gets no transport hook: a sheet
+    register could only ever be an authored site register here.
+
+## Glide probe — uniform drift is FREE, the clock is a work-odometer (glide-probe.mjs)
+
+One kick, then 300 unpowered ticks. The lump's phase clock:
++0.75/tick during the kick window (still moving, disp 0.51),
++0.16/tick during deceleration (tracking the STOPPING work),
+then back to the +-0.03/tick stationary floor through 200
+ticks of true coast (disp ~0).  Late +-0.3-0.4 blips occur at
+ZERO displacement — internal churn, not motion.
+
+Verdict: the phase register is not a moving body's clock —
+it is an odometer of work done ON the body.  Uniform motion
+costs nothing; only acceleration/transaction events advance
+it (and advance it FASTER, not slower — opposite sign to
+Lorentz dilation).  A velocity-keyed proper time needs a new
+mechanism entirely; moore26 has no channel for it.
+
+## Prop-time lever — hops DO tax the internal clock (proptime-dilation.mjs)
+
+The glide-probe's missing mechanism already existed, unmeasured:
+`qPropTime` marks both cells of a mass hop `spent`, and the next
+tick's internal decay (evap) is skipped — a literal hop-vs-cycle
+budget, the binary version of rel-link-1's `rate ~ B − h·hop_rate`
+tick-budget.  Single bare-mass cell (m=5000, evapShift=2 → ~1
+loss/tick saturated) under saturated momentum:
+
+  propTime=0: still=kicked loss (200 vs 200 — flag off, control arm)
+  propTime=1: kicked/still decay = 0.915 at 15% hop fraction
+              (naive prediction 0.85 — hops front-loaded as
+              momentum drains)
+  lump arm:   per-cell hop fraction ~3% -> dilation ~1 (null at
+              lump scale — the lever needs hop fraction ~1)
+
+Verdict: the authored hop-tax works as declared — a moving body's
+internal processes measurably slow, LINEAR in hop fraction, not
+Lorentzian.  First dilation with the right sign (slower under
+motion, vs phase's faster-under-work); still authored, still no
+velocity-derived gamma — a hop counter debit, not a boost law.
+
+## Clock shear — the dilation lives in a forward gradient, and the "object" is a wave (clock-shear.mjs)
+
+Spatially-resolved per-cell `spent` census on a wound R=3 lump
+(123 cells, m=256, w=96 on e=3..5) under the thrust-probe kick
+(momentum[3] — the (1,1,0) diagonal channel — on a 3^3 core,
+p=3200/400, threshold 255).  Binned by d=x+y offset from the
+instantaneous mass centroid, propTime=1, 40 meas ticks:
+
+  trailing body (dx -6..-2): spent/pop ~0.10-0.15
+  center       (dx -1..+1): ~0.20-0.24
+  leading edge (dx +2,+3):  ~0.28-0.35
+  vanguard     (dx +4..+17): ~0.5-1.0 (transient occupation —
+             sites host mass only while a hop-wave passes)
+
+The shear exists: leading-edge cells spend 2-3x more ticks than
+trailing cells.  But the deeper datum is WHY the gradient is
+mild inside the body — the lump does not rigidly translate.
+Mass centroid moved d~0.1 cells in 40t while a forward spray
+erodes +diag: "object in motion" on this substrate is a
+density wave passing through standing cells, every cell the
+wave touches paying the spend.  Interior cells DO spend
+(10-22%) — the debit is a per-cell ledger with a forward
+profile, not a skin-tax with a free-riding core.
+
+Decay consequence (bare lump, same geometry, confine=1/
+evapShift=2, propTime A/B): body-region decays 159 (propTime=1)
+vs 163 (propTime=0) — ~2.5% suppression matching the measured
+hop fractions (~230 body spent-ticks x ~5% draw skip).  The
+spatial signature is real but weak: per-cell hop fraction in a
+"crawling" lump caps at ~0.35, so the shear is measurable in
+the register but small in the readout — the lump null was a
+hop-fraction statement, now spatially resolved.
+
+Apparatus notes: a kick-ALL protocol (p on every lump cell)
+does not produce a faster object — it SPRAYS: every cell
+hopping at p/m~1 dissolves the body into an ~80-cell diagonal
+wake, centroid pinned mid-trail.  Coherent impulse and rigid
+transport are both absent; momentum-bearing waves are the only
+translation the matter lattice has.
+
+## EOS protocol null — momentum crush disrupts, does not compress (eos-sweep.mjs)
+
+Attempted P(rho) via staged isotropic momentum kicks on a wound
+ball (6 face-pair dirs, surface cells kicked inward, qPackPress=8).
+Result: the lump SPLASHES — mass 8448->3470 ejects, volume
+33->144 grows, rho collapses 256->24 instead of rising, and the
+wreckage sits in splash/accretion steady state (identical stages
+3-4).  Banked strain fires hard (sSum ~280k) but sMax saturates
+int16 at 32768 — a flat ceiling wall, not a stiffening curve:
+exactly the deadlock-masquerading-as-polytrope trap.  Peak ~
+plateau under continuous crush (no transient/plateau split).
+
+Verdict: kicks are a disruption drive, not a quasi-static
+compression.  The correct EOS apparatus is CONFINEMENT — the
+eikonal well / qAttract channel pulls mass inward slowly enough
+to bank strain against a potential, not splash it.  P(rho) needs
+a well, not a hammer.
+
+## Well-confined EOS — free mass has NO density lever (eos-well.mjs)
+
+Eikonal well (qWellMode=1, hop=512) + qWellPush=12 + qAttract=128
++ qCore=3000, free-mass shell feeding a packed core, anchor mass
+stepped 512->4096 then zeroed (unload leg):
+
+  - rho is FLAT ~27-28 across all well depths in BOTH arms
+    (pp=0 and pp=8) AND after anchor removal.  A potential
+    well cannot compress free mass: diffuse-mass density is
+    set by hop-slot transport equilibrium, not confinement.
+    P(rho) for free mass is degenerate — there is no rho lever.
+  - Strain responds to WELL DEPTH, not density (pp=8):
+    sMean 801->2475->3750->4849 across 512->4096 (sublinear
+    ~x6 for x8), sMax hits the int16 rail at depth 4096
+    (pinned=1).  What the apparatus actually measures is
+    P(confining-potential) at fixed rho — refused-share work
+    scales with the well, not with packing.
+  - Banking is HYSTERETIC on unload: sSum ROSE 3.47M->4.94M
+    after the anchor was zeroed (the mass_set itself was a
+    giant refused-handoff event).  fluxV accumulates and does
+    not drain elastically on 200t — one-way strain memory,
+    not an elastic EOS on these timescales.
+  - pp=0 control: strain identically 0 — banking is the knob,
+    not the well.
+
+Dense matter lives on COMMITTED structure (wound seeds ran
+rho=256/site vs this cloud's ~28) — a real P(rho) EOS needs
+a packed committed core against an incompressible wall, not a
+potential over ballistic free mass.
+
+## Wall-confined EOS — committed handed core is SELF-BOUND (eos-wall.mjs)
+
+Built the §3.4 apparatus: packed handed core (m=256/site,
+bondPar=+1, wound lanes) inside a committed wall on a 64^3 box.
+The wall search was itself a measurement:
+
+  - WINDING-FATIGUE WALL (qWallStall+qWallPress) LEAKS: the stall
+    checks only the x-corner conduit of each hop, so mass lands on
+    wall cells via in-plane edge hops and exits through the
+    unsaturated outer corner — a sediment trap, not a seal (934k
+    of 1.26M piled ON the wall shell, ~100k beyond it).
+  - BONDPAR DOMAIN WALL (qTransGate=1, -1 soil shell) SEALS: every
+    hop presses ALL nonzero-component faces of its channel vector,
+    so any landing on the shell presses a disagreeing face —
+    zero leak, exact conservation, provable coverage of all 13
+    hop directions.  But it is a CHIRAL MEMBRANE: it confines only
+    lumps whose parity disagrees with the soil.  The scar->pair
+    production cycle mints -1 mass inside the +1 core and it walks
+    straight through the -1 wall (agreeing parity) — a steady
+    antimatter flux of ~160-190 mass/tick, drained and counted
+    moat-side.  Unhanded control pours through at ~4k/tick.
+  - The wall needs MAINTENANCE: a +1 massFlight landing on a wall
+    cell stamps its soil +1 and opens a door — the fixture
+    re-soils bondPar=-1 on the shell every tick.
+
+Physics results (compressible arm, parCore=0):
+
+  - The packed handed core is COHESIVE: under isotropic jitter it
+    self-coarsens into a compact blob (mMax ~8-15k, occupied-cell
+    density ~158-176 vs the 256 seed) that phase-separates from
+    vacuum and does NOT wet the walls — ev81 wall denials ~4/tick
+    and creep 0 at any J in {64,128,256}.  A liquid drop, not a
+    gas: confinement exerts no measurable pressure in the
+    self-bound regime — the P(rho) question only exists under
+    forced compression.
+  - Compression ladder (wall re-soiled 1 layer in per stage,
+    claimed mass redistributed): ev81 denials 4.5 -> 48.8 -> 42.9
+    /tick across h=8->6->4 as rho_geo 95->133->284 and occupied-cell
+    rho 158->257->553, mMax pinning the 65535 cap at h<=6.  The
+    denial rate SATURATES ~45-50/tick — bounded by the contact
+    surface, not the volume — once the u16 cap engages.  That is
+    the degeneracy regime the paper asked about: P>0 only when
+    relays are refused by full destinations.
+  - parCore=1 rigid control: frozen jam — interior creep 172728
+    (every hop refused, push history everywhere) but ev81/t=0.0:
+    the solid bears stress internally and never reaches the wall.
+    Mass conservation also best here (1.01M retained — the
+    burn/mint cycle slows when lumps can't move).
+  - Confound for quantitative work: the annihilation->scar->pair
+    cycle burns the +1 sample (~40-60% mass loss per leg) while
+    the -1 half drains; rho coordinates drift mid-leg.
+
+v7 refinement (constant-mass ladder, corrected drive): three
+fixture bugs were isolating the wrong physics — (a) jitter was
+injected on EVEN cells while momentum hoppers are ODD (9x denial
+rate difference: 226/t vs 26/t); (b) odd-parity wall cells painted
+-1 were an antimatter IGNITION site (Phase-1c contact burn +
+scar->pair replay) — the transGate seal only reads even-parity
+faces, so the correct wall is even-only soil plus a mass/charge
+drain; (c) the compression refilled neutral soil with unhanded
+mass that poured straight through the membrane.  With all three
+fixed and a per-stage mass top-up holding each leg's start at
+~623k:
+
+  - Stage-start density genuinely compresses rho_geo 127 -> 855
+    (h=8->4); normalized pressure P=F/A_odd is FLAT-TO-DECLINING:
+    0.565 / 0.557 / 0.541 / 0.497 / 0.404 denials/tick/site.
+    Total wall force tracks wall AREA (~0.4-0.6 denials per
+    contacting site per tick at J=64), not bulk density — and it
+    does scale with the drive (F ~ J^0.4, the thermal branch).
+  - mMax peaks at 13.8k — the u16 cap is NEVER reached under
+    isotropic agitation: the earlier "cap-pinned degeneracy
+    regime" (v4, mMax=65535) was the scan-order packing artifact
+    of the redistribution, not a real contact state.  The rising
+    P(rho) branch past equilibrium density may exist but requires
+    cap-engaged contact — unreachable before attrition eats the
+    sample.
+  - Dominant mass-loss channel is PARITY-SHEDDING, not burn:
+    agitation empties interior cells -> the engine clears their
+    bondPar -> mass re-landing on neutral soil is unhanded and
+    walks through the -1 membrane (drn0 ~500-1000/t vs drn-
+    ~300-550/t).  The membrane cannot confine mass that loses its
+    chirality; sustained drive progressively de-hands the sample.
+
+Verdict: a packed committed handed core has a COHESIVE equation of
+state — self-bound at ~160-260/occupied-cell, zero wall pressure
+until forced contact, and under drive the wall pressure is a
+SURFACE/DRIVE property: ~0.5 denials/tick per contacting boundary
+site, J-scaled, bulk-density-blind.  A self-bound liquid drop
+presses only through its skin.  The eos-sweep's "pack a committed
+core against a hard committed wall" is realizable exactly this
+way — a maintained chiral membrane + drain moat — and it also
+hands us an antimatter-flux meter for free.
+
+## Setting-source coupling — the remnant latch lifts S to 3.73, and it is ALL conditioning (bell-remnant-switch.mjs)
+
+Forked bell-internal-switch into a physical-coupling ladder:
+instead of latching detector settings off a sub-threshold
+chaotic tap, the settings climb a ladder of lattice-borne
+records — and a new exact-ensemble mode (`--mode=ens`) replaced
+the inherited outcome channel after discovering it was
+saturated by construction.
+
+Apparatus findings (three, each load-bearing):
+
+  - The inherited burst/readDet outcome channel is SATURATED:
+    arm_burst injects packets whose armed ops match the queried
+    op by construction, so A*B = +1 on every trial, every E cell
+    = +1.000 exactly, S = 2 regardless of settings.  The old
+    "S <= 2.038" was this saturation, not a measured bound — no
+    coupling mechanism could move it.
+  - The painted 22-cell tube remnant is PERSISTENT, not
+    transient: 14 live cells, mass 640, stable >=120 ticks — the
+    string-break mints two product lumps (x~68-71 / x~76-78)
+    that contract around the fracture gap.  (An earlier
+    all-zero census was a raw-read bug — NodeState reads need
+    state_pointer+si*NSZ+off, not heap offset 0.)
+  - The remnant's varying DOF at the fixed detector cells is
+    ONE scalar per wing (painted-pair winding); incipient field
+    empty; side-channel deposits zero.  But the WING AGGREGATES
+    of the two product lumps carry a real joint record: mass
+    corr(A,B)=0.73, lump spread corr=0.76, cell count corr=0.53
+    — the fracture's mass-split is the shared past.
+
+Instrument: outcome = median-split sign of a wing feature
+(m, n, w, mx, sp — mass, cell count, winding, max-cell mass,
+spread); settings select WHICH feature each wing reads.  Exact
+ensemble over N=2000 stochastic-paint fractures (tsettle=20).
+
+Measured ladder (same lambda-ensemble, all audits):
+
+  uniform-setting LHV orbit:  S_max = 1.842  (the remnant's
+    joint record does not even saturate the classical bound)
+  rand latch (external dial): S = 1.860   I(i:j)=0.000  dep=0.03
+  carrier latch (src winding bits): 1.749  I(i:j)=0.000 dep=0.04
+  remnant latch (A.sp x B.sp):  S = 2.374   I(i:j)=0.322
+    I(latch:lambda)=0.67/0.99  dep=0.844
+  remnant2 latch (A.m x B.n):   S = 2.364   I(i:j)=0.437  dep=1.07
+  full scan (25 latch pairs x 400 obs quadruples, cells>=30):
+    S_max = 3.732  at latch=(A.m,B.mx), obs=[m,mx | mx,sp]
+
+The lift mechanism is attribution-clean: conditioned
+subensembles diverge (E("0,1") collapses 0.94 -> 0.55 because
+that cell's latch selects a decorrelated lambda-class), while
+I(src:settings)=0 on every external arm.  Nothing signals —
+outcomes are functions of lambda only; the S-lift IS the
+measurement-dependence channel (Hall-style: S <= 2+4*dep,
+dep~0.8-1.1 observed).  A near-algebraic S=3.73 is reachable by
+latching settings from the pair's own registers — the
+superdeterminism mechanism built out of substrate parts, not a
+bound violation: the uniform-setting orbit (the honest Bell
+number) stays <=1.84.
+
+Counterfeit audit (Tsirelson-signature scan over the same 6000
+configs): a conditioned dataset would have to fool the standard
+dashboard — S~2.828 AND all |E|~0.707 AND P(a,b)~0.25 flat AND
+I(i:j)~0 AND flat marginals.  ZERO of 6000 configs passes.
+Closest approaches sit at S~3.14 with flat settings (I(i:j)
+=0.001, dep=0.22) but broken cells (-1.00/0.77/0.70/0.66);
+configs that keep the setting stream flat cannot lift S at all
+(max S with I(i:j)<0.02 AND dep<0.15: none exist — every
+conditioned latch pair leaves P(a,b) nonuniform).  Conditioning
+can fake A violation (S up to 3.73) but never THE quantum
+signature — every counterfeit leaks into at least one pairwise
+audit: settings correlation, cell imbalance, or marginals.
+The S-scalar can lie; the four-cell structure cannot.
+
+Covariant arm (mode=dir): outcome = sign(w_vec . axis) on the
+wing winding vectors (which DO carry a shared direction — y,z
+components correlate 0.62-0.65 across wings; momentum vectors
+are zero), settings = the 13 FCC directions.  The measured
+angle law E(theta) is real: +0.90 at 0deg -> +0.33 at 45deg ->
+-0.41 at 90deg -> -0.98 at 135deg (roughly cos(1.2*theta),
+steeper than a projection law — and E(45deg)=0.33, NOT 0.707:
+the face-vs-edge 1/sqrt(2) conjecture is falsified here).
+Axis-setting orbit saturates S=2.0000.  Then the sharpest
+result of the campaign: covariant conditioning restores cell
+balance (all |E| ~ 0.95-1.00 — the symmetry the median splits
+lacked) but collapses the lift to max S=2.010.  The asymmetry
+WAS the mechanism — skewed scalar functions pump S; impose
+rotational fairness and conditioning loses all leverage.  The
+fingerprint and the violation are the same physics: no
+asymmetric latch, no violation.  0/24336 covariant configs pass
+the counterfeit audit — the strongest version of the null.
+
+Broadcast arm (mode=cast, transport verdict): the only remaining
+route to an audit-proof counterfeit is a HIDDEN broadcast of
+shared bits to both wings (the s1,s2,s3 PR-box decomposition —
+flat settings, flat marginals, S up to 4).  moore26 cannot
+instantiate it: free packets are 1-hop offers (arrive -> bind as
+incipient or decline into heat; the phase gate op=nu*age within
+64 of site.phase clips range further), winding lanes absorb
+launched packets and emit only sporadic ambient incipients, and
+the one proven long-range carrier — the conduit phase stamp —
+already fingerprints itself (dNS=0.686, dt-arrival-gated, ~1-bit
+stamps).  Root cause is the conservation ledger itself: every
+hop is booked as TXN_WORK, so transport cannot be invisible.
+Campaign map closes: LHV <=2.04 | remnant-conditioned <=3.73
+(setting-stream tell) | covariant <=2.01 | conduit broadcast
+<=3.37 (marginal+timetable tell) | hidden broadcast
+unrealizable — every correlation-lifting mechanism this
+substrate supports is visible in exactly the audit designed to
+catch it.
+
+
+## qVacSpec power law — spectral channels bend the spectrum, not the exponent (vacspec-power.mjs)
+
+Stiff-thermostat bath (uniform H re-seeded every 4t, floor=128
+rate=8) at H = {256..8192}, measuring minted-nu flux (ev51/tick),
+mint rate (ev10/tick), and the in-flight nu histogram.  All four
+arms hold mint rate pinned at 255.2/tick — P(h) tracks nu_emit
+verbatim, so the power law is entirely the emitted-quantum
+envelope:
+
+  spec=0  (point map nu=h>>3):  alpha=1.01 — exactly P ~ h
+    below the h=2040 ceiling; frac255 10%->30% and P saturates
+    ~65081 flat once the u8 register clamps (Pattern-1 wall,
+    quantified not assumed).
+  spec=15 (derived floor walk, mean nu=h/floor): alpha=0.78 —
+    SUB-LINEAR.  nu_emit grows 2.99->46 over the same 32x h.
+  spec=47 (+bit5, sum-of-3-walks nu^2 mode density): alpha=0.84,
+    nu_emit to 130.6.  Count-peak pinned at nu=1 (geometric
+    majority) but the ENERGY peak nu.P(nu) migrates 5->255 —
+    the Wien-analog structure: a peaked spectrum whose maximum
+    moves with temperature.
+  spec=63 (+bit4 (1+n) Bose bunching): alpha=0.85 — bunching
+    redistributes the mode occupation but does not bend the
+    exponent (stimulated joins recycle existing nu).
+
+Wien ratios nu_peakE/h ~= 0.02-0.03 under the mode-density arms
+(vs nature's 2.82 — off by two orders, expected: h is a heat
+ledger register, not a thermodynamic T).  Verdict: the qVacSpec
+channels generate the right SPECTRAL SHAPES (nu^2 peak,
+stimulated joining) but the power law stays sub-linear-unity —
+no Stefan-Boltzmann regime anywhere; the blackbody gap
+characterized precisely.
+
+
+## sigma(nu,b) — regime-dependent scattering: frozen ground state vs reactive excited state (spectro-xsec.mjs)
+
+xsec.mjs's P_int|arr=1.00 flat at b=0 saturated the geometric
+channel; this pass sweeps nu with a tagged probe + vacuum
+blank.  The tag is packetGen=255 (causal depth propagates as
+max() through hops/merges; ambient photons sit shallow — probe
+and self-emission separate cleanly even AT the emission line;
+packetBorn fails, the engine restamps it to qTick in transit).
+
+REGIME 1 — ground-state object (3 pairs {160,240,320},
+settle=45 -> tv=509 <= 512 ARRESTED): nu={22..46 step2,80,150}
+at b={0,1.41,2.83,4.24}.  Blank-corrected b=0 excess:
+
+  nu:   22   24   26   28   30   32   34   36   38   40   42   44   46   80  150
+  dP:  .00  .25  .33 -.14 -.03  .61  .67 -.16  .04 -.23 -.36  .07  .04  .83  .27
+
+  * Two-bin shoulder {32,34} at +0.61/+0.67 vs +-0.3 blank
+    noise — broad geometric bump bracketing the ~34 line, not
+    a delta peak.
+  * nu=80 exceeds the line (+0.83): capture is ENERGY-
+    dependent.  dHeat scales with nu (+24/+29 vs ~5 at the
+    line); "absorption" is probe thermalization.
+  * Grazing lanes show no nu structure — the bump is head-on
+    only (cell overlap, not mode overlap).
+  * pump=0 == pump=1 row-for-row — TRIVIALLY: at tv<=512 the
+    ground-state floor (site_unwind early-return) arrests all
+    unwind, so the "decaying" arm was already frozen.  Drift-
+    insensitivity is an arrest artifact, not a result.
+  * ev17=0 all cells — STRUCTURALLY forbidden at tv<=512 (stim
+    needs a live unwind path), so ground-state stim can't
+    fire regardless of probe nu.
+  * dm=0, dw=0 — arrested structure can't exchange either.
+
+REGIME 2 — excited object (--excited: 6 pairs @128 -> tv=764->
+738 STAYS above the floor, spec_mem=255 arms the heard-line
+incipient path; emission line migrates to geo_gap=50):
+nu={38..62 step2,80,150} at b={0,1.41}, 16 shots/cell, PLUS a
+no-probe control (same rePin + tick schedule, zero probe —
+280 shots, the Pattern-3 baseline the first pass lacked):
+
+  * dm ~= -2 and dw ~= -23 per shot looked probe-driven —
+    the no-probe control reads dm ~= -1.8, dw ~= -19: the
+    "reactivity" is the target's own spontaneous unwind.
+    Probe-specific structure excess is only dm ~-0.3,
+    dw ~-3, small vs the background.
+  * ev17 = 0 in all 280 NO-PROBE shots vs 6/240 probe shots —
+    the stimulated clones are GENUINELY probe-driven
+    (P ~= 0.001 under the spontaneous-rate null), at grazing
+    incidence (b=1.41) only: stim=1 at nu={44,48,52,80},
+    stim=2 at nu=58 — a near-line band geo_gap +/-8, not the
+    strict delta resonance.mjs's isolated geometry implied;
+    the offer lands on surface cells whose local gap spreads
+    around the center value.
+  * Shatter events (S at nu={42..62}) sit within the
+    background shower fluctuation — real events, but not
+    probe-energy-distinguishable at this census precision.
+  * Still no delta in P_int at nu=50 (0.08-0.70 scatter at
+    16 shots) — no clean mode-resonance in EITHER regime;
+    the line selects where stim lands, not whether the
+    probe interacts.
+
+Verdict: ground state = geometric capture + thermalization
+(arrested registers); excited state = spontaneous unwind
+background PLUS a real probe-driven stim channel that fires
+only at grazing incidence on near-line frequencies.  The
+sharp delta-resonance at geo_gap is falsified in both
+regimes; the verified physics is a band-broadened
+stimulated-capture window, not a mode-locked absorption
+line.
+
+Harness traps recorded in the file header: moore26_init floors
+dims to pow2 (N=24 silently ran 16^3 — guard added), and
+mass/winding/heat are u16 registers (u8 heap reads silently
+read garbage — use the getters).  vacspec-power.mjs carried
+the same floor bug; re-run clean at 16^3 produced identical
+numbers, so its committed table stands.
+
+## The 2O frame channel — path memory arbitrates the merge (frame-rw.mjs)
+
+The substrate's missing fermion ingredient is not parity (dead since
+the parity-arm audit) but the *non-abelian path sheet*: a packet's
+record of WHICH WAY it turned, compressed into the 48-element binary
+octahedral group 2O — a discrete grid on S^3, the double cover of
+the rotation group. Mechanism (default-off `qFrameGate`, 24B/node):
+
+* `packetFrame[12]`/`incipFrame[12]` — one byte per edge channel.
+  Every edge hop right-multiplies the register by that edge's
+  pi-rotation (M26_GAUGE built procedurally from QChannelVec,
+  asserted `g_c * g_{c^1} = +e`, `g_c^2 = -e` at init). Out-and-back
+  = +e; order-swap of two edges = conjugate sheet.
+* Arming freezes `packetFrame -> incipFrame` — the standing offer's
+  sheet. The merge gate computes `dF = ref^-1 * in` vs every
+  standing edge incipient and declines ONLY when every compared
+  incipient sits on the conjugate sheet (`dF == -e`, index 1):
+  a double-cover gate, not an exact-match gate — a rotated history
+  (`dF` any other element) is a turned offer, not a cancelled one,
+  and admits. (First cut got this wrong: `dF==0` admission made it
+  an exact-equality gate declining 47/48 elements — caught by the
+  Arm C discriminator below.)
+
+CERT (Rauch-Werner, equal lengths/ages/nu — isolates sheet from
+op): absorber mass512 at (2,0,0)/(4,0,0), rails pre-worn,
+qMergeGate=32 LIVE throughout (op gate admits every equal-op arm —
+the split is frame physics, not phase).
+
+  Arm A — 2-hop order swap: P1[6,8] -> frame 7 (-k), armed.
+          P2[8,6] -> frame 6 (+k): dF = k*k = -e -> DECLINED
+          (ev50+1, ev52+8, absorber heat+8 — sealed).  gate=0
+          control admits both.
+  Arm C — rotated-history discriminator: P3[10,12] -> frame 4 (+j),
+          dF = k*j = -i (a real turn, not -e) -> ADMITTED (ev50+0).
+          Under the original exact-match gate this arm wrongly
+          declined — the three-way at one absorber (decline -e,
+          admit -i, admit +e) is what certifies the gate reads the
+          double cover.
+  Arm B — 4-hop double swap: P1[6,8,6,8] and P2[8,6,8,6] both
+          land frame 1 (-e): dF = +e -> P2 ADMITTED (ev50+0).
+
+Hardening folded in: arbitration (both gates) moved ABOVE the
+incipNu merge block so a declined offer no longer mutates the
+standing cloud's nu register or double-credits the nu>127 heat
+remainder; moore26_packet_frame_set bounds-checks v<48.
+
+The moore26 transaction layer can carry the double cover: sheet-
+aware decline runs inside the same arbitration machinery as
+qMergeGate's op-phase gate, heat-sealed, bit-inert when off
+(fringes.mjs verified unchanged). This is the mechanism the bravais
+generation assumes native — now measured working as a moore26
+channel first.
+
+## Matter-sublattice transport arc — inertia, payload, and the bond's snap
+
+The storage/transport map, settled in one pass (harnesses
+chunkseam / deadreg / bondshare / relaycarry / tagconveyor /
+inertiasweep / bondcohesion, all N=32, vac0/mom255/openbox3/
+wearsplit1):
+
+* **Chunk boundaries are transparent.** `build_proc` processes
+  live U full-3x3 halo — every 1-cell hop lands in a processed
+  chunk; face/edge/donation/heat/quiescent-entry all cross
+  exactly (-96/+96 boundary hop, closure resid -2/4000 on the
+  heat arm). The only flight debit is the FUNDED per-hop wear
+  toll (moore26.c:1296): pool-1 -> heat remainder + winding+1,
+  exempt on worn lanes. Residual ~1-5 units at catch/donation
+  events is integer truncation, not a seam leak.
+* **Quiescence IS the persistence shield.** `rescan_live`
+  memsets processed-but-dead chunks: dead registers (12 free
+  fields, ~312B/odd cell) survive only inside a >=1-chunk
+  quiescent margin around all live traffic. Descriptor storage
+  in dead registers = storage where nothing ticks.
+* **Inertia exists — on the ODD sublattice** (inertiasweep):
+  hop rate ~ p/m per tick, saturating at 1 odd-site/tick once
+  p>=m. m=400 and m=800 at equal p/m give identical v to 3
+  digits; the m-dependence cancels. Option A's "no inertia"
+  verdict was seeded on the even transport sublattice, which
+  cannot hold momentum — wrong substrate, not absent physics.
+  Mechanism: launch quantum k=min(mass>>4,|p|>>2)/tick bleeds
+  through the shared conduit (moore26.c:3419) while momentum
+  exempts only the knot's TRAILING-edge de-bind threshold
+  (mtilt=4, ~5522) — the knot walks its own directional
+  unwind/wind cycle, both legs ~p/m.
+* **bondPar is the riding payload** (tagconveyor): signed ~8-bit
+  magnitude (bp=85) rides 14+ hops bit-perfect and stamps the
+  FULL value on every crossed conduit under qTransPar — the
+  lane is a readable transit log. phase does NOT ride (hop
+  rewrites it ~2); charge is derived (~43.9x mass, recomputed);
+  dead regs stay home (relaycarry). Mobile descriptor capacity
+  today = 8 signed bits per cell + mass low-bits.
+* **Committed conduits do NOT travel** (bondcohesion):
+  sub-luminal drive (m=800, p=500, p/m=0.63 -> ~0.5 hop/tick)
+  on the A-conduit-B pair: qBondShare pumps A's p one-way into
+  B (A p3 500->83, B p3->416), B escapes at its own p/m rate,
+  no conduit ever re-forms between or ahead of the partners
+  (shared=0 all ticks). The bondshare "composite" was parallel
+  saturation — at sub-ceiling speed the bond SNAPS inside 5
+  ticks. Composites are trails (static records left behind),
+  not traveling bonds; multi-knot formation flight is momentum-
+  coupled only while both partners touch the SAME conduit.
+
+## qCatchRecoil + desc[32] — absorption force reaches the knot, payload rides
+
+The bundled engine change (one Docker cycle):
+
+* **The absorption sink, mapped and closed.** Packets never arm on
+  odd cells — every bath photon interacting with an odd knot
+  transacts on its even CONDUIT, and the confirm kick
+  (nu>>qRecoilLaw), reflect kick (sgn*2), and massFlight catch all
+  booked momentum onto the conduit cell where it could only escape
+  via off-by-default toggles (qBondShare committed conduits,
+  qWallPress). Under `qCatchRecoil=1` the signed impulse routes to
+  the odd mass-bearing face-neighbor (deepest mass wins at a
+  junction); massFlight catch additionally books the arriving
+  lump's signed momentum split across donations. Verified:
+  directed conduit injection (ch6, nu=96) at a m=800 knot —
+  cr=0: conduit |p| saturates at 22, knot p3=0, never moves;
+  cr=1: conduit pool empty, knot p3 accumulates 10->34 and the
+  knot begins drifting (s=31->35). Radiation pressure works.
+* **The deflect sink, closed (follow-up commit).** The last
+  momentum leak: the DECLINED->deflect arm (ev30) re-channeled a
+  packet c->fc with zero recoil — scattered flux pushed nothing.
+  Now books +sgn_c on pair(c) and -sgn_fc on pair(fc) through the
+  same route_catch_recoil path (degenerates to the reflect arm's
+  sgn*2 on fc==c^1, zero on fc==c, absorb-only when fc saturates).
+  Verified by convergent injection — 12 edge-channel packets onto
+  one conduit cell beside an m=800 knot, cap=1/reflect=0 so
+  declines all deflect (ev30=8): cr=0 conduitP=45 knot~0;
+  cr=1 conduitP=0, knot momentum spread across pairs 3,5,6,7,8
+  (+9,-11,-11,+3,+9) — scattered flux now pushes the knot on the
+  axes it actually scatters onto.
+* **desc[32] — the boundary-carried record.** A 32-byte dead-by-
+  construction payload field: nothing reads it but the complete-
+  handoff copy (k==mass, nonzero-guarded like phase/bondDist —
+  bare cells can't clobber a parked descriptor), invisible to
+  node_live (quiescent freeze preserved — needs the same >=1-
+  chunk quiet margin as any dead register), setter writes both
+  ping-pong buffers WITHOUT mark_chunk (waking a desc-only chunk
+  would let rescan_live erase it). Verified: 0xDE..0x42 rides
+  10 hops bit-perfect on a marching m=200 knot. Capacity: 256
+  bits/cell vs bondPar's 8 signed — a K=2 non-commuting triple
+  fits with K=4 headroom.
+
+## platecasimir — exterior flux closes the gap, interior flux opens it
+
+First two-body force demonstration (platecasimir.mjs, N=32, 12-cell
+odd plates at s=18/s=26, m=400/cell, qCatchRecoil=1, sustained
+conduit injection following each tracked cell):
+
+* gap-dark (exterior-only flux): gap closes 8.0 -> 1.0 by t=55 —
+  plates converge under radiation-pressure asymmetry. AUDIT
+  CORRECTION: this is radiation-pressure convergence of two
+  independently-thrusted plates, NOT shadowing — the dark gap is
+  authored by the injector (exterior-only beams that chase each
+  tracked cell), not cast by the plates. Each plate closes ~3.5
+  cells on its own thruster (solo arm confirms). What it proves:
+  the absorption->routed-kick->motion chain scales to multi-body
+  ensembles. What it does not prove: mutual shadowing.
+* gap-lit (flooded interior): gap opens 8.0 -> 13.1 — interior
+  flux pushes plates APART, overriding the exterior push (interior
+  injection was heavier than exterior — sign separation is the
+  result, not the magnitude balance).
+* solo: lone plate accelerates +3.5 cells under upstream flux —
+  single-body radiation-pressure baseline.
+* Caveat: plates shed tracked cells (12 -> ~4-6 by t=60) — partly
+  real dispersion, partly a tracker artifact now FIXED: trackOdd's
+  nearest-id map let two adjacent live cells claim the same id,
+  silently dropping cells (greedy unique matching added).
+
+## desc-bell — DH Bell corridor live on desc[32] (S=2.8281 clean; birthday floor measured)
+
+desc-bell.mjs: full Deutsch-Hayden {Z,X} descriptors packed into
+NodeState.desc[32] — 2B header + 6B tag dictionary + 8x3B monomial
+slots (12-bit signed Q2.8 real amplitude + 12-bit Pauli word, 6
+dict slots x 2b). Real coefficients suffice: {Z,X} is a closed
+subsystem under RY/CNOT/HAD (Y never feeds back). All descriptor
+state lives ONLY in cell bytes — every gate is desc_get ->
+transform -> desc_set.
+
+Corridor: pair minted on carrier lane (x-y=-1, z=16) s=29/31,
+kicked -/+p (saturated march, ~1 odd hop/tick). Benches at s=23/37
+edge-adjacent staging cells: detector records are CREATED at the
+bench event (mass+desc+kick in one step) — a pre-parked mass next
+to a conveyor gets dragged by junction coupling before the carrier
+arrives (measured: parked detector marched 1 hop/tick un-kicked).
+Detectors ride lanes (+1,16) and (0,15) — they pass edge-adjacent
+in different z-planes, meeting ~4 ticks after benches with no
+head-on cell merge.
+
+* 240/240 meetings across quiescent chunks, zero drops.
+* Clean trials: E = +-0.7070 exactly -> S = 2.8281 = the Q2.8
+  Tsirelson floor, matching bell-v5-dh-probes --quant=256.
+* Uncoordinated 8-bit birth tags: 9/240 trials collided (oracle
+  audit; records meet by tag VALUE so a collision silently
+  conflates qubits), diluting S to 2.781 — the measured birthday
+  floor at 4 tags/trial.
+
+## desc-swap — heralded entanglement swap live on desc[32] (S_cond=2.69-2.74)
+
+desc-swap.mjs: two |Phi+> pairs on separate odd-conveyor lanes;
+inner partners B,C meet edge-adjacent at the BSM slab (t=5) while
+outer partners A,D are benched EARLIER (t=2,3 — delayed-choice
+ordering).  The herald courier is C's own knot: the BSM consumes
+its descriptor and overwrites it with {Z:[H1.Z, H2.Z]} — 6 tags,
+single courier, zero engine rebuild.  DA (lane 0,15), DD (lane
+-2,15), herald (lane -3,16) park at a 3-cell counter cluster
+spanning two z-planes; distinct (x-y,z) lanes make cell merges
+impossible by construction.
+
+* 160/160 swap meetings + 80/80 control, zero drops.
+* S_cond = 2.7397/2.7044/2.7221/2.6867 per herald sector — every
+  sector violates S<=2 on live lattice transport.
+* unconditioned E ~ 0 both with BSM (sector averaging) and in the
+  bsm=0 control — herald conditioning carries the correlation.
+* Birthday floor at 8 tags/trial: 19/160 collisions = 11.9%
+  (predicted C(8,2)/255 ~ 11%) — dilutes S_cond ~0.09 below the
+  clean Q2.8 floor.  Persistent multi-swap corridors will need
+  12/16-bit tags.
+* imWarn channel confirmed live: 9 discarded-imaginary events, all
+  on collided trials — tag aliasing conflates qubits and produces
+  anti-Hermitian terms, now logged rather than silently zeroed.
+
+## desc-bath — env bath on the live corridor: which-way limit at S~1.36-1.38
+
+desc-bath.mjs: desc-bell corridor with B's bench pushed to s=45 and
+env modes staged on lane(0,17) edge-adjacent to B's path — each env
+is CREATED at its CNOT tick (mass+desc+RY(kick)+CNOT in one step,
+no drag window), identical algebra to the probe bath arm.
+
+* Decoherence saturates by nb=2: recorded (zz) basis holds
+  E~0.68 while the conjugate (xx) basis dies to ~0 -> S~1.36-1.38,
+  the 'one basis recorded' limit (probe eta=1 -> sqrt2=1.414).
+* The 8-slot cap is real pressure: evictions grow ~linearly
+  (564 @ nb=2 -> 5398 @ nb=8) with ~1e2 norm units banked to
+  desc_heat — the hardware register tracks the probe K-cap
+  eviction semantics.
+* nb=4 saturates the 6-tag dictionary exactly ({l1,l2,e1..e4});
+  deeper baths evict terms into heat rather than corrupting.
+* Collision floor scales with draws: 22/80=27.5% at nb=8
+  (4+nb tags, C(12,2)/255~26%).
+
+## desc-eraser — physical eraser: hardware arrow-of-time, dict cap is the cliff
+
+desc-eraser.mjs: B marches forward past nb env modes (RY(phi)+CNOT
+at designated hops, lane(0,17) staging), flips momentum at
+bPath(3+nb+1), and marches BACK over its own trail replaying
+CNOT(B,env_k);RY(B,-phi_k) in reverse geometric order, then benches
+on the return leg.  DB chases a slow-crawling DA and the readout
+asks whether S revives to 2.8281.  All forward couplings AND the
+reverse uncompute complete before benchB — every env lies in DB's
+causal past.
+
+Post-eraser S (trials=20/setting, met=80/80 every arm, zero drops):
+
+| nb | kick=0.2 | kick=0.6 | evictions |
+|----|----------|----------|-----------|
+| 1  | 2.811    | —        | 0         |
+| 2  | 2.791    | 2.789    | 0         |
+| 3  | 2.740    | 2.659    | ~1360     |
+| 4  | 2.712    | 2.511    | ~3800     |
+| 5  | 1.373    | 1.174    | ~7750     |
+| 6  | 1.366    | —        | ~8000     |
+
+* Reversible regime confirmed: nb<=2 revives to S~2.79-2.81, i.e.
+  back to the uncoordinated-tag corridor value — the which-way
+  record is genuinely erased, not merely hidden.  E(90,·) jumps
+  from ~0 (decohered) back to ~0.70.
+* The predicted 8-slot cliff (nb=3,4) is SOFT, not hard: revival
+  degrades gradually and kick-dependently (2.71->2.51 at nb=4 as
+  kick grows 0.2->0.6) because evicted norm sits in small
+  sin(phi)^k cross-terms — exactly why the kick sweep was needed.
+* The HARD cliff is the 6-tag dictionary at nb=5: B carries
+  {l1,l2} + nb env tags = 7 tags > 6, whole env tags drop from the
+  dictionary, the uncompute can no longer ADDRESS those env modes,
+  and the which-way record persists in truncated form — S falls
+  back to 1.37, the exact desc-bath decohered floor.
+* Register-capacity, not transport: envMoved=0, envLost=0,
+  uncomputeMiss=0 across all 480 meetings — parked envs on
+  lane(0,17) survive B's return pass intact (no junction drag);
+  every loss is byte-budget eviction booked to desc_heat.
+* Finite-byte overhead visible: even clean revival lands at
+  E~0.697-0.703 not 0.7070 — each extra RY/CNOT round-trip
+  re-quantizes through packDesc (Q2.8 truncation banks ~1.5% more
+  norm to heat than the forward-only bath at same depth).
+
+## fluxcasimir — committed-medium cavity force: real channel, no L-law yet
+
+First committed-medium (flux/fluxV, qVacPol+qFieldReact) force
+test — the candidate channel for TRUE mode exclusion that the
+ballistic-packet Casimir tests could never reach (packets live
+1-2 hops; committed medium rings for ~20-30t).
+
+* **The force channel is real and strong.** fluxcav-probe: a
+  strained conduit's fluxV presses an adjacent odd cell
+  (qFieldReact, ev27). Under a driven sinusoidal boundary a heavy
+  plate (m=30000, immobile) shows SIGNED tracking of fluxV but
+  strongly asymmetric excursion: +731/-81 — the stall gate
+  rectifies the oscillating push (inward pushes denied/dumped,
+  outward accumulate) -> a ringing wire delivers sustained net
+  away-press ~1e3 momentum units. DC arm: constant fluxV pushes
+  steadily (mom=375/pair, plate drifts).
+* **Noise-seeded cavity, no L-law.** fluxcasimir.mjs: interior
+  wire (L links, dead ends = mode-filtered) between two plates,
+  exterior reservoir wires on outer faces, white-noise fluxV
+  seeded everywhere. Across 6 seeds the signed press scatters
+  +-1000..2500 with realization-dependent sign — the 20-30t
+  coherence does not equilibrate mode density into a systematic
+  Casimir force; each shot reads its own random mode content.
+* **Coherent drive shows L/T-dependent press.** Center-driven
+  cavity (plate not adjacent to drive): plate-A press grows with
+  L and T (~+2200 at L=14,T=60 vs ~+400-800 at short L/T) while
+  plate B sits ~+300 — mostly a through-cavity radiation wind
+  plus an inward component on A. Boundary-shaped modes DO mediate
+  force, just driven rather than exclusion-based.
+* E_in/E_out end-link spectral energy rises with L (~0.45 @L=4 ->
+  ~0.9 @L=16) — partly the trivial seed-energy ~L/EXT scaling.
+
+Next lever for a real exclusion law: ensemble-average the noise
+arm over many seeds, or continuously re-seed the exterior
+reservoir while the interior rings — steady-state rather than
+single-shot.
+
+## fluxcav-modes — the exclusion curve exists: discrete cavity modes filter the interior
+
+Audit-driven redesign (three mechanical catches in v1: linear
+normal-blind qFieldReact -> <F>=0 under symmetric noise; RX=2
+drains 100% fluxV/tick = absorber not mirror; white noise +
+Neumann dead ends = equipartition). The selectivity lives in the
+cavity RESPONSE, not the boundary: a short box can't resonate at
+long wavelengths no matter how leaky its walls.
+
+fluxcav-modes.mjs: ONE continuous 40-link committed wire
+(qVacPol=3, qFieldReact=0 — no drain), two LEAKY Dirichlet pins
+(flux,fluxV *= 0.7/tick) as the plates, white bath maintained at
+both far ends. Measure steady-state <fluxV^2> per link inside vs
+outside vs (L, T0).
+
+| L \ T0 | 32 | 48 | 64 | 96 |
+|--------|------|------|------|------|
+| 4  | **0.889** | 0.052 | 0.014 | 0.012 |
+| 6  | 0.325 | 0.035 | 0.049 | 0.023 |
+| 8  | 0.189 | 0.090 | 0.225 | 0.041 |
+| 10 | **0.633** | 0.110 | **0.554** | 0.087 |
+| 12 | 0.174 | 0.078 | 0.312 | 0.199 |
+| 16 | 0.425 | 0.055 | 0.059 | 0.240 |
+| 20 | 0.251 | 0.102 | 0.165 | 0.068 |
+
+* Resonant windows with >10x dynamic range: interior lights up
+  only when 2L matches the drive wavelength (lambda ~ 0.31*T0
+  links): L=4 at T0=32, L=10 at T0=64 (+T0=32 second harmonic),
+  L=16 at T0=96. Discrete mode filtering confirmed.
+* White-noise control is FLAT (~0.07-0.13 at all L) — exactly
+  the equipartition the audit predicted; exclusion needs a
+  colored bath.
+* Also in this commit: fluxcasimir2 (continuous wire + plate
+  boundaries) showed the OTHER failure mode — mass-loaded
+  plates at react=2 drain ~98% (u_in/u_out ~0.017 flat vs L) —
+  absorbing boundaries isolate, they don't filter.
+
+Verdict: the wave equation HAS a clean exclusion curve. A real
+Casimir force test now needs the missing channel: a QUADRATIC
+normal-directed wave pressure (P ∝ fluxV^2 pushing along the
+face normal, even in field sign) — the linear qFieldReact
+coupling time-averages to zero under symmetric drive.
+
+## fluxcasimir3 — quadratic wave press: spectral-gradient force, Casimir sign in both directions
+
+New coupling `qWavePress` (moore26.c, ev83): the committed
+conduit's strain energy |fluxV|^2 pushes each touching odd cell
+along the face normal AWAY from the medium — strictly even in
+field sign (the linear qFieldReact time-averages to zero under
+symmetric drive). Debit: 4*v_a^2>>shift per axis from the
+conduit's own fluxV — weak quadratic drain, shift tunes wall
+reflectivity. This is the channel all three v1/v2 audits said
+was missing.
+
+fluxcasimir3.mjs: the fluxcasimir2 wire geometry turns out to
+be its own differential gauge — each plate (odd cell) is
+face-adjacent to exactly one exterior link (pushes +x) and one
+interior link (pushes -y), so plate momentum decouples the two
+sides' energy densities directly. Maintained bath at both far
+ends; plates m=30000 accumulate the press as signed momentum.
+
+### Audit history (three rounds, all catches verified + fixed)
+
+* **Driven-end pollution**: the exterior energy average included
+  wire[0]/wire[39], force-held at fluxV=+-AMP every tick —
+  u_out inflated 1.52-1.71x, GROWING with L; the white arm's
+  apparent L-trend was entirely this artifact (true unpinned
+  ratio flat ~0.7). Fixed in all three harnesses.
+* **Correlated white bath**: one draw per axis injected at BOTH
+  ends — coherent excitation, not independent baths. Fixed.
+* **Ghost fossils** (the big one): the m=30000 plate HOPS OFF the
+  wire as soon as |p| reaches ~118 (mass_get(PA)=0 by t=50). The
+  vacated cell freezes with one tick's deposit — the "600/-2244
+  plateaus" in early tables were abandoned cells, NOT bleed
+  equilibria (-2244 = 4*561 = one near-peak tick's 3-axis press).
+  ALL pre-load-cell magnitude tables in this campaign are
+  RETRACTED — sign structure survived, magnitudes did not.
+* **Fix = true load cell**: read momentum[0..12] post-tick, zero
+  BOTH buffers via momentum_at_set every tick. The hop gate reads
+  pre-tick grid_current -> pr=0 forever: the plate cannot hop,
+  bleed, or saturate. Per-tick sample = exact impulse/tick.
+* **Mirror symmetry**: PA straddles (i1-1,i1), PB (i2,i2+1) —
+  both read (exterior link, pinned wall) under --side=out;
+  --side=in flips both to (pin, interior). Wall residue agrees
+  across the two plate positions within ~10-15%.
+* **True cavity**: kappa=0.3 leaky-Dirichlet pins at i1,i2 (the
+  original "interior" was a marked span on a continuous wire).
+* **Threshold dead-zone**: t_a=v_a^2>>wp is zero below
+  |v|=2^(wp/2) (=181 at wp15) — plates >~10 links from the bath
+  need amp>=2500 to be in-range.
+* **The right observable** is the across-wall differential
+  F_left = u(i1-1) - u(i1+1), F_right = u(i2+1) - u(i2-1) —
+  exterior vs interior field energy adjacent to each wall, read
+  through the quadratic press on the four gauge faces (the wall
+  link itself piles up ~2-3x boundary residue; neighbor-vs-
+  neighbor cancels it).
+
+### Corrected force table (load-cell, per-tick impulse units)
+
+ends-drive L=10, T0 sweep — force tracks the across-wall
+spectral gradient, strongest where interior is relatively dark:
+  T0   u_in/out  F_left  F_right
+  32   ~0.3      +101    +80
+  48   0.10      +198    +163
+  64   ~0.3      +154    +30
+  96   0.06      +91     +63
+  white ~0.11    +52*    +30*   (*L=6)
+
+  -> attraction at EVERY ends-drive arm (never flips: the bath
+     energizes exterior links harder than the leaky pins let the
+     interior fill), magnitude varying ~6x with drive spectrum.
+
+src=mid L=10 T0=64 (interior lit, u_in/out=20):
+  F_left = u(i1-1) - u(i1+1) = 26.9 - 140.0 = -113 REPULSION
+  F_right = u(i2+1) - u(i2-1) = 11.3 - 118.7 = -107 REPULSION
+
+### 1-pin control — white-noise suppression is parallel-barrier attenuation
+
+pins=1 (only wire[i1] clamped; interior span open on the right):
+
+  L    u_in/out 1-pin   u_in/out 2-pin
+  6    0.346            0.126
+  10   0.353            0.116
+  14   0.350            0.106
+  18   0.337            0.092
+
+The baths drive BOTH ends, so the walls act in PARALLEL: 0 pins
+gives u_in/out ~0.70 (each end contributes ~0.35 after resistive
+decay); 1 pin blocks one bath (~0.06 + 0.35 ~ 0.35); 2 pins
+block both (~0.06 + ~0.06 ~ 0.12). True single-wall energy
+transmission is tau ~ 0.12/0.70 ~ 0.17 — the white-bath interior
+suppression is parallel single-barrier attenuation, NOT
+cavity-mode selectivity (audit catch #3 confirmed
+quantitatively). The white-arm attraction (+30..+52) is a real
+radiation-pressure differential, but its mechanism is the
+barrier shadow.
+
+The mode-selective force lives in the coherent-drive arms only:
+at L=10, ends-drive T0=32/64 lights the interior ~3x above the
+white floor (u_in/out ~0.3 vs 0.11) and F collapses toward zero
+proportionally (F_right +30 at T0=64 vs +163 at T0=48) — the
+force tracks the across-wall spectral gradient, which IS the
+discrete-mode physics.
+
+### Campaign verdict
+
+Committed-medium flux/fluxV carries a real spectral-gradient
+force across cavity walls — quadratic wave press on plate
+boundaries, the first non-null Casimir channel in moore26
+(ballistic packets were nulls; v1/v2 measured apparatus
+artifacts). Attractive when the interior spectrum is depleted
+relative to exterior (every ends-drive arm), repulsive when the
+interior is populated (src=mid) — correct Casimir sign
+structure in both directions. What it is NOT: a broadband
+1/L^n law — the suppression under white noise is single-barrier
+attenuation in parallel, and selectivity enters only through
+the discrete cavity mode spectrum. Exactly what a finite
+40-link lattice should produce.
+
+## desc[32] closing pass — single-shot Born positivity + persistent-lattice tag aging
+
+Two remaining checks on the desc[32] corridor chapter, both pure-JS.
+
+### desc-swap: 16-projector single-shot clicks + Born positivity audit
+
+Ported the bell-v5-dh-probes 16-outcome Born sampler onto the
+desc[32] counter readout: at each meeting, the full projector
+table P(oA,oD,mz,mx) = <(I+oA*ZA)/2 (I+oD*ZD)/2 (I+mz*H1)/2
+(I+mx*H2)/2> is evaluated and ONE click sampled per trial (240
+trials, seed=2025). `neg` flags any projector coefficient
+p < -1e-9, split by clean vs tag-collided trials.
+
+* **neg = 0 on clean algebra; label aliasing CAN occasionally
+  break it.** In the 240-trial run: negClean=0, negCollis=0 —
+  but desc-age's exit arm (zero debris, within-trial collisions
+  only) produced one neg=1 event, from a colliding tag whose
+  discarded imaginary terms in toR() pushed a projector below
+  zero. Correct claim: Q2.8 truncation is strictly positive on
+  clean algebra; colliding tags that INTERACT can rarely violate
+  Born positivity — collisions dilute S_cond typically, but are
+  not a guaranteed-positive channel.
+* Single-shot S_cond scatters 2.28-3.06 across sectors (n~60
+  clicks each) around the analytic 2.70-2.75 — consistent with
+  ~0.37 sampling noise, no systematic bias.
+
+### desc-age: persistent-lattice tag aging (desc-age.mjs)
+
+Same swap corridor run REPEATEDLY on ONE lattice — no initM26
+reset, no ORACLE.clear; epochs = 4 settings x 8 trials each.
+
+**arm=exit (records consumed at readout, tags self-recycle):**
+the corridor is effectively IMMORTAL — 192 trials / 1501 births
+on one lattice, liveTags return to 0 every epoch, S stays
+2.56-2.83 with no trend, collision rate flat ~5/epoch (within-
+trial collisions only). 8-bit tags suffice indefinitely.
+
+**arm=park (parked records + tags linger):** the corridor dies
+in ~5-6 epochs (~150-200 trials), by a debris cascade not by
+tag exhaustion:
+
+  epoch met/32  liveTags  S_analytic    signature
+  0-2   5-13    165->243  2.83          honest S on met trials
+  3     13      251       3.06 (+neg=1) ABOVE Tsirelson: stale
+                                       herald reads correlate
+                                       records across trials
+  4-5   3-8     252       2.12 -> 0.71  S collapse
+  6-9   0       255       0             all 32 no-bsm; lanes
+                                       clogged, BSM can't fire
+
+* Death mode is DEBRIS GEOMETRY first: stale parked records
+  alias into the lane scans (no-meet drops ~60% from epoch 0),
+  then block the BSM adjacency entirely.
+* Tag-space saturation arrives second (255/255 by epoch 7) but
+  is nearly harmless for S while trials still meet — collided
+  tags only corrupt when the colliding records INTERACT; stale
+  debris never meets the fresh trial. S held a clean 2.83 at
+  ~90% draw collision rate through epoch 2.
+* The corruption signature is ABOVE-Tsirelson S (3.06, epoch 3)
+  + the only neg event in the run — stale-herald reads mix
+  records across conditioning sectors, breaking the no-
+  signaling consistency that bounds S<=2.83.
+
+Answer to the tag-width question: with records exiting, 8-bit
+uncoordinated tags are sufficient FOREVER — the tag space
+self-recycles. With parked debris, the corridor corrupts at
+~100 trials and dies at ~200 — but the killer is lane debris
+(stale records read as live), not tag collisions; widening tags
+to 12/16 bits would not save a debris-clogged corridor.
+
+### desc-age arm=native/kick — can existing moore26 self-clean? (zero-rebuild test)
+
+Do odd carriers need a harness purge, or do the existing decay/export
+channels suffice? Tested with qUnbound=256|rate (phonon decay
+mass->heat, drains to 0), qHeatFlow=4 (conducts odd heat to even
+cells for the ev44 leak), qAbsorbWall=1 (rim wipe — full NodeState
+memset, desc included). ORACLE resynced from actually-live cells'
+desc dicts each trial — a tag frees only when its record is
+physically gone.
+
+* **Decay alone (arm=native) FAILS.** Max phonon shed is 8
+  mass/tick -> a 400-mass parked record lives ~50 ticks vs the
+  40-tick trial cadence — every trial inherits ~1-2 predecessors'
+  debris. Result: ~50% no-meet (stale records alias the lane scans:
+  old herald at P_H wins min-s, old carriers win max-s) and S
+  degrades to 2.30-2.47 on stale reads. No tag pressure (ORACLE
+  resyncs to 0-3) — pure geometry corruption.
+* **Ejection (arm=kick) SUCCEEDS.** Same native setters, plus at
+  readout each live corridor record gets momentum along the z-moving
+  edge channel that reaches the rim fastest (pairs 5-8, off the
+  corridor planes within ~2 hops) — absorbWall wipes it on arrival.
+  Result: 256 trials / 1949 births, met=28-32/32 matching the
+  manual-purge exit arm, S=2.56-2.83 sustained, liveTags steady ~8
+  (in-flight ejecta at resync). Physical exit ≈ manual purge.
+* **The missing native mechanism is parked-record disposal**, not
+  tag width and not the rim sink (absorbWall already wipes desc).
+  The corridor's counter records park with p=0 INSIDE the
+  interaction zone; neither openbox (even-sublattice flux only) nor
+  the 8/tick phonon shed can clear them before the next trial.
+  Minimal C fix: momentum-gated phonon decay — cells with all-zero
+  momentum AND winding<commitMin shed mass>>n (not fixed 8) so a
+  parked record dies in ~2^n ticks while flying carriers (p!=0)
+  stay immune — plus desc[32] wipe when mass reaches 0.
+
+### carrier lifecycle C upgrade — native self-cleaning corridor (desc-age arm=native + qRestDecay)
+
+The parked-record disposal gap above is now closed in moore26.c
+(three pieces, all default-off / inert by construction):
+
+* **Odd-mass openbox export** — Phase 1c's odd relay now checks
+  on_shell(nx,ny,nz) before completing a hop: an odd cell stepping
+  onto the shell books its mass to qExport[1] and |charge| to
+  qExport[3], then zeroes mass/momentum/winding/bondPar and wipes
+  desc[32] + oddFrame. The rim exit is now ledger-conserving instead
+  of an unbooked absorbWall memset — and openbox became load-bearing
+  geometry: openbox=3 eats the D carrier mid-flight (its +p3 path
+  crosses the y=29 shell one tick before DD-adjacency), so export
+  arms run openbox=1 (D benches at (27,30), exits at the true rim)
+  while the park arm keeps a sealed torus.
+* **qRestDecay (moore26_rest_decay_set, default 0=off)** —
+  momentum-gated exponential decay for parked bare odd mass: cells
+  with all-zero momentum AND winding<commitMin shed
+  k=(mass>>n)?(mass>>n):1 per tick (the floor kills the
+  integer-shift fossil: mass<2^n stalls at k=0 without it) into
+  heat, draining to mass=0. Flying carriers are immune by
+  construction — the momentum gate replaces qUnbound's ungated
+  erosion AND qPropTime's spent-flag exemption: a parked record
+  dies in ~2^n ticks, a saturated v=c carrier never sheds.
+  DESC_WIPE (desc[32] memset + oddFrame=0) fires whenever mass
+  reaches 0 — wired into rest decay, both qUnbound branches, and
+  the range-2/handover annihilation paths.
+* **oddFrame (uint8, NodeState off 702 — tail padding)** — the 2O
+  path-frame byte, riding complete odd mass handoffs
+  (k==o->mass): right-multiplied by M26GAUGE[ch-6] on edge
+  channels 6-17, copied straight on non-edge channels, cleared at
+  a fully vacated origin. Same update packetFrame gets on even
+  packets — desc[32] and 2O path memory now share one carrier.
+
+**oddFrame verification (oddframe-test.mjs):** one bare pair-3
+carrier, 8 hops down the (±1,±1,0) corridor — observed orbit
+0 -> 36 -> 1 -> 39 -> 0, period 4: each hop right-multiplies by
+the edge's pi-rotation (gauge element 36 for the pair-3 channel),
+g^2 = -e (index 1), g^4 = +e — the double-cover holonomy measured
+directly on an odd conveyor.
+
+**Native self-cleaning phase diagram (arm=native, rdecay=3,
+openbox=1, zero harness intervention):**
+
+| gap ticks | met        | residual drops      | verdict |
+|-----------|------------|---------------------|---------|
+| 0,10      | 15-16/32   | no-meet ~14         | dead — in-flight aliasing |
+| 15        | 28-31/32   | no-meet ~1-2        | marginal |
+| 20        | 29-32/32   | no-bsm only         | clean |
+| 25        | 30-32/32   | no-bsm only         | clean (8-epoch run: 1948 births, S=2.55-2.83, tags steady ~8) |
+
+Phase boundary at **gap ~ 18-20 ticks = the ballistic flight
+time** of trial N's outgoing carriers (1 hop/tick, ~15-18 hops to
+the openbox rim). Below it, momentum-immune in-flight carriers
+alias the next trial's lane scans; at/above it they have exited.
+The corridor self-cleans with no purgeRegion, no ejection kicks:
+parked records evaporate via qRestDecay (~17 ticks at n=3 —
+survives its own trial's ~6-tick parked window, dead before the
+next trial's meeting) and runaways exit via odd-mass openbox.
+Residual drops are pure no-bsm adjacency misses at the same rate
+as the manual-purge arm — the native lifecycle is at full parity.
+
