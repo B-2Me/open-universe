@@ -268,11 +268,15 @@ typedef struct {
      * preserved). qAttract declines steer down-gradient toward it —
      * the range a bare neighbor-sample can't carry. Fills vacuum —
      * the sweep is unconditional, not PROC_NODES. */
-    int16_t  elec;             /* electrostatic potential — SIGNED twin
+    int32_t  elec;             /* electrostatic potential — SIGNED twin
      * of well: charge-sourced scalar diffused with the same retarded
-     * Jacobi relaxation (zero-mean via a lagged mean subtraction).
-     * ∇²φ ≈ γφ − β·charge, a screened Coulomb profile ~q/r out to
-     * the Yukawa range. qElecPush reads its gradient as F = -q·∇elec
+     * Jacobi relaxation (grounded shell under qOpenBox; lagged
+     * zero-mean subtraction only on the closed torus). ∇²φ ≈ γφ −
+     * β·charge, a screened Coulomb profile ~q/r out to the Yukawa
+     * range (unscreened at qElecLeak=0). int32 fixed-point: the
+     * source term carries <<8 so qp=1 resolves without stochastic
+     * rounding — deterministic, exactly C-symmetric, no self-noise
+     * hops. qElecPush reads its gradient as F = -q·∇elec
      * — free-space attraction/repulsion with no wire. */
     uint8_t  txnWork;          /* transaction events THIS tick — hops,
      * arms, confirms, transfers, emissions. In a memoryless substrate
@@ -461,7 +465,8 @@ static inline int32_t sshift32(int32_t v,int sh){
     return v>=0?(v>>sh):-((-v)>>sh);
 }
 static inline int32_t sshift64(int64_t v,int sh){
-    return v>=0?(int32_t)(v>>sh):(int32_t)(-((-v)>>sh));
+    int64_t r=v>=0?(v>>sh):-((-v)>>sh);
+    return r>INT32_MAX?INT32_MAX:r<INT32_MIN?INT32_MIN:(int32_t)r;
 }
 static inline int32_t eff_dd(const NodeState *n,int e){
     /* held offers weight by ENERGY (incipNu) × parity — a strong
@@ -6574,23 +6579,25 @@ void moore26_tick(void){
                 grid_next[si].elec=0;
                 continue;
             }
-            int32_t s=0;
+            int64_t s=0;
             for(int cc=0;cc<QChannels;cc++)
                 s+=grid_current[nbr(x,y,z,QChannelVec[cc][0],
                     QChannelVec[cc][1],QChannelVec[cc][2])].elec;
-            /* same stochastic-rounded Jacobi step as well — integer
-             * floors killed the diffusion front there too */
-            int32_t d=s-QChannels*(int32_t)o->elec;
-            int32_t inc=d/qElecDiff;
-            int32_t frac=d-inc*qElecDiff;
-            if(frac&&(rand_site(si,100)%qElecDiff)<(frac<0?-frac:frac))
-                inc+=frac>0?1:-1;
-            int32_t nw=(int32_t)o->elec+inc
-                     +(int32_t)qElecSrc*(int32_t)o->charge
-                     -sshift32(o->elec,qElecLeak)
-                     -(int32_t)g_elecMean;
-            if(nw>32767)nw=32767;else if(nw<-32768)nw=-32768;
-            grid_next[si].elec=(int16_t)nw;
+            /* DETERMINISTIC Jacobi step: the <<8 fixed-point scale
+             * puts the trunc residue 256x below the field unit, so
+             * no stochastic rounding is needed — kills the rand_site
+             * noise that seeded out-of-plane gradients (and the
+             * stationary-charge self-force hops they triggered). */
+            int64_t d=s-QChannels*(int64_t)o->elec;
+            int64_t inc=d/qElecDiff;   /* C '/' truncates toward 0:
+             * symmetric on both signs — C-exact like sshift. */
+            int64_t nw=(int64_t)o->elec+inc
+                     +(int64_t)qElecSrc*((int64_t)o->charge<<8)
+                     -(qElecLeak?sshift64(o->elec,qElecLeak):0)
+                     -g_elecMean;
+            if(nw>1000000000)nw=1000000000;
+            else if(nw<-1000000000)nw=-1000000000;
+            grid_next[si].elec=(int32_t)nw;
             eSum+=nw;
             if(qElecPush&&o->charge&&!IS_EVEN(x,y,z)){
                 /* charged odd cells ride the signed gradient —
@@ -6604,18 +6611,22 @@ void moore26_tick(void){
                  * The 6-edge stencil is still exactly isotropic:
                  * sum v v^T = 4*I3. */
                 for(int e=3;e<9;e++){
-                    int32_t ep=grid_current[nbr(x,y,z,
+                    int64_t ep=grid_current[nbr(x,y,z,
                         QChannelVec[2*e][0],QChannelVec[2*e][1],
                         QChannelVec[2*e][2])].elec;
-                    int32_t en=grid_current[nbr(x,y,z,
+                    int64_t en=grid_current[nbr(x,y,z,
                         QChannelVec[2*e+1][0],QChannelVec[2*e+1][1],
                         QChannelVec[2*e+1][2])].elec;
                     grid_next[si].momentum[e]+=sshift64(
-                        (int64_t)o->charge*(en-ep),qElecPush);
+                        o->charge*(en-ep),qElecPush);
                 }
             }
         }
-        g_elecMean=eSum/QSites;
+        /* jellium only on the closed torus: under qOpenBox the
+         * grounded shell already sinks net flux — a uniform mean
+         * subtraction would act as a false neutralizing background
+         * (it was the r^-2.8 steepener + r*elec sag in the flaw arm). */
+        g_elecMean=qOpenBox?0:eSum/QSites;
     }
 
     rescan_live();
@@ -6735,9 +6746,9 @@ int32_t moore26_elec_get(int x,int y,int z){
 }
 void moore26_elec_set(int x,int y,int z,int v){
     if(!grid_current)return;
-    if(v>32767)v=32767;else if(v<-32768)v=-32768;
-    grid_current[z*QWidth*QHeight+y*QWidth+x].elec=(int16_t)v;
-    grid_next[z*QWidth*QHeight+y*QWidth+x].elec=(int16_t)v;
+    if(v>1000000000)v=1000000000;else if(v<-1000000000)v=-1000000000;
+    grid_current[z*QWidth*QHeight+y*QWidth+x].elec=v;
+    grid_next[z*QWidth*QHeight+y*QWidth+x].elec=v;
     mark_chunk(x,y,z);
 }
 uint16_t moore26_heat_get(int x,int y,int z){

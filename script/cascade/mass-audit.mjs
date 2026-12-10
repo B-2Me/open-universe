@@ -567,30 +567,40 @@ function coulombRun(tag, opts) {
   q._moore26_elecpush_set(SETTLE ? 0 : +arg('epush', 0));
   q._moore26_openbox_set(+arg('openbox', 1));   /* required for the
    * elec ground plane: phi=0 on shell instead of torus wraparound */
+  /* intact-band defaults for the moving arms (ruth/ruth1/wpush ran
+   * bare-mass before: em=0 saturated p=400 to 0.9c, skel=0 shed the
+   * skeleton instantly, rl=4 burned mass per hop — all three caused
+   * the t~60-90 composite dissolution) */
+  const MOVING = (mode === 'ruth' || mode === 'ruth1' || mode === 'wpush');
+  q._moore26_energy_mass_set(+arg('em', MOVING ? 1 : 0));
+  q._moore26_skeleton_shift_set(+arg('skel', MOVING ? 6 : 0));
+  q._moore26_recoil_law_set(+arg('rl', MOVING ? 0 : 4));
   const M0 = +arg('m0', 256), QC = +arg('qc', 64);
   const P1 = [33, 32, 32], A = [25, 32, 32], B = [39, 32, 32];
   if (mode === 'field') {
     q._moore26_charge_set(...P1, QC);
   } else if (mode === 'flaw') {
-    /* anchored force law, SINGLE-PROBE version (the 32-probe ribbon
-     * was a dipole confound — every painted probe is itself a full
-     * elec source): fixed SOURCE QC at (16,32,32), ONE massless probe
-     * --qp (default 1) at r=--flawr. Massless charges never relay so
-     * momentum integrates F exactly; qp<<QC keeps back-reaction ~0.
-     * The source's own momentum reads the Newton-III reaction. */
-    const FR = +arg('flawr', 7), QP = +arg('qp', 1);
-    if (!((16 + FR + 64) & 1)) {
-      console.log('    [flaw] probe parity is EVEN — push gate dead, F=0; use odd --flawr');
+    /* anchored force law, SINGLE-PROBE + LIVE NEWTON-III: source at
+     * ODD (17,32,32) and the probe at EVEN --flawr keeps BOTH cells
+     * odd (17+even+64 odd) — F_source now reads the real reaction
+     * (was parity-dead at (16,32,32)). Massless => momentum
+     * integrates F exactly; qp<<QC keeps back-reaction ~0. */
+    const FR = +arg('flawr', 6), QP = +arg('qp', 1);
+    if (!((17 + FR + 64) & 1)) {
+      console.log('    [flaw] probe parity is EVEN — push gate dead, F=0; use even --flawr');
     }
-    q._moore26_charge_set(16, 32, 32, QC);
-    q._moore26_charge_set(16 + FR, 32, 32, QP);
+    q._moore26_charge_set(17, 32, 32, QC);
+    q._moore26_charge_set(17 + FR, 32, 32, QP);
     q._moore26_elecpush_set(+arg('epush', 1));  /* massless — safe at t=0 */
   } else if (mode === 'ruth') {
     /* Rutherford arm: anchored heavy target charge (massless — its own
      * momentum is inert bookkeeping) at TGT vs a moving R-ball carrying
      * light per-cell charge. F_target/F_self ~ Q/(q*r^2) so the mutual
      * force beats the self-wake runaway by ~Q/q. */
-    const QS = +arg('qs', 1000), QP = opts.qp ?? +arg('qp', 1), R = +arg('r', 3),
+    /* QP = per-arm sign x CLI magnitude — `opts.qp ?? arg` was a
+     * silent-arg bug (armCoulomb always passes qp, so --qp=8 was
+     * ignored and "±8" runs actually ran at ±1). */
+    const QS = +arg('qs', 1000), QP = (opts.qp ?? 1) * +arg('qp', 1), R = +arg('r', 3),
           BM = +arg('bm', 256), BW = +arg('bw', 96);
     /* ball launches from B0 on the y=x+K diagonal and flies +pair3
      * toward the target at (26,32): default (10,10) gives the y=x
@@ -620,11 +630,18 @@ function coulombRun(tag, opts) {
      * Launch (9,10,32) odd, flight line y=x+1; target (26,32,32) sits
      * ABOVE the line, so qp=+1 is repelled toward -y,-z (barrier
      * reflection) and -1 is pulled toward +y,+z — 0 = straight ctrl. */
-    const QS = +arg('qs', 1000), QP = opts.qp ?? +arg('qp', 1), M0 = +arg('m0', 256);
+    const QS = +arg('qs', 1000), QP = (opts.qp ?? 1) * +arg('qp', 1), M0 = +arg('m0', 256);
     q._moore26_charge_set(26, 32, 32, QS);
     q._moore26_mass_set(9, 10, 32, M0);
     if (QP) q._moore26_charge_set(9, 10, 32, QP);
     q._moore26_elecpush_set(+arg('epush', 1));
+  } else if (mode === 'wpush') {
+    /* qWellPush self-wake check: SAME lone-cell drive as ruth1 but on
+     * the MASS well instead of elec — gravity's lagging hill pulls
+     * BACKWARD (self-braking drag) where qElecPush pushes forward
+     * (runaway). wp=0 is the no-field control. */
+    q._moore26_mass_set(9, 10, 32, +arg('m0', 256));
+    q._moore26_wellpush_set(+arg('wp', 0));
   } else {
     if (qA) { q._moore26_charge_set(...A, qA * QC); q._moore26_mass_set(...A, M0); }
     if (qB) { q._moore26_charge_set(...B, qB * QC); q._moore26_mass_set(...B, M0); }
@@ -662,14 +679,12 @@ function coulombRun(tag, opts) {
       for (let e = 0; e < 13; e++) f += i32[(b >> 2) + e] * CV(e)[0];
       return f;
     };
-    const FR = +arg('flawr', 7);
-    /* NB F_source is parity-dead by construction: the source sits on
-     * (16,32,32) = even, and the !IS_EVEN push gate never deposits —
-     * it reads 0 always. A real Newton-III pair needs BOTH cells odd,
-     * impossible on the x-axis (odd probe r => even source). */
-    console.log(`    probe r=${FR}: F_probe=${fx(16 + FR, 32, 32)} (integrated p_x) ` +
-      `F_source=${fx(16, 32, 32)} (parity-dead) elec@probe=${q._moore26_elec_get(16 + FR, 32, 32)} ` +
-      `elec@src=${q._moore26_elec_get(16, 32, 32)}`);
+    const FR = +arg('flawr', 6);
+    /* source now on odd (17,32,32) — F_source is the LIVE Newton-III
+     * reaction (F_src/F_probe should = -QC/qp under linear fields). */
+    console.log(`    probe r=${FR}: F_probe=${fx(17 + FR, 32, 32)} (integrated p_x) ` +
+      `F_source=${fx(17, 32, 32)} (reaction) elec@probe=${q._moore26_elec_get(17 + FR, 32, 32)} ` +
+      `elec@src=${q._moore26_elec_get(17, 32, 32)}`);
     return;
   }
   /* ruth1: track the single projectile cell (mass>=100 argmax) */
@@ -720,7 +735,7 @@ function coulombRun(tag, opts) {
         console.log(`    t=${t} grad(+x r=1..${gx.length}): ${gx.join(',')}`);
         console.log(`    t=${t} elec(diag r=1..20): ${pd.join(',')}`);
       }
-    } else if (mode === 'ruth1') {
+    } else if (mode === 'ruth1' || mode === 'wpush') {
       const RAMP = +arg('ramp', 15), PD = +arg('p', 80);
       if (t <= RAMP && projCent().m >= 100) {
         const c = projCent();
@@ -788,6 +803,8 @@ function armCoulomb() {
   if (which.has('r1+'))    coulombRun('ruth1 qp=+1',    { mode: 'ruth1', T, qp: +1 });
   if (which.has('r1-'))    coulombRun('ruth1 qp=-1',    { mode: 'ruth1', T, qp: -1 });
   if (which.has('r10'))    coulombRun('ruth1 qp=0',     { mode: 'ruth1', T, qp: 0 });
+  if (which.has('wp0'))    coulombRun('wpush wp=0',     { mode: 'wpush', T, qp: 0 });
+  if (which.has('wp4'))    coulombRun('wpush wp=4',     { mode: 'wpush', T, qp: 0 });
 }
 
 /* ---------- arm=rad ----------

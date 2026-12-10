@@ -1663,15 +1663,48 @@ three C bugs — all three fixed and verified:
     at small q as forward bias, while mutual force sets the
     trajectory SHAPE).
   - Composite version works at the SLOW band: R=3 ball (per-cell
-    qp=+-8, mass 256, odd cells only) launched (18,18,32) at p=200
-    ~0.05-0.1c toward the +256 target at b~4.2 — qp=+8 decelerates
-    at the target plane and the remnant slides -y to (26,21);
-    qp=-8 deflects +y toward the target (y-x hits +4, tgtM peak
-    6261 vs ctrl 7033 vs +8's 3766); qp=0 stays on y=x (ends
-    ~33,33). Balls still dissolve ~t=60-90 (composite lifetime),
-    but the pass is measured. At p>=400/0.9c the composite dies
-    of shear before the force accumulates AND qp*grad(elec) <<
-    drive — single cells remain the clean projectile.
+    qp=+-1 — the "--qp=8" flag was silently swallowed by an
+    opts.qp??arg precedence bug, fixed in the closing cut) launched
+    (18,18,32) at p=200 ~0.05-0.1c toward the +256 target at b~4.2:
+    +1 decelerates at the target plane and the remnant slides -y;
+    -1 deflects +y toward the target; 0 stays on y=x. Balls still
+    dissolve ~t=60-90; single cells remain the clean projectile.
+
+#### elec closing pass — int32 deterministic field, Newton-III live
+
+Three audit catches closed (jellium mean under openbox, the
+opts.qp precedence bug, missing intact-band dials), then the field
+was promoted to `int32_t` fixed-point (source `<<8`, deterministic
+truncation — rand_site noise gone entirely, `eleak=0` allowed,
+clamp +-1e9, `g_elecMean = openbox ? 0 : eSum/QSites`):
+
+- **Newton-III is quantitative.** flaw now puts source AND probe
+  on odd cells ((17,32,32) + even r): F_src/F_probe = -1.0025,
+  -1.0024, -1.0085, -1.043 at r=4/6/8/10 — equal-and-opposite to
+  <1% in the clean window.
+- **C-symmetry ~0.03%**: qc=-256 mirrors +256 on F_probe
+  (-28,000 vs +28,008), F_source (+27,888 vs -28,076), and
+  elec@src (-2,385,191 vs +2,385,418); residual is the probe's
+  own +1 self-hill.
+- **1/r^2 core, boundary-limited**: F(r) = 84.0k/28.0k/10.3k/
+  3.8k/1.3k/0.32k at r=4..14 fits A/r^2 with A~1.6M plus a
+  grounded-image subtraction — the shell is only ~30 cells out,
+  so F*r^2 sags at large r. The unscreened law needs a bigger
+  box to read cleanly.
+- **z-symmetry restored**: with the deterministic field, all
+  ruth1 arms hold z=32 through the pass; +1 still repels off the
+  target plane (26,27)->(26,16,21), -1 accelerates through to
+  (49,50), 0 straight, mass pinned 256 under rl=0.
+- **qWellPush self-wake check — NULL**: wp=4 vs wp=0 lone-cell
+  trajectories bit-identical (9,10)->(37,38) — the mass well's
+  lagging hill produces no measurable self-drag at p=80 (stable
+  direction confirmed, unlike the elec forward runaway).
+- **ruth intact band**: em=1/skel=6/rl=0 keeps the R=3 ball bound
+  (m 17408 holds through the drive); at qp=+-1 the composite still
+  splits sign-wise — +1 deflects -y and fragments, -1 quasi-
+  CAPTURES (m~4600 parked at the target sphere edge, tgtM ~4000-
+  5000 — a bound-state signature), 0 dissolves en route. Composite
+  attrition still limits the pass length.
 
 ## 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
