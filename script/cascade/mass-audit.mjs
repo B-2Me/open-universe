@@ -565,23 +565,61 @@ function coulombRun(tag, opts) {
   /* unconditional — q* globals persist across init */
   q._moore26_elec_tune_set(+arg('esrc', 8), +arg('ediff', 104), +arg('eleak', 14));
   q._moore26_elecpush_set(SETTLE ? 0 : +arg('epush', 0));
+  q._moore26_openbox_set(+arg('openbox', 1));   /* required for the
+   * elec ground plane: phi=0 on shell instead of torus wraparound */
   const M0 = +arg('m0', 256), QC = +arg('qc', 64);
   const P1 = [33, 32, 32], A = [25, 32, 32], B = [39, 32, 32];
   if (mode === 'field') {
     q._moore26_charge_set(...P1, QC);
   } else if (mode === 'flaw') {
-    /* anchored force law: a fixed SOURCE charge + massless probe
-     * charges along +x. Massless probes never relay, so their
-     * momentum register integrates F=-q*grad(elec) exactly — read
-     * x-projection of p as the measured force. Source at x=16,
-     * probes at odd x=17,19,...,59 (r=1,3,...,31). Parity: x+32+32
-     * odd iff x odd -> odd r only. Second column at z=34 with -q
-     * probes on the -x side for the sign flip check. */
+    /* anchored force law, SINGLE-PROBE version (the 32-probe ribbon
+     * was a dipole confound — every painted probe is itself a full
+     * elec source): fixed SOURCE QC at (16,32,32), ONE massless probe
+     * --qp (default 1) at r=--flawr. Massless charges never relay so
+     * momentum integrates F exactly; qp<<QC keeps back-reaction ~0.
+     * The source's own momentum reads the Newton-III reaction. */
+    const FR = +arg('flawr', 7), QP = +arg('qp', 1);
     q._moore26_charge_set(16, 32, 32, QC);
-    for (let r = 1; r <= 31; r += 2) q._moore26_charge_set(16 + r, 32, 32, QC);
-    for (let r = 1; r <= 31; r += 2) q._moore26_charge_set(16 + r, 32, 34, -QC);
-    q._moore26_elecpush_set(+arg('epush', 0));  /* probes are massless
-     * — p integrates force; push is safe at t=0 (no self-motion) */
+    q._moore26_charge_set(16 + FR, 32, 32, QP);
+    q._moore26_elecpush_set(+arg('epush', 0));  /* massless — safe at t=0 */
+  } else if (mode === 'ruth') {
+    /* Rutherford arm: anchored heavy target charge (massless — its own
+     * momentum is inert bookkeeping) at TGT vs a moving R-ball carrying
+     * light per-cell charge. F_target/F_self ~ Q/(q*r^2) so the mutual
+     * force beats the self-wake runaway by ~Q/q. */
+    const QS = +arg('qs', 1000), QP = opts.qp ?? +arg('qp', 1), R = +arg('r', 3),
+          BM = +arg('bm', 256), BW = +arg('bw', 96);
+    /* target at (26,32): distance |32-26|/sqrt(2) ~ 4.2 cells from the
+     * x=y flight line — a real impact parameter, not head-on. The
+     * SOURCE cell's parity doesn't matter (only the pushed cell must
+     * be odd). */
+    q._moore26_charge_set(26, 32, 32, QS);
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+      const dx = x - A[0], dy = y - A[1], dz = z - A[2];
+      if (dx * dx + dy * dy + dz * dz > R * R) continue;
+      if (!((x + y + z) & 1)) continue;   /* odd cells only */
+      q._moore26_mass_set(x, y, z, BM);
+      for (let e = 3; e < 9; e++) {
+        q._moore26_winding_set(x, y, z, 2 * e, BW);
+        q._moore26_winding_set(x, y, z, 2 * e + 1, BW);
+      }
+      if (QP) q._moore26_charge_set(x, y, z, QP);
+    }
+    /* push on from t=0: ball self-force ~esrc*qp is negligible next to
+     * the qs=1000 target field; no settle needed — the target's field
+     * reaches the flight line before the ball does (~t=15-20) */
+    q._moore26_elecpush_set(+arg('epush', 0));
+  } else if (mode === 'ruth1') {
+    /* single-projectile Rutherford: ONE light charged mass cell driven
+     * +pair3 past an anchored heavy target — no composite to shear.
+     * Launch (9,10,32) odd, flight line y=x+1; target (26,32,32) gives
+     * b~3.5. qp=+1 repels (deflects toward +y), -1 attracts (-y),
+     * 0 = straight control. */
+    const QS = +arg('qs', 1000), QP = opts.qp ?? +arg('qp', 1), M0 = +arg('m0', 256);
+    q._moore26_charge_set(26, 32, 32, QS);
+    q._moore26_mass_set(9, 10, 32, M0);
+    if (QP) q._moore26_charge_set(9, 10, 32, QP);
+    q._moore26_elecpush_set(+arg('epush', 1));
   } else {
     if (qA) { q._moore26_charge_set(...A, qA * QC); q._moore26_mass_set(...A, M0); }
     if (qB) { q._moore26_charge_set(...B, qB * QC); q._moore26_mass_set(...B, M0); }
@@ -613,21 +651,43 @@ function coulombRun(tag, opts) {
     const sp = q._moore26_state_pointer(),
           i32 = new Int32Array(q.wasmMemory.buffer),
           CV = e => [q._moore26_cvc(2 * e, 0), q._moore26_cvc(2 * e, 1), q._moore26_cvc(2 * e, 2)];
-    console.log(`    r: F_x(integrated momentum x-projection) [+q probes @z=32 / -q probes @z=34]`);
-    for (let r = 1; r <= 31; r += 2) {
-      const fx = (x, y, z) => {
-        const b = sp + didx(x, y, z) * nb + OFF.momentum;
-        let f = 0;
-        for (let e = 0; e < 13; e++) f += i32[(b >> 2) + e] * CV(e)[0];
-        return f;
-      };
-      console.log(`    r=${r}  F+q=${fx(16 + r, 32, 32)}  F-q=${fx(16 + r, 32, 34)}  ` +
-        `elec+@r=${q._moore26_elec_get(16 + r, 32, 32)}`);
-    }
+    const fx = (x, y, z) => {
+      const b = sp + didx(x, y, z) * nb + OFF.momentum;
+      let f = 0;
+      for (let e = 0; e < 13; e++) f += i32[(b >> 2) + e] * CV(e)[0];
+      return f;
+    };
+    const FR = +arg('flawr', 7);
+    console.log(`    probe r=${FR}: F_probe=${fx(16 + FR, 32, 32)} (integrated p_x) ` +
+      `F_source=${fx(16, 32, 32)} (reaction) elec@probe=${q._moore26_elec_get(16 + FR, 32, 32)} ` +
+      `elec@src=${q._moore26_elec_get(16, 32, 32)}`);
     return;
   }
+  /* ruth1: track the single projectile cell (mass>=100 argmax) */
+  const projCent = () => {
+    const sp = q._moore26_state_pointer(), u16 = U16();
+    let bm = 0, bx = 0, by = 0, bz = 0;
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+      const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+      if (mm > bm) { bm = mm; bx = x; by = y; bz = z; }
+    }
+    return { m: bm, x: bx, y: by, z: bz };
+  };
+  /* ruth: ramp drive +pair3 inside the ball's own tracking sphere,
+   * coast after; centroid census + impact-sphere cells at the target */
+  let rax = A[0], ray = A[1];
+  const ballCent = () => {
+    const sp = q._moore26_state_pointer(), u16 = U16(), rr = 8;
+    let m = 0, sx = 0, sy = 0, sz = 0;
+    for (let z = Math.max(0, A[2] - rr); z <= Math.min(DIM - 1, A[2] + rr); z++)
+      for (let y = Math.max(0, Math.round(ray) - rr); y <= Math.min(DIM - 1, Math.round(ray) + rr); y++)
+        for (let x = Math.max(0, Math.round(rax) - rr); x <= Math.min(DIM - 1, Math.round(rax) + rr); x++) {
+          const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+          if (mm >= 100) { m += mm; sx += mm * x; sy += mm * y; sz += mm * z; }
+        }
+    return m ? { m, x: sx / m, y: sy / m, z: sz / m } : { m: 0, x: rax, y: ray, z: A[2] };
+  };
   /* settle: let the retarded field reach steady state BEFORE the push
-   * turns on — at launch each charge sits inside its own noisy hill
    * (self-shoulder ~src*q/r with Jacobi rounding jitter) while the
    * partner's field is still propagating in at 1 cell/tick; pushing
    * during the transient reads self-noise, not the inter-charge
@@ -640,8 +700,56 @@ function coulombRun(tag, opts) {
       if (t === 5 || t === 15 || t === 40 || t === T) {
         const px = profile(1, 0, 0, Math.min(28, DIM - 1 - P1[0])),
               pd = profile(1, 1, 0, 20);
+        /* discrete gradient grad(r)=elec(r-1)-elec(r+1) — the true
+         * single-source force proxy (zero probe back-reaction, unlike
+         * the flaw momentum read). r=1's upstream is the source cell. */
+        const e0c = q._moore26_elec_get(...P1),
+              gx = [e0c, ...px].map((v, i, a) => i + 2 < a.length ? a[i] - a[i + 2] : null)
+                                 .filter(v => v !== null);
         console.log(`    t=${t} elec(+x r=1..${px.length}): ${px.join(',')}`);
+        console.log(`    t=${t} grad(+x r=1..${gx.length}): ${gx.join(',')}`);
         console.log(`    t=${t} elec(diag r=1..20): ${pd.join(',')}`);
+      }
+    } else if (mode === 'ruth1') {
+      const RAMP = +arg('ramp', 15), PD = +arg('p', 80);
+      if (t <= RAMP && projCent().m >= 100) {
+        const c = projCent();
+        q._moore26_momentum_at_set(c.x, c.y, c.z, 3, PD);
+      }
+      if (t % 4 === 0 || t === T) {
+        const c = projCent();
+        console.log(`    t=${t} proj=(${c.x},${c.y},${c.z}) m=${c.m}`);
+      }
+    } else if (mode === 'ruth') {
+      /* slow drive: --p=400 ~0.1-0.2c keeps the composite intact AND
+       * lets the target field reach it (p=1700 overshot the whole
+       * interaction zone and sprayed before the field arrived) */
+      const RAMP = +arg('ramp', 10), PD = +arg('p', 400), RR = 8;
+      if (t <= RAMP) {
+        const c = ballCent();
+        if (c.m) { rax = c.x; ray = c.y; }
+        for (let z = A[2] - RR; z <= A[2] + RR; z++)
+          for (let y = Math.max(0, Math.round(ray) - RR); y <= Math.min(DIM - 1, Math.round(ray) + RR); y++)
+            for (let x = Math.max(0, Math.round(rax) - RR); x <= Math.min(DIM - 1, Math.round(rax) + RR); x++) {
+              const dx = x - Math.round(rax), dy = y - Math.round(ray), dz = z - A[2];
+              if (dx * dx + dy * dy + dz * dz > RR * RR) continue;
+              if (q._moore26_mass_get(x, y, z) < 100) continue;
+              q._moore26_momentum_at_set(x, y, z, 3, PD);
+            }
+      }
+      if (t % 5 === 0 || t === T) {
+        const c = ballCent();
+        /* impact-sphere census at the target cell */
+        const sp = q._moore26_state_pointer(), u16 = U16();
+        let im = 0, iw = 0;
+        for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+          const dx = x - 26, dy = y - 32, dz = z - 32;
+          if (dx * dx + dy * dy + dz * dz > 36) continue;
+          const b = sp + didx(x, y, z) * nb;
+          im += u16[(b + OFF.mass) >> 1];
+          for (let cc = 0; cc < 26; cc++) iw += u16[(b + OFF.winding + 2 * cc) >> 1];
+        }
+        console.log(`    t=${t} ball=(${c.x.toFixed(1)},${c.y.toFixed(1)},${c.z.toFixed(1)}) m=${c.m} tgtM=${im} tgtW=${iw}`);
       }
     } else if (t % 10 === 0 || t === 2 || t === T) {
       const ca = halfCent(1), cb = halfCent(0);
@@ -664,6 +772,12 @@ function armCoulomb() {
   if (which.has('pp'))    coulombRun('pp +/+',         { qA: +1, qB: +1, T });
   if (which.has('pn'))    coulombRun('pn +/-',         { qA: +1, qB: -1, T });
   if (which.has('p0'))    coulombRun('p0 +/0',         { qA: +1, qB: 0, T });
+  if (which.has('ruth+'))  coulombRun('ruth qp=+1',     { mode: 'ruth', T, qp: +1 });
+  if (which.has('ruth-'))  coulombRun('ruth qp=-1',     { mode: 'ruth', T, qp: -1 });
+  if (which.has('ruth0'))  coulombRun('ruth qp=0 ctrl', { mode: 'ruth', T, qp: 0 });
+  if (which.has('r1+'))    coulombRun('ruth1 qp=+1',    { mode: 'ruth1', T, qp: +1 });
+  if (which.has('r1-'))    coulombRun('ruth1 qp=-1',    { mode: 'ruth1', T, qp: -1 });
+  if (which.has('r10'))    coulombRun('ruth1 qp=0',     { mode: 'ruth1', T, qp: 0 });
 }
 
 /* ---------- arm=rad ----------

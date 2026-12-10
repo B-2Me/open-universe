@@ -452,6 +452,17 @@ static int qElecPush=0;  /* 0=off. Else charged ODD cells feel
 static int64_t g_elecMean=0; /* lagged zero-mean offset: previous
  * sweep's mean potential, subtracted from each new sample so the
  * signed field stays centered even with net charge in the box. */
+/* symmetric right-shift: >> on a negative value floors toward -inf
+ * (-1>>14 == -1 while +1>>14 == 0), which silently C-breaks every
+ * signed quantity — negative elec tails drain 1/tick faster than
+ * positive and negative momentum deposits mint a -1/tick bias.
+ * sshift rounds toward ZERO on both signs. */
+static inline int32_t sshift32(int32_t v,int sh){
+    return v>=0?(v>>sh):-((-v)>>sh);
+}
+static inline int32_t sshift64(int64_t v,int sh){
+    return v>=0?(int32_t)(v>>sh):(int32_t)(-((-v)>>sh));
+}
 static inline int32_t eff_dd(const NodeState *n,int e){
     /* held offers weight by ENERGY (incipNu) × parity — a strong
      * field's standing cloud steers proportionally, not per-count */
@@ -6556,6 +6567,13 @@ void moore26_tick(void){
         for(int x=0;x<QWidth;x++){
             uint32_t si=(z*QHeight+y)*QWidth+x;
             const NodeState *o=&grid_current[si];
+            if(qOpenBox&&on_shell(x,y,z)){
+                /* grounded boundary: phi(infty)=0 right inside the
+                 * window — kills torus wraparound contamination and
+                 * the lagging g_elecMean jellium offset at once */
+                grid_next[si].elec=0;
+                continue;
+            }
             int32_t s=0;
             for(int cc=0;cc<QChannels;cc++)
                 s+=grid_current[nbr(x,y,z,QChannelVec[cc][0],
@@ -6569,7 +6587,7 @@ void moore26_tick(void){
                 inc+=frac>0?1:-1;
             int32_t nw=(int32_t)o->elec+inc
                      +(int32_t)qElecSrc*(int32_t)o->charge
-                     -((int32_t)o->elec>>qElecLeak)
+                     -sshift32(o->elec,qElecLeak)
                      -(int32_t)g_elecMean;
             if(nw>32767)nw=32767;else if(nw<-32768)nw=-32768;
             grid_next[si].elec=(int16_t)nw;
@@ -6578,16 +6596,22 @@ void moore26_tick(void){
                 /* charged odd cells ride the signed gradient —
                  * F = -q·∇elec: momentum[e] += q*(en-ep), so +q falls
                  * AWAY from a +hill (repulsion), -q toward it.
-                 * Gradient read on CURRENT field (retarded, causal). */
-                for(int e=0;e<13;e++){
+                 * Gradient read on CURRENT field (retarded, causal).
+                 * e=3..8 ONLY — the six FCC edge pairs are the parity-
+                 * preserving channels (odd->odd); face/corner pairs
+                 * flip the sublattice, hopping the charge onto an even
+                 * cell where odd-relay AND this push both switch off.
+                 * The 6-edge stencil is still exactly isotropic:
+                 * sum v v^T = 4*I3. */
+                for(int e=3;e<9;e++){
                     int32_t ep=grid_current[nbr(x,y,z,
                         QChannelVec[2*e][0],QChannelVec[2*e][1],
                         QChannelVec[2*e][2])].elec;
                     int32_t en=grid_current[nbr(x,y,z,
                         QChannelVec[2*e+1][0],QChannelVec[2*e+1][1],
                         QChannelVec[2*e+1][2])].elec;
-                    grid_next[si].momentum[e]+=(int32_t)
-                        (((int64_t)o->charge*(en-ep))>>qElecPush);
+                    grid_next[si].momentum[e]+=sshift64(
+                        (int64_t)o->charge*(en-ep),qElecPush);
                 }
             }
         }

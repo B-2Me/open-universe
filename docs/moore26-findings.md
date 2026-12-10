@@ -3720,6 +3720,51 @@ qc=64, 64^3, 300t:
   script/cascade/elec-probe.mjs (per-cell mass/charge/|p|/elec
   census + axis field line).
 
+#### elec hardening cut — audit-driven fixes + Rutherford pass
+
+Audit of the aa0c194 arm caught the flaw table being a 32-charge
+dipole ribbon (every "probe" was also a full-strength source) plus
+three C bugs — all three fixed and verified:
+
+- **sshift — charge conjugation now bit-exact.** Arithmetic `>>`
+  rounds -inf on negatives: leak drained -q tails -1/tick and
+  negative push deposits carried a -1/tick bias (pre-fix: +q core
+  408/tail-to-r16 vs -q core 347/dies-at-r9). New symmetric-
+  toward-zero helper applied to leak + push: `field +64` vs `-64`
+  are mirror-identical through t=300 (core +-418,239,150,105,...).
+- **parity-preserving push axes (e=3..8).** The old e=0..12 loop
+  included face/corner pairs that flip sublattice parity — a
+  hopping odd charge landed even and went dark to both relay
+  transport and its own qElecPush gate. Now restricted to the 6
+  FCC edge pairs (isotropic, sum vv^T = 4I): charged odd cells
+  stay odd and keep feeling the field.
+- **on_shell grounding (qOpenBox).** `elec=0` pinned on the shell
+  kills both torus wraparound and the lagging g_elecMean jellium
+  offset; coulombRun sets openbox=1 unconditionally. Tail now
+  reads phi~1/r to r~20: r*elec flat +-10-20% over r=3..13.
+- **Post-fix statics**: single-probe `flaw` (--flawr=7, --qp=1,
+  --qt=2000, epush=1) reads F(r)=124,530/22,281 at r=7/13 —
+  exponent ~2.8 across that window (Yukawa-steepened, tail still
+  filling; the r*elec profile is the better 1/r evidence).
+
+- **Rutherford scattering — the dynamics headline.** `ruth1` arm:
+  lone mass-256 charge cell driven +pair3 (y=x+1 line, b~3.5) past
+  an anchored massless +256 target, epush=1, 80t:
+  - qp=0: straight through, (9,10,32)->(37,38,32), z pinned 32.
+  - qp=+1: stopped at the target plane (x frozen 26 from t=52),
+    scattered backward/off-axis (26,26,31)->(26,13,18) — the
+    repulsive barrier reflects it.
+  - qp=-1: overshoots to (31,32), then curls ~180deg around the
+    target (28,35)->(25,38)->(13,50) — attractive swing-by,
+    near-capture.
+  - Sign-separated transverse scattering confirmed; residual
+    caveat: qp=+-1 both end ~6-8 cells ahead of the qp=0 coast
+    point (self-wake boost, sign-symmetric — the runaway survives
+    at small q as forward bias, while mutual force sets the
+    trajectory SHAPE). Ball-composite version (`ruth`) still
+    shear-limited: driven R=3 balls spray before reaching the
+    target field — single cells are the clean projectile.
+
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
 `vac_flight` joins `applyUnifiedPreset` as the 15th dial
