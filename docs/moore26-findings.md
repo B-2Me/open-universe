@@ -3473,6 +3473,49 @@ winding=64 halo r<=4 (n=sqrt2 dielectric).
   through even-cell occupancy; committed winding (the halo) is the
   wave-sector coupling of a bound knot.
 
+### ball — moving-composite survival probe (mass-audit --arm=ball)
+
+First multi-cell moving-knot map: R=3 wound ball (odd mass=256,
+committed winding=96 on all cells r<=3, 68 mass cells) driven +x by
+momentum minted every tick on live mass cells inside the tracking
+sphere — pairs 3+4 diagonals -> net +x. em=1, vf=1, skel x bs sweep,
+60t:
+
+  skel=0 bs=0:  v=1.13  cells->37  wRet=0.20  E=31k   rms=8.9  SPRAY
+  skel=1 bs=0:  v=1.08  cells->38  wRet=0.21  E=33k   rms=8.8  SPRAY
+  skel=2 bs=0:  v=0.90  cells->39  wRet=0.44  E=70k   rms=7.3  partial
+  skel=3 bs=0:  v=0.28  cells->39  wRet=32.8  E=4.7M  rms=3.2  compact+RUNAWAY
+  skel=4 bs=0:  v=0.28  cells->39  wRet=30.2  E=4.3M  rms=3.2  compact+RUNAWAY
+  skel=6 bs=0:  v=0.25  cells->39  wRet=31.7  E=4.5M  rms=3.1  compact+RUNAWAY
+  (bs=4 bond-share is a null dial: Dv~0.005, DwRet~+0.02)
+
+- **Two bracketing failure modes, no sweet spot.** skel<=2: the
+  skeleton trails the mass (sh=1..4 bleeds) -> wRet->0.2-0.44, the
+  composite sprays (rms 7-9), E_rest collapses to bare mass ~31-70k.
+  skel>=3: the ball stays compact (rms~3.1) at the TARGET speed
+  (v~0.25-0.28 ~ 0.3c — skeleton co-migration restores E_rest
+  inertia) — but winding inside the sphere mints to 30-40x ->
+  E=4-6M runaway.
+- **The decoupling line is pinpointed**: skeleton handoff
+  `grid_next[si].winding[c] -= w2` (moore26.c:3453) debits the
+  grid_current SNAPSHOT value `o->winding[c]>>sh` from a register
+  that earlier same-tick writes may already have drained -> u16
+  underflow wraps ~65535/lane — the "accretion explosion" the
+  inline comment (:3445) itself flags. `shift=(tail||front)?3:6`
+  (:3075) means skel>=3 clamps edge lanes to sh=0 = full handoff =
+  the underflow trigger; the single-cell carrier at skel=3 masked
+  it because one hop cannot underflow its own debit.
+- **Conservation bookkeeping is otherwise clean**: knot mass
+  stays exactly ~17408 in every run (spray = redistribution, not
+  loss), and the bound core holds rms~3.1 with ~39 cells even
+  under runaway — the composite wants to stay bound; the failure
+  is pure skeleton-handoff accounting.
+- **Fix direction** (the next C cut): clamp the debit to the live
+  grid_next register (`w2 = min(w2, grid_next[si].winding[c])`) or
+  make the handoff read the destination-side live value — a
+  one-line conservation patch at moore26.c:3453 that should turn
+  skel=3..4 into the actual sweet spot (compact + conserved E).
+
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
 `vac_flight` joins `applyUnifiedPreset` as the 15th dial

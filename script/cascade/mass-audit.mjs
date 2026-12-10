@@ -249,6 +249,104 @@ function armCarrier() {
   carrierRun('equiM', MW + 6 * WW, 0, P, T);
 }
 
+/* ---------- arm=ball ----------
+ * Moving-COMPOSITE integrity probe (the multi-cell version of
+ * carrier): a wound ball radius R — odd cells mass=BM, ALL cells
+ * committed winding=BW on the 6 edge pairs — driven +x by momentum
+ * minted every tick on every live mass cell inside the tracking
+ * sphere (pairs 3+4 = the two {±1,±1,0} diagonals -> net +x).
+ * Reads whether the composite travels intact:
+ *   cells  = mass>=100 cell count (spray detector)
+ *   rms    = mass-weighted RMS radius (expansion/shear detector)
+ *   wRet   = winding inside r<=R+2 of centroid / initial total
+ *            (skeleton co-migration — the carrier arm's failure)
+ *   E_knot = mass+winding+heat+strainBank inside the sphere
+ * Sweep: --skel={0,3,4,6} x --bs={0,4} at --em=1 --vf=1, v~0.3-0.5c.
+ */
+function ballRun(skel, bs, R, p, T) {
+  DIM = 64;
+  initM26(q, DIM, DIM, DIM);
+  q._moore26_momentum_set(255);
+  q._moore26_recoil_law_set(0);
+  q._moore26_energy_mass_set(1);
+  q._moore26_vac_flight_set(+arg('vf', 1));
+  q._moore26_skeleton_shift_set(skel);
+  q._moore26_bond_share_set(bs);
+  const BM = +arg('bm', 256), BW = +arg('bw', 96);
+  const CX = 20, CY = 32, CZ = 32;
+  const massCells = [];
+  let w0 = 0;
+  for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+    const dx = x - CX, dy = y - CY, dz = z - CZ;
+    if (dx * dx + dy * dy + dz * dz > R * R) continue;
+    for (let e = 3; e < 9; e++) {           /* committed skeleton */
+      q._moore26_winding_set(x, y, z, 2 * e, BW);
+      q._moore26_winding_set(x, y, z, 2 * e + 1, BW);
+      w0 += 2 * BW;
+    }
+    if (((x + y + z) & 1) === 1) { q._moore26_mass_set(x, y, z, BM); massCells.push([x, y, z]); }
+  }
+  const p3 = Math.round(p / 2), p4 = p - p3;    /* net +x via diagonals */
+  const survey = (cx, cy, cz) => {              /* sphere census */
+    const sp = q._moore26_state_pointer(), u16 = U16();
+    let m = 0, sx = 0, sy = 0, sz = 0, r2 = 0, cells = 0, w = 0, E = 0;
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+      const b = sp + didx(x, y, z) * nb, mm = u16[(b + OFF.mass) >> 1];
+      if (mm >= 100) { m += mm; sx += mm * x; sy += mm * y; sz += mm * z; cells++; }
+      const dx = x - cx, dy = y - cy, dz = z - cz;
+      if (dx * dx + dy * dy + dz * dz <= (R + 2) * (R + 2)) {
+        let cw = 0;
+        for (let c = 0; c < 26; c++) cw += u16[(b + OFF.winding + 2 * c) >> 1];
+        w += cw;
+        E += mm + cw + u16[(b + OFF.heat) >> 1] + u16[(b + OFF.strainBank) >> 1];
+      }
+    }
+    if (m) { const cxm = sx / m, cym = sy / m, czm = sz / m;
+      for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+        const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+        if (mm >= 100) r2 += mm * ((x - cxm) ** 2 + (y - cym) ** 2 + (z - czm) ** 2);
+      }
+      return { m, cx: cxm, cells, rms: Math.sqrt(r2 / m), w, E };
+    }
+    return { m: 0, cx, cells, rms: 0, w, E };
+  };
+  let cx = CX, last = null, vsum = 0, vn = 0;
+  for (let t = 0; t < T; t++) {
+    /* sustained drive: re-mint momentum on EVERY live mass cell
+     * inside the tracking sphere — the external-field convention
+     * (the carrier arm's fixed-site mint loses the carrier on hop
+     * 1; a painted-coord list loses it on the first mass handoff) */
+    const rr = R + 2;
+    for (let z = Math.max(0, CZ - rr); z <= Math.min(DIM - 1, CZ + rr); z++)
+      for (let y = Math.max(0, CY - rr); y <= Math.min(DIM - 1, CY + rr); y++)
+        for (let x = Math.max(0, cx - rr); x <= Math.min(DIM - 1, cx + rr); x++) {
+          const dx = x - cx, dy = y - CY, dz = z - CZ;
+          if (dx * dx + dy * dy + dz * dz > rr * rr) continue;
+          if (q._moore26_mass_get(x, y, z) < 100) continue;
+          q._moore26_momentum_at_set(x, y, z, 3, p3);
+          q._moore26_momentum_at_set(x, y, z, 4, p4);
+        }
+    q._moore26_tick();
+    if ((t + 1) % 10 === 0) {
+      const s = survey(cx, CY, CZ);
+      if (last) { vsum += s.cx - last.cx; vn++; }
+      console.log(`    t=${t + 1} x=${s.cx.toFixed(1)} cells=${s.cells} rms=${s.rms.toFixed(1)} wRet=${(s.w / w0).toFixed(2)} E=${s.E} m=${s.m}`);
+      last = s; cx = Math.round(s.cx);
+    }
+  }
+  const f = survey(cx, CY, CZ);
+  console.log(`  skel=${skel} bs=${bs} R=${R} p=${p}: v=${(vsum / vn).toFixed(3)} ` +
+    `cells=${massCells.length}->${f.cells} wRet=${(f.w / w0).toFixed(2)} E=${f.E} rms=${f.rms.toFixed(1)}`);
+}
+function armBall() {
+  const T = +arg('n', 60), P = +arg('p', 170), R = +arg('r', 3);
+  console.log(`=== ball: moving R=${R} composite, em=1 vf=${+arg('vf', 1)}, ${T}t, p=${P}/cell (skel x bs sweep) ===`);
+  console.log('  (intact = cells stable + rms flat + wRet~1 + E held; spray = cells>>init, wRet->0)');
+  for (const skel of arg('skels', '0,1,2,3,4,6').split(',').map(Number))
+    for (const bs of arg('bss', '0,4').split(',').map(Number))
+      ballRun(skel, bs, R, P, T);
+}
+
 /* ---------- arm=rad ----------
  * Radiative mass defect under qEnergyMass. A HOT wound lump sits
  * still (no drive) while its skeleton is converted winding->heat
@@ -614,4 +712,4 @@ function armRadial() {
 
 console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
 for (const a of arg('arm', 'weigh').split(','))
-  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, rad: armRad, gdrop: armGdrop })[a]();
+  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, ball: armBall, rad: armRad, gdrop: armGdrop })[a]();
