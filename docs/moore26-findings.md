@@ -3556,20 +3556,36 @@ really ~0.03c):
   (E=m+w~159k held, not 4.7M). skel=0/2 spray regimes are
   bit-for-bit the pre-fix failure modes — the clamps only bite
   where a wrap would have occurred.
-- **New physical ceiling — skeleton transport bandwidth ~0.1c**:
-  raising the drive strips the skeleton while the MASS CORE stays
-  intact (m=17408 exact at every drive): p=800 -> v=0.18/tick,
-  wO->0 by t~50, E->200; p=1700 -> v=0.39/tick (nuclear-collision
-  speed!), wO->0 by t~30, E->0. The per-hop odd-cell handoff can't
-  sustain co-migration above ~0.05-0.1 cells/tick — the composite
-  arrives at collision speed as bare mass with its entire winding
-  parked in the wake. Intact-flight window: v <~0.1/tick; above it,
-  knots travel structurally naked.
+- **New physical regime map — NON-MONOTONIC skeleton co-migration**
+  (supersedes the earlier "wO->0 = stripped" read: those p=800/1700
+  x-runs were a CAMERA BUG — dir=x under volRoute=0's strict argmax
+  makes pair 3 (+1,+1,0) win every tick, so the ball flew a diagonal
+  and walked out of the CY=32 sphere; E=0 was an empty frame while
+  grid mass stayed 17408). With the sphere tracking the live
+  centroid and per-tick centroid updates:
+    p=170  x-argmax  v~0.035: wO 0.78, rms 3.4 — intact, slow
+    p=800  diag      v~0.32:  wO->0.25, rms->12.1 — SHEARED FILAMENT
+    p=800  x vr=1    v~0.17:  wO->0.31, rms 6.4 — mid-speed erosion
+    p=1700 x vr=1    v~0.31:  wO->0.09, rms 9.1 — erosion (+5y drift)
+    p=1700 diag      v~0.69-0.95: wO 0.97->0.88 in flight (~19 cells
+      intact at ~0.9c!), dips to 0.25 under sustained ~0.7c, then
+      RECOVERS to 0.74 on the wall stall — the trailing skeleton
+      RE-CONDENSES onto the slowed mass (lag, not loss)
+  The worst regime is the MID band 0.15-0.4c: stochastic hop-rate
+  differences shear the composite lengthwise faster than handoff +
+  bond-share cohere it. At saturating drive every cell hops every
+  tick, the sh=0 handoff transfers the whole o->winding coherently,
+  and the skeleton rides — moore26 composites fly intact at ~0.9c
+  for ~2fm and at ~0.04c indefinitely, but get shredded crossing
+  the 0.15-0.4c band. qVolRoute=1 zigzag produces genuine net-+x
+  flight (y held ~32 at p=800; +5y drift at p=1700).
 - Harness: wRet (all-cell) caps ~0.55 by construction (55/123
   painted cells are massless even cells whose winding never hops);
   `wO`/`boxW` columns added — wO~1 = honest co-migration, boxW~1 =
   global conservation (Phase 6 condensation would show as boxW<1
-  with total boxE exact).
+  with total boxE exact). Survey centers on the live 3D centroid;
+  --dir=diag|x selects pair geometry, --volroute toggles Phase 1c
+  vector-sum vs strict argmax.
 
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 

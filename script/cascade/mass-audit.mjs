@@ -272,8 +272,17 @@ function ballRun(skel, bs, R, p, T) {
   q._moore26_vac_flight_set(+arg('vf', 1));
   q._moore26_skeleton_shift_set(skel);
   q._moore26_bond_share_set(bs);
+  q._moore26_vol_route_set(+arg('volroute', 0));
+  /* drive geometry: 'x' splits p into pair3(+1,+1,0)+pair4(+1,-1,0)
+   * for net +x — needs volRoute=1 to vector-sum; under volRoute=0's
+   * strict `a>best` argmax pair 3 wins EVERY tick (850>0 beats
+   * 850>850=false) so the ball climbs +y as fast as +x. 'diag' puts
+   * the whole p on pair 3 — pure (+1,+1,0) flight, the clean
+   * single-axis high-speed test. */
+  const DIR = arg('dir', 'x');
   const BM = +arg('bm', 256), BW = +arg('bw', 96);
-  const CX = 20, CY = 32, CZ = 32;
+  const CX = +arg('cx', DIR === 'diag' ? 16 : 20),
+        CY = +arg('cy', DIR === 'diag' ? 16 : 32), CZ = 32;
   const massCells = [];
   let w0 = 0, w0o = 0;
   for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
@@ -290,63 +299,74 @@ function ballRun(skel, bs, R, p, T) {
     }
     if (odd) { q._moore26_mass_set(x, y, z, BM); massCells.push([x, y, z]); }
   }
-  const p3 = Math.round(p / 2), p4 = p - p3;    /* net +x via diagonals */
-  const survey = (cx, cy, cz) => {              /* sphere census */
+  const p3 = DIR === 'diag' ? p : Math.round(p / 2),
+        p4 = DIR === 'diag' ? 0 : p - p3;
+  /* survey centered on the LIVE 3D centroid — pass 1 censuses mass
+   * (centroid + cell count + whole-grid boxW); pass 2 integrates
+   * w/wo/E inside r<=R+2 around (cxm,cym,czm). The old static-sphere
+   * signature let the ball walk out of frame at high v (E=0 was an
+   * EMPTY sphere while grid mass stayed 17408 — a camera bug read
+   * as skeleton stripping). */
+  const survey = () => {
     const sp = q._moore26_state_pointer(), u16 = U16();
-    let m = 0, sx = 0, sy = 0, sz = 0, r2 = 0, cells = 0, w = 0, wo = 0, E = 0, boxW = 0;
+    let m = 0, sx = 0, sy = 0, sz = 0, r2 = 0, cells = 0, boxW = 0;
     for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
       const b = sp + didx(x, y, z) * nb, mm = u16[(b + OFF.mass) >> 1];
       if (mm >= 100) { m += mm; sx += mm * x; sy += mm * y; sz += mm * z; cells++; }
-      let cw = 0;
-      for (let c = 0; c < 26; c++) cw += u16[(b + OFF.winding + 2 * c) >> 1];
-      boxW += cw;                            /* whole-grid conservation
-       * check: mint/runaway shows as boxW/w0 >> 1, condensation
-       * (Phase 6 winding->mass) shows as boxW/w0 < 1 with boxE exact */
-      const dx = x - cx, dy = y - cy, dz = z - cz;
-      if (dx * dx + dy * dy + dz * dz <= (R + 2) * (R + 2)) {
-        w += cw;
-        if ((x + y + z) & 1) wo += cw;       /* odd-cell winding inside
-         * the tracking sphere: the skeleton that actually co-migrated */
-        E += mm + cw + u16[(b + OFF.heat) >> 1] + u16[(b + OFF.strainBank) >> 1];
-      }
+      for (let c = 0; c < 26; c++) boxW += u16[(b + OFF.winding + 2 * c) >> 1];
     }
-    if (m) { const cxm = sx / m, cym = sy / m, czm = sz / m;
-      for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
-        const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
-        if (mm >= 100) r2 += mm * ((x - cxm) ** 2 + (y - cym) ** 2 + (z - czm) ** 2);
-      }
-      return { m, cx: cxm, cells, rms: Math.sqrt(r2 / m), w, wo, boxW, E };
+    if (!m) return { m: 0, cx: CX, cy: CY, cz: CZ, cells, rms: 0, w: 0, wo: 0, boxW, E: 0 };
+    const cxm = sx / m, cym = sy / m, czm = sz / m;
+    const rr = R + 2;
+    let w = 0, wo = 0, E = 0;
+    for (let z = Math.max(0, Math.floor(czm - rr)); z <= Math.min(DIM - 1, Math.ceil(czm + rr)); z++)
+      for (let y = Math.max(0, Math.floor(cym - rr)); y <= Math.min(DIM - 1, Math.ceil(cym + rr)); y++)
+        for (let x = Math.max(0, Math.floor(cxm - rr)); x <= Math.min(DIM - 1, Math.ceil(cxm + rr)); x++) {
+          const dx = x - cxm, dy = y - cym, dz = z - czm;
+          if (dx * dx + dy * dy + dz * dz > rr * rr) continue;
+          const b = sp + didx(x, y, z) * nb, mm = u16[(b + OFF.mass) >> 1];
+          let cw = 0;
+          for (let c = 0; c < 26; c++) cw += u16[(b + OFF.winding + 2 * c) >> 1];
+          w += cw;
+          if ((x + y + z) & 1) wo += cw;      /* odd-cell winding inside
+           * the sphere: the skeleton that actually co-migrated */
+          E += mm + cw + u16[(b + OFF.heat) >> 1] + u16[(b + OFF.strainBank) >> 1];
+        }
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+      const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+      if (mm >= 100) r2 += mm * ((x - cxm) ** 2 + (y - cym) ** 2 + (z - czm) ** 2);
     }
-    return { m: 0, cx, cells, rms: 0, w, wo, boxW, E };
+    return { m, cx: cxm, cy: cym, cz: czm, cells, rms: Math.sqrt(r2 / m), w, wo, boxW, E };
   };
-  let cx = CX, last = null, vsum = 0, vn = 0;
+  let cx = CX, cy = CY, cz = CZ, last = null, vsum = 0, vn = 0;
   for (let t = 0; t < T; t++) {
     /* sustained drive: re-mint momentum on EVERY live mass cell
-     * inside the tracking sphere — the external-field convention
-     * (the carrier arm's fixed-site mint loses the carrier on hop
-     * 1; a painted-coord list loses it on the first mass handoff) */
+     * inside the tracking sphere — the external-field convention.
+     * The sphere center follows the surveyed centroid EVERY tick
+     * (per-epoch updates let a 0.4c ball exit the r<=5 window). */
     const rr = R + 2;
-    for (let z = Math.max(0, CZ - rr); z <= Math.min(DIM - 1, CZ + rr); z++)
-      for (let y = Math.max(0, CY - rr); y <= Math.min(DIM - 1, CY + rr); y++)
+    for (let z = Math.max(0, cz - rr); z <= Math.min(DIM - 1, cz + rr); z++)
+      for (let y = Math.max(0, cy - rr); y <= Math.min(DIM - 1, cy + rr); y++)
         for (let x = Math.max(0, cx - rr); x <= Math.min(DIM - 1, cx + rr); x++) {
-          const dx = x - cx, dy = y - CY, dz = z - CZ;
+          const dx = x - cx, dy = y - cy, dz = z - cz;
           if (dx * dx + dy * dy + dz * dz > rr * rr) continue;
           if (q._moore26_mass_get(x, y, z) < 100) continue;
           q._moore26_momentum_at_set(x, y, z, 3, p3);
-          q._moore26_momentum_at_set(x, y, z, 4, p4);
+          if (p4) q._moore26_momentum_at_set(x, y, z, 4, p4);
         }
     q._moore26_tick();
+    const s = survey();
+    if (s.m) { cx = Math.round(s.cx); cy = Math.round(s.cy); cz = Math.round(s.cz); }
     if ((t + 1) % 10 === 0) {
-      const s = survey(cx, CY, CZ);
       if (last) { vsum += s.cx - last.cx; vn++; }
-      console.log(`    t=${t + 1} x=${s.cx.toFixed(1)} cells=${s.cells} rms=${s.rms.toFixed(1)} wRet=${(s.w / w0).toFixed(2)} wO=${(s.wo / w0o).toFixed(2)} boxW=${(s.boxW / w0).toFixed(2)} E=${s.E} m=${s.m}`);
-      last = s; cx = Math.round(s.cx);
+      console.log(`    t=${t + 1} x=${s.cx.toFixed(1)} y=${s.cy.toFixed(1)} cells=${s.cells} rms=${s.rms.toFixed(1)} wRet=${(s.w / w0).toFixed(2)} wO=${(s.wo / w0o).toFixed(2)} boxW=${(s.boxW / w0).toFixed(2)} E=${s.E} m=${s.m}`);
+      last = s;
     }
   }
-  const f = survey(cx, CY, CZ);
-  console.log(`  skel=${skel} bs=${bs} R=${R} p=${p}: v=${(vsum / vn).toFixed(3)} ` +
-    `cells=${massCells.length}->${f.cells} wRet=${(f.w / w0).toFixed(2)} wO=${(f.wo / w0o).toFixed(2)} ` +
-    `boxW=${(f.boxW / w0).toFixed(2)} E=${f.E} rms=${f.rms.toFixed(1)}`);
+  const f = last || survey();
+  console.log(`  skel=${skel} bs=${bs} dir=${DIR} volRoute=${+arg('volroute', 0)} R=${R} p=${p}: ` +
+    `v=${(vsum / vn).toFixed(3)} cells=${massCells.length}->${f.cells} wRet=${(f.w / w0).toFixed(2)} ` +
+    `wO=${(f.wo / w0o).toFixed(2)} boxW=${(f.boxW / w0).toFixed(2)} E=${f.E} rms=${f.rms.toFixed(1)} y=${f.cy.toFixed(1)}`);
 }
 function armBall() {
   const T = +arg('n', 60), P = +arg('p', 170), R = +arg('r', 3);
