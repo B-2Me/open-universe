@@ -217,7 +217,7 @@ if (ARM === 'prism') {
  * mass=500 core on odd cells r<=RC, committed winding=64 halo on even
  * cells r<=RH (n=sqrt2 dielectric). I(theta): <flux^2> accumulated on
  * the even-cell shell r in [R0,R1], binned by angle from +x.
- * --tgt=bare|core|halo|full isolates core vs halo contributions.
+ * --tgt=bare|odd|core|halo|full isolates core vs halo contributions.
  * Closing A.15: ballistic packets gave a form-factor null; the wave
  * sector should show real diffraction structure. */
 if (ARM === 'knot') {
@@ -233,10 +233,11 @@ if (ARM === 'knot') {
     if (tgt !== 'bare') for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
       const dx = x - KC[0], dy = y - KC[1], dz = z - KC[2];
       const r = Math.sqrt(dx * dx + dy * dy + dz * dz), ev = even(x, y, z);
-      /* core must mass BOTH parities — odd-cell mass alone is wave-
-       * transparent (Phase 1d reads even cells only) */
-      if (tgt !== 'halo' && r <= RC) q._moore26_mass_set(x, y, z, +arg('kmass', 500));
-      if (tgt !== 'core' && ev && r <= RH)
+      /* odd-cell mass is now wave-visible: Phase 1d sums the 6 face
+       * neighbors' odd mass into each even cell's Dirichlet check */
+      if (tgt !== 'halo' && r <= RC && (tgt !== 'odd' || !ev))
+        q._moore26_mass_set(x, y, z, +arg('kmass', 500));
+      if (tgt !== 'core' && tgt !== 'odd' && ev && r <= RH)
         for (let c = 6; c < 18; c++) q._moore26_winding_set(x, y, z, c, WW);
     }
     /* shell census: even cells in [R0,R1] -> theta bins from +x */
@@ -258,7 +259,7 @@ if (ARM === 'knot') {
     return { cells: shell.length, Ith: [...acc].map((v, i) => +(v / Math.max(1, cnt[i])).toFixed(0)) };
   };
   const out = {};
-  for (const tgt of (TGT === 'all' ? ['bare', 'core', 'halo', 'full'] : [TGT])) out[tgt] = run(tgt);
+  for (const tgt of (TGT === 'all' ? ['bare', 'odd', 'core', 'halo', 'full'] : [TGT])) out[tgt] = run(tgt);
   /* normalize per-bin to bare — cancels the f>>6 propagation-decay
    * gradient (upstream cells integrate more pulse energy) */
   if (out.bare) for (const t of Object.keys(out)) if (t !== 'bare')

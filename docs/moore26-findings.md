@@ -62,7 +62,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 |---|---|---|---|
 | **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); free-space signed Coulomb now exists (`elec` field, screened 1/r, sign-separated Rutherford deflection) but is retarded-Jacobi/Yukawa with a self-wake artifact, not the macro 1/r^2 law; wave/particle carriers live in *two disjoint registers* with different speeds (`~0.71` vs `sqrt2` cells/tick) | **Substantially narrowed** |
 | **Quantum vacuum (Casimir)** `[M]` | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
-| **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). **Gaps:** the packet-sector elastic differential stays a pure forward delta (angular structure lives only in the wave sector); pure odd-cell mass is wave-invisible — a composite couples to the vacuum wave only through its committed-winding halo | **Packet flight + wave-sector form factor closed** |
+| **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). **Gaps:** the packet-sector elastic differential stays a pure forward delta (angular structure lives only in the wave sector) | **Packet flight + wave-sector form factor closed (odd-sublattice cores included)** |
 | **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[32]` + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure (`nb <= 2`). **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[32]` is `{Z,X}`-closed (no `Y` block), hits a hard 6-tag byte cliff at `nb = 5`, and runs vertex-side algebra rather than emerging from bare winding | **Split: double-cover & DH corridor work; bare NodeState[N] stays LHV (S <= 2)** |
 | **Mass, gravity & equivalence** `[N+M]` | `m_inert = m_grav = E_rest/c^2`, `1/r^2` long-range gravity, binding-energy radiation, Compton `R*M = const` | Under `qEnergyMass=1`, active and passive `m_grav = E_rest` (`1:1`), and radiative mass defect works (`wellmax` drops `3760 -> 2362` as packets escape). **Gaps:** zero binding-energy photon during fusion (`release = 0` — collide ledger closed: 0.9c impact radiates nothing directly, annihilation exits via the HEAT channel); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); gravity is short-range Yukawa (`lambda ~ 5-7`) or linear eikonal, not `1/r^2`; knots obey `R ~ M^{1/3}` (density-set, no Compton scaling) | **Partial; 1/r^2 & fusion defect missing** |
 | **Spectra & blackbody thermodynamics** `[N+M]` | Multi-line level cascades, Planck spectrum, Stefan-Boltzmann `P ~ T^4`, sharp absorption lines | `linescheme` delivers multi-ladder cascades and simultaneous 3-4 photon coincidences on one cell; `qVacSpec` yields Wien-like energy-peak migration (`nu^2` mode density + Bose bunching). **Gaps:** radiated power stays `P(h) ~ h^{0.78-1.01}` (no `T^4`), `nu_peakE/h ~ 0.02-0.03` vs. `2.82`, hard `nu <= 255` ceiling, and `spectro-xsec` falsified sharp delta-absorption lines in both ground (`tv <= 512` arrested) and excited states | **Level schemes closed; blackbody ceiling** |
@@ -122,9 +122,7 @@ moving target first); the unscreened 1/r^2 Coulomb limit + mobile-charge
 dynamics (`elec` landed — screened statics + Rutherford verified,
 but retarded-Jacobi self-wake runs away on any moving charge);
 spin-to-energy feedback (`desc[32]` `{Z,X}`-only, zero lattice
-force — the Delta-N / rho-pi gap); wave-matter coupling for
-odd-sublattice cores (odd mass is wave-invisible — A.15's halo-
-only scatterer).
+force — the Delta-N / rho-pi gap).
 
 
 ## mass-audit — the m_inert != E_rest spectrum, measured (weigh/defect/radial)
@@ -1367,11 +1365,18 @@ winding=64 halo r<=4 (n=sqrt2 dielectric).
   shadow (8deg: 0.45 -> 0.92); the ring deficit persists —
   measurable I(theta) structure where ballistic packets gave the
   A.15 form-factor null.
-- **Boundary condition**: a core painted on odd cells ONLY is
-  wave-invisible (bare==odd-core exactly — Phase 1d's Laplacian
-  reads even cells only). Mass couples to the vacuum wave only
-  through even-cell occupancy; committed winding (the halo) is the
-  wave-sector coupling of a bound knot.
+- **Boundary condition — SUPERSEDED by the odd-sublattice
+  coupling cut**: a core painted on odd cells ONLY used to be
+  wave-invisible (bare==odd-core — Phase 1d's Laplacian reads
+  even cells only). Phase 1d now sums each even cell's 6
+  face-adjacent odd neighbors' mass into its Dirichlet check
+  (~5 lines, strictly local), and `wave-optics --arm=knot
+  --tgt=odd` now scatters IDENTICALLY to the both-parity core
+  (bit-identical I(theta) — the wall clamps either way):
+  forward excess 1.10, ring dip 0.73-0.86 at 23-68deg, bright
+  ring 1.17-1.20 at 83-113deg. A pure odd-sublattice composite
+  has a real wave-sector form factor; the halo is no longer its
+  only wave coupling.
 
 ## ball — moving-composite survival probe (mass-audit --arm=ball)
 
@@ -1686,25 +1691,40 @@ clamp +-1e9, `g_elecMean = openbox ? 0 : eSum/QSites`):
   (-28,000 vs +28,008), F_source (+27,888 vs -28,076), and
   elec@src (-2,385,191 vs +2,385,418); residual is the probe's
   own +1 self-hill.
-- **1/r^2 core, boundary-limited**: F(r) = 84.0k/28.0k/10.3k/
-  3.8k/1.3k/0.32k at r=4..14 fits A/r^2 with A~1.6M plus a
-  grounded-image subtraction — the shell is only ~30 cells out,
-  so F*r^2 sags at large r. The unscreened law needs a bigger
-  box to read cleanly.
-- **z-symmetry restored**: with the deterministic field, all
-  ruth1 arms hold z=32 through the pass; +1 still repels off the
-  target plane (26,27)->(26,16,21), -1 accelerates through to
-  (49,50), 0 straight, mass pinned 256 under rl=0.
-- **qWellPush self-wake check — NULL**: wp=4 vs wp=0 lone-cell
-  trajectories bit-identical (9,10)->(37,38) — the mass well's
-  lagging hill produces no measurable self-drag at p=80 (stable
-  direction confirmed, unlike the elec forward runaway).
-- **ruth intact band**: em=1/skel=6/rl=0 keeps the R=3 ball bound
-  (m 17408 holds through the drive); at qp=+-1 the composite still
-  splits sign-wise — +1 deflects -y and fragments, -1 quasi-
-  CAPTURES (m~4600 parked at the target sphere edge, tgtM ~4000-
-  5000 — a bound-state signature), 0 dissolves en route. Composite
-  attrition still limits the pass length.
+- **1/r^2 core — CONFIRMED, was diffusion lag not boundary
+  images**: the first-pass F(r)=84k/28k/10.3k/3.8k/1.3k/0.32k sag
+  was the ediff=104 front (D=9/ediff=0.0865 -> reach ~9.5 cells in
+  260t) plus t=0 transient integration; the measured F*r^2 ratios
+  matched the exact 3D erfc transient factor point-for-point.
+  Corrected arm (source at box center (31,32,32), ediff=28,
+  epush gated during settle=400, post-settle integration only)
+  gives F(r)=6960/3120/1680/960/720/480 at r=4/6/8/10/12/14 —
+  **F*r^2 flat +-8% (111k/112k/108k/96k/104k/94k), exponent
+  ~2.0-2.1** inside 64^3, Newton-III F_src/F_probe = -1.00 to
+  -1.16.
+- **z-symmetry — vol_route was the missing dial**: the
+  deterministic field did NOT fully restore z=32 — a pure -y
+  repulsion deposits identical momentum on pairs 7 (0,-1,-1) and
+  8 (0,-1,+1), and qVolRoute=0's strict argmax always hands the
+  tie to pair 7, z-stepping the cell to 21. With vol_route=1 the
+  tie breaks symmetrically across ticks: +1 repels off the target
+  plane holding z=32+-1 (was ->21), -1 swings through, 0 straight.
+- **qWellPush self-wake — REAL self-braking** (correcting the
+  earlier NULL: wp0/wp4 both passed no wp field, so both ran
+  wp=0). Live wp=4 on m=256 stalls the cell at (9,11) and decays
+  it 256->31 parked; wp=8/10 drive it backward and kill it (m=1).
+  The lagging self-well gradient pulls backward as predicted —
+  braking drag, not runaway. NOTE: qWellPush in C still loops
+  e=0..12 (parity-leaking) with signed >> — flagged, not fixed.
+- **ruth intact band + camera fix**: rax/ray only updated during
+  the ramp, so the coasting ctrl flew out of the frozen census
+  sphere — the "0 dissolves en route" was a tracking artifact.
+  With per-tick tracking: qp=0 keeps m~15000/17408 through t=120
+  and PARKS at the target's winding halo (tgtW~20000 — the mass
+  medium, not the elec field, dominates the stopping). Sign
+  separation survives: +1 sheds to m=2824 and exits -y/+x, -1
+  quasi-captures (m~11000 parked at the target sphere edge,
+  tgtM~4000-5000).
 
 ## 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 

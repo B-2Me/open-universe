@@ -3945,8 +3945,23 @@ void moore26_tick(void){
                  * insulated: no update, no bath kicks, no hlap
                  * (kicks read |dv|=0 so they pay nothing while ev44
                  * still drains h>>7 — an uninsulated wall would be
-                 * an artificial cold sink under its own plates). */
-                if(qVacWave&&o->mass>=(uint32_t)qVacWave){
+                 * an artificial cold sink under its own plates).
+                 * ODD-SUBLATTICE COUPLING: the wall test sums the 6
+                 * face-adjacent ODD neighbors' mass into this even
+                 * cell's occupancy — a pure odd-core knot (mass on
+                 * odd sites only) now mirrors the wave as a real
+                 * Dirichlet body instead of being wave-invisible
+                 * (A.15's bare==odd-core null). Strictly local: the
+                 * face channels are 0..5. */
+                uint32_t om=o->mass;
+                if(qVacWave)for(int fc=0;fc<6;fc++){
+                    const int8_t *fv=QChannelVec[fc];
+                    int fx=x+fv[0],fy=y+fv[1],fz=z+fv[2];
+                    if(fx<0||fx>=QWidth||fy<0||fy>=QHeight
+                       ||fz<0||fz>=QDepth)continue;
+                    om+=grid_current[(fz*QHeight+fy)*QWidth+fx].mass;
+                }
+                if(qVacWave&&om>=(uint32_t)qVacWave){
                     for(int a=0;a<3;a++){
                         grid_next[si].fluxV[a]=0;
                         grid_next[si].flux[a]=0;}

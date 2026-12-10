@@ -323,8 +323,11 @@ fi
 # The qi3 physics cycle migrated to a macroscopic knot scale. OpenMP
 # pragmas are inert under emscripten (-Wno-unknown-pragmas) — wasm runs
 # single-threaded; the vacuum-skip ledger carries the perf win there.
+# Provenance is per-engine: stamp the last commit touching moore26.c,
+# not planck.c — a planck.c rev on a moore26 build mislabels physics.
+M26_REV=$(git log -1 --format=%h -- moore26.c 2>/dev/null || echo "$GIT_REV")
 if emcc moore26.c \
-  -DGIT_REV=\"$GIT_REV\" \
+  -DGIT_REV=\"$M26_REV\" \
   -O3 -Wno-unknown-pragmas \
   -s WASM=1 \
   -s MODULARIZE=1 \
@@ -542,7 +545,7 @@ fi
 # Skipped cleanly on older emsdk so build.sh stays usable everywhere.
 if emcc --version 2>/dev/null | grep -qE ' ([4-9]|[0-9]{2,})\.'; then
   if emcc moore26.c \
-    -DGIT_REV=\"$GIT_REV\" \
+    -DGIT_REV=\"$M26_REV\" \
     -O3 -fopenmp -msimd128 -mbulk-memory -pthread -Wno-unknown-pragmas \
     -s WASM=1 \
     -s MODULARIZE=1 \
