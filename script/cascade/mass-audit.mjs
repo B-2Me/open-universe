@@ -377,6 +377,147 @@ function armBall() {
       ballRun(skel, bs, R, P, T);
 }
 
+/* ---------- arm=collide ----------
+ * Two R-ball composites head-on at ~0.9c along the (+1,+1,0) lane —
+ * the intact-flight window found by --arm=ball: saturating drive
+ * makes every odd cell hop every tick, sh=0 full handoff keeps wO
+ * ~0.9 for ~19 cells. Ramp-and-release: each ball is momentum-minted
+ * inside ITS OWN tracking sphere for `ramp` ticks only (a global
+ * sphere would collapse to the midpoint at contact and keep minting
+ * INTO the collision — the single-ball camera bug's two-body twin),
+ * then coasts with zero external energy input so the post-impact
+ * ledger (bound/heat/pknu/exp) stays hermetic.
+ * Fragment bookkeeping: project mass onto s=x+y (the flight
+ * coordinate — A moves +s, B moves -s) in three bands; pass-through
+ * piles mass on both far sides, fusion pools it at s~60, bounce
+ * sends it back. Plus impact-sphere (r<=8 @ MID) cells/rms/wO/E and
+ * whole-box deltas incl. qExport[0..3]. */
+function collideRun(tag, opts) {
+  const { bpA = 0, bpB = 0, parCore = 0, recon = 0, reconRad = 0,
+          rl = 0, p = 1700, ramp = 10, T = 60, R = 3 } = opts;
+  DIM = 64;
+  initM26(q, DIM, DIM, DIM);
+  q._moore26_momentum_set(255);
+  q._moore26_recoil_law_set(rl);
+  q._moore26_visc_set(0);
+  q._moore26_energy_mass_set(1);
+  q._moore26_vac_flight_set(+arg('vf', 1));
+  q._moore26_skeleton_shift_set(+arg('skel', 6));
+  q._moore26_bond_share_set(+arg('bs', 0));
+  q._moore26_openbox_set(1);
+  q._moore26_mode_ledger_set(1);
+  q._moore26_rung_shift_set(1);
+  if (parCore) q._moore26_parcore_set(1);
+  if (recon) { q._moore26_recon_set(recon); q._moore26_reconrad_set(reconRad); }
+  const BM = +arg('bm', 256), BW = +arg('bw', 96);
+  const A = [16, 16, 32], B = [44, 44, 32], MID = [30, 30, 32];
+  let w0o = 0;
+  for (const [cx, cy, cz, bp] of [[...A, bpA], [...B, bpB]])
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+      const dx = x - cx, dy = y - cy, dz = z - cz;
+      if (dx * dx + dy * dy + dz * dz > R * R) continue;
+      const odd = ((x + y + z) & 1) === 1;
+      for (let e = 3; e < 9; e++) {
+        q._moore26_winding_set(x, y, z, 2 * e, BW);
+        q._moore26_winding_set(x, y, z, 2 * e + 1, BW);
+        if (odd) w0o += 2 * BW;
+      }
+      if (odd) { q._moore26_mass_set(x, y, z, BM); if (bp) q._moore26_bondpar_set(x, y, z, bp); }
+    }
+  /* per-ball centroid census inside r<=rr (drive tracking during
+   * ramp — spheres stay disjoint until ~t=12 at 28-cell start gap) */
+  const censusAt = (cx, cy, cz, rr) => {
+    const sp = q._moore26_state_pointer(), u16 = U16();
+    let m = 0, sx = 0, sy = 0, sz = 0;
+    for (let z = Math.max(0, cz - rr); z <= Math.min(DIM - 1, cz + rr); z++)
+      for (let y = Math.max(0, cy - rr); y <= Math.min(DIM - 1, cy + rr); y++)
+        for (let x = Math.max(0, cx - rr); x <= Math.min(DIM - 1, cx + rr); x++) {
+          const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+          if (mm >= 100) { m += mm; sx += mm * x; sy += mm * y; sz += mm * z; }
+        }
+    return m ? { m, x: sx / m, y: sy / m, z: sz / m } : { m: 0, x: cx, y: cy, z: cz };
+  };
+  /* whole-grid census: s=x+y band masses, impact-sphere (r<=8 @ MID)
+   * cells/rms/wo/E, box heat + packet + packetNu + winding totals */
+  const impact = () => {
+    const sp = q._moore26_state_pointer(), u16 = U16(), u8 = new Uint8Array(q.wasmMemory.buffer);
+    let mLo = 0, mMid = 0, mHi = 0, m = 0, mAll = 0, boxW = 0, boxH = 0, pk = 0, pknu = 0,
+        iCells = 0, iW = 0, iWo = 0, iE = 0;
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
+      const b = sp + didx(x, y, z) * nb, mm = u16[(b + OFF.mass) >> 1];
+      mAll += mm;
+      if (mm >= 100) {
+        m += mm;
+        const s = x + y;
+        if (s < 52) mLo += mm; else if (s > 68) mHi += mm; else mMid += mm;
+      }
+      let cw = 0;
+      for (let c = 0; c < 26; c++) {
+        cw += u16[(b + OFF.winding + 2 * c) >> 1];
+        pk += u8[b + OFF.packet + c];
+        pknu += u8[b + OFF.packetNu + c];
+      }
+      boxW += cw;
+      boxH += u16[(b + OFF.heat) >> 1];
+      const dx = x - MID[0], dy = y - MID[1], dz = z - MID[2];
+      if (dx * dx + dy * dy + dz * dz <= 64) {
+        iW += cw; iCells += mm >= 100 ? 1 : 0;
+        if ((x + y + z) & 1) iWo += cw;
+        iE += mm + cw + u16[(b + OFF.heat) >> 1] + u16[(b + OFF.strainBank) >> 1];
+      }
+    }
+    return { m, mAll, mLo, mMid, mHi, boxW, boxH, pk, pknu, iCells, iW, iWo, iE };
+  };
+  let ax = A[0], ay = A[1], bx = B[0], by = B[1];
+  const e0 = [0, 1, 2, 3].map(i => q._moore26_export_get(i));
+  let pre = null;
+  console.log(`  --- ${tag} ---`);
+  for (let t = 1; t <= T; t++) {
+    if (t <= ramp) {
+      /* ramp drive: mint inside EACH ball's own sphere — the two-
+       * body version of the centroid-tracking convention */
+      const ca = censusAt(Math.round(ax), Math.round(ay), A[2], R + 3),
+            cb = censusAt(Math.round(bx), Math.round(by), B[2], R + 3);
+      if (ca.m) { ax = ca.x; ay = ca.y; }
+      if (cb.m) { bx = cb.x; by = cb.y; }
+      for (const [ox, oy, sgn] of [[Math.round(ax), Math.round(ay), +1], [Math.round(bx), Math.round(by), -1]])
+        for (let z = A[2] - R - 3; z <= A[2] + R + 3; z++)
+          for (let y = Math.max(0, oy - R - 3); y <= Math.min(DIM - 1, oy + R + 3); y++)
+            for (let x = Math.max(0, ox - R - 3); x <= Math.min(DIM - 1, ox + R + 3); x++) {
+              const dx = x - ox, dy = y - oy, dz = z - A[2];
+              if (dx * dx + dy * dy + dz * dz > (R + 3) * (R + 3)) continue;
+              if (q._moore26_mass_get(x, y, z) < 100) continue;
+              q._moore26_momentum_at_set(x, y, z, 3, sgn * p);
+            }
+    }
+    q._moore26_tick();
+    if (t === ramp) pre = impact();
+    if (t % 10 === 0 || t === ramp) {
+      const s = impact(), ex = [0, 1, 2, 3].map(i => q._moore26_export_get(i) - e0[i]);
+      console.log(`    t=${t} bands=${s.mLo}|${s.mMid}|${s.mHi} mAll=${s.mAll} iCells=${s.iCells} iW=${s.iW} iE=${s.iE} ` +
+        `boxW=${s.boxW} boxH=${s.boxH} pk=${s.pk} pknu=${s.pknu} exp=${ex.join(',')}`);
+    }
+  }
+  const f = impact(), ex = [0, 1, 2, 3].map(i => q._moore26_export_get(i) - e0[i]);
+  const d = pre ? { dW: f.iW - pre.iW, dH: f.boxH - pre.boxH, dE: f.iE - pre.iE } : { dW: 0, dH: 0, dE: 0 };
+  console.log(`  ${tag}: post-impact bands lo/mid/hi=${f.mLo}|${f.mMid}|${f.mHi} mAll=${f.mAll} ` +
+    `iCells=${f.iCells} iWo=${(f.iWo / w0o).toFixed(2)} dHeat=${d.dH} dPknu=${f.pknu} ` +
+    `exp[nu,m,heat,q]=${ex.join(',')}`);
+}
+
+function armCollide() {
+  const T = +arg('n', 60), P = +arg('p', 1700), R = +arg('r', 3),
+        RAMP = +arg('ramp', 10), RL = +arg('rl', 0);
+  const which = arg('arms', 'a,b1,b0,bm,c');
+  console.log(`=== collide: two R=${R} composites head-on ~0.9c diag, ramp=${RAMP}t, ${T}t, p=${P} ===`);
+  console.log('  (bands = mass in s=x+y: <52 | 52-68 | >68 — fusion pools mid, pass-through piles both sides)');
+  if (which.includes('a'))  collideRun('A neutral',      { p: P, ramp: RAMP, T, R, rl: RL });
+  if (which.includes('b1')) collideRun('B same parCore', { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 1 });
+  if (which.includes('b0')) collideRun('B same pc0',     { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 0 });
+  if (which.includes('bm')) collideRun('B conj parCore', { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1 });
+  if (which.includes('c'))  collideRun('C recon4+rad',   { p: P, ramp: RAMP, T, R, rl: RL, recon: 4, reconRad: 1 });
+}
+
 /* ---------- arm=rad ----------
  * Radiative mass defect under qEnergyMass. A HOT wound lump sits
  * still (no drive) while its skeleton is converted winding->heat
@@ -742,4 +883,4 @@ function armRadial() {
 
 console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
 for (const a of arg('arm', 'weigh').split(','))
-  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, ball: armBall, rad: armRad, gdrop: armGdrop })[a]();
+  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, ball: armBall, collide: armCollide, rad: armRad, gdrop: armGdrop })[a]();

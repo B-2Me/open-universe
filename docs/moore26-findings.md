@@ -3587,6 +3587,48 @@ really ~0.03c):
   --dir=diag|x selects pair geometry, --volroute toggles Phase 1c
   vector-sum vs strict argmax.
 
+### collide — two-composite head-on collision at ~0.9c (mass-audit --arm=collide)
+
+Ramp-and-release: Ball A painted at (16,16,32) driven +pair3 p=1700,
+Ball B at (44,44,32) driven -pair3, drive CUT at t=10 (each ball
+minted inside its own tracking sphere — a global sphere would
+collapse to the midpoint at contact). Both coast ~0.9c, meet at
+(30,30,32) ~t=15 inside the 19-cell coherence window, zero external
+input during impact. s=x+y band bookkeeping (fusion pools mid,
+pass-through piles both far sides). R=3 ball, em=1 vf=1 skel=6
+openbox=1 modeLedger=1 rungShift=1, 40t:
+
+  arm                          post-impact bands    iCells iWo   dHeat  pknu  exp0  verdict
+  A neutral (bp=0)             6144 |28672| 0          25   0.71  +2976  6296  215  FUSED + ejecta
+  B same  +127/+127 parCore=1  0    |34836| 0         125   1.00  +2892  6055  210  CLEAN FUSION
+  B same  +127/+127 parCore=0  0    |34836| 0         125   1.00  +2892  6055  210  identical
+  B conj  +127/-127 parCore=1  0    | 4876| 0          20   0.61 +21216  5960  207  ANNIHILATION
+  C A + recon4+reconRad        (byte-identical to A — recon never gated here)
+
+- **~0.9c head-on -> FUSION, not scatter**: same-handedness balls
+  pool 98-100% of mass mid-band within ~5 ticks of contact; chiraled
+  knots fuse COMPLETELY (iWo=1.00 — both skeletons merge into the
+  remnant, iCells=125), achiral fusion ejects a 1/6-mass fragment
+  upstream. qParCore is a NULL dial at this energy — 0.9c kinetic
+  overwhelms the same-sign exclusion (b1 == b0 bit-identical).
+- **Conjugate collision -> ~83% annihilation**: mAll (no threshold,
+  real mass — not dilution) 34812 -> 5757; the released energy lands
+  mostly as HEAT (+21216), not packets — the range-2 opposite-
+  bondPar burn at 0.9c converts mass->thermal, with winding also
+  destroyed (boxW -47k). Remnant: 4876-mass lump, 61% odd skeleton.
+- **First nonzero radiation channel on impact**: pknu ~6000 and
+  exp[0]~210 (nu exported to boundary) in EVERY arm — the collision
+  converts kinetic energy into real emitted quanta, the channel the
+  stationary defect arm's release=0 lacked. Small fraction (~4% of
+  paint), but hermetically measured (zero input post-ramp).
+- qRecon=4+qReconRad=1 was a strict no-op in this configuration
+  (A==C bit-identical) — the overlapping-pair annihilation path
+  needs structure the collision doesn't produce, or a different gate.
+- Harness: --arms=a,b1,b0,bm,c --p --ramp --n --rl --bs --skel --vf;
+  impact census = s-band masses + r<=8 sphere @MID + whole-box
+  winding/heat/packet/packetNu + qExport deltas; mAll column
+  distinguishes true annihilation from sub-threshold dilution.
+
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
 `vac_flight` joins `applyUnifiedPreset` as the 15th dial
