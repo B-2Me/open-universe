@@ -76,6 +76,7 @@ function run(xs) {
     ['rung_shift_set', 1], ['catch_recoil_set', 1],
     ['rest_decay_set', 4], ['reflect_set', 255],
     ['incip_ttl_set', 200]]) q[`_moore26_${s}`](v);
+  if (+arg('vf', 0)) q._moore26_vac_flight_set(1);
 
   const massed = new Set(), plateOdds = [[], []], plateCells = [];
   xs.forEach((x1, pi) => {

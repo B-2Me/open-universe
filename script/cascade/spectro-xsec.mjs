@@ -90,6 +90,7 @@ function pinDials() {
   q._moore26_confine_set(0);
   q._moore26_absorb_set(0);
   q._moore26_spec_mem_set(EXCITED ? 255 : 0);
+  if (+num('vf', 0)) q._moore26_vac_flight_set(1);
 }
 
 let tickCount = 0;                    // mirrors qTick (init resets to 0)

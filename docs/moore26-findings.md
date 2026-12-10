@@ -3354,10 +3354,96 @@ walls kill the torus). Three arms:
   ~8.0 vs pred lambda*L/d = 5.4*12/8 = 8.1. 1-slit control: broad
   ~7.5M plateau, no central boost (2-slit peak = 4.4x ~= 2^2
   coherent superposition), no symmetric deep minima.
-- **Prism (optional)**: single-slant winding wedge -> quadrature
-  phase read (flux at t and t+T0/4, atan2 per column) shows a
-  MONOTONIC phase ramp ~0.41 rad/cell across the beam (bare run:
-  symmetric V) -> sin(theta)=0.41/1.15 -> theta~21deg bend TOWARD
-  the base. The intensity-centroid read (-0.38) was corrupted by
-  y-wrap reverberation — phase-front tilt is the honest prism
-  observable.
+- **Prism**: single-slant winding wedge -> quadrature phase read
+  (flux at t and t+T0/4, atan2 per column). Raw wedged phase
+  ramps ~0.41 rad/cell across the beam; subtracting the bare run's
+  own diffraction spread (dphase, spatially unwrapped along y)
+  isolates the pure Snell bend: **~0.26 rad/cell on the clean
+  segment y=17..23 -> theta ~ 13deg vs exact Snell 12.7deg** for
+  the dd/dy=0.5 wedge (alpha=26.6deg, delta =
+  asin(sqrt(2/5))-alpha). The intensity-centroid read (-0.38) was
+  corrupted by y-wrap reverberation — phase-front tilt is the
+  honest prism observable.
+
+### wireless.mjs — free-space 3D EM radiation & reception
+
+`script/cascade/wireless.mjs` — the wireless Faraday test: an
+oscillating odd antenna radiates through EMPTY 3D vacuum into a
+separated charged detector loop, no connecting wire. Prior
+induction/wave tests (charge-circuit wavevac) needed a pre-painted
+conduit line end-to-end; here the link is 16 cells of bare vacuum.
+
+- **TX**: odd cell at (9,16,8), mass+charge, driven
+  `flux[0] = AMP*sin(2pi t/T0)`. qVacPol's write side (opened to
+  vacuum by qVacWave) deposits the antenna's Delta-flux onto all 6
+  face-adjacent bare even cells -> spherical wavefront, probe
+  column confirms propagation at ~c_vac.
+- **RX**: charged odd DET (mass=500, q=200) bracketed by committed
+  pickup evens C-/C+ (winding=64 on edges 6..17) and mass targets
+  T-/T+. The arriving wave's Delta-flux on DET's face evens fires
+  qMagInd FIELD->CARRIER EMF: charge pushed DET->T- when dflux>0,
+  DET->T+ when dflux<0 (Lenz-signed AC).
+- **Result — delayed causality, the smoking gun**: charge frozen
+  at 200/0/0 for 24 ticks, first EMF event at t=25 vs a causal
+  floor of ~21 (16 cells / c_vac~0.68). Then DET.q swings
+  86..268, T- -> -90, T+ -> +100 (opposite-signed accumulation =
+  Lenz direction alternation), ev24 = 2700/50t.
+- **Controls all silent** (ev24=0, charges static): `--vw=0` (no
+  vacuum wave), `--vp=0` (no poling write — antenna isolated),
+  `--ind=0` (wave arrives, no EMF readout), `--pickup=0` (wave
+  arrives but uncommitted pickups -> mn3 gate kills the transfer —
+  the pickup loop must be committed structure even though the link
+  is vacuum).
+
+### knot scattering — the wave-sector form factor (A.15 closed)
+
+`wave-optics.mjs --arm=knot` shoots a 3-cycle wavepacket burst
+(time-integrated shell <flux^2> on even cells r in [8,11] — avoids
+the Dirichlet standing-wave confound; per-bin ratio to the bare
+run cancels the f>>6 propagation-decay gradient) at a painted
+composite knot: mass=500 core r<=2 (all parities) + committed
+winding=64 halo r<=4 (n=sqrt2 dielectric).
+
+- **Mass core**: forward shadow cone — ratio 0.45/0.54/0.85 at
+  8/23/38deg recovering to ~1.0 at >=53deg. A Dirichlet obstacle
+  blocks the forward direction; angular width consistent with a
+  ~2lambda object.
+- **Winding halo alone**: NOT a shadow — a dielectric-ball
+  lensing pattern: forward 8deg slightly ENHANCED (1.07), ring
+  deficit 0.42-0.83 at 23-53deg, bright ring 1.10-1.14 at
+  68-83deg. Refracted flux focuses forward, evacuated from the
+  ring.
+- **Full composite**: halo focusing partially fills the core
+  shadow (8deg: 0.45 -> 0.92); the ring deficit persists —
+  measurable I(theta) structure where ballistic packets gave the
+  A.15 form-factor null.
+- **Boundary condition**: a core painted on odd cells ONLY is
+  wave-invisible (bare==odd-core exactly — Phase 1d's Laplacian
+  reads even cells only). Mass couples to the vacuum wave only
+  through even-cell occupancy; committed winding (the halo) is the
+  wave-sector coupling of a bound knot.
+
+### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
+
+`vac_flight` joins `applyUnifiedPreset` as the 15th dial
+(--vf=1). Re-audit matrix:
+
+- **Seam B fixtures**: plate 30000 / anchor 500 / conveyor 32/32
+  held under preset+vf — no collision.
+- **xsec**: gone=0, armed=0/8, one 120deg deflection — every shot
+  accounted for (no drip floor hiding losses).
+- **freecavity vr=0 preset+vf**: holes=0 — zero packets means
+  qVacFlight is a strict no-op.
+- **freecavity vr=64 preset+vf**: holes=60/42/56 — the drip-free
+  packets retain nu and ABLATE the plates over 280t (dust
+  1755->1058, stubs 1924->1400: the drip that used to fuse them
+  into dust is gone). Real density-DOF physics, not a gate
+  collision: under legacy flight the ~1/8/hop drip killed the
+  same packets that now reach the plates at full energy.
+- **drip-free sigma(b)**: `xsec --scan=b --vf=1` gives a clean
+  geometric profile — P_past = 0.50 at b=0 (2 armed/8 absorbed),
+  0.88-1.00 at |b|>=1.41 — the 50-65% vacuum-drip floor that used
+  to smear the curve is gone. `spectro-xsec --vf=1`: residual
+  drp/lte counts (1-3 of 6 worst case vs the old floor) are real
+  early-deflection/armed-decay events near the target, not vacuum
+  tax.

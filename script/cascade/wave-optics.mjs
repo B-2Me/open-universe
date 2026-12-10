@@ -22,7 +22,7 @@ const q = await loadM26();
 
 const ARM = arg('arm', 'index');
 const W = +arg('w', ARM === 'index' ? 64 : 32);
-const H = +arg('h', ARM === 'index' ? 16 : 32), D = +arg('d', 8);
+const H = +arg('h', ARM === 'index' ? 16 : 32), D = +arg('d', ARM === 'knot' ? 16 : 8);
 const VS = +arg('vs', 3), VWALL = +arg('vwall', 16), EMASS = +arg('emass', 24);
 const WW = +arg('ww', 64);                 // dielectric winding depth
 const AMP = +arg('amp', 2000), T0 = +arg('t0', 16);
@@ -120,7 +120,9 @@ if (ARM === 'slits') {
   const inGap = y => gaps.some(([a, b]) => y >= a && y < b);
   for (let y = 0; y < H; y++) for (let z = 0; z < D; z++)
     if (even(XBAR, y, z) && !inGap(y)) q._moore26_mass_set(XBAR, y, z, EMASS);
-  const SS = +arg('settle', 0), WIN = +arg('win', 3 * T0);
+  /* default settle = front transit source->screen at c_vac~0.68 +
+   * one period — the old SS=0 gave WIN=3*T0 shorter than transit */
+  const SS = +arg('settle', Math.ceil((XSCR - XSRC) / 0.68) + T0), WIN = +arg('win', 3 * T0);
   const acc = new Float64Array(H);
   let n = 0;
   for (let t = 0; t < SS + WIN; t++) {
@@ -184,8 +186,83 @@ if (ARM === 'prism') {
     return { centroid: +(s / m).toFixed(2), prof: [...acc].map(v => +(v / n).toFixed(1)), phase };
   };
   const bare = run(false), wed = run(true);
+  /* audit fix: pure Snell bend = phase_wed - phase_bare (unwrapped) —
+   * the bare beam's own diffraction spread is subtracted out */
+  const dphase = wed.phase.map((p, i) => {
+    let d = p - bare.phase[i];
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    return d;
+  });
+  /* spatial unwrap along y: adjacent-column jumps > pi are 2pi wraps
+   * of the underlying phase, not real ramps */
+  const uw = [dphase[0]];
+  for (let y = 1; y < H; y++) {
+    let d = dphase[y] - dphase[y - 1];
+    while (d > Math.PI) d -= 2 * Math.PI;
+    while (d < -Math.PI) d += 2 * Math.PI;
+    uw.push(uw[y - 1] + d);
+  }
+  const slope = (y0, y1) => +((uw[y1] - uw[y0]) / (y1 - y0)).toFixed(3);
   console.log(JSON.stringify({
     arm: 'prism', bare, wed,
     shift: +(wed.centroid - bare.centroid).toFixed(2),
+    dphase: dphase.map(v => +v.toFixed(2)), uw: uw.map(v => +v.toFixed(2)),
+    dphSlopeIn: slope(H / 2 - 4, H / 2), dphSlopeOut: slope(H / 2, H / 2 + 4),
   }));
+}
+
+/* =================== knot — wave scattering off a bound composite ======
+ * Plane wave (x=4 source plane) vs a painted knot at box center:
+ * mass=500 core on odd cells r<=RC, committed winding=64 halo on even
+ * cells r<=RH (n=sqrt2 dielectric). I(theta): <flux^2> accumulated on
+ * the even-cell shell r in [R0,R1], binned by angle from +x.
+ * --tgt=bare|core|halo|full isolates core vs halo contributions.
+ * Closing A.15: ballistic packets gave a form-factor null; the wave
+ * sector should show real diffraction structure. */
+if (ARM === 'knot') {
+  const TGT = arg('tgt', 'full'), RC = +arg('rc', 2), RH = +arg('rh', 4);
+  const R0 = +arg('r0', 8), R1 = +arg('r1', 11), NB = +arg('nb', 12);
+  const BURST = +arg('burst', 3);          /* wavepacket cycles — a burst
+    * crosses once; time-integrated shell flux^2 = differential cross
+    * section without the Dirichlet standing-wave confound */
+  const TT = +arg('ticks', Math.ceil(2 * W / 0.68) + BURST * T0);
+  const KC = [W >> 1, H >> 1, D >> 1];
+  const run = (tgt) => {
+    boot(); endWalls();
+    if (tgt !== 'bare') for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
+      const dx = x - KC[0], dy = y - KC[1], dz = z - KC[2];
+      const r = Math.sqrt(dx * dx + dy * dy + dz * dz), ev = even(x, y, z);
+      /* core must mass BOTH parities — odd-cell mass alone is wave-
+       * transparent (Phase 1d reads even cells only) */
+      if (tgt !== 'halo' && r <= RC) q._moore26_mass_set(x, y, z, +arg('kmass', 500));
+      if (tgt !== 'core' && ev && r <= RH)
+        for (let c = 6; c < 18; c++) q._moore26_winding_set(x, y, z, c, WW);
+    }
+    /* shell census: even cells in [R0,R1] -> theta bins from +x */
+    const shell = [];
+    for (let x = 0; x < W; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
+      if (!even(x, y, z)) continue;
+      const dx = x - KC[0], dy = y - KC[1], dz = z - KC[2];
+      const r = Math.sqrt(dx * dx + dy * dy + dz * dz);
+      if (r >= R0 && r <= R1)
+        shell.push([x, y, z, Math.min(NB - 1, Math.floor(Math.acos(Math.max(-1, Math.min(1, dx / r))) / Math.PI * NB))]);
+    }
+    const acc = new Float64Array(NB), cnt = new Float64Array(NB);
+    for (const [, , , b] of shell) cnt[b]++;
+    for (let t = 0; t < TT; t++) {
+      if (t < BURST * T0) sourcePlane(0, H, drive(t));
+      q._moore26_tick();
+      for (const [x, y, z, b] of shell) acc[b] += f2(x, y, z);
+    }
+    return { cells: shell.length, Ith: [...acc].map((v, i) => +(v / Math.max(1, cnt[i])).toFixed(0)) };
+  };
+  const out = {};
+  for (const tgt of (TGT === 'all' ? ['bare', 'core', 'halo', 'full'] : [TGT])) out[tgt] = run(tgt);
+  /* normalize per-bin to bare — cancels the f>>6 propagation-decay
+   * gradient (upstream cells integrate more pulse energy) */
+  if (out.bare) for (const t of Object.keys(out)) if (t !== 'bare')
+    out[t].ratio = out[t].Ith.map((v, i) => +(v / out.bare.Ith[i]).toFixed(2));
+  const bins = [...Array(NB)].map((_, i) => +(180 * (i + 0.5) / NB).toFixed(0));
+  console.log(JSON.stringify({ arm: 'knot', tgt: TGT, rc: RC, rh: RH, r0: R0, r1: R1, t0: T0, burst: BURST, bins, out }));
 }

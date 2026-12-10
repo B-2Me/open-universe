@@ -48,6 +48,7 @@ function applyUnifiedPreset() {
     ['catch_recoil_set', 1], ['rest_decay_set', 4],
     ['momentum_set', 255], ['reflect_set', 255],
     ['incip_ttl_set', 200], ['vac_wave_set', +arg('vwall', 0)],
+    ['vac_flight_set', +arg('vf', 0)],
   ];
   for (const [s, v] of D) {
     const key = s.replace(/_set$/, '');
