@@ -3605,7 +3605,21 @@ openbox=1 modeLedger=1 rungShift=1 capGate=1, 40t. CLEAN MATRIX
   B same  +127/+127 parCore=1  0    |34836|    0      125  3133  +2892    479  210  PAULI JAM (no fusion)
   B same  +127/+127 parCore=0  6144 |28672|    0       25     0  +2976    501  215  = A (true fusion)
   B conj  +127/-127 parCore=1  0    | 4876|    0       20   544 +21216    472  207  ANNIHILATION
-  C A + recon4+rad capGate=2   5381 |23022|    0       25     0 +12047   4877 1183  RECON RADIATES
+  C A + recon4+rad capGate=2   5381 |23022|    0       25     0 +12047   4877 1183  ~90% static drain (see below)
+
+KILLSWITCH MATRIX (same runs, --oddw=1 odd-only skeleton paint
+unless noted; removes the abandoned-even-shell confound):
+
+  arm                     iCells ev76  ev29  pknu   exp0  exp2-heat  verdict
+  ctrl  p=0  oddw=1           0    0     0      0     0     0   floor truly zero
+  A neutral       oddw=1     25    0     0      0     0     0   fusion, radiates NOTHING
+  B same parCore=1  oddw=1  125 3133     5      0     0     0   PAULI JAM (stands)
+  B conj  parCore=1 oddw=1   20  544     3      0     0     0   annihilation, all-thermal
+  C recon cg2       oddw=1   25    0    71   1092     0     0   parked odd packets only
+  ctrlc p=0 recon cg2 oddw=1  0    0  1033  20660     0     0   p=0 drain >> collision
+  ctrlc p=0 recon cg2 oddw=0  0    0  1529  11993  1062     0   C's exp0 was static drain
+  B conj hf4+vr12   oddw=0   12  901     5    353   613   25717 ANNIH HEAT EXPORTS (heat ch)
+  B conj hf0+vr12   oddw=0   21 1021     5    361   703       0 heat fossilizes on odd cells
 
 - **qParCore is THE dial, not a null** (inverts the leaked-run
   claim): the earlier b0 ran b1's parCore=1 via a conditional-setter
@@ -3622,19 +3636,42 @@ openbox=1 modeLedger=1 rungShift=1 capGate=1, 40t. CLEAN MATRIX
   sub-threshold dilution) 34812->5757 = ~83% converted, landing
   thermal-dominant (+21216 heat) with ev76=544 vetoes during the
   range-2 opposite-bondPar burn; remnant 4876 lump, wO 0.61.
-- **Collision radiation: small direct + dominant reconnection
-  channel.** TRUE excess over the p=0 floor (stationary even-shell
-  Phase-6 unwind: 92 exp0, 131 pk, +1077 heat/40t — the old pknu
-  ~6000 read stale bytes on emptied cells): fusion/jam/annihilation
-  arms all emit ~+115-123 exp0 + ~210 pk excess. With capGate=2 the
-  recon settlement channel opens: ev29=1154, exp[0]=1183 (~11x
-  floor), exp[1]=202 MASS-FLIGHT export, +12047 heat, mAll -6411 —
-  contact overlap converts wound bonds straight to escaping quanta,
-  the channel the stationary release=0 defect arm lacked.
-- Harness: --arms=ctrl,a,b1,b0,bm,c (--oddw=1 paints skeleton
-  odd-cells-only to zero the even-shell unwind floor); mAll column
-  distinguishes true annihilation from dilution; ev76/ev29 logged.
-  All q-dials set unconditionally (globals persist across init).
+- **Collision radiation ledger after two more killswitches
+  (--oddw=1 + ctrlc floor): ZERO direct packet radiation.** Painting
+  skeleton on odd cells only removes the even-shell confound
+  entirely — ctrl/a/b1/bm/c all emit exp[0]=0, pk=0, dHeat=0 (bm
+  still logs +18373 heat from the burn). The ~+115-123 exp0 "direct
+  excess" was un-screening: driving the 68 odd mass cells off the
+  painted even shells halves the shells' opaque neighbors, and
+  Phase 6's density-refusal gate unwinds them ~2.3x faster —
+  launch-site physics, identical whether the cores fuse, jam, or
+  annihilate. **No 0.9c collision channel emits even one packet
+  when the launch apparatus is clean.**
+- **Arm C's exp0=1183 was ~90% static drain.** ctrlc (p=0, recon4,
+  capGate=2, oddw=0) emits exp0=1062 / ev29=1529 with no collision:
+  every painted cell starts nheld=6, so capGate=2 drains 5/6 pairs
+  from t=1 (also minting boxW 156672->270408 as settlement credits
+  winding). C's true collision excess ~+121 exp0 — same scale as the
+  un-screening artifact; and at oddw=1 moving mass SUPPRESSES recon
+  (ev29=71 vs 1033 at p=0). The surviving C residue is pknu=1092
+  of parked immobile packets written onto odd si cells (Phase 1
+  never flies odd packets) — trapped, not radiated.
+- **The annihilation energy DOES escape — via heat export, not
+  packets.** bm + qHeatFlow=4 + qVacRate=12: the +21k burn heat is
+  parked on ODD cells but thermal re-emission reads EVEN cells
+  (odd-cell heat = permanent fossil). hf=4 conduction bridges them:
+  exp[heat]=25717, boxH 17204->684 by t=80, mAll 3556 (remnant
+  keeps evaporating). Control hf=0: exp[heat]=0, all 25.7k stays
+  fossilized (boxH rising to 25704), exp0 only 703 trickle. So
+  matter-antimatter impact radiates ~99% through the HEAT export
+  channel once odd->even conduction is on — a genuine prediction:
+  annihilation output is thermal-background, not a gamma shower.
+- Harness: --arms=ctrl,a,b1,b0,bm,c,ctrlc,bmh,bmh0
+  (--oddw=1 paints skeleton odd-cells-only to zero the even-shell
+  unwind floor; --vr/--vfl set qVacRate/qVacFloor for the thermal
+  tail); mAll column distinguishes true annihilation from dilution;
+  ev76/ev29 logged. All q-dials set unconditionally (globals
+  persist across init).
 
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 

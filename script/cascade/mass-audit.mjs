@@ -394,7 +394,8 @@ function armBall() {
  * whole-box deltas incl. qExport[0..3]. */
 function collideRun(tag, opts) {
   const { bpA = 0, bpB = 0, parCore = 0, recon = 0, reconRad = 0, capGate = 1,
-          rl = 0, p = 1700, ramp = 10, T = 60, R = 3 } = opts;
+          rl = 0, p = 1700, ramp = 10, T = 60, R = 3,
+          hf = 0, vr = 64, vfl = 128 } = opts;
   DIM = 64;
   initM26(q, DIM, DIM, DIM);
   q._moore26_momentum_set(255);
@@ -414,6 +415,11 @@ function collideRun(tag, opts) {
   q._moore26_recon_set(recon);
   q._moore26_reconrad_set(reconRad);
   q._moore26_capgate_set(capGate);   /* recon needs capGate==2 to fire at all */
+  q._moore26_heat_flow_set(hf);      /* odd->even heat conduction — the
+   * annihilation heat lands on odd cells but thermal re-emission
+   * (qVacRate) only reads even cells; hf>0 bridges the trap */
+  q._moore26_vac_rate_set(vr);
+  q._moore26_vac_floor_set(vfl);
   const BM = +arg('bm', 256), BW = +arg('bw', 96), ODDW = +arg('oddw', 0);
   const A = [16, 16, 32], B = [44, 44, 32], MID = [30, 30, 32];
   let w0o = 0;
@@ -530,6 +536,9 @@ function armCollide() {
   if (which.has('b0')) collideRun('B same pc0',        { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 0 });
   if (which.has('bm')) collideRun('B conj parCore',    { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1 });
   if (which.has('c'))  collideRun('C recon4+rad cg2',  { p: P, ramp: RAMP, T, R, rl: RL, recon: 4, reconRad: 1, capGate: 2 });
+  if (which.has('ctrlc')) collideRun('ctrlc p=0 recon cg2', { p: 0, ramp: 0, T, R, rl: RL, recon: 4, reconRad: 1, capGate: 2 });
+  if (which.has('bmh'))  collideRun('B conj hf4+vr',      { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1, hf: 4, vr: +arg('vr', 12), vfl: +arg('vfl', 128) });
+  if (which.has('bmh0')) collideRun('B conj hf0+vr',      { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1, hf: 0, vr: +arg('vr', 12), vfl: +arg('vfl', 128) });
 }
 
 /* ---------- arm=rad ----------
