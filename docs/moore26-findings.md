@@ -3256,8 +3256,12 @@ freecavity/path-bell. Results:
   (S_in=2228890.6777 both arms) — wave-sector hermeticity holds;
   the packet-sector dials have no surface to act on at vr=0.
 - freecavity preset vr=64: holes=0, plates watertight; dust
-  731->1755 and stubs 1589->1924 (energy_mass=1 accelerates
-  packet->mass conversion — still transparent at vwall=16).
+  731->1755 and stubs 1589->1924 (CORRECTED attribution:
+  qReflect=255 mirrors declined nu=255 packets onto c^1 so
+  opposing c/c^1 pairs immediately clear qFusionWall into
+  mass=15 dust; qModeLedger+qIncipTtl keep full 8-bit nu=255
+  unclipped and re-radiate expired modes — qEnergyMass never
+  touches packet transport. Still transparent at vwall=16).
   S_ratio L=3 inverts to 1.037 (interior refractive load exceeds
   exterior — more stubs, not a collision); L=2 deficit intact
   0.9245. Tiny netfx ~4/tick = packet wind via flux-drag under
@@ -3273,3 +3277,59 @@ freecavity/path-bell. Results:
   the vwall=16 threshold -> unclamped boundaries, and PINMASS
   never re-pinned them — all 51 "holes" were boxwall cells).
   Now EMASS + added to plateCells.
+
+### qVacFlight — the packet-sector density-DOF inversion (Seam A')
+
+`qVacFlight` (moore26_vac_flight_set, boolean) completes the
+inversion in the packet sector — the same occupancy ladder as
+qVacWave applied to flight: bare vacuum lossless, opacity only
+in medium occupancy.
+
+Engine traps the cut had to clear (all gated on the dial):
+
+- **Self-opacity ghost**: `live` counted the packet's own
+  departure cell via `node_opaque` (packet[c] is opaque) — under
+  stochastic carry that ghost taxes 1/256/hop. `node_opaque_flight`
+  drops `packet`+`massFlight` only; mass/heat/winding/charge/
+  bondPar/momentum/incip/strainBank stay (one definition of
+  "material structure").
+- **Truncation hides the drip**: `(v*live)>>8` reads 0 for v=1 —
+  stochastic carry replaces it: `prod=v*live`, `sh=8+worn/64/256`
+  tiers folded into the shift BEFORE the unbiased round (halving
+  the rounded value would re-truncate v=1 on worn lanes); 16-bit
+  fraction `r16` on disjoint salts 120+c/132+c. Result: v=1 and
+  v=64 pay IDENTICAL per-quantum rates at every wear tier.
+- **Hidden bare-vacuum catch**: `site_level(o)` returns 1 on an
+  empty even cell -> ~1/16 arming/hop. Under the dial, `vacBare`
+  (no own mass/heat/incip/committed winding AND no odd mass on
+  the 6 FACE neighbors — faces carry the odd sublattice, edge
+  neighbors are same-parity; grid_current reads, no OpenMP sweep
+  order) skips the att-loop entirely after qParFlip, so
+  qAxialCatch can't bump lvl back. Face-adjacent odd mass keeps
+  xsec/qCatchRecoil capture intact.
+- **-1 paving toll + dm=7 drip**: both now gate on live>0 —
+  Bethe-Bloch right-side-up: 0.000 nu/link in cold vacuum,
+  -1.000 nu/link inside mass or hot bath. The drip floor is OFF
+  under the dial (it would ~3x v=1's rate vs v=64).
+- **Heat counts as opacity** (decided): hot bath = medium,
+  consistent with node_live's "hot node is not vacuum" doctrine
+  — CMB-opacity analog. Quanta pay -1.000 nu/link through
+  heat=40000 without being captured (w=0 -> lvl=1 catch only).
+
+### Acceptance suite (all pass)
+
+- `dedx --arm=vac --v=1 --vf=1`: 0.000 nu/link, 0.00 v/link, 8/8
+  transit nu=96 intact (legacy vf=0: -1.000 nu/link + drip deaths,
+  mean reach 12.3). `v=64`: same — swarm-size-independent vacuum.
+- `dedx --arm=slab --mass=200`: v=1 pays -1.000 nu/link toll +
+  capture (lvl~5 -> ~1/3/hop, 2 shots die in-slab); v=64 sheds
+  ~1/tick to the same catch + -0.2..-1.0 v/link attenuation.
+- `dedx --arm=slab --hheat=40000 --w=0`: -1.000 nu/link, all
+  transit — thermal medium taxed, not captured.
+- `xsec --vf=1` nu-scan: **drip=0 at every nu** — all 8 shots
+  reach the object plane (the 50-65% vacuum-drip floor that used
+  to obscure low-statistics sigma(b)/spectro-xsec runs is gone);
+  resonance structure intact (T=5 at nu=34/50/80/150, arm=3 low
+  nu, A=3 at 150, D=3 at 80).
+- `vf=0`: wire arm in-struct 0.000, vac arm -1.000 + drip — the
+  legacy baseline exactly (all changes gated).

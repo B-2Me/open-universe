@@ -73,6 +73,7 @@ function newTarget() {
   q._moore26_rung_shift_set(1);
   q._moore26_incip_ttl_set(120);
   q._moore26_mode_ledger_set(1);
+  if (+num('vf', 0)) q._moore26_vac_flight_set(1);
   if (BLANK) return;
   q._moore26_mass_set(TX, TY, TZ, M);
   for (const [e, w] of [[3, 160], [4, 240], [5, 320]]) {

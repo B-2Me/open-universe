@@ -832,6 +832,25 @@ static int qVacWave=0;     /* 0=off. N>0 = SEAM A INVERSION + the
  * flux/fluxV count in node_live under the dial (the well lesson:
  * a propagating field must survive the phantom-seal) but stay
  * invisible to node_opaque (light crosses, it isn't absorbed). */
+static int qVacFlight=0;   /* 0=off. 1 = packet-sector density-DOF
+ * inversion (qVacWave's sibling): bare vacuum is lossless —
+ * 0 nu/link toll, no drip, no bare-cell catch — and opacity lives
+ * in medium occupancy. Under the dial:
+ *   - the localDensity tax base drops packet/massFlight (self-
+ *     ghost: a packet's departure cell read itself opaque); the
+ *     flight scan uses node_opaque_flight, keeping mass/heat/
+ *     winding/charge/bondPar/momentum/incip/strainBank
+ *   - attenuation = (v*live)>>sh with sh=8+worn/64/256 tiers +
+ *     UNBIASED stochastic rounding on the low bits — v=1 and
+ *     v=64 pay identical per-quantum rates (the dm=7 drip floor
+ *     is OFF: keeping it would ~3x v=1's rate vs v=64)
+ *   - the -1 pool paving toll and the drip gate on live>0 —
+ *     Bethe-Bloch right-side-up: free in vacuum, stopping in
+ *     dense slabs
+ *   - Phase 2 arming skipped on truly bare even cells (no own
+ *     mass/heat/incip/committed winding AND no odd mass on the
+ *     6 face neighbors — faces carry the odd sublattice); face-
+ *     adjacent odd mass preserves xsec/qCatchRecoil capture */
 static int qEmBath=0;      /* 0=off. Else volumetric EM thermostat:
  * every committed even cell carrying heat radiates a white kick
  * into fluxV[a] (amplitude ~qEmBath, |k|>>7 funded from heat) —
@@ -1126,6 +1145,20 @@ static int node_opaque(const NodeState *n){
     for(int e=0;e<13;e++)if(n->momentum[e])return 1;
     for(int c=0;c<QChannels;c++)
         if(n->winding[c]||n->packet[c]||n->massFlight[c]||n->incip[c])return 1;
+    if(n->strainBank)return 1;
+    return 0;
+}
+
+/* qVacFlight opacity: node_opaque minus the flight registers —
+ * a beam crossing empty vacuum (or another beam) is not its own
+ * opacity. Light taxes light only through matter: mass, heat,
+ * winding, charge/bondPar, momentum, incip, strainBank. */
+static int node_opaque_flight(const NodeState *n){
+    if(n->mass||n->heat)return 1;
+    if(n->charge||n->bondPar)return 1;
+    for(int e=0;e<13;e++)if(n->momentum[e])return 1;
+    for(int c=0;c<QChannels;c++)
+        if(n->winding[c]||n->incip[c])return 1;
     if(n->strainBank)return 1;
     return 0;
 }
@@ -1425,7 +1458,8 @@ void moore26_tick(void){
         if(anyp||o->mass){
             for(int cc=0;cc<QChannels;cc++){
                 int ni=nbr(x,y,z,QChannelVec[cc][0],QChannelVec[cc][1],QChannelVec[cc][2]);
-                if(node_opaque(&grid_current[ni]))live++;
+                if(qVacFlight?node_opaque_flight(&grid_current[ni])
+                             :node_opaque(&grid_current[ni]))live++;
             }
             grid_next[si].localDensity=(uint16_t)(live*255/QChannels);
         }
@@ -1471,7 +1505,7 @@ void moore26_tick(void){
               * on incipNu — a 1-unit/hop detune made every mode
               * deaf to its own frequency (boundcond silently broke
               * when the funded toll landed). */
-             if(pool>1&&o->winding[c]<qWornGate){
+             if(pool>1&&o->winding[c]<qWornGate&&(!qVacFlight||live>0)){
                  pool--;
                  uint32_t n2=pool/v[c];
                  uint32_t rem=pool-n2*v[c];
@@ -1486,16 +1520,37 @@ void moore26_tick(void){
             /* decay -> heat: the arriving packet's energy becomes the
              * node's local temperature (not lost — the thermal sink
              * the emit/reabsorb loop needs for equilibrium). */
-            uint32_t decay=(v[c]*(uint32_t)live)>>8;
-            /* WAVEGUIDE — a well-worn channel is paved: the conduit's
-             * own incipient record on this lane suppresses the density
-             * tax. History clears the path it keeps — the ledger
-             * guides the flow, not just stalls it (the fourth
-             * inversion: records route, not congest). */
-            if(o->winding[c]>=qWornGate)decay>>=1;
-            if(o->winding[c]>=64)decay>>=1;
-            if(o->winding[c]>=256)decay>>=1;  /* deep wear = low-loss
-             * lane — the carved trail lives in winding[] */
+            uint32_t decay;
+            if(qVacFlight){
+                /* lossless vacuum: the tax is medium occupancy only,
+                 * and the wear tiers fold into the shift BEFORE the
+                 * unbiased stochastic round — halving the rounded
+                 * value would truncate v=1 back to 0 on worn lanes.
+                 * r16 draws the full sh-bit fraction so v=1 and
+                 * v=255 share one per-quantum rate at every tier. */
+                int sh=8;
+                if(o->winding[c]>=qWornGate)sh++;
+                if(o->winding[c]>=64)sh++;
+                if(o->winding[c]>=256)sh++;
+                uint32_t prod=v[c]*(uint32_t)live;
+                decay=prod>>sh;
+                uint32_t mask=(1u<<sh)-1u;
+                uint32_t r16=((uint32_t)rand_site(si,120+c)<<8)
+                            |rand_site(si,132+c);
+                if((r16&mask)<(prod&mask))decay++;
+            }else{
+                decay=(v[c]*(uint32_t)live)>>8;
+                /* WAVEGUIDE — a well-worn channel is paved: the
+                 * conduit's own incipient record on this lane
+                 * suppresses the density tax. History clears the path
+                 * it keeps — the ledger guides the flow, not just
+                 * stalls it (the fourth inversion: records route, not
+                 * congest). */
+                if(o->winding[c]>=qWornGate)decay>>=1;
+                if(o->winding[c]>=64)decay>>=1;
+                if(o->winding[c]>=256)decay>>=1;  /* deep wear = low-loss
+                 * lane — the carved trail lives in winding[] */
+            }
             int rail=0;
             if(qRailGate){
                 /* waveguide exemption: a saturated rail rides
@@ -1521,7 +1576,7 @@ void moore26_tick(void){
             if(o->winding[c]>=qWornGate)dm=(dm<<1)|1;
             if(o->winding[c]>=64)dm=(dm<<1)|1;
             if(o->winding[c]>=256)dm=(dm<<1)|1;
-            if(!rail&&decay<1&&(rand_site(si,40+c)&dm)==0)decay=1;
+            if(!qVacFlight&&!rail&&decay<1&&(rand_site(si,40+c)&dm)==0)decay=1;
             if(decay>v[c])decay=v[c];
             if(decay){
                 uint32_t h=grid_next[si].heat+decay*nuv;
@@ -4028,6 +4083,20 @@ void moore26_tick(void){
         }
         int lvl=site_level(o);if(lvl<1)lvl=1;
         if(!IS_EVEN(x,y,z))continue;   /* packets never arm on odd cells */
+        int vacBare=0;
+        if(qVacFlight){
+            /* truly empty even cell: nothing of its own to catch on
+             * AND no odd matter on the 6 FACE channels (the odd
+             * sublattice lives on faces — edge neighbors are same-
+             * parity cells). grid_current reads the tick-start
+             * snapshot: no sweep-order dependence under OpenMP. */
+            vacBare=!o->mass&&!o->heat;
+            if(vacBare)for(int c2=0;c2<QChannels;c2++)
+                if(o->incip[c2]||o->winding[c2]>=(uint32_t)qCommitMin){vacBare=0;break;}
+            if(vacBare)for(int d=0;d<6;d++){
+                int ni=nbr(x,y,z,QChannelVec[d][0],QChannelVec[d][1],QChannelVec[d][2]);
+                if(grid_current[ni].mass){vacBare=0;break;}}
+        }
         for(int c=0;c<QChannels;c++){
             /* OFFER BURST — each quantum on the conduit gets its own
              * negotiation this tick (catch roll salted per attempt so
@@ -4066,6 +4135,9 @@ void moore26_tick(void){
                 if(m>np)m=np;if(m<-np)m=-np;
                 if(m>127)m=127;if(m<-127)m=-127;
                 n->packetPar[c]=(int8_t)m;}
+            if(vacBare)continue;   /* lossless vacuum arms nothing —
+             * bare cells hold no vertex for an offer to negotiate
+             * with (the hidden site_level==1 catch, gated out) */
             for(int att=0;att<qArmBurst;att++){
             if(!n->packet[c])break;
             /* rail bypass: if THIS NODE carries a saturated rail,
@@ -6898,6 +6970,7 @@ void moore26_mag_ind_set(int v){qMagInd=v>0&&v<32?v:0;}
 void moore26_ind_load_set(int v){qIndLoad=v?1:0;}
 void moore26_vac_pol_set(int v){qVacPol=v>-16&&v<16?v:0;}
 void moore26_vac_wave_set(int v){qVacWave=v<0?0:v>65535?65535:v;}
+void moore26_vac_flight_set(int v){qVacFlight=v?1:0;}
 void moore26_pol_prop_set(int v){qPolProp=v>-16&&v<16?v:0;}
 void moore26_wall_press_set(int v){qWallPress=v>0&&v<16?v:0;}
 void moore26_pack_press_set(int v){qPackPress=v>0&&v<16?v:0;}

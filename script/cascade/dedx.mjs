@@ -30,6 +30,9 @@ const offs = Array.from({ length: SHOTS }, (_, j) => C0 + 2 * j);
 initM26(q, N, N, N);
 q._moore26_vac_rate_set(0);
 q._moore26_reflect_set(255);
+if (+arg('vf', 0)) q._moore26_vac_flight_set(1);   /* lossless-vacuum
+   flight inversion: 0 toll/drip/catch in bare cells, stochastic
+   occupancy attenuation, toll fires only where medium present */
 const nb = q._moore26_node_size();
 const IDX = (x, y, z) => (z * N * N + y * N + x) * nb;
 const heap = () => new Uint8Array(q.wasmMemory.buffer, q._moore26_state_pointer(), nb * N * N * N);
@@ -45,6 +48,8 @@ if (ARM === 'wire') {
 } else if (ARM === 'slab') {
   // committed block around each corridor on k in [K0,K1]
   const D = +arg('d', 2), MASS = +arg('mass', 0), PAVE6 = +arg('pave6', 1) > 0;
+  const HHEAT = +arg('hheat', 0);   /* >0: thermal-bath arm — paint
+    heat instead of winding (opacity under qVacFlight) */
   for (const cj of offs)
     for (let x = 6 + K0; x <= 6 + K1; x++)
       for (let y = x + cj - D; y <= x + cj + D; y++)
@@ -54,6 +59,7 @@ if (ARM === 'wire') {
           for (const ch of [6, 7, 8, 9, 10, 11, 12, 13])
             if (PAVE6 || ch !== 6) q._moore26_winding_set(x, y, z, ch, WDEP);
           if (MASS) q._moore26_mass_set(x, y, z, MASS);
+          if (HHEAT) q._moore26_heat_set(x, y, z, HHEAT);
         }
 }
 
