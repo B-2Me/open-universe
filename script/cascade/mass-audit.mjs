@@ -579,9 +579,12 @@ function coulombRun(tag, opts) {
      * momentum integrates F exactly; qp<<QC keeps back-reaction ~0.
      * The source's own momentum reads the Newton-III reaction. */
     const FR = +arg('flawr', 7), QP = +arg('qp', 1);
+    if (!((16 + FR + 64) & 1)) {
+      console.log('    [flaw] probe parity is EVEN — push gate dead, F=0; use odd --flawr');
+    }
     q._moore26_charge_set(16, 32, 32, QC);
     q._moore26_charge_set(16 + FR, 32, 32, QP);
-    q._moore26_elecpush_set(+arg('epush', 0));  /* massless — safe at t=0 */
+    q._moore26_elecpush_set(+arg('epush', 1));  /* massless — safe at t=0 */
   } else if (mode === 'ruth') {
     /* Rutherford arm: anchored heavy target charge (massless — its own
      * momentum is inert bookkeeping) at TGT vs a moving R-ball carrying
@@ -589,13 +592,15 @@ function coulombRun(tag, opts) {
      * force beats the self-wake runaway by ~Q/q. */
     const QS = +arg('qs', 1000), QP = opts.qp ?? +arg('qp', 1), R = +arg('r', 3),
           BM = +arg('bm', 256), BW = +arg('bw', 96);
-    /* target at (26,32): distance |32-26|/sqrt(2) ~ 4.2 cells from the
-     * x=y flight line — a real impact parameter, not head-on. The
-     * SOURCE cell's parity doesn't matter (only the pushed cell must
-     * be odd). */
+    /* ball launches from B0 on the y=x+K diagonal and flies +pair3
+     * toward the target at (26,32): default (10,10) gives the y=x
+     * line, passing |32-26|/sqrt(2) ~ 4.2 cells off — real b, real
+     * flight-in. SOURCE parity doesn't matter (only pushed cells
+     * must be odd). --bx/--by move the launch point along the line. */
+    const B0 = [+arg('bx', 10), +arg('by', 10), 32];
     q._moore26_charge_set(26, 32, 32, QS);
     for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
-      const dx = x - A[0], dy = y - A[1], dz = z - A[2];
+      const dx = x - B0[0], dy = y - B0[1], dz = z - B0[2];
       if (dx * dx + dy * dy + dz * dz > R * R) continue;
       if (!((x + y + z) & 1)) continue;   /* odd cells only */
       q._moore26_mass_set(x, y, z, BM);
@@ -608,13 +613,13 @@ function coulombRun(tag, opts) {
     /* push on from t=0: ball self-force ~esrc*qp is negligible next to
      * the qs=1000 target field; no settle needed — the target's field
      * reaches the flight line before the ball does (~t=15-20) */
-    q._moore26_elecpush_set(+arg('epush', 0));
+    q._moore26_elecpush_set(+arg('epush', 1));
   } else if (mode === 'ruth1') {
     /* single-projectile Rutherford: ONE light charged mass cell driven
      * +pair3 past an anchored heavy target — no composite to shear.
-     * Launch (9,10,32) odd, flight line y=x+1; target (26,32,32) gives
-     * b~3.5. qp=+1 repels (deflects toward +y), -1 attracts (-y),
-     * 0 = straight control. */
+     * Launch (9,10,32) odd, flight line y=x+1; target (26,32,32) sits
+     * ABOVE the line, so qp=+1 is repelled toward -y,-z (barrier
+     * reflection) and -1 is pulled toward +y,+z — 0 = straight ctrl. */
     const QS = +arg('qs', 1000), QP = opts.qp ?? +arg('qp', 1), M0 = +arg('m0', 256);
     q._moore26_charge_set(26, 32, 32, QS);
     q._moore26_mass_set(9, 10, 32, M0);
@@ -658,8 +663,12 @@ function coulombRun(tag, opts) {
       return f;
     };
     const FR = +arg('flawr', 7);
+    /* NB F_source is parity-dead by construction: the source sits on
+     * (16,32,32) = even, and the !IS_EVEN push gate never deposits —
+     * it reads 0 always. A real Newton-III pair needs BOTH cells odd,
+     * impossible on the x-axis (odd probe r => even source). */
     console.log(`    probe r=${FR}: F_probe=${fx(16 + FR, 32, 32)} (integrated p_x) ` +
-      `F_source=${fx(16, 32, 32)} (reaction) elec@probe=${q._moore26_elec_get(16 + FR, 32, 32)} ` +
+      `F_source=${fx(16, 32, 32)} (parity-dead) elec@probe=${q._moore26_elec_get(16 + FR, 32, 32)} ` +
       `elec@src=${q._moore26_elec_get(16, 32, 32)}`);
     return;
   }
@@ -674,12 +683,13 @@ function coulombRun(tag, opts) {
     return { m: bm, x: bx, y: by, z: bz };
   };
   /* ruth: ramp drive +pair3 inside the ball's own tracking sphere,
-   * coast after; centroid census + impact-sphere cells at the target */
-  let rax = A[0], ray = A[1];
+   * coast after; centroid census + impact-sphere cells at the target.
+   * Launch site matches the paint block's --bx/--by. */
+  let rax = +arg('bx', 10), ray = +arg('by', 10);
   const ballCent = () => {
     const sp = q._moore26_state_pointer(), u16 = U16(), rr = 8;
     let m = 0, sx = 0, sy = 0, sz = 0;
-    for (let z = Math.max(0, A[2] - rr); z <= Math.min(DIM - 1, A[2] + rr); z++)
+    for (let z = Math.max(0, 32 - rr); z <= Math.min(DIM - 1, 32 + rr); z++)
       for (let y = Math.max(0, Math.round(ray) - rr); y <= Math.min(DIM - 1, Math.round(ray) + rr); y++)
         for (let x = Math.max(0, Math.round(rax) - rr); x <= Math.min(DIM - 1, Math.round(rax) + rr); x++) {
           const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];

@@ -3761,9 +3761,17 @@ three C bugs — all three fixed and verified:
     caveat: qp=+-1 both end ~6-8 cells ahead of the qp=0 coast
     point (self-wake boost, sign-symmetric — the runaway survives
     at small q as forward bias, while mutual force sets the
-    trajectory SHAPE). Ball-composite version (`ruth`) still
-    shear-limited: driven R=3 balls spray before reaching the
-    target field — single cells are the clean projectile.
+    trajectory SHAPE).
+  - Composite version works at the SLOW band: R=3 ball (per-cell
+    qp=+-8, mass 256, odd cells only) launched (18,18,32) at p=200
+    ~0.05-0.1c toward the +256 target at b~4.2 — qp=+8 decelerates
+    at the target plane and the remnant slides -y to (26,21);
+    qp=-8 deflects +y toward the target (y-x hits +4, tgtM peak
+    6261 vs ctrl 7033 vs +8's 3766); qp=0 stays on y=x (ends
+    ~33,33). Balls still dissolve ~t=60-90 (composite lifetime),
+    but the pass is measured. At p>=400/0.9c the composite dies
+    of shear before the force accumulates AND qp*grad(elec) <<
+    drive — single cells remain the clean projectile.
 
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
