@@ -541,6 +541,131 @@ function armCollide() {
   if (which.has('bmh0')) collideRun('B conj hf0+vr',      { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1, hf: 0, vr: +arg('vr', 12), vfl: +arg('vfl', 128) });
 }
 
+/* ---------- arm=coulomb ----------
+ * Free-space static Coulomb: the signed `elec` field (charge-sourced
+ * Jacobi twin of the mass well — retarded, zero-mean) + qElecPush
+ * depositing F=-q*grad(elec) as momentum on charged odd cells.
+ * Sub-arms (--arms=...):
+ *   field — one massless +q at (33,32,32): map elec(r) along +x and
+ *     the (+1,+1,0) diag at three epochs; checks the retarded cone
+ *     (~1 cell/tick reach) and the ~q/r screened-Coulomb profile.
+ *   pp / pn / p0 — two light-mass charged odd cells at
+ *     (25,32,32) and (39,32,32) (sep 14 = 1.4fm): same-sign repel,
+ *     opposite attract, charge-vs-neutral one-sided pull. Per-halfbox
+ *     mass centroids => sep(t) => accel vs separation.
+ *   ctrl — identical masses, no charge: the drift floor.
+ * Dials: --esrc (source gain, 0=off), --ediff, --eleak (Yukawa range
+ * ~sqrt(2^leak*diff/26) cells — leak>=14 for 1-5fm reach), --epush,
+ * --qc (painted charge), --m0 (test-charge mass). */
+function coulombRun(tag, opts) {
+  const { mode = 'pair', qA = 0, qB = 0, T = 80, SETTLE = +arg('settle', 0) } = opts;
+  DIM = 64;
+  initM26(q, DIM, DIM, DIM);
+  q._moore26_momentum_set(255);
+  /* unconditional — q* globals persist across init */
+  q._moore26_elec_tune_set(+arg('esrc', 8), +arg('ediff', 104), +arg('eleak', 14));
+  q._moore26_elecpush_set(SETTLE ? 0 : +arg('epush', 0));
+  const M0 = +arg('m0', 256), QC = +arg('qc', 64);
+  const P1 = [33, 32, 32], A = [25, 32, 32], B = [39, 32, 32];
+  if (mode === 'field') {
+    q._moore26_charge_set(...P1, QC);
+  } else if (mode === 'flaw') {
+    /* anchored force law: a fixed SOURCE charge + massless probe
+     * charges along +x. Massless probes never relay, so their
+     * momentum register integrates F=-q*grad(elec) exactly — read
+     * x-projection of p as the measured force. Source at x=16,
+     * probes at odd x=17,19,...,59 (r=1,3,...,31). Parity: x+32+32
+     * odd iff x odd -> odd r only. Second column at z=34 with -q
+     * probes on the -x side for the sign flip check. */
+    q._moore26_charge_set(16, 32, 32, QC);
+    for (let r = 1; r <= 31; r += 2) q._moore26_charge_set(16 + r, 32, 32, QC);
+    for (let r = 1; r <= 31; r += 2) q._moore26_charge_set(16 + r, 32, 34, -QC);
+    q._moore26_elecpush_set(+arg('epush', 0));  /* probes are massless
+     * — p integrates force; push is safe at t=0 (no self-motion) */
+  } else {
+    if (qA) { q._moore26_charge_set(...A, qA * QC); q._moore26_mass_set(...A, M0); }
+    if (qB) { q._moore26_charge_set(...B, qB * QC); q._moore26_mass_set(...B, M0); }
+    if (!qA) q._moore26_mass_set(...A, M0);
+    if (!qB) q._moore26_mass_set(...B, M0);
+  }
+  /* half-box mass centroid (pair arms) */
+  const halfCent = (lo) => {
+    const sp = q._moore26_state_pointer(), u16 = U16();
+    let m = 0, sx = 0;
+    for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++)
+      for (let x = lo ? 0 : 32; x < (lo ? 32 : DIM); x++) {
+        const mm = u16[(sp + didx(x, y, z) * nb + OFF.mass) >> 1];
+        if (mm >= 100) { m += mm; sx += mm * x; }
+      }
+    return m ? sx / m : NaN;
+  };
+  const profile = (dx, dy, dz, rmax) => {
+    const out = [];
+    for (let r = 1; r <= rmax; r++)
+      out.push(q._moore26_elec_get(P1[0] + dx * r, P1[1] + dy * r, P1[2] + dz * r));
+    return out;
+  };
+  console.log(`  --- ${tag} ---`);
+  /* flaw probes read momentum after `settle` ticks of field build —
+   * massless charges never move so p = force integral, no settle gate */
+  if (mode === 'flaw') {
+    for (let t = 1; t <= SETTLE + T; t++) q._moore26_tick();
+    const sp = q._moore26_state_pointer(),
+          i32 = new Int32Array(q.wasmMemory.buffer),
+          CV = e => [q._moore26_cvc(2 * e, 0), q._moore26_cvc(2 * e, 1), q._moore26_cvc(2 * e, 2)];
+    console.log(`    r: F_x(integrated momentum x-projection) [+q probes @z=32 / -q probes @z=34]`);
+    for (let r = 1; r <= 31; r += 2) {
+      const fx = (x, y, z) => {
+        const b = sp + didx(x, y, z) * nb + OFF.momentum;
+        let f = 0;
+        for (let e = 0; e < 13; e++) f += i32[(b >> 2) + e] * CV(e)[0];
+        return f;
+      };
+      console.log(`    r=${r}  F+q=${fx(16 + r, 32, 32)}  F-q=${fx(16 + r, 32, 34)}  ` +
+        `elec+@r=${q._moore26_elec_get(16 + r, 32, 32)}`);
+    }
+    return;
+  }
+  /* settle: let the retarded field reach steady state BEFORE the push
+   * turns on — at launch each charge sits inside its own noisy hill
+   * (self-shoulder ~src*q/r with Jacobi rounding jitter) while the
+   * partner's field is still propagating in at 1 cell/tick; pushing
+   * during the transient reads self-noise, not the inter-charge
+   * gradient. epush is enabled only after `settle` ticks. */
+  for (let t = 1; t <= SETTLE; t++) q._moore26_tick();
+  if (SETTLE) q._moore26_elecpush_set(+arg('epush', 0));
+  for (let t = 1; t <= T; t++) {
+    q._moore26_tick();
+    if (mode === 'field') {
+      if (t === 5 || t === 15 || t === 40 || t === T) {
+        const px = profile(1, 0, 0, Math.min(28, DIM - 1 - P1[0])),
+              pd = profile(1, 1, 0, 20);
+        console.log(`    t=${t} elec(+x r=1..${px.length}): ${px.join(',')}`);
+        console.log(`    t=${t} elec(diag r=1..20): ${pd.join(',')}`);
+      }
+    } else if (t % 10 === 0 || t === 2 || t === T) {
+      const ca = halfCent(1), cb = halfCent(0);
+      console.log(`    t=${t} sep=${(cb - ca).toFixed(2)} cLo=${ca.toFixed(2)} cHi=${cb.toFixed(2)}`);
+    }
+  }
+  if (mode === 'field') {
+    const px = profile(1, 0, 0, 28);
+    console.log(`  ${tag}: final +x profile ${px.join(',')}`);
+  }
+}
+
+function armCoulomb() {
+  const T = +arg('n', 80), QC = +arg('qc', 64);
+  const which = new Set(arg('arms', 'field,pp,pn,p0,ctrl').split(','));
+  console.log(`=== coulomb: signed elec field, esrc=${+arg('esrc', 8)} epush=${+arg('epush', 0)} eleak=${+arg('eleak', 14)} qc=${QC}, ${T}t ===`);
+  if (which.has('field')) coulombRun('field +q profile', { mode: 'field', T });
+  if (which.has('flaw'))  coulombRun('flaw F(r) anchored', { mode: 'flaw', T, SETTLE: +arg('settle', 200) });
+  if (which.has('ctrl'))  coulombRun('ctrl no-charge', { qA: 0, qB: 0, T });
+  if (which.has('pp'))    coulombRun('pp +/+',         { qA: +1, qB: +1, T });
+  if (which.has('pn'))    coulombRun('pn +/-',         { qA: +1, qB: -1, T });
+  if (which.has('p0'))    coulombRun('p0 +/0',         { qA: +1, qB: 0, T });
+}
+
 /* ---------- arm=rad ----------
  * Radiative mass defect under qEnergyMass. A HOT wound lump sits
  * still (no drive) while its skeleton is converted winding->heat
@@ -906,4 +1031,4 @@ function armRadial() {
 
 console.log(`=== mass-audit: m_inert vs E_rest + MIT/NIST defect + Ji radial ===`);
 for (const a of arg('arm', 'weigh').split(','))
-  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, ball: armBall, collide: armCollide, rad: armRad, gdrop: armGdrop })[a]();
+  ({ weigh: armWeigh, falsify: armFalsify, defect: armDefect, radial: armRadial, carrier: armCarrier, ball: armBall, collide: armCollide, coulomb: armCoulomb, rad: armRad, gdrop: armGdrop })[a]();

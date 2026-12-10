@@ -268,6 +268,12 @@ typedef struct {
      * preserved). qAttract declines steer down-gradient toward it —
      * the range a bare neighbor-sample can't carry. Fills vacuum —
      * the sweep is unconditional, not PROC_NODES. */
+    int16_t  elec;             /* electrostatic potential — SIGNED twin
+     * of well: charge-sourced scalar diffused with the same retarded
+     * Jacobi relaxation (zero-mean via a lagged mean subtraction).
+     * ∇²φ ≈ γφ − β·charge, a screened Coulomb profile ~q/r out to
+     * the Yukawa range. qElecPush reads its gradient as F = -q·∇elec
+     * — free-space attraction/repulsion with no wire. */
     uint8_t  txnWork;          /* transaction events THIS tick — hops,
      * arms, confirms, transfers, emissions. In a memoryless substrate
      * load leaves no backlog, only throughput: this is the counter.
@@ -431,6 +437,21 @@ static int qWellPush=0;  /* 0=off. Else committed mass reads the well
  * tick. The field permeates structure (shielding expt), so this is a
  * VOLUMETRIC force — the only mass<-field<-mass arrow. F=m*grad
  * scaling makes acceleration roughly body-independent. */
+static int qElecSrc=0;   /* electrostatic source gain: elec +=
+ * qElecSrc*charge per tick. 0 = field OFF (sweep skipped). The SIGNED
+ * twin of the mass well — same retarded Jacobi relaxation, but the
+ * source is the signed charge ledger. */
+static int qElecDiff=104;/* Jacobi divisor for the elec relaxation —
+ * default mirrors qWellDiff */
+static int qElecLeak=10; /* elec leak shift — Yukawa screening length,
+ * default mirrors qWellLeak (range ~16 links) */
+static int qElecPush=0;  /* 0=off. Else charged ODD cells feel
+ * F = -q*grad(elec): momentum[e] += (charge*(en-ep))>>qElecPush per
+ * pair axis — a +q falls AWAY from a +hill (like-charge repulsion),
+ * a -q falls toward it. Retarded free-space Coulomb with no wire. */
+static int64_t g_elecMean=0; /* lagged zero-mean offset: previous
+ * sweep's mean potential, subtracted from each new sample so the
+ * signed field stays centered even with net charge in the box. */
 static inline int32_t eff_dd(const NodeState *n,int e){
     /* held offers weight by ENERGY (incipNu) × parity — a strong
      * field's standing cloud steers proportionally, not per-count */
@@ -1120,6 +1141,8 @@ static int node_live(const NodeState *n){
         * phantom-resurrection seal erased every chunk whose only
         * content was the well: the cone died at the mass chunk's
         * boundary (r=8) no matter the kernel parameters. */
+    if(n->elec)return 1;   /* the signed field is a substance too —
+        * same seal-erosion trap as well */
     if(n->sat)return 1;    /* the flag is neighbor-readable state —
         * a cell with a pending "not clear to send" must stay on the
         * process list until the semaphore times out, or vacuum-skip
@@ -1354,6 +1377,9 @@ void moore26_init(int w,int h,int d){
      * same seeds, different roll phase -> phantom "charge
      * selectivity" in the collision-repulsion arms). */
     qTick=0;
+    g_elecMean=0;   /* the lagged zero-mean must restart with the
+     * universe — a carried-over offset sources a phantom uniform
+     * potential step on tick 1 */
     /* fresh universe pairs straight: every lane routes through its
      * axis partner until a swap says otherwise */
     for(int i=0;i<QSites;i++)for(int c=0;c<QChannels;c++){
@@ -6519,6 +6545,55 @@ void moore26_tick(void){
         }
     }
 
+    /* electrostatic-field sweep — signed twin of the well pass, also
+     * unconditional (the field must fill vacuum). Jacobi diffusion +
+     * SIGNED charge source + slow leak + lagged zero-mean → screened
+     * Coulomb φ ~ q·exp(-r/λ)/r around every charge. Retarded — a
+     * fresh charge's field grows outward 1 cell/tick. */
+    if(qElecSrc||qElecPush){
+        int64_t eSum=0;
+        for(int z=0;z<QDepth;z++)for(int y=0;y<QHeight;y++)
+        for(int x=0;x<QWidth;x++){
+            uint32_t si=(z*QHeight+y)*QWidth+x;
+            const NodeState *o=&grid_current[si];
+            int32_t s=0;
+            for(int cc=0;cc<QChannels;cc++)
+                s+=grid_current[nbr(x,y,z,QChannelVec[cc][0],
+                    QChannelVec[cc][1],QChannelVec[cc][2])].elec;
+            /* same stochastic-rounded Jacobi step as well — integer
+             * floors killed the diffusion front there too */
+            int32_t d=s-QChannels*(int32_t)o->elec;
+            int32_t inc=d/qElecDiff;
+            int32_t frac=d-inc*qElecDiff;
+            if(frac&&(rand_site(si,100)%qElecDiff)<(frac<0?-frac:frac))
+                inc+=frac>0?1:-1;
+            int32_t nw=(int32_t)o->elec+inc
+                     +(int32_t)qElecSrc*(int32_t)o->charge
+                     -((int32_t)o->elec>>qElecLeak)
+                     -(int32_t)g_elecMean;
+            if(nw>32767)nw=32767;else if(nw<-32768)nw=-32768;
+            grid_next[si].elec=(int16_t)nw;
+            eSum+=nw;
+            if(qElecPush&&o->charge&&!IS_EVEN(x,y,z)){
+                /* charged odd cells ride the signed gradient —
+                 * F = -q·∇elec: momentum[e] += q*(en-ep), so +q falls
+                 * AWAY from a +hill (repulsion), -q toward it.
+                 * Gradient read on CURRENT field (retarded, causal). */
+                for(int e=0;e<13;e++){
+                    int32_t ep=grid_current[nbr(x,y,z,
+                        QChannelVec[2*e][0],QChannelVec[2*e][1],
+                        QChannelVec[2*e][2])].elec;
+                    int32_t en=grid_current[nbr(x,y,z,
+                        QChannelVec[2*e+1][0],QChannelVec[2*e+1][1],
+                        QChannelVec[2*e+1][2])].elec;
+                    grid_next[si].momentum[e]+=(int32_t)
+                        (((int64_t)o->charge*(en-ep))>>qElecPush);
+                }
+            }
+        }
+        g_elecMean=eSum/QSites;
+    }
+
     rescan_live();
     AUDIT_PH(9)   /* last phase sample — BEFORE the swap, while
                  * grid_next still holds the staged tick */
@@ -6629,6 +6704,17 @@ uint32_t moore26_mass_get(int x,int y,int z){
 uint16_t moore26_well_get(int x,int y,int z){
     if(!grid_current)return 0;
     return grid_current[z*QWidth*QHeight+y*QWidth+x].well;
+}
+int32_t moore26_elec_get(int x,int y,int z){
+    if(!grid_current)return 0;
+    return grid_current[z*QWidth*QHeight+y*QWidth+x].elec;
+}
+void moore26_elec_set(int x,int y,int z,int v){
+    if(!grid_current)return;
+    if(v>32767)v=32767;else if(v<-32768)v=-32768;
+    grid_current[z*QWidth*QHeight+y*QWidth+x].elec=(int16_t)v;
+    grid_next[z*QWidth*QHeight+y*QWidth+x].elec=(int16_t)v;
+    mark_chunk(x,y,z);
 }
 uint16_t moore26_heat_get(int x,int y,int z){
     if(!grid_current)return 0;
@@ -6836,6 +6922,7 @@ int moore26_node_off(int fid){
         case 39: return offsetof(NodeState,incipFrame);
         case 40: return offsetof(NodeState,desc);
         case 41: return offsetof(NodeState,oddFrame);
+        case 42: return offsetof(NodeState,elec);
         default: return -1;
     }
 }
@@ -6888,6 +6975,12 @@ void moore26_wellmode_set(int mode,int hop){
     qWellHop=hop<1?1:hop>65535?65535:hop;
 }
 void moore26_wellpush_set(int v){qWellPush=v<0?0:v>30?30:v;}
+void moore26_elec_tune_set(int src,int diff,int leak){
+    qElecSrc=src<0?0:src>4096?4096:src;
+    qElecDiff=diff<26?26:diff>4096?4096:diff;
+    qElecLeak=leak<0?0:leak>16?16:leak;
+}
+void moore26_elecpush_set(int v){qElecPush=v<0?0:v>30?30:v;}
 void moore26_dir_bias_set(int v){qDirBias=v;}
 void moore26_deflect_align_set(int v){qDeflectAlign=v;}
 void moore26_reflect_set(int v){qReflect=v<0?0:v>255?255:v;}

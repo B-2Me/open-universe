@@ -3673,6 +3673,53 @@ unless noted; removes the abandoned-even-shell confound):
   ev76/ev29 logged. All q-dials set unconditionally (globals
   persist across init).
 
+### coulomb — free-space signed electrostatics (mass-audit --arm=coulomb)
+
+New C cut: `int16_t elec` per node — the SIGNED twin of the mass
+`well`. Same unconditional retarded Jacobi relaxation (stochastic-
+rounded, fills vacuum 1 cell/tick) but sourced by `qElecSrc*charge`
+(signed) with a lagged zero-mean subtraction `g_elecMean`. Dials:
+`moore26_elec_tune_set(src,diff,leak)` + `moore26_elecpush_set(n)`
+depositing F=-q*grad(elec) as `momentum[e] += q*(en-ep)>>qElecPush`
+on charged ODD cells (fid 42). esrc=32 ediff=32 eleak=14 epush=6,
+qc=64, 64^3, 300t:
+
+- **Statics verified — screened-Coulomb force law.** `flaw` arm:
+  fixed +64 source at x=16, massless anchored +64/-64 probe charges
+  at r=1..31 (massless => momentum integrates force, no motion):
+  F+q(r)=876k,218k,81k,37.7k,19.7k,11k,6.4k,3.9k at r=1..15 —
+  effective exponent ~r^-2.2..-2.8 (lattice-softened at r=1-3,
+  Yukawa-steepened + not-yet-converged tail beyond), and F-q is
+  pointwise -F+q within ~10% — charge conjugation exact. Clean
+  window r<=15 = 1.5fm in 64^3; beyond r~17 the x-torus wraparound
+  contaminates (probe sees the source's field arriving around the
+  back). The `field` arm maps the retarded cone: ~1 cell/tick reach
+  growth, core still deepening at t=300 (lambda~90 cells at
+  eleak=14).
+- **Mobile-charge SELF-FORCE RUNAWAY — the artifact that owns
+  dynamics.** A lone charge+mass cell (no partner): stochastic
+  gradient noise seeds a hop, the hop leaves the RETARDED hill
+  behind, the cell sits on the hill's steep trailing edge and the
+  push accelerates it forward — positive feedback, and momentum is
+  a state never decremented, so |p| runs 60->17.5k->64k as the cell
+  flies ~1 cell/tick to the wall. This is the Galilean-retarded
+  self-interaction (a real moving charge feels no static self-
+  gradient — Lorentz; the lattice field is retarded only): the
+  engine's analog of Abraham-Lorentz runaway, powered by the
+  static-field lag rather than radiation. Consequence: qElecPush
+  on a moving charge measures self-wake propulsion, not mutual
+  force — use anchored probes for statics, or charge ONLY fixed
+  apparatus (a charged barrier deflecting NEUTRAL composites has
+  no self-force on the projectile side).
+- **pp/pn pair sign structure is right before the runaway**:
+  with 80t field settle, pp separates 14->40 (repulsion), pn
+  closes 14->13 and crosses mid at x~33 (attraction) — then both
+  members self-propel and the tracks decohere.
+- Harness: --arm=coulomb --arms=field,flaw,ctrl,pp,pn,p0 +
+  --esrc/--ediff/--eleak/--epush/--qc/--m0/--settle; probe:
+  script/cascade/elec-probe.mjs (per-cell mass/charge/|p|/elec
+  census + axis field line).
+
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
 `vac_flight` joins `applyUnifiedPreset` as the 15th dial
