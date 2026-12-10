@@ -3333,3 +3333,31 @@ Engine traps the cut had to clear (all gated on the dial):
   nu, A=3 at 150, D=3 at 80).
 - `vf=0`: wire arm in-struct 0.000, vac arm -1.000 + drip — the
   legacy baseline exactly (all changes gated).
+
+### wave-optics — native wave phenomenology on the live vacuum
+
+`script/cascade/wave-optics.mjs` — zero-C optics bench on
+`qVacWave=16, qVacPol=3, qEmBath=0, vac_rate=0` (cold deterministic
+vacuum; the f>>6 bleed damps wrap echoes; x=0,W-1 even-cell EMASS
+walls kill the torus). Three arms:
+
+- **Dielectric index (n = sqrt2)**: impulse front speed c_vac =
+  0.681 cells/tick; a winding=64 mass=0 slab (vsl=vs+1) delays it —
+  c_slab = 0.508 (d=8) / 0.492 (d=16) -> n = 1.34/1.38 converging
+  to sqrt2=1.414 (residual ~2% = broadband impulse dispersion, not
+  systematic). Committed massless winding IS a lossless dielectric.
+- **Double slit**: coherent drive sin(2pi t/T0), T0=8 (lambda~5.4)
+  on the x=4 plane -> mass=24 Dirichlet barrier at x=12, two
+  4-cell slits sep d=8 -> screen <flux^2> at x=24: dominant
+  central max 33.4M at y=15.5, deep symmetric minima at y=11/20
+  (~1M, 97% suppression), satellites at 8/23 — fringe spacing
+  ~8.0 vs pred lambda*L/d = 5.4*12/8 = 8.1. 1-slit control: broad
+  ~7.5M plateau, no central boost (2-slit peak = 4.4x ~= 2^2
+  coherent superposition), no symmetric deep minima.
+- **Prism (optional)**: single-slant winding wedge -> quadrature
+  phase read (flux at t and t+T0/4, atan2 per column) shows a
+  MONOTONIC phase ramp ~0.41 rad/cell across the beam (bare run:
+  symmetric V) -> sin(theta)=0.41/1.15 -> theta~21deg bend TOWARD
+  the base. The intensity-centroid read (-0.38) was corrupted by
+  y-wrap reverberation — phase-front tilt is the honest prism
+  observable.
