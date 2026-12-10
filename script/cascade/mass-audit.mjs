@@ -393,7 +393,7 @@ function armBall() {
  * sends it back. Plus impact-sphere (r<=8 @ MID) cells/rms/wO/E and
  * whole-box deltas incl. qExport[0..3]. */
 function collideRun(tag, opts) {
-  const { bpA = 0, bpB = 0, parCore = 0, recon = 0, reconRad = 0,
+  const { bpA = 0, bpB = 0, parCore = 0, recon = 0, reconRad = 0, capGate = 1,
           rl = 0, p = 1700, ramp = 10, T = 60, R = 3 } = opts;
   DIM = 64;
   initM26(q, DIM, DIM, DIM);
@@ -407,9 +407,14 @@ function collideRun(tag, opts) {
   q._moore26_openbox_set(1);
   q._moore26_mode_ledger_set(1);
   q._moore26_rung_shift_set(1);
-  if (parCore) q._moore26_parcore_set(1);
-  if (recon) { q._moore26_recon_set(recon); q._moore26_reconrad_set(reconRad); }
-  const BM = +arg('bm', 256), BW = +arg('bw', 96);
+  /* unconditional: q* globals persist across _moore26_init — a
+   * conditional setter leaks the previous arm's dial (b0 once ran
+   * b1's parCore=1 bit-identically BECAUSE of that leak) */
+  q._moore26_parcore_set(parCore);
+  q._moore26_recon_set(recon);
+  q._moore26_reconrad_set(reconRad);
+  q._moore26_capgate_set(capGate);   /* recon needs capGate==2 to fire at all */
+  const BM = +arg('bm', 256), BW = +arg('bw', 96), ODDW = +arg('oddw', 0);
   const A = [16, 16, 32], B = [44, 44, 32], MID = [30, 30, 32];
   let w0o = 0;
   for (const [cx, cy, cz, bp] of [[...A, bpA], [...B, bpB]])
@@ -417,11 +422,16 @@ function collideRun(tag, opts) {
       const dx = x - cx, dy = y - cy, dz = z - cz;
       if (dx * dx + dy * dy + dz * dz > R * R) continue;
       const odd = ((x + y + z) & 1) === 1;
-      for (let e = 3; e < 9; e++) {
-        q._moore26_winding_set(x, y, z, 2 * e, BW);
-        q._moore26_winding_set(x, y, z, 2 * e + 1, BW);
-        if (odd) w0o += 2 * BW;
-      }
+      /* oddw=1: skip winding on massless even cells — each painted
+       * even cell sits at tv=6*96=576 > qGroundFloor=512 and Phase 6
+       * unwinds it into packets+heat from t=1, a stationary
+       * background floor that pollutes pk/exp[0]/dHeat */
+      if (odd || !ODDW)
+        for (let e = 3; e < 9; e++) {
+          q._moore26_winding_set(x, y, z, 2 * e, BW);
+          q._moore26_winding_set(x, y, z, 2 * e + 1, BW);
+          if (odd) w0o += 2 * BW;
+        }
       if (odd) { q._moore26_mass_set(x, y, z, BM); if (bp) q._moore26_bondpar_set(x, y, z, bp); }
     }
   /* per-ball centroid census inside r<=rr (drive tracking during
@@ -455,7 +465,9 @@ function collideRun(tag, opts) {
       for (let c = 0; c < 26; c++) {
         cw += u16[(b + OFF.winding + 2 * c) >> 1];
         pk += u8[b + OFF.packet + c];
-        pknu += u8[b + OFF.packetNu + c];
+        /* packet[c]==0 doesn't clear packetNu — unmasked pkNu sums
+         * stale footprints on emptied cells, not live packet energy */
+        pknu += u8[b + OFF.packet + c] * u8[b + OFF.packetNu + c];
       }
       boxW += cw;
       boxH += u16[(b + OFF.heat) >> 1];
@@ -495,7 +507,8 @@ function collideRun(tag, opts) {
     if (t % 10 === 0 || t === ramp) {
       const s = impact(), ex = [0, 1, 2, 3].map(i => q._moore26_export_get(i) - e0[i]);
       console.log(`    t=${t} bands=${s.mLo}|${s.mMid}|${s.mHi} mAll=${s.mAll} iCells=${s.iCells} iW=${s.iW} iE=${s.iE} ` +
-        `boxW=${s.boxW} boxH=${s.boxH} pk=${s.pk} pknu=${s.pknu} exp=${ex.join(',')}`);
+        `boxW=${s.boxW} boxH=${s.boxH} pk=${s.pk} pknu=${s.pknu} exp=${ex.join(',')} ` +
+        `ev76=${q._moore26_events(76)} ev29=${q._moore26_events(29)}`);
     }
   }
   const f = impact(), ex = [0, 1, 2, 3].map(i => q._moore26_export_get(i) - e0[i]);
@@ -508,14 +521,15 @@ function collideRun(tag, opts) {
 function armCollide() {
   const T = +arg('n', 60), P = +arg('p', 1700), R = +arg('r', 3),
         RAMP = +arg('ramp', 10), RL = +arg('rl', 0);
-  const which = arg('arms', 'a,b1,b0,bm,c');
+  const which = new Set(arg('arms', 'a,b1,b0,bm,c').split(','));
   console.log(`=== collide: two R=${R} composites head-on ~0.9c diag, ramp=${RAMP}t, ${T}t, p=${P} ===`);
   console.log('  (bands = mass in s=x+y: <52 | 52-68 | >68 — fusion pools mid, pass-through piles both sides)');
-  if (which.includes('a'))  collideRun('A neutral',      { p: P, ramp: RAMP, T, R, rl: RL });
-  if (which.includes('b1')) collideRun('B same parCore', { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 1 });
-  if (which.includes('b0')) collideRun('B same pc0',     { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 0 });
-  if (which.includes('bm')) collideRun('B conj parCore', { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1 });
-  if (which.includes('c'))  collideRun('C recon4+rad',   { p: P, ramp: RAMP, T, R, rl: RL, recon: 4, reconRad: 1 });
+  if (which.has('ctrl')) collideRun('ctrl p=0',        { p: 0, ramp: 0, T, R, rl: RL });
+  if (which.has('a'))  collideRun('A neutral',         { p: P, ramp: RAMP, T, R, rl: RL });
+  if (which.has('b1')) collideRun('B same parCore',    { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 1 });
+  if (which.has('b0')) collideRun('B same pc0',        { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: 127, parCore: 0 });
+  if (which.has('bm')) collideRun('B conj parCore',    { p: P, ramp: RAMP, T, R, rl: RL, bpA: 127, bpB: -127, parCore: 1 });
+  if (which.has('c'))  collideRun('C recon4+rad cg2',  { p: P, ramp: RAMP, T, R, rl: RL, recon: 4, reconRad: 1, capGate: 2 });
 }
 
 /* ---------- arm=rad ----------

@@ -3596,38 +3596,45 @@ collapse to the midpoint at contact). Both coast ~0.9c, meet at
 (30,30,32) ~t=15 inside the 19-cell coherence window, zero external
 input during impact. s=x+y band bookkeeping (fusion pools mid,
 pass-through piles both far sides). R=3 ball, em=1 vf=1 skel=6
-openbox=1 modeLedger=1 rungShift=1, 40t:
+openbox=1 modeLedger=1 rungShift=1 capGate=1, 40t. CLEAN MATRIX
+(conditional-setter leak fixed, pknu=packet*nu, ctrl p=0 floor):
 
-  arm                          post-impact bands    iCells iWo   dHeat  pknu  exp0  verdict
-  A neutral (bp=0)             6144 |28672| 0          25   0.71  +2976  6296  215  FUSED + ejecta
-  B same  +127/+127 parCore=1  0    |34836| 0         125   1.00  +2892  6055  210  CLEAN FUSION
-  B same  +127/+127 parCore=0  0    |34836| 0         125   1.00  +2892  6055  210  identical
-  B conj  +127/-127 parCore=1  0    | 4876| 0          20   0.61 +21216  5960  207  ANNIHILATION
-  C A + recon4+reconRad        (byte-identical to A — recon never gated here)
+  arm                          post-impact bands    iCells ev76  dHeat   pknu exp0  verdict
+  ctrl p=0 (static floor)      17408|   0 |17408        0     0  +1077    184   92  baseline
+  A neutral (bp=0)             6144 |28672|    0       25     0  +2976    501  215  TRUE FUSION + ejecta
+  B same  +127/+127 parCore=1  0    |34836|    0      125  3133  +2892    479  210  PAULI JAM (no fusion)
+  B same  +127/+127 parCore=0  6144 |28672|    0       25     0  +2976    501  215  = A (true fusion)
+  B conj  +127/-127 parCore=1  0    | 4876|    0       20   544 +21216    472  207  ANNIHILATION
+  C A + recon4+rad capGate=2   5381 |23022|    0       25     0 +12047   4877 1183  RECON RADIATES
 
-- **~0.9c head-on -> FUSION, not scatter**: same-handedness balls
-  pool 98-100% of mass mid-band within ~5 ticks of contact; chiraled
-  knots fuse COMPLETELY (iWo=1.00 — both skeletons merge into the
-  remnant, iCells=125), achiral fusion ejects a 1/6-mass fragment
-  upstream. qParCore is a NULL dial at this energy — 0.9c kinetic
-  overwhelms the same-sign exclusion (b1 == b0 bit-identical).
-- **Conjugate collision -> ~83% annihilation**: mAll (no threshold,
-  real mass — not dilution) 34812 -> 5757; the released energy lands
-  mostly as HEAT (+21216), not packets — the range-2 opposite-
-  bondPar burn at 0.9c converts mass->thermal, with winding also
-  destroyed (boxW -47k). Remnant: 4876-mass lump, 61% odd skeleton.
-- **First nonzero radiation channel on impact**: pknu ~6000 and
-  exp[0]~210 (nu exported to boundary) in EVERY arm — the collision
-  converts kinetic energy into real emitted quanta, the channel the
-  stationary defect arm's release=0 lacked. Small fraction (~4% of
-  paint), but hermetically measured (zero input post-ramp).
-- qRecon=4+qReconRad=1 was a strict no-op in this configuration
-  (A==C bit-identical) — the overlapping-pair annihilation path
-  needs structure the collision doesn't produce, or a different gate.
-- Harness: --arms=a,b1,b0,bm,c --p --ramp --n --rl --bs --skel --vf;
-  impact census = s-band masses + r<=8 sphere @MID + whole-box
-  winding/heat/packet/packetNu + qExport deltas; mAll column
-  distinguishes true annihilation from sub-threshold dilution.
+- **qParCore is THE dial, not a null** (inverts the leaked-run
+  claim): the earlier b0 ran b1's parCore=1 via a conditional-setter
+  leak — clean split shows same-sign +127/+127 at parCore=1 jams as
+  a HARD-CORE PILE: 125 cells, ~279 mass/cell (no mergers), ev76=3133
+  exclusion vetoes, iWo=1.00 only because nothing merged. At
+  parCore=0 the identical chiraled balls FUSE: iCells=25 (~1400
+  mass/cell, 4.5x compression) — Pauli exclusion at the composite
+  level is real and energy-robust at 0.9c.
+- **Fusion is real at ~0.9c**: bp=0 and chiraled pc=0 balls pool
+  98-100% mass mid-band, merging to ~1400 mass/cell; achiral fusion
+  ejects a 1/6 fragment upstream, chiraled pc=1 jams instead.
+- **Conjugate annihilation stands**: mAll (real mass, not
+  sub-threshold dilution) 34812->5757 = ~83% converted, landing
+  thermal-dominant (+21216 heat) with ev76=544 vetoes during the
+  range-2 opposite-bondPar burn; remnant 4876 lump, wO 0.61.
+- **Collision radiation: small direct + dominant reconnection
+  channel.** TRUE excess over the p=0 floor (stationary even-shell
+  Phase-6 unwind: 92 exp0, 131 pk, +1077 heat/40t — the old pknu
+  ~6000 read stale bytes on emptied cells): fusion/jam/annihilation
+  arms all emit ~+115-123 exp0 + ~210 pk excess. With capGate=2 the
+  recon settlement channel opens: ev29=1154, exp[0]=1183 (~11x
+  floor), exp[1]=202 MASS-FLIGHT export, +12047 heat, mAll -6411 —
+  contact overlap converts wound bonds straight to escaping quanta,
+  the channel the stationary release=0 defect arm lacked.
+- Harness: --arms=ctrl,a,b1,b0,bm,c (--oddw=1 paints skeleton
+  odd-cells-only to zero the even-shell unwind floor); mAll column
+  distinguishes true annihilation from dilution; ev76/ev29 logged.
+  All q-dials set unconditionally (globals persist across init).
 
 ### 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
