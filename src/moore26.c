@@ -637,8 +637,22 @@ static int rnds8(int64_t v){return (int)sshift64(v+(v>=0?128:-128),8);}
  * terms: norm decays SMOOTHLY across the byte boundary — only
  * reversibility (and the banked fraction) is lost. nt<16 lazily
  * inserts e into the dict; a full dict banks the emitted term.
- * Returns the evicted norm^2 sum (booked to qEvents[87] + heat). */
+ * Returns the evicted norm^2 sum (booked to qEvents[87] only —
+ * descriptor norm is not lattice energy). */
 typedef struct{int8_t blk;int16_t amp;uint32_t w;} DescTerm;
+static void add_dst(DescTerm *D,int *n,int blk,uint32_t w,
+                    int amp,int64_t *ev){
+    if(!amp)return;
+    for(int j=0;j<*n;j++)
+        if(D[j].blk==blk&&D[j].w==w){
+            int32_t a=D[j].amp+amp;
+            if(a>32767)a=32767;if(a<-32768)a=-32768;
+            D[j].amp=(int16_t)a;return;}
+    if(*n<2*M26_NSLOTS){
+        D[*n].blk=(int8_t)blk;D[*n].amp=(int16_t)amp;
+        D[*n].w=w;(*n)++;}
+    else *ev+=((int64_t)amp*amp)>>8;
+}
 static int64_t desc_kick_axis(uint8_t *d,int ax,int c8,int s8,
                               int etag){
     int cnt[3]={d[0],d[1],d[2]},base[3]={0,cnt[0],cnt[0]+cnt[1]};
@@ -670,7 +684,7 @@ static int64_t desc_kick_axis(uint8_t *d,int ax,int c8,int s8,
         int16_t a0=Src[i].amp;
         if(b==lo||b==hi){
             int16_t a1=(int16_t)rnds8((int64_t)a0*c8);
-            if(a1){Dst[nD]=Src[i];Dst[nD].amp=a1;nD++;}
+            add_dst(Dst,&nD,b,Src[i].w,a1,&ev);
             if(s8==0||a0==0)continue;
             int dst=b==lo?hi:lo;
             int16_t ga=(int16_t)rnds8((int64_t)a0*s8);
@@ -685,16 +699,8 @@ static int64_t desc_kick_axis(uint8_t *d,int ax,int c8,int s8,
             if(pe==0)w2|=(uint32_t)1<<(2*epos);          /* I -> X_e */
             else if(pe==1)w2&=~((uint32_t)3<<(2*epos)); /* X -> I */
             else{ev+=((int64_t)ga*ga)>>8;continue;}     /* iZ/iY -> ev */
-            int j=0;
-            for(;j<nD;j++)
-                if(Dst[j].blk==dst&&Dst[j].w==w2){
-                    int32_t a=Dst[j].amp+ga;
-                    if(a>32767)a=32767;if(a<-32768)a=-32768;
-                    Dst[j].amp=(int16_t)a;break;}
-            if(j==nD&&nD<2*M26_NSLOTS){
-                Dst[nD].blk=(int8_t)dst;Dst[nD].amp=ga;
-                Dst[nD].w=w2;nD++;}
-        }else{Dst[nD]=Src[i];nD++;}
+            add_dst(Dst,&nD,dst,w2,ga,&ev);
+        }else add_dst(Dst,&nD,b,Src[i].w,a0,&ev);
     }
     /* drop decayed/cancelled zero-amp terms, then capacity-prune
      * top |amp| into M26_NSLOTS */
@@ -1756,7 +1762,15 @@ void moore26_tick(void){
                  * and could collide with odd birth tags */
                 uint32_t h=(uint32_t)ni*2654435761u;
                 int etag=128+(int)((h>>24)&127);
-                if(mode==1)ev+=desc_kick_axis(o->desc,2,c8,s8,etag);
+                if(mode==1){
+                    /* dephase about WORLD Z: map through the
+                     * carrier's accumulated frame — on moving
+                     * records oddFrame!=0 and hardcoded ax=2 would
+                     * kick a rotated axis instead */
+                    int r=M26ROT[o->oddFrame][2];
+                    int axw=r<0?-r:r;
+                    int s8w=r<0?-s8:s8;
+                    ev+=desc_kick_axis(o->desc,axw-1,c8,s8w,etag);}
                 else{ev+=desc_kick_axis(o->desc,0,c8,s8,etag);
                      ev+=desc_kick_axis(o->desc,1,c8,s8,etag);
                      ev+=desc_kick_axis(o->desc,2,c8,s8,etag);}
