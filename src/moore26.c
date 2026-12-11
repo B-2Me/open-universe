@@ -371,9 +371,9 @@ typedef struct {
      * packetFrame copied at arming; the sheet the merge gate
      * compares arriving packets against. */
     uint8_t  desc[M26_DESC_BYTES]; /* descriptor payload — the boundary-
-     * carried record. Dead-by-construction storage: nothing reads it
-     * except the complete-handoff copy and the qDescForce contraction,
-     * so it is inert under EVERY
+     * carried record. Readers: the complete-handoff copy, the
+     * qDescForce contraction, qDescDecoh bath kicks, and the
+     * qRestDecay payload gate — inert under EVERY
      * toggle suite (unlike the nominally-dead registers, whose
      * liveness is suite-dependent). Deliberately absent from
      * node_live: a quiescent chunk holding only a descriptor still

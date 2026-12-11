@@ -25,8 +25,8 @@
 //   occ>0 even neighbors each kick once/tick with a deterministic
 //   site tag. 'parked' = lone carrier at (8,8,9), occ=0 strict
 //   vacuum immunity; 'vacdc' = singlet + decoh on, conduit-only
-//   occupancy (1 kick/tick baseline); 'zdeph' = +SLAB of 6 even
-//   mass cells ringing B (~7 kicks/tick) -> X/Y contract decay,
+//   occupancy (1 kick/tick baseline); 'zdeph' = +SLAB of 6 mass
+//   cells ringing B (~7 kicks/tick) -> X/Y contract decay,
 //   dot -12 -> -4; 'iso' = mode 2 -> all blocks decay, dot -> 0.
 //
 //   --mode=desc arms (qDescForce): dot comes from the desc contraction
@@ -37,7 +37,8 @@
 //     prod-uu |up up>  C=+1  dot=+4 repel   (tA!=tB product)
 //     prod-ud |up dn>  C=-1  dot=-4 attract, 128 nu shed
 //     trip0   |T_0>    C=+1  dot=+4 (ZZ=-1, XX=YY=+1 -> net +1)
-//     singlet |Psi->   C=-3  dot=-12: 3x attract, flr=0, 240 nu shed
+//     singlet |Psi->   C=-3  dot=-12: 3x attract, 192 nu shed
+//                                  (exp0=184; conduit decommits at w=24<32)
 //     trans   rigid translation: uu records, fA=fB=20 -> C invariant
 //     rotflip singlet with fA=6 (pi about z) -> C flips to +1 (T_0)
 //     off     singlet records + qDescForce=0 -> M26DOT[+e]=+4 repel
@@ -83,6 +84,7 @@ const ARMS = MODE === 'decoh' ? [
   { tag: 'vacdc',  fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 0 },
   { tag: 'parked', fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 0, parked: 1 },
   { tag: 'zdeph',  fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 1 },
+  { tag: 'zrot',   fa: 40, fb: 40, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 1 },
   { tag: 'iso',    fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 2, slab: 1 },
 ] : MODE === 'desc' ? [
   { tag: 'prod-uu', fa: 0, fb: 0, sc: SC, df: 1, mk: 'uu' },
