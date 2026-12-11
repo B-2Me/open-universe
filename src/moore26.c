@@ -479,10 +479,12 @@ static int qDescDecoh=0; /* 0=off. v&255 = kick angle in 1/256
  * transit trails don't count); occ==0 is a strict no-op, so
  * vacuum propagation preserves the record untouched. Each
  * material neighbor contributes one kick with deterministic
- * site tag e=(ni&0xFE)|1 — decay rate is density-driven and
+ * site tag e=128+hash(ni) — decay rate is density-driven and
  * repeated exposure to the same neighbor entangles the SAME
  * bath mode (unitary until the tag/slot budget overflows).
- * Evicted norm^2 (amp^2>>8) books to qEvents[87] + local heat. */
+ * Evicted norm^2 (amp^2>>8) books to qEvents[87] — the pure
+ * irreversibility counter; descriptor norm is not lattice
+ * energy and is never minted into heat/Etot. */
 static int qDescForce=0; /* 0=off. Else the qSpinCouple pair loop
  * takes dot from the local Heisenberg contraction
  * C_AB=<X_A X_B + Y_A Y_B + Z_A Z_B> when BOTH cells carry desc
@@ -623,7 +625,7 @@ static int fsin8(int th){
     return neg?-s:s;
 }
 #define fcos8(th) fsin8((th)+402)
-static int rnds8(int64_t v){return (int)((v+(v>=0?128:-128))>>8);}
+static int rnds8(int64_t v){return (int)sshift64(v+(v>=0?128:-128),8);}
 /* One Pauli-bath kick on a packed desc record about local axis ax
  * (0=X,1=Y,2=Z): U = exp(-i th/2 * P_ax X_e). The ax block is
  * untouched; the two mixed blocks lo=(ax+1)%3 / hi=(ax+2)%3 keep
@@ -645,69 +647,82 @@ static int64_t desc_kick_axis(uint8_t *d,int ax,int c8,int s8,
         if(cnt[a]<0)cnt[a]=0;
         if(a<2)base[a+1]=base[a]+cnt[a];}
     int nt=d[3]>16?16:d[3];
-    DescTerm T[2*M26_NSLOTS];
-    int nT=0;
+    /* read-only unpack — the kick must see ONLY pre-kick amps
+     * (in-place merging once polluted later reads: non-unitary
+     * drift, the vacdc FA=408 anomaly) */
+    DescTerm Src[M26_NSLOTS];
+    int nS=0;
     for(int b=0;b<3;b++)for(int i=0;i<cnt[b];i++){
         const uint8_t *s=d+24+(base[b]+i)*6;
-        T[nT].blk=(int8_t)b;
-        T[nT].amp=(int16_t)(s[0]|(s[1]<<8));
-        T[nT].w=s[2]|((uint32_t)s[3]<<8)|((uint32_t)s[4]<<16)
-                |((uint32_t)s[5]<<24);
-        nT++;}
+        Src[nS].blk=(int8_t)b;
+        Src[nS].amp=(int16_t)(s[0]|(s[1]<<8));
+        Src[nS].w=s[2]|((uint32_t)s[3]<<8)|((uint32_t)s[4]<<16)
+                 |((uint32_t)s[5]<<24);
+        nS++;}
     int lo=(ax+1)%3,hi=(ax+2)%3;
     int epos=-1;
     for(int k=0;k<nt;k++)if(d[8+k]==etag){epos=k;break;}
     int64_t ev=0;
-    int g0=nT;
-    for(int i=0;i<g0;i++){
-        int16_t amp0=T[i].amp;
-        if(T[i].blk!=lo&&T[i].blk!=hi)continue;
-        T[i].amp=(int16_t)rnds8((int64_t)amp0*c8);
-        if(s8==0||amp0==0)continue;
-        int dst=T[i].blk==lo?hi:lo;
-        int16_t ga=(int16_t)rnds8((int64_t)amp0*s8);
-        if(dst==lo)ga=(int16_t)-ga;
-        if(ga==0)continue;
-        if(epos<0){
-            if(nt<16){d[8+nt]=(uint8_t)etag;epos=nt++;}
-            else{ev+=((int64_t)ga*ga)>>8;continue;}
-        }
-        uint32_t w2=T[i].w;
-        int pe=(w2>>(2*epos))&3;
-        if(pe==0)w2|=(uint32_t)1<<(2*epos);          /* I -> X_e */
-        else if(pe==1)w2&=~((uint32_t)3<<(2*epos));  /* X -> I */
-        else{ev+=((int64_t)ga*ga)>>8;continue;}      /* iZ/iY -> heat */
-        int j=0;
-        for(;j<nT;j++)
-            if(T[j].blk==dst&&T[j].w==w2){
-                int32_t a=T[j].amp+ga;
-                if(a>32767)a=32767;if(a<-32768)a=-32768;
-                T[j].amp=(int16_t)a;break;}
-        if(j==nT&&nT<2*M26_NSLOTS){
-            T[nT].blk=(int8_t)dst;T[nT].amp=ga;T[nT].w=w2;nT++;}
+    DescTerm Dst[2*M26_NSLOTS];
+    int nD=0;
+    for(int i=0;i<nS;i++){
+        int b=Src[i].blk;
+        int16_t a0=Src[i].amp;
+        if(b==lo||b==hi){
+            int16_t a1=(int16_t)rnds8((int64_t)a0*c8);
+            if(a1){Dst[nD]=Src[i];Dst[nD].amp=a1;nD++;}
+            if(s8==0||a0==0)continue;
+            int dst=b==lo?hi:lo;
+            int16_t ga=(int16_t)rnds8((int64_t)a0*s8);
+            if(dst==lo)ga=(int16_t)-ga;
+            if(ga==0)continue;
+            if(epos<0){
+                if(nt<16){d[8+nt]=(uint8_t)etag;epos=nt++;}
+                else{ev+=((int64_t)ga*ga)>>8;continue;}
+            }
+            uint32_t w2=Src[i].w;
+            int pe=(w2>>(2*epos))&3;
+            if(pe==0)w2|=(uint32_t)1<<(2*epos);          /* I -> X_e */
+            else if(pe==1)w2&=~((uint32_t)3<<(2*epos)); /* X -> I */
+            else{ev+=((int64_t)ga*ga)>>8;continue;}     /* iZ/iY -> ev */
+            int j=0;
+            for(;j<nD;j++)
+                if(Dst[j].blk==dst&&Dst[j].w==w2){
+                    int32_t a=Dst[j].amp+ga;
+                    if(a>32767)a=32767;if(a<-32768)a=-32768;
+                    Dst[j].amp=(int16_t)a;break;}
+            if(j==nD&&nD<2*M26_NSLOTS){
+                Dst[nD].blk=(int8_t)dst;Dst[nD].amp=ga;
+                Dst[nD].w=w2;nD++;}
+        }else{Dst[nD]=Src[i];nD++;}
     }
-    if(nT>M26_NSLOTS){              /* keep top |amp| slots */
+    /* drop decayed/cancelled zero-amp terms, then capacity-prune
+     * top |amp| into M26_NSLOTS */
+    {int w_=0;
+     for(int i=0;i<nD;i++)if(Dst[i].amp!=0)Dst[w_++]=Dst[i];
+     nD=w_;}
+    if(nD>M26_NSLOTS){              /* keep top |amp| slots */
         for(int k=0;k<M26_NSLOTS;k++){
             int mi=k;
-            for(int j=k+1;j<nT;j++)
-                if((T[j].amp<0?-T[j].amp:T[j].amp)
-                  >(T[mi].amp<0?-T[mi].amp:T[mi].amp))mi=j;
-            DescTerm tp=T[k];
-            T[k]=T[mi];T[mi]=tp;}
-        for(int j=M26_NSLOTS;j<nT;j++)
-            ev+=((int64_t)T[j].amp*T[j].amp)>>8;
-        nT=M26_NSLOTS;}
+            for(int j=k+1;j<nD;j++)
+                if((Dst[j].amp<0?-Dst[j].amp:Dst[j].amp)
+                  >(Dst[mi].amp<0?-Dst[mi].amp:Dst[mi].amp))mi=j;
+            DescTerm tp=Dst[k];
+            Dst[k]=Dst[mi];Dst[mi]=tp;}
+        for(int j=M26_NSLOTS;j<nD;j++)
+            ev+=((int64_t)Dst[j].amp*Dst[j].amp)>>8;
+        nD=M26_NSLOTS;}
     int nb2[3]={0,0,0};
-    for(int i=0;i<nT;i++)nb2[T[i].blk]++;
+    for(int i=0;i<nD;i++)nb2[Dst[i].blk]++;
     d[0]=(uint8_t)nb2[0];d[1]=(uint8_t)nb2[1];d[2]=(uint8_t)nb2[2];
     d[3]=(uint8_t)nt;
     int bs[3]={0,nb2[0],nb2[0]+nb2[1]},wp[3]={0,0,0};
-    for(int i=0;i<nT;i++){
-        int b=T[i].blk,o=24+(bs[b]+wp[b]++)*6;
-        uint16_t ua=(uint16_t)T[i].amp;
+    for(int i=0;i<nD;i++){
+        int b=Dst[i].blk,o=24+(bs[b]+wp[b]++)*6;
+        uint16_t ua=(uint16_t)Dst[i].amp;
         d[o]=ua&0xFF;d[o+1]=(ua>>8)&0xFF;
-        d[o+2]=T[i].w&0xFF;d[o+3]=(T[i].w>>8)&0xFF;
-        d[o+4]=(T[i].w>>16)&0xFF;d[o+5]=(T[i].w>>24)&0xFF;}
+        d[o+2]=Dst[i].w&0xFF;d[o+3]=(Dst[i].w>>8)&0xFF;
+        d[o+4]=(Dst[i].w>>16)&0xFF;d[o+5]=(Dst[i].w>>24)&0xFF;}
     /* stale tail between the new end and the old record: clear */
     int used=nb2[0]+nb2[1]+nb2[2],old=cnt[0]+cnt[1]+cnt[2];
     for(int i=used;i<old;i++){
@@ -1735,7 +1750,12 @@ void moore26_tick(void){
                     if(nb->winding[c]>=(uint16_t)qCommitMin){occ=1;break;}
                 if(!occ)continue;
                 kick=1;
-                int etag=(ni&0xFE)|1;
+                /* bath tag: hash the FULL 3D site index into
+                 * 128..255 — (ni&0xFE)|1 aliased z/upper-y on 32^3
+                 * (three distinct B-neighbors collided onto 15)
+                 * and could collide with odd birth tags */
+                uint32_t h=(uint32_t)ni*2654435761u;
+                int etag=128+(int)((h>>24)&127);
                 if(mode==1)ev+=desc_kick_axis(o->desc,2,c8,s8,etag);
                 else{ev+=desc_kick_axis(o->desc,0,c8,s8,etag);
                      ev+=desc_kick_axis(o->desc,1,c8,s8,etag);
@@ -1744,10 +1764,12 @@ void moore26_tick(void){
             if(!kick)continue;
             memcpy(grid_next[si].desc,o->desc,M26_DESC_BYTES);
             if(ev){
+                /* evicted descriptor norm is NOT lattice energy —
+                 * booking it to heat minted unbacked Etot
+                 * (+ev87/tick). ev87 stays the pure
+                 * irreversibility/entropy counter. */
                 #pragma omp atomic
-                qEvents[87]+=(uint64_t)ev;
-                uint32_t h=grid_next[si].heat+ev;
-                grid_next[si].heat=(uint16_t)(h>65535?65535:h);}
+                qEvents[87]+=(uint64_t)ev;}
         PROC_NODES_END
     }
 

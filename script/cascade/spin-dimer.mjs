@@ -69,9 +69,11 @@ const MK = {
 };
 /* qDescDecoh arms — deco dial = (mode<<8)|angle: angle in 1/256
  * turns (ang=16 -> 22.5 deg/kick), mode 1 = Z-deph, 2 = isotropic.
- * SLAB: even mass cells ringing B (odd cell's neighbors are all
- * even) -> B sees ~7 material neighbors/tick vs A's 1 (CJ only),
- * so decay rate is density-driven ~7:1. 'parked' mints a lone
+ * SLAB: mass cells ringing B — B's 26-nbr shell mixes even
+ * face/corner cells with ODD edge cells (16,15,16 is odd — still
+ * a valid edge-neighbor of B, occupancy only needs mass>0) ->
+ * B sees ~7 material neighbors/tick vs A's 1 (CJ only), so decay
+ * rate is density-driven ~7:1. 'parked' mints a lone
  * desc carrier at (8,8,9) — occ=0 strict vacuum immunity probe
  * (record must stay byte-exact, ev87=0). */
 const SLAB = [[16, 16, 16], [15, 15, 16], [15, 17, 16], [15, 16, 15], [15, 16, 17], [16, 15, 16]];

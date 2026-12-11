@@ -218,38 +218,44 @@ occupancy (`mass>0 || heat>0 || winding>=qCommitMin` — `w=1`
 transit trails immune, matching `node_opaque_flight`). `occ == 0`
 is a strict no-op. Each material neighbor applies one
 `U = exp(-i th/2 * P_ax X_e)` kick with deterministic site tag
-`e = (ni&0xFE)|1` — decay rate is density-driven, and repeated
-exposure re-entangles the SAME bath mode (unitary until the
-`16`-tag/`38`-slot budget overflows; evicted `amp^2>>8` norm banks
-to `qEvents[87]` + local `heat`). Implemented in `moore26.c`
+`e = 128 + hash32(ni)` (full-3D hash into `128..255`, disjoint
+from low birth tags — a naive `ni&0xFE|1` aliased `z`+upper `y`
+on `32^3`, colliding three distinct neighbors onto one tag).
+Decay rate is density-driven, and repeated exposure re-entangles
+the SAME bath mode (unitary until the `16`-tag/`38`-slot budget
+overflows; evicted `amp^2>>8` norm books to `qEvents[87]` as the
+pure irreversibility counter — descriptor norm is NOT lattice
+energy and never mints `heat`). The kick unpacks into a
+read-only `Src` buffer and accumulates into a separate `Dst`
+before top-`|amp|` pruning — an earlier in-place merge mutated
+later terms' amplitudes mid-loop, breaking unitarity (the
+`vacdc` `FA = 408` anomaly). Implemented in `moore26.c`
 (`desc_kick_axis` + Phase-0d pass); the kicked record propagates
 through handoffs. `desc_contract` also gained the `M26_NSLOTS`
 bounds clamp and `t==0` dict-entry skip.
 
-**Measured** (`spin-dimer --mode=decoh`, singlet, `ang = 16`,
-SLAB = `6` even `mass=200` cells ringing `B` -> `~7` kicks/tick on
-`B` vs `1` on `A` from `CJ`):
+**Measured** (`spin-dimer --mode=decoh --ticks=40`, singlet,
+`ang = 16`, SLAB = `6` `mass=200` cells ringing `B` -> `~7`
+kicks/tick on `B` vs `1` on `A` from `CJ`):
 
 | arm | conduit `w` floor -> `\|dot\|` | signature | `ev87` |
 |---|---|---|---|
-| `vac` (decoh off) | `24` (decommit) | `FA = +96/tick`, `exp0 -> 184` | `0` |
-| `parked` | — | **record BYTE-EXACT over `16` ticks** — `occ = 0` strict no-op | `0` |
-| `vacdc` (on, no slab) | `18` | collective-bath overshoot (see note) | `0` |
-| `zdeph` | **`56` = `120 - 16*4` -> `dot = -4`** | singlet `-> \|ud>` floor: `exp0 -> ~104`, X/Y contractions decay, Z survives | `20` |
-| `iso` | **`112` -> `dot ~ 0`** | `FA ~ 0`, `exp0 ~ 0`, full depolarization | `239` |
+| `vac` (decoh off) | `24` (decommit) | `FA = +96/tick`, `exp0 = 184` | `0` |
+| `parked` | — | **record BYTE-EXACT** — `occ = 0` strict no-op | `0` |
+| `vacdc` (on, no slab) | **`24` — BIT-IDENTICAL to `vac`** | **singlet Decoherence-Free Subspace**: `(Z_A+Z_B)\|Psi-> = 0`, so both wings kicked by the same `Z` bath mode leave `C_AB = -3` exactly | `0` |
+| `zdeph` | **`56` = `120 - 16*4` -> `dot = -4`** | singlet `-> \|ud>` floor: `FA = +312` integrated glide `96 -> 32/tick`, **`exp0 = 104`** (the exact `\|ud>` value) | `708` |
+| `iso` | **`110` -> `dot ~ 0`** | `FA ~ 0`, `exp0 = 16`, full depolarization; `ev87` still growing at `t=40` (ongoing entropy production) | `882` |
 
-`Etot` grows by exactly `ev87` (banked norm -> `heat`) — traceable,
-not leaked.
+`Etot` bit-exact on every arm (`4336` / `4736` / `5536` incl.
+slab mass) — the evicted norm books to `ev87` only.
 
-**Audit note — shared bath tag = collective decoherence:** in
-`vacdc`, both wings' sole material neighbor is the SAME conduit
-cell, so both records mint bath terms on the same tag `e`; those
-`X_e` terms are *shared* between `A` and `B` and contract
-(`X.X -> +0` phase) rather than vanishing — `C_AB` overshoots
-slightly (`FA = 408` vs `384`). Physically this models two wings
-coupled to a COMMON environment mode. The slab signature is clean
-because each slab cell carries a distinct `ni`-derived tag unique
-to `B`'s record — unique-tag `X/Y` terms contract to `0`, so the
-record's `\|0>`-expectation sector decays honestly.
+**Four audit fixes folded in:** (1) `Src`/`Dst` separation —
+in-place emission was read-after-write corrupting later terms
+(`dot -12 -> -9` drift bought a 5th shed tick -> `FA = 408`,
+`w = 18`); (2) `etag = 128+hash32(ni)` — `ni&0xFE|1` aliased
+`z`/upper-`y` on `32^3` AND ranged over odd birth-tag space;
+(3) removed `heat += ev` — unbacked minting broke `Etot`
+conservation (+`ev87` every tick); (4) symmetric `sshift64`
+round in `rnds8` + drop `amp == 0` terms before repacking.
 
 
