@@ -113,7 +113,7 @@ function run(C, nu) {
   return { pkE, pkN, detWind, detInc,
            detMass: M._moore26_mass_get(det.x, det.y, det.z),
            detHeat: M._moore26_heat_get(det.x, det.y, det.z),
-           nuH, ev50: M._moore26_events(50) };
+           nuH, ev50: Number(M._moore26_events(50)) };
 }
 
 function ladder(C) {   // predicted admitted nu in scan set

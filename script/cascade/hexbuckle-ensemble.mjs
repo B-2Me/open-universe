@@ -123,7 +123,7 @@ const run = (seedFn) => {
     }
     M._moore26_tick();
   }
-  return { chpol: chpol(), brk: M._moore26_events(6) };
+  return { chpol: chpol(), brk: Number(M._moore26_events(6)) };
 };
 
 const stats = (a) => {

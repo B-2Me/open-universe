@@ -330,6 +330,7 @@ if emcc moore26.c \
   -DGIT_REV=\"$M26_REV\" \
   -O3 -Wno-unknown-pragmas \
   -s WASM=1 \
+  -s WASM_BIGINT=1 \
   -s MODULARIZE=1 \
   -s ALLOW_MEMORY_GROWTH=1 \
   -s EXPORT_NAME="'createMoore26'" \
@@ -347,6 +348,7 @@ if emcc moore26.c \
     '_moore26_packet_nu_get',
     '_moore26_incipient_get',
     '_moore26_incipient_set',
+    '_moore26_incipient_nu_set',
     '_moore26_incipop_get',
     '_moore26_incipient_nu_get',
     '_moore26_geo_gap',
@@ -487,7 +489,7 @@ if emcc moore26.c \
     '_moore26_diode_set',
     '_moore26_flux_get',
     '_moore26_flux_set',
-    '_moore26_fluxv_get',
+    '_moore26_fluxp_get','_moore26_fluxv_get',
     '_moore26_fluxv_set',
     '_moore26_skeleton_shift_set',
     '_moore26_chain_share_set',
@@ -504,6 +506,8 @@ if emcc moore26.c \
     '_moore26_odd_frame_set','_moore26_spin_couple_set',
     '_moore26_desc_size','_moore26_desc_force_set',
     '_moore26_desc_decoh_set',
+    '_moore26_wave_guide_set','_moore26_wave_H_get',
+    '_moore26_wave_rem_get','_moore26_wave_rem_at','_moore26_wave_kick_funded',
     '_moore26_rail_gate_set',
     '_moore26_evap_shift_set',
     '_moore26_confine_set',
@@ -551,6 +555,7 @@ if emcc --version 2>/dev/null | grep -qE ' ([4-9]|[0-9]{2,})\.'; then
     -DGIT_REV=\"$M26_REV\" \
     -O3 -fopenmp -msimd128 -mbulk-memory -pthread -Wno-unknown-pragmas \
     -s WASM=1 \
+    -s WASM_BIGINT=1 \
     -s MODULARIZE=1 \
     -s INITIAL_MEMORY=2147483648 \
     -s PTHREAD_POOL_SIZE=4 \
@@ -579,6 +584,7 @@ if emcc --version 2>/dev/null | grep -qE ' ([4-9]|[0-9]{2,})\.'; then
     '_moore26_packet_nu_get',
     '_moore26_incipient_get',
     '_moore26_incipient_set',
+    '_moore26_incipient_nu_set',
     '_moore26_incipop_get',
     '_moore26_incipient_nu_get',
     '_moore26_geo_gap',
@@ -719,7 +725,7 @@ if emcc --version 2>/dev/null | grep -qE ' ([4-9]|[0-9]{2,})\.'; then
     '_moore26_diode_set',
     '_moore26_flux_get',
     '_moore26_flux_set',
-    '_moore26_fluxv_get',
+    '_moore26_fluxp_get','_moore26_fluxv_get',
     '_moore26_fluxv_set',
     '_moore26_skeleton_shift_set',
     '_moore26_chain_share_set',
@@ -736,6 +742,8 @@ if emcc --version 2>/dev/null | grep -qE ' ([4-9]|[0-9]{2,})\.'; then
     '_moore26_odd_frame_set','_moore26_spin_couple_set',
     '_moore26_desc_size','_moore26_desc_force_set',
     '_moore26_desc_decoh_set',
+    '_moore26_wave_guide_set','_moore26_wave_H_get',
+    '_moore26_wave_rem_get','_moore26_wave_rem_at','_moore26_wave_kick_funded',
     '_moore26_rail_gate_set',
     '_moore26_evap_shift_set',
     '_moore26_confine_set',

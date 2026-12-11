@@ -747,6 +747,45 @@ static NodeState *grid_current, *grid_next;
 /* Jacobi scratch planes — deterministic phase-sync (read-old/
  * write-new each pass; the in-place version raced under OpenMP) */
 static uint32_t *phaseA, *phaseB;
+/* qWaveGuide scratch — OUTSIDE NodeState (sub-quantum remainders
+ * must survive rescan_live's phantom-seal memset; the AoS size is
+ * also untouched). waveF = the intermediate field between the two
+ * sub-steps; waveRem = per-site sub-quantum H remainder bank.
+ * W_QUANT H-units per 1 ledger (heat/nu) unit. */
+static int16_t (*waveF)[3]=0;
+static int64_t *waveRem=0;
+static int32_t *waveEmit=0;   /* staged radiate() wake-split energy
+ * in ledger units — consumed by the next Phase-1d sub-step 1 (axis 0).
+ * Counted in moore26_wave_rem_get as W_QUANT*Sum so the ledger has no
+ * gap between the packet's nu debit and the wave injection. */
+#define W_QUANT (1LL<<20)
+static int qWaveGuide=0;   /* 0=off (legacy leapfrog, bit-identical).
+ * Else the two-layer mutually-conserving wave-particle dial
+ * (Campaign 5). bits0-7 = p_steer/255; bit8 = Poynting-weight hybrid
+ * (0=pure S, 1=S*isqrt(U)); bit9 = Phase-3 on-shell bath top-up;
+ * bit10 = radiate() wake-split staging; bit11 = wave-only sentinel.
+ * ANY nonzero value runs the two symplectic sub-steps + quadratic
+ * bath ledger — Phase 1d executes TWO sub-steps per tick
+ * (exact 2*(1/sqrt2)=sqrt2 cells/tick = the FCC packet hop speed)
+ * under an exact quadratic ledger
+ *   H = sum eps v^2 + sum_edges (fP_j-fP_i)(f_j-f_i)
+ * booked at W_QUANT resolution through the per-site waveRem[]
+ * remainder bank — dissipation/kicks/top-ups can only ever pay
+ * INTO heat, never mint. Bit packing:
+ *   bits 0..7  p_steer — per-hop Poynting-steering probability /255
+ *              (0 = speed-matched wave + exact ledger only)
+ *   bit 8      steering weight — 0 pure Poynting S, 1 S*isqrt(U_nbr)
+ *   bit 9      Phase-3 on-shell bath top-up (draw the on-shell
+ *              deficit from local heat — vacuum as counterparty)
+ *   bit 10     native radiate() wake-split (dw = nu>>3 -> waveEmit)
+ *   bit 11     wave-only sentinel (2-substep wave, p_steer=0,
+ *              top-up off, wake off — the clean quadratic ledger)
+ * ev88=steers  ev89=top-up drawn  ev90=starved confirms. */
+/* forward decls — radiate() (below) uses these before their
+ * definitions can sit beside the dials they read. */
+static inline int64_t isqrt64(int64_t v);
+static inline int wave_vsl(uint32_t mn);
+static inline uint32_t site_maxwind(const NodeState *o);
 /* visualizer + snapshot buffers (see the Cascade export section) */
 static uint8_t *rgBuf=0;
 static NodeState *saveBuf=0;
@@ -770,6 +809,21 @@ static void radiate(NodeState *n,int c,uint32_t nu,
         n->heat=(uint16_t)(h2>65535?65535:h2);
         qEvents[52]+=over;emit=room;
         if(n->sat<255)n->sat++;}
+    /* qWaveGuide bit10 — WAKE SPLIT: each emitted quantum sheds a
+     * dw = nu>>3 share into the co-propagating wave. The dw is STAGED
+     * in waveEmit[si] (ledger units, counted by wave_rem_get) and
+     * injected by the next Phase-1d sub-step 1 as an exact quadratic
+     * velocity kick — the packet's nu pays the wave on a deferred
+     * receipt, no unbooked mid-tick register writes. */
+    if((qWaveGuide&1024)&&emit){
+        uint32_t dw=nu>>3;
+        if(dw){
+            int si=(int)(n-grid_next);
+            int64_t e=(int64_t)waveEmit[si]+(int64_t)emit*dw;
+            waveEmit[si]=(int32_t)(e>0x7fffffff?0x7fffffff:e);
+            nu-=dw;
+        }
+    }
     if(emit){uint8_t g=(n->packet[c]&&n->packetGen[c]>gen)
                        ?n->packetGen[c]:gen;
              n->packet[c]+=(uint8_t)emit;n->packetNu[c]=(uint8_t)nu;
@@ -1325,6 +1379,87 @@ static inline int isqrt16(int v){
         b>>=2;}
     return r;
 }
+static inline int64_t isqrt64(int64_t v){
+    int64_t r=0,b=1LL<<62;
+    while(b>v)b>>=2;
+    while(b){
+        if(v>=r+b){v-=r+b;r=(r>>1)+b;}else r>>=1;
+        b>>=2;}
+    return r;
+}
+
+/* ==== qWaveGuide shared pieces ==== */
+/* resolved wave shift (the legacy vs chain + the qVacWave CFL floor)
+ * — Phase 1d, the H ledger, and the funded kick must agree on eps. */
+static inline int wave_vs(void){
+    int vs=qVacPol<0?-qVacPol:qVacPol;
+    if(!vs){vs=qPolProp<0?-qPolProp:qPolProp;}
+    if(!vs)vs=6;
+    if(qVacWave&&vs<3)vs=3;
+    return vs;
+}
+/* refractive band: committed-but-massless winding stiffens locally
+ * (vsl=vs+1 -> n=sqrt(2)) — eps_si = 1<<vsl. */
+static inline int wave_vsl(uint32_t mn){
+    int vs=wave_vs();
+    return qVacWave&&mn>=(uint32_t)qCommitMin?vs+1:vs;
+}
+/* max committed-pair winding on a node (the Phase-1d medium test) */
+static inline uint32_t site_maxwind(const NodeState *o){
+    uint32_t mn=0;
+    for(int e=0;e<QChannels/2;e++){
+        uint32_t mm=o->winding[2*e]<o->winding[2*e+1]
+                  ?o->winding[2*e]:o->winding[2*e+1];
+        if(mm>mn)mn=mm;}
+    return mn;
+}
+/* odd-mass Dirichlet bridge: >=2 face-adjacent odd neighbors with
+ * mass>=qVacWave clamps an even cell as a wave wall. */
+static inline int wave_odd_walls(int x,int y,int z){
+    int nOdd=0;
+    for(int fc=0;fc<6;fc++){
+        const int8_t *fv=QChannelVec[fc];
+        int fx=x+fv[0],fy=y+fv[1],fz=z+fv[2];
+        if(fx<0||fx>=QWidth||fy<0||fy>=QHeight||fz<0||fz>=QDepth)
+            continue;
+        if(grid_current[(fz*QHeight+fy)*QWidth+fx].mass
+           >=(uint32_t)qVacWave)nOdd++;
+    }
+    return nOdd;
+}
+/* dissipative leapfrog velocity: q nearest lap/eps chosen so that
+ * dH=(eps(v2-v1)-lap)(v2+v1) <= 0 for EVERY (v1,lap) — floor
+ * division, then bump when the zero-remainder parity is wrong.
+ * Strictly C-symmetric; truncation can only dissipate. */
+static inline int32_t wave_step(int32_t v1,int32_t lap,int32_t eps){
+    int32_t q=lap/eps,r=lap-q*eps;
+    if(r<0){q--;r+=eps;}
+    if(r>0&&2*v1+q<0)q++;
+    int64_t v2=(int64_t)v1+q;
+    if(v2>32767)v2=32767;if(v2<-32768)v2=-32768;
+    return (int32_t)v2;
+}
+/* settle the sub-quantum wave ledger at one site: rem -= dH, whole
+ * W_QUANT units flow rem<->heat. Credit capped at heat room, debit
+ * capped at heat — an unpayable debit stays as negative rem (still
+ * counted in the invariant), never minted. grid_next[si] only —
+ * called under PROC_NODES where si is thread-owned. */
+static inline void book_wave_dh(int si,int64_t dH){
+    waveRem[si]-=dH;
+    int64_t r=waveRem[si];
+    if(r>=W_QUANT){
+        int64_t u=r/W_QUANT,room=65535-(int64_t)grid_next[si].heat;
+        int64_t cr=u<room?u:room;
+        if(cr>0){grid_next[si].heat=(uint16_t)(grid_next[si].heat+cr);
+                 waveRem[si]-=cr*W_QUANT;}
+    }else if(r<0){
+        int64_t need=(-r+W_QUANT-1)/W_QUANT;
+        int64_t h=(int64_t)grid_next[si].heat;
+        int64_t dr=need<h?need:h;
+        if(dr>0){grid_next[si].heat=(uint16_t)(grid_next[si].heat-dr);
+                 waveRem[si]+=dr*W_QUANT;}
+    }
+}
 
 static inline int REFLECT(int si,int c){
     return qReflect&&((int)(rand_site(si,60+c)&255)<qReflect);
@@ -1461,7 +1596,11 @@ static int node_opaque(const NodeState *n){
  * opacity. Light taxes light only through matter: mass, heat,
  * winding, charge/bondPar, momentum, incip, strainBank. */
 static int node_opaque_flight(const NodeState *n){
-    if(n->mass||n->heat)return 1;
+    /* under qWaveGuide the warm qEmBath sea (heat>0 on every even
+     * vacuum cell) is the conserving counterparty, NOT absorber —
+     * else a warm arm's packet is caught one hop out and confirmed
+     * at line=1 on an ambient heat cell instead of reaching DET. */
+    if(n->mass||(!qWaveGuide&&n->heat))return 1;
     if(n->charge||n->bondPar)return 1;
     for(int e=0;e<13;e++)if(n->momentum[e])return 1;
     /* winding opacity must match site_level/vacBare semantics:
@@ -1509,10 +1648,14 @@ static void rescan_live(void){
          * ticks ago. Zero it before the swap — ghosts can't
          * re-materialize into the ledger. */
         for(int z=cz*CHUNK;z<cz*CHUNK+CHUNK&&z<QDepth;z++)
-        for(int y=cy*CHUNK;y<cy*CHUNK+CHUNK&&y<QHeight;y++)
+        for(int y=cy*CHUNK;y<cy*CHUNK+CHUNK&&y<QHeight;y++){
             memset(&grid_next[z*QWidth*QHeight+y*QWidth+cx*CHUNK],0,
                    ((QWidth-cx*CHUNK)<CHUNK?QWidth-cx*CHUNK:CHUNK)
                    *sizeof(NodeState));
+            if(waveF)for(int x=cx*CHUNK;
+                         x<cx*CHUNK+CHUNK&&x<QWidth;x++){
+                int si=(z*QHeight+y)*QWidth+x;
+                waveF[si][0]=waveF[si][1]=waveF[si][2]=0;}}
     }
 }
 
@@ -1622,6 +1765,9 @@ void moore26_init(int w,int h,int d){
     if(grid_next){free(grid_next);grid_next=0;}
     if(phaseA){free(phaseA);phaseA=0;}
     if(phaseB){free(phaseB);phaseB=0;}
+    if(waveF){free(waveF);waveF=0;}
+    if(waveRem){free(waveRem);waveRem=0;}
+    if(waveEmit){free(waveEmit);waveEmit=0;}
     if(chunkLive){free(chunkLive);chunkLive=0;}
     if(chunkProc){free(chunkProc);chunkProc=0;}
     if(procList){free(procList);procList=0;}
@@ -1647,12 +1793,16 @@ void moore26_init(int w,int h,int d){
     grid_next   =calloc(QSites,sizeof(NodeState));
     phaseA      =malloc(QSites*sizeof(uint32_t));
     phaseB      =malloc(QSites*sizeof(uint32_t));
+    waveF       =malloc((size_t)QSites*3*sizeof(int16_t));
+    waveRem     =calloc(QSites,sizeof(int64_t));
+    waveEmit    =calloc(QSites,sizeof(int32_t));
     chunkLive   =calloc(nChunks,1);
     chunkProc   =calloc(nChunks,1);
     procList    =malloc(nChunks*sizeof(int));
     /* allocation failure leaves a dead-but-safe engine: every tick
      * path short-circuits on nProc=0 instead of dereferencing NULL. */
-    if(!grid_current||!grid_next||!phaseA||!phaseB||!procList){
+    if(!grid_current||!grid_next||!phaseA||!phaseB||!procList
+       ||!waveF||!waveRem||!waveEmit){
         nChunks=0;nProc=0;
         if(grid_current){free(grid_current);grid_current=0;}
         if(grid_next){free(grid_next);grid_next=0;}
@@ -2016,6 +2166,59 @@ void moore26_tick(void){
                     else qEvents[68]++;
                 }
             }
+            {int p_steer=qWaveGuide&255;
+             int wgHyb=(qWaveGuide>>8)&1;
+             if(p_steer
+                &&(rand_site(si,140+c)&255)<p_steer){
+                /* POYNTING STEERING — the co-propagating wake steers
+                 * the core: scan the forward hemisphere of c (7 FCC
+                 * edges, dot>=0 — dot==0 keeps in-plane 90-degree
+                 * deflections legal; dot>0 would forbid them),
+                 * weight each edge by the outward wave energy flux
+                 *   S = -sum_a (v_i+v_j)(f_j-f_i)
+                 * drawn proportionally. W_tot==0 (quiet vacuum /
+                 * zero crossing) keeps ballistic cb=c. ev88=steers. */
+                int cand[7];int64_t cw[7];int nc=0;int64_t wsum=0;
+                const int8_t *vc=QChannelVec[c];
+                for(int c2=6;c2<18;c2++){
+                    const int8_t *v2=QChannelVec[c2];
+                    if(vc[0]*v2[0]+vc[1]*v2[1]+vc[2]*v2[2]<0)continue;
+                    int nx=(x+v2[0])&QMaskX,ny=(y+v2[1])&QMaskY,
+                        nz=(z+v2[2])&QMaskZ;
+                    int ni=(nz*QHeight+ny)*QWidth+nx;
+                    const NodeState *tn=&grid_current[ni];
+                    if(qVacWave&&tn->mass>=(uint32_t)qVacWave)continue;
+                    if(qVacWave&&wave_odd_walls(nx,ny,nz)>=2)continue;
+                    int64_t S=0;
+                    for(int a=0;a<3;a++)
+                        S-=(int64_t)(o->fluxV[a]+tn->fluxV[a])
+                           *(tn->flux[a]-o->flux[a]);
+                    int64_t w=S>0?S:0;
+                    if(wgHyb){
+                        uint32_t mnn=site_maxwind(tn);
+                        int64_t eni=1<<wave_vsl(mnn);
+                        int64_t U=1;
+                        for(int a=0;a<3;a++)
+                            U+=eni*(int64_t)tn->fluxV[a]*tn->fluxV[a]
+                              +(int64_t)tn->flux[a]*tn->flux[a];
+                        w=(w*(isqrt64(U)+1))>>8;
+                    }
+                    cand[nc]=c2;cw[nc]=w;nc++;wsum+=w;
+                }
+                if(wsum>0){
+                    uint32_t rr=((uint32_t)rand_site(si,150+c)<<8)
+                               |rand_site(si,160+c);
+                    int64_t pick=((int64_t)rr*wsum)>>16;
+                    int64_t acc=0;
+                    for(int k2=0;k2<nc;k2++){
+                        acc+=cw[k2];
+                        if(pick<acc){cb=cand[k2];break;}
+                    }
+                    if(cb!=c){
+                        #pragma omp atomic
+                        qEvents[88]++;}
+                }
+            }}
             if(cb==c){
                 grid_next[si].packet[c]=(uint8_t)r;
                 grid_next[si].packetNu[c]=(uint8_t)nuv;
@@ -2042,7 +2245,13 @@ void moore26_tick(void){
                 grid_next[si].packet[cb]=(uint8_t)nr;
                 grid_next[si].packetNu[cb]=(uint8_t)nn;
                 grid_next[si].packetBorn[cb]=born[c];
-                grid_next[si].packetPar[cb]=par[c];
+                /* merging onto an occupied channel must PAR_MERGE the
+                 * parity records, not overwrite — a steered/bent
+                 * arrival was clobbering the standing parity.
+                 * (gated: legacy overwrite preserved off-dial) */
+                if(pc&&qWaveGuide)
+                    PAR_MERGE(&grid_next[si],cb,par[c]);
+                else grid_next[si].packetPar[cb]=par[c];
                 grid_next[si].packetGen[cb]=pc
                     ?(gen[c]>grid_next[si].packetGen[cb]
                       ?gen[c]:grid_next[si].packetGen[cb])
@@ -2060,6 +2269,7 @@ void moore26_tick(void){
          * grained internals below the node scale. */
         uint16_t h=grid_next[si].heat;
         if(h){uint32_t dr=h>>7;grid_next[si].heat=h-dr;
+             #pragma omp atomic
              qEvents[44]+=dr;   /* the bath is accounted — the
              * sub-grid drain was a silent black hole; now the
              * ledger can see exactly what the vacuum swallowed */}
@@ -4348,6 +4558,273 @@ void moore26_tick(void){
      * whose flux changed). Polarization is persistent, not EWMA:
      * a static field needs no upkeep — only its CHANGE induces. */
     if(qVacPol||qPolProp||qVacWave)
+    if(qWaveGuide){
+        /* qWaveGuide — TWO symplectic sub-steps per tick: the exact
+         * integer speed match c_wave = 2*(1/sqrt2) = sqrt2 = the FCC
+         * packet hop rate. Each sub-step: dissipative velocity update
+         * v1->v2 (wave_step — dH<=0 unconditionally), field f2=f+v2.
+         * The booked dH per (site,axis) is the TRUE strain change of
+         * the (fluxP,flux) pair — NOT the flux-fluxP==fluxV-identity
+         * partition: pass A moves only f, so
+         *   dH_A = eps*(v2-v1)*(v2+v1) - v2*lapP      (lapP = lap of fP)
+         * and pass B moves f AND writes fluxP=f1, so
+         *   dH_B = eps*(v2-v1)*(v2+v1) - lap_f1*(v2+f1-fP0)
+         * Both are exact for ANY u=f-fP — external fluxV writers
+         * (wave_kick_funded, radiate's wake-split, the momentum-tax
+         * deposits) break u==v, and the identity-assuming share
+         * minted Sum_edges[df0 . d(v-u)] per tick (the alternating-
+         * kick leak the harness caught). The JS-side invariant
+         *   W_QUANT*(Ebox+nuFly+exp0+exp2+ev44) + H + Sum waveRem
+         * is bit-exact conserved (residual 0). */
+        /* pass A: v0 -> v_half on grid_current f; writes waveF
+         * (the intermediate field f1) for EVERY site so pass B's
+         * Laplacians see it — unprocessed-chunk neighbors fall back
+         * to grid_current flux (frozen, correct). */
+        PROC_NODES
+            for(int a=0;a<3;a++)waveF[si][a]=grid_current[si].flux[a];
+            if(IS_EVEN(x,y,z)){
+                const NodeState *o=&grid_current[si];
+                uint32_t mn=site_maxwind(o);
+                if(mn>=(uint32_t)qCommitMin||qVacWave){
+                    int nOdd=qVacWave?wave_odd_walls(x,y,z):0;
+                    if(qVacWave&&(o->mass>=(uint32_t)qVacWave
+                                  ||nOdd>=2)){
+                        for(int a=0;a<3;a++){waveF[si][a]=0;
+                            grid_next[si].fluxV[a]=0;}
+                        continue;}
+                    int32_t lap[3]={0,0,0},lapP[3]={0,0,0};
+                    for(int c=6;c<18;c++){
+                        const int8_t *v=QChannelVec[c];
+                        int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                        if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
+                           ||hz<0||hz>=QDepth)continue;
+                        int hi=(hz*QHeight+hy)*QWidth+hx;
+                        const NodeState *hn=&grid_current[hi];
+                        if(!qVacWave){
+                            uint32_t mnn=site_maxwind(hn);
+                            if(mnn<(uint32_t)qCommitMin)continue;}
+                        for(int a=0;a<3;a++){
+                            lap[a]+=hn->flux[a]-o->flux[a];
+                            lapP[a]+=hn->fluxP[a]-o->fluxP[a];}
+                    }
+                    int32_t eps=1<<wave_vsl(mn);
+                    for(int a=0;a<3;a++){
+                        int32_t f0=o->flux[a],v1=o->fluxV[a];
+                        int64_t v2=wave_step(v1,lap[a],eps);
+                        if(qEmBath){
+                            /* Langevin drag — MONOTONE acceptance:
+                             * unconditional v-=v>>6 can mint when the
+                             * strain term dominates; only accept the
+                             * damped candidate if its booked dH<=0. */
+                            int64_t vt=(int64_t)v2
+                                       -sshift32((int32_t)v2,6);
+                            if((int64_t)eps*(vt-v1)*(vt+v1)
+                               -(int64_t)vt*lapP[a]<=0)v2=vt;
+                            /* affordable bath kick: apply only if
+                             * rem+heat can cover the kick's exact
+                             * quadratic cost — else refuse. */
+                            if(grid_next[si].heat){
+                                int32_t amp=isqrt16(
+                                    grid_next[si].heat);
+                                int32_t k=(((int32_t)(
+                                    rand_site(si,110+a)&255)
+                                    *2-255)*qEmBath*amp)/65536;
+                                if(k){
+                                    int64_t vt=v2+k;
+                                    int64_t vlo=-32768-f0;
+                                    if(vlo<-32768)vlo=-32768;
+                                    int64_t vhi=32767-f0;
+                                    if(vhi>32767)vhi=32767;
+                                    if(vt<vlo)vt=vlo;
+                                    if(vt>vhi)vt=vhi;
+                                    /* true pass-A dH of accepting
+                                     * vt — a steep -lapP strain can
+                                     * make the full step cost more
+                                     * than the kinetic delta, so
+                                     * budget against the exact
+                                     * formula or rem goes to debt. */
+                                    int64_t dhk=(int64_t)eps
+                                        *(vt-v1)*(vt+v1)
+                                        -(int64_t)vt*lapP[a];
+                                    if(waveRem[si]+(int64_t)
+                                       grid_next[si].heat*W_QUANT
+                                       >=dhk)v2=vt;
+                                }
+                            }
+                        }
+                        /* staged wake-split: waveEmit[si] ledger
+                         * units fund the largest quadratic kick the
+                         * budget covers on axis 0 (sgn +, then -);
+                         * unspent share stays staged for next tick. */
+                        if(a==0&&waveEmit[si]){
+                            int64_t bud=(int64_t)waveEmit[si]*W_QUANT;
+                            int64_t b2=2*(int64_t)eps*v2-lapP[a];
+                            int64_t rt=isqrt64(b2*b2
+                                               +4*(int64_t)eps*bud);
+                            int64_t dv=(rt-b2)/(2*eps);
+                            if(dv<=0)dv=-(rt+b2)/(2*eps);
+                            int64_t vlo0=-32768-f0,vhi0=32767-f0;
+                            if(vlo0<-32768)vlo0=-32768;
+                            if(vhi0>32767)vhi0=32767;
+                            if(v2+dv>vhi0)dv=vhi0-v2;
+                            if(v2+dv<vlo0)dv=vlo0-v2;
+                            if(dv){
+                                int64_t ex=(int64_t)eps*dv*dv+dv*b2;
+                                int64_t sp=(ex+W_QUANT-1)/W_QUANT;
+                                if(sp<0)sp=0;
+                                if(sp>waveEmit[si])sp=waveEmit[si];
+                                waveEmit[si]-=(int32_t)sp;
+                                /* the staged units MOVE into the rem
+                                 * bank — the kick's dH then settles
+                                 * against them like any other pass-A
+                                 * change (transfer, not deletion). */
+                                waveRem[si]+=sp*W_QUANT;
+                                v2+=dv;
+                            }
+                        }
+                        /* field-feasible clamp: f0+v2 in int16 */
+                        {int64_t vlo=-32768-f0;if(vlo<-32768)vlo=-32768;
+                         int64_t vhi=32767-f0;if(vhi>32767)vhi=32767;
+                         if(v2<vlo)v2=vlo;if(v2>vhi)v2=vhi;}
+                        int64_t dH=(int64_t)eps*(v2-v1)*(v2+v1)
+                                   -(int64_t)v2*lapP[a];
+                        waveF[si][a]=(int16_t)(f0+v2);
+                        grid_next[si].fluxV[a]=(int16_t)v2;
+                        book_wave_dh(si,dH);
+                    }
+                }
+            }
+        PROC_NODES_END
+        /* pass B: v_half -> v1 on the intermediate field f1 (waveF);
+         * writes fluxP=f1 (so flux-fluxP = v identically), fluxV=v1,
+         * flux=f2. Shell cells pin v1=0 — rim energy drains through
+         * dH<0 -> waveRem -> heat -> Phase-0 qExport[2]. */
+        PROC_NODES
+            if(IS_EVEN(x,y,z)){
+                const NodeState *o=&grid_current[si];
+                uint32_t mn=site_maxwind(o);
+                if(mn>=(uint32_t)qCommitMin||qVacWave){
+                    int nOdd=qVacWave?wave_odd_walls(x,y,z):0;
+                    if(qVacWave&&(o->mass>=(uint32_t)qVacWave
+                                  ||nOdd>=2)){
+                        /* WALL CLAMP BOOKING — a Dirichlet wall
+                         * (mass mirror or odd-bridge) zeroes the
+                         * field; if the cell was carrying energy the
+                         * telescoped drain share -eps*v0^2 + f0*L0
+                         * is booked to rem — a static wall on dead
+                         * field costs nothing, a wall appearing on
+                         * live field pays its field into the bath.
+                         * (Spec scope is STATIC mirrors: a transient
+                         * clamp on live field leaves a second-order
+                         * fP-term slack — visible as residual only
+                         * on dynamic-mirror arms, which none are.) */
+                        if(o->flux[0]||o->flux[1]||o->flux[2]
+                           ||o->fluxV[0]||o->fluxV[1]||o->fluxV[2]){
+                            int64_t eps=(int64_t)1<<wave_vsl(mn);
+                            int32_t L0[3]={0,0,0};
+                            for(int c=6;c<18;c++){
+                                const int8_t *v=QChannelVec[c];
+                                int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                                if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
+                                   ||hz<0||hz>=QDepth)continue;
+                                const NodeState *hn=&grid_current[
+                                    (hz*QHeight+hy)*QWidth+hx];
+                                for(int a=0;a<3;a++)
+                                    L0[a]+=hn->flux[a]-o->flux[a];
+                            }
+                            int64_t dHw=0;
+                            for(int a=0;a<3;a++)
+                                dHw+=-eps*(int64_t)o->fluxV[a]
+                                        *o->fluxV[a]
+                                    +(int64_t)o->flux[a]*L0[a];
+                            book_wave_dh(si,dHw);
+                        }
+                        for(int a=0;a<3;a++){
+                            grid_next[si].fluxP[a]=0;
+                            grid_next[si].fluxV[a]=0;
+                            grid_next[si].flux[a]=0;}
+                        continue;}
+                    int deg=0;int32_t lap[3]={0,0,0};int32_t hlap=0;
+                    for(int c=6;c<18;c++){
+                        const int8_t *v=QChannelVec[c];
+                        int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                        if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
+                           ||hz<0||hz>=QDepth)continue;
+                        int hi=(hz*QHeight+hy)*QWidth+hx;
+                        const NodeState *hn=&grid_current[hi];
+                        if(!qVacWave){
+                            uint32_t mnn=site_maxwind(hn);
+                            if(mnn<(uint32_t)qCommitMin)continue;}
+                        deg++;
+                        /* odd-bridged neighbors are frozen walls too
+                         * — draining toward their heat is one-way
+                         * (they never update back), which lets
+                         * heat-hh go negative and wrap u64 ev44. */
+                        if(!qVacWave||(hn->mass<(uint32_t)qVacWave
+                            &&wave_odd_walls(hx,hy,hz)<2))
+                            hlap+=(int32_t)hn->heat-(int32_t)o->heat;
+                        /* waveF is only fresh on processed chunks —
+                         * an unprocessed neighbor's field is frozen,
+                         * so its current flux IS its f1. */
+                        int pci=(hz/CHUNK)*CW*CH+(hy/CHUNK)*CW
+                                +(hx/CHUNK);
+                        int pf=pci>=0&&pci<nChunks?chunkProc[pci]:0;
+                        for(int a=0;a<3;a++){
+                            int32_t fj=pf?waveF[hi][a]
+                                         :hn->flux[a];
+                            lap[a]+=fj-waveF[si][a];}
+                    }
+                    int32_t eps=1<<wave_vsl(mn);
+                    int shell=on_shell(x,y,z);
+                    for(int a=0;a<3;a++){
+                        int32_t f1=waveF[si][a];
+                        int32_t v1=grid_next[si].fluxV[a];
+                        int64_t v2=wave_step(v1,lap[a],eps);
+                        if(shell){
+                            /* ABSORBING RIM — monotone damping at the
+                             * dH vertex: v_mid = lap/(2*eps) ~= q/2
+                             * minimizes the booked energy change, so
+                             * v2=0 blind could MINT when lap*v1
+                             * < -eps*v1^2. Accept the vertex iff it
+                             * still dissipates; else keep v_free. */
+                            int64_t vt=sshift32(
+                                (int32_t)(v2-v1),1);
+                            if((int64_t)eps*(vt-v1)*(vt+v1)
+                               -(int64_t)lap[a]*(vt+f1-o->fluxP[a])
+                               <=0)v2=vt;
+                        }
+                        {int64_t vlo=-32768-f1;
+                         if(vlo<-32768)vlo=-32768;
+                         int64_t vhi=32767-f1;
+                         if(vhi>32767)vhi=32767;
+                         if(v2<vlo)v2=vlo;if(v2>vhi)v2=vhi;}
+                        int64_t dH=(int64_t)eps*(v2-v1)*(v2+v1)
+                                   -(int64_t)lap[a]
+                                    *(v2+f1-o->fluxP[a]);
+                        grid_next[si].fluxP[a]=(int16_t)f1;
+                        grid_next[si].fluxV[a]=(int16_t)v2;
+                        grid_next[si].flux[a]=(int16_t)(f1+v2);
+                        book_wave_dh(si,dH);
+                    }
+                    /* heat conduction between reservoirs — same
+                     * 1/16 relaxation as the legacy branch, PLUS the
+                     * ledger fold: hlap>>4 floors asymmetrically per
+                     * site (floor of a zero-sum field != 0), so the
+                     * gather silently destroys ~half a unit per hot
+                     * site per tick. Book each site's signed delta
+                     * into ev44 — the global sum is exactly the
+                     * unpaired heat loss (a paired transfer nets 0). */
+                    if(qEmBath&&deg){
+                        int32_t hh=(int32_t)grid_next[si].heat
+                                   +(hlap>>4);
+                        if(hh<0)hh=0;else if(hh>65535)hh=65535;
+                        #pragma omp atomic
+                        qEvents[44]+=(int64_t)grid_next[si].heat-hh;
+                        grid_next[si].heat=(uint16_t)hh;}
+                }
+            }
+        PROC_NODES_END
+    } else
     PROC_NODES
         if(IS_EVEN(x,y,z)){
             const NodeState *o=&grid_current[si];
@@ -4580,7 +5057,7 @@ void moore26_tick(void){
              * sublattice lives on faces — edge neighbors are same-
              * parity cells). grid_current reads the tick-start
              * snapshot: no sweep-order dependence under OpenMP. */
-            vacBare=!o->mass&&!o->heat;
+            vacBare=!o->mass&&(qWaveGuide||!o->heat);
             if(vacBare)for(int c2=0;c2<QChannels;c2++)
                 if(o->incip[c2]||o->winding[c2]>=(uint32_t)qCommitMin){vacBare=0;break;}
             if(vacBare)for(int d=0;d<6;d++){
@@ -5362,6 +5839,30 @@ void moore26_tick(void){
                  * keep standing (influence, no deposit). */
                 int line=((int)o->mass+((int)o->winding[c]>>2))>>2;
                 if(line<1)line=1;
+                /* qWaveGuide bit9 — ON-SHELL BATH TOP-UP: an
+                 * off-shell offer within a wake-share tolerance
+                 * (deficit <= line/4 — the co-propagating wake's
+                 * largest plausible share) draws the deficit from
+                 * local heat and settles at the full rung. The
+                 * vacuum bath is the counterparty; SPLIT=0 stays
+                 * intact (the offer still lands whole). ev89 =
+                 * energy drawn; ev90 = starved confirms — the
+                 * cold-vacuum falsifier. */
+                if((qWaveGuide&512)
+                   &&(nu<(uint32_t)line||(nu%(uint32_t)line)!=0)){
+                    uint32_t deficit=
+                        (uint32_t)line-(nu%(uint32_t)line);
+                    if(deficit<=((uint32_t)line>>2)){
+                        if(n->heat>=deficit){
+                            n->heat=(uint16_t)(n->heat-deficit);
+                            nu+=deficit;
+                            #pragma omp atomic
+                            qEvents[89]+=deficit;
+                        }else{
+                            #pragma omp atomic
+                            qEvents[90]++;continue;}
+                    }
+                }
                 if(nu%(uint32_t)line!=0||nu<(uint32_t)line)continue;
                 if(qAlignGate){
                     /* helicity-selective acceptance on BONDED reach,
@@ -7156,6 +7657,13 @@ void moore26_incipient_set(int x,int y,int z,int c,uint32_t v){
     if(!n0->incipNu[c]){n0->incipNu[c]=n1->incipNu[c]=1;}
     mark_chunk(x,y,z);
 }
+void moore26_incipient_nu_set(int x,int y,int z,int c,uint32_t v){
+    if(!grid_current)return;
+    uint8_t nv=(uint8_t)(v>255?255:v);
+    grid_current[z*QWidth*QHeight+y*QWidth+x].incipNu[c]=nv;
+    grid_next[z*QWidth*QHeight+y*QWidth+x].incipNu[c]=nv;
+    mark_chunk(x,y,z);
+}
 uint32_t moore26_localdensity_get(int x,int y,int z){
     if(!grid_current)return 0;
     return grid_current[z*QWidth*QHeight+y*QWidth+x].localDensity;
@@ -7291,6 +7799,9 @@ void moore26_rg2_refresh(void){
 void moore26_clear(void){
     if(!grid_current)return;
     memset(grid_current,0,(size_t)QWidth*QHeight*QDepth*sizeof(NodeState));
+    if(waveF)memset(waveF,0,(size_t)QSites*3*sizeof(int16_t));
+    if(waveRem)memset(waveRem,0,(size_t)QSites*sizeof(int64_t));
+    if(waveEmit)memset(waveEmit,0,(size_t)QSites*sizeof(int32_t));
     qTick=0;
 }
 static uint64_t qTickSave=0;
@@ -7551,6 +8062,108 @@ void moore26_mag_ind_set(int v){qMagInd=v>0&&v<32?v:0;}
 void moore26_ind_load_set(int v){qIndLoad=v?1:0;}
 void moore26_vac_pol_set(int v){qVacPol=v>-16&&v<16?v:0;}
 void moore26_vac_wave_set(int v){qVacWave=v<0?0:v>65535?65535:v;}
+void moore26_wave_guide_set(int v){qWaveGuide=v;}
+/* exact global symplectic wave energy
+ *   H = Sum_si eps_si v^2 + Sum_{even edges (i<j), in-bounds}
+ *       (fP_j - fP_i)(f_j - f_i)
+ * — the quadratic ledger the qWaveGuide sub-steps book against.
+ * Forward half of the edge stencil (c=6,8,...,16) counts each
+ * undirected edge once; out-of-bounds neighbors are open boundary
+ * (no wrap — same bounds rule as Phase 1d). */
+int64_t moore26_wave_H_get(void){
+    if(!grid_current)return 0;
+    int64_t h=0;
+    for(int z=0;z<QDepth;z++)for(int y=0;y<QHeight;y++)
+    for(int x=0;x<QWidth;x++){
+        if(!IS_EVEN(x,y,z))continue;
+        int si=(z*QHeight+y)*QWidth+x;
+        const NodeState *o=&grid_current[si];
+        int64_t eps=(int64_t)1<<wave_vsl(site_maxwind(o));
+        for(int a=0;a<3;a++)
+            h+=eps*(int64_t)o->fluxV[a]*o->fluxV[a];
+        for(int c=6;c<18;c+=2){
+            const int8_t *v=QChannelVec[c];
+            int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+            if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
+               ||hz<0||hz>=QDepth)continue;
+            const NodeState *hn=&grid_current[
+                (hz*QHeight+hy)*QWidth+hx];
+            for(int a=0;a<3;a++)
+                h+=(int64_t)(o->fluxP[a]-hn->fluxP[a])
+                   *(o->flux[a]-hn->flux[a]);
+        }
+    }
+    return h;
+}
+int64_t moore26_wave_rem_get(void){
+    if(!waveRem)return 0;
+    int64_t s=0;for(int i=0;i<QSites;i++)
+        s+=waveRem[i]+(int64_t)waveEmit[i]*W_QUANT;
+    return s;
+}
+int64_t moore26_wave_rem_at(int x,int y,int z){
+    if(!waveRem||x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return 0;
+    return waveRem[(z*QHeight+y)*QWidth+x];
+}
+/* funded wave kick: debit spent=min(d_ledger, heat) units at
+ * (x,y,z) and inject the largest signed velocity kick whose exact
+ * energy dv*(eps*(2v1+dv)+L1) <= spent*W_QUANT on `axis`, writing
+ * fluxV+=dv AND fluxP-=dv (identity-preserving). Unfitted energy
+ * banks to waveRem. Returns ledger units spent, -1 on bad target. */
+int moore26_wave_kick_funded(int x,int y,int z,int axis,
+                            int d_ledger,int sgn){
+    if(!grid_current||!waveRem||axis<0||axis>2)return -1;
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return -1;
+    if(!IS_EVEN(x,y,z))return -1;
+    int si=(z*QHeight+y)*QWidth+x;
+    NodeState *o=&grid_current[si];
+    if(qVacWave&&(o->mass>=(uint32_t)qVacWave
+                  ||wave_odd_walls(x,y,z)>=2))return -1;
+    /* IDENTITY-PRESERVING KICK: fluxV += dv AND fluxP -= dv keeps
+     * f - fP == v on ANY background — the kick's true energy is
+     *   dH = dv*(eps*(2*v1+dv) + L1)
+     * where the +dv*L1 term is the pair-strain cost of rewriting fP
+     * (the dI/dt register stays meaningful: f-fP still reads the
+     * velocity). Debit spent=min(d_ledger,heat) first, then the
+     * largest |dv| the budget covers; the unfitted share banks to
+     * waveRem (settles to heat — conserved, never minted). */
+    int spent=d_ledger<0?0:d_ledger;
+    if(spent>(int)o->heat)spent=o->heat;
+    if(spent<=0)return 0;
+    int64_t eps=(int64_t)1<<wave_vsl(site_maxwind(o));
+    int32_t v1=o->fluxV[axis];
+    int32_t fP0=o->fluxP[axis];
+    int64_t L1=0;
+    for(int c=6;c<18;c++){
+        const int8_t *v=QChannelVec[c];
+        int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+        if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
+           ||hz<0||hz>=QDepth)continue;
+        const NodeState *hn=&grid_current[(hz*QHeight+hy)*QWidth+hx];
+        L1+=(int64_t)hn->flux[axis]-o->flux[axis];
+    }
+    int64_t B=2*eps*(int64_t)v1+L1;
+    int64_t bud=(int64_t)spent*W_QUANT;
+    int64_t rt=isqrt64(B*B+4*eps*bud);
+    int64_t m=sgn>=0?(rt-B)/(2*eps):(rt+B)/(2*eps);
+    if(m<0)m=0;
+    int64_t mmax=sgn>=0
+        ?(32767-v1<(int64_t)fP0+32768?32767-v1:(int64_t)fP0+32768)
+        :((int64_t)v1+32768<32767-fP0?(int64_t)v1+32768:32767-fP0);
+    if(m>mmax)m=mmax;
+    int64_t dv=sgn>=0?m:-m;
+    int64_t dH=eps*dv*dv+dv*B;
+    if(dH>bud)return 0;
+    grid_current[si].fluxV[axis]=(int16_t)(v1+dv);
+    grid_current[si].fluxP[axis]=(int16_t)(fP0-dv);
+    grid_next[si].fluxV[axis]=grid_current[si].fluxV[axis];
+    grid_next[si].fluxP[axis]=grid_current[si].fluxP[axis];
+    grid_current[si].heat=(uint16_t)(o->heat-spent);
+    grid_next[si].heat=grid_current[si].heat;
+    waveRem[si]+=bud-dH;
+    mark_chunk(x,y,z);
+    return spent;
+}
 void moore26_vac_flight_set(int v){qVacFlight=v?1:0;}
 void moore26_pol_prop_set(int v){qPolProp=v>-16&&v<16?v:0;}
 void moore26_wall_press_set(int v){qWallPress=v>0&&v<16?v:0;}
@@ -7574,6 +8187,10 @@ void moore26_flux_set(int x,int y,int z,int a,int v){
     /* under qVacWave a vacuum seed is content — wake its chunk so
      * rescan_live doesn't memset the pulse before it propagates */
     if(qVacWave)mark_chunk(x,y,z);
+}
+int32_t moore26_fluxp_get(int x,int y,int z,int a){
+    if(!grid_current||a<0||a>2)return 0;
+    return grid_current[z*QWidth*QHeight+y*QWidth+x].fluxP[a];
 }
 int32_t moore26_fluxv_get(int x,int y,int z,int a){
     if(!grid_current||a<0||a>2)return 0;
