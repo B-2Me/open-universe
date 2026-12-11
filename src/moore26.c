@@ -2171,13 +2171,18 @@ void moore26_tick(void){
                         grid_next[ni2].momentum[e]+=dep;
                     }
                     /* mass-defect channel: an antiparallel pair sheds
-                     * capped winding from the shared conduit into
-                     * heat, down to a dot-lowered floor — the bound
-                     * state radiates the splitting quantum; under
-                     * qEnergyMass it loses real E_rest. Parallel
-                     * pairs refuse (floor stays full). The bond
-                     * ledger is the CHANNEL PAIR (d,d^1) — shed
-                     * symmetric halves so the link stays balanced. */
+                     * capped winding from the shared conduit as a
+                     * TRANSPORTING edge packet (a real gamma), down
+                     * to a dot-lowered floor — under qVacFlight +
+                     * qOpenBox the quantum flies losslessly to the
+                     * boundary and exits through qExport[0], so the
+                     * bound state loses real E_rest = emitted nu
+                     * (Delta->N+gamma). Parallel pairs refuse (floor
+                     * stays full). The bond ledger is the CHANNEL
+                     * PAIR (d,d^1) — shed symmetric halves so the
+                     * link stays balanced. Packet-register overflow
+                     * inside radiate() still lands in heat (ev52) —
+                     * conserved either way. */
                     if(dot<0){
                         uint32_t flr=qGroundFloor>(uint32_t)(16*(-dot))
                                   ?(uint32_t)qGroundFloor-16*(-dot):0;
@@ -2193,9 +2198,11 @@ void moore26_tick(void){
                                           -(uint32_t)s;
                                 grid_current[ci].winding[ch]=(uint16_t)w;
                                 grid_next[ci].winding[ch]=(uint16_t)w;
-                                int32_t h=grid_next[ci].heat+s;
-                                grid_next[ci].heat=(uint16_t)
-                                    (h>65535?65535:h);
+                                /* rotating edge channel — isotropic,
+                                 * never saturates one mode */
+                                int ec=6+(int)((ci+qTick+lane*6)%12);
+                                radiate(&grid_next[ci],ec,(uint32_t)s,
+                                        1,(uint32_t)qTick,0,0);
                                 jrn(si,ni2,86,(int32_t)s);
                             }
                         }

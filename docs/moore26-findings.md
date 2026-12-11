@@ -121,11 +121,12 @@ skeleton by `t=15` unless `qSkeletonShift` full-hands-off); the
 moving target first); mobile-charge dynamics (`elec` landed —
 unscreened 1/r^2 + Newton-III + Rutherford verified — but the
 retarded-Jacobi self-wake still runs away on any moving charge);
-spin-to-energy feedback — first cut landed (`qSpinCpl` oddFrame
-hyperfine force + defect channel, spin-dimer.mjs section below);
-remaining: a net E_rest splitting needs the shed routed into a
-truly escaping packet, and `desc[32]` stays `{Z,X}`-only with a
-6-tag byte cliff.
+spin-to-energy feedback — `qSpinCpl` oddFrame hyperfine force +
+escaping-packet defect channel both verified (spin-dimer.mjs:
+sign-separated force, real exported gamma, Ebox+nuFly+exp0
+ledger closes 0.04%); remaining: scale the splitting past 32^3
+reabsorption and keep composite-scale bound states intact, and
+`desc[32]` stays `{Z,X}`-only with a 6-tag byte cliff.
 
 
 ## mass-audit — the m_inert != E_rest spectrum, measured (weigh/defect/radial)
@@ -1783,10 +1784,14 @@ record). Three pieces, all behind a new default-off dial
   journals as ev86 (66 stays refusal recoil).
 - **Mass-defect channel**: antiparallel pairs shed capped winding
   (|k|, <=64 per channel lane per tick, split symmetric across the
-  bond channel pair) from the shared conduit into heat, down to a
-  dot-lowered groundFloor (GF - 16*|dot|). Parallel and
-  orthogonal pairs refuse — conserved shed-to-heat transfer, not
-  minting.
+  bond channel pair) from the shared conduit **as a transporting
+  edge packet** (radiate() onto a rotating channel ec=6+((ci+t+6*lane)%12),
+  nu=s), down to a dot-lowered groundFloor (GF - 16*|dot|).
+  Parallel and orthogonal pairs refuse — the packet is real
+  radiation: under qVacFlight+qOpenBox it flies the vacuum
+  losslessly and books to qExport[0] on exit. (First cut dumped
+  shed into heat — retained 100% of E_rest locally, leaked only
+  h>>7/tick: wrong register entirely.)
 
 Harness `script/cascade/spin-dimer.mjs`: two pinned mass=8192 odd
 cells at (13,16,16)/(15,16,16) sharing conduit (14,16,16), face
@@ -1808,17 +1813,29 @@ over 4 pairs):
   (14,17,16), upup AWAY (12,15,16)/(17,18,16). Sign-correct
   displacement, then the 2-cell dimer de-bonds and disperses —
   bound-state retention needs a composite-scale test.
-- **Defect channel fires**: updn conduit lanes drain 1024->448
-  (the dot-lowered floor; symmetric w0=w1 throughout) at ~64/lane/
-  tick into a heat lump ~510-620 that then evaporates — the
-  radiated register. off/orth heat stays <=5.
-- **Honest gaps**: baseline winding drain already runs in every
-  arm (~65/tick to radiation), so shed->heat retains E_rest
-  LOCALLY (updn dimer+conduit ends ~17145 vs off ~16661 at t=40 —
-  heavier, not lighter): the heat lump escapes too slowly for the
-  splitting to beat the baseline drain. A real Delta-N mass gap
-  needs the shed routed into a packet that LEAVES (or baseline
-  drain gated by dot). well reads 0 throughout (no sustained
-  source). And the earlier mA/mB=0 mystery was a harness bug —
-  site reads don't follow hops; full-grid census shows the cells
-  hopped, not died.
+- **Delta->N+gamma mass splitting — LANDED** (closing cut):
+  shed->packet + qVacFlight=1 + qOpenBox=1 + qAttract=1, sc=10.
+  Full-grid ledger (Ebox = mass+all-26-winding+heat; nuFly =
+  packets in flight; exp0 = escaped nu):
+  - **updn**: exp0 = **114 nu exported** (0->20->114, nuFly
+    transient 248 at t=8); Ebox 18432->**18310** = **-122**
+    net E_rest drop.
+  - **upup/orth/off**: exp0 = 2, Ebox ends 18430 (-2) — their
+    conduit winding drains by CONDUCTION (Phase-4 spreads it to
+    neighbors — stays inside Ebox), never escapes.
+  - Ledger closes to 0.04%: Ebox+nuFly+exp0 = 18424-18432 all
+    arms. Reabsorption inside 32^3 is the dominant sink (~1030
+    of ~1152 emitted nu redeposit into box registers; only ~10%
+    reaches the boundary) — the defect is real but box-limited.
+  - **Gravitational defect in the right direction**: conduit
+    well 7047 (updn) vs 9138 (off) at t=40 — lower, though the
+    well field hadn't settled (still growing).
+  - Well readout itself needed `qAttract=1` — the well sweep is
+    gated `qAttract||qLens||qWellPush`; the earlier `well=0` was
+    the sweep being skipped, not a zero field.
+- **Honest gaps remaining**: the 2-cell dimer still de-bonds
+  (sc=10 holds it to t~16-24; sign-correct hop direction
+  survives), and the splitting magnitude is reabsorption-limited
+  in 32^3 — a bigger box or outward-directed emission would grow
+  the exported fraction. The earlier mA/mB=0 mystery was a
+  harness bug — site reads don't follow hops.
