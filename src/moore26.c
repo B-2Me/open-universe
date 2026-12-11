@@ -1216,8 +1216,14 @@ static int node_opaque_flight(const NodeState *n){
     if(n->mass||n->heat)return 1;
     if(n->charge||n->bondPar)return 1;
     for(int e=0;e<13;e++)if(n->momentum[e])return 1;
+    /* winding opacity must match site_level/vacBare semantics:
+     * COMMITTED circulation (>=qCommitMin) is bound volume; a
+     * 1-unit transit trail (paved by the funded toll below) is
+     * traffic, not structure — reading it as opaque made every
+     * photon drag a self-sustaining -1nu/hop wake to the wall
+     * (each hop wrote w=1, which the next hop read as live). */
     for(int c=0;c<QChannels;c++)
-        if(n->winding[c]||n->incip[c])return 1;
+        if(n->winding[c]>=(uint32_t)qCommitMin||n->incip[c])return 1;
     if(n->strainBank)return 1;
     return 0;
 }
@@ -2156,7 +2162,11 @@ void moore26_tick(void){
                                          [nb->oddFrame]];
                     if(!dot)continue;    /* orthogonal — no force */
                     uint32_t mnm=o->mass<nb->mass?o->mass:nb->mass;
-                    int32_t k=(int32_t)(((int64_t)mnm*dot)>>qSpinCouple);
+                    /* sshift64 (truncate-toward-zero) keeps
+                     * updn/upup bit-symmetric for non-pow2 mnm —
+                     * signed >> would round -mnm one deeper. */
+                    int32_t k=(int32_t)sshift64(
+                               (int64_t)mnm*dot,qSpinCouple);
                     /* hyperfine force along the bond axis, spread
                      * over the axis's 4 transport pairs: dot>0
                      * repels (parallel swells), dot<0 attracts.

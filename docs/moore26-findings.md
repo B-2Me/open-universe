@@ -121,12 +121,12 @@ skeleton by `t=15` unless `qSkeletonShift` full-hands-off); the
 moving target first); mobile-charge dynamics (`elec` landed —
 unscreened 1/r^2 + Newton-III + Rutherford verified — but the
 retarded-Jacobi self-wake still runs away on any moving charge);
-spin-to-energy feedback — `qSpinCpl` oddFrame hyperfine force +
+spin-to-energy feedback — `qSpinCouple` oddFrame hyperfine force +
 escaping-packet defect channel both verified (spin-dimer.mjs:
-sign-separated force, real exported gamma, Ebox+nuFly+exp0
-ledger closes 0.04%); remaining: scale the splitting past 32^3
-reabsorption and keep composite-scale bound states intact, and
-`desc[32]` stays `{Z,X}`-only with a 6-tag byte cliff.
+sign-separated force, 81%-exported gamma, bit-exact
+Ebox+nuFly+exp0 ledger); remaining: composite-scale bound-state
+retention, and `desc[32]` stays `{Z,X}`-only with a 6-tag byte
+cliff.
 
 
 ## mass-audit — the m_inert != E_rest spectrum, measured (weigh/defect/radial)
@@ -1760,14 +1760,14 @@ clamp +-1e9, `g_elecMean = openbox ? 0 : eSum/QSites`):
   early-deflection/armed-decay events near the target, not vacuum
   tax.
 
-## spin-dimer — oddFrame hyperfine force + defect channel (qSpinCpl)
+## spin-dimer — oddFrame hyperfine force + defect channel (qSpinCouple)
 
 First spin-to-energy feedback cut (the last open native-window
 item). `bondPar` was rejected up front — antiparallel bondPar is
 matter+antimatter (contact annihilation owns it), so the Delta-N /
 rho-pi register has to be `oddFrame` (the 2O double-cover path
 record). Three pieces, all behind a new default-off dial
-`qSpinCpl` (moore26_spin_cpl_set):
+`qSpinCouple` (moore26_spin_couple_set):
 
 - **M26DOT[48] alignment table** built in build_frames: for any
   relative frame dF = fA^-1*fB (Cayley+inverse tables), M26DOT[dF]
@@ -1778,7 +1778,7 @@ record). Three pieces, all behind a new default-off dial
   function on SU(2).
 - **Hyperfine force** (Phase 1c, odd-cell loop): for each pair of
   massive odd cells sharing a committed conduit (d=0..5 face
-  geometry, ni2>si dedup), k = (min(mA,mB)*dot)>>qSpinCpl is
+  geometry, ni2>si dedup), k = (min(mA,mB)*dot)>>qSpinCouple is
   deposited on the bond axis's 4 AXP transport pairs — dot<0
   pulls the pair together, dot>0 pushes apart; the defect shed
   journals as ev86 (66 stays refusal recoil).
@@ -1814,28 +1814,42 @@ over 4 pairs):
   displacement, then the 2-cell dimer de-bonds and disperses —
   bound-state retention needs a composite-scale test.
 - **Delta->N+gamma mass splitting — LANDED** (closing cut):
-  shed->packet + qVacFlight=1 + qOpenBox=1 + qAttract=1, sc=10.
-  Full-grid ledger (Ebox = mass+all-26-winding+heat; nuFly =
-  packets in flight; exp0 = escaped nu):
-  - **updn**: exp0 = **114 nu exported** (0->20->114, nuFly
-    transient 248 at t=8); Ebox 18432->**18310** = **-122**
-    net E_rest drop.
-  - **upup/orth/off**: exp0 = 2, Ebox ends 18430 (-2) — their
-    conduit winding drains by CONDUCTION (Phase-4 spreads it to
-    neighbors — stays inside Ebox), never escapes.
-  - Ledger closes to 0.04%: Ebox+nuFly+exp0 = 18424-18432 all
-    arms. Reabsorption inside 32^3 is the dominant sink (~1030
-    of ~1152 emitted nu redeposit into box registers; only ~10%
-    reaches the boundary) — the defect is real but box-limited.
-  - **Gravitational defect in the right direction**: conduit
-    well 7047 (updn) vs 9138 (off) at t=40 — lower, though the
-    well field hadn't settled (still growing).
-  - Well readout itself needed `qAttract=1` — the well sweep is
-    gated `qAttract||qLens||qWellPush`; the earlier `well=0` was
-    the sweep being skipped, not a zero field.
-- **Honest gaps remaining**: the 2-cell dimer still de-bonds
-  (sc=10 holds it to t~16-24; sign-correct hop direction
-  survives), and the splitting magnitude is reabsorption-limited
-  in 32^3 — a bigger box or outward-directed emission would grow
-  the exported fraction. The earlier mA/mB=0 mystery was a
+  shed->packet + qVacFlight=1 + qOpenBox=1 + qAttract=1.
+  First pass (sc=10, w0=1024): updn exp0=114 vs controls 2,
+  Ebox -122 vs -2, ledger closed 0.04% — but the accounting was
+  WRONG twice (corrected by audit):
+  - Emitted nu was ~382, not ~1152: Phase-4 conduction drained
+    w0/w1 below the dot-floor by t=6 (1024>>qSat=128 conducts
+    (w-127)>>3/lane/tick), so most of the paint left via
+    conduction, not photons.
+  - And 382->114 was NOT "90% box reabsorption": ~25-50% was
+    same-tick recapture (packets minted into grid_next right
+    before Phase-2 OFFER runs at site_level=8->4), then a REAL
+    ENGINE BUG did the rest — node_opaque_flight flagged any
+    winding[c]>0 as opaque, so each photon's own 1-unit paving
+    trail read as live matter to the next hop: a self-sustaining
+    -1nu/hop wake that burns ~14-15 nu/photon across 32^3 and
+    would burn MORE in a bigger box (inverting the
+    "box-limited" conclusion). Fixed: winding opacity now gates
+    on >=qCommitMin (matching site_level/vacBare).
+  - Also the conduit well readout (7047 vs 9138) was a
+    misattribution: u16 well saturated on mass=8192 cells and
+    the diffusive inflow changed when updn's cells hopped —
+    dispersal + clamping, not a -23% gravitational defect.
+- **Clean regime verified** (Meissner-locked: w0=w1=120 < qSat,
+  ground_floor=120 so controls emit exactly 0, site_level=1,
+  mass=2048, welltune(28,3), sc=10): updn emits 128 nu ->
+  **exp0 = 104 (81% exported, no box-size dependence)**,
+  Ebox drops exactly -104 (1:1 with export), and
+  Ebox+nuFly+exp0 = 4336 **bit-exact every tick**; upup/orth/
+  off hold Ebox=4336 flat with exp0=0. Force still exact
+  (+32/tick = k*4 at k=8, FA=-FB); conduit well reads 209 vs
+  571 but well remains a confounded readout for the defect —
+  Ebox/exp0 is the ledger. dedx --vf=1 (0.000 nu/link,
+  nu96 intact) and xsec --vf=1 (drip=0 every nu) show zero
+  regression from the opacity fix.
+- **Honest gaps remaining**: the 2-cell dimer still de-bonds at
+  t~16-24 (sign-correct hop direction survives); the defect
+  magnitude itself is dial-set (|k| vs floor), not yet tied to
+  a physical spectrum. The earlier mA/mB=0 mystery was a
   harness bug — site reads don't follow hops.
