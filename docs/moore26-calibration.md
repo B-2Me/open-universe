@@ -234,9 +234,12 @@ Ordered by evidential weight if it landed:
    `nu·L² = const` — a real bound-state spectrum constant
    (box-like, not confinement-like). Its dimensionless value vs
    nature's is the live comparison.
-2. **A force law measured at range** — if anything in the substrate
-   falls as `1/L²` (charge, routing-gravity, or pressure), its
-   dimensionless strength is immediately comparable.
+2. ~~**A force law measured at range**~~ — **DONE (`elec`,
+   Campaign 3):** unscreened `1/r²` static law + Newton-III +
+   Rutherford deflection verified. The dimensionless coupling
+   comparison (`α_sub`) now has a real force law to hang on; the
+   open piece is retarded dynamics (self-wake runaway on moving
+   charge), not the law.
 3. **The action ladder — MEASURED (action-ladder.mjs).** Ring
    cavity mode selection: `nu·C ≡ 0` rows absorb 76–202 of a
    300-packet train vs 29–54 off-ladder — the 256-ring appears in
@@ -280,7 +283,7 @@ unit conventions; ratios between measured outputs are physics.**
 | ~~1~~ | ~~knot R(m) curve~~ — **DONE** (knot-radius.mjs): packed branch only, `R∝M^⅓`; no Compton `R·m=const` — the size-energy tie lives in the bond (`nu·L² = const`) | — | negative for the Compton branch; redirected to bond spectrum |
 | ~~2~~ | ~~mass-sector de Broglie~~ — **DONE** (debroglie.mjs): `dτ/dt = m` exactly — actions unify at register level; coherence under load remains open | — | two-action test resolved |
 | 3 | emission P(h) power law + spectrum shape — now under `qVacSpec` (bunching + ν² mode density arms live) | small (seeded-bath sweep on ev51) | characterizes the blackbody gap precisely |
-| 4 | charge force vs separation at L>1 | medium | first candidate 1/L² law |
+| ~~4~~ | ~~charge force vs separation at L>1~~ — **DONE** (`elec`, Campaign 3): `1/r²` static law + Newton-III + Rutherford | — | first 1/L² law landed |
 | 5 | second stable species mass ratio | large (needs spectroscopy first) | m_p/m_e analog |
 
 *Written after the qPackPress / Carnot / gravRad arc (rev ~2123426).

@@ -91,6 +91,8 @@ The foundational equation of quantum mechanics ($i\hbar \frac{\partial}{\partial
 
 In the causal grid, there are no continuous waves, only localized sequences of discrete actualizations governed by the substrate's vector budget. The Hamiltonian operator ($\hat{H}$) must be replaced by a discrete **Adjacency-Impedance Matrix** ($\mathbf{Z}$), which calculates the routing capacity and phase friction between adjacent Planck nodes. 
 
+*(Measured caveat: `moore26` does carry one literal wave register — `flux`/`fluxV` under `qVacWave` is a discrete-space leapfrog wave equation, continuous in value though not in the substrate. It interferes in space (97%-null double-slit fringes); what it does not do is carry the discrete click — `packet[]` does that at a different speed. The impedance-matrix frame above describes the packet/actualization layer; the wave layer's equivalent is a linear superposition that still has no unified carrier.)*
+
 The next state of a local network field ($\mathbf{S}_{t+1}$) is defined by subtracting the sheer Phase Friction ($\Phi$) and the baseline propagation dissipation ($\mu$):
 $$\mathbf{S}_{t+1} = \mathbf{S}_t - \nabla_{disc} \Phi(\mathbf{S}_t) - \mu \mathbf{I}$$
 Because this equation includes a hard dissipation constant ($\mu$), it is fundamentally irreversible, enforcing the arrow of time directly at the operational level.
@@ -123,6 +125,8 @@ $$D_{net}(A, B) \propto \Phi(A, B) + Impedance(A, B)$$
 If the phase friction between two entangled nodes is zero, their network distance is zero. They share a direct network edge on the fundamental discrete substrate. Emergent 3D spatial separation does not dictate fundamental network adjacency.
 
 *Measured constraint (harness `bell-arms.mjs`, results/bell/):* zero phase friction eliminates dissipation but **not** hop latency — a static FCC lattice cannot realize Wolfram-style nonlocal edges. Spacelike-separated remnant detectors lock to the Bell bound exactly ($S = 2.000$ flat through the 4-tick plateau); the residual "adjacency" is a $\sim$5–6c Jacobi phase field through live winding — timelike bulk signaling ($S = 3.373$, $\Delta_{NS} = 0.686$ past Tsirelson, classically, not quantumly), severed completely by a $3^3$-cell midpoint wipe. Network adjacency in a synchronous static grid is still bounded by $c$ = 1 link/tick.
+
+*Update (Campaign 4):* a second corridor now exists beside the bare-register bound — `desc[]` boundary-carried operator records on `2O` `oddFrame` sheets reach $S = 2.8281$ through lattice-path holonomy (`path-bell.mjs`), plus heralded swap ($S_{cond} = 2.8281$) and reversible erasure through `nb = 10`. The correlation lives in shared birth-tag records riding a conduit — an inspectable common cause, not a spacelike signal; the static-grid $c$-bound above is untouched.
 
 ### 6. Quantum Tunneling $\to$ Network Leakage
 An electron *in transit*, unbound flux between knots, is not a solid bullet; it is a wave of un-actualized relational potential, and an electromagnetic barrier is simply a localized zone of high relational resistance. When the potential wave hits this resistance zone, its probability amplitude decays exponentially. A fraction bleeds past the boundary because the network is porous. We replace the geometric tunneling probability ($T \approx e^{-2\gamma a}$) with a threshold actualization of network leakage:

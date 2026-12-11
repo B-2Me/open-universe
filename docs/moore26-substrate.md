@@ -49,6 +49,13 @@ two-particle femtoscopy combs at `λ=256/nu` with source-size
 inversion, and a deviation-age stratigraphy (`bondTick`/`workAge`)
 that discriminates grown structure from authored fixtures —
 identity as a reconstructed formation trail, not a stored thing.
+Two further campaigns closed the loop on the quantum side: a
+live `flux`/`fluxV` wave vacuum (double-slit fringes, Snell
+refraction, wireless induction, knot diffraction), and a
+`256 B` boundary-carried `desc[]` operator payload — path-bell
+`S = 2.8281`, an entanglement-active contact force, and
+density-driven decoherence with an exact singlet
+decoherence-free subspace.
 
 See also: [fcc-substrate](archive/fcc-substrate) (geometry),
 [moore26-tour](moore26-tour) (plain-language tour + open

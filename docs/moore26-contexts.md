@@ -1,5 +1,11 @@
 # Moore26 — Mechanic Context Audit
 
+*(Written during the Campaign-2 mechanic sweep — predates the wave
+sector (`flux`/`fluxV`) and the Campaign-4 `desc[]` operator layer,
+which adds a fourth context family: vertex-carried records licensed
+only on desc-bearing cells. The contexts below remain accurate for
+the mechanics they cover.)*
+
 Every mechanic is written as a global rule but is only *licensed* in a
 local context. Pathologies measured so far are all the same failure
 mode: a rule applied outside its domain. The contexts are not authored

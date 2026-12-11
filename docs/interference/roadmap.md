@@ -16,7 +16,7 @@ The deviation audit in [Moore26 Findings](/moore26-findings) is the honest score
 
 ## Step 1: Charge range — a field, not a jam *(conducted channel built)*
 
-Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law. **Update (moore26):** conducted charge transport now exists — `qChargeKick`/`qChargeRange`/`qChargeFlow` drive a conducted Coulomb with Kirchhoff-exact circuits, Ohm's law, diodes, and Faraday induction (charge-circuit.mjs, paper1 §4.1–4.2). A vacuum-radiated `1/r²` field remains open; the conduction channel closed.
+Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law. **Update (moore26):** conducted charge transport now exists — `qChargeKick`/`qChargeRange`/`qChargeFlow` drive a conducted Coulomb with Kirchhoff-exact circuits, Ohm's law, diodes, and Faraday induction (charge-circuit.mjs, paper1 §4.1–4.2). A vacuum-radiated `1/r²` field remains open; the conduction channel closed. **Update (Campaign 3):** free-space Coulomb landed via `elec` — unscreened `1/r²` static law + Newton-III + Rutherford deflection verified; the retarded-Jacobi self-wake still runs away on any moving charge (the open piece is dynamics, not the law).
 
 ## Step 1b: Interference — phase arbitration *(measured — authored law)*
 
@@ -131,6 +131,27 @@ geometry, not a parameter.
 - **Emergent 3-way shared-past correlation.** The `s1,s2` Z2-defect carrier proved a topologically protected medium *transports* the ~0.13 bits of joint-setting parity the Bell dashboard needs (`S = 4(1−ε)`, all 6 gates at `ε ≈ 0.29`, `0/86` vacuum spoofing below `4·E_v`). What it does *not* show is emergence: `(s1, s2)` are pre-minted. The falsifiable question — can chaotic lattice dynamics spontaneously correlate three sites' shared past at ≥0.05 bits without an authored broadcast — is the superdeterminism experiment, and it is exactly where `moore26`'s dissipative packets washed out (`I → 0.00004` by t=400). The Z2 gap is the first medium with a fighting chance.
 - **Two-particle sector dynamics.** `bondTab` is documented as the axiomatic floor (per-site physics caps at `S ≤ 2`, measured). Whether joint-sector state can be *synthesized* by local rules from correlated single-particle transport — rather than assigned at mint — is the boundary question Papers II–IV leave open.
 - **Volume-channel demo upgrade.** The Engine v3 demo packs RGBA8 JS-side at `16³` (scalar ABI, zero C edits). A `bravais3_rg_refresh` packed-texture export would enable `64³` WebGL volumes — deliberately deferred to keep `d34434b` frozen.
+
+## Step 9: The desc corridor — *(closed in Campaign 4)*
+
+The two-particle/operator question Step 8 parked in `bondTab` got
+a moore26-side answer: `desc[]` is a `256 B` boundary-carried
+operator payload (`16` tags / `38` Pauli-word slots, `{X,Y,Z}`
+blocks) riding the mass handoff under a `2O` `oddFrame`. Measured:
+`desc_apply_frame` total on `2O` (zero Y-leaks), `path-bell`
+`S = 2.8281` through lattice holonomy, heralded swap
+`S_cond = 2.8281` all sectors, reversible erasure through
+`nb = 10`, `qDescForce` entanglement-active contact force
+(singlet `dot = -12` = `3x` attraction, triplet `= |uu>` product),
+and `qDescDecoh` density-driven decoherence with an exact shared-
+bath singlet DFS. Archived:
+[desc-contact](/interference/archive/moore26-findings-desc-contact).
+**The wall it exposes:** `desc[]` is vertex-side algebra, not
+emergent winding — and `flux/fluxV` vs `packet[]` remain two
+disjoint registers at two speeds. The open frontier is the
+two-layer unification: one carrier that both interferes (wave
+register) and clicks (discrete core), with the ambient
+`qEmBath`/`heat` sea as the conserving counterparty.
 
 ## The honesty conditions
 

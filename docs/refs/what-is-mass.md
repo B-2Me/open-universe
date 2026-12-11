@@ -146,10 +146,12 @@ accreted flux, not a Yukawa coupling.
    or measure `ω=2μ` in bravais3's zig-zag.
 4. ~~**`oddFrame` energy cost**~~ — **dropped**: `oddFrame` (offset
    702) is inert by construction — never read by energy/mass/
-   momentum phases, so the cost is identically 0 by inspection. The
-   high-signal use is coupling it into `desc[32]` benches — a
-   two-path odd-conveyor order-swap where accumulated 2O holonomy
-   drives a Clifford basis twist on the same carrier.
+   momentum phases, so the cost is identically 0 by inspection.
+   **Update (Campaign 4):** the suggested bench — a two-path
+   odd-conveyor order-swap driving 2O holonomy — was RUN on the
+   `256 B` `desc[]` payload (`path-bell.mjs`): `S = 2.8281`
+   through lattice-path holonomy, `desc_apply_frame` total on
+   `2O`, zero Y-leaks.
 
 ## Substrate mappings (moore26)
 

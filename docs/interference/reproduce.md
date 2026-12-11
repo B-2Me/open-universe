@@ -18,8 +18,8 @@ audio: /audio/reproduce.mp3
 | Artifact | Consumed by |
 |---|---|
 | `docs/public/wasm/cascade/moore26.{js,wasm}` | Cartan's Cascade browser instrument |
-| `docs/public/wasm/cascade/moore26-stnm.{js,wasm}` | every `script/cascade/*.mjs` headless harness |
-| `moore26-stnm` with `-DM26_AUDIT` | the phase-delta audit counters (`moore26_audit`) |
+| `docs/public/wasm/cascade/moore26.{js,wasm}` | every `script/cascade/*.mjs` headless harness |
+| `moore26` with `-DM26_AUDIT` | the phase-delta audit counters (`moore26_audit`) |
 
 Headless runs (no config files, no output files — each prints measurements to stdout):
 
@@ -28,7 +28,7 @@ node script/cascade/openbox.mjs     # closed/open-box mass-plateau calibration
 node script/cascade/openbox5.mjs    # the shift=5 asymptote run
 ```
 
-The audit variant (build `moore26-stnm` with `-DM26_AUDIT`) exposes `moore26_audit(phase)` — the per-phase ledger-delta counters that produced the sealed-ledger table in Findings.
+The audit variant (build `moore26` with `-DM26_AUDIT`) exposes `moore26_audit(phase)` — the per-phase ledger-delta counters that produced the sealed-ledger table in Findings.
 
 ---
 
@@ -96,7 +96,7 @@ Serves at `http://localhost:5173/`. The instrument pages boot whichever artifact
 
 ## Step 3: Run a headless experiment
 
-The `script/cascade/` harnesses are the current engine's measurements: each is a self-contained Node script that loads `docs/public/wasm/cascade/moore26-stnm.js` via `script/lib/m26.mjs`, drives the engine through a scenario, and prints its measurements to stdout:
+The `script/cascade/` harnesses are the current engine's measurements: each is a self-contained Node script that loads `docs/public/wasm/cascade/moore26.js` via `script/lib/m26.mjs`, drives the engine through a scenario, and prints its measurements to stdout:
 
 ```bash
 node script/cascade/openbox.mjs

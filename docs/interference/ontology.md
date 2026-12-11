@@ -147,43 +147,43 @@ object as a bubble-chamber track.
 
 ## What the substrate does not have (honest list)
 
-- **No complex-amplitude register** — but interference is not
-  missing: the standing-offer cloud IS the amplitude (a
-  phase-tagged candidate ensemble); `qMergeGate` arbitration
-  prunes it phase-coherently and the decline/join histogram vs
-  path difference IS the fringe (~90% modulation, measured —
-  fringes.mjs). Amplitude is a statistical proxy for mechanics
-  that exist; the complex number is bookkeeping compression.
-- **No far-field scattering** — interactions are capture +
-  re-emission; no angular amplitude exists to Fourier-invert yet.
-- **No rotated measurement bases** — internal states are binary
-  Z2 (`bondPar`), not orientable; detector reads are register
-  comparisons, not projections. Correlations therefore sit
-  inside the classical polytope: the born-correlated endpoint
-  pair (epr-pair.mjs — Cq=Cb=-1 on a provably severed conduit)
-  is the singlet-look with an inspectable common cause. The
-  angular assets exist (`phase` is a 0-255 angle register —
-  every gate masks `&255`, and the 511-wrap makes bit 8
-  antipodal rather than a spinor sheet flip; merge-gate
-  discrimination IS a projective window) but the pair never inherits an angle and
-  no detector sets one. The correlation function E(theta) is
-  now measured (bell-arms.mjs, results/bell/): spacelike
-  separation locks to the classical bound exactly (S=2.000
-  through dt=4, the discrete 9/16 inclusive-gate sawtooth),
-  while remnant-mediated backaction is real — a ~5-6c Jacobi
-  phase field through live conduit winding carries an
-  outcome-only signal (S=3.373, dNS=0.686 at dt=8 — past
-  Tsirelson because it is classical bulk signaling, not
-  collapse). Under rotated frames it yields a tilted-sawtooth
-  with signed theta-asymmetry, not -cos theta. Local and
-  sufficient for every timelike femtoscale observation, as
-  predicted — but the curve is alien, not quantum.
-- **No spacelike Bell violation** — static adjacency locks
-  spacelike separation to S <= 2 (flat through the full
-  plateau); timelike correlation is bulk Jacobi signaling
-  violating no-signaling, proven by midpoint severance
-  (2-cell cut attenuates, 3-cubed slab kills — the carrier is
-  a 1-cell radial live collar).
+- ~~**No complex-amplitude register**~~ — **resolved twice over.**
+  `flux`/`fluxV` is now a literal propagating wave register
+  (`qVacWave`: lossless 3D wave vacuum, double-slit fringes at
+  `97%` nulls, Snell refraction, knot diffraction rings), and
+  `desc[]` carries a packed Pauli-word amplitude ensemble (8-38
+  `int16` Q8.8 terms). The older honest version — the
+  standing-offer cloud as a statistical amplitude (`qMergeGate`
+  prunes it phase-coherently; ~90% modulation, fringes.mjs) —
+  still stands for the *packet* layer; the complex number is
+  bookkeeping compression either way.
+- ~~**No far-field scattering**~~ — **resolved in the wave
+  sector.** `wave-optics --arm=knot` produces real diffraction
+  structure off a `1 fm` core (forward shadow cone +
+  `68-83deg` lensing rings). The *packet* sector stays a pure
+  forward delta — interactions there are capture + re-emission.
+- ~~**No rotated measurement bases**~~ — **resolved by `desc[]`.**
+  The 256 B descriptor carries `{X,Y,Z}` Pauli blocks under a
+  48-element `2O` `oddFrame` — orientable spinor states with
+  rotated bases, `desc_apply_frame` total on `2O`, and `S =
+  2.8281` through lattice-path holonomy (path-bell, incl. an
+  `xy+yz` frame the old `{Z,X}` format Y-leaked). The older
+  bare-register record below stays true for `NodeState` minus
+  `desc[]`: internal flags are binary Z2 (`bondPar`), the
+  born-correlated endpoint pair (epr-pair.mjs) is a
+  singlet-look with inspectable common cause, bare-register
+  E(theta) is a tilted sawtooth (`S_max = 2.000`), and the
+  remnant-mediated backaction is a ~5-6c classical Jacobi
+  wire (S=3.373, dNS=0.686 — bulk signaling, not collapse).
+  The desc corridor sits beside that record, not over it —
+  vertex-carried records, not bare registers.
+- **No bare-register spacelike Bell violation** — static
+  adjacency locks bare `NodeState` separation to S <= 2 (flat
+  through the full plateau); timelike correlation is bulk
+  Jacobi signaling violating no-signaling (proven by midpoint
+  severance). The desc/oddFrame corridor escapes *that* bound
+  honestly — the correlation lives in shared birth-tag records
+  riding the conduit, not in any spacelike signal.
 - **No Lorentz invariance** — transport is absolute; dilation
   keys on load, not velocity.
 - **No per-species lifetimes** — decay is structure-dependent
@@ -194,3 +194,7 @@ object as a bubble-chamber track.
   to free). Strand ends have no retraction channel, so the linear
   potential lives only in the authored `qString` law, which reaches
   sub-luminal separations only.
+- **No wave-particle unity** — `flux/fluxV` (the wave) and
+  `packet[]` (the click) are still two disjoint registers at
+  two speeds (`~0.71` vs `sqrt2` cells/tick); nature's photon
+  is one carrier that does both.
