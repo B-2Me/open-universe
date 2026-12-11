@@ -20,6 +20,15 @@
 //   -1nu/hop wake. Ledger: Ebox + nuFly + export[0] = const; updn
 //   should export ~115-128 of its 128 emitted nu.
 //
+//   --mode=decoh arms (qDescDecoh, dial=(mode<<8)|ang; ang in 1/256
+//   turns, --ang=N): density-driven bath kicks on desc records —
+//   occ>0 even neighbors each kick once/tick with a deterministic
+//   site tag. 'parked' = lone carrier at (8,8,9), occ=0 strict
+//   vacuum immunity; 'vacdc' = singlet + decoh on, conduit-only
+//   occupancy (1 kick/tick baseline); 'zdeph' = +SLAB of 6 even
+//   mass cells ringing B (~7 kicks/tick) -> X/Y contract decay,
+//   dot -12 -> -4; 'iso' = mode 2 -> all blocks decay, dot -> 0.
+//
 //   --mode=desc arms (qDescForce): dot comes from the desc contraction
 //   C_AB=<X_A X_B+Y_A Y_B+Z_A Z_B> on shared birth tags instead of
 //   M26DOT[dF]. Encodings (u8 tags): product states use DISTINCT tags
@@ -58,7 +67,22 @@ const MK = {
   sing: () => [{ X: [T1(L, 'X')], Y: [T1(L, 'Y')], Z: [T1(L, 'Z')] },
                { X: [T1(L, 'X', -1)], Y: [T1(L, 'Y', -1)], Z: [T1(L, 'Z', -1)] }],
 };
-const ARMS = MODE === 'desc' ? [
+/* qDescDecoh arms — deco dial = (mode<<8)|angle: angle in 1/256
+ * turns (ang=16 -> 22.5 deg/kick), mode 1 = Z-deph, 2 = isotropic.
+ * SLAB: even mass cells ringing B (odd cell's neighbors are all
+ * even) -> B sees ~7 material neighbors/tick vs A's 1 (CJ only),
+ * so decay rate is density-driven ~7:1. 'parked' mints a lone
+ * desc carrier at (8,8,9) — occ=0 strict vacuum immunity probe
+ * (record must stay byte-exact, ev87=0). */
+const SLAB = [[16, 16, 16], [15, 15, 16], [15, 17, 16], [15, 16, 15], [15, 16, 17], [16, 15, 16]];
+const PC = [8, 8, 9], ANG = +arg('ang', 16);
+const ARMS = MODE === 'decoh' ? [
+  { tag: 'vac',    fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 0, slab: 0 },
+  { tag: 'vacdc',  fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 0 },
+  { tag: 'parked', fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 0, parked: 1 },
+  { tag: 'zdeph',  fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 1, slab: 1 },
+  { tag: 'iso',    fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing', deco: 2, slab: 1 },
+] : MODE === 'desc' ? [
   { tag: 'prod-uu', fa: 0, fb: 0, sc: SC, df: 1, mk: 'uu' },
   { tag: 'prod-ud', fa: 0, fb: 0, sc: SC, df: 1, mk: 'ud' },
   { tag: 'trip0',   fa: 0, fb: 0, sc: SC, df: 1, mk: 'trip' },
@@ -100,7 +124,16 @@ for (const arm of ARMS) {
   q._moore26_ground_floor_set(GF);
   q._moore26_welltune_set(28, 3);
   q._moore26_desc_force_set(arm.df || 0);
+  q._moore26_desc_decoh_set(arm.deco ? (arm.deco << 8) | ANG : 0);
   q._moore26_mass_set(...A, M0); q._moore26_mass_set(...B, M0);
+  if (arm.slab) for (const s of SLAB) q._moore26_mass_set(...s, 200);
+  let pc0 = null;
+  if (arm.parked) {
+    const DB = D.descBytes(q);
+    q._moore26_mass_set(...PC, 400);
+    D.dset(q, ...PC, D.packDesc(MK.sing()[0], DB));
+    pc0 = Buffer.from(D.dget(q, ...PC));
+  }
   if (arm.mk) {
     const DB = D.descBytes(q);
     const [dA, dB] = MK[arm.mk]();
@@ -115,7 +148,12 @@ for (const arm of ARMS) {
       const c = census();
       const w0 = q._moore26_winding_get(...CJ, 0), w1 = q._moore26_winding_get(...CJ, 1),
             ht = q._moore26_heat_get(...CJ), wl = q._moore26_well_get(...CJ);
-      console.log(`    t=${t} FA=${fx(...A)} FB=${fx(...B)} | cond w0=${w0} w1=${w1} heat=${ht} well=${wl} | Ebox=${c.eb} nuFly=${c.nuFly} exp0=${c.exp0} Etot=${c.eb + c.nuFly + Number(c.exp0)} wmax=${c.wmax} wsum=${c.wsum} | mTot=${c.mTot}${c.pos}`);
+      const ev87 = q._moore26_events(87);
+      console.log(`    t=${t} FA=${fx(...A)} FB=${fx(...B)} | cond w0=${w0} w1=${w1} heat=${ht} well=${wl} | Ebox=${c.eb} nuFly=${c.nuFly} exp0=${c.exp0} Etot=${c.eb + c.nuFly + Number(c.exp0)} wmax=${c.wmax} wsum=${c.wsum} | mTot=${c.mTot} ev87=${ev87}${c.pos}`);
     }
+  }
+  if (arm.parked) {
+    const pc1 = Buffer.from(D.dget(q, ...PC));
+    console.log(`    parked desc: ${pc1.equals(pc0) ? 'BYTE-EXACT (occ=0 no-op)' : 'CHANGED'} ev87=${q._moore26_events(87)}`);
   }
 }

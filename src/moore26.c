@@ -470,6 +470,19 @@ static int qSpinCouple=0;/* 0=off. Else massive odd pairs sharing a
  * pair sheds capped winding from the shared conduit into heat,
  * down to a dot-lowered floor — under qEnergyMass the bound state
  * loses real E_rest = the emitted quantum (Delta->N+gamma). */
+static int qDescDecoh=0; /* 0=off. v&255 = kick angle in 1/256
+ * turns (th = a*2pi/256, Q8.8 via fsin8); (v>>8)&3 = bath mode:
+ * 1 = Z-dephasing (only the Z block survives), 2 = isotropic
+ * 3-axis depolarizing (X,Y,Z all kicked). Each tick, every odd
+ * desc-carrying cell scans its 26 neighbors for material
+ * occupancy (mass>0 || heat>0 || winding[c]>=qCommitMin — w=1
+ * transit trails don't count); occ==0 is a strict no-op, so
+ * vacuum propagation preserves the record untouched. Each
+ * material neighbor contributes one kick with deterministic
+ * site tag e=(ni&0xFE)|1 — decay rate is density-driven and
+ * repeated exposure to the same neighbor entangles the SAME
+ * bath mode (unitary until the tag/slot budget overflows).
+ * Evicted norm^2 (amp^2>>8) books to qEvents[87] + local heat. */
 static int qDescForce=0; /* 0=off. Else the qSpinCouple pair loop
  * takes dot from the local Heisenberg contraction
  * C_AB=<X_A X_B + Y_A Y_B + Z_A Z_B> when BOTH cells carry desc
@@ -531,14 +544,22 @@ static int desc_contract(const uint8_t *dA,int fA,
     if(fA<0||fA>47)fA=0;
     if(fB<0||fB>47)fB=0;
     int cntA[3]={dA[0],dA[1],dA[2]},cntB[3]={dB[0],dB[1],dB[2]};
+    /* corrupt-count guard: block ends may not pass M26_NSLOTS */
     int baseA[3]={0,cntA[0],cntA[0]+cntA[1]};
     int baseB[3]={0,cntB[0],cntB[0]+cntB[1]};
+    for(int ax=0;ax<3;ax++){
+        if(cntA[ax]>M26_NSLOTS-baseA[ax])cntA[ax]=M26_NSLOTS-baseA[ax];
+        if(cntB[ax]>M26_NSLOTS-baseB[ax])cntB[ax]=M26_NSLOTS-baseB[ax];
+        if(cntA[ax]<0)cntA[ax]=0; if(cntB[ax]<0)cntB[ax]=0;
+        if(ax<2){baseA[ax+1]=baseA[ax]+cntA[ax];
+                 baseB[ax+1]=baseB[ax]+cntB[ax];}
+    }
     int ntA=dA[3]>16?16:dA[3],ntB=dB[3]>16?16:dB[3];
-    /* tag value -> dict slot LUTs */
+    /* tag value -> dict slot LUTs (t==0 = empty entry, skip) */
     int posA[256],posB[256];
     for(int t=0;t<256;t++)posA[t]=posB[t]=-1;
-    for(int k=0;k<ntA;k++)posA[dA[8+k]]=k;
-    for(int k=0;k<ntB;k++)posB[dB[8+k]]=k;
+    for(int k=0;k<ntA;k++)if(dA[8+k])posA[dA[8+k]]=k;
+    for(int k=0;k<ntB;k++)if(dB[8+k])posB[dB[8+k]]=k;
     int64_t sum16=0;
     for(int ax=0;ax<3;ax++){
         int rA=M26ROT[fA][ax],rB=M26ROT[fB][ax];
@@ -559,7 +580,8 @@ static int desc_contract(const uint8_t *dA,int fA,
                  * (0=I when the tag isn't B's at all). {I,Z} are
                  * the Z-type codes (0,3); {X,Y} the XY-type (1,2). */
                 for(int k=0;k<ntA;k++){
-                    int t=dA[8+k],pa=(wA>>(2*k))&3;
+                    int t=dA[8+k];if(!t)continue;
+                    int pa=(wA>>(2*k))&3;
                     int pb=posB[t]>=0?(wB>>(2*posB[t]))&3:0;
                     int za=(pa==0||pa==3),zb=(pb==0||pb==3);
                     if(za&&zb){/* compat — phase+=0 */}
@@ -569,7 +591,8 @@ static int desc_contract(const uint8_t *dA,int fA,
                 }
                 /* B-only tags must be I/Z on B */
                 if(!bad)for(int k=0;k<ntB;k++){
-                    int t=dB[8+k];if(posA[t]>=0)continue;
+                    int t=dB[8+k];if(!t)continue;
+                    if(posA[t]>=0)continue;
                     int pb=(wB>>(2*k))&3;
                     if(pb==1||pb==2){bad=1;break;}
                 }
@@ -582,6 +605,115 @@ static int desc_contract(const uint8_t *dA,int fA,
     }
     int64_t s4=sum16*4;
     return (int)sshift64(s4+(s4>=0?32768:-32768),16);
+}
+/* ---- qDescDecoh: local-density Heisenberg bath on desc records --
+ * Fixed-point sin/cos (Q8.8, period 2pi = 1608) for the integer
+ * kick angle: v&255 counts 1/256-turns -> th8 = a*1608/256. */
+static const int16_t FSIN_Q8[33]={
+    0,13,25,38,50,62,74,86,98,109,121,132,142,152,162,172,181,
+    190,198,206,213,220,226,231,237,241,245,248,251,253,255,256,256};
+static int fsin8(int th){
+    int m=th%1608; if(m<0)m+=1608;
+    int neg=0;
+    if(m>=804){neg=1;m-=804;}             /* fold to [0,pi) */
+    if(m>402)m=804-m;                     /* fold to [0,pi/2] */
+    int idx=m*16/201,frac=m*16-idx*201;   /* idx 0..32, frac 0..200 */
+    if(idx>31){idx=31;frac=201;}
+    int s=FSIN_Q8[idx]+(int)(((int)FSIN_Q8[idx+1]-FSIN_Q8[idx])*frac/201);
+    return neg?-s:s;
+}
+#define fcos8(th) fsin8((th)+402)
+static int rnds8(int64_t v){return (int)((v+(v>=0?128:-128))>>8);}
+/* One Pauli-bath kick on a packed desc record about local axis ax
+ * (0=X,1=Y,2=Z): U = exp(-i th/2 * P_ax X_e). The ax block is
+ * untouched; the two mixed blocks lo=(ax+1)%3 / hi=(ax+2)%3 keep
+ * amp*cos and emit into each other: lo -> hi at +sin*(word | X_e),
+ * hi -> lo at -sin*(word | X_e). The bath tag e multiplies its
+ * existing Pauli honestly (I->X, X->I); Y/Z would give an
+ * imaginary amplitude — unrepresentable — so the term banks as
+ * evicted norm^2 (amp^2>>8). Capacity overflow keeps the top |amp|
+ * terms: norm decays SMOOTHLY across the byte boundary — only
+ * reversibility (and the banked fraction) is lost. nt<16 lazily
+ * inserts e into the dict; a full dict banks the emitted term.
+ * Returns the evicted norm^2 sum (booked to qEvents[87] + heat). */
+typedef struct{int8_t blk;int16_t amp;uint32_t w;} DescTerm;
+static int64_t desc_kick_axis(uint8_t *d,int ax,int c8,int s8,
+                              int etag){
+    int cnt[3]={d[0],d[1],d[2]},base[3]={0,cnt[0],cnt[0]+cnt[1]};
+    for(int a=0;a<3;a++){
+        if(cnt[a]>M26_NSLOTS-base[a])cnt[a]=M26_NSLOTS-base[a];
+        if(cnt[a]<0)cnt[a]=0;
+        if(a<2)base[a+1]=base[a]+cnt[a];}
+    int nt=d[3]>16?16:d[3];
+    DescTerm T[2*M26_NSLOTS];
+    int nT=0;
+    for(int b=0;b<3;b++)for(int i=0;i<cnt[b];i++){
+        const uint8_t *s=d+24+(base[b]+i)*6;
+        T[nT].blk=(int8_t)b;
+        T[nT].amp=(int16_t)(s[0]|(s[1]<<8));
+        T[nT].w=s[2]|((uint32_t)s[3]<<8)|((uint32_t)s[4]<<16)
+                |((uint32_t)s[5]<<24);
+        nT++;}
+    int lo=(ax+1)%3,hi=(ax+2)%3;
+    int epos=-1;
+    for(int k=0;k<nt;k++)if(d[8+k]==etag){epos=k;break;}
+    int64_t ev=0;
+    int g0=nT;
+    for(int i=0;i<g0;i++){
+        int16_t amp0=T[i].amp;
+        if(T[i].blk!=lo&&T[i].blk!=hi)continue;
+        T[i].amp=(int16_t)rnds8((int64_t)amp0*c8);
+        if(s8==0||amp0==0)continue;
+        int dst=T[i].blk==lo?hi:lo;
+        int16_t ga=(int16_t)rnds8((int64_t)amp0*s8);
+        if(dst==lo)ga=(int16_t)-ga;
+        if(ga==0)continue;
+        if(epos<0){
+            if(nt<16){d[8+nt]=(uint8_t)etag;epos=nt++;}
+            else{ev+=((int64_t)ga*ga)>>8;continue;}
+        }
+        uint32_t w2=T[i].w;
+        int pe=(w2>>(2*epos))&3;
+        if(pe==0)w2|=(uint32_t)1<<(2*epos);          /* I -> X_e */
+        else if(pe==1)w2&=~((uint32_t)3<<(2*epos));  /* X -> I */
+        else{ev+=((int64_t)ga*ga)>>8;continue;}      /* iZ/iY -> heat */
+        int j=0;
+        for(;j<nT;j++)
+            if(T[j].blk==dst&&T[j].w==w2){
+                int32_t a=T[j].amp+ga;
+                if(a>32767)a=32767;if(a<-32768)a=-32768;
+                T[j].amp=(int16_t)a;break;}
+        if(j==nT&&nT<2*M26_NSLOTS){
+            T[nT].blk=(int8_t)dst;T[nT].amp=ga;T[nT].w=w2;nT++;}
+    }
+    if(nT>M26_NSLOTS){              /* keep top |amp| slots */
+        for(int k=0;k<M26_NSLOTS;k++){
+            int mi=k;
+            for(int j=k+1;j<nT;j++)
+                if((T[j].amp<0?-T[j].amp:T[j].amp)
+                  >(T[mi].amp<0?-T[mi].amp:T[mi].amp))mi=j;
+            DescTerm tp=T[k];
+            T[k]=T[mi];T[mi]=tp;}
+        for(int j=M26_NSLOTS;j<nT;j++)
+            ev+=((int64_t)T[j].amp*T[j].amp)>>8;
+        nT=M26_NSLOTS;}
+    int nb2[3]={0,0,0};
+    for(int i=0;i<nT;i++)nb2[T[i].blk]++;
+    d[0]=(uint8_t)nb2[0];d[1]=(uint8_t)nb2[1];d[2]=(uint8_t)nb2[2];
+    d[3]=(uint8_t)nt;
+    int bs[3]={0,nb2[0],nb2[0]+nb2[1]},wp[3]={0,0,0};
+    for(int i=0;i<nT;i++){
+        int b=T[i].blk,o=24+(bs[b]+wp[b]++)*6;
+        uint16_t ua=(uint16_t)T[i].amp;
+        d[o]=ua&0xFF;d[o+1]=(ua>>8)&0xFF;
+        d[o+2]=T[i].w&0xFF;d[o+3]=(T[i].w>>8)&0xFF;
+        d[o+4]=(T[i].w>>16)&0xFF;d[o+5]=(T[i].w>>24)&0xFF;}
+    /* stale tail between the new end and the old record: clear */
+    int used=nb2[0]+nb2[1]+nb2[2],old=cnt[0]+cnt[1]+cnt[2];
+    for(int i=used;i<old;i++){
+        int o=24+i*6;
+        d[o]=d[o+1]=d[o+2]=d[o+3]=d[o+4]=d[o+5]=0;}
+    return ev;
 }
 static inline int32_t eff_dd(const NodeState *n,int e){
     /* held offers weight by ENERGY (incipNu) × parity — a strong
@@ -1581,6 +1713,43 @@ void moore26_tick(void){
             grid_next[si].heat=0;
         }
     PROC_NODES_END
+
+    /* Phase 0d: qDescDecoh — density-driven decoherence kicks on
+     * odd desc records. Runs on grid_current (then mirrored into
+     * grid_next) so the Phase 1b handoff propagates the decohered
+     * record; cells that don't hop keep the kicked copy. */
+    if((qDescDecoh&0x300)&&(qDescDecoh&255)){
+        int mode=(qDescDecoh>>8)&3,ang=qDescDecoh&255;
+        int th8=(ang*1608+128)>>8,c8=fcos8(th8),s8=fsin8(th8);
+        PROC_NODES
+            if(IS_EVEN(x,y,z))continue;
+            NodeState *o=&grid_current[si];
+            if(!(o->desc[0]|o->desc[1]|o->desc[2]))continue;
+            int64_t ev=0;int kick=0;
+            for(int n=0;n<26;n++){
+                int ni=nbr(x,y,z,QChannelVec[n][0],
+                             QChannelVec[n][1],QChannelVec[n][2]);
+                const NodeState *nb=&grid_current[ni];
+                int occ=nb->mass>0||nb->heat>0;
+                if(!occ)for(int c=0;c<26;c++)
+                    if(nb->winding[c]>=(uint16_t)qCommitMin){occ=1;break;}
+                if(!occ)continue;
+                kick=1;
+                int etag=(ni&0xFE)|1;
+                if(mode==1)ev+=desc_kick_axis(o->desc,2,c8,s8,etag);
+                else{ev+=desc_kick_axis(o->desc,0,c8,s8,etag);
+                     ev+=desc_kick_axis(o->desc,1,c8,s8,etag);
+                     ev+=desc_kick_axis(o->desc,2,c8,s8,etag);}
+            }
+            if(!kick)continue;
+            memcpy(grid_next[si].desc,o->desc,M26_DESC_BYTES);
+            if(ev){
+                #pragma omp atomic
+                qEvents[87]+=(uint64_t)ev;
+                uint32_t h=grid_next[si].heat+ev;
+                grid_next[si].heat=(uint16_t)(h>65535?65535:h);}
+        PROC_NODES_END
+    }
 
     AUDIT_PH(0)
     /* Phase 1: packet flight — packets hop 1 node/tick along their
@@ -7482,6 +7651,7 @@ void moore26_odd_frame_set(int x,int y,int z,int v){
     grid_next[si].oddFrame=(uint8_t)v;}
 void moore26_spin_couple_set(int v){qSpinCouple=v<0?0:v>24?24:v;}
 void moore26_desc_force_set(int v){qDescForce=v?1:0;}
+void moore26_desc_decoh_set(int v){qDescDecoh=v;}
 void moore26_rail_gate_set(int v){qRailGate=v;}
 void moore26_wear_decay_set(int v){qWearDecay=v<0?0:v>16?16:v;}
 int moore26_localtime_get(int x,int y,int z){
