@@ -126,6 +126,12 @@ static double   M26EL[48][4];   /* quaternion (w,x,y,z) per element */
 static uint8_t  M26CAY[48][48]; /* M26CAY[a][b] = a*b (2O product) */
 static uint8_t  M26INV[48];     /* group inverse                  */
 static uint8_t  M26GAUGE[12];   /* edge channel c-6 -> pi-rotation */
+static int8_t   M26DOT[48];     /* alignment score = round(4*Re(q)):
+                                 * +4 parallel (+e), 0 orthogonal
+                                 * pi-rotation, -4 antiparallel (-e).
+                                 * Class function: invariant under
+                                 * conjugation -> rigid-translation
+                                 * invariant along any FCC path. */
 static int8_t   M26ROT[48][3];  /* conjugation action: M26ROT[g][ax]
                                  = signed image of Pauli axis ax
                                  (x=0,y=1,z=2) under g(.)g^-1 — the
@@ -164,6 +170,10 @@ static void build_frames(void){
             for(int c=0;c<4;c++){double dd=fabs(r[c]-M26EL[i][c]);if(dd>d)d=dd;}
             if(d<bd){bd=d;bi=i;}}
         M26INV[a]=(uint8_t)bi;}
+    /* integer alignment table — the ONLY spin-coupling read in the
+     * tick loop is M26DOT[dF], zero floats at runtime */
+    for(int a=0;a<48;a++)
+        M26DOT[a]=(int8_t)lrint(4.0*M26EL[a][0]);
     for(int c=0;c<12;c++){
         const int8_t*v=QChannelVec[6+c];
         const double want[4]={0,v[0]*S2,v[1]*S2,v[2]*S2};
@@ -436,6 +446,16 @@ static int qWellMode=0;  /* 0=Jacobi relaxation (legacy: harmonic
  * wavefront, which is what a potential IS. */
 static int qWellHop=512; /* hop cost for the eikonal cone — sets the
  * slope (force magnitude) and range m/qWellHop cells. */
+static int qSpinCouple=0;/* 0=off. Else massive odd pairs sharing a
+ * COMMITTED conduit feel a hyperfine exchange force + mass-defect
+ * channel from their relative 2O frames: dF=fA^-1*fB, dot=M26DOT[dF]
+ * (+4 parallel, 0 orthogonal, -4 antiparallel). Force deposit
+ * k=(min(mA,mB)*dot)>>qSpinCouple along the bond axis via AXP —
+ * dot>0 repels (parallel swells the composite), dot<0 attracts
+ * (antiparallel tightens binding). Mass-defect: an antiparallel
+ * pair sheds capped winding from the shared conduit into heat,
+ * down to a dot-lowered floor — under qEnergyMass the bound state
+ * loses real E_rest = the emitted quantum (Delta->N+gamma). */
 static int qWellPush=0;  /* 0=off. Else committed mass reads the well
  * gradient it sits in: momentum[e] += (mass*slope_e)>>qWellPush per
  * tick. The field permeates structure (shielding expt), so this is a
@@ -2102,6 +2122,83 @@ void moore26_tick(void){
                         grid_next[ni2].oddFrame=0;
                         jrn(si,ni2,63,(int32_t)a);
                         jrn(ni2,si,63,(int32_t)b);
+                    }
+                }
+                /* SPIN COUPLING (qSpinCouple) — massive odd pairs
+                 * sharing a COMMITTED conduit exchange a hyperfine
+                 * force + mass defect from their relative 2O frame.
+                 * dF=fA^-1*fB is exact under rigid translation
+                 * (w is a class function); only its 2pi-holonomy
+                 * flips matter. Same pair geometry as contact
+                 * annihilation, orthogonal sector: bondPar=0 cells
+                 * merge freely and still carry oddFrame. */
+                if(qSpinCouple&&o->mass)
+                for(int d=0;d<6;d++){
+                    int nx2=x+2*((d==0)-(d==1)),
+                        ny2=y+2*((d==2)-(d==3)),
+                        nz2=z+2*((d==4)-(d==5));
+                    if(nx2<0||nx2>=QWidth||ny2<0||ny2>=QHeight
+                       ||nz2<0||nz2>=QDepth)continue;
+                    int ni2=(nz2*QHeight+ny2)*QWidth+nx2;
+                    if(ni2<=si)continue;   /* one pass per pair */
+                    const NodeState *nb=&grid_current[ni2];
+                    if(!nb->mass)continue;
+                    int cx2=(x+nx2)/2,cy2=(y+ny2)/2,cz2=(z+nz2)/2;
+                    int ci=(cz2*QHeight+cy2)*QWidth+cx2;
+                    const NodeState *cn=&grid_current[ci];
+                    uint32_t mn=0;        /* conduit commitment */
+                    for(int e2=0;e2<QChannels/2;e2++){
+                        uint32_t mm=cn->winding[2*e2]<cn->winding[2*e2+1]
+                                  ?cn->winding[2*e2]:cn->winding[2*e2+1];
+                        if(mm>mn)mn=mm;}
+                    if(mn<(uint32_t)qCommitMin)continue;
+                    int dot=M26DOT[M26CAY[M26INV[o->oddFrame]]
+                                         [nb->oddFrame]];
+                    if(!dot)continue;    /* orthogonal — no force */
+                    uint32_t mnm=o->mass<nb->mass?o->mass:nb->mass;
+                    int32_t k=(int32_t)(((int64_t)mnm*dot)>>qSpinCouple);
+                    /* hyperfine force along the bond axis, spread
+                     * over the axis's 4 transport pairs: dot>0
+                     * repels (parallel swells), dot<0 attracts.
+                     * (d&1) flips the deposit for B at -axis; the
+                     * depB=-depA pair keeps Newton-III exact. */
+                    int ax=d>>1;
+                    for(int i2=0;i2<4;i2++){
+                        int e=AXP[ax][i2];
+                        int32_t dep=k*QChannelVec[2*e][ax]
+                                   *((d&1)?-1:1);
+                        grid_next[si].momentum[e]-=dep;
+                        grid_next[ni2].momentum[e]+=dep;
+                    }
+                    /* mass-defect channel: an antiparallel pair sheds
+                     * capped winding from the shared conduit into
+                     * heat, down to a dot-lowered floor — the bound
+                     * state radiates the splitting quantum; under
+                     * qEnergyMass it loses real E_rest. Parallel
+                     * pairs refuse (floor stays full). The bond
+                     * ledger is the CHANNEL PAIR (d,d^1) — shed
+                     * symmetric halves so the link stays balanced. */
+                    if(dot<0){
+                        uint32_t flr=qGroundFloor>(uint32_t)(16*(-dot))
+                                  ?(uint32_t)qGroundFloor-16*(-dot):0;
+                        int32_t shed=k<0?-k:k;
+                        if(shed>64)shed=64;
+                        for(int lane=0;lane<2;lane++){
+                            int ch=d+(lane?(d&1?-1:1):0); /* d,then d^1 */
+                            int32_t avail=(int32_t)grid_current[ci]
+                                         .winding[ch]-(int32_t)flr;
+                            int32_t s=shed>avail?avail:shed;
+                            if(s>0){
+                                uint32_t w=grid_current[ci].winding[ch]
+                                          -(uint32_t)s;
+                                grid_current[ci].winding[ch]=(uint16_t)w;
+                                grid_next[ci].winding[ch]=(uint16_t)w;
+                                int32_t h=grid_next[ci].heat+s;
+                                grid_next[ci].heat=(uint16_t)
+                                    (h>65535?65535:h);
+                                jrn(si,ni2,86,(int32_t)s);
+                            }
+                        }
                     }
                 }
             }else{
@@ -3946,22 +4043,29 @@ void moore26_tick(void){
                  * (kicks read |dv|=0 so they pay nothing while ev44
                  * still drains h>>7 — an uninsulated wall would be
                  * an artificial cold sink under its own plates).
-                 * ODD-SUBLATTICE COUPLING: the wall test sums the 6
-                 * face-adjacent ODD neighbors' mass into this even
-                 * cell's occupancy — a pure odd-core knot (mass on
-                 * odd sites only) now mirrors the wave as a real
-                 * Dirichlet body instead of being wave-invisible
-                 * (A.15's bare==odd-core null). Strictly local: the
-                 * face channels are 0..5. */
-                uint32_t om=o->mass;
+                 * ODD-SUBLATTICE COUPLING: an even cell BRIDGED by
+                 * odd matter — >=2 face-adjacent odd neighbors each
+                 * carrying mass>=qVacWave — clamps as a Dirichlet
+                 * wall, so a pure odd-core knot (interior evens see
+                 * nOdd=4..6) mirrors the wave as a real body instead
+                 * of being wave-invisible (A.15's bare==odd-core
+                 * null). nOdd>=2 — NOT a sum, NOT >=1 — because a
+                 * single odd face must stay transparent: wireless.mjs
+                 * antennas/detectors (lone odd mass cells) radiate
+                 * through their 6 face conduits, and freecavity's
+                 * flat odd-mass plates face the cavity with nOdd=1.
+                 * Summing or >=1 also dilates every knot +1 cell
+                 * (changed the core shadow 0.45->1.10 forward). */
+                int nOdd=0;
                 if(qVacWave)for(int fc=0;fc<6;fc++){
                     const int8_t *fv=QChannelVec[fc];
                     int fx=x+fv[0],fy=y+fv[1],fz=z+fv[2];
                     if(fx<0||fx>=QWidth||fy<0||fy>=QHeight
                        ||fz<0||fz>=QDepth)continue;
-                    om+=grid_current[(fz*QHeight+fy)*QWidth+fx].mass;
+                    if(grid_current[(fz*QHeight+fy)*QWidth+fx].mass
+                       >=(uint32_t)qVacWave)nOdd++;
                 }
-                if(qVacWave&&om>=(uint32_t)qVacWave){
+                if(qVacWave&&(o->mass>=(uint32_t)qVacWave||nOdd>=2)){
                     for(int a=0;a<3;a++){
                         grid_next[si].fluxV[a]=0;
                         grid_next[si].flux[a]=0;}
@@ -7249,6 +7353,13 @@ int moore26_desc_apply_frame(int x,int y,int z){
 int moore26_odd_frame_get(int x,int y,int z){
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return 0;
     return grid_current[(z*QHeight+y)*QWidth+x].oddFrame;}
+void moore26_odd_frame_set(int x,int y,int z,int v){
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return;
+    if(v<0||v>47)return;
+    uint32_t si=(z*QHeight+y)*QWidth+x;
+    grid_current[si].oddFrame=(uint8_t)v;
+    grid_next[si].oddFrame=(uint8_t)v;}
+void moore26_spin_couple_set(int v){qSpinCouple=v<0?0:v>24?24:v;}
 void moore26_rail_gate_set(int v){qRailGate=v;}
 void moore26_wear_decay_set(int v){qWearDecay=v<0?0:v>16?16:v;}
 int moore26_localtime_get(int x,int y,int z){

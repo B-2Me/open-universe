@@ -60,7 +60,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 
 | Observational domain | What observations require | moore26 measured reality (post-e9e11f6) | Status |
 |---|---|---|---|
-| **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); free-space signed Coulomb now exists (`elec` field, screened 1/r, sign-separated Rutherford deflection) but is retarded-Jacobi/Yukawa with a self-wake artifact, not the macro 1/r^2 law; wave/particle carriers live in *two disjoint registers* with different speeds (`~0.71` vs `sqrt2` cells/tick) | **Substantially narrowed** |
+| **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); free-space signed Coulomb verified to the unscreened `1/r^2` law + Newton-III + Rutherford, but the retarded-Jacobi self-wake still runs away on any moving charge; wave/particle carriers live in *two disjoint registers* with different speeds (`~0.71` vs `sqrt2` cells/tick) | **Substantially narrowed** |
 | **Quantum vacuum (Casimir)** `[M]` | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
 | **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). **Gaps:** the packet-sector elastic differential stays a pure forward delta (angular structure lives only in the wave sector) | **Packet flight + wave-sector form factor closed (odd-sublattice cores included)** |
 | **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[32]` + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure (`nb <= 2`). **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[32]` is `{Z,X}`-closed (no `Y` block), hits a hard 6-tag byte cliff at `nb = 5`, and runs vertex-side algebra rather than emerging from bare winding | **Split: double-cover & DH corridor work; bare NodeState[N] stays LHV (S <= 2)** |
@@ -83,15 +83,15 @@ are simple dial fixes:
 1. **Wave-particle split (`flux/fluxV` vs. `packet[]`)**: moore26
    now has textbook wave optics *and* lossless discrete quanta,
    but in **two separate register layers** moving at different
-   speeds (`0.681` vs. `sqrt2` cells/tick) with odd-cell mass
-   invisible to waves. Nature's photon is one carrier that both
-   interferes and clicks.
+   speeds (`0.681` vs. `sqrt2` cells/tick). Nature's photon is
+   one carrier that both interferes and clicks.
 2. **Scalar vs. gauge/vector EM**: `qVacWave` propagates three
    independent scalar components — enough for wireless Faraday
    induction and Snell's law, plus a signed `elec` field that
-   sources screened statics + sign-separated Rutherford deflection —
-   but still no transverse Maxwell polarization or the macro
-   `1/r^2` static law (elec is retarded-Jacobi/Yukawa).
+   sources a verified unscreened `1/r^2` static law + Newton-III
+   + sign-separated Rutherford deflection — but still no
+   transverse Maxwell polarization, and the retarded-Jacobi
+   self-wake still runs away on any moving charge.
 3. **Factorized per-site storage (`NodeState[N]`)**: bare
    registers cannot break `S <= 2` without signaling or
    conditioning; reaching `S = 2.8281` required a side-channel
@@ -118,11 +118,14 @@ moving-composite integrity at nuclear speeds (`v ~ 0.3-0.7c` —
 kicked R=3 wound ball sprays ~80 cells, single carrier sheds its
 skeleton by `t=15` unless `qSkeletonShift` full-hands-off); the
 `release=0` fusion defect photon (`n+p -> d+gamma` needs an intact
-moving target first); the unscreened 1/r^2 Coulomb limit + mobile-charge
-dynamics (`elec` landed — screened statics + Rutherford verified,
-but retarded-Jacobi self-wake runs away on any moving charge);
-spin-to-energy feedback (`desc[32]` `{Z,X}`-only, zero lattice
-force — the Delta-N / rho-pi gap).
+moving target first); mobile-charge dynamics (`elec` landed —
+unscreened 1/r^2 + Newton-III + Rutherford verified — but the
+retarded-Jacobi self-wake still runs away on any moving charge);
+spin-to-energy feedback — first cut landed (`qSpinCpl` oddFrame
+hyperfine force + defect channel, spin-dimer.mjs section below);
+remaining: a net E_rest splitting needs the shed routed into a
+truly escaping packet, and `desc[32]` stays `{Z,X}`-only with a
+6-tag byte cliff.
 
 
 ## mass-audit — the m_inert != E_rest spectrum, measured (weigh/defect/radial)
@@ -1368,15 +1371,15 @@ winding=64 halo r<=4 (n=sqrt2 dielectric).
 - **Boundary condition — SUPERSEDED by the odd-sublattice
   coupling cut**: a core painted on odd cells ONLY used to be
   wave-invisible (bare==odd-core — Phase 1d's Laplacian reads
-  even cells only). Phase 1d now sums each even cell's 6
-  face-adjacent odd neighbors' mass into its Dirichlet check
-  (~5 lines, strictly local), and `wave-optics --arm=knot
-  --tgt=odd` now scatters IDENTICALLY to the both-parity core
-  (bit-identical I(theta) — the wall clamps either way):
-  forward excess 1.10, ring dip 0.73-0.86 at 23-68deg, bright
-  ring 1.17-1.20 at 83-113deg. A pure odd-sublattice composite
-  has a real wave-sector form factor; the halo is no longer its
-  only wave coupling.
+  even cells only). Phase 1d now clamps an even cell BRIDGED by
+  odd matter (>=2 face-adjacent odd neighbors each with
+  mass>=qVacWave — nOdd>=2, not a sum: the first sum-based cut
+  dilated every knot +1 cell and muted wireless antennas +
+  freecavity plate faces, all restored). `--tgt=odd` now
+  scatters like the both-parity core (ratio band 0.86-1.10 vs
+  flat 1.00 pre-patch) — a pure odd-sublattice composite has a
+  real wave-sector form factor; the halo is no longer its only
+  wave coupling.
 
 ## ball — moving-composite survival probe (mass-audit --arm=ball)
 
@@ -1719,12 +1722,17 @@ clamp +-1e9, `g_elecMean = openbox ? 0 : eSum/QSites`):
 - **ruth intact band + camera fix**: rax/ray only updated during
   the ramp, so the coasting ctrl flew out of the frozen census
   sphere — the "0 dissolves en route" was a tracking artifact.
-  With per-tick tracking: qp=0 keeps m~15000/17408 through t=120
-  and PARKS at the target's winding halo (tgtW~20000 — the mass
-  medium, not the elec field, dominates the stopping). Sign
-  separation survives: +1 sheds to m=2824 and exits -y/+x, -1
-  quasi-captures (m~11000 parked at the target sphere edge,
-  tgtM~4000-5000).
+  With per-tick tracking: qp=0 keeps m~15000/17408 through t=120.
+  CORRECTION on the stopping mechanism: there is no target
+  winding halo — the target is charge-only (no mass, no winding),
+  so `tgtW~20000`/`tgtM~4000` read by the r<=6 census sphere are
+  the BALL's OWN co-migrating skeleton crossing it at closest
+  approach (b=4.24 < 6). And the qp=0 crawl isn't a medium —
+  the ramp loop `momentum_at_set(...,3,PD)` rewrites every merged
+  cell's momentum to PD each tick, halving p/E_rest per merge
+  (v ~0.14 -> 0.04/tick). Sign separation survives: +1 sheds to
+  m=2824 and exits -y/+x, -1 quasi-captures (m~11000 parked at
+  the target sphere edge).
 
 ## 15-dial unified audit (+vac_flight) & drip-free sigma(b)
 
@@ -1750,3 +1758,67 @@ clamp +-1e9, `g_elecMean = openbox ? 0 : eSum/QSites`):
   drp/lte counts (1-3 of 6 worst case vs the old floor) are real
   early-deflection/armed-decay events near the target, not vacuum
   tax.
+
+## spin-dimer — oddFrame hyperfine force + defect channel (qSpinCpl)
+
+First spin-to-energy feedback cut (the last open native-window
+item). `bondPar` was rejected up front — antiparallel bondPar is
+matter+antimatter (contact annihilation owns it), so the Delta-N /
+rho-pi register has to be `oddFrame` (the 2O double-cover path
+record). Three pieces, all behind a new default-off dial
+`qSpinCpl` (moore26_spin_cpl_set):
+
+- **M26DOT[48] alignment table** built in build_frames: for any
+  relative frame dF = fA^-1*fB (Cayley+inverse tables), M26DOT[dF]
+  = round(4*w(dF)) in {-4..+4} — +4 parallel same-sheet, 0
+  orthogonal pi-rotation, -4 antiparallel conjugate-sheet. Exact
+  rigid-translation invariance falls out for free: hopping both
+  cells along the same edge conjugates dF, and w is a class
+  function on SU(2).
+- **Hyperfine force** (Phase 1c, odd-cell loop): for each pair of
+  massive odd cells sharing a committed conduit (d=0..5 face
+  geometry, ni2>si dedup), k = (min(mA,mB)*dot)>>qSpinCpl is
+  deposited on the bond axis's 4 AXP transport pairs — dot<0
+  pulls the pair together, dot>0 pushes apart; the defect shed
+  journals as ev86 (66 stays refusal recoil).
+- **Mass-defect channel**: antiparallel pairs shed capped winding
+  (|k|, <=64 per channel lane per tick, split symmetric across the
+  bond channel pair) from the shared conduit into heat, down to a
+  dot-lowered groundFloor (GF - 16*|dot|). Parallel and
+  orthogonal pairs refuse — conserved shed-to-heat transfer, not
+  minting.
+
+Harness `script/cascade/spin-dimer.mjs`: two pinned mass=8192 odd
+cells at (13,16,16)/(15,16,16) sharing conduit (14,16,16), face
+lanes w0/w1 = 1024, 32^3, em=1, sc=8 (k=128/pair, 512/tick summed
+over 4 pairs):
+
+| arm | frames (fA,fB) | dot | FA at t<=8 | verdict |
+|-----|----------------|-----|------------|---------|
+| updn | (0,1) | -4 | +512/tick: A->+x, B->-x | attraction |
+| upup | (0,0) | +4 | -512/tick | repulsion |
+| orth | (0,2) | 0 | 0 | null |
+| off  | (0,1) sc=0 | — | 0 | dial-off null |
+
+- **Force law is exact**: FA accumulates +1024 per 2 ticks to
+  +4096 at t=8 (512/tick — the predicted k*4); FA = -FB every
+  tick (Newton-III); orthogonal and dial-off read exactly zero.
+- **It moves real cells**: pinned until |p|~4096 crosses the hop
+  gate at t~10 — updn hopped TOWARD the conduit (14,15,16)/
+  (14,17,16), upup AWAY (12,15,16)/(17,18,16). Sign-correct
+  displacement, then the 2-cell dimer de-bonds and disperses —
+  bound-state retention needs a composite-scale test.
+- **Defect channel fires**: updn conduit lanes drain 1024->448
+  (the dot-lowered floor; symmetric w0=w1 throughout) at ~64/lane/
+  tick into a heat lump ~510-620 that then evaporates — the
+  radiated register. off/orth heat stays <=5.
+- **Honest gaps**: baseline winding drain already runs in every
+  arm (~65/tick to radiation), so shed->heat retains E_rest
+  LOCALLY (updn dimer+conduit ends ~17145 vs off ~16661 at t=40 —
+  heavier, not lighter): the heat lump escapes too slowly for the
+  splitting to beat the baseline drain. A real Delta-N mass gap
+  needs the shed routed into a packet that LEAVES (or baseline
+  drain gated by dot). well reads 0 throughout (no sustained
+  source). And the earlier mA/mB=0 mystery was a harness bug —
+  site reads don't follow hops; full-grid census shows the cells
+  hopped, not died.
