@@ -21,7 +21,7 @@
 //   cavity     mini-volcasimir S_in/S_out mode suppression (L=8)
 //   plate      bare load plate survival under bath + press read
 //   anchor     bare odd mass anchor survival (gravity fixture)
-//   conveyor   odd mass + pair-3 momentum + desc[32] tag integrity
+//   conveyor   odd mass + pair-3 momentum + desc tag integrity
 import { loadM26, initM26, nodeOff, ev } from '../lib/m26.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 const q = await loadM26();
@@ -372,18 +372,19 @@ if (SCEN === 'sheet') {
   say(`  VERDICT: baseline P1 f7/armed + P2 f6/decline(ev50,heat+${NU}). Collision = P2 admitted, sheet corrupted, or decline mirrored to ch7 reflection instead of ev52`);
 }
 
-/* ============ conveyor — desc[32] carrier integrity ============ */
+/* ============ conveyor — desc[] carrier integrity ============ */
 if (SCEN === 'conveyor') {
   const A0 = [14, 15, 16];   // odd: 14+15+16=45
   const M0 = 60, P0 = 500;
-  const tag = new Uint8Array(32); for (let i = 0; i < 32; i++) tag[i] = (i * 7 + 13) & 255;
+  const DB = q._moore26_desc_size();
+  const tag = new Uint8Array(DB); for (let i = 0; i < DB; i++) tag[i] = (i * 7 + 13) & 255;
   q._moore26_vac_rate_set(0);
   q._moore26_momentum_set(255);
   q._moore26_mass_set(...A0, M0);
-  for (let i = 0; i < 32; i++) q._moore26_desc_set(...A0, i, tag[i]);
+  for (let i = 0; i < DB; i++) q._moore26_desc_set(...A0, i, tag[i]);
   q._moore26_momentum_at_set(...A0, 3, -P0);
   if (PRESET_ON) applyUnifiedPreset();
-  const dget = (x, y, z) => { const b = new Uint8Array(32); for (let i = 0; i < 32; i++) b[i] = q._moore26_desc_get(x, y, z, i); return b; };
+  const dget = (x, y, z) => { const b = new Uint8Array(DB); for (let i = 0; i < DB; i++) b[i] = q._moore26_desc_get(x, y, z, i); return b; };
   let found = null;
   for (let t = 1; t <= T; t++) {
     q._moore26_tick();
@@ -399,8 +400,8 @@ if (SCEN === 'conveyor') {
   let diff = -1;
   if (found) {
     const b = dget(...found); diff = 0;
-    for (let i = 0; i < 32; i++) if (b[i] !== tag[i]) diff++;
+    for (let i = 0; i < DB; i++) if (b[i] !== tag[i]) diff++;
   }
-  say(`  carrier: ${found ? `at ${found} mass=${mass}` : 'LOST'}  desc tag: ${diff < 0 ? 'n/a' : diff === 0 ? 'INTACT (32/32)' : `${diff}/32 bytes diverged`}`);
+  say(`  carrier: ${found ? `at ${found} mass=${mass}` : 'LOST'}  desc tag: ${diff < 0 ? 'n/a' : diff === 0 ? `INTACT (${DB}/${DB})` : `${diff}/${DB} bytes diverged`}`);
   say(`  VERDICT: baseline carries tag intact ~10 hops; preset collision = tag corrupted/carrier decayed or dragged`);
 }

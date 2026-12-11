@@ -40,7 +40,7 @@ what the observed phenomenology requires of any adequate
 description (not a claim about nature's internal ontology):
 
 Reassessed post-`e9e11f6` (the original 8-row list predated
-frame-rw, desc[32]/path-bell/desc-eraser, mass-audit/qEnergyMass,
+frame-rw, desc[]/path-bell/desc-eraser, mass-audit/qEnergyMass,
 eos-wall, vacspec-power, spectro-xsec, volcasimir/freecavity,
 qVacWave, qVacFlight, wave-optics, and wireless).
 
@@ -65,7 +65,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 | **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); free-space signed Coulomb verified to the unscreened `1/r^2` law + Newton-III + Rutherford, but the retarded-Jacobi self-wake still runs away on any moving charge; wave/particle carriers live in *two disjoint registers* with different speeds (`~0.71` vs `sqrt2` cells/tick) | **Substantially narrowed** |
 | **Quantum vacuum (Casimir)** `[M]` | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
 | **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). **Gaps:** the packet-sector elastic differential stays a pure forward delta (angular structure lives only in the wave sector) | **Packet flight + wave-sector form factor closed (odd-sublattice cores included)** |
-| **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[32]` + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure (`nb <= 2`). **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[32]` is `{Z,X}`-closed (no `Y` block), hits a hard 6-tag byte cliff at `nb = 5`, and runs vertex-side algebra rather than emerging from bare winding | **Split: double-cover & DH corridor work; bare NodeState[N] stays LHV (S <= 2)** |
+| **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[]` (`M26_DESC_BYTES = 256`) + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure through `nb = 10`. The widened format is `{X,Y,Z}`-closed: `desc_apply_frame` is total on `2O` — an `xy+yz` edge path reaches the same CHSH setting (`S = 2.8281`, `--arm=xyp`) that leaked `-1` under the old `{Z,X}` layout. `qDescForce` makes the payload interaction-active: the local `C_AB = <sigma_A . sigma_B>` contraction feeds `qSpinCouple`, giving `dot = +4` for `|uu> = |T_0>` (repel, `exp0 = 0`), `dot = -4` for `|ud>` (`128 nu` shed), and **`dot = -12` for `|Psi->`** — `3x` attraction, `184 nu` exported, `Etot = 4336` bit-exact. **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[]` still runs vertex-side algebra rather than emerging from bare winding; singlet drain is partial (`184/240` — the conduit decommits at `w < qCommitMin`) | **Split: double-cover, DH corridor & entanglement-active force work; bare NodeState[N] stays LHV (S <= 2)** |
 | **Mass, gravity & equivalence** `[N+M]` | `m_inert = m_grav = E_rest/c^2`, `1/r^2` long-range gravity, binding-energy radiation, Compton `R*M = const` | Under `qEnergyMass=1`, active and passive `m_grav = E_rest` (`1:1`), radiative mass defect works (`wellmax` drops `3760 -> 2362` as packets escape), and the `qSpinCouple` `Delta -> N + gamma` splitting is conserved: an antiparallel-`oddFrame` dimer sheds `128 nu` as transporting photons, `exp0 = 104` vs `0` controls, `Ebox + nuFly + exp0` bit-exact. **Gaps:** zero binding-energy photon during fusion (`release = 0` — collide ledger closed: 0.9c impact radiates nothing directly, annihilation exits via the HEAT channel); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); gravity is short-range Yukawa (`lambda ~ 5-7`) or linear eikonal, not `1/r^2`; knots obey `R ~ M^{1/3}` (density-set, no Compton scaling) | **Partial; 1/r^2 & fusion defect missing** |
 | **Spectra & blackbody thermodynamics** `[N+M]` | Multi-line level cascades, Planck spectrum, Stefan-Boltzmann `P ~ T^4`, sharp absorption lines | `linescheme` delivers multi-ladder cascades and simultaneous 3-4 photon coincidences on one cell; `qVacSpec` yields Wien-like energy-peak migration (`nu^2` mode density + Bose bunching). **Gaps:** radiated power stays `P(h) ~ h^{0.78-1.01}` (no `T^4`), `nu_peakE/h ~ 0.02-0.03` vs. `2.82`, hard `nu <= 255` ceiling, and `spectro-xsec` falsified sharp delta-absorption lines in both ground (`tv <= 512` arrested) and excited states | **Level schemes closed; blackbody ceiling** |
 | **Hadron structure & nuclear EOS** `[N]` | Confined baryons/mesons, string breaking (~1.2 fm, ~0.9 GeV/fm), stiff rising hard-core `P(rho)` | `qConfineVol` gives 3-plane baryon shelter; string breaking lands untuned on light-baryon scales (`r_break = 12` links, `704-960u ~ 1.0-1.35 GeV`); `eos-wall v7` yields a cohesive self-bound drop (`rho ~ 160-260`). **Gaps:** compressed wall pressure is flat-to-declining (`0.565 -> 0.404` across `7x` compression — surface/drive-set, no stiff bulk `P(rho)` branch before parity-shedding attrition `~50%`/leg) | **Confinement strong; bulk EOS ceiling** |
@@ -97,8 +97,10 @@ are simple dial fixes:
 3. **Factorized per-site storage (`NodeState[N]`)**: bare
    registers cannot break `S <= 2` without signaling or
    conditioning; reaching `S = 2.8281` required a side-channel
-   operator payload (`desc[32]`) whose finite byte budget caps
-   coherent depth at 6 tags.
+   operator payload (`desc[]`, now `256 B` with `16` tags / `38`
+   slots) whose finite byte budget still caps coherent depth —
+   the cliff moved from `nb = 5` to beyond `nb = 10`, it did not
+   vanish.
 4. **Synchronous preferred frame & non-rigid matter**: global
    tick foliation, linear hop-budget dilation, and density-wave
    lump erosion rule out true Lorentz boosts and high-gamma
@@ -123,9 +125,84 @@ skeleton by `t=15` unless `qSkeletonShift` full-hands-off); the
 moving target first); mobile-charge dynamics (`elec` landed —
 unscreened 1/r^2 + Newton-III + Rutherford verified — but the
 retarded-Jacobi self-wake still runs away on any moving charge);
-composite-scale bound-state retention under `qSpinCouple` (the
-spin force + exported-gamma splitting is verified — the 2-cell
-dimer just de-bonds at `t~16-24`); `desc[32]` stays `{Z,X}`-only
-with a 6-tag byte cliff.
+composite-scale bound-state retention under `qSpinCouple`/`qDescForce`
+(the spin force + exported-gamma splitting is verified — the 2-cell
+dimer just de-bonds at `t~16-24`); `desc[]` correlation algebra
+still lives in a vertex-side register rather than emerging from
+bare winding.
+
+## Campaign 4 — widened local descriptors & entanglement-active contact
+
+Two-stage upgrade of the `desc[]` operator payload: Stage 1 widened
+the record `32 B -> 256 B` (`#ifndef M26_DESC_BYTES` compile-time
+switch; `NodeState +224 B`) and made `desc_apply_frame` **total on
+`2O`**; Stage 2 added `qDescForce`, a default-off dial that computes
+the `qSpinCouple` pair `dot` from a local Heisenberg contraction of
+the two descriptors instead of `M26DOT`.
+
+**Format** (`script/lib/desc.mjs` = single shared codec; all six
+desc harnesses import it): `b[0..2] = nx,ny,nz`, `b[3] = nt (0..16)`,
+`b[4] = 0x01|(flags<<4)`, `b[8..23]` = 16 u8 tags, then
+`NSLOTS = (BYTES-24)/6 = 38` slots of `int16` Q8.8 amp + `uint32`
+Pauli word (`16 x 2-bit`) in canonical `{X,Y,Z}` order.
+`desc_apply_frame` now conjugates all three blocks per world axis
+(`r = M26ROT[g][ax]`, `src = |r|-1`, `sgn` on the `int16` amp) —
+**zero Y-leaks**, all 12 FCC edges (`xy`, `xz`, `yz`) conjugate
+records cleanly. `moore26_desc_size()` + `moore26_desc_force_set(v)`
+are exported on both build lists.
+
+**Stage 2 — `qDescForce` contraction.** When the dial is on and both
+pair cells carry a nonzero record, `dot` comes from
+`C_AB = <sigma_A . sigma_B>`: per world axis, the shared tags'
+Pauli products are contracted with the exact `X.Y = +iZ` / `Y.X =
+-iZ` phase table (unique tags must be `I/Z`, shared pairs must be
+`{I,Z}x{I,Z}` or matched `XX`/`YY`; `X.Y -> phase+1`, `Y.X ->
+phase+3`; `e = (ph&1) ? 0 : ((ph&2) ? -1 : +1)`), summed in Q16.16
+and rounded at 4x (`sshift64(s4 +- 32768, 16)`). Virtual frame
+alignment via `M26ROT[f][ax]` keeps the contraction exactly
+rigid-translation invariant.
+
+**Measured** (`spin-dimer --mode=desc`, Meissner-locked `w0/gf =
+120`, `mass = 2048`, `welltune(28,3)`, `sc = 10`, `vf = 1`,
+`openbox`, `attract`):
+
+| state | `C_AB` | `dot` | `FA` (force) | export | verdict |
+|---|---|---|---|---|---|
+| `\|uu>` product | `+1` | `+4` | `-256` (repel) | `exp0 = 0` | = triplet |
+| `\|T_0>` | `+1` | `+4` | `-256` (repel) | `exp0 = 0` | anti-aligned Z indistinguishable |
+| `\|ud>` product | `-1` | `-4` | `+256` (attract) | `128 nu` shed, `exp0 = 104` | delta -> N + gamma |
+| **`\|Psi->` singlet** | `-3` | `-12` | **`+96/tick` = 3x** | `24/tick`, `exp0 = 184` | deepest defect |
+| `trans` (`fA = fB`) | — | `+4` | = `\|uu>` | `0` | rigid-translation invariant |
+| `rotflip` (`fA = 6`) | — | `+4` | repel | `0` | `\|Psi-> -> \|T_0>` flip verified |
+| `off` (dial off) | — | `+4` (`M26DOT`) | repel | `0` | fallback intact |
+
+`Etot = 4336` bit-exact on every arm. Honest caveat: the singlet
+shed stops at `184/240` because the conduit decommits at
+`w < qCommitMin = 32` — a partial drain by construction, the 3x
+force ratio is the clean readout.
+
+**Format verification:**
+
+- `path-bell` canon `S = 2.8281` unchanged under the new codec;
+  `--arm=b1k` reproduces its documented `B0`-equivalent `S = 1.4141`.
+- `path-bell --arm=xyp` (new): an `xy`-edge then `yz`-edge hop
+  accumulates `g32` — `Z -> -X`, `X -> -Y`. Under the old `{Z,X}`
+  format this conjugation **Y-leaked** (`-1`); under `{X,Y,Z}` it
+  returns the exact `B1` setting (`E = +-0.7070`,
+  **`S = 2.8281`**). `--arm=mix` (`xy -> xz`, `Z -> Y`) reads the
+  empty `Y` block and gives `E = 0.0000` — expected, not a leak.
+- `desc-eraser`: the `nb = 5` irreversibility cliff is gone —
+  `S = 2.71/2.73/2.67/2.66` at `nb = 2/5/6/8`, and `2.57/2.59` at
+  `nb = 9/10` under `--env0=1` (bath floor `~1.4`). Evicted norm
+  still banks to `desc_heat` at `nb >= 8` (`evictions ~ 5e3`) —
+  graceful degradation, not a cliff. (`nb >= 9` at the default
+  `env0 = 3` no-meets: `turn-hop >= 13` puts B's turnaround at
+  `y = 29`, inside the `openbox = 3` absorbing rim — a pre-existing
+  conveyor/wall limit, not descriptor loss.)
+- `unified-audit --scenario=conveyor`: tag `INTACT (256/256)`.
+- `desc-age --arm=exit`: zero tag leakage/epoch, `S_analytic =
+  2.828`, `evictions = 0` — no regression.
+- `dedx --vf=1` / `xsec --vf=1` unaffected (`qDescForce = 0`
+  default; `desc[]` is inert to non-desc physics).
 
 

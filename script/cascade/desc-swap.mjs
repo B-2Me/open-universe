@@ -1,4 +1,4 @@
-/* desc-swap — heralded entanglement swap on live moore26 desc[32].
+/* desc-swap — heralded entanglement swap on live moore26 desc[].
  *
  * Setup 2 of the DH corridor (see desc-bell.mjs): two |Phi+> pairs
  * minted on separate lanes; inner partners B,C meet edge-adjacent
@@ -30,57 +30,14 @@
  *      [--probe=codec] [--dbg=1]
  */
 import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
+import * as D from '../lib/desc.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 let rs = (+arg('seed', 2025)) >>> 0 || 1;
 const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
 
-// ---------- desc[32] codec (shared with desc-bell) ----------
-const P2B = { I: 0, X: 1, Y: 2, Z: 3 }, B2P = ['I', 'X', 'Y', 'Z'];
-const HEAT = { v: 0 }, EVICT = { n: 0 }, IMWARN = { n: 0 };
-function packDesc(d, flags = 1) {
-  const b = new Uint8Array(32);
-  const terms = [];
-  for (const t of d.Z) terms.push({ ...t, op: 'Z' });
-  for (const t of d.X) terms.push({ ...t, op: 'X' });
-  const dict = [];
-  for (const t of [...terms].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)))
-    for (const tag of t.w.keys()) if (!dict.includes(tag)) dict.push(tag);
-  const useDict = dict.slice(0, 6), over = new Set(dict.slice(6));
-  let slots = terms.filter(t => {
-    for (const tag of t.w.keys()) if (over.has(tag)) { HEAT.v += t.a * t.a; EVICT.n++; return false; }
-    return true;
-  });
-  if (slots.length > 8) {
-    const keep = new Set([...slots].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)).slice(0, 8));
-    slots = slots.filter(t => { if (!keep.has(t)) { HEAT.v += t.a * t.a; EVICT.n++; return false; } return true; });
-  }
-  const nzs = slots.filter(t => t.op === 'Z').length, nxs = slots.length - nzs;
-  b[0] = nzs | (nxs << 4); b[1] = useDict.length | (flags << 4);
-  useDict.forEach((t, i) => b[2 + i] = t);
-  slots.forEach((t, i) => {
-    let w = 0;
-    for (const [tag, p] of t.w) w |= P2B[p] << (2 * useDict.indexOf(tag));
-    const ri = Math.max(-2048, Math.min(2047, Math.trunc(t.a * 256)));
-    HEAT.v += t.a * t.a - (ri / 256) * (ri / 256);
-    const am = ri & 0xFFF, o = 8 + i * 3;
-    b[o] = am & 0xFF; b[o + 1] = ((am >> 8) & 0xF) | ((w & 0xF) << 4); b[o + 2] = (w >> 4) & 0xFF;
-  });
-  return b;
-}
-function unpackDesc(b) {
-  const nz = b[0] & 15, nx = b[0] >> 4, nt = b[1] & 15, flags = b[1] >> 4;
-  const tags = [...b.slice(2, 2 + nt)], terms = [];
-  for (let i = 0; i < nz + nx; i++) {
-    const o = 8 + i * 3;
-    let am = b[o] | ((b[o + 1] & 0xF) << 8); if (am & 0x800) am -= 0x1000;
-    const w = ((b[o + 1] >> 4) | (b[o + 2] << 4)) & 0xFFF, wm = new Map();
-    for (let k = 0; k < 6; k++) { const p = (w >> (2 * k)) & 3; if (p) wm.set(tags[k], B2P[p]); }
-    terms.push({ a: am / 256, w: wm });
-  }
-  return { tags, Z: terms.slice(0, nz), X: terms.slice(nz), flags };
-}
 
 // ---------- Pauli-word algebra (from bell-v5-dh-probes) ----------
+const IMWARN = { n: 0 };   // imaginary terms discarded by toR
 const PM = { 'X,Y': ['Z', [0, 1]], 'Y,X': ['Z', [0, -1]], 'Y,Z': ['X', [0, 1]], 'Z,Y': ['X', [0, -1]], 'Z,X': ['Y', [0, 1]], 'X,Z': ['Y', [0, -1]] };
 const cmul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]];
 function wmul(w1, w2) {
@@ -113,10 +70,11 @@ const omul = (o1, o2) => {
 const oeval = o => { let s = 0; for (const t of o) {
   let z = true; for (const p of t.w.values()) if (p !== 'Z') { z = false; break; }
   if (z) s += t.c[0]; } return s; };
-const toC = d => ({ Z: d.Z.map(t => ({ c: [t.a, 0], w: t.w })), X: d.X.map(t => ({ c: [t.a, 0], w: t.w })) });
+const toC = d => ({ Z: d.Z.map(t => ({ c: [t.a, 0], w: t.w })), X: d.X.map(t => ({ c: [t.a, 0], w: t.w })), Y: (d.Y || []).map(t => ({ c: [t.a, 0], w: t.w })) });
 const toR = d => ({ Z: d.Z.map(t => { if (Math.abs(t.c[1]) > 1e-9) IMWARN.n++; return { a: t.c[0], w: t.w }; }),
-                    X: d.X.map(t => { if (Math.abs(t.c[1]) > 1e-9) IMWARN.n++; return { a: t.c[0], w: t.w }; }) });
-const imErr = d => { let e = 0; for (const k of ['Z', 'X']) for (const t of d[k]) e = Math.max(e, Math.abs(t.c[1])); return e; };
+                    X: d.X.map(t => { if (Math.abs(t.c[1]) > 1e-9) IMWARN.n++; return { a: t.c[0], w: t.w }; }),
+                    Y: (d.Y || []).map(t => { if (Math.abs(t.c[1]) > 1e-9) IMWARN.n++; return { a: t.c[0], w: t.w }; }) });
+const imErr = d => { let e = 0; for (const k of ['Z', 'X', 'Y']) for (const t of d[k] || []) e = Math.max(e, Math.abs(t.c[1])); return e; };
 const RY2 = (I, th) => { const c = Math.cos(th), s = Math.sin(th);
   const Zp = canonC(oadd(oscale(I.Z, c), oscale(I.X, s)));
   const Xp = canonC(oadd(oscale(I.X, c), oscale(I.Z, -s)));
@@ -146,8 +104,11 @@ const OFF = nodeOff(q);
 const N = 32, M0 = 400, P0 = 500;
 const idx = (x, y, z) => x + y * N + z * N * N, nb = q._moore26_node_size();
 const U16 = () => new Uint16Array(q.wasmMemory.buffer);
-const dget = (x, y, z) => { const b = new Uint8Array(32); for (let i = 0; i < 32; i++) b[i] = q._moore26_desc_get(x, y, z, i); return b; };
-const dset = (x, y, z, b) => { for (let i = 0; i < 32; i++) q._moore26_desc_set(x, y, z, i, b[i]); };
+const DB = D.descBytes(q);
+const packDesc = (d, flags = 1) => D.packDesc(d, DB, flags);
+const unpackDesc = D.unpackDesc;
+const dget = (x, y, z) => D.dget(q, x, y, z);
+const dset = (x, y, z, b) => D.dset(q, x, y, z, b);
 
 const A0 = [14, 15, 16], B0 = [15, 16, 16];            // pair1 lane(-1,16)
 const C0 = [24, 27, 16], D0 = [25, 28, 16];            // pair2 lane(-3,16)
@@ -189,7 +150,9 @@ function trial(thAdeg, thDdeg) {
   initM26(q, N, N, N);
   q._moore26_vac_rate_set(0);
   q._moore26_momentum_set(255);
-  q._moore26_openbox_set(3);
+  q._moore26_openbox_set(+arg('openbox', 1));  // D marches +P0 from (25,28,16):
+  // odd-mass exits on the shell — openbox=3 absorbs it at y=29 before
+  // the DD0 bench; openbox=1 leaves room through (27,30).
   q._moore26_wearsplit_set(1);
   q._moore26_transpar_set(0);
   const p1 = mintPair(), p2 = mintPair();
@@ -310,7 +273,7 @@ if (arg('probe', '') === 'codec') {
   CNOT(Bc, C); HAD(Bc); CNOT(Bc, H2); CNOT(C, H1);
   const h = packDesc(toR({ Z: H1.Z.concat(H2.Z), X: [] }));
   const u = unpackDesc(h);
-  console.log('herald packed nZ=' + (h[0] & 15) + ' nTags=' + (h[1] & 15),
+  console.log('herald packed nZ=' + h[2] + ' nTags=' + h[3],
     [...h].map(v => v.toString(16).padStart(2, '0')).join(''));
   console.log('herald Z terms:', u.Z.map(t => ({ a: t.a, tags: [...t.w.keys()] })));
   process.exit(0);
@@ -318,7 +281,7 @@ if (arg('probe', '') === 'codec') {
 
 const TRIALS = +arg('trials', 20), BSM = +arg('bsm', 1);
 const SETTINGS = [[0, 45], [0, 135], [90, 45], [90, 135]];
-console.log(`=== desc-swap: heralded swap on desc[32], bsm=${BSM}, trials=${TRIALS} ===`);
+console.log(`=== desc-swap: heralded swap on desc[${DB}], bsm=${BSM}, trials=${TRIALS} ===`);
 const cells = {}, secCells = { '1,1': {}, '1,-1': {}, '-1,1': {}, '-1,-1': {} };
 // single-shot click cells: [setting][sector] -> sum(oa*od), count
 const ssCells = {}, ssCnt = {};
@@ -366,4 +329,4 @@ if (BSM) {
     console.log(`  sector(${k}) S_cond = ${S.toFixed(4)}  (single-shot, n=${n} clicks)`);
   }
 }
-console.log(`met=${stats.met} clean=${stats.clean} collided=${stats.collided} negClean=${stats.negClean} negCollis=${stats.negCollis} drops=${JSON.stringify(stats.drop)} collisions=${stats.collis} imWarn=${stats.imWarn} heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
+console.log(`met=${stats.met} clean=${stats.clean} collided=${stats.collided} negClean=${stats.negClean} negCollis=${stats.negCollis} drops=${JSON.stringify(stats.drop)} collisions=${stats.collis} imWarn=${stats.imWarn} heat=${D.HEAT.v.toExponential(2)} evictions=${D.EVICT.n}`);

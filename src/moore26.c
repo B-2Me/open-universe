@@ -67,13 +67,23 @@ static int8_t QChannelVec[26][3] = {
  * member — the artificial 1.7:1 self-polarizing runaway. */
 #define PAR_SIGN(n_,c_) ((n_)->winding[(c_)&~1]>(n_)->winding[(c_)|1]?1:(n_)->winding[(c_)&~1]<(n_)->winding[(c_)|1]?-1:0)
 #define PAR_MERGE(n_,c_,p_) do{int32_t acc_=(int32_t)(n_)->packetPar[c_]+(p_);(n_)->packetPar[c_]=(int8_t)(acc_>127?127:acc_<-127?-127:acc_);}while(0)
+/* descriptor record size — {X,Y,Z} Pauli-word blocks:
+ * 8B header (nx,ny,nz,nt counts + v1/flags byte + pad) + 16B tag
+ * dictionary + NSLOTS*6B terms (int16 Q8.8 amp LE + uint32 word
+ * LE = 16 tag slots x 2-bit Pauli). Default 256B (38 slots) — the
+ * 3-block eraser algebra reaches ~23 first-order terms by nb=10;
+ * native 256^3 builds may pass -DM26_DESC_BYTES=128 (17 slots). */
+#ifndef M26_DESC_BYTES
+#define M26_DESC_BYTES 256
+#endif
+#define M26_NSLOTS ((M26_DESC_BYTES-24)/6)
 /* descriptor + frame lifecycle — a cell whose mass reached zero is
  * no longer a record: the boundary-carried payload and the 2O
  * frame wipe with it, on every mass-zeroing path (annihilation,
  * decay, handoff vacancy). Dead bytes on an empty cell are fossil
  * debris — desc-age's stale-herald corruption, in miniature. */
 #define DESC_WIPE(n_) do{if(!(n_)->mass){ \
-    memset((n_)->desc,0,32);(n_)->oddFrame=0;}}while(0)
+    memset((n_)->desc,0,M26_DESC_BYTES);(n_)->oddFrame=0;}}while(0)
 /* count a transaction-work item on a node (saturates — the meter
  * only needs ~32 of dynamic range, 255 is headroom, not overflow) */
 #define TXN_WORK(n_) do{if((n_)->txnWork<255)(n_)->txnWork++;}while(0)
@@ -360,16 +370,20 @@ typedef struct {
     uint8_t  incipFrame[12];   /* the standing offer's frozen 2O frame —
      * packetFrame copied at arming; the sheet the merge gate
      * compares arriving packets against. */
-    uint8_t  desc[32];         /* descriptor payload — the boundary-
+    uint8_t  desc[M26_DESC_BYTES]; /* descriptor payload — the boundary-
      * carried record. Dead-by-construction storage: nothing reads it
-     * except the complete-handoff copy, so it is inert under EVERY
+     * except the complete-handoff copy and the qDescForce contraction,
+     * so it is inert under EVERY
      * toggle suite (unlike the nominally-dead registers, whose
      * liveness is suite-dependent). Deliberately absent from
      * node_live: a quiescent chunk holding only a descriptor still
      * freezes — desc needs the same >=1-chunk quiet margin as any
      * dead register. Relocates whole on k==mass handoffs, same rule
-     * as bondPar; torn hops keep it at the majority site. 32B fits a
-     * K=2 non-commuting triple with headroom for K=4 bath work. */
+     * as bondPar; torn hops keep it at the majority site. Layout:
+     * b[0..2]=nx,ny,nz b[3]=nt b[4]=v1|flags b[5..7]=pad
+     * b[8..23]=dict[16] u8 tags, b[24..]=NSLOTS 6B slots
+     * (int16 Q8.8 amp | uint32 word, 16x2b Pauli, pos=dict slot),
+     * blocks ordered X,Y,Z. */
     uint8_t  oddFrame;         /* 2O path-sheet register for ODD
      * carriers (0..47): right-multiplied by M26GAUGE on each
      * complete edge handoff — the same non-abelian "how you got
@@ -456,6 +470,18 @@ static int qSpinCouple=0;/* 0=off. Else massive odd pairs sharing a
  * pair sheds capped winding from the shared conduit into heat,
  * down to a dot-lowered floor — under qEnergyMass the bound state
  * loses real E_rest = the emitted quantum (Delta->N+gamma). */
+static int qDescForce=0; /* 0=off. Else the qSpinCouple pair loop
+ * takes dot from the local Heisenberg contraction
+ * C_AB=<X_A X_B + Y_A Y_B + Z_A Z_B> when BOTH cells carry desc
+ * terms (nx+ny+nz>0), instead of M26DOT[dF]. Virtual frame
+ * alignment: world axis ax reads internal block
+ * |M26ROT[f][ax]|-1 per cell — R(F_A)R(F_B)^T is invariant under
+ * common right-multiplication, so the contraction is rigid-
+ * translation invariant and oddFrame is never consumed. dot is
+ * rounded to the M26DOT scale (4x correlation): product |up up>
+ * gives +4, |up dn> -4, the |Psi-> singlet -12 (3x attraction +
+ * the deepest gamma shed); cells without a record still read
+ * M26DOT. Requires qSpinCouple on. */
 static int qWellPush=0;  /* 0=off. Else committed mass reads the well
  * gradient it sits in: momentum[e] += (mass*slope_e)>>qWellPush per
  * tick. The field permeates structure (shielding expt), so this is a
@@ -487,6 +513,75 @@ static inline int32_t sshift32(int32_t v,int sh){
 static inline int32_t sshift64(int64_t v,int sh){
     int64_t r=v>=0?(v>>sh):-((-v)>>sh);
     return r>INT32_MAX?INT32_MAX:r<INT32_MIN?INT32_MIN:(int32_t)r;
+}
+/* Heisenberg contraction of two descriptors in a common world
+ * frame: C_AB = <X_A X_B + Y_A Y_B + Z_A Z_B> evaluated as the
+ * Pauli-word expectation on |0..0> per shared birth tag:
+ *   unique tag on one side must carry I(00)/Z(11) else e=0;
+ *   shared (pa,pb): {I,Z}x{I,Z} or X.X/Y.Y -> phase+=0,
+ *   X.Y -> +i (phase+=1), Y.X -> -i (phase+=3),
+ *   {I,Z}x{X,Y} -> e=0. e=(ph&1)?0:(ph&2?-1:+1).
+ * sum16 accumulates sgnA*sgnB*e*ampA*ampB in Q16.16; the return
+ * rounds 4*C_AB to the nearest integer (half-LSB before sshift64
+ * keeps Q8.8 181^2=32761 -> +4, not +3). Product states land on
+ * +-4 (the M26DOT scale); the singlet reaches -12. oddFrame is
+ * READ, never consumed — virtual alignment only. */
+static int desc_contract(const uint8_t *dA,int fA,
+                         const uint8_t *dB,int fB){
+    if(fA<0||fA>47)fA=0;
+    if(fB<0||fB>47)fB=0;
+    int cntA[3]={dA[0],dA[1],dA[2]},cntB[3]={dB[0],dB[1],dB[2]};
+    int baseA[3]={0,cntA[0],cntA[0]+cntA[1]};
+    int baseB[3]={0,cntB[0],cntB[0]+cntB[1]};
+    int ntA=dA[3]>16?16:dA[3],ntB=dB[3]>16?16:dB[3];
+    /* tag value -> dict slot LUTs */
+    int posA[256],posB[256];
+    for(int t=0;t<256;t++)posA[t]=posB[t]=-1;
+    for(int k=0;k<ntA;k++)posA[dA[8+k]]=k;
+    for(int k=0;k<ntB;k++)posB[dB[8+k]]=k;
+    int64_t sum16=0;
+    for(int ax=0;ax<3;ax++){
+        int rA=M26ROT[fA][ax],rB=M26ROT[fB][ax];
+        int srcA=(rA<0?-rA:rA)-1,sgnA=rA<0?-1:1;
+        int srcB=(rB<0?-rB:rB)-1,sgnB=rB<0?-1:1;
+        for(int i=0;i<cntA[srcA];i++){
+            const uint8_t *sA=dA+24+(baseA[srcA]+i)*6;
+            int32_t aA=(int16_t)(sA[0]|(sA[1]<<8));
+            uint32_t wA=sA[2]|((uint32_t)sA[3]<<8)
+                        |((uint32_t)sA[4]<<16)|((uint32_t)sA[5]<<24);
+            for(int j=0;j<cntB[srcB];j++){
+                const uint8_t *sB=dB+24+(baseB[srcB]+j)*6;
+                int32_t aB=(int16_t)(sB[0]|(sB[1]<<8));
+                uint32_t wB=sB[2]|((uint32_t)sB[3]<<8)
+                            |((uint32_t)sB[4]<<16)|((uint32_t)sB[5]<<24);
+                int ph=0,bad=0;
+                /* A's dict positions — B's Pauli via posB LUT
+                 * (0=I when the tag isn't B's at all). {I,Z} are
+                 * the Z-type codes (0,3); {X,Y} the XY-type (1,2). */
+                for(int k=0;k<ntA;k++){
+                    int t=dA[8+k],pa=(wA>>(2*k))&3;
+                    int pb=posB[t]>=0?(wB>>(2*posB[t]))&3:0;
+                    int za=(pa==0||pa==3),zb=(pb==0||pb==3);
+                    if(za&&zb){/* compat — phase+=0 */}
+                    else if(za!=zb){bad=1;break;}
+                    else if(pa==pb){/* XX or YY -> +0 */}
+                    else ph+=pa==1?1:3;   /* X.Y=+i, Y.X=-i */
+                }
+                /* B-only tags must be I/Z on B */
+                if(!bad)for(int k=0;k<ntB;k++){
+                    int t=dB[8+k];if(posA[t]>=0)continue;
+                    int pb=(wB>>(2*k))&3;
+                    if(pb==1||pb==2){bad=1;break;}
+                }
+                if(bad)continue;
+                int e=(ph&1)?0:((ph&2)?-1:1);
+                if(!e)continue;
+                sum16+=(int64_t)sgnA*sgnB*e*aA*aB;
+            }
+        }
+    }
+    int64_t s4=sum16*4;
+    return (int)sshift64(s4+(s4>=0?32768:-32768),16);
 }
 static inline int32_t eff_dd(const NodeState *n,int e){
     /* held offers weight by ENERGY (incipNu) × parity — a strong
@@ -2119,12 +2214,12 @@ void moore26_tick(void){
                         /* the record dies with the body: desc+frame
                          * wipe in BOTH buffers too (same oscillation
                          * hazard as mass) */
-                        memset(o->desc,0,32);o->oddFrame=0;
-                        memset(((NodeState*)nb)->desc,0,32);
+                        memset(o->desc,0,M26_DESC_BYTES);o->oddFrame=0;
+                        memset(((NodeState*)nb)->desc,0,M26_DESC_BYTES);
                         ((NodeState*)nb)->oddFrame=0;
-                        memset(grid_next[si].desc,0,32);
+                        memset(grid_next[si].desc,0,M26_DESC_BYTES);
                         grid_next[si].oddFrame=0;
-                        memset(grid_next[ni2].desc,0,32);
+                        memset(grid_next[ni2].desc,0,M26_DESC_BYTES);
                         grid_next[ni2].oddFrame=0;
                         jrn(si,ni2,63,(int32_t)a);
                         jrn(ni2,si,63,(int32_t)b);
@@ -2158,7 +2253,14 @@ void moore26_tick(void){
                                   ?cn->winding[2*e2]:cn->winding[2*e2+1];
                         if(mm>mn)mn=mm;}
                     if(mn<(uint32_t)qCommitMin)continue;
-                    int dot=M26DOT[M26CAY[M26INV[o->oddFrame]]
+                    int dot;
+                    if(qDescForce
+                       &&(o->desc[0]|o->desc[1]|o->desc[2])
+                       &&(nb->desc[0]|nb->desc[1]|nb->desc[2]))
+                        dot=desc_contract(o->desc,o->oddFrame,
+                                          nb->desc,nb->oddFrame);
+                    else
+                        dot=M26DOT[M26CAY[M26INV[o->oddFrame]]
                                          [nb->oddFrame]];
                     if(!dot)continue;    /* orthogonal — no force */
                     uint32_t mnm=o->mass<nb->mass?o->mass:nb->mass;
@@ -3769,7 +3871,7 @@ void moore26_tick(void){
                      * destination; only a genuinely vacated origin
                      * drops its copy. */
                     int dz=0;
-                    for(int i2=0;i2<32;i2++)if(o->desc[i2]){dz=1;break;}
+                    for(int i2=0;i2<M26_DESC_BYTES;i2++)if(o->desc[i2]){dz=1;break;}
                     if(dz){
                         memcpy(grid_next[ni].desc,o->desc,sizeof(o->desc));
                         if(!grid_next[si].mass)
@@ -5830,7 +5932,7 @@ void moore26_tick(void){
                  * anchors, load plates, calibration masses) is NOT
                  * a corridor record and survives untouched */
                 int dz=0;
-                for(int i2=0;i2<32;i2++)if(o->desc[i2]){dz=1;break;}
+                for(int i2=0;i2<M26_DESC_BYTES;i2++)if(o->desc[i2]){dz=1;break;}
                 if(dm<qCommitMin&&dz){
                     uint32_t k=o->mass>>qRestDecay;
                     if(!k)k=1;
@@ -7303,65 +7405,67 @@ void moore26_catch_recoil_set(int v){qCatchRecoil=v?1:0;}
  * by design, so waking its chunk would let rescan_live erase it as
  * a dead record — the descriptor needs the same quiescent margin
  * as any dead register. */
+int moore26_desc_size(void){return M26_DESC_BYTES;}
 void moore26_desc_set(int x,int y,int z,int i,int v){
-    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=32)return;
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=M26_DESC_BYTES)return;
     uint32_t si=(z*QHeight+y)*QWidth+x;
     grid_current[si].desc[i]=(uint8_t)v;
     grid_next[si].desc[i]=(uint8_t)v;}
 int moore26_desc_get(int x,int y,int z,int i){
-    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=32)return 0;
+    if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth||i<0||i>=M26_DESC_BYTES)return 0;
     return grid_current[(z*QHeight+y)*QWidth+x].desc[i];}
 /* moore26_desc_apply_frame — the native path-holonomy vertex:
- * conjugate the cell's desc[32] descriptor by its accumulated
- * oddFrame 2O element. The descriptor's {Z,X} term blocks
- * transform as an observable pair under the element's Clifford
- * rotation: newZ = s*old[src(Z)], newX = s'*old[src(X)] where
- * src() is the axis the rotation maps each register onto.
- * Elements sending Z or X to +/-Y return -1 and leave the record
- * untouched (the {Z,X}-closed format carries no Y block — the
- * experiment picks xz-closed paths). On success oddFrame resets
- * to +e: the holonomy is CONSUMED into the descriptor, so a
- * second call is a no-op, not a double-rotation. Returns the
- * applied element index, or -1 on Y-leak. */
+ * conjugate the cell's desc[] descriptor by its accumulated
+ * oddFrame 2O element. The descriptor's {X,Y,Z} term blocks
+ * transform as an observable triple under the element's Clifford
+ * rotation: new[ax] = s*old[src(ax)] where src() is the internal
+ * axis the rotation maps onto world ax, s its sign. Total on 2O —
+ * every element is a signed axis permutation, so all 12 FCC edges
+ * (xy,xz,yz planes) succeed; there is no Y-leak case. On success
+ * oddFrame resets to +e: the holonomy is CONSUMED into the
+ * descriptor, so a second call is a no-op, not a double-rotation.
+ * Returns the applied element index. */
 int moore26_desc_apply_frame(int x,int y,int z){
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return -1;
     uint32_t si=(z*QHeight+y)*QWidth+x;
     NodeState *n=&grid_current[si];
     int g=n->oddFrame;
     if(g<0||g>47)g=0;
-    int iz=M26ROT[g][2],ix=M26ROT[g][0];
-    int az=iz<0?-iz:iz,ax=ix<0?-ix:ix;
-    if(az==2||ax==2)return -1;              /* Y-leak */
-    int srcZ=az==3?0:1,srcX=ax==3?0:1;      /* 0=Z-block,1=X-block */
-    if(srcZ==0&&srcX==1&&iz>0&&ix>0){n->oddFrame=0;
-        grid_next[si].oddFrame=0;return g;} /* identity — consumed */
-    uint8_t terms[8][3];
-    int nz=n->desc[0]&15,nx=n->desc[0]>>4,nt=nz+nx;
-    if(nt>8)nt=8;
-    memcpy(terms,n->desc+8,nt*3);
-    uint8_t out[24];int nz2=0,nx2=0,oi=0;
-    for(int blk=0;blk<2;blk++){
-        int src=blk?srcX:srcZ;
-        int sgn=(blk?ix:iz)<0?-1:1;
-        int cnt=src?nx:nz,base=src?nz:0;
-        if(!blk)nz2=cnt;else nx2=cnt;
-        for(int i=0;i<cnt;i++){
-            memcpy(out+oi,terms[base+i],3);
+    if(M26ROT[g][0]==1&&M26ROT[g][1]==2&&M26ROT[g][2]==3){
+        n->oddFrame=0;grid_next[si].oddFrame=0;
+        return g;}                          /* +-e: identity Clifford */
+    int cnt[3]={n->desc[0],n->desc[1],n->desc[2]};
+    for(int ax=0;ax<3;ax++){               /* corrupt-count clamp */
+        int hi=M26_NSLOTS-(ax?cnt[0]+(ax>1?cnt[1]:0):0);
+        if(cnt[ax]>hi)cnt[ax]=hi;if(cnt[ax]<0)cnt[ax]=0;}
+    int base[3]={0,cnt[0],cnt[0]+cnt[1]};
+    int tot=base[2]+cnt[2];
+    uint8_t in[6*M26_NSLOTS];
+    memcpy(in,n->desc+24,tot*6);
+    uint8_t out[6*M26_NSLOTS];int nc[3]={0,0,0},oi=0;
+    for(int ax=0;ax<3;ax++){
+        int r=M26ROT[g][ax],src=(r<0?-r:r)-1,sgn=r<0?-1:1;
+        nc[ax]=cnt[src];
+        for(int i=0;i<cnt[src];i++){
+            memcpy(out+oi,in+(base[src]+i)*6,6);
             if(sgn<0){
-                int am=out[oi]|((out[oi+1]&0xF)<<8);
-                am=(-am)&0xFFF;
+                int am=(int16_t)(out[oi]|(out[oi+1]<<8));
+                am=-am;
                 out[oi]=(uint8_t)(am&0xFF);
-                out[oi+1]=(uint8_t)((out[oi+1]&0xF0)|((am>>8)&0xF));
+                out[oi+1]=(uint8_t)((am>>8)&0xFF);
             }
-            oi+=3;
+            oi+=6;
         }
     }
-    n->desc[0]=(uint8_t)(nz2|(nx2<<4));
-    memset(n->desc+8,0,24);
-    memcpy(n->desc+8,out,oi);
+    n->desc[0]=(uint8_t)nc[0];n->desc[1]=(uint8_t)nc[1];
+    n->desc[2]=(uint8_t)nc[2];
+    memset(n->desc+24,0,6*M26_NSLOTS);
+    memcpy(n->desc+24,out,oi);
     grid_next[si].desc[0]=n->desc[0];
-    memset(grid_next[si].desc+8,0,24);
-    memcpy(grid_next[si].desc+8,out,oi);
+    grid_next[si].desc[1]=n->desc[1];
+    grid_next[si].desc[2]=n->desc[2];
+    memset(grid_next[si].desc+24,0,6*M26_NSLOTS);
+    memcpy(grid_next[si].desc+24,out,oi);
     n->oddFrame=0;
     grid_next[si].oddFrame=0;
     return g;
@@ -7377,6 +7481,7 @@ void moore26_odd_frame_set(int x,int y,int z,int v){
     grid_current[si].oddFrame=(uint8_t)v;
     grid_next[si].oddFrame=(uint8_t)v;}
 void moore26_spin_couple_set(int v){qSpinCouple=v<0?0:v>24?24:v;}
+void moore26_desc_force_set(int v){qDescForce=v?1:0;}
 void moore26_rail_gate_set(int v){qRailGate=v;}
 void moore26_wear_decay_set(int v){qWearDecay=v<0?0:v>16?16:v;}
 int moore26_localtime_get(int x,int y,int z){

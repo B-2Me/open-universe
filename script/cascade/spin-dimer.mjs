@@ -20,16 +20,53 @@
 //   -1nu/hop wake. Ledger: Ebox + nuFly + export[0] = const; updn
 //   should export ~115-128 of its 128 emitted nu.
 //
+//   --mode=desc arms (qDescForce): dot comes from the desc contraction
+//   C_AB=<X_A X_B+Y_A Y_B+Z_A Z_B> on shared birth tags instead of
+//   M26DOT[dF]. Encodings (u8 tags): product states use DISTINCT tags
+//   (unique-tag X/Y terms contract to 0 on |0>); entangled states share
+//   tag L with amp signs carrying the correlations:
+//     prod-uu |up up>  C=+1  dot=+4 repel   (tA!=tB product)
+//     prod-ud |up dn>  C=-1  dot=-4 attract, 128 nu shed
+//     trip0   |T_0>    C=+1  dot=+4 (ZZ=-1, XX=YY=+1 -> net +1)
+//     singlet |Psi->   C=-3  dot=-12: 3x attract, flr=0, 240 nu shed
+//     trans   rigid translation: uu records, fA=fB=20 -> C invariant
+//     rotflip singlet with fA=6 (pi about z) -> C flips to +1 (T_0)
+//     off     singlet records + qDescForce=0 -> M26DOT[+e]=+4 repel
+//
 //   node script/cascade/spin-dimer.mjs [--sc=10] [--em=1] [--ticks=40]
 //                                     [--mass=2048] [--w0=120] [--gf=120]
+//                                     [--mode=desc]
 import { loadM26, initM26 } from '../lib/m26.mjs';
+import * as D from '../lib/desc.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 const q = await loadM26();
 
 const SC = +arg('sc', 10), EM = +arg('em', 1), T = +arg('ticks', 40);
 const M0 = +arg('mass', 2048), W0 = +arg('w0', 120), GF = +arg('gf', 120);
+const MODE = arg('mode', 'frames');
 const A = [13, 16, 16], B = [15, 16, 16], CJ = [14, 16, 16];
-const ARMS = [
+/* desc encodings — {a, w:Map(tag->Pauli)} term objects */
+const TA = 11, TB = 22, L = 33;
+const T1 = (tag, p, a = 1) => ({ a, w: new Map([[tag, p]]) });
+const MK = {
+  uu:   () => [{ X: [T1(TA, 'X')], Z: [T1(TA, 'Z')] },
+               { X: [T1(TB, 'X')], Z: [T1(TB, 'Z')] }],
+  ud:   () => [{ X: [T1(TA, 'X')], Z: [T1(TA, 'Z')] },
+               { X: [T1(TB, 'X')], Z: [T1(TB, 'Z', -1)] }],
+  trip: () => [{ X: [T1(L, 'X')], Y: [T1(L, 'Y')], Z: [T1(L, 'Z')] },
+               { X: [T1(L, 'X')], Y: [T1(L, 'Y')], Z: [T1(L, 'Z', -1)] }],
+  sing: () => [{ X: [T1(L, 'X')], Y: [T1(L, 'Y')], Z: [T1(L, 'Z')] },
+               { X: [T1(L, 'X', -1)], Y: [T1(L, 'Y', -1)], Z: [T1(L, 'Z', -1)] }],
+};
+const ARMS = MODE === 'desc' ? [
+  { tag: 'prod-uu', fa: 0, fb: 0, sc: SC, df: 1, mk: 'uu' },
+  { tag: 'prod-ud', fa: 0, fb: 0, sc: SC, df: 1, mk: 'ud' },
+  { tag: 'trip0',   fa: 0, fb: 0, sc: SC, df: 1, mk: 'trip' },
+  { tag: 'singlet', fa: 0, fb: 0, sc: SC, df: 1, mk: 'sing' },
+  { tag: 'trans',   fa: 20, fb: 20, sc: SC, df: 1, mk: 'uu' },
+  { tag: 'rotflip', fa: 6, fb: 0, sc: SC, df: 1, mk: 'sing' },
+  { tag: 'off',     fa: 0, fb: 0, sc: SC, df: 0, mk: 'sing' },
+] : [
   { tag: 'updn', fa: 0, fb: 1, sc: SC },   /* dF=-e  dot=-4 attract+shed */
   { tag: 'upup', fa: 0, fb: 0, sc: SC },   /* dF=+e  dot=+4 repel       */
   { tag: 'orth', fa: 0, fb: 2, sc: SC },   /* dF=i   dot=0  control     */
@@ -62,7 +99,13 @@ for (const arm of ARMS) {
   q._moore26_attract_set(1);
   q._moore26_ground_floor_set(GF);
   q._moore26_welltune_set(28, 3);
+  q._moore26_desc_force_set(arm.df || 0);
   q._moore26_mass_set(...A, M0); q._moore26_mass_set(...B, M0);
+  if (arm.mk) {
+    const DB = D.descBytes(q);
+    const [dA, dB] = MK[arm.mk]();
+    D.dset(q, ...A, D.packDesc(dA, DB)); D.dset(q, ...B, D.packDesc(dB, DB));
+  }
   q._moore26_winding_set(...CJ, 0, W0); q._moore26_winding_set(...CJ, 1, W0);
   q._moore26_odd_frame_set(...A, arm.fa); q._moore26_odd_frame_set(...B, arm.fb);
   console.log(`  --- ${arm.tag} (fA=${arm.fa} fB=${arm.fb} sc=${arm.sc}) ---`);

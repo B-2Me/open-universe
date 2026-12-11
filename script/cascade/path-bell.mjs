@@ -1,4 +1,4 @@
-/* path-bell — lattice-path-holonomy Bell test on moore26 desc[32].
+/* path-bell — lattice-path-holonomy Bell test on moore26 desc[].
  *
  * The measurement setting is the GEOMETRIC PATH the carrier walks:
  * every complete mass handoff along edge channel c right-multiplies
@@ -33,55 +33,11 @@
  * Run: node script/cascade/path-bell.mjs [--trials=8] [--dbg=1]
  */
 import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
+import * as D from '../lib/desc.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 let rs = (+arg('seed', 1234)) >>> 0 || 1;
 const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
 
-// ---------- desc[32] codec (verbatim from desc-bell) ----------
-const P2B = { I: 0, X: 1, Y: 2, Z: 3 }, B2P = ['I', 'X', 'Y', 'Z'];
-const HEAT = { v: 0 }, EVICT = { n: 0 };
-function packDesc(d, flags = 1) {
-  const b = new Uint8Array(32);
-  const terms = [];
-  for (const t of d.Z) terms.push({ ...t, op: 'Z' });
-  for (const t of d.X) terms.push({ ...t, op: 'X' });
-  const dict = [];
-  for (const t of [...terms].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)))
-    for (const tag of t.w.keys()) if (!dict.includes(tag)) dict.push(tag);
-  const useDict = dict.slice(0, 6), over = new Set(dict.slice(6));
-  let slots = terms.filter(t => {
-    for (const tag of t.w.keys()) if (over.has(tag)) { HEAT.v += t.a * t.a; EVICT.n++; return false; }
-    return true;
-  });
-  if (slots.length > 8) {
-    const keep = new Set([...slots].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)).slice(0, 8));
-    slots = slots.filter(t => { if (!keep.has(t)) { HEAT.v += t.a * t.a; EVICT.n++; return false; } return true; });
-  }
-  const nzs = slots.filter(t => t.op === 'Z').length, nxs = slots.length - nzs;
-  b[0] = nzs | (nxs << 4); b[1] = useDict.length | (flags << 4);
-  useDict.forEach((t, i) => b[2 + i] = t);
-  slots.forEach((t, i) => {
-    let w = 0;
-    for (const [tag, p] of t.w) w |= P2B[p] << (2 * useDict.indexOf(tag));
-    const ri = Math.max(-2048, Math.min(2047, Math.trunc(t.a * 256)));
-    HEAT.v += t.a * t.a - (ri / 256) * (ri / 256);
-    const am = ri & 0xFFF, o = 8 + i * 3;
-    b[o] = am & 0xFF; b[o + 1] = ((am >> 8) & 0xF) | ((w & 0xF) << 4); b[o + 2] = (w >> 4) & 0xFF;
-  });
-  return b;
-}
-function unpackDesc(b) {
-  const nz = b[0] & 15, nx = b[0] >> 4, nt = b[1] & 15, flags = b[1] >> 4;
-  const tags = [...b.slice(2, 2 + nt)], terms = [];
-  for (let i = 0; i < nz + nx; i++) {
-    const o = 8 + i * 3;
-    let am = b[o] | ((b[o + 1] & 0xF) << 8); if (am & 0x800) am -= 0x1000;
-    const w = ((b[o + 1] >> 4) | (b[o + 2] << 4)) & 0xFFF, wm = new Map();
-    for (let k = 0; k < 6; k++) { const p = (w >> (2 * k)) & 3; if (p) wm.set(tags[k], B2P[p]); }
-    terms.push({ a: am / 256, w: wm });
-  }
-  return { tags, Z: terms.slice(0, nz), X: terms.slice(nz), flags };
-}
 
 // ---------- Pauli-word algebra (from bell-v5-dh-probes) ----------
 const PM = { 'X,Y': ['Z', [0, 1]], 'Y,X': ['Z', [0, -1]], 'Y,Z': ['X', [0, 1]], 'Z,Y': ['X', [0, -1]], 'Z,X': ['Y', [0, 1]], 'X,Z': ['Y', [0, -1]] };
@@ -116,9 +72,9 @@ const omul = (o1, o2) => {
 const oeval = o => { let s = 0; for (const t of o) {
   let z = true; for (const p of t.w.values()) if (p !== 'Z') { z = false; break; }
   if (z) s += t.c[0]; } return s; };
-const toC = d => ({ Z: d.Z.map(t => ({ c: [t.a, 0], w: t.w })), X: d.X.map(t => ({ c: [t.a, 0], w: t.w })) });
-const toR = d => ({ Z: d.Z.map(t => ({ a: t.c[0], w: t.w })), X: d.X.map(t => ({ a: t.c[0], w: t.w })) });
-const imErr = d => { let e = 0; for (const k of ['Z', 'X']) for (const t of d[k]) e = Math.max(e, Math.abs(t.c[1])); return e; };
+const toC = d => ({ Z: d.Z.map(t => ({ c: [t.a, 0], w: t.w })), X: d.X.map(t => ({ c: [t.a, 0], w: t.w })), Y: (d.Y || []).map(t => ({ c: [t.a, 0], w: t.w })) });
+const toR = d => ({ Z: d.Z.map(t => ({ a: t.c[0], w: t.w })), X: d.X.map(t => ({ a: t.c[0], w: t.w })), Y: (d.Y || []).map(t => ({ a: t.c[0], w: t.w })) });
+const imErr = d => { let e = 0; for (const k of ['Z', 'X', 'Y']) for (const t of d[k] || []) e = Math.max(e, Math.abs(t.c[1])); return e; };
 const RY2 = (I, th) => { const c = Math.cos(th), s = Math.sin(th);
   const Zp = canonC(oadd(oscale(I.Z, c), oscale(I.X, s)));
   const Xp = canonC(oadd(oscale(I.X, c), oscale(I.Z, -s)));
@@ -148,8 +104,11 @@ const OFF = nodeOff(q);
 const N = 32, M0 = 400, P0 = 500;
 const idx = (x, y, z) => x + y * N + z * N * N, nb = q._moore26_node_size();
 const U16 = () => new Uint16Array(q.wasmMemory.buffer);
-const dget = (x, y, z) => { const b = new Uint8Array(32); for (let i = 0; i < 32; i++) b[i] = q._moore26_desc_get(x, y, z, i); return b; };
-const dset = (x, y, z, b) => { for (let i = 0; i < 32; i++) q._moore26_desc_set(x, y, z, i, b[i]); };
+const DB = D.descBytes(q);
+const packDesc = (d, flags = 1) => D.packDesc(d, DB, flags);
+const unpackDesc = D.unpackDesc;
+const dget = (x, y, z) => D.dget(q, x, y, z);
+const dset = (x, y, z, b) => D.dset(q, x, y, z, b);
 const massAt = (x, y, z) => q._moore26_mass_get(x, y, z);
 const adj = (a, b) => { const dx = Math.abs(a[0] - b[0]), dy = Math.abs(a[1] - b[1]), dz = Math.abs(a[2] - b[2]);
   return dx <= 1 && dy <= 1 && dz <= 1 && (dx + dy + dz) === 2; };
@@ -194,6 +153,27 @@ const ARMS = {
   B1K: { start: [15, 16, 14], legs: [[3, +P0], [4, +P0]],
          hops: [[16, 17, 14], [17, 16, 14]],
          bench: [17, 16, 14], stage: DB0, detDir: -P0 },
+  /* mixed-plane demonstrator for the {X,Y,Z}-closed apply_frame:
+   * xy-edge (pair3) then xz-edge (pair5) -> frame = 120-deg body-
+   * diagonal element: cyclic X->Y->Z permutation. The old {Z,X}
+   * format returned -1 (Y-leak); the new one permutes the term
+   * blocks cleanly and returns the element index. Its E is a
+   * DIFFERENT measurement setting by construction (the frame IS
+   * the setting) — the arm is a frame-integrity probe, not a CHSH
+   * setting. */
+  B2: { start: [15, 16, 14], legs: [[3, +P0], [5, +P0]],
+        hops: [[16, 17, 14], [17, 17, 15]],
+        bench: [17, 17, 15], stage: DB0, detDir: -P0 },
+  /* xy-edge (pair3) then yz-edge (pair8) — frame = g32 (120-deg
+   * about a body diagonal): conjugates Z->-X — the SAME effective
+   * setting as B1's xz-edge frame (E flips only under A1) — while
+   * X->-Y: the {Z,X} format Y-leaked (-1) on this exact
+   * conjugation; the {X,Y,Z} format applies it cleanly. This is
+   * the spec's "xy or yz edge arm": a real CHSH setting on a path
+   * the old codec refused. */
+  B3: { start: [15, 16, 14], legs: [[3, +P0], [8, +P0]],
+        hops: [[16, 17, 14], [16, 18, 13]],
+        bench: [16, 18, 13], stage: DB0, detDir: -P0 },
 };
 
 /* fly a carrier through its leg plan; returns bench info when the
@@ -254,9 +234,9 @@ function trial(armA, armB) {
   a.active = a.legs[0][0]; b.active = b.legs[0][0];
   q._moore26_mass_set(...a.start, M0); q._moore26_mass_set(...b.start, M0);
   const pb = packDesc(toR(Bc));
-  if (+arg('dbg', 0)) console.log(`    mintB packed: b0=${pb[0].toString(16)} dict=${pb[2]},${pb[3]} slots=${[...pb.slice(8,20)].map(x=>x.toString(16).padStart(2,'0')).join('')}`);
+  if (+arg('dbg', 0)) console.log(`    mintB packed: nxyz=${pb[0]},${pb[1]},${pb[2]} dict=${pb[8]},${pb[9]} slots=${[...pb.slice(24,36)].map(x=>x.toString(16).padStart(2,'0')).join('')}`);
   dset(...a.start, packDesc(toR(pair.A))); dset(...b.start, pb);
-  if (+arg('dbg', 0)) { const r0 = dget(...b.start); console.log(`    mintB readback: b0=${r0[0].toString(16)} dict=${r0[2]},${r0[3]}`); }
+  if (+arg('dbg', 0)) { const r0 = dget(...b.start); console.log(`    mintB readback: nxyz=${r0[0]},${r0[1]},${r0[2]} dict=${r0[8]},${r0[9]}`); }
   q._moore26_momentum_at_set(...a.start, ...a.legs[0]);
   q._moore26_momentum_at_set(...b.start, ...b.legs[0]);
   const ev = {};
@@ -283,10 +263,10 @@ function trial(armA, armB) {
       ev.benchA = t;
     }
     if (stepCarrier(b, t)) {
-      if (DBG) { const r = dget(...b.bench); console.log(`    preB desc[0]=${r[0].toString(16)} dict=${r[2]},${r[3]} slots=${[...r.slice(8,20)].map(x=>x.toString(16).padStart(2,'0')).join('')}`); }
+      if (DBG) { const r = dget(...b.bench); console.log(`    preB nxyz=${r[0]},${r[1]},${r[2]} dict=${r[8]},${r[9]} slots=${[...r.slice(24,36)].map(x=>x.toString(16).padStart(2,'0')).join('')}`); }
       const g = q._moore26_desc_apply_frame(...b.bench);
       ev.gB = g; ev.frameB = b.frame;
-      if (DBG) { const r = dget(...b.bench); console.log(`    postB desc[0]=${r[0].toString(16)} slots=${[...r.slice(8,20)].map(x=>x.toString(16).padStart(2,'0')).join('')}`); }
+      if (DBG) { const r = dget(...b.bench); console.log(`    postB nxyz=${r[0]},${r[1]},${r[2]} slots=${[...r.slice(24,36)].map(x=>x.toString(16).padStart(2,'0')).join('')}`); }
       const B = toC(unpackDesc(dget(...b.bench)));
       if (DBG) console.log('    benchB Z:', B.Z.map(t => `${t.c[0].toFixed(3)}*{${wkey(t.w)}}`).join(' + '));
       const det = mintDet();
@@ -319,8 +299,7 @@ function trial(armA, armB) {
             (x === b.start[0] && y === b.start[1] && z === b.start[2])) continue;
         /* det records carry nonzero desc — distinguish from stray */
         const d = dget(x, y, z);
-        const nz = d[0] & 15, nx = d[0] >> 4;
-        if (!nz && !nx) continue;
+        if (!d[0] && !d[1] && !d[2]) continue;   /* nx|ny|nz all empty */
         /* strict lane classification: detA rides (x-y=1,z=16),
          * detB rides (x-y=0,z=15) — nothing else counts */
         if (x - y === 1 && z === 16) { if (!da) da = c; }
@@ -331,7 +310,7 @@ function trial(armA, armB) {
         (detBcell ? ` p3db=${q._moore26_momentum_at_get(detBcell[0], detBcell[1], detBcell[2], 3)}` : ''));
       if (da && db && adj(da, db)) {
         const dA = unpackDesc(dget(...da)), dB = unpackDesc(dget(...db));
-        if (!dA.flags || !dB.flags || (!dA.Z.length && !dA.X.length) || (!dB.Z.length && !dB.X.length))
+        if (!dA.flags || !dB.flags || (!dA.Z.length && !dA.X.length && !dA.Y.length) || (!dB.Z.length && !dB.X.length && !dB.Y.length))
           return { drop: 'desc-lost', ev };
         if (DBG) {
           console.log('    meet dA.Z:', toC(dA).Z.map(t => `${t.c[0].toFixed(3)}*{${wkey(t.w)}}`).join(' + '));
@@ -350,8 +329,12 @@ const TRIALS = +arg('trials', 8);
 const PRESET = +arg('preset', 0);   /* 1: unified-audit dial set (+ --vwall) */
 const SPEC = arg('arm', '') === 'b1k'
   ? [['A0', 'B0'], ['A0', 'B1K'], ['A1', 'B0'], ['A1', 'B1K']]
+  : arg('arm', '') === 'mix'
+  ? [['A0', 'B2'], ['A1', 'B2']]
+  : arg('arm', '') === 'xyp'
+  ? [['A0', 'B0'], ['A0', 'B3'], ['A1', 'B0'], ['A1', 'B3']]
   : [['A0', 'B0'], ['A0', 'B1'], ['A1', 'B0'], ['A1', 'B1']];
-console.log(`=== path-bell: lattice-path holonomy on desc[32], trials=${TRIALS}, spec=${arg('arm', 'canon')} ===`);
+console.log(`=== path-bell: lattice-path holonomy on desc[${DB}], trials=${TRIALS}, spec=${arg('arm', 'canon')} ===`);
 const cells = {}, stats = { met: 0, drop: {} };
 for (const [an, bn] of SPEC) {
   let Es = 0, n = 0, Ec = 0, nc = 0, list = [];
@@ -369,7 +352,7 @@ for (const [an, bn] of SPEC) {
   console.log(`  E(${an},${bn}) = ${cells[`${an},${bn}`].toFixed(4)}  (n=${n}/${TRIALS}${nc ? `, ${nc} collision-tagged excluded` : ''})`);
   if (+arg('dbg', 0)) console.log('    Es:', list.join(' '));
 }
-const b1k = 'A0,B1' in cells ? 'B1' : 'B1K';
-const S = Math.abs(cells['A0,B0'] + cells[`A0,${b1k}`] + cells['A1,B0'] - cells[`A1,${b1k}`]);
+const b0n = SPEC[0][1], b1n = SPEC[1][1];   /* spec columns' B arms */
+const S = Math.abs(cells[`A0,${b0n}`] + cells[`A0,${b1n}`] + cells[`A1,${b0n}`] - cells[`A1,${b1n}`]);
 console.log(`S = ${S.toFixed(4)}  (2sqrt2=2.8284; Q2.8 floor 2.8281)`);
-console.log(`met=${stats.met}  drops=${JSON.stringify(stats.drop)}  tag collisions=${COLLIS}  imWarn=${IMWARN.n}  heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
+console.log(`met=${stats.met}  drops=${JSON.stringify(stats.drop)}  tag collisions=${COLLIS}  imWarn=${IMWARN.n}  heat=${D.HEAT.v.toExponential(2)} evictions=${D.EVICT.n}`);

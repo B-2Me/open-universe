@@ -1,4 +1,4 @@
-/* desc-bath — desc[32] corridor with an environment bath on B's
+/* desc-bath — desc[] corridor with an environment bath on B's
  * transit: does the hardware 6-tag/8-slot register follow the
  * probe's K-cap degradation curve (bell-v5-dh-probes setup=bath)?
  *
@@ -26,61 +26,11 @@
  *      [--env0=3] [--trials=20] [--chsh=1] [--dbg=1]
  */
 import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
+import * as D from '../lib/desc.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 let rs = (+arg('seed', 1234)) >>> 0 || 1;
 const rnd = () => { rs ^= rs << 13; rs ^= rs >>> 17; rs ^= rs << 5; return (rs >>> 0) / 4294967296; };
 
-// ---------- desc[32] codec ----------
-const P2B = { I: 0, X: 1, Y: 2, Z: 3 }, B2P = ['I', 'X', 'Y', 'Z'];
-const HEAT = { v: 0 }, EVICT = { n: 0 };
-/* desc = {Z:[{a,w:Map(tag->'X'|'Y'|'Z')}], X:[...]} -> Uint8Array(32)
- * Eviction is amplitude-ordered (smallest |a| first) for BOTH the
- * 6-tag dictionary cap and the 8-slot cap — insertion-order drops
- * break {X,Z}=0 asymmetrically; nzs counts SURVIVING Z terms so a
- * dict-evicted Z can't mislabel an X term as Z (audit). */
-function packDesc(d, flags = 1) {
-  const b = new Uint8Array(32);
-  const terms = [];
-  for (const t of d.Z) terms.push({ ...t, op: 'Z' });
-  for (const t of d.X) terms.push({ ...t, op: 'X' });
-  // dict: tags needed by the largest-|a| terms first
-  const dict = [];
-  for (const t of [...terms].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)))
-    for (const tag of t.w.keys()) if (!dict.includes(tag)) dict.push(tag);
-  const useDict = dict.slice(0, 6), over = new Set(dict.slice(6));
-  let slots = terms.filter(t => {
-    for (const tag of t.w.keys()) if (over.has(tag)) { HEAT.v += t.a * t.a; EVICT.n++; return false; }
-    return true;
-  });
-  if (slots.length > 8) {
-    const keep = new Set([...slots].sort((x, y) => Math.abs(y.a) - Math.abs(x.a)).slice(0, 8));
-    slots = slots.filter(t => { if (!keep.has(t)) { HEAT.v += t.a * t.a; EVICT.n++; return false; } return true; });
-  }
-  const nzs = slots.filter(t => t.op === 'Z').length, nxs = slots.length - nzs;
-  b[0] = nzs | (nxs << 4); b[1] = useDict.length | (flags << 4);
-  useDict.forEach((t, i) => b[2 + i] = t);
-  slots.forEach((t, i) => {
-    let w = 0;
-    for (const [tag, p] of t.w) w |= P2B[p] << (2 * useDict.indexOf(tag));
-    const ri = Math.max(-2048, Math.min(2047, Math.trunc(t.a * 256)));
-    HEAT.v += t.a * t.a - (ri / 256) * (ri / 256);
-    const am = ri & 0xFFF, o = 8 + i * 3;
-    b[o] = am & 0xFF; b[o + 1] = ((am >> 8) & 0xF) | ((w & 0xF) << 4); b[o + 2] = (w >> 4) & 0xFF;
-  });
-  return b;
-}
-function unpackDesc(b) {
-  const nz = b[0] & 15, nx = b[0] >> 4, nt = b[1] & 15, flags = b[1] >> 4;
-  const tags = [...b.slice(2, 2 + nt)], terms = [];
-  for (let i = 0; i < nz + nx; i++) {
-    const o = 8 + i * 3;
-    let am = b[o] | ((b[o + 1] & 0xF) << 8); if (am & 0x800) am -= 0x1000;
-    const w = ((b[o + 1] >> 4) | (b[o + 2] << 4)) & 0xFFF, wm = new Map();
-    for (let k = 0; k < 6; k++) { const p = (w >> (2 * k)) & 3; if (p) wm.set(tags[k], B2P[p]); }
-    terms.push({ a: am / 256, w: wm });
-  }
-  return { tags, Z: terms.slice(0, nz), X: terms.slice(nz), flags };
-}
 
 // ---------- Pauli-word algebra (from bell-v5-dh-probes) ----------
 // op terms here: {a:float(re), w:Map} — c:[re,im] kept in products;
@@ -120,9 +70,9 @@ const oeval = o => { let s = 0; for (const t of o) {
   let z = true; for (const p of t.w.values()) if (p !== 'Z') { z = false; break; }
   if (z) s += t.c[0]; } return s; };
 /* bridge: unpacked desc (real {a,w}) <-> complex algebra terms */
-const toC = d => ({ Z: d.Z.map(t => ({ c: [t.a, 0], w: t.w })), X: d.X.map(t => ({ c: [t.a, 0], w: t.w })) });
-const toR = d => ({ Z: d.Z.map(t => ({ a: t.c[0], w: t.w })), X: d.X.map(t => ({ a: t.c[0], w: t.w })) });
-const imErr = d => { let e = 0; for (const k of ['Z', 'X']) for (const t of d[k]) e = Math.max(e, Math.abs(t.c[1])); return e; };
+const toC = d => ({ Z: d.Z.map(t => ({ c: [t.a, 0], w: t.w })), X: d.X.map(t => ({ c: [t.a, 0], w: t.w })), Y: (d.Y || []).map(t => ({ c: [t.a, 0], w: t.w })) });
+const toR = d => ({ Z: d.Z.map(t => ({ a: t.c[0], w: t.w })), X: d.X.map(t => ({ a: t.c[0], w: t.w })), Y: (d.Y || []).map(t => ({ a: t.c[0], w: t.w })) });
+const imErr = d => { let e = 0; for (const k of ['Z', 'X', 'Y']) for (const t of d[k] || []) e = Math.max(e, Math.abs(t.c[1])); return e; };
 // gates on complex-form descs (Z,X only — the closed subsystem)
 const RY2 = (I, th) => { const c = Math.cos(th), s = Math.sin(th);
   const Zp = canonC(oadd(oscale(I.Z, c), oscale(I.X, s)));
@@ -165,8 +115,11 @@ const OFF = nodeOff(q);
 const N = 32, M0 = 400, P0 = 500;
 const idx = (x, y, z) => x + y * N + z * N * N, nb = q._moore26_node_size();
 const U16 = () => new Uint16Array(q.wasmMemory.buffer);
-const dget = (x, y, z) => { const b = new Uint8Array(32); for (let i = 0; i < 32; i++) b[i] = q._moore26_desc_get(x, y, z, i); return b; };
-const dset = (x, y, z, b) => { for (let i = 0; i < 32; i++) q._moore26_desc_set(x, y, z, i, b[i]); };
+const DB = D.descBytes(q);
+const packDesc = (d, flags = 1) => D.packDesc(d, DB, flags);
+const unpackDesc = D.unpackDesc;
+const dget = (x, y, z) => D.dget(q, x, y, z);
+const dset = (x, y, z, b) => D.dset(q, x, y, z, b);
 
 // geometry
 const ZC = 16;
@@ -298,13 +251,13 @@ if (arg('probe', '') === 'codec') {
   const Bu = toC(unpackDesc(bB)), detB = mintDet();
   CNOT(Bu, detB);
   const E = oeval(omul(det.Z, detB.Z));
-  console.log('off-engine E(a=45,b=0) =', E.toFixed(4), ' heat=', HEAT.v.toExponential(2));
+  console.log('off-engine E(a=45,b=0) =', E.toFixed(4), ' heat=', D.HEAT.v.toExponential(2));
   process.exit(0);
 }
 
 const TRIALS = +arg('trials', 20);
 const SETTINGS = +arg('dbg', 0) ? [[0, 45]] : [[0, 45], [0, -45], [90, 45], [90, -45]];
-console.log(`=== desc-bath: DH corridor + env bath on desc[32], bell=${arg('bell', 'phi')}, trials=${TRIALS} ===`);
+console.log(`=== desc-bath: DH corridor + env bath on desc[${DB}], bell=${arg('bell', 'phi')}, trials=${TRIALS} ===`);
 const cells = {}, stats = { met: 0, drop: {} };
 for (const [a, b] of SETTINGS) {
   let Es = 0, n = 0, Ec = 0, nc = 0, list = [];
@@ -323,4 +276,4 @@ for (const [a, b] of SETTINGS) {
 }
 const S = Math.abs(cells['0,45'] + cells['0,-45'] + cells['90,45'] - cells['90,-45']);
 console.log(`S = ${S.toFixed(4)}  (2sqrt2=2.8284; Q2.8 floor 2.8281)`);
-console.log(`met=${stats.met}  drops=${JSON.stringify(stats.drop)}  tag collisions(oracle)=${COLLIS}  imWarn(discarded-im)=${IMWARN.n}  heat=${HEAT.v.toExponential(2)} evictions=${EVICT.n}`);
+console.log(`met=${stats.met}  drops=${JSON.stringify(stats.drop)}  tag collisions(oracle)=${COLLIS}  imWarn(discarded-im)=${IMWARN.n}  heat=${D.HEAT.v.toExponential(2)} evictions=${D.EVICT.n}`);
