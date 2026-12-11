@@ -117,6 +117,7 @@ const instrumentItems = [
 const historyItems = [
   { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
   { text: 'Moore26 Chirality–Bell', link: '/interference/archive/moore26-findings-chirality-bell' },
+  { text: 'Moore26 Scattering–Spin', link: '/interference/archive/moore26-findings-scattering-spin' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Methodology', link: '/interference/archive/methodology' },
   { text: 'Open Frontier', link: '/interference/archive/frontier' },
