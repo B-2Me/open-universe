@@ -1,0 +1,5 @@
+--arm=prism --shots=100 --dials=23f,a00
+--arm=prism --shots=30  --dials=2ff,3ff
+--arm=cross --shots=100 --dials=23f,a00 --mode=cross
+--arm=cross --shots=60  --dials=23f,a00 --mode=loneA
+--arm=cross --shots=60  --dials=23f,a00 --mode=loneB

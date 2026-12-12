@@ -1,0 +1,5 @@
+--arm=slits --shots=150 --dials=23f,a00
+--arm=slits --shots=40  --dials=2ff,3ff
+--arm=slits --shots=40  --dials=23f,a00 --embath=16
+--arm=slits --shots=40  --dials=23f,a00 --embath=64
+--arm=slits --shots=60  --dials=23f,a00 --ns=1

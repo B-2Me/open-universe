@@ -798,6 +798,10 @@ static int *procList, nProc;
 
 static uint64_t qEvents[96];   /* 48 used; 60/61 = drift diagnostics; ev64 = creep yield; ev80 = bathEq investments */
 static uint64_t qTick;
+static uint64_t qSeedSalt;  /* per-trial decorrelation: folds into
+ * every rand_site draw, replacing the old k*37 idle-tick shift (the
+ * idles cost ~2s/tick each — a full shot's worth of dead compute by
+ * late k). moore26_init resets it; harnesses set it per trial. */
 /* radiate: emit `emit` packets at `nu` on channel c, born/par given.
  * Packet-register overflow thermalizes to heat (ev52 — booked,
  * never dropped). Shared by TTL radiative decay and rung cascades. */
@@ -1364,7 +1368,8 @@ static int QMaskX, QMaskY, QMaskZ, QMaskCX, QMaskCY, QMaskCZ;
 static inline uint8_t rand_site(int si,int salt){
     uint64_t s=(uint64_t)si*0x9E3779B97F4A7C15ULL
              +(uint64_t)salt*0x2545F4914F6CDD1DULL
-             +qTick*0xD1B54A32D192ED03ULL;
+             +qTick*0xD1B54A32D192ED03ULL
+             +qSeedSalt*0xC2B2AE3D27D4EB4FULL;
     s^=s>>30;s*=0xBF58476D1CE4E5B9ULL;s^=s>>27;s*=0x94D049BB133111EBULL;s^=s>>31;
     return (uint8_t)(s>>56);
 }
@@ -1610,7 +1615,13 @@ static int node_opaque_flight(const NodeState *n){
      * photon drag a self-sustaining -1nu/hop wake to the wall
      * (each hop wrote w=1, which the next hop read as live). */
     for(int c=0;c<QChannels;c++)
-        if(n->winding[c]>=(uint32_t)qCommitMin||n->incip[c])return 1;
+        /* under qWaveGuide a massless committed-winding cell is a
+         * transparent dielectric (n=sqrt(2) glass), not bound volume
+         * — packets refract through the knot halo / prism wedge.
+         * massive committed structure still absorbs on sight. */
+        if(n->incip[c]
+           ||(n->winding[c]>=(uint32_t)qCommitMin
+              &&(!qWaveGuide||n->mass)))return 1;
     if(n->strainBank)return 1;
     return 0;
 }
@@ -1817,6 +1828,7 @@ void moore26_init(int w,int h,int d){
      * same seeds, different roll phase -> phantom "charge
      * selectivity" in the collision-repulsion arms). */
     qTick=0;
+    qSeedSalt=0;
     g_elecMean=0;   /* the lagged zero-mean must restart with the
      * universe — a carried-over offset sources a phantom uniform
      * potential step on tick 1 */
@@ -5059,7 +5071,8 @@ void moore26_tick(void){
              * snapshot: no sweep-order dependence under OpenMP. */
             vacBare=!o->mass&&(qWaveGuide||!o->heat);
             if(vacBare)for(int c2=0;c2<QChannels;c2++)
-                if(o->incip[c2]||o->winding[c2]>=(uint32_t)qCommitMin){vacBare=0;break;}
+                if(o->incip[c2]||(o->winding[c2]>=(uint32_t)qCommitMin
+                                 &&(!qWaveGuide||o->mass))){vacBare=0;break;}
             if(vacBare)for(int d=0;d<6;d++){
                 int ni=nbr(x,y,z,QChannelVec[d][0],QChannelVec[d][1],QChannelVec[d][2]);
                 if(grid_current[ni].mass){vacBare=0;break;}}
@@ -7950,6 +7963,7 @@ uint64_t moore26_export_get(int i){return (i>=0&&i<4)?qExport[i]:0;}
 void moore26_polrad_set(int v){qPolRad=v<0?0:v>255?255:v;}
 void moore26_axial_catch_set(int v){qAxialCatch=v>=0&&v<16?v:0;}
 void moore26_incip_ttl_set(int v){qIncipTtl=v>0&&v<250?v:6;}
+void moore26_qseed_set(uint32_t v){qSeedSalt=v;}
 void moore26_mode_ledger_set(int v){qModeLedger=v;}
 void moore26_rung_shift_set(int v){qRungShift=v>0&&v<10?v:2;}
 void moore26_attract_set(int v){qAttract=v<0?0:v>255?255:v;}

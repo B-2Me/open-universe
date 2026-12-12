@@ -1,0 +1,5 @@
+--arm=splitter --shots=150 --dials=23f,a00
+--arm=splitter --shots=40  --dials=2ff,3ff
+--arm=knot --shots=150 --dials=23f,a00
+--arm=knot --shots=40  --dials=2ff,3ff
+--arm=knot --shots=60  --dials=23f,a00 --b=2

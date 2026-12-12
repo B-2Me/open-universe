@@ -35,6 +35,88 @@ an arc concludes, its sections move to the campaign archive — don't
 keep appending legacy in place. If the page outgrows a single
 campaign, it becomes an overview with per-campaign sections. -->
 
+## Campaign 5 — `qWaveGuide` (two-layer wave–particle coupling)
+
+Campaign 5 asked whether the engine's two disjoint radiation layers —
+discrete `packet[]` quanta and the continuous `flux/fluxV` lattice
+wave — can be coupled locally under one exact energy ledger without
+losing single-shot click exclusivity. The coupling is `qWaveGuide`:
+the wave runs two sub-steps per tick (front speed `~sqrt2` cells/tick,
+matching the packet's FCC edge-hop rate), and each tick a flight
+packet draws its hop channel from the local wave field — `p_steer`
+bits select energy-flux (`0x?ff` Poynting) vs. intensity weighting
+(`0x3ff`), bit 8 disables steering entirely (`0xa00` = ballistic
+control). Every wave-energy change — rounding dissipation, boundary
+damping, thermal kicks — is booked at `W_QUANT = 2^20` wave-energy
+units per lattice unit into a per-site remainder bank that settles to
+heat, keeping `matter + packets + waves + remainders + exports`
+bit-exact (`resid == 0` every tick). Trials decorrelate via a
+per-trial `qSeedSalt` folded into `rand_site` (replacing `k*37` idle
+ticks — shot cost `~150s -> ~7s`).
+
+**Stage 1 — single-shot beamsplitter and the ambient floor.** A lone
+quantum launched with a funded wave wake at a two-arm barrier clicks
+exactly once (zero multi-detector coincidences, `SPLIT = 0`). When the
+packet arrives below the detector's resonant line because part of its
+launch energy went into the wake, an on-shell settlement draws the
+difference from the local ambient bath: warm bath `-> ev89 = 13`
+thermal units top-up, `w = 61` deposited; the identical shot in cold
+zero-heat vacuum starves (`0` clicks, `ev90 = 6` refused confirmations).
+A mutually conserving two-layer model requires a persistent non-empty
+ambient floor.
+
+**Apparatus separation.** Three confounds were isolated and fixed
+before production: massless committed winding is a lossless `n =
+sqrt(2)` dielectric for waves but was packet-opaque — opacity and
+bare-site capture now gate on `(!qWaveGuide || mass > 0)`; the
+detector screen sat at `mass = 128 >= VWALL = 16`, making it both a
+Dirichlet wave mirror and a `dx = +1` steering repeller — Stage 2 uses
+the ladder `DETM = 128 < VWALL = 200 < EMASS = 240` so the screen is
+wave-transparent, steerable-onto, and still resonantly absorbing;
+and knot `thetaDeg` read unwrapped torus deltas plus had no bare
+control — `dy`/`dz` now wrap `+-H/2`/`+-D/2` and every knot dial runs
+a `bare` (no-composite) arm (`0x2ff` slits went `0/10 -> 9/10` clicks
+on the fixed ladder).
+
+**Stage 2 measured results.** *Prism:* full-strength steered quanta
+refract through the transparent wedge — `0x2ff` shifts the landing
+centroid `+2.72 +- 0.68` cells (`4.0` SE, `theta ~ 15.2deg +- 3.6deg`),
+`0x3ff` `+1.67 +- 0.65` (`2.6` SE, `~9.5deg +- 3.6deg`), bracketing
+the `12.7deg` Snell target; `0xa00` is exactly `0.00` and `0x23f` is
+null (`-0.82 +- 0.89`) once unsteered wrapped arrivals are excluded.
+*Double slit:* `0x3ff` resolves two fringes (`5.3`/`5.6` clicks/bin
+satellite+central) split by a sharp `y = 9-11` null (`1.0`/bin,
+`y = 10` zero) — `70%` visibility (`0x2ff`: `44%`); the Andersen-Bohr
+central wall fills the null `3x` (`3 -> 9` clicks, both dials) and
+collapses visibility to `17%`. The matched empty-slit control
+(`--cl2`, gap1 closed with launch fixed — a slit the packet never
+enters) cuts survival `78-88% -> 52-53%`, drains the central ridge
+(`72% -> 29%` at `0x2ff`, `78% -> 42%` at `0x3ff`), and floods the
+`y = 18-21` null (`4% -> 23%`, `2% -> 21%`) — the closed slit's wave
+measurably steers clicks it never carries. *Knot (bare-subtracted):*
+raw `thetaDeg` retires (`39-46deg` appears on bare — plane-wave
+launch alignment); what survives is real absorption (`0.24-0.83x`
+bare survival), shadow-edge redistribution (`L1 = 0.38-0.79`; `0x3ff`
+at `b = 2` clears `y = 11-17` from `16` clicks to `0`, `Dy_circ =
+-7.4`), and the predicted horizontal-lock inversion (`0x2ff`/`0x3ff`
+at `b = 6` graze the `r = 4` halo rim -> `0.24-0.29x` survival vs
+`0.74-0.83x` at `b = 2`). *Cross:* matched dual beams show no
+survival penalty vs their own guided lone-beam controls (`65%` vs
+`61%` at `0x2ff`; `57%` vs `61%` at `0x23f`) — 3D wake crosstalk is
+bounded at `~0-10%`, not a wall; the `mismatch` row stays flagged
+(lone controls ran at base `t0` only). *Embath:* survival declines
+monotonically with bath noise (`52.7% -> 47.5% -> 42.5% -> 35.0%`),
+the central fringe flattening entirely (`max bin = 1`) at `SNR ~ 20:1`.
+
+**Honest ceilings.** Guided packets launched through the lower slit
+never cross the central destructive null into the upper satellite
+(`0` clicks at `y >= 22` under full-strength steering) — pilot-wave
+streamline non-crossing, not full Born-rule sampling. The knot shows
+absorption + redistribution but no far-field elastic `d sigma/d Omega`
+rings in the packet sector. Steering requires a non-empty ambient
+bath for sub-resonant settlement. And the two carriers remain distinct
+registers — the wave steers the packet; they are not one quantum.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
@@ -65,9 +147,9 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 
 | Observational domain | What observations require | moore26 measured reality (post-e9e11f6) | Status |
 |---|---|---|---|
-| **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); free-space signed Coulomb verified to the unscreened `1/r^2` law + Newton-III + Rutherford, but the retarded-Jacobi self-wake still runs away on any moving charge; wave/particle carriers live in *two disjoint registers* with different speeds (`~0.71` vs `sqrt2` cells/tick) | **Substantially narrowed** |
+| **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). Campaign 5's `qWaveGuide` couples the layers directly: the wave at 2 sub-steps/tick runs at the packet's edge-hop rate, steered quanta refract through the `n = sqrt(2)` wedge (`+2.72 +- 0.68` / `+1.67 +- 0.65` cells at full steering, bracketing `12.7deg` Snell), single-click double-slit fringes resolve at `70%` visibility, and closing an unentered slit measurably redistributes clicks — all under `SPLIT = 0` and a bit-exact `W_QUANT = 2^20` remainder ledger. **Gaps:** `flux[0..2]` evolves as three uncoupled scalar waves (no curl-B / transverse polarization constraint div.E = 0); free-space signed Coulomb verified to the unscreened `1/r^2` law + Newton-III + Rutherford, but the retarded-Jacobi self-wake still runs away on any moving charge; guided packets show pilot-wave streamline confinement (no null-crossing into upper fringes on single-slit launch), not full Born-rule sampling; wave/particle carriers remain *two distinct registers* — coupled, not unified | **Substantially narrowed — carriers now coupled, not unified** |
 | **Quantum vacuum (Casimir)** `[M]` | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
-| **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). **Gaps:** the packet-sector elastic differential stays a pure forward delta (angular structure lives only in the wave sector) | **Packet flight + wave-sector form factor closed (odd-sublattice cores included)** |
+| **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). Campaign 5 `knot` (bare-subtracted) adds the packet side: real core absorption (`0.24-0.83x` bare survival), shadow-edge redistribution (`L1 = 0.38-0.79`, `Dy_circ` to `-7.4`), and the halo-rim impact inversion under horizontal lock (`0.24-0.29x` grazing vs `0.74-0.83x` clear). **Gaps:** no far-field elastic `d sigma/d Omega` rings in the packet sector — guided packets show capture + redistribution, not ring structure (and raw `thetaDeg` retires: `39-46deg` appears on bare space alone) | **Packet flight + wave-sector form factor closed; packet-side knot absorption/redistribution measured — no dσ/dΩ** |
 | **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[]` (`M26_DESC_BYTES = 256`) + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure through `nb = 10`. The widened format is `{X,Y,Z}`-closed: `desc_apply_frame` is total on `2O` — an `xy+yz` edge path reaches the same CHSH setting (`S = 2.8281`, `--arm=xyp`) that leaked `-1` under the old `{Z,X}` layout. `qDescForce` makes the payload interaction-active: the local `C_AB = <sigma_A . sigma_B>` contraction feeds `qSpinCouple`, giving `dot = +4` for `|uu> = |T_0>` (repel, `exp0 = 0`), `dot = -4` for `|ud>` (`128 nu` shed), and **`dot = -12` for `|Psi->`** — `3x` attraction, `184 nu` exported (all 8 emitted photons escape — `100%` of the paving-toll ceiling), `Etot = 4336` bit-exact. `qDescDecoh` adds density-driven native decoherence: strict vacuum no-op (parked record byte-exact), a shared `Z`-bath leaves the singlet in an exact DFS (`vacdc` ≡ `vac` bit-for-bit), a one-sided slab glides `|Psi->` onto the `|ud>` floor (`dot -12 -> -4`, `exp0 = 103`) or depolarizes it entirely (`dot ~ 0`, `iso`), with evicted norm banked to `ev87` and `Etot` bit-exact. **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[]` still runs vertex-side algebra rather than emerging from bare winding; singlet drain ends early by construction (conduit decommits at `w < qCommitMin` after `4` shed ticks) | **Split: double-cover, DH corridor & entanglement-active force work; bare NodeState[N] stays LHV (S <= 2)** |
 | **Mass, gravity & equivalence** `[N+M]` | `m_inert = m_grav = E_rest/c^2`, `1/r^2` long-range gravity, binding-energy radiation, Compton `R*M = const` | Under `qEnergyMass=1`, active and passive `m_grav = E_rest` (`1:1`), radiative mass defect works (`wellmax` drops `3760 -> 2362` as packets escape), and the `qSpinCouple` `Delta -> N + gamma` splitting is conserved: an antiparallel-`oddFrame` dimer sheds `128 nu` as transporting photons, `exp0 = 104` vs `0` controls, `Ebox + nuFly + exp0` bit-exact. `qDescForce` adds Pauli singlet–triplet splitting on the same seam: `|T_0>` repels (`exp0 = 0`) while `|Psi->` attracts `3x` (`dot = -12`, `exp0 = 184`). **Gaps:** zero binding-energy photon during fusion (`release = 0` — collide ledger closed: 0.9c impact radiates nothing directly, annihilation exits via the HEAT channel); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); gravity is short-range Yukawa (`lambda ~ 5-7`) or linear eikonal, not `1/r^2`; knots obey `R ~ M^{1/3}` (density-set, no Compton scaling) | **Partial; 1/r^2 & fusion defect missing** |
 | **Spectra & blackbody thermodynamics** `[N+M]` | Multi-line level cascades, Planck spectrum, Stefan-Boltzmann `P ~ T^4`, sharp absorption lines | `linescheme` delivers multi-ladder cascades and simultaneous 3-4 photon coincidences on one cell; `qVacSpec` yields Wien-like energy-peak migration (`nu^2` mode density + Bose bunching). **Gaps:** radiated power stays `P(h) ~ h^{0.78-1.01}` (no `T^4`), `nu_peakE/h ~ 0.02-0.03` vs. `2.82`, hard `nu <= 255` ceiling, and `spectro-xsec` falsified sharp delta-absorption lines in both ground (`tv <= 512` arrested) and excited states | **Level schemes closed; blackbody ceiling** |
@@ -75,7 +157,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 | **Weak symmetries & flavor** `[N]` | Maximal P & C violation, CP violation, CPT conservation, 3 families / CKM | Contact burn realizes exact P-odd, C-odd, T-even, CP-even, CPT-even; CPV lives in the mixing channel (`qParAsym`, mirror-exact `R+(a) = R-(256-a)`). **Gaps:** one real mixing dial — no 3 generations, no complex `delta_CP` phase, no flavor eigenstates | **Discrete symmetry table closed; flavor minimal** |
 | **Lorentz invariance & proper time** `[M]` | No preferred frame, continuous `gamma`, isotropic continuum to `~1e-18`, rigid boosts | Far-field wavefronts circularize (`aniso 1.39` at 6 cells -> `1.03` at 20+ cells), and `qPropTime` slows moving decay (`0.915` at `15%` hops). **Gaps:** global synchronous tick (preferred frame); `phase` runs `15-25x` *faster* under work (wrong sign); `qPropTime` is linear in hop fraction, not Lorentzian `gamma`; `c = 1` link/tick hard cap; moving lumps erode as density waves rather than rigidly translating | **Hard structural ceiling** |
 | **Stochasticity** `[N]` | Irreducible outcome randomness | `rand_site` deterministic SplitMix64 hash; `'t Hooft` shared-past leaks closed in-engine (`bell-internal-switch`: `I -> 0.00004`, `S <= 2.04`) and hash replay *attenuates* Bell (`1.603`, `-0.46`) rather than lifting it | **Falsification-clean (no loophole)** |
-| **Cross-sector unification** `[N]` | Single medium + single carrier family | 15-dial unified preset holds all Seam B fixtures (`plate`, `anchor`, `conveyor`, `path-bell S = 2.8281`) and cold `freecavity`. **Remaining seam:** under hot `vr = 64` + `qVacFlight=1`, drip-free packets ablate unpinned plates (`holes = 60/42/56`), and `flux/fluxV` vs. `packet[]` remain separate registers coupled only through mass/winding occupancy and `qMagInd`/`qWavePress` | **Seam A/A'/B closed; dual-carrier split remains** |
+| **Cross-sector unification** `[N]` | Single medium + single carrier family | 15-dial unified preset holds all Seam B fixtures (`plate`, `anchor`, `conveyor`, `path-bell S = 2.8281`) and cold `freecavity`. **Remaining seam:** under hot `vr = 64` + `qVacFlight=1`, drip-free packets ablate unpinned plates (`holes = 60/42/56`). The `flux/fluxV` vs. `packet[]` register split is narrowed by `qWaveGuide`: matched carrier speeds, wave-steered hops with `SPLIT = 0` exclusivity, resonant sub-threshold settlement off the ambient bath, and a `2^20`-resolution remainder bank — still two registers coupled by steering rather than one carrier | **Seam A/A'/B closed; dual-carrier split narrowed (coupled, not unified)** |
 
 ### The deeper shift in verdict
 
@@ -85,11 +167,18 @@ in its laws."* Post-`e9e11f6`, the evidence sharpens that into
 **four genuine architectural walls** of moore26 — none of which
 are simple dial fixes:
 
-1. **Wave-particle split (`flux/fluxV` vs. `packet[]`)**: moore26
-   now has textbook wave optics *and* lossless discrete quanta,
-   but in **two separate register layers** moving at different
-   speeds (`0.681` vs. `sqrt2` cells/tick). Nature's photon is
-   one carrier that both interferes and clicks.
+1. **Wave-particle split (`flux/fluxV` vs. `packet[]`)**: Campaign 5
+   narrowed this wall — `qWaveGuide` matches the two carriers' speeds
+   (`~sqrt2` cells/tick each), steers packet hops off the local wave
+   field under `SPLIT = 0` single-click exclusivity, settles
+   sub-resonant clicks against the ambient bath, and books every
+   wave-energy change on a bit-exact `2^20` remainder ledger. What
+   remains: the carriers are still **two distinct registers** (the
+   wave steers the packet; they are not one quantum), guided packets
+   obey pilot-wave streamline confinement (no null-crossing, no full
+   Born-rule sampling on single-slit launch), settlement requires a
+   nonzero ambient floor, and no multi-body wave entanglement exists
+   in the bare registers.
 2. **Scalar vs. gauge/vector EM**: `qVacWave` propagates three
    independent scalar components — enough for wireless Faraday
    induction and Snell's law, plus a signed `elec` field that

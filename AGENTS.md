@@ -294,6 +294,28 @@ alignment scheme changes again.
   already follows it. Do NOT scaffold new sims off Langevin's
   Wake (`docs/.vitepress/wake/`) — it's the archived 2D planck.c
   milestone.
+- `qWaveGuide` campaign-5 harnesses: `script/cascade/wave-guide.mjs`
+  (wasm, smokes/probes) and `src/m26run/m26run.c` (native MSVC port,
+  bit-identical shots — build via `src/m26run/build.bat` after
+  `vcvars64.bat`; a running m26run.exe locks the image, so rename
+  the old exe to m26run-vN.exe before linking). Arms:
+  `slits|splitter|knot|prism|cross|beamsplit|cold|embath`, dials
+  `0x2ff`=Poynting steer / `0x3ff`=intensity steer / `0x23f`=quarter
+  / `0xa00`=ballistic control. Stage-2 apparatus ladder:
+  `DETM=128 < VWALL=200 < EMASS=240` (screen wave-transparent but
+  packet-absorbing — never let `DETM >= VWALL` or the screen becomes
+  a Dirichlet mirror + steering repeller). `--cl2=1` = matched
+  single-slit control (closes gap1 at its 2-slit position, NOT
+  `--ns=1`'s recentered slit). `knot` auto-runs a `bare` no-composite
+  arm — read knot-vs-bare, never raw `thetaDeg` (bare alone gives
+  `39-46deg` launch-alignment). Per-trial decorrelation is
+  `moore26_qseed_set` (a `k*37` idle-tick shift costs ~2s/tick).
+  Batch production: `script/m26_submit.mjs` (--submit-all/--status/
+  --pull) drives `queues/<lane>/*.job` under `src/m26run/`; watchers
+  are `cmd /c m26watch.bat <lane>` (launched via PowerShell
+  Start-Process BelowNormal — there is NO m26watch.mjs, and the
+  queue dir is `queues/` not `jobs/`). Results commit under
+  `results/m26run/`; `runs/`/`queues/`/`*.exe`/`*.obj` are gitignored.
 
 ## Preprint PDF export
 
