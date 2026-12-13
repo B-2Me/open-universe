@@ -61,7 +61,8 @@ See also: [fcc-substrate](/interference/archive/fcc-substrate) (geometry),
 [moore26-tour](moore26-tour) (plain-language tour + open
 questions), [moore26-calibration](moore26-calibration) (units,
 ratios, and the 0.1fm question),
-[moore26-findings](/moore26-tour) (phenomenology),
+[moore26-findings](/interference/archive/moore26-findings) (technical
+phenomenology),
 [moore26-constants](moore26-constants) (measured constants),
 [transaction-ledger](transaction-ledger) (mechanics), and the
 [rules reference](/ref/moore26-rules.html).

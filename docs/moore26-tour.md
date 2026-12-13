@@ -1,3 +1,12 @@
+---
+title: The Substrate So Far — A Plain-Language Tour
+audio: /audio/moore26-tour.mp3
+---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
+
 # The Substrate So Far — A Plain-Language Tour
 
 *This is the main Moore26 findings page — the same measured record
@@ -430,17 +439,18 @@ experiment program exists to find out which.
   independent constants over-constrain the scale. `c = 1 hop/tick`
   pins the space-time ratio only — one equation, two unknowns
   (cell size, tick duration). A second independently-matched
-  constant closes it: a measured force law (charge-kick →
-  fine-structure?), the mass↔proper-time rate (a Compton
-  relation), or a structural ratio matching a measured nature
-  ratio.
+  constant closes it: the mass↔proper-time rate (a Compton
+  relation), a fine-structure-like coupling strength, or a
+  structural ratio matching a measured nature ratio — all read
+  in register units until one lands against `c`.
 - **What does not yet resemble nature**: the radiation spectrum is
-  only partially assembled (the default emitter is linear in `h`,
-  single energy — `qVacSpec` now supplies the `(1+n)` bunching and
-  ν² mode-density pieces, and `spectral-forget` measured a
-  log-linear envelope, but no Planck-shaped law yet); no 1/r²
-  force law is measured for anything (conducted Coulomb and
-  eikonal wells exist; a radiated field does not); temperature is a register,
+  only partially assembled (the `(1+n)` bunching, ν² mode-density,
+  and a measured log-linear power envelope exist — but no
+  Planck-shaped law yet); the *static* `1/r²` Coulomb law is
+  verified (`elec` — unscreened, Newton-III, sign-separated
+  Rutherford deflection) but its dynamical half is not — a
+  moving charge still self-accelerates on its own retarded
+  wake; temperature is a register,
   not a Boltzmann average — there is no microscopic statistics,
   so no `S = k ln Ω` entropy, and the second law is enforced
   structurally rather than emergent statistically; degeneracy
@@ -454,8 +464,11 @@ experiment program exists to find out which.
 
 The distance is not a failure state — it's the measurement
 program. Every untried item above is a specific, runnable
-experiment, and two of them (the emission-law sweep and a
-distance-resolved force law) are potential second constants. If
+experiment — and the two that used to head this list (the
+emission-law sweep and a distance-resolved force law) already
+landed in register units. The remaining second-constant
+candidates are a Compton-like mass↔time rate or a
+fine-structure-like coupling from the unified field sector. If
 one lands and agrees with `c`, the aspirational scale becomes a
 measured one.
 

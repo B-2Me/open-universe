@@ -160,8 +160,11 @@ object as a bubble-chamber track.
 - ~~**No far-field scattering**~~ — **resolved in the wave
   sector.** `wave-optics --arm=knot` produces real diffraction
   structure off a `1 fm` core (forward shadow cone +
-  `68-83deg` lensing rings). The *packet* sector stays a pure
-  forward delta — interactions there are capture + re-emission.
+  `68-83deg` lensing rings). In the *packet* sector (Campaign 5,
+  bare-subtracted) a composite target now produces real core
+  absorption and shadow-edge redistribution — but still no
+  elastic ring differential; residual interactions there are
+  capture + re-emission.
 - ~~**No rotated measurement bases**~~ — **resolved by `desc[]`.**
   The 256 B descriptor carries `{X,Y,Z}` Pauli blocks under a
   48-element `2O` `oddFrame` — orientable spinor states with
@@ -195,6 +198,10 @@ object as a bubble-chamber track.
   potential lives only in the authored `qString` law, which reaches
   sub-luminal separations only.
 - **No wave-particle unity** — `flux/fluxV` (the wave) and
-  `packet[]` (the click) are still two disjoint registers at
-  two speeds (`~0.71` vs `sqrt2` cells/tick); nature's photon
-  is one carrier that does both.
+  `packet[]` (the click) are still two disjoint registers, but
+  the seam is narrowed (Campaign 5, `qWaveGuide`): two wave
+  sub-steps per tick matched the speeds (`sqrt2` both), the
+  combined energy ledger is bit-exact, and the wave steers each
+  click (refraction, fringes, empty-slit influence, knot
+  absorption/redistribution). Nature's photon is still one
+  carrier that does both.

@@ -153,6 +153,25 @@ two-layer unification: one carrier that both interferes (wave
 register) and clicks (discrete core), with the ambient
 `qEmBath`/`heat` sea as the conserving counterparty.
 
+## Step 10: Two-layer coupling — *(closed in Campaign 5)*
+
+The Step-9 frontier closed. `qWaveGuide` runs two wave sub-steps
+per tick, matching the wave speed to the packet speed (`sqrt2`
+cells/tick both); the `W_QUANT = 2^20` remainder bank seals the
+combined matter+packet+wave+heat ledger bit-exact (`resid == 0`
+every tick); and steered quanta refract at the Snell angle,
+interfere at `70%` single-click visibility, feel an empty slit
+they never enter, and are really absorbed + redistributed by a
+composite target. Honest ceilings recorded: pilot-wave
+streamline non-crossing, no packet-sector elastic `dσ/dΩ`,
+a required non-empty ambient bath floor, and still two
+registers. Archived:
+[moore26-findings](/interference/archive/moore26-findings).
+**The active frontier is Wall 2 — `qMaxwell`:** a staggered
+curl-coupled `E`/`B` lattice unifying static `1/r²` Coulomb
+with transverse radiation, testing whether true Maxwell
+dynamics cure the moving-charge self-wake runaway.
+
 ## The honesty conditions
 
 - **Mechanism matches, not borrowed vocabulary.** A result is a substrate behavior measured in substrate units; dimensional bridges to meters/seconds/GeV are conditional and always flagged.
