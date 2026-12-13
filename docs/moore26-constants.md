@@ -791,3 +791,23 @@ swarm economics is a separate, MORE dissipative nu regime.
 | raw knot thetaDeg retirement | `39-46deg` deflection appears on `bare` (no-composite) arm — plane-wave launch alignment, not scattering; no packet-sector `d sigma/d Omega` | `knot --dials=2ff,3ff,23f` | m26run --arm=knot |
 | cross-beam crosstalk bound | dual vs lone guided survival: `0x2ff` `65%` vs `61%`; `0x23f` `57%` vs `61%` — `~0-10%` crosstalk, not a wall; `mismatch` row flagged (`loneB` ran at base `t0`) | `mode=cross` vs `loneA/loneB`, `N=60-100` | m26run --arm=cross |
 | thermal fringe washout | `0x23f` slits survival `52.7% -> 47.5% -> 42.5% -> 35.0%` monotone in `qEmBath`; `eb200` (`SNR ~ 20:1`) flattens hist to `max bin = 1` | `--bath=2000`, `embath=16/64` + `--amp=200` matched-SNR arm | m26run --arm=slits --embath |
+
+## Campaign 6 — `qMaxwell` Stage-1 (maxwell.mjs / test_m26max)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| Gauss invariant | `divE - Q·(charge + chargeFlight) - rho - divJ_pending = 0` bit-exact | `qMaxwell`, all mint/transport/shed/burn paths J-hooked or Dirac-stringed | test_m26max 7-arm matrix |
+| Maxwell sector residual | `dI = 0`, `divB = 0` for 200 ticks — `H_EM + rem + W_QUANT·(heat+mass+packetNu+strainBank+ev44+exp[0,1,2])` | all 7 native arms + both wasm arms incl. carrier shell-crossing | test_m26max + maxwell --arm=invariants |
+| in-flight packet nu convention | `nu||1` — a coalesced `nu=0` packet still carries 1 quantum (matches export booking `v·(nu||1)`) | `ledger_get`/`ledger_part`, moore26.c ~:8853 | mass-audit ob=2 arm |
+| openbox odd-mass export toll | funded-wear `winding+1` booked to `qExport[1]` when destination stays empty (`mass==0` → traveler's debit skipped → +1 unfunded quantum fixed) | `ev84` export path, moore26.c ~:4404 | maxwell ob=2 arm |
+| dipole polar null | `S_r(pole)/S_r(eq) = 0.075` | PER=8 z-dipole, 64³, r=16=2λ, t=24..40 window (pre-sponge-reflection) | maxwell --arm=dipole |
+| dipole sin²θ mid-latitude | `S_r(45°)/S_r(eq) = 0.404` vs ideal `0.5` | same arm | maxwell --arm=dipole |
+| dipole polarization | `Ez²/E² = 0.70` at equator (z-driven dipole) | same arm | maxwell --arm=dipole |
+| coulomb directionality | 6/6 probes correct sign (repel +y, attract −y), C-symmetric ±q | dressed ±q source, tracked-probe signed `p_y` | maxwell --arm=coulomb |
+| coulomb `F·r²` profile | `8–30k` flat within ±40% | same arm — hop-quantization wobble, Stage-2 open item | maxwell --arm=coulomb |
+| lorentz neutral control | ballistic `(16,16,0)` at p0=80·MQ_SCALE | `qMomentum`, `qMaxwell` push | maxwell --arm=lorentz |
+| lorentz q↔−B symmetry | trajectory identical under `q→−q` vs `B→−B`, sign-sensitive curvature | same arm | maxwell --arm=lorentz |
+| selfwake controls | `q=0,±1` bounded (`pmax=80`, zero growth) | 19-point push-field stencil | maxwell --arm=selfwake |
+| selfwake runaway threshold | `|q|≥8` self-accelerates: `q=8 pmax=258`, `q=16 pmax=852`; torus ~70× worse than openbox | `RUNAWAY-KNOWN` Stage-2 item — retarded-halo `q·E` instability (hop ~c outruns own halo); `0x80` E-only push identical (`Fb`≈0) | maxwell --arm=selfwake |
+| Dirac-string mint | `mx_mint` splits `dq` → `dq>>1` along −x + remainder along +x — cancels carrier's cell-centered self-field at t=0, exact at any parity | all unhooked charge mint/destroy sites | moore26.c ~:1683 |
+| push-field stencil | 19-point average (cell + 6 face + 12 edge neighbors) for the Lorentz `q·E`/`q·v×B` push — bounds `|q|≤1`, ~4× gain at `q=16` | `mx_cell_eb` push path, moore26.c ~:5377 | maxwell --arm=selfwake |

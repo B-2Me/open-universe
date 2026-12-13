@@ -167,10 +167,20 @@ streamline non-crossing, no packet-sector elastic `dσ/dΩ`,
 a required non-empty ambient bath floor, and still two
 registers. Archived:
 [moore26-findings](/interference/archive/moore26-findings).
-**The active frontier is Wall 2 — `qMaxwell`:** a staggered
-curl-coupled `E`/`B` lattice unifying static `1/r²` Coulomb
-with transverse radiation, testing whether true Maxwell
-dynamics cure the moving-charge self-wake runaway.
+**Wall 2 — `qMaxwell` Stage 1 is landed:** a staggered
+curl-coupled `E`/`B` Yee lattice (2 pre-shifted sub-steps/tick,
+ohmic sponge on openbox, J hooked on every charge-write path,
+Dirac-stringed mints) reproduces the signed static `1/r²`
+Coulomb *and* transverse dipole radiation (`sin²θ` pattern,
+polar null `0.075`, `Ez²/E² = 0.70`) under a bit-exact
+`divE`/`divB`/`dI` ledger for 200 ticks (`script/cascade/
+maxwell.mjs`, `test_m26max`). The moving-charge self-wake
+survives in sharpened form: dressed charges `|q| ≥ 8`
+self-accelerate through the retarded-halo `q·E` channel —
+the carrier hops at ~c and its own Coulomb halo never catches
+up — a lattice self-force instability now isolated as the
+Stage-2 open item (`selfwake` arm: controls `q = 0, ±1`
+bounded, `q ≥ 8` flagged `RUNAWAY-KNOWN`).
 
 ## The honesty conditions
 

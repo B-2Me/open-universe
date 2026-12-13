@@ -13,7 +13,7 @@ audio: /audio/moore26-tour.mp3
 as the [technical findings sheet](/interference/archive/moore26-findings)
 (register names, hex dials, event counters) and the
 [Constants catalog](moore26-constants) (the exact numbers), written
-in plain language. It walks all five measurement campaigns in order,
+in plain language. It walks all six measurement campaigns in order,
 then gives an honest accounting of where the substrate matches
 nature, where it doesn't, and what's next. Companion to
 [Substrate](moore26-substrate) (the formal abstract).*
@@ -374,6 +374,50 @@ coupled them — carefully, under the same exact ledger.
   at the strongest tested noise, flattens the fringe pattern to
   uniform.
 
+## Campaign 6 — real electromagnetic fields (Stage 1)
+
+*([technical record](/interference/archive/moore26-findings) ·
+[constants](/moore26-constants))*
+
+Until now "electromagnetism" in the substrate meant a signed
+electric field with a measured 1/r² law and three uncoupled
+scalar waves — no magnetic side, no radiation. The sixth
+campaign laid an actual Maxwell lattice on the engine: electric
+field on the edges of each cell, magnetic field on its faces,
+updating by the same curl rules nature uses, twice per tick —
+with the same million-fold exact energy book as everything else.
+
+- **A book that stays sealed with charge flying around.** The
+  ambient bath constantly sheds, transports, and lands charge
+  quanta — every one of those motions now deposits the matching
+  current into the field the instant it happens, and every
+  charge mint carries its own field with it (a symmetric pair of
+  "Dirac string" rays, so a newborn charge doesn't kick itself).
+  Result: energy conserved *and* Gauss's law satisfied, both
+  bit-exact, for 200 ticks — even while a charged carrier flies
+  out through the boundary of the box.
+- **A real antenna.** Driving a current back and forth launches
+  an outward-flowing wave with the dipole's characteristic
+  doughnut pattern: strong at the equator, a clean null at the
+  pole (`7.5%`), polarized along the drive axis — measured in
+  the Poynting flux, the same observable a radio engineer would
+  use.
+- **Charges push each other the right way.** Same-sign probes
+  are pushed away, opposite-sign probes toward the source —
+  six for six — and a charged carrier in a magnetic field
+  curves, with the trajectory flipping exactly when either the
+  charge or the field is reversed. A neutral carrier flies
+  straight.
+- **The honest failure, sharper than before.** A charge dressed
+  in its own field still self-accelerates once `|q| ≥ 8` —
+  and the mechanism is now understood precisely: the carrier
+  hops at light-speed, so its own Coulomb halo never catches
+  up and it perpetually sits on the leading edge of its own
+  field. It is the electric (`q·E`) channel, not the magnetic
+  one — a genuine lattice self-force instability, logged as
+  the campaign's Stage-2 open problem rather than swept under
+  a passing gate.
+
 ## Emergent vs authored — the honesty table
 
 Everything the substrate does falls into three categories, and
@@ -402,7 +446,7 @@ rebounding — same fixture, one knob).
 | **Melting** — heat above a threshold damages winding/mass | Considered, not tried | The phase-transition version of the heat clamp; relevant if any scenario approaches 65535 heat. Conduction already made saturation rare. |
 | **Degeneracy EOS curve P(ρ)** — banked strain vs compression depth | **Done** — `eos-sweep` / `eos-well` / `eos-wall` ran the compression sweep (eos-wall arm series) | Measured; the curve's functional form is in the record. |
 | **Hawking-style spectrum** — emitted-packet energies vs surface gravity (qGravRad) | Radiation exists; spectrum unmeasured | Same order of business: measure the spectrum before naming it. |
-| **1/r² force law** — charge-kick or gravity-routing strength vs distance | **Done (free-space arm)** — `elec` verified an unscreened `1/r²` static law + Newton-III + Rutherford deflection (conducted Coulomb and `qWellMode` eikonal wells were the earlier channels) | The *law* is landed; the open piece is dynamics — the retarded-Jacobi self-wake still runs away on any moving charge. |
+| **1/r² force law** — charge-kick or gravity-routing strength vs distance | **Done (free-space arm)** — `elec` verified an unscreened `1/r²` static law + Newton-III + Rutherford deflection (conducted Coulomb and `qWellMode` eikonal wells were the earlier channels); `qMaxwell` adds the curl-coupled `E`/`B` sector with dipole radiation | The *law* is landed; the open piece is self-force — a dressed charge `|q| ≥ 8` still runs away via the retarded-halo `q·E` instability (Stage-2 item). |
 | **Relay-level degeneracy hook** — density-dependent refusal inside the mass relay itself | Attempted twice, reverted twice | Superseded by qPackPress — the strain-bank route works and is better physics. Closed, unless the EOS curve demands more. |
 
 ## What could this predict, if the mechanics are right?
@@ -482,7 +526,7 @@ where nuclear physics should live) and the **macro scale-up**
 
 | Domain | What nature does | What the substrate measured | Verdict |
 |---|---|---|---|
-| **Vacuum & wave optics** | lossless waves at *c*: diffraction, refraction, interference | Living wave vacuum with measured speed, lossless `√2` dielectric, double-slit fringes at predicted spacing, prism refraction at the Snell angle, and a 3D radio link across bare vacuum. Campaign 5 then *coupled* the two carrier layers: steered quanta refract, interfere at 70% visibility single-click-at-a-time, and are measurably influenced by a slit they never pass through. | substantially narrowed — carriers coupled, not unified |
+| **Vacuum & wave optics** | lossless waves at *c*: diffraction, refraction, interference | Living wave vacuum with measured speed, lossless `√2` dielectric, double-slit fringes at predicted spacing, prism refraction at the Snell angle, and a 3D radio link across bare vacuum. Campaign 5 then *coupled* the two carrier layers: steered quanta refract, interfere at 70% visibility single-click-at-a-time, and are measurably influenced by a slit they never pass through. Campaign 6 adds the curl-coupled `E`/`B` sector: a driven dipole radiates the `sin²θ` doughnut with a real polar null under a bit-exact ledger. | substantially narrowed — carriers coupled; curl-coupled EM landed, self-force open |
 | **Zero-point vacuum (Casimir)** | `T = 0` mode exclusion pressure | The measured cavity force is classical *thermal* mode-counting and matches in 1D/2D/3D — but a `T = 0` vacuum is exactly empty; there is no quantum zero-point floor. | thermal closed; `T=0` ceiling |
 | **Stopping power & scattering** | `dE/dx`, diffractive form factors | Lossless ballistic flight plus a right-side-up Bethe-Bloch stopping law and a clean impact-parameter capture curve; wave-sector knot scattering shows shadow cone + halo lensing; packet-side knot now measured too — real absorption and shadow-edge redistribution, but still **no elastic ring differential** in the discrete channel. | flight + wave-sector closed; packet `dσ/dΩ` still absent |
 | **Spinors, correlations & Bell** | continuous spin states, `S = 2√2` with no signaling | The double-cover merge gate is certified; bare registers cap at the classical bound `S ≤ 2`; the authored descriptor payload reaches `S = 2.8281` with swapping and erasure — correlation is real but carried by a side-channel operator record, not bare entanglement. | split: double-cover & corridor work; bare registers stay classical |
@@ -508,11 +552,14 @@ The measured record converged on four boundaries that are
    confinement, not Born-rule sampling), settlement needs a
    non-empty ambient bath, and bare registers carry no multi-body
    wave entanglement.
-2. **Scalar waves, not Maxwell fields.** Three independent scalar
-   components are enough for refraction, fringes, and a Faraday
-   radio, but there is no transverse `E`/`B` polarization, no curl
-   coupling — and the moving-charge self-wake runaway stands as the
-   dynamical price of that incompleteness.
+2. **Curl coupling landed — self-force still open.** Campaign 6's
+   `qMaxwell` sector adds the staggered `E`/`B` Yee lattice:
+   transverse dipole radiation, exact `divE`/`divB`, sealed
+   ledger. What remains: the older `flux[0..2]` scalar layer is
+   still uncoupled, and the dressed-charge self-wake still runs
+   away at `|q| ≥ 8` — now understood as a retarded-halo `q·E`
+   instability (the carrier outruns its own field), not a
+   bookkeeping bug.
 3. **Factorized per-site storage.** Everything a cell knows fits
    in its own registers — which is exactly why bare registers
    cannot beat the classical Bell bound. The authored `desc[]`
@@ -534,9 +581,11 @@ The measured record converged on four boundaries that are
 2. **The missing fusion photon.** `n + p → d + γ` still releases
    `release = 0` — no binding-energy gamma — and needs an intact
    moving target first (item 1).
-3. **Mobile-charge dynamics.** The static `1/r²` field is verified;
-   the retarded self-wake still runs away on anything that moves —
-   the dynamical half of electromagnetism.
+3. **Dressed-charge self-force.** The static `1/r²` field and the
+   radiating sector are verified; a dressed charge `|q| ≥ 8`
+   still self-accelerates — the retarded halo can't catch a
+   carrier hopping at *c*. The last open dynamical piece of
+   electromagnetism, and the Campaign 6 Stage-2 target.
 4. **Bound-state retention under the contact force.** The verified
    spin force de-bonds its own dimer by ~tick 16–24 — the force
    works, the glue doesn't last.
