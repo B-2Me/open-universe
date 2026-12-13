@@ -100,7 +100,7 @@ Legacy physics obscures this friction by relying on pure, abstract mathematics. 
 
 Unlike continuous probability models (QM/QFT), Causal Chemistry defines atomic structures strictly as algorithmic fluid dynamics across the finite-bandwidth 12-port FCC lattice. Chemistry is the physical mechanism by which the substrate optimizes and routes traffic around massive topological deadlocks.
 
-The species claims below are the theory's map the engine is measured against — measured structure lives in [Moore26 Findings](/moore26-findings).
+The species claims below are the theory's map the engine is measured against — measured structure lives in [Moore26 Findings](/moore26-tour).
 
 ### 1. The Compound Impedance (Atomic Unwinding)
 *   **The Nucleus as Deadlock:** An atomic nucleus is not a cluster of solid spheres; it is a **Compound Impedance**, a massive, contiguous zone of congestion gravity.
@@ -122,6 +122,6 @@ The per-element loop assignments above (Iron = 26 loops, Cobalt = 27 loops, tran
 
 ### 4. The Species Map — current engine
 
-On `moore26`, the measured species are: the **wound knot** (stable rest mass at a dissipative plateau), the **flux tube** (saturated winding that conducts, and fractures past `12` nodes into charged fragments), the **ring** (a `{111}` waveguide carrying a loss-free persistent current), and the **chiral pair** (one `dd` coil of each handedness, accreting symmetrically). The detailed measurements live in [moore26 Findings](/moore26-findings).
+On `moore26`, the measured species are: the **wound knot** (stable rest mass at a dissipative plateau), the **flux tube** (saturated winding that conducts, and fractures past `12` nodes into charged fragments), the **ring** (a `{111}` waveguide carrying a loss-free persistent current), and the **chiral pair** (one `dd` coil of each handedness, accreting symmetrically). The detailed measurements live in [moore26 Findings](/moore26-tour).
 
 *   **The scale buffer:** an atom is not a node. At `0.1 fm` grain, each elementary structure is buffered by an astronomical count of open vacuum cells — which is why collision events are elastic rather than shredding: the relational neighborhood is sparse relative to the condensed object.

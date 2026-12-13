@@ -1,5 +1,5 @@
 ---
-title: Moore26 Findings
+title: Moore26 Findings (technical)
 audio: /audio/moore26-findings.mp3
 ---
 
@@ -9,6 +9,10 @@ audio: /audio/moore26-findings.mp3
 
 # Moore26 Findings
 
+
+*This is the terse technical record. The readable main page —
+the same findings in plain language — is the
+[Moore26 Tour](/moore26-tour).*
 
 This is the measured record of the current engine — `moore26`, a
 Moore/FCC lattice substrate at `0.1 fm` per node where every node
@@ -43,10 +47,13 @@ wave — can be coupled locally under one exact energy ledger without
 losing single-shot click exclusivity. The coupling is `qWaveGuide`:
 the wave runs two sub-steps per tick (front speed `~sqrt2` cells/tick,
 matching the packet's FCC edge-hop rate), and each tick a flight
-packet draws its hop channel from the local wave field — `p_steer`
-bits select energy-flux (`0x?ff` Poynting) vs. intensity weighting
-(`0x3ff`), bit 8 disables steering entirely (`0xa00` = ballistic
-control). Every wave-energy change — rounding dissipation, boundary
+packet draws its hop channel from the local wave field. Dial packing:
+bits 0-7 set the per-hop steering probability `p_steer/255` (`0` =
+unsteered), bit 8 switches pure-Poynting to intensity-weighted hybrid
+(`0x2ff` vs `0x3ff`), bit 9 enables on-shell bath top-up, bit 10 is
+the wake-split staging, and bit 11 is the wave-only sentinel —
+`0xa00` (`0x800|0x200`) is the ballistic control because `p_steer = 0`
+while the two-substep wave stays live. Every wave-energy change — rounding dissipation, boundary
 damping, thermal kicks — is booked at `W_QUANT = 2^20` wave-energy
 units per lattice unit into a per-site remainder bank that settles to
 heat, keeping `matter + packets + waves + remainders + exports`

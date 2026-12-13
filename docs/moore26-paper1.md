@@ -11,7 +11,7 @@ Structural Locality Bounds in a Strictly Local Discrete Substrate*
 
 **Status: complete working draft** — abstract + §1–§7. Every
 number below is commit-anchored in `results/` +
-`docs/moore26-findings.md` against `src/moore26.c`.
+`docs/interference/archive/moore26-findings.md` against `src/moore26.c`.
 
 ---
 

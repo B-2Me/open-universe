@@ -13,7 +13,7 @@ audio: /audio/interference-ontology.mp3
 
 This is the Map (what exists) and the Compass (which way the loops
 run) for the `moore26` engine, distilled from the measured record in
-[Moore26 Findings](/moore26-findings). Every claim below traces to a
+[Moore26 Findings](/moore26-tour). Every claim below traces to a
 harness measurement; nothing is an authored force unless flagged.
 *(The meso3i engine's map is preserved in the
 [archive](/interference/archive/ontology).)*

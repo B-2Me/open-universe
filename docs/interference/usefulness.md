@@ -9,7 +9,7 @@ audio: /audio/usefulness.mp3
 
 # The Utility of Causal Simulation
 
-*This essay argues the case the engine now lives: a discrete wind tunnel for extracting constitutive laws where continuous calculus fails. The current engine's measured results are in [Moore26 Findings](/moore26-findings).*
+*This essay argues the case the engine now lives: a discrete wind tunnel for extracting constitutive laws where continuous calculus fails. The current engine's measured results are in [Moore26 Findings](/moore26-tour).*
 
 If we accept the two foundational premises of this framework: first, that reality at the Planck scale ($1.6 \times 10^{-35}\text{ meters}$) is a zero-storage, computationally irreducible substrate; and second, that continuous geometry is already an effective compression algorithm for navigating macroscopic trajectories, a critical question arises:
 

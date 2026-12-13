@@ -1,11 +1,13 @@
 # The Substrate So Far — A Plain-Language Tour
 
-*Companion to [Substrate](moore26-substrate) (the formal abstract),
-[Findings](moore26-findings) (the measured record), and
-[Constants](moore26-constants) (the numbers). This page explains
-the same physics without the jargon, lists what we considered but
-haven't tried, and gives an honest accounting of how close any of
-this is to nature.*
+*This is the main Moore26 findings page — the same measured record
+as the [technical findings sheet](/interference/archive/moore26-findings)
+(register names, hex dials, event counters) and the
+[Constants catalog](moore26-constants) (the exact numbers), written
+in plain language. It walks all five measurement campaigns in order,
+then gives an honest accounting of where the substrate matches
+nature, where it doesn't, and what's next. Companion to
+[Substrate](moore26-substrate) (the formal abstract).*
 
 ## What this thing actually is
 
@@ -70,7 +72,12 @@ it is the beginning of a physical law: *full things push back*.
 | `creep` | failure count | pushed-and-failed history — pressure that didn't win |
 | `bondTick`/`workAge` | birthdays | how old the structure is — stratigraphy |
 
-## The thermodynamics arc — what we built and what it showed
+## Campaign 1 — transport foundations & thermal mechanics
+
+*The first campaign established the machine itself: packet transport,
+pair production and annihilation, the knot regime (the nucleon
+candidate), the clock/history stack, radiation, and a conservation
+audit sealed to ~0.1%. Its headline findings in plain terms:*
 
 ### 1. Heat had bookkeeping but no physics
 
@@ -190,6 +197,162 @@ it into radiation — so the conversion is parity-gated: the
 sublattice separation isn't bookkeeping pedantry, it's what
 decides whether a minted bond is structure or a photon.
 
+## Campaign 2 — chirality, discrete symmetries & the Bell corridor
+
+The second campaign asked whether the substrate's discrete world
+carries the same symmetry structure nature does — parity violation,
+charge conjugation, and whether two cells can correlate the way
+entangled quantum pairs do.
+
+- **The annihilation rule is maximally parity-violating.** When
+  particle and antiparticle merge, the burn channels distinguish
+  mirror images exactly the way the weak force does: mirror-flipped
+  setups give mirror-flipped outcomes, charge-conjugated setups
+  likewise, and the combined CP mirror is preserved. The substrate's
+  symmetry table matches nature's five entries.
+- **A classical wire hiding in the Bell test.** Early Bell-style
+  measurements on remnant conduits looked tempting but audited down
+  to a perfectly classical bulk wire — the apparent correlation was
+  shared history, not entanglement. The 't Hooft shared-past
+  loophole was then closed *inside the engine*: an internal-switch
+  variant confirmed there is no hidden channel for the conspiracy
+  to travel through.
+- **A side-channel record that does correlate.** The widened
+  descriptor register (`desc[]`) can carry a two-qubit payload along
+  lattice paths whose winding gives it real holonomy: a
+  path-authored singlet reaches the Tsirelson bound `S = 2.8281`,
+  and the correlation survives heralded swapping and reversible
+  erasure. It works because the payload is an authored operator
+  record riding the lattice — not because bare cell registers
+  entangle. That distinction is the honest ceiling (see the walls,
+  below).
+- **The clock is an odometer of work, not a metronome.** Uniform
+  drift is free; only hops against resistance tax a cell's internal
+  clock — dilation lives in the forward gradient, and a moving
+  "object" is really a wave of advancing transactions, not a rigid
+  thing.
+- **The equation-of-state surprise:** free mass has no density
+  lever at all, but a *committed handed core* is genuinely
+  self-bound — the first emergent bound state, held by its own
+  winding rather than a wall.
+
+## Campaign 3 — mass spectrum, form factors & the live vacuum
+
+The third campaign turned the instruments outward: weigh the
+bound-state spectrum, shoot at a composite, and ask whether empty
+space itself can carry a wave.
+
+- **Mass is not rest energy here.** Auditing inertial mass against
+  stored energy found a genuine `m_inert ≠ E_rest` spectrum —
+  moving structure costs differently than it stores, the substrate's
+  honest answer to mass defects.
+- **The elastic channel is empty — honestly measured.** Shooting
+  single probes at a 1-fm composite found only a forward spike: no
+  diffractive ring structure in the discrete-packet channel. The
+  angular structure lives in the wave sector instead, where the
+  same knot shows a textbook forward shadow cone plus dielectric
+  halo lensing.
+- **Empty space became a medium.** `qVacWave` inverts the old
+  assumption that vacuum is inert: bare cells now carry a living
+  wave field that propagates at a measured `0.68` cells/tick,
+  refracts through committed winding as a lossless `n → √2`
+  dielectric, produces double-slit fringes matching the predicted
+  spacing, bends through a prism at the measured Snell angle, and
+  carries a 3D Faraday-style radio signal across 16 cells of truly
+  empty space.
+- **Collisions at ~0.9c.** Two composites fired head-on either fuse
+  (98–100% of mass lands mid-band with a small ejecta fragment) or
+  — when built on conjugate parity cores — jam like colliding
+  hard spheres or annihilate almost entirely into heat. Composite
+  Pauli exclusion is real and energy-robust.
+- **A signed, static `1/r²` field.** The `elec` register gives an
+  unscreened inverse-square electrostatic field with Newton's
+  third law to under a percent and sign-separated Rutherford
+  deflection — but any *moving* charge surfs its own lagging field
+  hill in a runaway self-boost. Statics landed; dynamics are the
+  open gap.
+- **A hyperfine-like force between bound pairs.** Two descriptor-
+  carrying cells exchange a force set by their relative spin
+  alignment — anti-aligned pairs attract three times harder than
+  aligned pairs repel, and the mass difference escapes as real
+  photons. The substrate's Δ→N+γ splitting, measured end-to-end.
+
+## Campaign 4 — widened descriptors & entanglement-active contact
+
+A focused upgrade: the side-channel record grew from 32 to 256
+bytes, its rotation algebra became total on all 48 frame
+transformations, and two new dials turned the record from passive
+cargo into live physics.
+
+- **Contact interactions read the record.** With `qDescForce` on,
+  the force between a bound pair is computed from a local
+  Heisenberg-style contraction of the two descriptors: triplet
+  repels, singlet attracts three times harder, and the emitted
+  photons escape losslessly — `184` exported, exactly 100% of the
+  paving-toll ceiling, books closed bit-exact.
+- **Density drives decoherence.** With `qDescDecoh` on, material
+  surroundings kick the record like a bath: a singlet parked in
+  true vacuum stays pristine, a shared bath leaves it protected
+  in an exact decoherence-free subspace, and a one-sided slab
+  either rotates it onto the product-state floor or depolarizes
+  it entirely. The substrate's first native decoherence model.
+
+## Campaign 5 — the two carriers learn to couple
+
+Every result above kept the substrate's two radiation channels
+strictly separate: continuous waves living in the field registers,
+discrete quanta flying through their own packet registers, at
+different speeds, touching only through occupancy. Nature's photon
+is one thing that both interferes and clicks. The fifth campaign
+coupled them — carefully, under the same exact ledger.
+
+- **One speed, one book.** The wave now runs two sub-steps per
+  tick, bringing its front speed up to the packet's hop rate, and
+  every wave-energy change — rounding losses, boundary damping,
+  thermal kicks — is booked at a million-fold resolution
+  (2²⁰ wave-energy units per ledger unit) into a per-site remainder
+  bank that can only ever pay *into* heat. Total energy: bit-exact,
+  zero residual, every tick.
+- **Single clicks that settle honestly.** A lone quantum with a
+  funded wave wake still clicks exactly once on a two-arm detector
+  — zero coincidences ever. If the packet arrives slightly under
+  the detector's resonant line because part of its energy went
+  into the wake, an on-shell settlement draws the difference from
+  the local ambient bath. In a warm vacuum it settles cleanly; the
+  identical shot in a cold, empty vacuum starves outright. A
+  conserving wave-particle model needs a non-empty ambient floor —
+  measured, not assumed.
+- **Refraction that carries a quantum.** Steered by the wave's
+  energy flux, single packets bend through a transparent `n = √2`
+  wedge: `+2.72 ± 0.68` cells under pure flux steering
+  (~15° ± 3.6°) and `+1.67 ± 0.65` under intensity weighting
+  (~9.5° ± 3.6°), bracketing the exact 12.7° Snell target. The
+  unsteered control shifts by exactly zero.
+- **Interference one click at a time.** Shot by shot, steered
+  quanta land in real fringe bands — a sharp dark minimum between
+  two bright peaks at 70% visibility — while never producing more
+  than one click per shot. A divider wall between the slits fills
+  the dark band threefold and collapses the contrast. And closing
+  the slit the packet *didn't* travel through — same launch, same
+  open slit — measurably changes where it lands: the empty slit's
+  wave still shapes the flight. The honest ceiling: guided packets
+  never cross the central null into the far fringe band — they
+  follow the wave's streamlines like tracers, which is the
+  pilot-wave picture's signature, not the full Born rule's.
+- **A knot that absorbs rather than rings.** Against an empty-space
+  control, the composite knot measurably captures guided packets
+  (24–83% survival depending on aim) and redistributes the
+  survivors around its shadow edge — but still shows no far-field
+  elastic ring pattern in the packet channel.
+- **Two beams cross almost cleanly.** Matched dual-beam flights
+  lose nothing to each other — survival matches two independent
+  beams within a few percent — so the three-dimensional wave wake
+  leaves crosstalk bounded near zero.
+- **Heat washes the fringes.** Raising the ambient thermal noise
+  against the same wave drive erodes survival monotonically and,
+  at the strongest tested noise, flattens the fringe pattern to
+  uniform.
+
 ## Emergent vs authored — the honesty table
 
 Everything the substrate does falls into three categories, and
@@ -283,3 +446,75 @@ experiment, and two of them (the emission-law sweep and a
 distance-resolved force law) are potential second constants. If
 one lands and agrees with `c`, the aspirational scale becomes a
 measured one.
+
+## The standing scoreboard — where the substrate matches nature
+
+Each row is an *observational* domain — not a model comparison —
+with what the measurements actually showed. Two scale regimes
+matter: the **native window** (the box spans a few femtometers,
+where nuclear physics should live) and the **macro scale-up**
+(whether the local laws converge to familiar large-scale behavior).
+
+| Domain | What nature does | What the substrate measured | Verdict |
+|---|---|---|---|
+| **Vacuum & wave optics** | lossless waves at *c*: diffraction, refraction, interference | Living wave vacuum with measured speed, lossless `√2` dielectric, double-slit fringes at predicted spacing, prism refraction at the Snell angle, and a 3D radio link across bare vacuum. Campaign 5 then *coupled* the two carrier layers: steered quanta refract, interfere at 70% visibility single-click-at-a-time, and are measurably influenced by a slit they never pass through. | substantially narrowed — carriers coupled, not unified |
+| **Zero-point vacuum (Casimir)** | `T = 0` mode exclusion pressure | The measured cavity force is classical *thermal* mode-counting and matches in 1D/2D/3D — but a `T = 0` vacuum is exactly empty; there is no quantum zero-point floor. | thermal closed; `T=0` ceiling |
+| **Stopping power & scattering** | `dE/dx`, diffractive form factors | Lossless ballistic flight plus a right-side-up Bethe-Bloch stopping law and a clean impact-parameter capture curve; wave-sector knot scattering shows shadow cone + halo lensing; packet-side knot now measured too — real absorption and shadow-edge redistribution, but still **no elastic ring differential** in the discrete channel. | flight + wave-sector closed; packet `dσ/dΩ` still absent |
+| **Spinors, correlations & Bell** | continuous spin states, `S = 2√2` with no signaling | The double-cover merge gate is certified; bare registers cap at the classical bound `S ≤ 2`; the authored descriptor payload reaches `S = 2.8281` with swapping and erasure — correlation is real but carried by a side-channel operator record, not bare entanglement. | split: double-cover & corridor work; bare registers stay classical |
+| **Mass, gravity & equivalence** | `m_inert = m_grav = E/c²`, `1/r²` gravity, fusion photons | Active and passive gravitational mass equal rest energy exactly; mass-defect radiation works; spin-pair splitting radiates real photons. Gravity is short-range (Yukawa-like) or linear-eikonal, not `1/r²`; no binding-energy photon is emitted when two nucleons merge. | partial; `1/r²` gravity & fusion defect missing |
+| **Spectra & blackbody** | level cascades, Planck spectrum, `T⁴` | Multi-line cascades and multi-photon coincidences work; a Wien-like energy-peak migration emerges — but radiated power refuses the `T⁴` law, the peak frequency sits far off the blackbody ratio, and sharp absorption lines were falsified. | level schemes closed; blackbody ceiling |
+| **Hadron structure & EOS** | confinement, string breaking, stiff `P(ρ)` | Three-plane baryon shelter, string breaking landing on light-baryon scales untuned, a cohesive self-bound drop — but bulk pressure stays flat-to-declining under compression; no stiff rising EOS branch. | confinement strong; bulk EOS ceiling |
+| **Weak symmetries** | maximal P, C violation; CPT held | The contact burn realizes the exact pattern — P-odd, C-odd, T-even, CP-even, CPT-even — with CP violation living in a mixing channel. One mixing dial only: no three generations, no CP phase. | discrete table closed; flavor minimal |
+| **Lorentz invariance** | no preferred frame, continuous γ | Wavefronts circularize with distance; a work-odometer clock slows under hop load — but there is a global synchronous tick (a real preferred frame), dilation is linear not Lorentzian, and moving lumps erode as density waves rather than riding rigidly. | hard structural ceiling |
+| **Stochasticity** | irreducible randomness | The substrate is a deterministic hash — and the Bell loopholes that determinism could leak through were tested and found closed; hash replay *weakens* correlations rather than faking them. | falsification-clean |
+| **Cross-sector unity** | one medium, one carrier family | All the fixture families coexist under one 15-dial preset, and the wave-packet seam is now coupled under an exact ledger — but they remain *two registers*, bridged by steering rather than one object. | seams closed; carrier split narrowed |
+
+## The four walls — where the architecture itself is the limit
+
+The measured record converged on four boundaries that are
+**architectural**, not tuning problems:
+
+1. **Two carriers, not one.** The wave field and the discrete
+   packets now share a speed, a ledger, and a steering handshake —
+   single quanta refract, interfere, and click one at a time. What
+   remains: they are still two registers (the wave steers the
+   packet; they are not one object), guided packets follow
+   streamlines and never cross a dark fringe (pilot-wave
+   confinement, not Born-rule sampling), settlement needs a
+   non-empty ambient bath, and bare registers carry no multi-body
+   wave entanglement.
+2. **Scalar waves, not Maxwell fields.** Three independent scalar
+   components are enough for refraction, fringes, and a Faraday
+   radio, but there is no transverse `E`/`B` polarization, no curl
+   coupling — and the moving-charge self-wake runaway stands as the
+   dynamical price of that incompleteness.
+3. **Factorized per-site storage.** Everything a cell knows fits
+   in its own registers — which is exactly why bare registers
+   cannot beat the classical Bell bound. The authored `desc[]`
+   payload reaches `S = 2.8281` but caps coherent depth by its
+   byte budget; the cliff moved outward, it did not vanish.
+4. **Synchronous preferred frame & non-rigid matter.** A global
+   tick, linear (not Lorentzian) dilation, and density-wave
+   erosion of moving lumps rule out true boosts at the substrate
+   level. *(Caveat: demanding `γ ≫ 3` from a 0.1 fm/node substrate
+   is a resolution mismatch, not a physics failure — the walls
+   that gate native-window physics are 1–3.)*
+
+## What comes next — the engineering queue by leverage
+
+1. **Moving-composite integrity at nuclear speeds.** A wound
+   composite sprays apart mid-band and sheds its skeleton by
+   ~tick 15 unless the skeleton co-migrates — the blocker for
+   intact nuclear collisions.
+2. **The missing fusion photon.** `n + p → d + γ` still releases
+   `release = 0` — no binding-energy gamma — and needs an intact
+   moving target first (item 1).
+3. **Mobile-charge dynamics.** The static `1/r²` field is verified;
+   the retarded self-wake still runs away on anything that moves —
+   the dynamical half of electromagnetism.
+4. **Bound-state retention under the contact force.** The verified
+   spin force de-bonds its own dimer by ~tick 16–24 — the force
+   works, the glue doesn't last.
+5. **Emerging the correlation record.** `desc[]` still lives in a
+   vertex-side register rather than growing out of bare winding —
+   the difference between an authored payload and a native qubit.

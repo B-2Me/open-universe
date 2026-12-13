@@ -47,7 +47,7 @@ forms; inertia couples to one register, not to total confined
 rest energy. This is the deepest structural deviation from
 `m = E_rest/c²` in the engine.
 
-*Measured* (`mass-audit.mjs`, see [findings](/moore26-findings)):
+*Measured* (`mass-audit.mjs`, see [findings](/moore26-tour)):
 the initial "winding drags ~23–70%" reading was **falsified** —
 it's the even-cell `commitMin` launch-block threshold (v steps at
 W=32, flat to 96), not inertia. On the matter sublattice an

@@ -10,7 +10,7 @@ audio: /audio/roadmap.mp3
 
 The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across both live engines: `moore26` (the flagship matter/flux substrate) and `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV).
 
-The deviation audit in [Moore26 Findings](/moore26-findings) is the honest scorecard the moore26 steps are measured against; [bravais3 Findings](/bravais3-findings) is the v3 record. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology).
+The deviation audit in [Moore26 Findings](/moore26-tour) is the honest scorecard the moore26 steps are measured against; [bravais3 Findings](/bravais3-findings) is the v3 record. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology).
 
 > **Status note (v3.0.0):** Step 7 — the zig-zag bridge — is **closed**. Its three gates all landed in `bravais3`: the coherence gate resolved as the int16 contractive wave with measured `B = 10`/`B = 14` floors; the `localTime ∝ ⟨τ_x⟩` inversion produced exact discrete `1/γ = 0.9569` with pointwise `ltRate = |coh|·restRate`; and the unitary-vs-integer seam resolved *better* than either proposed option — `wave_heat` plus `couple_phase`'s `W_QUANT = 2^20` exact exchange scale seals the combined ledger bit-for-bit. What remains is the v3 frontier below.
 

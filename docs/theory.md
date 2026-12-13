@@ -36,4 +36,4 @@ The framework doesn't invent a rogue physics from whole cloth — it's a systems
 
 ---
 
-*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-findings); the instruments live under [Interference](/interference).*
+*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-tour); the instruments live under [Interference](/interference).*
