@@ -77,7 +77,9 @@ it is the beginning of a physical law: *full things push back*.
 *The first campaign established the machine itself: packet transport,
 pair production and annihilation, the knot regime (the nucleon
 candidate), the clock/history stack, radiation, and a conservation
-audit sealed to ~0.1%. Its headline findings in plain terms:*
+audit sealed to ~0.1%.
+([technical record](/interference/archive/moore26-findings-legacy))
+Its headline findings in plain terms:*
 
 ### 1. Heat had bookkeeping but no physics
 
@@ -199,6 +201,8 @@ decides whether a minted bond is structure or a photon.
 
 ## Campaign 2 — chirality, discrete symmetries & the Bell corridor
 
+*([technical record](/interference/archive/moore26-findings-chirality-bell))*
+
 The second campaign asked whether the substrate's discrete world
 carries the same symmetry structure nature does — parity violation,
 charge conjugation, and whether two cells can correlate the way
@@ -237,6 +241,8 @@ entangled quantum pairs do.
   winding rather than a wall.
 
 ## Campaign 3 — mass spectrum, form factors & the live vacuum
+
+*([technical record](/interference/archive/moore26-findings-scattering-spin))*
 
 The third campaign turned the instruments outward: weigh the
 bound-state spectrum, shoot at a composite, and ask whether empty
@@ -279,6 +285,8 @@ space itself can carry a wave.
 
 ## Campaign 4 — widened descriptors & entanglement-active contact
 
+*([technical record](/interference/archive/moore26-findings-desc-contact))*
+
 A focused upgrade: the side-channel record grew from 32 to 256
 bytes, its rotation algebra became total on all 48 frame
 transformations, and two new dials turned the record from passive
@@ -298,6 +306,10 @@ cargo into live physics.
   it entirely. The substrate's first native decoherence model.
 
 ## Campaign 5 — the two carriers learn to couple
+
+*([technical record](/interference/archive/moore26-findings) ·
+[constants](/moore26-constants) ·
+[raw results](https://github.com/B-2Me/open-universe/tree/main/results/m26run))*
 
 Every result above kept the substrate's two radiation channels
 strictly separate: continuous waves living in the field registers,

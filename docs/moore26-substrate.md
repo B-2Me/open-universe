@@ -57,7 +57,7 @@ refraction, wireless induction, knot diffraction), and a
 density-driven decoherence with an exact singlet
 decoherence-free subspace.
 
-See also: [fcc-substrate](archive/fcc-substrate) (geometry),
+See also: [fcc-substrate](/interference/archive/fcc-substrate) (geometry),
 [moore26-tour](moore26-tour) (plain-language tour + open
 questions), [moore26-calibration](moore26-calibration) (units,
 ratios, and the 0.1fm question),
