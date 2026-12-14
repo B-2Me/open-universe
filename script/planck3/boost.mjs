@@ -9,7 +9,7 @@
  * by time-variant wave envelopes (constant / sine / ADSR) so no
  * unphysical step-function shockwave hits the lattice.
  *
- *   node script/boost.mjs --config=config/boost-pilot.json
+ *   node script/planck3/boost.mjs --config=config/boost-pilot.json
  *
  * Config schema (all keys overridable by same-named CLI flags):
  *   seed:            "hopfion_32_8" — looked up in seeds256/, seeds/, or path

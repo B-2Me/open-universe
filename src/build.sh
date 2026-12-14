@@ -278,6 +278,26 @@ else
 fi
 
 
+# --- meso_perf: active-site-optimized kernel, identical physics to meso3i ---
+# ~44 script/meso harnesses load wasm/ember/meso_perf.js directly. The export
+# list is derived from the meso3i_* functions actually defined in
+# meso_perf.c (a strict subset of meso3i's surface) so the list can never
+# drift out of sync with the source.
+echo "Compiling meso_perf optimized kernel (ember)..."
+MESO_PERF_EXPORTS=$(grep -oE '^[A-Za-z_][A-Za-z0-9_ ]*meso3i_[a-z_0-9]+ *\(' meso_perf.c \
+  | grep -oE 'meso3i_[a-z_0-9]+' | sort -u | sed "s/^/    '_/; s/$/',/")
+if emcc meso_perf.c   -DGIT_REV=\"$GIT_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s EXPORT_NAME="'createEmberPerf'"   -s EXPORTED_FUNCTIONS="[
+${MESO_PERF_EXPORTS}
+    '_malloc',
+    '_free'
+  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory']"   -o ../docs/public/wasm/ember/meso_perf.js; then
+  echo "✅ meso_perf compiled successfully."
+else
+  echo "❌ Error: meso_perf compilation failed!"
+  exit 1
+fi
+
+
 # --- qi3: transactional substrate ("QI realized") ---
 if emcc qi3.c   -DGIT_REV=\"$GIT_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s EXPORT_NAME="'createQi3'"   -s EXPORTED_FUNCTIONS="[
     '_qi3_init',

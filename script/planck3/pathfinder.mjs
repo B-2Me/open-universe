@@ -9,10 +9,10 @@
  * Closure is proved as a graph cycle by memoized DFS (RFC-048), not by
  * greedy field-following (RFC-047 failure mode).
  *
- * Emits seed geometries as JSON for script/sweep.mjs to thermodynamically
+ * Emits seed geometries as JSON for script/planck3/sweep.mjs to thermodynamically
  * test: seeds/hopfion_<R0>_<R1>.json
  *
- *   node script/pathfinder.mjs [options]
+ *   node script/planck3/pathfinder.mjs [options]
  *
  * Options (defaults reproduce the canonical 19-loop Hopfion geometry):
  *   --w=256 --h=256 --d=256   grid dims (headless arena; 100x100x40 ok)

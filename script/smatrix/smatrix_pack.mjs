@@ -12,7 +12,7 @@
  * The runner binary knows nothing about seeds/scenarios — this script
  * does all lattice-space work and ships finished state planes.
  *
- *   node script/smatrix_pack.mjs --config=config/smatrix-pilot.json --out=job.smx
+ *   node script/smatrix/smatrix_pack.mjs --config=config/smatrix-validate.json --out=job.smx
  *
  * Config schema:
  *   dims [w,h,d]        sub-grid (default 256,256,256)

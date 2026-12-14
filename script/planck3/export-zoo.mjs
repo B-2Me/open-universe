@@ -22,7 +22,7 @@
  *
  * ~6B/cell vs ~40B/cell ASCII — parses straight into typed arrays.
  *
- *   node script/export-zoo.mjs [--settle=8] [--dict=knot_dictionary.json]
+ *   node script/planck3/export-zoo.mjs [--settle=8] [--dict=knot_dictionary.json]
  */
 import { createRequire } from 'node:module';
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * script/smatrix_status.mjs — remote smatrix listener dashboard.
+ * script/smatrix/smatrix_status.mjs — remote smatrix listener dashboard.
  *
- *   node script/smatrix_status.mjs [--host=192.168.68.51] [--port=9898]
- *   node script/smatrix_status.mjs --watch[=seconds]
+ *   node script/smatrix/smatrix_status.mjs [--host=192.168.68.51] [--port=9898]
+ *   node script/smatrix/smatrix_status.mjs --watch[=seconds]
  *
  * Combines /health (queue depth, running job id), /status (the running
  * job's heartbeat: phase, tick, spray/absorbed counters) and /result/<id>

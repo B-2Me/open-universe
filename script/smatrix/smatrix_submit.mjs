@@ -4,10 +4,10 @@
  * smatrix listener over LAN.
  *
  *   # pack + push in one step
- *   node script/smatrix_submit.mjs --config=config/smatrix-smoke.json --host=192.168.1.50
+ *   node script/smatrix/smatrix_submit.mjs --config=config/smatrix-smoke.json --host=192.168.1.50
  *
  *   # push an existing job file
- *   node script/smatrix_submit.mjs --job=logs/smx-validate.smx --host=192.168.1.50
+ *   node script/smatrix/smatrix_submit.mjs --job=logs/smx-validate.smx --host=192.168.1.50
  *
  *   --port=9898   --watch[=15]   poll GET /status during the run
  *   --pull        when done, download every batch's final state into

@@ -10,7 +10,7 @@
  * cell coordinates, then writes the first loop as a seed-style JSON
  * compatible with the C orbit harness (cells carry the OUTGOING port).
  *
- *   node script/minloop.mjs [--maxlen=12] [--count=8]
+ *   node script/planck3/minloop.mjs [--maxlen=12] [--count=8]
  */
 import { HOFF, ZU as ZU3, ZD as ZD3, V3 } from '../lib/p3.mjs';
 

@@ -13,7 +13,7 @@
  *   asymmetric     — exactly one knot's skeleton survives
  *   degraded       — 2 components but one dropped below 90%
  *
- *   node script/collide.mjs --config=config/collide-matrix.json
+ *   node script/planck3/collide.mjs --config=config/collide-matrix.json
  *
  * Marker tagging: the engine's 6-byte node has no spare ID register,
  * so "distinct markers" are load-time provenance — paintedA/paintedB

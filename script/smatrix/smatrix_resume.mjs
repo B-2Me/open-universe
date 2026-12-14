@@ -9,14 +9,14 @@
  * as the state section. Emitters/force schedules keep firing — true
  * continuation semantics.
  *
- *   node script/smatrix_resume.mjs --job=logs/smx-v2.smx \
+ *   node script/smatrix/smatrix_resume.mjs --job=logs/smx-v2.smx \
  *     --dir=logs/smx-job-7-t250 --ticks=750 --out=logs/smx-v2-r250.smx
  *
  * Dumps are auto-picked at the greatest common t across all batches.
  * --batches=28,30  resumes only those batch indices (subset job).
  * --forces=0     strips the force table (emitter-off continuation).
  * --dumpevery=N  overrides the header dump interval.
- * Then submit with:  node script/smatrix_submit.mjs --job=<out>.smx …
+ * Then submit with:  node script/smatrix/smatrix_submit.mjs --job=<out>.smx …
  * (the .meta.json sidecar is copied too — painted masks still classify,
  *  with .batch reindexed for subset jobs).
  */

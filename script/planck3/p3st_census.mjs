@@ -1,7 +1,7 @@
 // p3st_census.mjs — census a P3ST state file (as dumped by planck3_test
 // P3_DUMP): live cells, freeEnds, cycle count, longest cycle, plus a
 // spatial profile of where live cells sit. Usage:
-//   node script/p3st_census.mjs <file.bin> [file2.bin ...]
+//   node script/planck3/p3st_census.mjs <file.bin> [file2.bin ...]
 import { readFileSync } from 'node:fs';
 import { step } from '../lib/p3.mjs';
 

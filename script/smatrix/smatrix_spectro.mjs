@@ -9,7 +9,7 @@
  * the mask, so oscillations in arbitrary spatial phase still pile
  * into the same frequency bins. Peaks = natural mode periods.
  *
- *   node script/smatrix_spectro.mjs --dir=logs/smx-job-N --meta=<meta.json>
+ *   node script/smatrix/smatrix_spectro.mjs --dir=logs/smx-job-N --meta=<meta.json>
  *   (defaults: newest dir + newest *.meta.json under logs/)
  *
  * Also reports a "halo" spectrum: live UNPAINTED cells adjacent to the

@@ -9,7 +9,7 @@
  * (Per the spec: these are LOCAL calibration telemetry — particles of
  * THIS universe at THIS ambient tension, not Standard Model matches.)
  *
- *   node script/sweep.mjs --seeds=seeds [--ticks=400] [options]
+ *   node script/planck3/sweep.mjs --seeds=seeds [--ticks=400] [options]
  *
  * Options (CLI > --config file > defaults):
  *   --seeds=seeds       seed JSON file or directory of them
@@ -111,7 +111,7 @@ const flush = () => {  // atomic rewrite — safe against a kill mid-candidate
   writeFileSync(OUT + '.tmp', JSON.stringify(dict, null, 2));
   renameSync(OUT + '.tmp', OUT);
 };
-// Live heartbeat for script/status.mjs — rewritten every telemetry
+// Live heartbeat for script/planck3/status.mjs — rewritten every telemetry
 // window so an observer sees mid-candidate progress, not just
 // completed entries.
 const sweepStart = Date.now();

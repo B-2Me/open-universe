@@ -32,9 +32,9 @@
  * keeps feeding — freeEnds dropping to 0 under sustained injection
  * means the stream found a closed route, not just a basin.
  *
- *   node script/fountain.mjs --mode=ring --level=80 --radius=12 --bias=0.6
- *   node script/fountain.mjs --mode=tail --seed=hopfion_25_9 --arc=0.5 --level=80
- *   node script/fountain.mjs --mode=ring --foam=5 --foamheat=50   # confinement bath
+ *   node script/planck3/fountain.mjs --mode=ring --level=80 --radius=12 --bias=0.6
+ *   node script/planck3/fountain.mjs --mode=tail --seed=hopfion_25_9 --arc=0.5 --level=80
+ *   node script/planck3/fountain.mjs --mode=ring --foam=5 --foamheat=50   # confinement bath
  *
  * Results → logs/fountain-<mode>-*.json; heartbeat →
  * logs/fountain-<tag>-status.json.

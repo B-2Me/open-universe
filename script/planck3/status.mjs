@@ -2,7 +2,7 @@
 /*
  * status.mjs — read-only dashboard for a running (or finished) sweep.
  *
- *   node script/status.mjs [--config=config/full-sweep.json]
+ *   node script/planck3/status.mjs [--config=config/full-sweep.json]
  *                          [--out=knot_dictionary.json]
  *                          [--watch=30]   (re-render every N sec)
  *

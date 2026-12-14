@@ -26,8 +26,8 @@
  * Prediction: A's decay flattens with injected load (milestones stretch);
  * B stays at the unloaded baseline in every run (internal control).
  *
- *   node script/quench.mjs --levels=0,4,16,64 --warm=100 --meas=300
- *   node script/quench.mjs --config=config/quench.json
+ *   node script/planck3/quench.mjs --levels=0,4,16,64 --warm=100 --meas=300
+ *   node script/planck3/quench.mjs --config=<config>.json  # schema below
  *
  * Config keys (CLI overrides): dims [w,h,d], warm, warm_max, meas, h0,
  * levels[], load ('buffer'|'beam'), beam_hw (channel half-width), gap

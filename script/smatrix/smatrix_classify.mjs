@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /*
- * script/smatrix_classify.mjs — classify pulled smatrix job states.
+ * script/smatrix/smatrix_classify.mjs — classify pulled smatrix job states.
  *
  * The GPU runner knows no provenance — knot allegiance lives in the
  * packer's .meta.json sidecar (painted masks), and the .smxst dumps are
@@ -14,7 +14,7 @@
  *   degraded        — both survive but retention < 90%
  *   survival        — single-seed batches (no maskB): retainA alone
  *
- *   node script/smatrix_classify.mjs --job-dir=logs/smx-job-3 --meta=logs/smx-matrix.smx.meta.json
+ *   node script/smatrix/smatrix_classify.mjs --job-dir=logs/smx-job-3 --meta=logs/smx-matrix.smx.meta.json
  *   (defaults: latest smx-job-* dir + newest *.smx.meta.json in logs/)
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';

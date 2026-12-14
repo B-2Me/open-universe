@@ -1,12 +1,12 @@
 /* m26_submit — remote submit/status/pull for the m26run watch-folder
  * on PC2 (the smatrix_submit analog for moore26 Stage-2 shots).
  *
- *   node script/m26_submit.mjs --name=slits-main --lane=a \
+ *   node script/smatrix/m26_submit.mjs --name=slits-main --lane=a \
  *       --args="--arm=slits --shots=150 --dials=23f,a00"
- *   node script/m26_submit.mjs --submit-all          # production lanes
- *   node script/m26_submit.mjs --status [--lane=a]   # live heartbeats
- *   node script/m26_submit.mjs --pull [--lane=a]     # done results -> results/m26run/
- *   node script/m26_submit.mjs --watch               # poll until all quiet
+ *   node script/smatrix/m26_submit.mjs --submit-all          # production lanes
+ *   node script/smatrix/m26_submit.mjs --status [--lane=a]   # live heartbeats
+ *   node script/smatrix/m26_submit.mjs --pull [--lane=a]     # done results -> results/m26run/
+ *   node script/smatrix/m26_submit.mjs --watch               # poll until all quiet
  *
  * Transport = the SMB share PC2 exposes; m26watch.bat on PC2 claims
  * *.job files and runs them into runs\<lane>-<name>\ (status.json

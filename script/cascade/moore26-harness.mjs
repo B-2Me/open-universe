@@ -16,7 +16,7 @@
  * exceeds the wasm heap and init falls dead-silent (grid_ready=0).
  * Use <=64^3 in wasm; bigger needs the native build or MEMORY64.
  *
- * Usage: node script/moore26-harness.mjs [--ticks=1000] [--w=128]
+ * Usage: node script/cascade/moore26-harness.mjs [--ticks=1000] [--w=128]
  *        [--oct] [--str=16] [--winding=128]
  */
 

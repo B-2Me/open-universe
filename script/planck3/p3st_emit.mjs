@@ -5,7 +5,7 @@
  * absolute index ranges of its longest cycle (arc isolates / gap pairs),
  * writes the q,s,b,tn,h planes.
  *
- *   node script/p3st_emit.mjs --seed=seeds/hopfion_25_9.json --out=x.bin
+ *   node script/planck3/p3st_emit.mjs --seed=seeds/hopfion_25_9.json --out=x.bin
  *   --arc=st,len        keep only longest-cycle cells [st, st+len)
  *                       (repeatable: two arcs = gapped pair)
  *   --cycle=k           keep only the k-th longest cycle (default: all cells)

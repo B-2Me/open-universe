@@ -24,7 +24,7 @@
  * annealing closed. If the tail just piles mass into a straight-line
  * dead-end, arcs grow but never close — nucleation needs more.
  *
- *   node script/anneal.mjs --seed=hopfion_25_9 --arc=0.75 --ticks=300
+ *   node script/planck3/anneal.mjs --seed=hopfion_25_9 --arc=0.75 --ticks=300
  *
  * Results → logs/anneal-<seed>-<arc>.json; heartbeat →
  * logs/anneal-status.json.

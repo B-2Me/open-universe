@@ -8,9 +8,8 @@ on:
     # src/smatrix or script-only push must not trigger a TTS storm.
     paths:
       - 'docs/**'
-      - 'src/planck.c'
-      - 'src/planck3.c'
-      - 'src/engine-sim.mjs'
+      - 'src/*.c'
+      - 'script/planck3/engine-sim.mjs'
       - 'src/build.sh'
       - 'script/kokoro-pipeline.js'
       - 'package.json'

@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 /*
- * script/smx_v8_census.mjs — time-series census over a pulled job's dumps.
+ * script/smatrix/smx_v8_census.mjs — time-series census over a pulled job's dumps.
  * Per batch x dump: live, mass, freeEnds, nCycles, maxCycle, painted-A
  * survival. Same spin-cycle digraph as smatrix_classify.mjs.
- *   node script/smx_v8_census.mjs --job-dir=logs/smx-job-XX --meta=logs/foo.smx.meta.json
+ *   node script/smatrix/smx_v8_census.mjs --job-dir=logs/smx-job-XX --meta=logs/foo.smx.meta.json
  */
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
