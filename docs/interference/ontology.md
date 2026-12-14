@@ -47,7 +47,9 @@ in flight, *no address* — the photon-like case.
 
 **The lattice is the energy — events are read-only broadcasts.**
 There is no energy-stuff traveling between cells. The committed
-registers (winding, mass, charge) *are* the conserved substance; a
+registers (winding, mass, charge — and the live field registers
+`flux`/`fluxV`, `maxE`/`maxB`, `waveRem`) *are* the conserved
+substance; a
 packet is a message about a local change, consumed into a claim at
 arming — `{nu, par, born}` are message attributes, not cargo. Every
 receiver interprets the broadcast and elects its own conserved
@@ -71,7 +73,11 @@ here too (packets have rate but no bound cycle). The structure's
 characteristic frequency `geo_gap` is its mass readout, measurable
 only through what it re-emits — the same operational content as
 nature's decay-product mass reconstruction. *Mass is energy with
-an address: nu bound into a cycle that cannot leave.*
+an address: nu bound into a cycle that cannot leave.* The
+`qEnergyMass = 1` toggle widens the account — by default inertia
+and gravity read `o->mass` only (weighing winding at `0.000`); with
+it, non-mass energy weighs too (exact active/passive equivalence,
+radiated mass loss `3760 → 2362`, `qSkeletonShift` co-migration).
 
 **Time is granular.** `qTick` is the drumbeat (ballistic period
 exactly 3 on rail rings, bath-immune — no dilation exists for
@@ -120,9 +126,13 @@ object as a bubble-chamber track.
   Grown structure is stratified (birthdays spread over the feed
   window, surviving decay); authored `winding_set` structure is
   ageless — detectably different in kind.
-- **Motion**: bare mass relays under momentum (complete handoff);
-  committed structure cannot hop — the speed-structure exclusion
-  (a wound knot can't dwell to form AND can't move while wound).
+- **Motion**: bare mass relays under momentum (complete handoff).
+  The old speed-structure exclusion (a wound knot can't dwell to
+  form AND can't move while wound) was bounded by Campaign 3:
+  `qSkeletonShift = 6` lets wound composites co-migrate *intact*
+  at `~0.035c` and transiently at `~0.9c` (`wO = 0.88`), shearing
+  specifically in the `0.15–0.4c` mid-band — the Campaign-7
+  Stage-1 target.
 - **Annihilation ↔ production**: opposite-`bondPar` masses sharing
   a conduit cancel; the burn lands as a *tagged* scar on the
   conduit's face channel with the chirality recorded per direction.
@@ -180,6 +190,11 @@ object as a bubble-chamber track.
   wire (S=3.373, dNS=0.686 — bulk signaling, not collapse).
   The desc corridor sits beside that record, not over it —
   vertex-carried records, not bare registers.
+- ~~**No electrodynamic field sector**~~ — **resolved by `qMaxwell`
+  (Campaign 6).** A staggered, curl-coupled `E`/`B` Yee lattice:
+  exact `Q/(4π)` Gauss closure to `0.2%`, dipole radiation, a
+  closed `r_0` self-force threshold stable across two octaves, and
+  two-dipole `E×B` vector-Poynting capture (`94%` in `y∈[14,18]`).
 - **No bare-register spacelike Bell violation** — static
   adjacency locks bare `NodeState` separation to S <= 2 (flat
   through the full plateau); timelike correlation is bulk
@@ -187,8 +202,11 @@ object as a bubble-chamber track.
   severance). The desc/oddFrame corridor escapes *that* bound
   honestly — the correlation lives in shared birth-tag records
   riding the conduit, not in any spacelike signal.
-- **No Lorentz invariance** — transport is absolute; dilation
-  keys on load, not velocity.
+- **No Lorentz invariance** — transport is absolute (no frame
+  covariance), though both engines now carry real dilation
+  channels: `qPropTime`'s linear hop-tax on moore26 and
+  `bravais3`'s coherent-phase `1/γ` (exact discrete, `|coh|`
+  overlap).
 - **No per-species lifetimes** — decay is structure-dependent
   drift, not an exponential constant.
 - **No thing-table** — and that is the point, not the gap.

@@ -17,8 +17,8 @@ audio: /audio/reproduce.mp3
 
 | Artifact | Consumed by |
 |---|---|
-| `docs/public/wasm/cascade/moore26.{js,wasm}` | Cartan's Cascade browser instrument |
-| `docs/public/wasm/cascade/moore26.{js,wasm}` | every `script/cascade/*.mjs` headless harness |
+| `docs/public/wasm/cascade/moore26.{js,wasm}` | Cartan's Cascade browser instrument + every `script/cascade/*.mjs` headless harness |
+| `docs/public/wasm/cascade/moore26-mt.{js,wasm}` | browser OpenMP variant (emsdk ≥4.x only) |
 | `moore26` with `-DM26_AUDIT` | the phase-delta audit counters (`moore26_audit`) |
 
 Headless runs (no config files, no output files — each prints measurements to stdout):
@@ -55,8 +55,6 @@ Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — rel
 
 ---
 
-## The archived engines' recipes
-
 ## Prerequisites
 
 | Need | What for |
@@ -82,6 +80,9 @@ Outputs:
 | Artifact | Engine | Consumed by |
 |---|---|---|
 | `docs/public/wasm/cascade/moore26.{js,wasm}` | `src/moore26.c` | Cartan's Cascade, `script/cascade/*.mjs` harnesses |
+| `docs/public/wasm/cascade/moore26-mt.{js,wasm}` | `src/moore26.c` (OpenMP) | Cartan's Cascade multithreaded (emsdk ≥4.x) |
+| `docs/public/wasm/belt/bravais.{js,wasm}` | `src/bravais.c` | Engine v2 harnesses, `script/rellink/` |
+| `docs/public/wasm/belt/bravais3.{js,wasm}` | `src/bravais3.c` | Engine v3 harnesses, `script/verify-v3.mjs` gates |
 | `docs/public/wasm/ember/meso3i.{js,wasm}` | `src/meso3i.c` | Joule's Mill, Yarkovsky's Ember, **and every `script/meso/` harness** (archive) |
 | `docs/public/wasm/loom/planck3.{js,wasm}` | `src/planck3.c` | Hopf's Loom, Hopfion Zoo, `script/*.mjs` planck3 harnesses |
 | `docs/public/wasm/wake/planck{,-hex}.{js,wasm}` | `src/planck.c` | Langevin's Wake |
@@ -113,8 +114,19 @@ No config files, no output files: read the header comment at the top of each scr
 | `openbox5.mjs` | The `shift=5` asymptote (5k ticks, engine-side absorb wall) | the `~3.4–3.9×` scaling |
 | `closedbox.mjs` | Closed-box plateau — the knot eats until the vacuum starves | supply-bound `~40k` plateau |
 | `ledgerbox.mjs` | The conservation ledger under transaction pressure | `~0.1%` residual audit |
-| `hexbuckle-ensemble.mjs` | Hexbuckle dipole/flexoelectric ensemble | charge memory / dipole tests |
+| `hexbuckle-ensemble.mjs` | Post-Meissner-lock curvature screening (`--w=64`) — formerly "flexoelectric ensemble" | charge memory / dipole tests |
 | `vacuum-isotropy.mjs` | Vacuum propagation isotropy | the `v=1` transport claim |
+| `bell-arms.mjs`, `bell-suiteA.mjs`, `bell-suiteB.mjs` | Separated-absorber Bell correlation (Campaign 2) | `S = 2.000` spacelike, `3.373` Jacobi phase wire |
+| `path-bell.mjs`, `desc-bell.mjs` | `desc[]` lattice-holonomy Bell corridor (Campaign 4) | `S = 2.8281` |
+| `mass-audit.mjs` | Composite radial layering + `qEnergyMass` (Campaign 3) | `r_mass = 2.02 < r_wind = 2.96` |
+| `wave-optics.mjs` | Wave-sector form factor / knot diffraction | shadow cone + `68–83°` lensing rings |
+| `wireless.mjs` | Free-space EM radiation & reception ("wireless Faraday") | antenna → empty-space wave → detector loop |
+| `freecavity.mjs` | Free-space thermal Casimir on `qVacWave` (Seam A) | Dirichlet-plate attraction |
+| `spin-dimer.mjs` | Pauli-bath decoherence (`--mode=decoh`) | `qDescDecoh` X/Y contract + DFS |
+| `wave-guide.mjs` | Coupled packet↔`fluxV` optics (Campaign 5) | `70%` single-click fringes, `SPLIT = 0` |
+| `maxwell.mjs` | Staggered `E`/`B` Yee lattice (Campaign 6) | `Q/(4π)` Gauss, dipole radiation, `E×B` capture |
+
+### The archived engines' recipes
 
 ### The archived `meso3i` harness map
 
@@ -154,6 +166,20 @@ The `script/*.mjs` suite alongside it (pathfinder, sweep, boost, collide, smatri
 ```bash
 docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
   sh -c "gcc -O2 -Wall moore26.c test_moore26.c -o /tmp/m26t -fopenmp -lm && /tmp/m26t"
+docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
+  sh -c "gcc -O2 -Wall moore26.c test_m26max.c -o /tmp/m26x -fopenmp -lm && /tmp/m26x"
+```
+
+`-fopenmp` is the intended native path — `moore26.c`'s OpenMP phases
+are real under gcc/clang (the MSVC `src/m26run/build.bat` leaves
+`/openmp` off only because MSVC won't bind `_Pragma`-in-macro
+directives). `src/m26run/m26run.c` is the standalone Stage-2 batch
+runner (self-contained exe, process-level `--shot0` parallelism).
+Under Windows Git Bash, prefix Docker `-v` mounts with
+`MSYS_NO_PATHCONV=1`:
+
+```bash
+MSYS_NO_PATHCONV=1 docker run --rm -v "$PWD:/src" ...
 ```
 
 The planck3 regression vector (`planck3.c` + `planck3_test.c` → `test/loom/t0.bin`/`t400.bin`) is the bit-identity gate between the C and WASM builds: same recipe, see `AGENTS.md`.
@@ -162,4 +188,4 @@ The planck3 regression vector (`planck3.c` + `planck3_test.c` → `test/loom/t0.
 
 `results/` holds the committed outputs these harnesses produced: the collide/anneal/boost/fountain/quench JSONs, run transcripts, census dumps, and per-job status files, organized as the runs produced them. `knot_dictionary.json` (repository root) is the tracked sweep verdict registry. If a harness's stdout disagrees with the monograph, `results/` is the archived baseline to diff against, and a diff is itself a finding worth reporting.
 
-`logs/` is the ignored scratch directory for bulk output (CUDA state snapshots, packed job blobs, ParaView frames). If a new run produces telemetry worth keeping, promote the small JSON/log files into `results/` and the harness into `script/meso/`.
+`logs/` is the ignored scratch directory for bulk output (CUDA state snapshots, packed job blobs, ParaView frames). If a new run produces telemetry worth keeping, promote the small JSON/log files into `results/` and the harness into `script/cascade/` (moore26) or `script/rellink/` (bravais/bravais3) — `script/meso/` is the archived meso3i engine's home.

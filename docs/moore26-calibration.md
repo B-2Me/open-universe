@@ -195,8 +195,14 @@ charge force delivers impulse `≈ min|q|>>4`. Define
 charge magnitude* (linearly, not q² as in nature). Setting
 `α_sub = 1/137` lands at `q ≈ 31` — a candidate "elementary
 charge" calibration point *if* the substrate's charge sector ever
-maps to electromagnetism. Contextual today; it becomes load-bearing
-the moment a charge-to-charge force law is measured at range.
+maps to electromagnetism. **Update (Campaigns 3 & 6):** the force
+law now exists at both registers — `elec` verified a static `1/r²`
+conducted law, and `qMaxwell` closed the continuum version:
+`E_y·r_eff² ≈ Q/(4π) = 5215` (`0.2%` at `r_eff = 11`) with a closed
+two-octave self-radius threshold (`q = 8` at `push_sh = 10`,
+`q = 16` at `push_sh = 12`). `α_sub` is load-bearing against a real
+law now — the running-with-q form still wants revisiting under the
+Yee lattice's conventions.
 
 **Emission-spectrum location `E_peak/k_BT`.** 0.125 (authored)
 vs nature's ~2.8 — see above. Tunable; a match here plus a T⁴
@@ -237,9 +243,11 @@ Ordered by evidential weight if it landed:
 2. ~~**A force law measured at range**~~ — **DONE (`elec`,
    Campaign 3):** unscreened `1/r²` static law + Newton-III +
    Rutherford deflection verified. The dimensionless coupling
-   comparison (`α_sub`) now has a real force law to hang on; the
-   open piece is retarded dynamics (self-wake runaway on moving
-   charge), not the law.
+   comparison (`α_sub`) now has a real force law to hang on.
+   **Update (Campaign 6):** `qMaxwell` closed the retarded piece too —
+   dipole radiation measured, and the self-wake runaway bounded by a
+   closed `r_0` threshold stable across two octaves (`q = 8` at
+   `push_sh = 10`, `q = 16` at `push_sh = 12`).
 3. **The action ladder — MEASURED (action-ladder.mjs).** Ring
    cavity mode selection: `nu·C ≡ 0` rows absorb 76–202 of a
    300-packet train vs 29–54 off-ladder — the 256-ring appears in
@@ -282,10 +290,10 @@ unit conventions; ratios between measured outputs are physics.**
 |---|---|---|---|
 | ~~1~~ | ~~knot R(m) curve~~ — **DONE** (knot-radius.mjs): packed branch only, `R∝M^⅓`; no Compton `R·m=const` — the size-energy tie lives in the bond (`nu·L² = const`) | — | negative for the Compton branch; redirected to bond spectrum |
 | ~~2~~ | ~~mass-sector de Broglie~~ — **DONE** (debroglie.mjs): `dτ/dt = m` exactly — actions unify at register level; coherence under load remains open | — | two-action test resolved |
-| 3 | emission P(h) power law + spectrum shape — now under `qVacSpec` (bunching + ν² mode density arms live) | small (seeded-bath sweep on ev51) | characterizes the blackbody gap precisely |
+| ~~3~~ | ~~emission P(h) power law + spectrum shape~~ — **DONE** (`vacspec-power.mjs`): `P(h) ~ h^{0.78–1.01}`, no `T⁴`; Wien ratio `0.02–0.03` vs nature's `2.82` — the blackbody gap is characterized, not bridged | — | blackbody gap measured, not closed |
 | ~~4~~ | ~~charge force vs separation at L>1~~ — **DONE** (`elec`, Campaign 3): `1/r²` static law + Newton-III + Rutherford | — | first 1/L² law landed |
 | 5 | second stable species mass ratio | large (needs spectroscopy first) | m_p/m_e analog |
 
-*Written after the qPackPress / Carnot / gravRad arc (rev ~2123426).
+*Written after the qPackPress / Carnot / gravRad arc (rev ~2123426); updated inline through Campaign 6 (`elec`, `knot-radius`, `debroglie`, `action-ladder`, `vacspec-power`, `qMaxwell`).
 Every number traced to `docs/moore26-constants.md`; every claim is
 labeled measured, authored, emergent, contextual, or open.*

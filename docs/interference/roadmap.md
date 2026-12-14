@@ -14,7 +14,7 @@ The deviation audit in [Moore26 Findings](/moore26-tour) is the honest scorecard
 
 > **Status note (v3.0.0):** Step 7 — the zig-zag bridge — is **closed**. Its three gates all landed in `bravais3`: the coherence gate resolved as the int16 contractive wave with measured `B = 10`/`B = 14` floors; the `localTime ∝ ⟨τ_x⟩` inversion produced exact discrete `1/γ = 0.9569` with pointwise `ltRate = |coh|·restRate`; and the unitary-vs-integer seam resolved *better* than either proposed option — `wave_heat` plus `couple_phase`'s `W_QUANT = 2^20` exact exchange scale seals the combined ledger bit-for-bit. What remains is the v3 frontier below.
 
-## Step 1: Charge range — a field, not a jam *(conducted channel built)*
+## Step 1: Charge range — a field, not a jam *(closed in Campaign 6)*
 
 Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law. **Update (moore26):** conducted charge transport now exists — `qChargeKick`/`qChargeRange`/`qChargeFlow` drive a conducted Coulomb with Kirchhoff-exact circuits, Ohm's law, diodes, and Faraday induction (charge-circuit.mjs, paper1 §4.1–4.2). A vacuum-radiated `1/r²` field remains open; the conduction channel closed. **Update (Campaign 3):** free-space Coulomb landed via `elec` — unscreened `1/r²` static law + Newton-III + Rutherford deflection verified; the retarded-Jacobi self-wake still runs away on any moving charge (the open piece is dynamics, not the law). **Update (Campaign 6):** the `qMaxwell` curl-coupled lattice closed the law side properly — `E·r_eff² ≈ Q/(4π)` to `0.2%` from pure local integer curls — and closed the moving-charge self-wake as the classical self-radius `r₀ ∝ q²/(m·2^push_sh)`, bounded across two octaves (`q = 8` at `push_sh = 10`, `q = 16` at `push_sh = 12`).
 
@@ -140,7 +140,9 @@ operator payload (`16` tags / `38` Pauli-word slots, `{X,Y,Z}`
 blocks) riding the mass handoff under a `2O` `oddFrame`. Measured:
 `desc_apply_frame` total on `2O` (zero Y-leaks), `path-bell`
 `S = 2.8281` through lattice holonomy, heralded swap
-`S_cond = 2.8281` all sectors, reversible erasure through
+`S_cond = 2.69–2.74` per sector (`11.9%` 8-bit tag-collision floor;
+`2.8281` is `path-bell` and clean `desc-bell`), reversible erasure
+through
 `nb = 10`, `qDescForce` entanglement-active contact force
 (singlet `dot = -12` = `3x` attraction, triplet `= |uu>` product),
 and `qDescDecoh` density-driven decoherence with an exact shared-
@@ -218,4 +220,4 @@ mirror/dielectric) before a Snell test means anything.
 
 - **Mechanism matches, not borrowed vocabulary.** A result is a substrate behavior measured in substrate units; dimensional bridges to meters/seconds/GeV are conditional and always flagged.
 - **Nulls are results.** The retracted chirality, the failed collider-telemetry matrix, the confounds — all first-class records, kept in the archive, not hidden.
-- **The ledger gates claims.** The `~0.1%` documented seam means the engine's bookkeeping is honest enough to trust downstream measurements — and the seam itself stays on the record.
+- **The ledger gates claims.** The `~0.1%` documented seam was the early bound — Campaigns 5–6 closed it bit-exact (`resid == 0` under `W_QUANT = 2^20`), so the engine's bookkeeping is honest enough to trust downstream measurements, and the seam history stays on the record.

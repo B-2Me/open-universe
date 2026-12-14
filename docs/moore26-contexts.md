@@ -1,9 +1,14 @@
+---
+title: moore26 Mechanic Contexts
+---
+
 # Moore26 — Mechanic Context Audit
 
 *(Written during the Campaign-2 mechanic sweep — predates the wave
-sector (`flux`/`fluxV`) and the Campaign-4 `desc[]` operator layer,
-which adds a fourth context family: vertex-carried records licensed
-only on desc-bearing cells. The contexts below remain accurate for
+sector (`flux`/`fluxV`), the Campaign-4 `desc[]` operator layer
+(vertex-carried records licensed only on desc-bearing cells), and
+Campaigns 5–6 (`qWaveGuide` coupled packet↔wave optics, `qMaxwell`
+staggered E/B Yee lattice). The contexts below remain accurate for
 the mechanics they cover.)*
 
 Every mechanic is written as a global rule but is only *licensed* in a
@@ -36,7 +41,7 @@ switches — they are emergent attractors set by other mechanics
 
 | mechanic | licensed context | inversion |
 |---|---|---|
-| momentum/recoil | booked per-pair on the RECEIVING cell | recoil on even conduits can't become motion (odd cells hop, even don't) |
+| momentum/recoil | booked per-pair on the RECEIVING cell | ~~recoil on even conduits can't become motion~~ **closed** — `qCatchRecoil = 1` (`route_catch_recoil`) forwards confirm/reflect/deflect/catch kicks to the adjacent odd mass cell |
 | mass hops (eff_dd) | mass follows winding gradient | sealed mass parks → ring/lane degeneracy (route closure no longer differentiates). Update: inertial `v = p/m` locomotion now exists alongside gradient hops — cruising composite walkers (momentum[]-driven triads) are the measured counter-example to 'sealed mass only parks' |
 | stim (nu==gap→clone+recoil) | resonator (≥3 pairs) + armed in-band offer + spec_mem + funding (released≥nu) | lane: no stim; range: contact-only (quanta thermalize ~2-8 cells); under-funded: transmits, no gain (population-inversion analog) |
 | string tension | stretched committed tube | bank drains via restoration kicks — force exists only while bank is funded |

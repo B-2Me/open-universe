@@ -17,7 +17,7 @@ The stagnation began the exact moment institutions stripped the thermodynamics o
 
 They abandoned the thermodynamic baseline. And without a way to account for the physical friction of the universe, they had to invent invisible ghosts to balance the equations:
 
-*   They invented "expanding space" to explain the friction of light propagation (Redshift).
+*   They invented "expanding space" to explain the friction of light propagation (Redshift — though the engine later falsified the premise itself: static media attenuate amplitude but never stretch pulse cadence, per the [Clock Program](/interference/archive/clock-program) Substrate Theorem).
 *   They invented a stretchable "dimension of time" to explain metabolic capacity limits (Time Dilation).
 *   They invented mystical "conscious observers" to explain why potential resolves into reality (Quantum Collapse).
 
@@ -33,7 +33,7 @@ The Planck Field proposes the opposite working model, a **Process Ontology**: a 
 
 In this substrate there is no pre-recorded script where the future already exists down the track; the field possesses no archival memory. It is memoryless and continuously actualizing: to actualize the present moment, the previous relational state must be continuously dissipated and overwritten. Everything exists entirely on the active boundary of "Now." 
 
-**Space** in this model is not an empty vacuum. It is the active relational tension between adjacent nodes in the field. **Time** is not a dimension you can travel through; it is the local actualization rate: the sequence of thermodynamic state changes occurring at any given coordinate. When a photon crosses the substrate, it isn't flying through an empty void; it is forcing sequential state changes across a physical medium, and every hand-off of relational tension to the next node carries inevitable thermodynamic dissipation.
+**Space** in this model is not an empty vacuum. It is the active relational tension between adjacent nodes in the field. **Time** is not a dimension you can travel through; it is the local actualization rate: the sequence of thermodynamic state changes occurring at any given coordinate. When a photon crosses the substrate, it isn't flying through an empty void; it is forcing sequential state changes across a physical medium. (Measured bound: `qVacFlight = 1` — open-vacuum hand-offs run lossless at `0.000 nu/link`; dissipation is the funding law for structure and driven media, not a toll on free flight.)
 
 This is the baseline constraint the substrate enforces: **nothing actualizes without physical dissipation**, the same constraint real thermodynamics enforces on reality.
 
@@ -82,7 +82,7 @@ Classical human intuition tells us that empty space is freezing cold and dense m
 
 If a local node must spend massive computational bandwidth maintaining a dense topological deadlock (mass), it experiences extreme **metabolic drag**. The mathematical effort of resolving this relational inertia forces the internal space of the particle to freeze. Conversely, the "empty" vacuum carries very little relational drag, allowing it to easily sustain a higher ambient vibration. 
 
-**In the substrate, the vacuum is hot and matter is cold.** 
+**In the substrate, the vacuum is hot and matter is cold.** *(Provenance: this picture describes the archived `planck3` engine — `hexzpe` warm foam vs cold Hopfions. On `moore26` the undriven vacuum is `0/0` perfectly inert; an ambient bath exists only as the `qEmBath` dial, not as a property of bare space.)*
 
 When physicists create perfectly coherent, frictionless topological states of matter in a lab, like Bose-Einstein condensates or superfluids, they are forced to drop the temperature to fractions of a degree above absolute zero. Extreme relational coherence requires extreme cold: in the lab, and in the model alike.
 
@@ -104,14 +104,14 @@ The species claims below are the theory's map the engine is measured against —
 
 ### 1. The Compound Impedance (Atomic Unwinding)
 *   **The Nucleus as Deadlock:** An atomic nucleus is not a cluster of solid spheres; it is a **Compound Impedance**, a massive, contiguous zone of congestion gravity.
-*   **Topological Integers:** The atomic number is the exact integer eigenvalue (bandwidth rating) of that deadlock. Elements are strictly discrete because they represent the specific, phase-locked geometries that can sustainably route traffic on the chiral grid. Iron (26), for example, is a deeply stable 26-loop topological closure.
+*   **Topological Integers:** The atomic number is the exact integer eigenvalue (bandwidth rating) of that deadlock. Elements are strictly discrete because they represent the specific, phase-locked geometries that can sustainably route traffic on the lattice. Iron (26), for example, is a deeply stable 26-loop topological closure.
 *   **Resonant Transmutation:** "Decay" and transmutation occur via targeted phase friction. Instead of brute-force collider collisions, introducing a phase-friction frequency that matches the actualization wobble of an unstable outer loop (e.g., Cobalt's 27th loop) over-saturates that specific waveguide until its `DEADLOCK_QUANTA` is breached.
 *   **Thermodynamic Gradient Descent:** Once the outer loop unwinds, the unstable core is crushed by ambient environmental tension into the nearest stable geometric valley (e.g., snapping from a 27-loop configuration down to the highly optimized 26-loop valley of Iron). The unwound loop converts its trapped relational tension into a propagating thermal shockwave: what legacy physics calls Missing Transverse Energy (MET).
 
 ### 2. Orbital Fracturing (The Electron Slipstream)
 *   **The Bound Electron:** An electron is a discrete, minimal topological closure. When caught in the massive congestion gravity of a nucleus, the electron is physically stretched into a geometric waveguide (an orbital) to route its traffic safely around the deadlock without shredding.
 *   **The Probability Cloud Illusion:** The electron routes deterministically through its waveguide at roughly $10^{43}$ ticks per second. Because this actualization rate is exponentially faster than any macroscopic measurement instrument, the sequential traffic pattern blurs into a time-averaged "cloud" (the glowing ember effect). The universe does not roll dice; biology is just sampling too slowly.
-*   **Pauli Exclusion as a Hardware Limit:** An orbital waveguide can support exactly two electron slipstreams because the A-B-C lattice's native screw-axis permits one clockwise and one counter-clockwise routing path. Attempting to force a third loop into the same envelope guarantees a spin collision, generating massive phase friction and immediate buffer repulsion.
+*   **Pauli Exclusion as a Hardware Limit:** An orbital waveguide can support exactly two electron slipstreams because a closed route around the same envelope runs in one of two handednesses — clockwise or counter-clockwise — a local routing fact, not lattice chirality (the FCC grid is centrosymmetric, no screw axis). Attempting to force a third loop into the same envelope guarantees a spin collision, generating massive phase friction and immediate buffer repulsion.
 
 ### 3. Spectral Shedding (Absorption and Emission)
 *   **The Photon as Linear Traffic:** Light is purely un-anchored, linear relational tension cascading forward at the absolute hardware limit ($c$). It contains no mass because it requires zero localized routing cycles.
@@ -122,6 +122,6 @@ The per-element loop assignments above (Iron = 26 loops, Cobalt = 27 loops, tran
 
 ### 4. The Species Map — current engine
 
-On `moore26`, the measured species are: the **wound knot** (stable rest mass at a dissipative plateau), the **flux tube** (saturated winding that conducts, and fractures past `12` nodes into charged fragments), the **ring** (a `{111}` waveguide carrying a loss-free persistent current), and the **chiral pair** (one `dd` coil of each handedness, accreting symmetrically). The detailed measurements live in [moore26 Findings](/moore26-tour).
+On `moore26`, the measured species are: the **wound knot** (stable rest mass at a dissipative plateau), the **flux tube** (saturated winding that conducts, and fractures past `12` nodes into charged fragments), the **ring** (a `{111}` waveguide carrying a loss-free persistent current), and the **chiral pair** (one `dd` coil of each handedness, accreting symmetrically). Campaigns 2–6 added the descriptor channel (`desc[]` records, `qConfineVol` confinement volume), the wave sector (`fluxV` register, `qWaveGuide` coupled carrier), and the `qMaxwell` staggered E/B lattice. The detailed measurements live in [moore26 Findings](/moore26-tour).
 
-*   **The scale buffer:** an atom is not a node. At `0.1 fm` grain, each elementary structure is buffered by an astronomical count of open vacuum cells — which is why collision events are elastic rather than shredding: the relational neighborhood is sparse relative to the condensed object.
+*   **The scale buffer:** an atom is not a node. At `0.1 fm` grain, each elementary structure is buffered by an astronomical count of open vacuum cells — which is why collision events resolve as discrete ledger events rather than classical elastic bounce or shredding: measured `elastic dσ/dΩ ≡ 0` in the packet channel, composites shear specifically in the `0.15–0.4c` band, and `~0.9c` collisions fuse, Pauli-jam, or annihilate — the sparse neighborhood decides which ledger event, not a rebound.
