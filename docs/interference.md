@@ -49,9 +49,9 @@ at `0.1 fm` per node — and its measured record:
 
 *From Theory to Wind Tunnel: How a Running Universe Rewrote Its Own Math* — the three-part narrative of all six campaigns, from the first theory pages through the completed Maxwell sector:
 
-*   **[Part I — Letting the Machine Talk Back](/interference/essays/part-1)**: finite registers, hidden drains, and elastic back-pressure; diffusion, the Carnot pump, radiative weight, and the leaky barrier that turned out to be a pipeline.
-*   **[Part II — Waves, Entanglement & Time](/interference/essays/part-2)**: why ballistic light needed a real wave medium, why bare per-site ledgers cap Bell at `S = 2` while a relational record reaches `2.828`, and why relativistic time wanted coherent phase.
-*   **[Part III — What the Boundaries Taught Us](/interference/essays/part-3)**: the four architectural horizons, and *Through Maxwell's Door* — Campaign 6's exact `Q/(4π)` Gauss constant, dipole radiation, the closed `r₀` self-force threshold, and the vector-Poynting double slit.
+*   **[Part I — Letting the Machine Talk Back](/interference/essays/theory-to-wind-tunnel-1)**: finite registers, hidden drains, and elastic back-pressure; diffusion, the Carnot pump, radiative weight, and the leaky barrier that turned out to be a pipeline.
+*   **[Part II — Waves, Entanglement & Time](/interference/essays/theory-to-wind-tunnel-2)**: why ballistic light needed a real wave medium, why bare per-site ledgers cap Bell at `S = 2` while a relational record reaches `2.828`, and why relativistic time wanted coherent phase.
+*   **[Part III — What the Boundaries Taught Us](/interference/essays/theory-to-wind-tunnel-3)**: the four architectural horizons, and *Through Maxwell's Door* — Campaign 6's exact `Q/(4π)` Gauss constant, dipole radiation, the closed `r₀` self-force threshold, and the vector-Poynting double slit.
 
 ## The Instruments
 

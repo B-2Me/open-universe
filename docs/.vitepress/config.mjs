@@ -21,9 +21,9 @@ const readingOrder = [
   { text: 'Vanguard', link: '/vanguard' },
 
   { text: 'Interference', link: '/interference' },
-  { text: 'Theory→Wind Tunnel I', link: '/interference/essays/part-1' },
-  { text: 'Theory→Wind Tunnel II', link: '/interference/essays/part-2' },
-  { text: 'Theory→Wind Tunnel III', link: '/interference/essays/part-3' },
+  { text: 'Theory→Wind Tunnel I', link: '/interference/essays/theory-to-wind-tunnel-1' },
+  { text: 'Theory→Wind Tunnel II', link: '/interference/essays/theory-to-wind-tunnel-2' },
+  { text: 'Theory→Wind Tunnel III', link: '/interference/essays/theory-to-wind-tunnel-3' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Roadmap', link: '/interference/roadmap' },
   { text: "Cartan's Cascade", link: '/cascade-demo' },
@@ -82,9 +82,9 @@ const theoryItems = [
 const interferenceItems = [
   { text: 'Overview', link: '/interference' },
   { text: 'Essays', items: [
-    { text: 'Part I — Letting the Machine Talk Back', link: '/interference/essays/part-1' },
-    { text: 'Part II — Waves, Entanglement & Time', link: '/interference/essays/part-2' },
-    { text: 'Part III — What the Boundaries Taught Us', link: '/interference/essays/part-3' }
+    { text: 'Part I — Letting the Machine Talk Back', link: '/interference/essays/theory-to-wind-tunnel-1' },
+    { text: 'Part II — Waves, Entanglement & Time', link: '/interference/essays/theory-to-wind-tunnel-2' },
+    { text: 'Part III — What the Boundaries Taught Us', link: '/interference/essays/theory-to-wind-tunnel-3' }
   ]},
   { text: 'Moore26', items: [
     { text: 'Substrate', link: '/moore26-substrate' },

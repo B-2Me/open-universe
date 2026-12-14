@@ -1,6 +1,6 @@
 ---
 title: From Theory to Wind Tunnel — Part 3
-audio: /audio/part-3.mp3
+audio: /audio/theory-to-wind-tunnel-3.mp3
 ---
 
 <ClientOnly>

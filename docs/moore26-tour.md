@@ -18,7 +18,7 @@ then gives an honest accounting of where the substrate matches
 nature, where it doesn't, and what's next. Companion to
 [Substrate](moore26-substrate) (the formal abstract). For the
 narrative version of this record, see the three-part essay
-[From Theory to Wind Tunnel](/interference/essays/part-1).*
+[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
 
 ## What this thing actually is
 

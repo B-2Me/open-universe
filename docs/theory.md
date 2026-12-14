@@ -36,4 +36,4 @@ The framework doesn't invent a rogue physics from whole cloth — it's a systems
 
 ---
 
-*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-tour); the instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/part-1).*
+*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-tour); the instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
