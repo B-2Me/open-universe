@@ -395,6 +395,17 @@ html.dark .sync-text.active {
 .vp-doc pre { overflow-x: auto; max-width: 100%; }
 .vp-doc pre code { white-space: pre; }
 
+/* MathJax inline/display math renders client-side as a single
+   unbreakable mjx-container — a long formula otherwise overflows
+   the viewport and makes the whole page pan horizontally on
+   narrow screens. Clamp it and scroll the formula instead. */
+.vp-doc mjx-container {
+  max-width: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+.vp-doc mjx-container:not([display="true"]) { display: inline-block; vertical-align: middle; }
+
 /* embedded videos/iframes stay inside the content column on
    narrow screens (iPhone Safari) — fixed-width attrs clamped */
 .vp-doc iframe { max-width: 100%; }
