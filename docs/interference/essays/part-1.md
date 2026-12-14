@@ -1,6 +1,11 @@
 ---
 title: From Theory to Wind Tunnel — Part 1
+audio: /audio/part-1.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # From Theory to Wind Tunnel: How a Running Universe Rewrote Its Own Math
 
