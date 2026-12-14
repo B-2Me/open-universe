@@ -1,4 +1,5 @@
 ---
+title: "The Moore26 Substrate"
 audio: /audio/moore26-substrate.mp3
 ---
 
@@ -55,7 +56,18 @@ refraction, wireless induction, knot diffraction), and a
 `256 B` boundary-carried `desc[]` operator payload — path-bell
 `S = 2.8281`, an entanglement-active contact force, and
 density-driven decoherence with an exact singlet
-decoherence-free subspace.
+decoherence-free subspace. Two further campaigns sealed the
+ledger itself: `qWaveGuide` speed-matched the wave and packet
+carriers (`~√2` cells/tick each) so steered quanta refract,
+interfere at `70%` single-click visibility, and are steered by
+an empty slit they never enter — under a `W_QUANT = 2^20`
+remainder bank that closes the combined
+matter+packet+wave+heat ledger to an exact `resid == 0` on
+every tick; and `qMaxwell` laid the staggered curl-coupled
+`E`/`B` Yee sector — exact continuum `E·r_eff² ≈ Q/(4π)` to
+`0.2%`, transverse dipole `sin²θ` radiation, the classical
+self-radius `r₀` threshold closed across two octaves of `q²`,
+and vector-Poynting `S = E×B` slit steering.
 
 See also: [fcc-substrate](/interference/archive/fcc-substrate) (geometry),
 [moore26-tour](moore26-tour) (plain-language tour + open
@@ -145,8 +157,8 @@ substrate's `mass` register is already rest-energy booked as an integer
 flux count; the mass:bond 47:161 equilibrium makes the "stuff" share a
 minority constituent, and `incip`/`qVacPol` are the Weisskopf cloud.
 Sharpest push-back: the hop gate and gravitational `well` read only
-`o->mass` — the ~71.5% `winding`/field share of a knot's energy carries
-zero inertial or gravitational weight (`m_inert ≠ E_rest`); charge
+`o->mass` *by default* (`qEnergyMass = 0`) — the ~71.5% `winding`/field share of a knot's energy carries
+zero inertial or gravitational weight (`m_inert ≠ E_rest`), a deviation `qEnergyMass = 1` was built to close: exact active/passive equivalence `1:1`, radiative weight loss (`wellmax 3760 → 2362` as light escapes), and `qSkeletonShift` co-migration keeping the composite's weight intact in flight; charge
 field energy likewise never feeds mass, and `qParFlip` oscillation runs
 on massless packets at v=c. The mass clock is also *not* moore26's:
 `phase`/`localTime` are an authored-rate headroom odometer — the real
@@ -163,5 +175,9 @@ representation theory). The 1D checkerboard prototype measures the
 checkerboard→Dirac dispersion, the `2μ` rest-frame clock, and the
 coherent/incoherent split; the 3D FCC Weyl walk (`dirac-fcc.mjs`)
 certifies real chirality — helicity locking `∓0.99` per block and a
-112-node Nielsen–Ninomiya census balanced 56/56.
+112-node Nielsen–Ninomiya census balanced 56/56. `dirac-minimal.mjs`
+then minimized the stencil (16-node zero-multiply cubic A2), and
+`bravais3` v3.0.0 shipped the full kernel: `8 × int16` fixed-point
+bispinors with coherent zig-zag mixing and exact discrete
+`1/γ = 0.9569` proper time ([bravais3-findings](/bravais3-findings)).
 [Transcript + substrate mappings](/refs/dirac-zigzag)

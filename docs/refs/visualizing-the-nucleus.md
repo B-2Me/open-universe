@@ -1,4 +1,5 @@
 ---
+title: "Visualizing the Nucleus"
 audio: /audio/visualizing-the-nucleus.mp3
 ---
 
@@ -47,16 +48,29 @@ By adding or removing these quantum building blocks of the proton and neutron, a
 - **"babyc" = 10⁻²³ s** — the natural nuclear timescale. Our
   0.1 fm node at c=1 hop/tick runs ~100× finer than a babyc
   (~0.01 babyc/tick); nucleon-scale dynamics span ~10²–10³ ticks.
-- **Nucleons move ~1/3 c** — bound-state constituent speeds; our
-  measured mass-flow ceiling (~0.033c knot drift) is an order
-  lower, while the internal packet sea runs at c — consistent
-  with "constituents fast, bound motion slow."
+- **Nucleons move ~1/3 c** — bound-state constituent speeds; the
+  early ~0.033c drift ceiling was superseded by inertial `v = p/m`
+  transport, which carries single carriers up to `~0.9c`. The
+  honest gap sits exactly on the video's number: *composites*
+  (wound multi-cell knots) hold together up to ~`0.15–0.4c` —
+  the shear band where differential hopping stretches the
+  circulating skeleton — squarely the `~1/3c` nucleon regime and
+  the direct motivation for the moving-composite campaign.
+  Meanwhile the internal packet sea runs at c — consistent with
+  "constituents fast, bound motion slower."
 - **Nuclear rotation ~100 babycs, vibration ~20** — our closed-
   ring circulation and knot-oscillation periods live in the same
   10²–10³-tick regime.
 - **Halo nuclei / neutron skin** — species-dependent radial
   layering; our lump-radius / accretion-radius probes are the
-  same measurement (peripheral vs core population).
+  same measurement (peripheral vs core population), now with
+  numbers: `mass-audit` resolved the knot's radial structure
+  (`r_mass = 2.02` core inside `r_wind = 2.96` halo), and
+  `qCore`/`qParCore` enforce the core's packing rules.
 - **"Attract and repel based on proximity"** — the strong-force
   mimic: our proximity-dependent exchange/binding (chain toll,
-  surplus protection, bondDist feedback) is the analog.
+  surplus protection, bondDist feedback) is the analog — and the
+  spin-dependent side is measured: `qSpinCouple`/
+  `qDescForce` split antiparallel/singlet bound states
+  (`104`/`184 nu` exported bit-exact), the substrate's Δ–N
+  and pairing analog.

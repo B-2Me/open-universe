@@ -8,7 +8,7 @@ audio: /audio/theory.mp3
 
 # The Theory
 
-The Planck Field is a single physical claim with four levels of depth: a discrete, capacity-bound substrate that continuously actualizes its own state. No block universe, no empty space, no invisible forces, only relational boundaries resolving thermodynamic tension one update at a time. Can be built to work the way reality appears to work. No one gets to inspect reality from outside it, so the claim is about the *how*: the substrate reproduces the mechanics, and the measurements on this site record how far the match holds.
+The Planck Field is a single physical claim with five levels of depth: a discrete, capacity-bound substrate that continuously actualizes its own state. No block universe, no empty space, no invisible forces, only relational boundaries resolving thermodynamic tension one update at a time. It can be built to work the way reality appears to work. No one gets to inspect reality from outside it, so the claim is about the *how*: the substrate reproduces the mechanics, and the measurements on this site record how far the match holds.
 
 This section builds that claim in order. Each level stands alone; together they trace the full arc from "the legacy map contradicts itself" to "here is the machine that doesn't."
 
@@ -16,7 +16,7 @@ This section builds that claim in order. Each level stands alone; together they 
 
 ## 1. [The Paradoxes](/paradox): the anomalies
 
-Start where standard models break. Wave-function collapse, the simulation hypothesis, the arrow of time, twin paradoxes: phenomena that look logically impossible only because the map assumes a static container. Audited against a live substrate, each one dissolves into an expected behavior of the physics. If the framework were wrong, these are the places it would fail.
+Start where standard models break. Wave-function collapse, the simulation hypothesis, the arrow of time, twin paradoxes: phenomena that look logically impossible only because the map assumes a static container. Audited against a live substrate, most dissolve into expected local mechanics — and the rest are where the engine pushed back: some first-draft mechanisms (homochirality, tired-light latency, porous-wall tunneling, static-grid Bell adjacency) were measured, refuted, or bounded by the lattice itself. If the framework were wrong, these are the places it would fail — and where it already has, the record says so plainly.
 
 ## 2. [The Source](/source): the substrate model
 
@@ -36,4 +36,4 @@ The framework doesn't invent a rogue physics from whole cloth — it's a systems
 
 ---
 
-*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-tour); the instruments live under [Interference](/interference).*
+*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-tour); the instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/part-1).*

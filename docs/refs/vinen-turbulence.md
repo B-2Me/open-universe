@@ -1,3 +1,7 @@
+---
+title: "Vinen Turbulence — Decay of a Vortex-Line Network"
+---
+
 # Vinen Turbulence — Decay of a Vortex-Line Network
 
 *Morris, Gazo, Fischer, Zhang, Ho, Cooper, Eigen, Hadzibabic —
@@ -113,3 +117,35 @@ self-organize, then measure:
 3. Mean committed-edge separation 𝒞(t) — test `d𝒞²/dt = const`.
 4. Depth-resolved as in skdepth: is bulk decay interior-metered
    (our prediction) or interaction-limited (Vinen)?
+
+## Measured verdict — does not apply (retargeted)
+
+**Ran, answered, logged** in
+[moore26-findings-legacy](/interference/archive/moore26-findings-legacy)
+(the `qRecon`/`qSwap`/`mutfric` tangle campaigns). The seeded
+winding tangle does **not** follow Vinen's quadratic law:
+
+- **Decay law:** `−d𝓛/dt ∝ (𝓛 − 𝓛∞)` — log-log slope `1.12`,
+  first-order exponential relaxation to a reinvestment floor
+  (`𝓛∞ ~ 18.2k`), not the two-body `−B·𝓛²`. Friction is a
+  per-lane process; the substrate's tangle is a dilute
+  independent-lane gas, and `qSwap` only permutes pairs without
+  dissipating — enabling it cannot restore the `𝓛²` regime.
+  For true Vinen scaling the dissipative element would have to
+  live *at* the reconnection event itself.
+- **Dissipative reconnection is real but self-limiting:**
+  `qSwap` paying `+4` heat per reconnection produces a genuine
+  burst (`ev78 = 1470` at `swap=128`) — then freezes at
+  `t ~ 1400` once pairs sort. Geometry changes; energetics
+  don't.
+- **The floor is a phase boundary, not a residual:** `capgate`
+  sweeps move `𝓛∞` (`14.6k → 63.7k`), so the asymptote is the
+  friction-vs-band-reinvestment balance in the `(mf, capgate)`
+  plane — plus Vinen's `𝓛 → 0` is unreachable anyway since the
+  deepest committed pair is route-protected and settle-product
+  mass reinvests into structure.
+
+Retargeted interpretation: the substrate's tangle behaves less
+like a superfluid vortex gas and more like a QCD string/glue
+network — first-order relaxation with a reinvestment floor is
+the analog of string tension eating its own decay products.

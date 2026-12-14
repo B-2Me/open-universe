@@ -1,4 +1,5 @@
 ---
+title: "Visualizing the Neutrino"
 audio: /audio/visualizing-the-neutrino.mp3
 ---
 
@@ -34,16 +35,24 @@ If neutrinoless double beta decay can create electrons without antiparticles, it
 - **Helicity = `packetPar`** — the neutrino's helical spin
   direction is exactly our parity currency; "same helical
   direction" emission is our `PAR_SIGN` stamping.
-- **Mass enables helicity flip** — a near-massless quantum can
-  only flip spin *because* of its mass → a parity-flip channel
-  (tiny probability of `packetPar` inversion in flight) would let
-  an emitted quantum *reabsorb* — the neutrinoless double-beta
-  mechanism: same-helicity emissions normally can't be eaten
-  back, a flipped one can.
+- **Mass enables helicity flip — built and measured (Campaign 2).**
+  `qParFlip` oscillates `packetPar` on massless in-flight packets
+  at `v = c`, and `qParAsym` enforces forbidden recapture:
+  `recap-cpv.mjs` measured mirror-exact CPV
+  (`R+(a) = R-(256-a)`) — the neutrinoless double-beta mechanism
+  (same-helicity emission can't be eaten back, a flipped one can)
+  is a live channel, not a hypothetical. Honest caveat from
+  `what-is-mass`: the `qParFlip` oscillator runs on massless
+  `v = c` packets, so the *mass-enables-flip* premise itself is
+  the piece the substrate hasn't earned yet.
 - **The spectral signature** — our emission `nu` spectrum already
   shows a soft endpoint (shed-rung quantization); a parity-flip
   reabsorption channel would put a unit-energy spike on it —
   same telltale.
-- **Matter/antimatter asymmetry** — `charge` register is signed;
-  the asymmetry question maps to whether `±`-charged knot species
-  have equal stability/abundance in the species census.
+- **Matter/antimatter asymmetry — measured (Campaign 2).**
+  `charge` register is signed, and the asymmetry question got its
+  campaign: `chiral-burn.mjs` measured maximal P- and C-violating
+  contact burn, `chiral-gas.mjs` found the honest Sakharov null
+  in equilibrium plus bath-driven `D = ±0.57` breaking, and the
+  species-census stability question (`±` knot species) is a live
+  probe of the same line.

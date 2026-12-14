@@ -25,7 +25,7 @@ audio: /audio/loom-demo.mp3
 
 > **Milestone instrument.** This page documents the earlier single-spin prototype engine (`planck3.c`), whose stable knots first showed the lattice could hold woven structure. The active engine is `moore26`, **[Cartan's Cascade](/cascade-demo)**, and the current measured record is [moore26 Findings](/moore26-tour); the `meso3i` instrument [Joule's Mill](/mill-demo) and its [monograph](/interference/archive/meso-monograph) are the archived predecessor.
 
-What you're looking at is a **Hopfion**: a localized standing wave of extreme routing congestion made of 400,000 tiny cells, each one routing data and resolving friction according to the exact same thermodynamic rules that power [Langevin's Wake](/wake-demo). It opens in **metabolism view**, a thermal portrait, not a photograph: the ember ring is the intense phase friction continuously generated to maintain the loop, while the dim red darkness is the surrounding vacuum. Rendered faint because empty cells are culled from the thermal palette (per the substrate's own accounting the vacuum runs warm; it is the phase-locked knot that freezes). Because the underlying flow is woven into a perfectly closed, phase-locked loop, it continuously re-renders itself without unraveling.
+What you're looking at is a **Hopfion**: a localized standing wave of extreme routing congestion made of 400,000 tiny cells, each one routing data and resolving friction according to the exact same thermodynamic rules that power [Langevin's Wake](/wake-demo). It opens in **metabolism view**, a thermal portrait, not a photograph: the ember ring is the intense phase friction continuously generated to maintain the loop, while the dim red darkness is the surrounding vacuum, rendered faint because empty cells are culled from the thermal palette (per the substrate's own accounting the vacuum runs warm; it is the phase-locked knot that freezes). Because the underlying flow is woven into a perfectly closed, phase-locked loop, it continuously re-renders itself without unraveling.
 
 And it's *running*. This is not a video: the little universe is ticking away in a real physics engine inside your browser tab.
 
@@ -66,7 +66,7 @@ On the older substrates this routing pattern was impossible. Continuously painte
 
 ### Full experiment log
 
-The complete chain: RFC-043's closed-streamline law → the RFC-047 tracing failure → the RFC-048 crystallography fix → the RFC-049 C port → this renderer. Lives in the audit log: [The Interference](/interference).
+The complete chain: RFC-043's closed-streamline law → the RFC-047 tracing failure → the RFC-048 crystallography fix → the RFC-049 C port → this renderer. Lives in the audit log: [the frontier archive](/interference/archive/frontier) and [methodology](/interference/archive/methodology).
 
 :::
 

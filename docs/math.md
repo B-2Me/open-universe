@@ -56,6 +56,8 @@ If two adjacent routing channels cross paths out of phase, they create localized
 $$\Delta h_i = \sum_{a,b \in N_i} C_{a,b} (q_a \cdot q_b)$$
 
 Where $C_{a,b}$ is the chiral interference coefficient between two specific ports on the 12-port hub. 
+
+*Measured caveat (homochirality campaign):* the "A-B-C chiral twist" is port-label vocabulary, not lattice handedness — the FCC lattice is centrosymmetric ($O_h$, achiral, no screw axis), and the chirality campaign retracted lattice chirality outright ([macro.md](/paradox/macro) §§4–6). $C_{a,b}$ stays real as a *relative misalignment* cost between traffic streams; it is not a twist the grid itself carries.
 *   **Laminar Flow (Zero Friction):** If the traffic forms a perfect topological eigenvalue (like the 26-loop configuration of Iron), $C_{a,b}$ perfectly cancels out. The loop routes recursively with $\Delta h_i = 0$.
 *   **Turbulent Flow (Rising Friction):** If the traffic is malformed or perturbed by ambient environmental static, the vectors clash, $C_{a,b} > 0$, and the localized heat integer $h_i$ begins to tick upward.
 
@@ -126,7 +128,7 @@ If the phase friction between two entangled nodes is zero, their network distanc
 
 *Measured constraint (harness `bell-arms.mjs`, results/bell/):* zero phase friction eliminates dissipation but **not** hop latency — a static FCC lattice cannot realize Wolfram-style nonlocal edges. Spacelike-separated remnant detectors lock to the Bell bound exactly ($S = 2.000$ flat through the 4-tick plateau); the residual "adjacency" is a $\sim$5–6c Jacobi phase field through live winding — timelike bulk signaling ($S = 3.373$, $\Delta_{NS} = 0.686$ past Tsirelson, classically, not quantumly), severed completely by a $3^3$-cell midpoint wipe. Network adjacency in a synchronous static grid is still bounded by $c$ = 1 link/tick.
 
-*Update (Campaign 4):* a second corridor now exists beside the bare-register bound — `desc[]` boundary-carried operator records on `2O` `oddFrame` sheets reach $S = 2.8281$ through lattice-path holonomy (`path-bell.mjs`), plus heralded swap ($S_{cond} = 2.8281$) and reversible erasure through `nb = 10`. The correlation lives in shared birth-tag records riding a conduit — an inspectable common cause, not a spacelike signal; the static-grid $c$-bound above is untouched.
+*Update (Campaign 4):* a second corridor now exists beside the bare-register bound — `desc[]` boundary-carried operator records on `2O` `oddFrame` sheets reach $S = 2.8281$ through lattice-path holonomy (`path-bell.mjs`), plus heralded swap ($S_{cond} = 2.69$–$2.74$ per sector — the `11.9%` 8-bit tag-collision floor dilutes it below the clean corridor's `2.8281`) and reversible erasure through `nb = 10`. The correlation lives in shared birth-tag records riding a conduit — an inspectable common cause, not a spacelike signal; the static-grid $c$-bound above is untouched.
 
 ### 6. Quantum Tunneling $\to$ Network Leakage
 An electron *in transit*, unbound flux between knots, is not a solid bullet; it is a wave of un-actualized relational potential, and an electromagnetic barrier is simply a localized zone of high relational resistance. When the potential wave hits this resistance zone, its probability amplitude decays exponentially. A fraction bleeds past the boundary because the network is porous. We replace the geometric tunneling probability ($T \approx e^{-2\gamma a}$) with a threshold actualization of network leakage:
@@ -154,7 +156,7 @@ The measured boundary work is archived engine-by-engine (see [moore26 Findings](
 
 - **The Single-Spin Bedrock (prototype):** exact mass-current conservation, ballistic `v=1` light-cone propagation, Rayleigh–Jeans equipartition with a Brillouin-zone Nyquist cutoff, threshold avalanche detection, and discrete timing-comb interferometry.
 - **The Universality Class Boundary:** a single-spin winner-take-all constraint enforces a rigid kinematic invariant, `v ∈ {0, 1}` — light moves at `c`; all bound matter is anchored at `v = 0`. Lacking linear field superposition and fractional coupling, that bedrock coarse-grains into an *alternate* discrete universe, not standard continuum electrodynamics.
-- **The Multi-Channel Mesoscale Specification (`meso3.c` target):** bridging the ~40-order-of-magnitude gap between Planck hops and laboratory observation requires the integer Lattice-Gas Automaton (FHP-class) universality class:
+- **The Multi-Channel Mesoscale Specification (`meso3i.c` target):** bridging the ~40-order-of-magnitude gap between Planck hops and laboratory observation requires the integer Lattice-Gas Automaton (FHP-class) universality class:
     - **Single-ownership edge arrays**: each link stored once (or under an owner-endpoint convention), eliminating the duplicated-state reconciliation bugs the sync-mode push ledger had to fight.
     - **Multi-channel link allocation (f₁…f₁₂)**: directional integer populations per link, permitting counter-flow and clean wave crossing without forced fusion.
     - **Sub-hop edge residence**: flux dwelling within a link across ticks natively unlocks continuous sub-light velocity (v ∈ [0,1)) as a fractional duty cycle.
