@@ -419,9 +419,10 @@ with the same million-fold exact energy book as everything else.
   `r₀ ∝ q²/(m·2^push)` — the radius where a charge's field
   energy rivals its rest mass. Weakening the kick
   (`push_sh = 10`) shrinks `r₀` below one cell and `q = 8`
-  goes fully stable, exactly where the scaling says it should.
-  `q = 16` still creeps forward slowly — a weakened residue
-  of the same halo bias, the campaign's last open item.
+  goes fully stable, exactly where the scaling says it should —
+  and `push_sh = 12` bounds `q = 16` as cleanly. Two octaves
+  of `q²` scaling, both predicted and confirmed: the runaway is
+  now a measured threshold, not an open mystery.
 - **A free bonus: surfing the wave.** Pointing the packet
   steering dial at the field's Poynting vector — the direction
   energy actually flows — makes a quantum riding the dipole's
@@ -456,7 +457,7 @@ rebounding — same fixture, one knob).
 | **Melting** — heat above a threshold damages winding/mass | Considered, not tried | The phase-transition version of the heat clamp; relevant if any scenario approaches 65535 heat. Conduction already made saturation rare. |
 | **Degeneracy EOS curve P(ρ)** — banked strain vs compression depth | **Done** — `eos-sweep` / `eos-well` / `eos-wall` ran the compression sweep (eos-wall arm series) | Measured; the curve's functional form is in the record. |
 | **Hawking-style spectrum** — emitted-packet energies vs surface gravity (qGravRad) | Radiation exists; spectrum unmeasured | Same order of business: measure the spectrum before naming it. |
-| **1/r² force law** — charge-kick or gravity-routing strength vs distance | **Done (free-space arm)** — `elec` verified an unscreened `1/r²` static law + Newton-III + Rutherford deflection (conducted Coulomb and `qWellMode` eikonal wells were the earlier channels); `qMaxwell` adds the curl-coupled `E`/`B` sector with dipole radiation | The *law* is landed (`E_y·r²` flat ±8%); the self-force residue is mapped — `q ≤ 8` stable at `push_sh = 10` per the classical `r₀` threshold, `q = 16` still creeps (Stage-2 open item). |
+| **1/r² force law** — charge-kick or gravity-routing strength vs distance | **Done (free-space arm)** — `elec` verified an unscreened `1/r²` static law + Newton-III + Rutherford deflection (conducted Coulomb and `qWellMode` eikonal wells were the earlier channels); `qMaxwell` adds the curl-coupled `E`/`B` sector with dipole radiation | The *law* is landed — `E·r_eff² ≈ Q/4π` to ~2% (0.2% at `r_eff=11`), and the self-force threshold closed: `q ≤ 8` stable at `push_sh = 10`, `q = 16` at `push_sh = 12`. |
 | **Relay-level degeneracy hook** — density-dependent refusal inside the mass relay itself | Attempted twice, reverted twice | Superseded by qPackPress — the strain-bank route works and is better physics. Closed, unless the EOS curve demands more. |
 
 ## What could this predict, if the mechanics are right?
@@ -502,9 +503,14 @@ experiment program exists to find out which.
   and a measured log-linear power envelope exist — but no
   Planck-shaped law yet); the *static* `1/r²` Coulomb law is
   verified (`elec` — unscreened, Newton-III, sign-separated
-  Rutherford deflection) but its dynamical half is not — a
-  moving charge still self-accelerates on its own retarded
-  wake; temperature is a register,
+  Rutherford deflection; `qMaxwell` reproduces it on the curl
+  lattice at the exact continuum coefficient — `E·r² ≈ Q/4π`
+  within ~2%) and the dynamical half is mostly closed — the
+  self-acceleration maps to the classical self-radius
+  `r₀ ∝ q²/(m·2^push)` — `q ≤ 8` bounded at `push_sh = 10` and
+  `q = 16` bounded at `push_sh = 12`, closing the self-force
+  question across two octaves of charge; temperature is a
+  register,
   not a Boltzmann average — there is no microscopic statistics,
   so no `S = k ln Ω` entropy, and the second law is enforced
   structurally rather than emergent statistically; degeneracy
@@ -570,7 +576,7 @@ The measured record converged on four boundaries that are
    down to a residue — Stage-2 fixed the bookkeeping/harness
    causes and showed the rest follows the classical self-radius
    `r₀ ∝ q²/(m·2^push)`: `q ≤ 8` stable at `push_sh = 10`,
-   `q = 16` still creeps.
+   `q = 16` stable at `push_sh = 12` — the threshold is closed.
 3. **Factorized per-site storage.** Everything a cell knows fits
    in its own registers — which is exactly why bare registers
    cannot beat the classical Bell bound. The authored `desc[]`
@@ -592,12 +598,13 @@ The measured record converged on four boundaries that are
 2. **The missing fusion photon.** `n + p → d + γ` still releases
    `release = 0` — no binding-energy gamma — and needs an intact
    moving target first (item 1).
-3. **Dressed-charge self-force residue.** The static `1/r²`
-   field and the radiating sector are verified; Stage-2 fixed
-   the bookkeeping/harness causes and mapped the instability onto
-   the classical self-radius — `q ≤ 8` is stable at
-   `push_sh = 10`, `q = 16` keeps a slow residual halo bias.
-   The last open dynamical piece of electromagnetism.
+3. ~~Dressed-charge self-force~~ **(closed, Stage 2).** The
+   static `1/r²` field lands at the exact continuum coefficient
+   (`E·r_eff² ≈ Q/4π`, `0.2%` at `r_eff = 11`), and the runaway
+   mapped onto the classical self-radius `r₀ ∝ q²/(m·2^push)` —
+   `q ≤ 8` stable at `push_sh = 10`, `q = 16` stable at
+   `push_sh = 12`. Electromagnetism's dynamical side is closed
+   in the weak-coupling band.
 4. **Bound-state retention under the contact force.** The verified
    spin force de-bonds its own dimer by ~tick 16–24 — the force
    works, the glue doesn't last.

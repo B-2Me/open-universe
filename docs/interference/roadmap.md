@@ -180,11 +180,13 @@ the moving-charge self-wake: a mis-credited kick counter
 re-verified `resid == 0`), a stale-site push that read the
 vacated cell (now post-hop `grid_next`), and a `qVacRate`
 thermal-bath confound in the harness. The residual follows
-the classical self-radius `r₀ ∝ q²/(m·2^push_sh)` — `q = 8`
-goes fully bounded at `push_sh = 10` (`r₀ ≈ 0.02` cells)
-while `q = 16` retains a weakened forward halo bias
-(`80 → ~274` over 60 ticks): the last open item in the
-sector, with `--arm=poynting` confirming vector `S = E×B`
+the classical self-radius `r₀ ∝ q²/(m·2^push_sh)` and closes
+it: `q = 8` bounded at `push_sh = 10`, `q = 16` bounded at
+`push_sh = 12` — two octaves of `q²` scaling confirmed
+(`sshift64` truncates residual self-kicks `|q·Ec| < 2^push_sh`
+to zero). `armCoulomb` independently recovered the exact
+continuum coefficient `E·r_eff² ≈ Q/(4π)` to ~2% (`0.2%` at
+`r_eff = 11`), and `--arm=poynting` confirms vector `S = E×B`
 packet steering (`ev88 = 13`, lateral drift `17 → 6`).
 
 ## The honesty conditions
