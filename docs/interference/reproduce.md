@@ -59,7 +59,7 @@ Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — rel
 
 | Need | What for |
 |---|---|
-| **Node 18+** | The headless harnesses (`script/meso/*.mjs`, `script/*.mjs`). They use only `node:` builtins: no `npm install` required to run an experiment. |
+| **Node 18+** | The headless harnesses (`script/meso/*.mjs`, `script/planck3/*.mjs`). They use only `node:` builtins: no `npm install` required to run an experiment. |
 | **Docker** | The pinned WASM toolchain (`emscripten/emsdk:3.1.61`) and native C builds (`gcc:13`). The only way to build on Windows, where there is no local `emcc`/`gcc`. |
 | **emsdk 3.1.61** *(optional)* | Same WASM build without Docker, if you have Emscripten installed natively. |
 | **CUDA toolkit + NVIDIA GPU** *(optional)* | Only for the `smatrix` batch engine (planck3-era batch jobs). Not needed for any meso3i measurement. |
@@ -84,7 +84,7 @@ Outputs:
 | `docs/public/wasm/belt/bravais.{js,wasm}` | `src/bravais.c` | Engine v2 harnesses, `script/rellink/` |
 | `docs/public/wasm/belt/bravais3.{js,wasm}` | `src/bravais3.c` | Engine v3 harnesses, `script/verify-v3.mjs` gates |
 | `docs/public/wasm/ember/meso3i.{js,wasm}` | `src/meso3i.c` | Joule's Mill, Yarkovsky's Ember, **and every `script/meso/` harness** (archive) |
-| `docs/public/wasm/loom/planck3.{js,wasm}` | `src/planck3.c` | Hopf's Loom, Hopfion Zoo, `script/*.mjs` planck3 harnesses |
+| `docs/public/wasm/loom/planck3.{js,wasm}` | `src/planck3.c` | Hopf's Loom, Hopfion Zoo, `script/planck3/*.mjs` planck3 harnesses |
 | `docs/public/wasm/wake/planck{,-hex}.{js,wasm}` | `src/planck.c` | Langevin's Wake |
 
 ## Step 2: Run the site
@@ -157,7 +157,7 @@ No config files, no output files: read the header comment at the top of each scr
 | `beam-front-test.mjs` | Apertured photon plane wave: collimation, grazing hits | M43 support |
 | `loop-resonance.mjs` | Closed-polygon bucket-brigade emission | exploratory |
 
-The `script/*.mjs` suite alongside it (pathfinder, sweep, boost, collide, smatrix) belongs to the earlier `planck3` campaign: same pattern, loading `docs/public/wasm/loom/planck3.js` instead.
+The `script/planck3/*.mjs` suite alongside it (pathfinder, sweep, boost, collide, smatrix) belongs to the earlier `planck3` campaign: same pattern, loading `docs/public/wasm/loom/planck3.js` instead.
 
 ## Step 4: Native C harnesses
 

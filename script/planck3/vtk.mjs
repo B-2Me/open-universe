@@ -26,7 +26,7 @@
  * topology: dense is right for 2D, sparse is right for 16.7M nodes.
  */
 import { writeFileSync } from 'node:fs';
-import { V3 } from './lib/p3.mjs';
+import { V3 } from '../lib/p3.mjs';
 
 // V3 fixed-point port table comes from the shared lib (same constants
 // as engine-sim.mjs / planck3.c: √(2/3)·256 axial, (1/√3)·256 planar).

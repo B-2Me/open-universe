@@ -58,12 +58,12 @@ docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
   `makeCensus` (live/freeEnds/maxCycle), `extractCycles` (seed
   spin-cycle digraph). Don't re-copy these into new scripts.
 
-- `script/pathfinder.mjs` — standalone DFS loop-hunter on the 12-port
+- `script/planck3/pathfinder.mjs` — standalone DFS loop-hunter on the 12-port
   graph (Phase-Lock ≤60° per hop, memoized closure, same-shell gate).
   Reproduces the canonical 19-loop/27,971-cell Hopfion at
   `--w=100 --h=100 --d=40 --r0=25 --r1=9` exactly. Writes
   `seeds/hopfion_<R0>_<R1>.json`.
-- `script/sweep.mjs` — loads seed JSONs into `planck3.wasm` via the
+- `script/planck3/sweep.mjs` — loads seed JSONs into `planck3.wasm` via the
   P3ST bulk channel, ticks under a chosen `--diss`/`--limit`, and
   records a `knot_dictionary.json` (verdict, invariant mass, RMS
   cross-section radius, spray/deadlock telemetry, per-window series).
@@ -80,33 +80,33 @@ docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
   invalidated a cached JS pointer every other tick). Refetching per
   tick is still harmless and keeps harnesses robust; what is NOT ok
   is caching `wasmMemory.buffer` across pointer calls (see above).
-- Typical workflow: `node script/pathfinder.mjs --r0=32,64 --r1=8,16`
-  then `node script/sweep.mjs --seeds=seeds --ticks=400`.
-  Bounded pilot: `node script/sweep.mjs --config=config/pilot-sweep.json`.
+- Typical workflow: `node script/planck3/pathfinder.mjs --r0=32,64 --r1=8,16`
+  then `node script/planck3/sweep.mjs --seeds=seeds --ticks=400`.
+  Bounded pilot: `node script/planck3/sweep.mjs --config=config/pilot-sweep.json`.
 - Resume is built in: the dictionary is atomically rewritten after
   every candidate; re-running skips entries whose signature
   (name|dims|ticks|diss|limit|mode) already exists. `--fresh` ignores
   prior entries. `--only=a,b` curates a subset; `--config=x.json`
   supplies defaults (CLI wins). Sweeps run in plain Node — no
   container needed, so a "restart" is just re-running the command.
-- `script/boost.mjs` — kinematic interference basin: couples fluxes
+- `script/planck3/boost.mjs` — kinematic interference basin: couples fluxes
   (quanta/tension/spin/heat) through the 24 axis+polarity vectors
   mapped to boundary walls, driven by constant/sine/ADSR envelopes.
   Telemetry = skeleton centroid (surviving painted cells inside the
   live component — immune to wall-flood and accretion bias), rolling
   v10 velocity, knot mass retain, painted coherence. Run:
-  `node script/boost.mjs --config=config/boost-pilot.json`.
+  `node script/planck3/boost.mjs --config=config/boost-pilot.json`.
   Results land in `logs/boost-<seed>-v<vector>.json`; heartbeat in
   `logs/boost-status.json` (separate from the sweep's status.json).
-- `script/collide.mjs` — S-Matrix harness: dual-spawns two dictionary
+- `script/planck3/collide.mjs` — S-Matrix harness: dual-spawns two dictionary
   knots ±`separation` along an FCC axis (0-11 → ports 1-12), applies a
   symmetric tension pinch at both ends, and classifies the aftermath
   (elastic_bounce / fusion / annihilation / asymmetric / degraded) via
   dual painted-mask BFS — knot allegiance is load-time provenance, the
   6-byte node has no ID register. Run:
-  `node script/collide.mjs --config=config/collide-matrix.json`.
+  `node script/planck3/collide.mjs --config=config/collide-matrix.json`.
   Results → logs/collide-&lt;name&gt;.json + collide-results.json.
-- `script/vtk.mjs` — shared sparse VTK exporter (ASCII POLYDATA point
+- `script/planck3/vtk.mjs` — shared sparse VTK exporter (ASCII POLYDATA point
   cloud, live cells only): quanta / tension / painted (1=A, 2=B, 0
   accreted) / flow_vector (spin port → unit FCC vector). Wire with
   `--vtk-interval=N` (or `vtk_interval` in config); frames land in
@@ -130,19 +130,19 @@ docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
   `netsh advfirewall firewall add rule name="smatrix 9898" dir=in
   action=allow protocol=TCP localport=9898 profile=private`
   (adjust the port to match `--port`).
-  `script/smatrix_pack.mjs` emits the binary job + a `.meta.json`
+  `script/smatrix/smatrix_pack.mjs` emits the binary job + a `.meta.json`
   provenance sidecar (painted A/B masks — the node has no ID
-  register); `script/smatrix_submit.mjs --config=… --host=<ip>`
+  register); `script/smatrix/smatrix_submit.mjs --config=… --host=<ip>`
   packs + pushes, `--watch` polls heartbeats, `--pull` fetches
   status + latest per-batch states into `logs/smx-job-<id>/`.
   Validation gate: `config/smatrix-validate.json` (batch=1
   hopfion_25_9, 400t) must reproduce the wasm `--sync` run —
   1,678,260 mass / 27,971 live, stable.
-- `script/status.mjs` — read-only dashboard. Prints progress bar,
+- `script/planck3/status.mjs` — read-only dashboard. Prints progress bar,
   stable/unraveled yield, latest stable discovery, per-candidate
   timing + ETA from `logs/status.json` (heartbeat written per tick
   by sweep.mjs; stale >2min ⇒ check the process). Usage:
-  `node script/status.mjs --config=config/full-sweep.json`.
+  `node script/planck3/status.mjs --config=config/full-sweep.json`.
 - Background launch on Windows: `nohup … &` under Git Bash does NOT
   survive the spawning session — and worse, `echo $!` captures the MSYS
   wrapper PID, which dies while the real node.exe orphan keeps running
@@ -152,7 +152,7 @@ docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
   `Get-CimInstance Win32_Process -Filter "name='node.exe'"`
 
 ```powershell
-$p = Start-Process node 'script/sweep.mjs --config=config/full-sweep.json' `
+$p = Start-Process node 'script/planck3/sweep.mjs --config=config/full-sweep.json' `
   -WorkingDirectory <repo> -WindowStyle Hidden `
   -RedirectStandardOutput logs\sweep.log -RedirectStandardError logs\sweep.err -PassThru
 $p.PriorityClass = 'BelowNormal'
@@ -313,7 +313,7 @@ alignment scheme changes again.
   arm — read knot-vs-bare, never raw `thetaDeg` (bare alone gives
   `39-46deg` launch-alignment). Per-trial decorrelation is
   `moore26_qseed_set` (a `k*37` idle-tick shift costs ~2s/tick).
-  Batch production: `script/m26_submit.mjs` (--submit-all/--status/
+  Batch production: `script/smatrix/m26_submit.mjs` (--submit-all/--status/
   --pull) drives `queues/<lane>/*.job` under `src/m26run/`; watchers
   are `cmd /c m26watch.bat <lane>` (launched via PowerShell
   Start-Process BelowNormal — there is NO m26watch.mjs, and the
@@ -355,7 +355,7 @@ unreliable on this box (stub shim) — write scripts to files.
   Paper-I-canonical reference build.
 - Naming surface: exports `bravais_*` (bravais_init/tick/node_off/
   gitrev), wasm `docs/public/wasm/belt/`, harnesses
-  `script/bravais/`, loader `loadBrav` (clone m26.mjs stale-guard +
+  `script/rellink/`, loader `loadBrav` (clone m26.mjs stale-guard +
   nodeOff discipline), second emcc block in build.sh, struct
   `BravaisState`.
 - `src/bravais3.c` = Engine v3 (unified simple-cubic bipartite

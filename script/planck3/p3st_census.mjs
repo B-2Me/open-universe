@@ -3,7 +3,7 @@
 // spatial profile of where live cells sit. Usage:
 //   node script/p3st_census.mjs <file.bin> [file2.bin ...]
 import { readFileSync } from 'node:fs';
-import { step } from './lib/p3.mjs';
+import { step } from '../lib/p3.mjs';
 
 for (const f of process.argv.slice(2)) {
   const buf = readFileSync(f);

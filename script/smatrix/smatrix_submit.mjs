@@ -21,7 +21,7 @@ import { join, resolve, basename } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import http from 'node:http';
 import { gzipSync } from 'node:zlib';
-import { ROOT, LOGDIR, arg, loadConfig, opts } from './lib/p3.mjs';
+import { ROOT, LOGDIR, arg, loadConfig, opts } from '../lib/p3.mjs';
 
 const CFG = loadConfig();
 const { opt, num } = opts(CFG);
@@ -39,7 +39,7 @@ const cfgPath = arg('config');
 if (!jobPath && cfgPath) {
   jobPath = join(LOGDIR, `smx-submit-${Date.now()}.smx`);
   console.log(`packing ${cfgPath} → ${jobPath}`);
-  execFileSync('node', [join(ROOT, 'script', 'smatrix_pack.mjs'), `--config=${cfgPath}`, `--out=${jobPath}`], { stdio: 'inherit' });
+  execFileSync('node', [join(ROOT, 'script', 'smatrix', 'smatrix_pack.mjs'), `--config=${cfgPath}`, `--out=${jobPath}`], { stdio: 'inherit' });
 }
 if (!jobPath || !existsSync(jobPath)) { console.error('need --config=… or --job=…smx'); process.exit(1); }
 const metaPath = jobPath + '.meta.json';

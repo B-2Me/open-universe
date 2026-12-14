@@ -30,7 +30,7 @@
  */
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { HOFF, ZU as ZU3, ZD as ZD3, V3 } from './lib/p3.mjs';
+import { HOFF, ZU as ZU3, ZD as ZD3, V3 } from '../lib/p3.mjs';
 
 // ---------- args ----------
 const arg = (k, d) => {

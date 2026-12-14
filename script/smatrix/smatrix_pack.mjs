@@ -48,7 +48,7 @@
  */
 import { readFileSync, writeFileSync, existsSync, openSync, writeSync, closeSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ROOT, loadConfig, opts, V3, nearestPort, extractCycles } from './lib/p3.mjs';
+import { ROOT, loadConfig, opts, V3, nearestPort, extractCycles } from '../lib/p3.mjs';
 
 const CFG = loadConfig();
 const { opt, num } = opts(CFG);

@@ -56,7 +56,7 @@ import { join } from 'node:path';
 import {
   ROOT, LOGDIR, loadConfig, opts, loadPlanck3, initEngine,
   packLoad, commitLoad, heartbeat,
-} from './lib/p3.mjs';
+} from '../lib/p3.mjs';
 
 const CFG = loadConfig();
 const { opt, num } = opts(CFG);

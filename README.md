@@ -65,7 +65,7 @@ The simulators are not demos bolted onto the site: they're the framework's worki
 
 `src/planck3.c` is the earlier 3D engine: a True Face-Centered Cubic lattice of 6-byte `Node3`s (quanta, spin, heat, buffer, tension) with 12 directional ports: 6 equatorial, 3 zenith, 3 nadir, and parity-free A-B-C stacking verified across 4.7M directed edges. `planck3_init()` gives the browser's 100×100×40; `planck3_init_dims()` rescales to 256³ for headless sweeps and collision basins. It still powers Hopf's Loom and the Hopfion Zoo; its single-spin *campaign mechanics* (M1–M31) were later retracted as an implementation artifact: see the monograph's honesty ledger. The full formal spec lives in [Methodology & Reproducibility](docs/interference/archive/methodology.md).
 
-`src/smatrix/` is a CUDA port of the `planck3` tick for headless batch work: deferred pushes become `atomicAdd`s into an accumulator plane, provably identical under sync semantics. It doubles as a LAN job server (`smatrix serve`): HTTP endpoints accept binary job blobs, stream heartbeats, and expose results and live states; `script/smatrix_*.mjs` pack, submit, watch, classify, and resume those jobs. Validation gate: the hopfion_25_9 400-tick run must reproduce the wasm `--sync` baseline exactly (1,678,260 mass / 27,971 live).
+`src/smatrix/` is a CUDA port of the `planck3` tick for headless batch work: deferred pushes become `atomicAdd`s into an accumulator plane, provably identical under sync semantics. It doubles as a LAN job server (`smatrix serve`): HTTP endpoints accept binary job blobs, stream heartbeats, and expose results and live states; `script/smatrix/smatrix_*.mjs` pack, submit, watch, classify, and resume those jobs. Validation gate: the hopfion_25_9 400-tick run must reproduce the wasm `--sync` baseline exactly (1,678,260 mass / 27,971 live).
 
 The JS side is deliberately framed as the biological interface to that substrate: it reads the raw field via a zero-copy WASM heap view and compresses it into geometry your eyes can navigate, while the engine below knows nothing about shapes.
 
@@ -121,9 +121,9 @@ The full `meso3i` instrument on a 72×72×36 lattice: same RG8 `texSubImage3D` z
 
 The earlier, smaller `meso3i` browser build: a WebGL2 instanced renderer over the engine packed into an RG8 3D texture (85,184 cells, 42,592 live even-parity sites), uploaded per frame via `texSubImage3D`. Convergent drive on/off, carrier beam, cold-rock placement, tomographic slice/width controls, transport, snapshots, and camera presets, with cyan/blue for moving flux and amber/white for parked rest heat. A recorded "Life of a Lump" replay (`FrictionReplay.vue`, real `test_replay` telemetry) plays the same canonical sequence inside the monograph.
 
-### The headless experiment suite (`/script`, `/script/meso`, `/config`)
+### The headless experiment suite (`/script`, `/config`)
 
-The same engines run as plain Node against the wasm artifacts, no container needed, producing the measured claims on the site. `script/meso/*.mjs` holds the 28 self-contained meso3i harnesses behind the M33–M48 milestones (each loads `docs/public/wasm/ember/meso3i.js` and prints measurements to stdout); `script/*.mjs` holds the earlier planck3 suite:
+The same engines run as plain Node against the wasm artifacts, no container needed, producing the measured claims on the site. `script/meso/*.mjs` holds the 28 self-contained meso3i harnesses behind the M33–M48 milestones (each loads `docs/public/wasm/ember/meso3i.js` and prints measurements to stdout); `script/planck3/*.mjs` holds the earlier planck3 suite:
 
 | Script | Role |
 |---|---|
@@ -150,7 +150,7 @@ Latest results: the `meso3i` friction campaign (M19–M49): transit friction acc
 | `/src/meso3i.c` · `meso3.c` | The canonical multichannel friction engine (D3Q19 integer lattice gas) and its predecessor: compiled to WASM for Yarkovsky's Ember |
 | `/src/test_*.c` | 25-file headless C harness suite: the monograph's reproduction battery |
 | `/src/smatrix/` | CUDA port of the `planck3` tick + LAN job server (`smatrix serve`, HTTP job API) |
-| `/src/engine-sim.mjs` | JS mirror of the `planck.c` tick kernel: scenario prototyping without an emcc build |
+| `/script/planck3/engine-sim.mjs` | JS mirror of the `planck.c` tick kernel: scenario prototyping without an emcc build |
 | `/src/build.sh` | The emcc build script: git-rev provenance injection + exported function surface (always use this; never hand-roll `emcc`) |
 | `/docs` | The VitePress site: the framework essays listed above |
 | `/docs/.vitepress/wake/` | Langevin's Wake JS modules (see map above) |
@@ -159,7 +159,7 @@ Latest results: the `meso3i` friction campaign (M19–M49): transit friction acc
 | `/docs/public/wasm/wake/` · `loom/` · `ember/` | Build output for `planck*` / `planck3` / `meso3i` wasm modules (gitignored) |
 | `/docs/public/hopfion/` | Committed `ZOO3` specimen binaries + `index.json` manifest for the Zoo |
 | `/docs/public/loom/` | `hopfion.p3st`: the Loom's starting-state blob |
-| `/script` · `/script/meso` | planck3 headless suite + TTS pipeline · the 28 meso3i experiment harnesses (see table above) |
+| `/script` | Experiment harnesses by engine family: `planck3/` (older suite + `engine-sim.mjs`), `cascade/` + `moore/` (moore26), `meso/` (meso3i), `rellink/` (bravais/bravais3), `smatrix/` (CUDA job tooling), `lib/`, `figs/`; `verify-v3.mjs` and `kokoro-pipeline.js` stay top-level |
 | `/config` | Experiment configs: sweep/boost/collide run definitions |
 | `/results` | Committed telemetry: campaign JSONs, run transcripts, per-job status |
 | `knot_dictionary.json` | Tracked sweep verdict registry (expensive to regenerate) |

@@ -34,13 +34,13 @@ get heavier, not bigger.
 
 <details class="custom-block details"><summary>Provenance and method</summary>
 
-Geometry comes from `script/pathfinder.mjs` (Phase-Lock DFS on the
-12-port graph), survival is proven by `script/sweep.mjs` (400 ticks,
+Geometry comes from `script/planck3/pathfinder.mjs` (Phase-Lock DFS on the
+12-port graph), survival is proven by `script/planck3/sweep.mjs` (400 ticks,
 dissipation 15, thermal limit 50,000 — the ambient baseline).
-The exporter is `script/export-zoo.mjs`: each seed is re-loaded into
+The exporter is `script/planck3/export-zoo.mjs`: each seed is re-loaded into
 the real engine, settled for a few ticks, and dumped as a compact
 binary frame. `painted` marks original skeleton vs. settled ambient
-mass. Same data opens in ParaView via `script/vtk.mjs`.
+mass. Same data opens in ParaView via `script/planck3/vtk.mjs`.
 
 </details>
 

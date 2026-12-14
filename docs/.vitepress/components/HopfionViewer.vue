@@ -54,7 +54,7 @@ onMounted(async () => {
     const res = await fetch(withBase('/hopfion/index.json'))
     const manifest = await res.json()
     knots.value = manifest.knots ?? []
-    if (!knots.value.length) { status.value = 'dictionary empty — run script/export-zoo.mjs'; return }
+    if (!knots.value.length) { status.value = 'dictionary empty — run script/planck3/export-zoo.mjs'; return }
     const { initHopfion } = await import('../hopfion/main.js')
     viewer = initHopfion(host.value, withBase('/'))
     // Heaviest knot front and center — the flagship.

@@ -142,27 +142,27 @@ docker run --rm -v "$PWD:/src" -w /src/src gcc:13 \
 `pathfinder.mjs` runs a memoized Phase-Lock DFS ($\le 60^\circ$/hop, strict in-degree-1 vetting) on the 12-port FCC graph and writes `seeds/hopfion_<R0>_<R1>.json`. `sweep.mjs` loads each seed into `planck3.wasm` (`dissipation = 15`, `thermal_limit = 50000`) and writes `knot_dictionary.json`:
 ```bash
 # Trace canonical 100x100x40 Hopfion (19 loops, 27,971 cells, 1,678,260 quanta)
-node script/pathfinder.mjs --w=100 --h=100 --d=40 --r0=25 --r1=9
+node script/planck3/pathfinder.mjs --w=100 --h=100 --d=40 --r0=25 --r1=9
 
 # Trace 256^3 dictionary candidates and run 400-tick stability sweep
-node script/pathfinder.mjs --r0=32,64,72,80 --r1=8,12,16,20
-node script/sweep.mjs --config=config/full-sweep.json
+node script/planck3/pathfinder.mjs --r0=32,64,72,80 --r1=8,12,16,20
+node script/planck3/sweep.mjs --config=config/full-sweep.json
 
 # Monitor live sweep/basin progress
-node script/status.mjs --config=config/full-sweep.json
+node script/planck3/status.mjs --config=config/full-sweep.json
 
 # Export settled ZOO3 binary specimens for the WebGL Hopfion Zoo
-node script/export-zoo.mjs
+node script/planck3/export-zoo.mjs
 ```
 
 ### 3. Reproduce Kinematic Boost & $256^3$ S-Matrix Collision Basins
 `boost.mjs` tests inertial stability under injected boundary flux envelopes; `collide.mjs` dual-spawns dictionary knots along FCC axes and classifies scattering outcomes via dual painted-mask BFS while exporting sparse ParaView `.vtk` frames (`logs/vtk/<run>/frame_NNNNN.vtk`):
 ```bash
 # Kinematic interference basin (Stage 1 gentle / Stage 2 tension)
-node script/boost.mjs --config=config/boost-pilot.json
+node script/planck3/boost.mjs --config=config/boost-pilot.json
 
 # 256^3 S-Matrix collision runs (head-on b=0 and asymmetric glancing b=15)
-node script/collide.mjs --config=config/collide-matrix.json
+node script/planck3/collide.mjs --config=config/collide-matrix.json
 ```
 
 ### 4. Binary Telemetry Formats (`ZOO3` and `P3ST`)

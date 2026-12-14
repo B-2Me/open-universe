@@ -45,7 +45,7 @@ import { join, resolve } from 'node:path';
 import {
   ROOT, LOGDIR, arg, loadConfig, opts, loadPlanck3, initEngine,
   V3, packLoad, commitLoad, heartbeat, makeDrain,
-} from './lib/p3.mjs';
+} from '../lib/p3.mjs';
 
 const CFG_PATH = String(arg('config') ?? 'config/collide-matrix.json');
 const CFG = loadConfig('config/collide-matrix.json');

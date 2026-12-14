@@ -33,7 +33,7 @@
  */
 import { readFileSync, readdirSync, writeFileSync, renameSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, basename } from 'node:path';
-import { ROOT, LOGDIR, arg, loadConfig, opts, loadPlanck3, packLoad, commitLoad, heartbeat } from './lib/p3.mjs';
+import { ROOT, LOGDIR, arg, loadConfig, opts, loadPlanck3, packLoad, commitLoad, heartbeat } from '../lib/p3.mjs';
 
 const CFG = loadConfig();
 const { opt, num } = opts(CFG);

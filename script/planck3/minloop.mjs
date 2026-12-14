@@ -12,7 +12,7 @@
  *
  *   node script/minloop.mjs [--maxlen=12] [--count=8]
  */
-import { HOFF, ZU as ZU3, ZD as ZD3, V3 } from './lib/p3.mjs';
+import { HOFF, ZU as ZU3, ZD as ZD3, V3 } from '../lib/p3.mjs';
 
 const arg = (k, d) => {
   const m = process.argv.find(a => a === `--${k}` || a.startsWith(`--${k}=`));

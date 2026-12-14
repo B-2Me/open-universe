@@ -34,7 +34,7 @@ import { join, resolve } from 'node:path';
 import {
   ROOT, LOGDIR, arg, loadConfig, opts, loadPlanck3, initEngine,
   packLoad, commitLoad, heartbeat, makeCensus, extractCycles,
-} from './lib/p3.mjs';
+} from '../lib/p3.mjs';
 
 const CFG = loadConfig();
 const { opt, num } = opts(CFG);

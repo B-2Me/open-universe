@@ -25,6 +25,11 @@ logs/
 # smatrix build outputs
 src/smatrix/smatrix.exe
 src/smatrix/*.obj
+
+# native build artifacts + local compile scratch in src/
+src/*.exe
+src/*.obj
+src/_*.bat
 .scratch/
 src/m26run/*.exe
 src/m26run/*.obj
