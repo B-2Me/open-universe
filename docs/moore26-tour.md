@@ -428,6 +428,29 @@ with the same million-fold exact energy book as everything else.
   energy actually flows — makes a quantum riding the dipole's
   wavetrain visibly bend its path along the energy current
   (13 steering events, lateral drift cut from 17 cells to 6).
+- **Stage 3 — the electromagnetic double slit.** The real test
+  of the new field: does true `S = E×B` steering reproduce what
+  Campaign 5's scalar wave did at the slits? The field itself
+  answers first — two coherent current dipoles driven where the
+  slits would be paint a genuine interference pattern *in the
+  energy flow*: bright forward-flux bands where the two waves
+  add, dark bands where they cancel, and a transverse component
+  that funnels toward every maximum. Then the packet answers:
+  launch a quantum into that field and it lands on the central
+  bright band — 129 of 200 shots in a tight unimodal cluster
+  (σ ≈ 1.5 cells) exactly on the `S` maximum, versus the
+  unsteered ballistic line at a dark band eight cells off. The
+  single-source control proves it's interference: one dipole
+  alone only pushes quanta *away* from its axis (62% lost,
+  diffuse landings) — it takes the second source's interference
+  to *capture*. Compared to the scalar arm's broad noisy
+  scatter, vector-Poynting steering focuses tighter — `E×B`
+  gradients are sharper and keep one sign per half-wave. One
+  honest null: an electromagnetic prism can't run yet — the
+  winding wedge that refracts the scalar wave is invisible to
+  `E`/`B` (bit-identical trajectories with and without it), so
+  `qMaxwell` still needs its own dielectric coupling before a
+  Snell test means anything.
 
 ## Emergent vs authored — the honesty table
 

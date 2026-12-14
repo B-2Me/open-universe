@@ -30,6 +30,9 @@ const q = await loadM26();
 const ARM = arg('arm', 'ledger');
 const STAGE2 = new Set(['slits', 'splitter', 'knot', 'prism', 'cross']);
 const S2 = STAGE2.has(ARM);
+const EM = +arg('em', 0);               /* Stage 3: Maxwell E/B wave
+  * drive (J_add) + vector-S steering weight (qMaxwell 0x40) in place
+  * of the scalar fluxV wave + gradient steering */
 const W = +arg('w', 32), H = +arg('h', S2 ? 32 : 16), D = +arg('d', S2 ? 32 : 16);
 /* Stage-2 mass ladder (Gemini catch): qVacWave is THE wall threshold —
  * every mass >= VWALL cell is a hard Dirichlet mirror + a steering
@@ -290,6 +293,10 @@ if (S2) {
     q._moore26_incip_ttl_set(+arg('ttl', 40));  /* offer must outlive
       * the flight: incipBorn=packetBorn means it arrives ~FLY-old */
     q._moore26_embath_set(+arg('embath', 0));
+    if (EM) q._moore26_maxwell_set(0x10 | 0x40);   /* Stage 3: real
+      * curl-coupled E/B wave + steering weight reads vector S=E x B
+      * instead of the scalar -Sum(v.df) gradient. qWaveGuide stays
+      * live for the p_steer gate — 0x40 swaps only the weight. */
     q._moore26_wave_guide_set(wg);
     endWalls();                         /* x mirrors bound the wave;
       * y/z stay periodic (torus) for diagonal trajectories */
@@ -308,13 +315,17 @@ if (S2) {
     }
     return out;
   }
-  /* src drive: axis-0 fluxv kicks, square wave (+,+,-,-) over T0S
-   * ticks — the imposed wave amplitude; u-agnostic booking keeps the
-   * external fluxV write ledger-clean (physics arms don't track resid) */
+  /* src drive: axis-0 fluxv kicks (scalar arm) or z-axis J current
+   * (EM arm — J_z on the source plane radiates E_z/B_y, S ~ +-x),
+   * square wave (+,+,-,-) over T0S ticks — the imposed wave
+   * amplitude; u-agnostic booking keeps the external fluxV write
+   * ledger-clean (physics arms don't track resid) */
   function driveSrc(sc, t) {
     const t0 = sc.t0 || T0S;
     const s = (t % t0) < t0 / 2 ? 1 : -1;
-    for (const [x, y, z] of sc.cells) q._moore26_fluxv_set(x, y, z, 0, s * AMP2);
+    for (const [x, y, z] of sc.cells) EM
+      ? q._moore26_maxwell_J_add(x, y, z, 2, s * AMP2)
+      : q._moore26_fluxv_set(x, y, z, 0, s * AMP2);
   }
   const plane = (x0, ylo, yhi, zlo, zhi) => {
     const c = [];
@@ -382,13 +393,27 @@ if (S2) {
       ? [[yc - SLD / 2 - SLW / 2, yc - SLD / 2 + SLW / 2], [yc + SLD / 2 - SLW / 2, yc + SLD / 2 + SLW / 2]]
       : [[yc - SLW / 2, yc + SLW / 2]];
     const inGap = y => gaps.some(([a, b]) => y >= a && y < b);
-    const src = plane(XSRC2, 0, H, 0, D);
+    /* --srcgaps=1 (EM arm): two coherent J dipoles AT the slit-gap
+     * midpoints instead of a driven plane — the true Young's analog.
+     * The material slit wall is a qVacWave obstacle the scalar wave
+     * sees but maxE ignores; two point sources produce real EM
+     * interference with no barrier needed (or wanted — the barrier
+     * would just eat steered packets in a geometry the EM field
+     * doesn't share). */
+    const SRCG = +arg('srcgaps', 0);
+    /* Huygens placement: the J dipoles sit AT the slit plane (x=XBAR2)
+     * — secondary sources, not upstream radiators. Launch downstream
+     * (--lx=XBAR2+2) so the packet crosses the established fringe
+     * field instead of orbiting a source's near-zone vortex. */
+    const src = SRCG
+      ? { cells: gaps.map(([a, b]) => [XBAR2, (a + b) >> 1, z0]) }
+      : plane(XSRC2, 0, H, 0, D);
     /* ch6 carries +y: launch so the ray lands mid-gap0 at the barrier */
     const yT = (gaps[0][0] + gaps[0][1]) >> 1;
     let y0 = yT - (XBAR2 - XL);
     while (((XL + y0 + z0) & 1) || y0 < 0) y0--;
     const paint = () => {
-      for (let y = 0; y < H; y++) for (let z = 0; z < D; z++)
+      if (!SRCG) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++)
         if (even(XBAR2, y, z) && !inGap(y)) q._moore26_mass_set(XBAR2, y, z, EMASS);
       detWall(XSCR2);
     };

@@ -188,6 +188,20 @@ to zero). `armCoulomb` independently recovered the exact
 continuum coefficient `E·r_eff² ≈ Q/(4π)` to ~2% (`0.2%` at
 `r_eff = 11`), and `--arm=poynting` confirms vector `S = E×B`
 packet steering (`ev88 = 13`, lateral drift `17 → 6`).
+**Stage 3** then ran the Wall-1/Wall-2 unification probe —
+`qWaveGuide` steering on a real `E×B` wave: two coherent
+`J_add` dipoles at the slit plane produce a genuine two-source
+interference pattern *in the Poynting flux itself* (`S_x`
+maxima/minima at the det plane, `S_y` converging on maxima),
+and steered packets land in a tight unimodal cluster on the
+central maximum (`129/200` clicks, `σ ≈ 1.5` cells) versus the
+scalar arm's broad multi-modal scatter — with the single-dipole
+control (diffuse, 62% loss) proving the capture is
+interference, not source attraction (`wave-guide.mjs --em=1
+--srcgaps=1`). EM prism is a documented null — winding is not
+an EM dielectric (`bare` ≡ `wedge` bit-identical), so the
+sector needs its own matter coupling (charged sheets as
+mirror/dielectric) before a Snell test means anything.
 
 ## The honesty conditions
 

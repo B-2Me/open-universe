@@ -254,6 +254,56 @@ a bounded instability window whose upper edge is now a measured
 constant, not a mystery. `RUNAWAY-KNOWN` remains the harness
 verdict at default `push_sh = 4`.
 
+**Stage 3 — vector-Poynting slit test (Wall-1/Wall-2
+unification).** Does steering on a *real* `S = E×B` field
+(curl-coupled Yee sector, `qMaxwell 0x40`) beat Campaign 5's
+scalar-gradient steering? `wave-guide.mjs` gained `--em=1`
+(`driveSrc` swaps `fluxv_set` for `maxwell_J_add`, z-axis square
+wave `T0 = 4` → `λ = 4`; `boot2` arms `qMaxwell = 0x10|0x40`),
+`--srcgaps=1` (two coherent J dipoles AT the slit-gap positions
+`{XBAR2,12,16}`/`{XBAR2,20,16}` — the true Young analog; the mass
+barrier is a `qVacWave` obstacle `maxE` ignores anyway), and
+downstream launch `--lx=14` (a packet launched upstream of driven
+point sources orbits the near-zone `S` vortex and never lands).
+A field probe (period-averaged cell-centered `E×B` at the det
+plane) confirms the wave carries genuine fringe structure:
+`S_x` maxima at `y ≈ 16` (central, `~1.1e3`), `~8.5`, `~23.5`
+vs near-zero minima at `y = 12, 20, 28` — fringe spacing
+`Δy ≈ 7.5` vs continuum `λL/d = 4·11/8 = 5.5` — and `S_y`
+converges toward each maximum band (the steering funnel).
+
+*Results* (200 shots each, dial `0x2ff` vs `0xa00` unsteered):
+
+| config | clicks | lost | landing histogram |
+|---|---|---|---|
+| EM 2-source steered | 129 | 71 | **unimodal at `y = 16`** — the central `S` max (80% within ±2 cells, peak 35) |
+| EM 1-source steered | 76 | 124 | broad diffuse `y ∈ [7,23]` — no focus |
+| EM unsteered | 194 | 6 | ballistic `y = 24` |
+| scalar slit steered | 103 | 97 | broad noisy multi-modal `y ∈ [0,20]` |
+| scalar unsteered | 191 | 9 | ballistic `y = 24` |
+
+*Findings:* (i) packets land where `S` is maximal — and the
+single-source control proves it is *interference* steering, not
+attraction toward a source: one dipole's radial `S` only
+antiguides (62% loss, diffuse spread) while the two-dipole
+interference minimum funnels into the central maximum (36% loss,
+tight focus). (ii) Vector-`S` capture is sharper than scalar:
+unimodal `σ ≈ 1.5` cells vs the scalar arm's broad multi-modal
+scatter — `E×B` gradients scale as field² and keep one outward
+sign per wave half-period, where `-Σv·df` wobbles. (iii) The
+`0x100` hybrid weight is load-bearing under EM: `p_steer` alone
+at ANY rate (`0x7f/0xbf/0xff`) is 100% loss — bending in
+weak-field `S`-vortex regions sends packets wandering to timeout;
+the hybrid's `√U` gate suppresses bends where the wave is quiet.
+(iv) Pathology: driven-sheet near zones (full `x = XSRC2` plane,
+the prism's collimated band) trap steered packets in orbits —
+the fringe test needs point sources at the slit plane and a
+downstream launch. (v) **EM prism is a clean null**: `bare` ≡
+`wedge` bit-identical (`ev88 = 232` both, centroid 14.5) —
+committed winding is not an EM dielectric. `qMaxwell` needs its
+own matter coupling (charged sheets as mirror/dielectric) before
+a Snell test means anything.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
@@ -284,7 +334,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 
 | Observational domain | What observations require | moore26 measured reality (post-e9e11f6) | Status |
 |---|---|---|---|
-| **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). Campaign 5's `qWaveGuide` couples the layers directly: the wave at 2 sub-steps/tick runs at the packet's edge-hop rate, steered quanta refract through the `n = sqrt(2)` wedge (`+2.72 +- 0.68` / `+1.67 +- 0.65` cells at full steering, bracketing `12.7deg` Snell), single-click double-slit fringes resolve at `70%` visibility, and closing an unentered slit measurably redistributes clicks — all under `SPLIT = 0` and a bit-exact `W_QUANT = 2^20` remainder ledger. Campaign 6's `qMaxwell` adds the missing curl coupling: a staggered `E`/`B` Yee lattice (2 pre-shifted sub-steps/tick) radiates a driven dipole with the `sin²θ` pattern, polar null `0.075`, z-polarization `Ez²/E² = 0.70`, under bit-exact `divE`/`divB`/`dI` for 200 ticks (`maxwell.mjs`). **Gaps:** the `flux[0..2]` scalar sector remains uncoupled alongside `qMaxwell`'s curl sector (two field layers); free-space signed Coulomb verified to the unscreened `1/r^2` law + Newton-III + Rutherford, and the `qMaxwell` sector reproduces the signed 1/r² law at the exact continuum coefficient (`E·r_eff² ≈ Q/4π` to ~2%, `0.2%` at `r_eff=11`) — and the dressed-charge self-force follows the classical `r₀ ∝ q²/(m·2^push_sh)` threshold to a full closeout: `q ≤ 8` bounded at `push_sh = 10`, `q = 16` bounded at `push_sh = 12`; guided packets show pilot-wave streamline confinement (no null-crossing into upper fringes on single-slit launch), not full Born-rule sampling; wave/particle carriers remain *two distinct registers* — coupled, not unified | **Substantially narrowed — curl-coupled EM landed; self-force threshold closed** |
+| **Vacuum & wave optics** `[N+M]` | Lossless propagation at c, diffraction, refraction, dispersionless EM waves | `qVacWave=16` delivers a live 3D wave vacuum (`c_vac = 0.681`, `n = 1.38 -> sqrt2` lossless winding dielectric), double-slit fringes (`Delta_y ~8.0` vs `8.1`, `97%` nulls, `4.4x` peak), exact Snell prism refraction (`13deg` vs `12.7deg`), and wireless 3D Faraday induction across 16 cells of bare vacuum (`t = 25` vs `~21` causal floor, all 4 controls silent). Campaign 5's `qWaveGuide` couples the layers directly: the wave at 2 sub-steps/tick runs at the packet's edge-hop rate, steered quanta refract through the `n = sqrt(2)` wedge (`+2.72 +- 0.68` / `+1.67 +- 0.65` cells at full steering, bracketing `12.7deg` Snell), single-click double-slit fringes resolve at `70%` visibility, and closing an unentered slit measurably redistributes clicks — all under `SPLIT = 0` and a bit-exact `W_QUANT = 2^20` remainder ledger. Campaign 6's `qMaxwell` adds the missing curl coupling: a staggered `E`/`B` Yee lattice (2 pre-shifted sub-steps/tick) radiates a driven dipole with the `sin²θ` pattern, polar null `0.075`, z-polarization `Ez²/E² = 0.70`, under bit-exact `divE`/`divB`/`dI` for 200 ticks (`maxwell.mjs`). **Gaps:** the `flux[0..2]` scalar sector remains uncoupled alongside `qMaxwell`'s curl sector (two field layers); free-space signed Coulomb verified to the unscreened `1/r^2` law + Newton-III + Rutherford, and the `qMaxwell` sector reproduces the signed 1/r² law at the exact continuum coefficient (`E·r_eff² ≈ Q/4π` to ~2%, `0.2%` at `r_eff=11`) — and the dressed-charge self-force follows the classical `r₀ ∝ q²/(m·2^push_sh)` threshold to a full closeout: `q ≤ 8` bounded at `push_sh = 10`, `q = 16` bounded at `push_sh = 12`; guided packets show pilot-wave streamline confinement (no null-crossing into upper fringes on single-slit launch), not full Born-rule sampling; wave/particle carriers remain *two distinct registers* — coupled, not unified. Campaign 6 Stage 3 ran the unification probe — `qWaveGuide` steering reading true vector `S = E×B` (`0x40`) on a real Yee wave: two coherent `J_add` dipoles at the slit plane produce a genuine interference pattern in `S` itself (`S_x` maxima at the axis + side lobes, near-zero minima, `S_y` converging on maxima), and steered packets land in a tight unimodal cluster on the central maximum (`129/200` clicks, `σ ≈ 1.5` cells) vs the scalar arm's broad multi-modal scatter — the single-dipole control (diffuse, `62%` loss) proves the focusing is interference, not source attraction. EM-sector prism is a clean null (`bare` ≡ `wedge` bit-identical — winding is not an EM dielectric) | **Substantially narrowed — curl-coupled EM landed; self-force threshold closed; vector-S fringe steering verified** |
 | **Quantum vacuum (Casimir)** `[M]` | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
 | **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). Campaign 5 `knot` (bare-subtracted) adds the packet side: real core absorption (`0.24-0.83x` bare survival), shadow-edge redistribution (`L1 = 0.38-0.79`, `Dy_circ` to `-7.4`), and the halo-rim impact inversion under horizontal lock (`0.24-0.29x` grazing vs `0.74-0.83x` clear). **Gaps:** no far-field elastic `d sigma/d Omega` rings in the packet sector — guided packets show capture + redistribution, not ring structure (and raw `thetaDeg` retires: `39-46deg` appears on bare space alone) | **Packet flight + wave-sector form factor closed; packet-side knot absorption/redistribution measured — no dσ/dΩ** |
 | **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[]` (`M26_DESC_BYTES = 256`) + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure through `nb = 10`. The widened format is `{X,Y,Z}`-closed: `desc_apply_frame` is total on `2O` — an `xy+yz` edge path reaches the same CHSH setting (`S = 2.8281`, `--arm=xyp`) that leaked `-1` under the old `{Z,X}` layout. `qDescForce` makes the payload interaction-active: the local `C_AB = <sigma_A . sigma_B>` contraction feeds `qSpinCouple`, giving `dot = +4` for `|uu> = |T_0>` (repel, `exp0 = 0`), `dot = -4` for `|ud>` (`128 nu` shed), and **`dot = -12` for `|Psi->`** — `3x` attraction, `184 nu` exported (all 8 emitted photons escape — `100%` of the paving-toll ceiling), `Etot = 4336` bit-exact. `qDescDecoh` adds density-driven native decoherence: strict vacuum no-op (parked record byte-exact), a shared `Z`-bath leaves the singlet in an exact DFS (`vacdc` ≡ `vac` bit-for-bit), a one-sided slab glides `|Psi->` onto the `|ud>` floor (`dot -12 -> -4`, `exp0 = 103`) or depolarizes it entirely (`dot ~ 0`, `iso`), with evicted norm banked to `ev87` and `Etot` bit-exact. **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[]` still runs vertex-side algebra rather than emerging from bare winding; singlet drain ends early by construction (conduit decommits at `w < qCommitMin` after `4` shed ticks) | **Split: double-cover, DH corridor & entanglement-active force work; bare NodeState[N] stays LHV (S <= 2)** |
