@@ -23,7 +23,7 @@ audio: /audio/ember-demo.mp3
 
 *Matter gathered from friction: accreting, freezing, and walking under light, live in your browser.*
 
-> **Milestone instrument.** This is the first browser build of the `meso3i` engine (44³, drive + beam + rock tool). The full instrument, directional rest, photon coupling modes, pair rules, latency, scene presets, is **[Joule's Mill](/mill-demo)**.
+> **Milestone instrument.** This is the first browser build of the `meso3i` engine (44³, drive + beam + rock tool). The full `meso3i` instrument — directional rest, photon coupling modes, pair rules, latency, scene presets — is [Joule's Mill](/mill-demo); the active engine is `moore26`, live at [Cartan's Cascade](/cascade-demo).
 
 What you're looking at is the **friction ecology** measured in the [Friction Substrate](/interference/archive/meso-monograph) campaign: a True-FCC lattice of 42,592 live cells, each holding 19 integer channels of real quanta. The cyan streams are moving flux; the amber glow is **parked heat**: rest-channel mass that transit drag pulled out of circulation. This is the same engine that produced milestones M33–M38, compiled to WebAssembly and ticking inside your tab. Nothing is animated or replayed.
 

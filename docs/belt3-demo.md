@@ -4,9 +4,11 @@ description: Engine v3 live — the sealed 36B/site lattice. A wave-funded vison
 outline: false
 layout: page
 pageClass: belt-page
+audio: /audio/belt3-demo.mp3
 ---
 
 <ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
   <Belt3Simulator />
 </ClientOnly>
 
@@ -16,13 +18,13 @@ pageClass: belt-page
 
 *The wave pays the walker, the walker writes the gauge field, the gauge field steers the wave — one closed loop, one sealed ledger.*
 
-> **Engine v3.** This page runs `bravais3.c` — the cubic A2 kernel with an int16 Dirac wave, a dynamic $\mathbb{Z}_2$ gauge field, and two-way wave↔matter coupling — frozen at `d34434b` for the Paper IV archive and compiled to WASM ticking in your browser tab. The predecessor is [Engine v2](/belt-demo); the measurement record is [bravais Findings](/bravais-findings).
+> **Engine v3.** This page runs `bravais3.c` — the cubic A2 kernel with an int16 Dirac wave, a dynamic $\mathbb{Z}_2$ gauge field, and two-way wave↔matter coupling — frozen at `d34434b` for the Paper IV archive and compiled to WASM ticking in your browser tab. The predecessor is [Engine v2](/belt-demo); the measurement record is [bravais3 Findings](/bravais3-findings).
 
-What you're looking at is a $16^3$ cubic lattice where each of 4,096 sites carries **36 bytes**: an `8×int16` chiral bispinor $\psi$ (the Dirac wave), three $\mathbb{Z}_2$ link defect bits, an int32 heat register, and walker slots. Every tick, *all* sectors stay sealed under one integer ledger — `E_wave + wave_heat + 2^20·(8·mass + heat + drained + ke + gauge)` — and the **resid = 0** readout in the corner is the engine keeping that promise live. `mints` counts Dirac wave-creation events; it stays at zero even while matter excites the wave, because excitation is booked as exchange, not creation.
+What you're looking at is a $16^3$ cubic lattice where each of 4,096 sites carries **36 bytes**: an `8×int16` chiral bispinor $\psi$ (the Dirac wave), three $\mathbb{Z}_2$ link defect bits, an int32 heat register, and walker slots. Every tick, *all* sectors stay sealed under one integer ledger — `E_wave + wave_heat + 2^20·(8·mass + heat + drained + ke + gauge + internal)` — and the **resid = 0** readout in the corner is the engine keeping that promise live. `mints` counts Dirac wave-creation events; it stays at zero even while matter excites the wave, because excitation is booked as exchange, not creation.
 
-## Three scenes, one engine
+## Four scenes, one engine
 
-**Closed loop** — cert 11 live. A `ke = 0` walker (cyan) sits inside a Dirac wavepacket (violet): each pass, `couple_phase` damps the local $\psi$ and banks `dE ≫ 2^20` into `ke` — watch it sip `89 → 178 → …` on the sparkline rather than gulp. Once `ke ≥ 32` it hops and *spends* the harvested energy flipping a $\mathbb{Z}_2$ link — the electric-blue 4-vison ring. **🔥 radiator** parks a walker on a 64-quanta hot site: matter transduces `heat` into causal Dirac shells through `isqrt64` until the site cools. **◼ wall** drops a seal in the `+x` path — stalled `ke` books `1:1` into site heat.
+**Closed loop** — cert 11 live. A `ke = 0` walker (cyan) sits inside a Dirac wavepacket (violet): each pass, `couple_phase` damps the local $\psi$ and banks `dE >> 20` into `ke` — watch it sip `89 → 178 → …` on the sparkline rather than gulp. Once `ke ≥ 32` it hops and *spends* the harvested energy flipping a $\mathbb{Z}_2$ link — the electric-blue 4-vison ring. **🔥 radiator** parks a walker on a 64-quanta hot site: matter transduces `heat` into causal Dirac shells through `isqrt64` until the site cools. **◼ wall** drops a seal in the `+x` path — stalled `ke` books `1:1` into site heat.
 
 **AB quadrature** — cert 10b live. A `ke=64` writer crosses the defect row and leaves vison rings; a `ke=16` trailing walker heals them. Hit **◐ probe** and every ~40 ticks the page re-seeds the two-delta packet and reads the plaquette: `rePow` and `imPow` (violet/amber on the sparkline) **swap 112.8M ↔ 21.4M while `|ψ|²` stays flat** — flux rotates interference between the real and imaginary channels, and both powers are invariant under the $\mathbb{Z}_2$ gauge flip. **✎ writer** spawns another ring-writer.
 
