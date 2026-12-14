@@ -28,7 +28,7 @@ What you're looking at is the **O_h^D lattice**: a 16³ face-centered cell where
 
 **The Belt** — the mass-defect pair-birth. A site holding 32 mass decays into a conjugate `ΔF=−e` doublet on opposing order-4 rails, born at `v≈0.66c` with `ke=32` each — an honest mass→rest+kinetic split, exact to the unit. The pair carries a shared `bondTab` state and holds the Tsirelson ceiling **S_fix = 2.8284** while both wings keep the `dn=0` lockstep. **◼ drop wall** seals one wing's path: its kinetic energy books `Δheat=32` into the collision site (watch the pulse), it goes ergodic, and `S` falls to **1.4142** — the hop-parity clock, live.
 
-**Swap** — the heralded entanglement swap. Two pairs ride one rail and the two inner wings collide mid-lattice for a Bell-state measurement: the *outer* wings — which never touched each other — emerge correlated. **⌖ fire pair** redeal rolls a new herald; **◼ drop wall** works here too.
+**Swap** — the heralded entanglement swap. Two pairs ride one rail and the two inner wings collide mid-lattice for a Bell-state measurement: the *outer* wings — which never touched each other — emerge correlated. **⌖ fire pair** redeals a new herald; **◼ drop wall** works here too.
 
 **The Wake** — the Z₂ gauge field as a dynamic medium. A `ke=64` writer walker crosses links and sheds 4-vison plaquette rings into the ledger; a `ke=16` surfer reads the wake (a g→u parity flip) and harvests both rings — watch its ke climb `16→48→80` as the field's stored energy pays out. **⧉ cluster** drops a raw 12-link vison seed, **≈ gas** releases an ergodic annealer — visons relax to their kinetic floor while heat ticks up 1:1.
 

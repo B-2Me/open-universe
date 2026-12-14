@@ -55,7 +55,7 @@ What it is *not*: a simulation of literal Planck cubes. Nodes are coarse-grained
 ::: details 🔬 Under the Hood
 
 - **Substrate:** `64³` sites, `26`-channel Moore stencil (`6` faces + `12` edges + `8` corners, `edgeLen²` inverse-square weighting), power-of-2 dims with bitmask wrap.
-- **Node:** ~`700`B+ `NodeState` — `winding[26]`, `massFlight[26]`, `packet[26]`/`packetNu[26]`, `flux`/`fluxV` wave registers, `maxE`/`maxB` staggered field registers, `desc[]` (`256`B boundary-carried operator payload), `elec`, `pairOf`, incipient transaction fields, ACK/bondDist measurement ledger, `mass`, signed `charge`, `heat`, `localDensity`.
+- **Node:** ~`700`B+ `NodeState` — `winding[26]`, `massFlight[26]`, `packet[26]`/`packetNu[26]`, `flux`/`fluxV` wave registers, `desc[]` (`256`B boundary-carried operator payload), `elec`, `pairOf`, incipient transaction fields, ACK/bondDist measurement ledger, `mass`, signed `charge`, `heat`, `localDensity` — plus SoA `maxE`/`maxB` field planes outside the AoS.
 - **Phases per tick:** packet pull-flight + vacuum decay → mass stream/collide/launch → vacuum-wave leapfrog (`flux`/`fluxV`) + `E`/`B` curl sub-steps (`maxE`/`maxB`) → offer/incipient arm → confirm/deposit + ACK → conduction + over-pressure → `10×` Jacobi phase-sync → emission → macroscopic string-break (`≥12`-node tube heads).
 - **Vacuum-skip:** `8³` chunk ledger — dead regions cost nothing; only live chunks + a `1`-chunk halo tick.
 - **Pipeline:** `moore26_rg_refresh()` packs {structure, phase, heat, charge} into an RGBA8 buffer in the wasm heap → `texSubImage3D` → one instanced draw, same zero-copy path as the ember visualizer.

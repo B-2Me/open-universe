@@ -150,7 +150,7 @@ reconnection permutes it — a bend that is free in the ledger).</p>
 <h4>Boundary records &amp; path sheets</h4>
 <table>
   <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
-  <tr><td><code>desc[256]</code></td><td>u8</td><td>descriptor payload — the boundary-carried operator record (<code>M26_DESC_BYTES</code>; position / a 16-tag dictionary / 38 slots of Q8.8 amplitude + 32-bit word + Pauli, X,Y,Z blocks). Read by <code>qDescForce</code>, <code>qDescDecoh</code>, <code>qRestDecay</code>; relocates whole on mass handoffs</td></tr>
+  <tr><td><code>desc[256]</code></td><td>u8</td><td>descriptor payload — the boundary-carried operator record (<code>M26_DESC_BYTES</code>; position / a 16-tag dictionary / 38 slots of Q8.8 amplitude + 32-bit Pauli word, X,Y,Z blocks). Read by <code>qDescForce</code>, <code>qDescDecoh</code>, <code>qRestDecay</code>; relocates whole on mass handoffs</td></tr>
   <tr><td><code>oddFrame</code></td><td>u8</td><td>2O path-sheet register for odd carriers (0–47) — right-multiplied by <code>M26GAUGE</code> per complete edge handoff</td></tr>
   <tr><td><code>packetFrame[12]</code></td><td>u8</td><td>2O path-sheet per edge channel (0–47) — non-abelian "how you got here" compression, right-multiplied per hop</td></tr>
   <tr><td><code>incipFrame[12]</code></td><td>u8</td><td>the standing offer's frozen 2O frame — the sheet the <code>qFrameGate</code> merge arbitration compares arrivals against</td></tr>
