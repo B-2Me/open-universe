@@ -7,7 +7,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Planck Node Architecture: Data Layout & Tick Execution Rules</title>
+  <title>Planck Node Architecture: Data Layout &amp; Tick Execution Rules</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -212,9 +212,10 @@
   <div class="container">
     <header>
       <h1>Planck Node Architecture</h1>
-      <div class="subtitle">Data Layout, Tick Execution Pipeline & the Three-Kernel Engine Family</div>
+      <div class="subtitle">Data Layout, Tick Execution Pipeline &amp; the Three-Kernel Engine Family</div>
       <div class="meta-badge">Substrate: True-FCC D3Q19 Integer Lattice Gas</div>
       <div class="meta-badge green">Kernels: meso3i · meso_core · meso_perf — bitwise-identical under canonical physics</div>
+      <div class="meta-badge"><a href="./moore26-rules.html" style="color:var(--accent);text-decoration:none">Archived — the active engine is moore26 (Cartan's Cascade)</a></div>
     </header>
 
     <section>
@@ -257,13 +258,13 @@
         <tbody>
           <tr>
             <td><strong>Moving Mass</strong></td>
-            <td><code>uint8_t mass[18]</code></td>
+            <td><code>uint8_t mass[0..17]</code></td>
             <td>18 channels</td>
             <td>Moving quanta counts streaming along 12 face and 6 axial channels at link speed c = 1 hop/tick.</td>
           </tr>
           <tr>
             <td><strong>Scalar Rest</strong></td>
-            <td><code>uint8_t mass[18]</code></td>
+            <td><code>uint8_t mass[18]</code> (index 18 of <code>mass[19]</code>)</td>
             <td>1 channel</td>
             <td>Direction vector (0,0,0). Stationary mass trapped at the node; collides or radiates on carrier transit.</td>
           </tr>
@@ -366,7 +367,7 @@
         <p>Executes locally at every site without cross-grid communication:</p>
         <ul>
           <li><strong>Transit Cadence:</strong> If moving mass is present, <code>iLT++</code>; if quiet, reset <code>iLT = 0</code>.</li>
-          <li><strong>Carrier-Gated Boil-Off:</strong> Parked mass can re-emit into moving channels. When <code>IFRICM < 0</code>, emission requires a transiting carrier dwelling for at least <code>ILAT</code> ticks. If <code>IDREST=1</code>, quanta return to their original directional channel.</li>
+          <li><strong>Carrier-Gated Boil-Off:</strong> Parked mass can re-emit into moving channels. When <code>IFRICM &lt; 0</code>, emission requires a transiting carrier dwelling for at least <code>ILAT</code> ticks. If <code>IDREST=1</code>, quanta return to their original directional channel.</li>
           <li><strong>Thermal Spontaneous Decay:</strong> If excitation <code>iE > 0</code>, the node probabilistically sheds bound energy (<code>iE--</code>) and emits a free photon (Einstein A21 spontaneous emission).</li>
           <li><strong>Pair Capture (Breit-Wheeler / Winding):</strong> Opposing quanta meeting head-on <code>{c, -c}</code> probabilistically bind into rest mass, locking the collision axis in directional rest.</li>
           <li><strong>Pair-Group Collision Shuffle:</strong> Two moving quanta are picked. The engine computes their vector sum <code>c_i + c_j</code>, looks up the equal-sum momentum group from <code>GPAIRS</code>, and swaps them for another member pair. Mass and momentum are conserved exactly.</li>
@@ -493,7 +494,7 @@
       </ul>
       <p>
         Practical consequence: cross-engine parity holds under the <em>canonical ν=1 photon
-        configurations</em> (phot ∈ {5,6}, IDREST semantics, flat friction). ν > 1 frequency
+        configurations</em> (phot ∈ {5,6}, IDREST semantics, flat friction). ν &gt; 1 frequency
         physics is meso3i-only (NNU=4 bins).
       </p>
     </section>
@@ -546,7 +547,9 @@
         &mdash;
         <a href="https://github.com/B-2Me/open-universe" style="color:var(--accent)">github.com/B-2Me/open-universe</a>
         &mdash;
-        <a href="http://planckfield.site/data/ref/meso3-rules.html" style="color:var(--accent)">live file</a>
+        <a href="/interference/archive/meso-monograph" style="color:var(--accent)">meso monograph</a>
+        &mdash;
+        <a href="./moore26-rules.html" style="color:var(--accent)">moore26 rules</a>
       </span>
       <span>Sources: src/meso3i.c · src/meso_core.c · src/meso_perf.c</span>
     </footer>

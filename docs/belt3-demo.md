@@ -18,7 +18,7 @@ audio: /audio/belt3-demo.mp3
 
 *The wave pays the walker, the walker writes the gauge field, the gauge field steers the wave — one closed loop, one sealed ledger.*
 
-> **Engine v3.** This page runs `bravais3.c` — the cubic A2 kernel with an int16 Dirac wave, a dynamic $\mathbb{Z}_2$ gauge field, and two-way wave↔matter coupling — frozen at `d34434b` for the Paper IV archive and compiled to WASM ticking in your browser tab. The predecessor is [Engine v2](/belt-demo); the measurement record is [bravais3 Findings](/bravais3-findings).
+> **Engine v3.** This page runs `bravais3.c` — the cubic A2 kernel with an int16 Dirac wave, a dynamic $\mathbb{Z}_2$ gauge field, and two-way wave↔matter coupling — frozen at `d34434b` for the Paper IV archive and compiled to WASM ticking in your browser tab. The predecessor is [Engine v2](/belt-demo); the measurement record is [bravais3 Findings](/bravais3-findings) and its register spec is [bravais3 rules](/ref/bravais3-rules.html).
 
 What you're looking at is a $16^3$ cubic lattice where each of 4,096 sites carries **36 bytes**: an `8×int16` chiral bispinor $\psi$ (the Dirac wave), three $\mathbb{Z}_2$ link defect bits, an int32 heat register, and walker slots. Every tick, *all* sectors stay sealed under one integer ledger — `E_wave + wave_heat + 2^20·(8·mass + heat + drained + ke + gauge + internal)` — and the **resid = 0** readout in the corner is the engine keeping that promise live. `mints` counts Dirac wave-creation events; it stays at zero even while matter excites the wave, because excitation is booked as exchange, not creation.
 

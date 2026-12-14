@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<!--
+  bravais3 Engine: Register Map & Tick Execution Rules
+  Copyright (c) 2026 Nathan / btwo.me
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>bravais3 Engine: Register Map &amp; Tick Rules</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #131c2e; --edge: #25355a;
+    --ink: #e8eefc; --dim: #8fa2c4; --acc: #5aa7ff;
+    --good: #3ddc97; --warn: #ffb454; --bad: #ff6b6b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); line-height: 1.65;
+         font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: 2.5rem 1rem; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { border-bottom: 1px solid var(--edge); padding-bottom: 1.4rem; margin-bottom: 2rem; }
+  h1 { font-size: 1.9rem; letter-spacing: -.02em; }
+  .sub { color: var(--acc); margin-top: .3rem; font-size: 1.05rem; }
+  .badges { margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .badge { font-family: var(--mono); font-size: .8rem; padding: .2rem .7rem;
+           border: 1px solid var(--acc); border-radius: 999px; color: var(--acc); }
+  .badge.g { border-color: var(--good); color: var(--good); }
+  h2 { font-size: 1.35rem; margin: 2.4rem 0 .9rem; padding-left: .7rem;
+       border-left: 4px solid var(--acc); }
+  h3 { font-size: 1.05rem; margin: 1.4rem 0 .5rem; color: var(--ink); }
+  h4 { font-size: .9rem; margin: 1.1rem 0 .4rem; color: var(--dim);
+       font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  p, li { color: var(--ink); }
+  p { margin-bottom: .9rem; }
+  ul { margin: 0 0 1.1rem 1.4rem; }
+  li { margin-bottom: .4rem; }
+  code { font-family: var(--mono); font-size: .88em; background: #0a0f1c;
+         border: 1px solid var(--edge); border-radius: 4px;
+         padding: .12rem .4rem; color: var(--acc); }
+  pre { font-family: var(--mono); font-size: .85rem; background: #0a0f1c;
+        border: 1px solid var(--edge); border-radius: 8px;
+        padding: 1.1rem 1.3rem; overflow-x: auto; margin-bottom: 1.4rem; color: #dbe6fa; }
+  table { width: 100%; border-collapse: collapse; margin: 1.1rem 0 1.5rem; font-size: .92rem; }
+  th { text-align: left; font-family: var(--mono); font-size: .8rem; color: var(--dim);
+       text-transform: uppercase; letter-spacing: .05em;
+       padding: .5rem .7rem; border-bottom: 2px solid var(--edge); }
+  td { padding: .55rem .7rem; border-bottom: 1px solid var(--edge); vertical-align: top; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  .panel { background: var(--panel); border: 1px solid var(--edge);
+           border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.4rem; }
+  .phase { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .phase .num { flex: 0 0 2.2rem; height: 2.2rem; border-radius: 8px;
+                background: var(--edge); color: var(--acc); font-family: var(--mono);
+                font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .phase .body h3 { margin-top: 0; }
+  .tag { font-family: var(--mono); font-size: .72rem; padding: .1rem .45rem;
+         border-radius: 4px; margin-left: .4rem; vertical-align: middle; }
+  .tag.g { background: rgba(61,220,151,.12); color: var(--good); border: 1px solid var(--good); }
+  .tag.w { background: rgba(255,180,84,.12); color: var(--warn); border: 1px solid var(--warn); }
+  .dim { color: var(--dim); }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--edge);
+           color: var(--dim); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>bravais3 Engine</h1>
+  <div class="sub">Register map &amp; tick execution rules — the unified simple-cubic bipartite lattice (v3.0.0)</div>
+  <div class="badges">
+    <span class="badge">6-channel simple-cubic stencil</span>
+    <span class="badge">2O × C₂ frame group (96 states)</span>
+    <span class="badge">4-phase tick</span>
+    <span class="badge g">resid_total == 0, bit-for-bit</span>
+  </div>
+</header>
+
+<h2>1. Lattice &amp; Channel Layout</h2>
+<p>The grid is a simple-cubic lattice on the 6-edge face-hop stencil measured by
+<code>dirac-minimal.mjs</code> (16 Weyl nodes, isotropic small-k Dirac dispersion, 1 hop/tick
+causal ceiling). Channels <code>0–5</code> are the cardinal faces
+<code>±x, ±y, ±z</code> (<code>c^1</code> = antipode); coordinates wrap on a torus.</p>
+<p>Every walker carries a <strong>group-valued frame</strong> <code>F ∈ 0..95</code> =
+<code>2O × C₂</code> (binary octahedral group times a parity sheet) instead of scalar fields —
+the same BVCAY/BVINV tables the frozen v2 kernel (<code>bravais.c</code>, FCC O<sub>h</sub><sup>D</sup>)
+proved. Cardinal face links carry the six axial π-rotations
+<code>GAUGE6 = {+i, −i, +j, −j, +k, −k}</code>, giving <code>g_c·g_{c^1} = +e</code>,
+<code>g_c² = −e</code>, and square-plaquette holonomy <code>−e</code> per lap (<code>+e</code>
+per two laps) — the 4π shield, asserted at init.</p>
+
+<h2>2. Node Registers — 36 B/site (static-asserted)</h2>
+<div class="panel">
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>psi[8]</code></td><td>i16</td><td>A2 chiral bispinor <code>[L0 L1 R0 R1] × [re,im]</code>, fixed point S = 16384 — the wave sector (16 B)</td></tr>
+  <tr><td><code>mass</code></td><td>i32</td><td>parked integer matter</td></tr>
+  <tr><td><code>heat</code></td><td>i32</td><td>thermodynamic heat bath — the demon's fuel register</td></tr>
+  <tr><td><code>localTime</code></td><td>u32</td><td>proper-time accumulator = <code>|⟨t_x⟩+i⟨t_y⟩|</code>, the exact discrete <code>1/γ</code> density — float-free</td></tr>
+  <tr><td><code>head</code></td><td>i32</td><td>occupant walker list head (−1 empty)</td></tr>
+  <tr><td><code>defect</code></td><td>u8</td><td>bits 0..2 = Z₂ gauge on the +x,+y,+z <em>outbound</em> links — one canonical bit per link, desync impossible by construction</td></tr>
+  <tr><td><code>wall</code></td><td>u8</td><td>0 none · 1 parity-U wall · 2 seal</td></tr>
+  <tr><td><code>pad[2]</code></td><td>u8</td><td>4-byte alignment</td></tr>
+</table>
+<p class="dim"><code>NodeState</code> is exactly 36 B (<code>_Static_assert</code>-guarded). Site
+amplitude saturates at <code>±32767</code> (<code>cl32</code> clamps); every dropped bit books
+into the <code>WHEAT</code> wave-heat partition, so the wave sector keeps its own ledger.</p>
+</div>
+
+<h4>Walker (the walker sector)</h4>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>x,y,z,F</code></td><td>u8</td><td>site + 2O×C₂ frame</td></tr>
+  <tr><td><code>prevC</code></td><td>i8</td><td>channel arrived by — reverse forbidden (ergodic non-backtracking)</td></tr>
+  <tr><td><code>dir</code></td><td>i8</td><td>−1 ergodic · 0..5 inertial channel</td></tr>
+  <tr><td><code>mass</code></td><td>i16</td><td>carried mass → rest energy <code>E₀ = mass·8</code> (<code>MH_RATIO</code>)</td></tr>
+  <tr><td><code>ke</code></td><td>i32</td><td>kinetic energy, 1:1 heat units — funded, never minted</td></tr>
+  <tr><td><code>acc</code></td><td>u32</td><td>16.16 fixed-point hop accumulator — velocity is a rate, not a flag</td></tr>
+  <tr><td><code>bond</code></td><td>i32</td><td>−1 · bondTab handle</td></tr>
+</table>
+
+<h4>Bond (the pair sector)</h4>
+<table>
+  <tr><th>Field</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>psi[8]</code></td><td>f32</td><td>shared C⁴ two-spinor — channel-agnostic (spinor space doesn't see the lattice)</td></tr>
+  <tr><td><code>a,b</code></td><td>i32</td><td>the two wing walkers</td></tr>
+  <tr><td><code>zE</code></td><td>i32</td><td>Zeeman budget — the bond's energy ledger</td></tr>
+  <tr><td><code>rec{K,K2,Mu,Wi,C,Sl,Bit,On}</code></td><td>mixed</td><td>deferred-measurement record — the recombination slot/bookkeeping for delayed BSM resolve</td></tr>
+</table>
+
+<h2>3. Tick Pipeline</h2>
+<p><code>bravais3_tick()</code> runs four phases, in order:</p>
+
+<div class="phase"><div class="num">0</div><div class="body">
+  <h3>Heat conduction</h3>
+  <p>Antisymmetric conduction on canonical links only: each +a link exchanges
+  <code>Δheat/16</code> with its neighbor, then every site drains <code>heat&gt;&gt;7</code>
+  into the global <code>DRAINED</code> partition.</p>
+</div></div>
+
+<div class="phase"><div class="num">1</div><div class="body">
+  <h3>Walkers <span class="tag g">v ≤ 1 hop/tick</span></h3>
+  <p>Each walker either hops its inertial channel at rate
+  <code>v = √(ke·(ke+2E₀))/E</code> accumulated in 16.16 fixed point, or picks a random
+  non-backtracking channel. En route the new frame is right-multiplied by the channel's
+  GAUGE6 element, the canonical link defect applies its ±1 sign, and the x-seam
+  <strong>cuts</strong> run the parity demon: a gate that refuses <code>g→u</code> only while
+  the hot side can pay the refusal cost from its own heat — the Carnot gradient is the fuel.
+  Refusal-funding failure makes the gate <em>fail open</em>. Denied hops thermalize the
+  walker's ke into the site. <code>EXCH_MODE</code> mints pairs on unbound contact;
+  <code>SWAP_MODE</code> runs the heralded swap on two bonded pairs.</p>
+</div></div>
+
+<div class="phase"><div class="num">2</div><div class="body">
+  <h3>Wave <span class="tag g">zero-multiply A2 Dirac</span></h3>
+  <p><code>wave_coin()</code> applies the contraction-guarded mass coin
+  <code>(cf, sf)</code> (<code>cf²+sf² ≤ S²</code>, M(μ) via <code>bravais3_setmu</code>) —
+  a 2×2 rotation in (L,R) per spin component. Then <code>wave_shift(AXC%3)</code> performs
+  one axis of the face-hop shift (x, y, z cycle — or a forced axis for certs): x/y steps
+  are add/sub + one trunc-to-0 halving, the z step is a pure select; all intermediates fit
+  int32, zero multiplies. Dropped wave energy books into <code>WHEAT</code>
+  (<code>dE ≥ 0</code> contractive; <code>dE&lt;0</code> counts as a mint event).
+  <code>lt_accum()</code> then banks <code>isqrt(⟨t_x⟩²+⟨t_y⟩²)</code> into
+  <code>localTime</code> — coherent Dirac zig-zag overlap <em>is</em> the proper-time density.</p>
+</div></div>
+
+<div class="phase"><div class="num">3</div><div class="body">
+  <h3>Coupling <span class="tag w">COUPLE_MODE</span></h3>
+  <p>Two-way wave↔matter exchange at <code>W_QUANT = 1&lt;&lt;shift</code> wave units per
+  thermo quantum (default shift 20 → a unit-norm site S² = 2²⁸ = 256 quanta). Runs
+  <em>outside</em> the wave phase so matter→wave excitation never trips the mint counter.
+  Bit0 (wave→matter): a walker casts a shadow — contractive attenuation
+  (<code>C_ATTEN/SWS</code>) converts dropped wave energy into ke (moving) or site heat
+  (parked). Bit1 (matter→wave): a walker on a hot site radiates
+  <code>EMIT_RATE</code> quanta/tick into the parity-aligned spinor component, isqrt-floored
+  so unspent budget refunds whole. Every remainder <code>&lt; W_QUANT</code> seals into
+  <code>WHEAT</code>.</p>
+</div></div>
+
+<h2>4. Z₂ Gauge Field &amp; Plaquettes</h2>
+<div class="panel">
+  <p><strong>Canonical single-bit store:</strong> defect bit a at site s <em>is</em> the
+  undirected link {s, s+e_a} — crossing amplitudes multiply ±1 and the scalar commutes
+  through P<sub>±a</sub>, so contractivity (<code>dE ≥ 0</code>) holds on any vison field.
+  Each cubic link borders exactly 4 square plaquettes; a toggle maps
+  <code>v_b → 4 − v_b</code>, and a site coboundary (all 6 incident links) flips every
+  plaquette twice — <code>dV = 0</code> exactly.</p>
+  <p><strong>Backreaction:</strong> plaquette frustration (XOR of the 4 edge bits) is the
+  dynamic Z₂ sector — walker hops flip the canonical link bit, changing that link's
+  4-plaquette neighborhood and feeding <code>±dE = (4−2·visons)·E_VISON</code> into the
+  crossing walker's ke (or site heat when stalled). The gauge field is a funded,
+  backreacting ledger — not a backdrop.</p>
+</div>
+
+<h2>5. Runtime Knobs</h2>
+<p>All knobs are <code>bravais3_&lt;name&gt;</code> exports. Apparatus pokes
+(<code>setmass</code>, <code>setheat</code>, <code>psi_set</code>, <code>clear_psi</code>,
+<code>wset</code>, <code>setwall</code>, <code>wall</code>, <code>cut</code>,
+<code>link_rotate</code>, <code>coboundary</code>, <code>heat_range</code>) are fixtures,
+not laws.</p>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>setmu(μ)</code></td><td>—</td><td>mass-coin angle → (cf,sf) under the S² contraction guard — the Dirac mass dial</td></tr>
+  <tr><td><code>couple_mode(mode, shift)</code></td><td>0</td><td>wave↔matter exchange; <code>shift</code> sets <code>W_QUANT = 1&lt;&lt;shift</code> (default 2²⁰)</td></tr>
+  <tr><td><code>couple_atten(a)</code></td><td>0</td><td>wave→matter absorption strength <code>a/SWS</code> (0 = full shadow)</td></tr>
+  <tr><td><code>couple_emit(r)</code></td><td>4</td><td>matter→wave radiation rate, thermo quanta/tick a parked walker emits</td></tr>
+  <tr><td><code>wave_axis(a)</code></td><td>−1</td><td>shift-axis override: −1 auto-cycles x→y→z; 0,1,2 force an axis (the persistence trap: forcing kills the Weyl walk)</td></tr>
+  <tr><td><code>exch_mode(m)</code></td><td>0</td><td>contact pair-mint on unbound co-occupancy</td></tr>
+  <tr><td><code>swap_mode(m)</code></td><td>0</td><td>heralded entanglement-swap contact between bonded pairs (the BSM harness)</td></tr>
+  <tr><td><code>gauge_mode(m)</code></td><td>0</td><td>gauge-field law selection (0–9 across the cert series — defect drive, Zeeman, deferred measurement)</td></tr>
+  <tr><td><code>gauge_mu(μ)</code></td><td>0</td><td>Zeeman field strength — the bond's external energy scale</td></tr>
+  <tr><td><code>seal_reset()</code></td><td>—</td><td>zero the seal telemetry (MINDE/MINTS) for a fresh audit window</td></tr>
+</table>
+
+<h2>6. Locked Constants</h2>
+<table>
+  <tr><th>Constant</th><th>Value</th><th>Status</th></tr>
+  <tr><td>NodeState</td><td>36 B/site</td><td>_Static_assert-locked</td></tr>
+  <tr><td>spinor scale</td><td>S = 16384 = 2¹⁴; unit-norm site S² = 2²⁸</td><td>int16 fixed point</td></tr>
+  <tr><td>exchange quantum</td><td>W_QUANT = 2²⁰ wave units / thermo quantum</td><td>one norm site = 256 quanta (walker/vison scale)</td></tr>
+  <tr><td>rest energy</td><td>E₀ = mass × 8 (MH_RATIO)</td><td>pair-birth 32 mass → ke=32 each, exact split</td></tr>
+  <tr><td>vison energy</td><td>E_VISON = 8</td><td>plaquette backreaction unit</td></tr>
+  <tr><td>speed ceiling</td><td>v = √(ke(ke+2E₀))/E ≤ 1 hop/tick</td><td>relativistic dispersion, 16.16 fixed point</td></tr>
+  <tr><td>plaquette holonomy</td><td>−e per lap, +e per two laps</td><td>init-asserted — the 4π / 720° shield</td></tr>
+  <tr><td>proper time</td><td>localTime ∝ |⟨t_x⟩+i⟨t_y⟩| = |coh|</td><td>exact discrete 1/γ — coherent zig-zag overlap, not a clock register</td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>E_wave + WHEAT + mass·8 + heat + drained + ke + vison_E + bond_E sealed (cert 11)</td></tr>
+</table>
+
+<footer>
+  <p>bravais3.c — sealed exact-integer ledger (resid_total = 0, v3.0.0). See also
+  <a href="/bravais3-findings" style="color:var(--acc)">bravais3 Findings</a>,
+  <a href="/belt3-demo" style="color:var(--acc)">Dirac's Belt · Engine v3</a>,
+  <a href="./moore26-rules.html" style="color:var(--acc)">moore26-rules.html</a> and
+  <a href="./meso3-rules.html" style="color:var(--acc)">meso3-rules.html</a> (archived).</p>
+</footer>
+
+</div>
+</body>
+</html>

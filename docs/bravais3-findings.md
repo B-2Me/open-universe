@@ -13,7 +13,8 @@ ledger. Everything below is commit-anchored and gated by
 measurement harnesses, ~15 min). The Engine v2 campaign
 (`src/bravais.c`, the O_h^D frame register) is recorded in
 [bravais Findings](/bravais-findings); the live interactive
-companion is [Dirac's Belt · Engine v3](/belt3-demo).
+companion is [Dirac's Belt · Engine v3](/belt3-demo), and the
+register/tick spec sheet is [bravais3 rules](/ref/bravais3-rules.html).
 
 ## What fits in 36 bytes
 
