@@ -276,7 +276,7 @@ converges toward each maximum band (the steering funnel).
 
 | config | clicks | lost | landing histogram |
 |---|---|---|---|
-| EM 2-source steered | 129 | 71 | **unimodal at `y = 16`** — the central `S` max (80% within ±2 cells, peak 35) |
+| EM 2-source steered | 129 | 71 | **unimodal at `y = 16`** — the central `S` max (94% in `y∈[14,18]`, peak 35) |
 | EM 1-source steered | 76 | 124 | broad diffuse `y ∈ [7,23]` — no focus |
 | EM unsteered | 194 | 6 | ballistic `y = 24` |
 | scalar slit steered | 103 | 97 | broad noisy multi-modal `y ∈ [0,20]` |
@@ -291,10 +291,19 @@ tight focus). (ii) Vector-`S` capture is sharper than scalar:
 unimodal `σ ≈ 1.5` cells vs the scalar arm's broad multi-modal
 scatter — `E×B` gradients scale as field² and keep one outward
 sign per wave half-period, where `-Σv·df` wobbles. (iii) The
-`0x100` hybrid weight is load-bearing under EM: `p_steer` alone
-at ANY rate (`0x7f/0xbf/0xff`) is 100% loss — bending in
-weak-field `S`-vortex regions sends packets wandering to timeout;
-the hybrid's `√U` gate suppresses bends where the wave is quiet.
+load-bearing dial bit under EM is bit 9 (`0x200` bath top-up),
+NOT bit 8 (`0x100` hybrid weight): `p_steer`-only dials
+(`0x7f/0xbf/0xff`) lose 100% because steered arrivals land on
+unworn det-wall channels, pay the `−1` paving toll, and arrive
+at `nu = 63` — failing Phase 3's exact-line `geo_gap` resonance
+(`nu % line != 0 → starved`, ev90); top-up covers deficits
+`≤ line/4` from wall heat (ev89) and restores landings at every
+rate — `0x27f/0x2bf/0x2ff` = `31/38/39` clicks of 60 with the
+focusing sharpening monotonically (`0x27f` diffuse `y∈[9,26]`
+→ `0x2ff` tight `y∈[14,18]` peak 16). The hybrid bit is a no-op
+under `--em=1` anyway: its `√U` builds from `flux[]`/`fluxV[]`,
+which are identically zero when `J_add` drives (`U ≡ 1` — a
+uniform `w>>7` rescale the proportional draw can't feel).
 (iv) Pathology: driven-sheet near zones (full `x = XSRC2` plane,
 the prism's collimated band) trap steered packets in orbits —
 the fringe test needs point sources at the slit plane and a
@@ -303,6 +312,14 @@ downstream launch. (v) **EM prism is a clean null**: `bare` ≡
 committed winding is not an EM dielectric. `qMaxwell` needs its
 own matter coupling (charged sheets as mirror/dielectric) before
 a Snell test means anything.
+
+*Apples-to-apples:* the EM run launched post-slit (`--lx=14`,
+10 hops to screen); Campaign 5's matched post-slit scalar run
+(`slits-gap`, `--lx=12 --delay=6`, dial `0x2ff`) gives the fair
+baseline — `78–88%` survival, `72%` of clicks in the central
+ridge `y∈[13,17]` — vs EM `64.5%` survival, **`94%` of clicks
+in `y∈[14,18]`** (73% within ±1 of `y = 16`). Tighter capture,
+comparable survival.
 
 ## Deviations from nature — observational domains only
 

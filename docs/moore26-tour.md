@@ -591,15 +591,14 @@ The measured record converged on four boundaries that are
    confinement, not Born-rule sampling), settlement needs a
    non-empty ambient bath, and bare registers carry no multi-body
    wave entanglement.
-2. **Curl coupling landed — self-force still open.** Campaign 6's
-   `qMaxwell` sector adds the staggered `E`/`B` Yee lattice:
-   transverse dipole radiation, exact `divE`/`divB`, sealed
-   ledger. What remains: the older `flux[0..2]` scalar layer is
-   still uncoupled, and the dressed-charge self-wake is mapped
-   down to a residue — Stage-2 fixed the bookkeeping/harness
-   causes and showed the rest follows the classical self-radius
-   `r₀ ∝ q²/(m·2^push)`: `q ≤ 8` stable at `push_sh = 10`,
-   `q = 16` stable at `push_sh = 12` — the threshold is closed.
+2. **Curl coupling landed — self-force threshold closed.**
+   Campaign 6's `qMaxwell` sector adds the staggered `E`/`B`
+   Yee lattice: transverse dipole radiation, exact `divE`/`divB`,
+   sealed ledger. What remains: the older `flux[0..2]` scalar
+   layer is still uncoupled — while the dressed-charge self-wake
+   mapped onto the classical self-radius `r₀ ∝ q²/(m·2^push)`
+   to a full closeout: `q ≤ 8` stable at `push_sh = 10`,
+   `q = 16` stable at `push_sh = 12`.
 3. **Factorized per-site storage.** Everything a cell knows fits
    in its own registers — which is exactly why bare registers
    cannot beat the classical Bell bound. The authored `desc[]`
