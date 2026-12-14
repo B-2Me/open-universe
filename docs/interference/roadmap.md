@@ -174,13 +174,18 @@ Dirac-stringed mints) reproduces the signed static `1/r²`
 Coulomb *and* transverse dipole radiation (`sin²θ` pattern,
 polar null `0.075`, `Ez²/E² = 0.70`) under a bit-exact
 `divE`/`divB`/`dI` ledger for 200 ticks (`script/cascade/
-maxwell.mjs`, `test_m26max`). The moving-charge self-wake
-survives in sharpened form: dressed charges `|q| ≥ 8`
-self-accelerate through the retarded-halo `q·E` channel —
-the carrier hops at ~c and its own Coulomb halo never catches
-up — a lattice self-force instability now isolated as the
-Stage-2 open item (`selfwake` arm: controls `q = 0, ±1`
-bounded, `q ≥ 8` flagged `RUNAWAY-KNOWN`).
+maxwell.mjs`, `test_m26max`). **Stage 2** then remediating
+the moving-charge self-wake: a mis-credited kick counter
+(`qKickSink`, `ev44` restored to pure heat drain — Campaign 5
+re-verified `resid == 0`), a stale-site push that read the
+vacated cell (now post-hop `grid_next`), and a `qVacRate`
+thermal-bath confound in the harness. The residual follows
+the classical self-radius `r₀ ∝ q²/(m·2^push_sh)` — `q = 8`
+goes fully bounded at `push_sh = 10` (`r₀ ≈ 0.02` cells)
+while `q = 16` retains a weakened forward halo bias
+(`80 → ~274` over 60 ticks): the last open item in the
+sector, with `--arm=poynting` confirming vector `S = E×B`
+packet steering (`ev88 = 13`, lateral drift `17 → 6`).
 
 ## The honesty conditions
 

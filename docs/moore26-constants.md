@@ -811,3 +811,17 @@ swarm economics is a separate, MORE dissipative nu regime.
 | selfwake runaway threshold | `|q|≥8` self-accelerates: `q=8 pmax=258`, `q=16 pmax=852`; torus ~70× worse than openbox | `RUNAWAY-KNOWN` Stage-2 item — retarded-halo `q·E` instability (hop ~c outruns own halo); `0x80` E-only push identical (`Fb`≈0) | maxwell --arm=selfwake |
 | Dirac-string mint | `mx_mint` splits `dq` → `dq>>1` along −x + remainder along +x — cancels carrier's cell-centered self-field at t=0, exact at any parity | all unhooked charge mint/destroy sites | moore26.c ~:1683 |
 | push-field stencil | 19-point average (cell + 6 face + 12 edge neighbors) for the Lorentz `q·E`/`q·v×B` push — bounds `|q|≤1`, ~4× gain at `q=16` | `mx_cell_eb` push path, moore26.c ~:5377 | maxwell --arm=selfwake |
+
+## Campaign 6 — `qMaxwell` Stage-2 (remediation)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| `qKickSink` kick ledger | funded confirm-kicks debit `qKickSink` (inside `ledger_get`, `ledger_part(11)`), `ev44` = pure heat drain | `resid==0` on wave-guide ledger/cold/beamsplit; `deficit==ev44` to 0.002% on heat-conduct | wave-guide.mjs + heat-conduct.mjs |
+| Lorentz push timing | push runs post-Yee-substeps on `grid_next` (post-hop site) — was reading vacated `grid_current[si]` | `qMaxwell` Phase 1d, moore26.c ~:5464 | test_m26max 7/7 exact |
+| selfwake `r₀` threshold | `r₀ ~ 4·q²·MQ_SCALE/(4π·2^push_sh·m)` — `q=8` bounded (`pmax=80`) at `push_sh=10` (`r₀≈0.02`); `q=16` still slow-grows (`80→~274`/60t, shell exit) | dressed charge, 80t pre-relax push-off, `vac_rate=0` | maxwell --arm=selfwake --push=4,6,8,10 |
+| selfwake runaway (fixed harness, `push_sh=4`) | `q=8: pmax=326`, `q=16: pmax=1940` — vs Stage-1 `258/852` | same | maxwell --arm=selfwake |
+| 1-pt push stencil (dial `0x100`) | never stabilizes: `push=4` → `1172/4510`, `push=10` → `180/374` — 19-pt dilution is load-bearing | `--stencil=0` | maxwell --arm=selfwake |
+| 3 Yee substeps (dial `0x200`) | bit-identical pmax to 2-substep — residual is not superluminal-hop Cherenkov (`c_EM=1.5>√2`) | `--sub3` | maxwell --arm=selfwake |
+| coulomb `E_y·r²` (clean) | `3600, 3744, 4032, 4300, 6696, 4214` at `r=4..14` — flat ±8% (r=12 sponge standing-mode); earlier ±40% wobble was harness artifact | dressed ±256 source, relax=120, `vac_rate=0`, per-radius boot | maxwell --arm=coulomb |
+| coulomb directionality (clean) | `6/6` at `+q`, `5/6` at `−q` (r=4 attracted probe falls through source — physical, not sign error) | grid-wide signed `p_y` (momentum follows moved mass) | maxwell --arm=coulomb |
+| poynting packet steering | `ev88=13` steers, lateral drift `17→6` cells vs unsteered ballistic `(17,17,0)` | `qWaveGuide=0xff` + `qMaxwell 0x40` vector `S=E×B`, `nu=64` ch6 packet in equatorial wavetrain, `vac_flight` | maxwell --arm=poynting |

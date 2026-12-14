@@ -815,6 +815,11 @@ static int qMaxwell=0;   /* 0=off (legacy engine untouched).
  *            visualizer + qWaveGuide inspection
  *   bit 6 0x40 vector-Poynting hook — steering reads S=Ebar x Bbar
  *   bit 7 0x80 push diagnostic — drop the v x B term (E-only push)
+ *   bit 8 0x100 push diagnostic — local 1-site mx_cell_eb stencil
+ *            (skip the 19-point self-wake dilution; r0-sweep control)
+ *   bit 9 0x200 Yee substeps = 3 (c_EM = 1.5 > sqrt2 FCC hop — keeps
+ *            even saturated |p|>=m diagonal hops inside the light
+ *            cone). 0 = 2 substeps (c_EM = 1)
  * ev91 = |electric impulse| deposited, ev92 = |v x B impulse|. */
 /* forward decls — radiate() (below) uses these before their
  * definitions can sit beside the dials they read. */
@@ -832,6 +837,12 @@ static uint8_t *chunkLive, *chunkProc;
 static int *procList, nProc;
 
 static uint64_t qEvents[96];   /* 48 used; 60/61 = drift diagnostics; ev64 = creep yield; ev80 = bathEq investments */
+static uint64_t qKickSink=0;   /* funded qRecoilLaw confirm-kick
+ * debits (nu>>N leaving ledgered registers into momentum — a
+ * one-way kinematic sink). Inside moore26_ledger_get() but kept
+ * OUT of qEvents[44]: ev44 is strictly the sub-grid heat drain
+ * that wave-guide/heat-conduct close their books on — counting
+ * kicks there double-books them next to signed momentum[]. */
 static uint64_t qTick;
 static uint64_t qSeedSalt;  /* per-trial decorrelation: folds into
  * every rand_site draw, replacing the old k*37 idle-tick shift (the
@@ -1722,6 +1733,7 @@ static inline void mx_mint_do(int x,int y,int z,int32_t dq){
         book_wave_dh(esi,(e1-e0)*(2*(e1+e0)-cb));
         #pragma omp atomic
         maxE[esi][0]+=dp;
+        mark_chunk(xi,y,z);
     }
     for(int xi=0;xi<x;xi++){
         int esi=si0+xi;
@@ -1730,6 +1742,7 @@ static inline void mx_mint_do(int x,int y,int z,int32_t dq){
         book_wave_dh(esi,(e1-e0)*(2*(e1+e0)-cb));
         #pragma omp atomic
         maxE[esi][0]-=dm;
+        mark_chunk(xi,y,z);
     }
     if(x<QWidth-1)maxRho[si0+QWidth-1]-=dp;
     if(x>0)maxRho[si0+0]-=dm;
@@ -2070,6 +2083,7 @@ void moore26_init(int w,int h,int d){
     }
     memset(qEvents,0,sizeof(qEvents));
     memset(qExport,0,sizeof(qExport));
+    qKickSink=0;
     /* init = a fresh universe: the absolute drumbeat must restart —
      * rand_site salts every gate roll with qTick, so a carried-over
      * counter silently phase-shifts every stochastic gate between
@@ -5363,70 +5377,9 @@ void moore26_tick(void){
      *   (positive definite: ||curl||/2 = sqrt3 < 2). */
     if(qMaxwell){
         int push_sh=qMaxwell&15;
-        if(push_sh){
-            /* LORENTZ PUSH — F = q(E + v x B) on charged odd cells.
-             * Symmetric cell-centered fields read zero self-force on
-             * any static charge by symmetry; the impulse spreads over
-             * the axis's 4 FCC pairs (AXP), same as qChargeKick. */
-            PROC_NODES
-                if(!IS_EVEN(x,y,z)){
-                    const NodeState *o=&grid_current[si];
-                    if(o->mass&&o->charge){
-                        int32_t Ec[3],Bc[3];
-                        mx_cell_eb(x,y,z,Ec,Bc);
-                        /* self-wake regularization — average the
-                         * 19-point stencil (site + 6 face + 12 edge
-                         * neighbors): the retarded halo's self-bias
-                         * is strongly local (peaks at the carrier's
-                         * own edges) while real external fields are
-                         * smooth at this scale, so the dilution is
-                         * ~free */
-                        {int32_t ea[3]={0,0,0},ba[3]={0,0,0};
-                         for(int d=0;d<18;d++){
-                             int32_t e2[3],b2[3];
-                             mx_cell_eb(x+QChannelVec[d][0],
-                                        y+QChannelVec[d][1],
-                                        z+QChannelVec[d][2],e2,b2);
-                             for(int a=0;a<3;a++){ea[a]+=e2[a];ba[a]+=b2[a];}}
-                         for(int a=0;a<3;a++){
-                             Ec[a]=(Ec[a]+ea[a])/19;Bc[a]=(Bc[a]+ba[a])/19;}}
-                        uint32_t m0=qEnergyMass?EREST(o):o->mass;
-                        if(!m0)m0=1;
-                        int64_t vel[3];   /* Q8 velocity per axis */
-                        for(int a=0;a<3;a++){
-                            int64_t Pa=0;
-                            for(int e=3;e<9;e++)
-                                Pa+=(int64_t)o->momentum[e]
-                                    *QChannelVec[2*e][a];
-                            vel[a]=(Pa*256)/m0;
-                        }
-                        for(int a=0;a<3;a++){
-                            int b1=(a+1)%3,b2=(a+2)%3;
-                            int64_t Fe=(int64_t)o->charge*Ec[a];
-                            int64_t Fb=qMaxwell&0x80?0:
-                                sshift64((int64_t)o->charge
-                                *(vel[b1]*Bc[b2]-vel[b2]*Bc[b1]),8);
-                            int32_t ka=sshift64(Fe+Fb,push_sh);
-                            int32_t ke=sshift64(Fe,push_sh);
-                            int32_t kb=sshift64(Fb,push_sh);
-                            if(ka)for(int i2=0;i2<4;i2++){
-                                int e=AXP[a][i2];
-                                grid_next[si].momentum[e]+=
-                                    ka*QChannelVec[2*e][a];
-                            }
-                            if(ke){uint64_t m=ke<0?-ke:ke;
-                                #pragma omp atomic
-                                qEvents[91]+=m;}
-                            if(kb){uint64_t m=kb<0?-kb:kb;
-                                #pragma omp atomic
-                                qEvents[92]+=m;}
-                        }
-                    }
-                }
-            PROC_NODES_END
-        }
         if(qMaxwell&0x10){
-            for(int sub=0;sub<2;sub++){
+            int nsub=(qMaxwell&0x200)?3:2;
+            for(int sub=0;sub<nsub;sub++){
                 memcpy(maxE0,maxE,(size_t)QSites*3*sizeof(int32_t));
                 memcpy(maxB0,maxB,(size_t)QSites*3*sizeof(int32_t));
                 /* Faraday pass — divB identically unchanged (curl of
@@ -5450,8 +5403,12 @@ void moore26_tick(void){
                     for(int a=0;a<3;a++){
                         int64_t ef=(int64_t)maxE0[si][a]
                                   +(int64_t)mx_curlBt(x,y,z,a);
-                        int32_t js=sub?(maxJ[si][a]-(maxJ[si][a]>>1))
-                                     :(maxJ[si][a]>>1);
+                        int32_t js=nsub==2
+                            ?(sub?(maxJ[si][a]-(maxJ[si][a]>>1))
+                                 :(maxJ[si][a]>>1))
+                            :(sub+1<nsub?maxJ[si][a]/nsub
+                                        :maxJ[si][a]
+                                         -(nsub-1)*(maxJ[si][a]/nsub));
                         if(js)ef-=js;
                         /* sponge ONLY edges whose BOTH endpoints sit
                          * on the shell — damping an edge based at the
@@ -5502,6 +5459,77 @@ void moore26_tick(void){
                     }
                 PROC_NODES_END
             }
+        }
+        if(push_sh){
+            /* LORENTZ PUSH — F = q(E + v x B) on charged odd cells.
+             * Runs AFTER the Yee substeps and reads grid_next: the
+             * Phase-1c hop already moved mass/charge/momentum to the
+             * new site and add_edge_J applied its divergence there,
+             * so the force sees the post-hop charge against the
+             * post-Ampere field. (Reading grid_current[si] here was
+             * the stale-site bug: a hopped carrier's kick landed on
+             * the vacated cell while ni felt nothing.) Symmetric
+             * cell-centered fields read zero self-force on any static
+             * charge by symmetry; the impulse spreads over the axis's
+             * 4 FCC pairs (AXP), same as qChargeKick. */
+            PROC_NODES
+                if(!IS_EVEN(x,y,z)){
+                    const NodeState *o=&grid_next[si];
+                    if(o->mass&&o->charge){
+                        int32_t Ec[3],Bc[3];
+                        mx_cell_eb(x,y,z,Ec,Bc);
+                        /* self-wake regularization — average the
+                         * 19-point stencil (site + 6 face + 12 edge
+                         * neighbors): the retarded halo's self-bias
+                         * is strongly local (peaks at the carrier's
+                         * own edges) while real external fields are
+                         * smooth at this scale, so the dilution is
+                         * ~free. bit8 0x100 = diagnostic 1-site
+                         * stencil for the r0 sweep. */
+                        if(!(qMaxwell&0x100))
+                        {int32_t ea[3]={0,0,0},ba[3]={0,0,0};
+                         for(int d=0;d<18;d++){
+                             int32_t e2[3],b2[3];
+                             mx_cell_eb(x+QChannelVec[d][0],
+                                        y+QChannelVec[d][1],
+                                        z+QChannelVec[d][2],e2,b2);
+                             for(int a=0;a<3;a++){ea[a]+=e2[a];ba[a]+=b2[a];}}
+                         for(int a=0;a<3;a++){
+                             Ec[a]=(Ec[a]+ea[a])/19;Bc[a]=(Bc[a]+ba[a])/19;}}
+                        uint32_t m0=qEnergyMass?EREST(o):o->mass;
+                        if(!m0)m0=1;
+                        int64_t vel[3];   /* Q8 velocity per axis */
+                        for(int a=0;a<3;a++){
+                            int64_t Pa=0;
+                            for(int e=3;e<9;e++)
+                                Pa+=(int64_t)o->momentum[e]
+                                    *QChannelVec[2*e][a];
+                            vel[a]=(Pa*256)/m0;
+                        }
+                        for(int a=0;a<3;a++){
+                            int b1=(a+1)%3,b2=(a+2)%3;
+                            int64_t Fe=(int64_t)o->charge*Ec[a];
+                            int64_t Fb=qMaxwell&0x80?0:
+                                sshift64((int64_t)o->charge
+                                *(vel[b1]*Bc[b2]-vel[b2]*Bc[b1]),8);
+                            int32_t ka=sshift64(Fe+Fb,push_sh);
+                            int32_t ke=sshift64(Fe,push_sh);
+                            int32_t kb=sshift64(Fb,push_sh);
+                            if(ka)for(int i2=0;i2<4;i2++){
+                                int e=AXP[a][i2];
+                                grid_next[si].momentum[e]+=
+                                    ka*QChannelVec[2*e][a];
+                            }
+                            if(ke){uint64_t m=ke<0?-ke:ke;
+                                #pragma omp atomic
+                                qEvents[91]+=m;}
+                            if(kb){uint64_t m=kb<0?-kb:kb;
+                                #pragma omp atomic
+                                qEvents[92]+=m;}
+                        }
+                    }
+                }
+            PROC_NODES_END
         }
     }
 
@@ -6497,9 +6525,11 @@ void moore26_tick(void){
                     int kick=qRecoilLaw?(int)(nu>>qRecoilLaw):1;
                     uint32_t nuIn=nu-(uint32_t)kick;
                     /* kick energy leaves the ledgered registers into
-                     * the kinematic momentum register — credit ev44 */
+                     * the kinematic momentum register — book the
+                     * dedicated sink (NOT ev44, which is strictly
+                     * the heat drain wave-guide closes its books on) */
                     #pragma omp atomic
-                    qEvents[44]+=kick;
+                    qKickSink+=kick;
                     {int pe=c>>1;
                      if(!route_catch_recoil(x,y,z,pe,(c&1)?-kick:kick)){
                          int32_t *mp=&n->momentum[pe];
@@ -6701,7 +6731,7 @@ void moore26_tick(void){
                             else   {if(*mp<(1<<30)+kick)(*mp)+=kick;}}
                         nuIn2=nu-(uint32_t)kick;
                         #pragma omp atomic
-                        qEvents[44]+=kick;
+                        qKickSink+=kick;
                     }
                     int fe=-1;int32_t dd=0;
                     int rot2=(x+y+z+si)%13;
@@ -8914,16 +8944,17 @@ uint64_t moore26_ledger_get(void){
             t+=n->massFlight[c];
         }
     }
-    return t+qEvents[44];
+    return t+qEvents[44]+qKickSink;
 }
 uint64_t moore26_ledger_part(int which){
     /* one ledger component, for isolating registry-level drift:
      * 0 mass, 1 heat, 2 winding, 3 packet nu, 4 incip nu,
      * 5 massFlight, 6 |charge|, 7 |chargeFlight|, 8 ev44 bath,
-     * 9 strainBank, 10 |momentum| */
+     * 9 strainBank, 10 |momentum|, 11 kick sink */
     if(!grid_current)return 0;
     uint64_t t=0;
     if(which==8)return qEvents[44];
+    if(which==11)return qKickSink;
     for(int i=0;i<QSites;i++){
         NodeState *n=&grid_current[i];
         switch(which){

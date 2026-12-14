@@ -57,7 +57,7 @@ const run = (flow, quiet) => {
   for (let t = a; t < b; t++) { sx += t; sy += s2[t]; sxx += t * t; sxy += t * s2[t]; }
   const n = b - a, slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
   const D = slope / 2;
-  const deficit = h0 - hsum(), drain = q._moore26_events(44);
+  const deficit = h0 - hsum(), drain = Number(q._moore26_events(44));
   if (!quiet) {
     console.log(`flow=${flow}: h0=${h0} final=${hsum()} deficit=${deficit} drain(ev44)=${drain} ` +
       `conserved=${Math.abs(deficit - drain) <= 40} D=${D.toFixed(2)} cells^2/t s2(t)=` +

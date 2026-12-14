@@ -25,12 +25,15 @@
 //                     curvature, sign-reverses under q->-q and B->-B
 //   --arm=selfwake    lone charged carrier + push, 64^3: momentum must
 //                     NEVER self-accelerate (the elec runaway killer)
+//   --arm=poynting    qWaveGuide steering off vector S=E x B (0x40):
+//                     packet in a dipole wave steers along +r (ev88)
 //
 //   node script/cascade/maxwell.mjs --arm=invariants
 //   node script/cascade/maxwell.mjs --arm=dipole
 //   node script/cascade/maxwell.mjs --arm=coulomb
 //   node script/cascade/maxwell.mjs --arm=lorentz
-//   node script/cascade/maxwell.mjs --arm=selfwake
+//   node script/cascade/maxwell.mjs --arm=selfwake [--push=N] [--stencil=0] [--sub3=1]
+//   node script/cascade/maxwell.mjs --arm=poynting
 import { loadM26, initM26 } from '../lib/m26.mjs';
 const arg = (k, d) => { const m = process.argv.find(a => a.startsWith(`--${k}=`)); return m ? m.split('=')[1] : d; };
 const q = await loadM26();
@@ -48,8 +51,13 @@ const even = (x, y, z) => ((x + y + z) & 1) === 0;
  * momentum-driven hop relay (qMomentum) to exercise F=q(E+vxB) */
 const NEEDS_PUSH = new Set(['coulomb', 'lorentz', 'selfwake']);
 const PUSH = +arg('push', NEEDS_PUSH.has(ARM) ? 4 : 0);  /* push_sh */
-const DIAL = (PUSH & 15) | 0x10 | (+arg('mirror', 0) ? 0x20 : 0);
-const QMOM = NEEDS_PUSH.has(ARM) ? +arg('qmom', 255) : +arg('qmom', 0);
+const DIAL = (PUSH & 15) | 0x10 | (+arg('mirror', 0) ? 0x20 : 0)
+  | (+arg('sub3', 0) ? 0x200 : 0)
+  | (+arg('stencil', 1) ? 0 : 0x100);   /* --stencil=0 = local 1-site */
+/* coulomb pins its force probe (qmom=0 -> no hop relay); the other
+ * push arms need the momentum-driven hop relay live */
+const QMOM = ARM === 'coulomb' ? +arg('qmom', 0)
+  : NEEDS_PUSH.has(ARM) ? +arg('qmom', 255) : +arg('qmom', 0);
 
 const exports3 = () => {
   let e = 0n;
@@ -67,6 +75,12 @@ function boot(w, h, d, ob) {
   q._moore26_openbox_set(ob);
   q._moore26_maxwell_set(DIAL);
   if (QMOM) q._moore26_momentum_set(QMOM);
+  /* qVacRate=64 default boils the Dirac string's relaxation heat
+   * (~1e5 units off a dressed charge) into nu=255 thermal packets
+   * along the string axis — they arm, confirm, mint stray charges
+   * and kick the carrier (ev44 hit 105768 in the native trace with
+   * NO external drive). Maxwell arms run in a cold vacuum. */
+  q._moore26_vac_rate_set(0);
 }
 const divB = () => BigInt(q._moore26_maxwell_div_err_get(0));
 const divE = () => BigInt(q._moore26_maxwell_div_err_get(1));
@@ -191,53 +205,62 @@ function armDipole() {
 /* =================== 3. coulomb =================== */
 function armCoulomb() {
   const N = 64, C = N >> 1;
-  const relax = +arg('relax', 80);
+  const relax = +arg('relax', 120);       /* 1D Dirac string relaxes
+    * to the clean Coulomb field — 120t >> the ~24-cell light-crossing */
+  const meas = +arg('meas', 20);
   for (const sgn of [+1, -1]) {
-    boot(N, N, N, 2);
-    const src = [C - 8, C, C];
-    q._moore26_charge_set(...src, sgn * 256);
-    q._moore26_maxwell_dress_charge(...src, sgn * 256);
-    for (let t = 0; t < relax; t++) q._moore26_tick();
-    /* force probe: a light test charge pushed by F=qE — measure its
-     * accumulated momentum over K ticks at each radius */
     const Fr2 = [];
     for (const r of [4, 6, 8, 10, 12, 14]) {
+      boot(N, N, N, 2);                     /* fresh grid per radius —
+        * the old version reused one grid and charge_set(...,0)'d each
+        * probe, leaving stray uncompensated fields ringing into the
+        * next measurement */
+      const src = [C - 8, C, C];
+      q._moore26_charge_set(...src, sgn * 256);
+      q._moore26_maxwell_dress_charge(...src, sgn * 256);
+      for (let t = 0; t < relax; t++) q._moore26_tick();
       const p = [src[0], src[1] + r, src[2]];           /* +y probe line */
       if (even(...p)) p[1]++;                           /* odd lattice site —
         * the push fires on odd cells only (carriers live there) */
       q._moore26_mass_set(...p, 256);
       q._moore26_charge_set(...p, 1);
-      /* probe momentum follows its mass on hops — measure at the
-       * carrier's CURRENT cell each tick, not the seed site */
-      const k0 = carrier(N, N, N);
-      const p0 = k0 ? pmag(k0[0], k0[1], k0[2]) : 0;
-      let prev = p0, py = 0;
-      for (let t = 0; t < 20; t++) {
-        q._moore26_tick();
-        const k = carrier(N, N, N);
-        if (k) {
-          prev = pmag(k[0], k[1], k[2]);
-          const m = mom(k[0], k[1], k[2]);
-          py = m[3] - m[4] + m[7] + m[8];   /* signed y-momentum:
-            * vec[2e][y] coeffs over edge pairs 3..8 = +1,-1,0,0,+1,+1 */
+      /* raw field at the probe cell: cell-centered E_y averages the
+       * two adjacent y-edges (same stencil as mx_cell_eb) */
+      const Ey = (E(p[0], p[1], p[2], 1) + E(p[0], p[1] - 1, p[2], 1)) / 2;
+      /* qmom=0 does NOT pin the probe — the odd-cell ledger-clearing
+       * relay (Phase 1) always hops at |p|/m, so after ~3 ticks of
+       * push the probe drifts and the launch site reads p=0. The
+       * conserved observable is the GRID-WIDE signed p_y sum: p
+       * follows the moved mass fraction (proportional handoff), so
+       * total lattice momentum = the integrated impulse. The probe
+       * is the only charged massive cell -> every momentum quantum
+       * on the grid is its recoil. */
+      for (let t = 0; t < meas; t++) q._moore26_tick();
+      let py = 0;
+      for (let z = 0; z < N; z++) for (let y = 0; y < N; y++)
+        for (let x = 0; x < N; x++) {
+          if (even(x, y, z)) continue;
+          py += q._moore26_momentum_at_get(x, y, z, 3)
+              - q._moore26_momentum_at_get(x, y, z, 4)
+              + q._moore26_momentum_at_get(x, y, z, 7)
+              + q._moore26_momentum_at_get(x, y, z, 8);
         }
-      }
-      const F = prev - p0;                             /* |p| growth = F·t */
-      Fr2.push({ r, F, Fr2: F * r * r, py });
-      const k = carrier(N, N, N);
-      if (k) { q._moore26_charge_set(k[0], k[1], k[2], 0); q._moore26_mass_set(k[0], k[1], k[2], 0); }
+      Fr2.push({ r, Ey, Er2: Ey * r * r, py, pyr2: py * r * r });
     }
-    console.log(`coulomb q=${sgn * 256}: ` +
-      Fr2.map(o => `r=${o.r} F=${o.F} F*r^2=${o.Fr2} py=${o.py}`).join('  '));
+    console.log(`coulomb q=${sgn * 256}:`);
+    for (const o of Fr2)
+      console.log(`  r=${o.r}  E_y=${o.Ey.toFixed(1)}  E_y*r^2=${o.Er2.toFixed(0)}` +
+        `  py=${o.py}  py*r^2=${o.pyr2}`);
     /* Newton-III direction: +src repels the +1 probe (+y), -src
-     * attracts (-y). The Fr^2 profile itself is a known-imperfect
-     * wobble (todo: dressed-charge radial profile) — report, don't
-     * gate. Majority sign over radii tolerates hop quantization. */
+     * attracts (-y). Profile flatness is reported on BOTH raw field
+     * (E_y*r^2) and integrated force (py*r^2) — the earlier +-40%
+     * wobble was harness artifact: vac_rate boiling the string's
+     * relaxation heat, grid reuse, and mid-measurement probe hops. */
     const right = Fr2.filter(o => Math.sign(o.py) === sgn).length;
-    const flat = Fr2.every(o => o.F !== 0);
+    const flat = Fr2.every(o => o.py !== 0);
     const pass = right >= Math.ceil(Fr2.length * 2 / 3) && flat;
     console.log(`coulomb q=${sgn * 256}: dir=${right}/${Fr2.length}` +
-      ` F>0=${flat} -> ${pass ? 'PASS' : 'FAIL'}`);
+      ` py!=0=${flat} -> ${pass ? 'PASS' : 'FAIL'}`);
     if (!pass) process.exitCode = 1;
   }
 }
@@ -283,13 +306,21 @@ function armLorentz() {
 /* =================== 5. selfwake =================== */
 function armSelfwake() {
   const N = 64;
+  const relax = +arg('relax', 80);
   for (const qc of [0, +1, -1, +8, +16]) {
     boot(N, N, N, 2);
     const c = [21, 31, 31];                             /* odd carrier */
     q._moore26_mass_set(...c, 256);
     q._moore26_charge_set(...c, qc);
-    q._moore26_momentum_at_set(...c, 3, 80);
     if (qc) q._moore26_maxwell_dress_charge(...c, qc);
+    /* pre-relax WITHOUT the push: the freshly-laid 1D Dirac string
+     * (E_x = +-2048 on a 1-cell wire) collapses and radiates its
+     * transverse excess; launching into that shockwave was bug #2 of
+     * the runaway. Push on only once the field is clean Coulomb. */
+    q._moore26_maxwell_set(DIAL & ~15);
+    for (let t = 0; t < relax; t++) q._moore26_tick();
+    q._moore26_maxwell_set(DIAL);
+    q._moore26_momentum_at_set(...c, 3, 80);            /* launch +x+y */
     const p0 = pmag(...c);
     let pmax = p0, runaway = false;
     for (let t = 1; t <= TICKS; t++) {
@@ -303,21 +334,69 @@ function armSelfwake() {
     }
     /* controls (q=0, ±1) MUST stay bounded — they prove the push
      * does not self-fire without a significant dressed field.
-     * |q|>=8: DOCUMENTED PATHOLOGY — the retarded-halo self-coupling:
-     * at hop speed ~c the charge's own field never catches up, the
-     * carrier always sits on the leading edge of its own wake and
-     * takes a persistent forward self-push. String self-kick was
-     * fixed (symmetric mint), transport-J is instant; the residual
-     * halo-lag instability is a real Stage-2 problem — report, don't
-     * hard-fail. */
+     * |q|>=8 is the classical self-radius test: r0 ~ q^2/(m*2^push)
+     * — at push_sh=4, q=8 gives r0 ~ 1.3 cells > 1 (runaway) while
+     * q<=1 gives r0 << 1 (stable). The --push sweep {4,6,8,10} maps
+     * whether the threshold moves as r0 predicts. */
     const isCtrl = Math.abs(qc) <= 1;
     const tag = runaway ? 'RUNAWAY' : 'bounded';
     const verdict = isCtrl
       ? (runaway || pmax > p0 * 1.5 ? 'FAIL' : 'PASS')
       : (runaway ? 'RUNAWAY-KNOWN' : 'bounded');
-    console.log(`selfwake q=${qc}: p0=${p0} pmax=${pmax}  ${tag} ${verdict}`);
+    console.log(`selfwake q=${qc} push=${PUSH}: p0=${p0} pmax=${pmax}  ${tag} ${verdict}`);
     if (isCtrl && (runaway || pmax > p0 * 1.5)) process.exitCode = 1;
   }
+}
+
+/* =================== 6. poynting ===================
+ * qWaveGuide steering off the VECTOR Poynting flux (qMaxwell 0x40 —
+ * S = Ebar x Bbar at the link midpoint, projected per candidate edge).
+ * A ch6 packet (+1,+1,0) launched into the dipole's equatorial
+ * outgoing wave sees S ~ +x: the steering weight picks only the
+ * four +x forward edges, so the ballistic ch6 (+1,+1,0)/tick drift
+ * dilutes to zero-mean y/z while x keeps pace. Gate: ev88 steers
+ * fired AND steered lateral drift << unsteered ballistic dy=T. */
+function armPoynting() {
+  const N = 64, C = N >> 1;
+  const AMP = +arg('amp', 4000), PER = +arg('per', 8);
+  const DELAY = +arg('delay', 30), FLY = +arg('fly', 16);
+  const scan = () => {
+    for (let z = 0; z < N; z++) for (let y = 0; y < N; y++) for (let x = 0; x < N; x++)
+      for (let c = 6; c < 18; c++)
+        if (q._moore26_packet_get(x, y, z, c)) return [x, y, z, c];
+    return null;
+  };
+  const out = [];
+  for (const wg of [0, 0xff]) {
+    boot(N, N, N, 2);
+    q._moore26_maxwell_set(DIAL | 0x40);          /* vector S steering */
+    if (wg) q._moore26_wave_guide_set(wg);
+    q._moore26_vac_flight_set(1);                 /* lossless vacuum —
+      * the ambient ~1/8/hop quantum decay kills a lone count-1 packet
+      * ~88% of the time inside 16 hops; vac_flight leaves only the
+      * occupancy tax (zero on empty lanes) so the shot survives */
+    for (let t = 1; t <= DELAY + FLY; t++) {
+      q._moore26_maxwell_J_add(C, C, C, 2,
+        Math.round(AMP * Math.sin(2 * Math.PI * t / PER)));
+      if (t === DELAY) {
+        q._moore26_packet_set(C + 6, C, C, 6, 1);
+        q._moore26_packet_nu_set(C + 6, C, C, 6, 64);
+      }
+      q._moore26_tick();
+    }
+    const p = scan();
+    const ev88 = Number(q._moore26_events(88));
+    const d = p ? [p[0] - (C + 6), p[1] - C, p[2] - C] : null;
+    console.log(`poynting wg=0x${wg.toString(16)}: land=${p ? `(${p.slice(0, 3)}) ch${p[3]}` : 'lost'}` +
+      ` d=(${d})  ev88=${ev88}`);
+    out.push({ wg, d, ev88 });
+  }
+  const [un, st] = out;
+  const lat = st.d ? Math.abs(st.d[1]) + Math.abs(st.d[2]) : 1e9;
+  const pass = un.d && st.d && st.ev88 > 0 && lat < 0.6 * un.d[1];
+  console.log(`poynting: steers=${st.ev88}  lateral ${un.d ? un.d[1] : '?'} -> ${lat}` +
+    `  -> ${pass ? 'PASS' : 'FAIL'} (wave steers hops along +r)`);
+  if (!pass) process.exitCode = 1;
 }
 
 switch (ARM) {
@@ -326,7 +405,8 @@ switch (ARM) {
   case 'coulomb': armCoulomb(); break;
   case 'lorentz': armLorentz(); break;
   case 'selfwake': armSelfwake(); break;
+  case 'poynting': armPoynting(); break;
   default:
-    console.error(`unknown --arm=${ARM} (invariants|dipole|coulomb|lorentz|selfwake)`);
+    console.error(`unknown --arm=${ARM} (invariants|dipole|coulomb|lorentz|selfwake|poynting)`);
     process.exit(2);
 }
