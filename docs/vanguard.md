@@ -10,7 +10,7 @@ audio: /audio/vanguard.mp3
 # The Vanguard Lineage: Systems Integration and Philosophical Divergences
 
 > "There is no such thing as philosophy-free physics; there is only physics whose philosophical baggage is taken on board without examination."  
->: Daniel Dennett
+> — Daniel Dennett
 
 ---
 
@@ -90,7 +90,7 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
 
 ---
 
-### Pillar 1. Gerard 't Hooft. The Discrete Cellular Substrate
+### Pillar 1. Gerard 't Hooft, The Discrete Cellular Substrate
 
 * **Primary Works:**  
   * *The Cellular Automaton Interpretation of Quantum Mechanics* (Fundamental Theories of Physics, Springer, 2016)
@@ -100,11 +100,11 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
 * **The Point of Divergence (Where We Disagree):**  
   To make his theory palatable to mainstream academic physicists, 't Hooft spends enormous mathematical effort mapping discrete integer automaton states back onto continuous complex Hilbert spaces ($\mathbb{C}$), continuous global time, and unitary Hamiltonian evolution ($e^{-iHt}$). In doing so, he re-introduces the very continuous mathematical baggage that causes infinities.
 * **The Planck Field Realization:**  
-  We discard the complex Hilbert space detour. The Planck Field is a strictly finite, integer-valued network. State transitions are local, memoryless updates ($t \to t+1$) governed by integer capacity limits (`FLOW_CAP`, `DEADLOCK`). We do not need continuous complex wave functions to explain physics; statistical interference patterns emerge natively as arrival-time combs and ensemble histograms (measured on the single-spin prototype).
+  We discard the continuous complex Hilbert space detour — not complex phase itself. The Planck Field is a strictly finite, integer-valued network, and `bravais3` proved where the boundary actually sits: Dirac mass and an exact discrete $1/\gamma$ need a complex-valued carrier, but a fixed-point `8 × int16` bispinor supplies it — no continuum $\mathbb{C}$, no unitary Hamiltonian, no infinite-dimensional state space. Statistical interference patterns emerge natively as arrival-time combs and ensemble histograms (measured on `moore26`; the earlier single-spin-prototype figures cited here were retracted).
 
 ---
 
-### Pillar 2. Willis Lamb & Art Hobson. The Non-Existence of Point Particles
+### Pillar 2. Willis Lamb & Art Hobson, The Non-Existence of Point Particles
 
 * **Primary Works:**  
   * Willis E. Lamb, Jr., *"Anti-photon"*, *Applied Physics B* 60, 77–84 (1995)
@@ -115,7 +115,7 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
 * **The Point of Divergence (Where We Disagree):**  
   Lamb retreated into an operationalist stance, famously declaring that photons don't exist and that physics should speak only of classical electromagnetic fields exciting quantized matter. Hobson similarly rested on continuous differential field equations. This leaves an ontological vacuum: if a photon isn't a particle, what is physically traveling through space when a laser pulses?
 * **The Planck Field Realization:**  
-  Light in transit is an un-anchored, linear train of discrete relational momentum quanta cascading along open vacuum links at $v=1$. It is not a zero-dimensional ball, nor an abstract equation; it is active momentum propagating across a discrete graph. When it strikes an active matter boundary, local capacity saturation triggers a discrete avalanche (the Avalanche Photodiode mechanism measured on the single-spin prototype), producing the illusion of a localized "click."
+  Light in transit is an un-anchored, linear train of discrete relational momentum quanta cascading along open vacuum links at $v=1$. It is not a zero-dimensional ball, nor an abstract equation; it is active momentum propagating across a discrete graph. When it strikes an active matter boundary, local capacity saturation triggers a discrete avalanche — the corpuscular analog of an APD click — producing the illusion of a localized "click" (Campaign 5 `qWaveGuide`: `70%` single-click fringes at the boundary).
 
 ---
 
@@ -158,11 +158,11 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
 * **The Point of Divergence (Where We Disagree):**  
   Standard QFT treats this non-linearity as a perturbative quantum correction: calculating virtual electron-positron loop Feynman diagrams in a continuous mathematical vacuum. This obscures the physical mechanism behind infinite mathematical integrals that require artificial renormalization to cancel.
 * **The Planck Field Realization:**  
-  Vacuum non-linearity is a native hardware threshold. On our discrete lattice, each node has a finite routing bandwidth (`FLOW_CAP = 160`, `DEADLOCK = 200`). At low densities (dilute beams), quanta traverse shared regions without cross-talk. The corpuscular analog of linear superposition (measured on the single-spin prototype). But when two packets co-arrive at the exact same cell at the exact same tick, local capacity saturates: glancing streams vector-sum and steer, while head-on collisions cancel spatial momentum ($v=1 \to v=0$) and condense into bound stationary rest mass (optical precipitation, also measured on the prototype).
+  Vacuum non-linearity is a native hardware threshold. On our discrete lattice, each node has a finite routing bandwidth (`FLOW_CAP = 160`, `DEADLOCK = 200`). At low densities (dilute beams), quanta traverse shared regions without cross-talk. The corpuscular analog of linear superposition (`beamcross.mjs`: dilute glancing streams cross without interaction). But when two packets co-arrive at the exact same cell at the exact same tick, local capacity saturates: glancing streams vector-sum and steer, while head-on collisions cancel spatial momentum ($v=1 \to v=0$) and condense into bound stationary rest mass — the `moore26` collide matrix (`qFusionWall = 256`) resolves the outcome space: fusion, Pauli jam, or `83%` annihilation, with `release = 0`.
 
 ---
 
-### Pillar 6. Donald Hoffman. The Evolutionary Perceptual Dashboard
+### Pillar 6. Donald Hoffman, The Evolutionary Perceptual Dashboard
 
 * **Primary Works:**  
   * Donald D. Hoffman, Manish Singh, Chetan Prakash, *"The Interface Theory of Perception"*, *Psychonomic Bulletin & Review* 22, 1480–1506 (2015)
@@ -187,22 +187,21 @@ $10^{137}$ operations exceeds the thermodynamic information capacity of the obse
 ### The Wind Tunnel Analogy
 Aeronautical engineers do not model every atmospheric molecule to design an aircraft; they place a sub-scale model inside a **wind tunnel** to discover the constitutive fluid laws, boundary drag coefficients, and Reynolds number transitions.
 
-The `planck3.c` engine is our **discrete wind tunnel**:
-* We simulate an arena of $400,000$ to $16,000,000$ discrete nodes at the Planck scale.
+The `moore26.c` engine (0.1 fm/node, 26-neighbor Moore stencil — six closed measurement campaigns) and `bravais3 v3.0.0` (fixed-point `8 × int16` complex bispinors on True-FCC) are our **discrete wind tunnels**:
+* We simulate arenas of $400,000$ to $16,000,000$ discrete nodes at the Planck scale.
 * We do not simulate human biology; we isolate the **fundamental S-matrix**: how discrete packets scatter, how breathers nucleate, why deadlock walls act as mirrors, and how exclusion rules emerge without continuous mathematics.
-* `planck3.c` proved the exact boundary of its universality class: single-spin winner-take-all dynamics enforce a binary velocity spectrum ($v \in \{0, 1\}$).
-* `meso3.c` is the next engineering horizon: an integer-conserving, multi-channel lattice gas architecture that bridges discrete microscopic conservation to continuum macroscopic fluid observables.
+* `planck3.c` — the first-generation tunnel — proved the exact boundary of its universality class: single-spin winner-take-all dynamics enforce a binary velocity spectrum ($v \in \{0, 1\}$). `meso3i.c` carried the second generation (integer-conserving, multi-channel lattice gas); `moore26` and `bravais3` are the third, two full engine generations past where this section originally stood.
 
 ---
 
-## V. Synthesis: The Grounded Causal Manifesto
+## V. Synthesis: The Grounded Causal Position
 
 By uniting the valid breakthroughs of the vanguard while rejecting their continuous, operationalist, and idealist detours, the Planck Field builds a substrate that works like reality does. We cannot step outside the universe to verify what it *is*. The honest claim is about the *how*:
 
 1. **The Substrate is an Active Process, Not a Frozen Block:** There is no archival memory storing the past, nor a pre-rendered future. Time is the sequential, irreversible consumption and overwriting of relational state ($t \to t+1$): the same bookkeeping a zero-storage reality would require.
 2. **Space is Network Adjacency, Not an Empty Box:** Distance is discrete hop count; geometry is graph coordination; curvature is routing congestion.
 3. **Matter is Trapped Momentum, Not Solid Substance:** Bound particles are self-confining, phase-locked circulations; mass is localized routing inertia.
-4. **Light is Unobstructed Momentum, Not a Frozen Equation:** On the substrate, light is a discrete train of corpuscular momentum packets cascading along open vacuum links at the causal throughput limit ($v=1$; measured on the single-spin prototype). The Lamb/Hobson critique targets real photons, nature's quanta are extended field modes, not marbles, and our substrate is a coarse discrete analog of that claim: what physical light is *not* is an abstract equation waiting to be measured.
+4. **Light is Unobstructed Momentum, Not a Frozen Equation:** On the substrate, light is a discrete train of corpuscular momentum packets cascading along open vacuum links at the causal throughput limit ($v=1$; `moore26` `qVacWave`/`qVacFlight = 1` and `qMaxwell` dipole radiation). The Lamb/Hobson critique targets real photons, nature's quanta are extended field modes, not marbles, and our substrate is a coarse discrete analog of that claim: what physical light is *not* is an abstract equation waiting to be measured.
 5. **The Observer is a Physical Heat Sink, Not a Mystical Mind:** Measurement is contact collision causing local capacity saturation; the wave function does not collapse, it precipitates deterministically when local buffers hit their integer ceiling (`FLOW_CAP`).
 
-We do not retreat into the chalkboard clouds. We measure the substrate, count the integers, and balance the thermodynamic books.
+We do not retreat into abstraction. We measure the substrate, count the integers, and balance the thermodynamic books.

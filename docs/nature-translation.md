@@ -41,13 +41,14 @@ in these docs:
 | **resonance** | coincidence windows: incipient-TTL coupling between a stream and the medium's memory kernel — ttl 6–12 rings at ~16t | TTL regime diagram |
 | **decoherence** | path-jitter phase scrambling: `op` spread = `nu·σ_age`. The knee's measured width *is* jitter-limited resolution — variance in path histories, not wavefunction decay. **Update (Campaign 4):** `qDescDecoh` adds a second, real mechanism — material occupancy drives Pauli-bath kicks on `desc[]` records (X/Y contract decay under Z-dephasing, full depolarization under isotropic), evicted norm² booked to `ev87` as an entropy counter, with an exact Decoherence-Free Subspace for shared baths. Jitter scrambling was resolution; this is dynamics | knee map resolution; spin-dimer --mode=decoh |
 | **zero-point fluctuations** | **none — measured null.** Inert ledger (0/0 census), silent bare mass. Substrate "vacuum noise" = driven sidescatter halo, 42% of lane flux. **Update:** `qEmBath` is now an authored ambient Langevin sea (`fluxV ↔ heat` exchange); the *undriven* vacuum stays 0/0 — an ambient bath exists as a dial, not as a property of bare space | vacuum census; qEmBath |
-| **photon / quantum** | a conserved packet: `{count, nu, parity, born}` on edge channels 6–17. A transaction quantum, not a wave packet. **Update:** the wave register now exists as a separate carrier (`fluxV`), so "photon" currently splits across two registers at two speeds — the live design question is re-unifying them into one carrier that both interferes and clicks | transport stack |
+| **photon / quantum** | a conserved packet: `{count, nu, parity, born}` on edge channels 6–17. A transaction quantum, not a wave packet. **Update (Campaigns 5–6):** `qWaveGuide` matched the packet and wave (`fluxV`) carriers' propagation speeds (`~√2` cells/tick) and coupled them — `70%` single-click fringes, `SPLIT = 0` — and `qMaxwell` added `E×B` vector-Poynting capture (`94%` in `y∈[14,18]`). The remaining gap is two coupled registers, not unmatched speeds | transport stack; qWaveGuide; qMaxwell |
 | **wavefunction collapse** | transaction confirmation: incipient → mass write. Resolution at a ledger event, matching the FLOW_CAP account — no observer needed | transaction ledger |
-| **redshift** | nu-decay in transit (`ev7` books `decay·nu` → heat). Energy lost per hop to the medium, not stretched space | conservation arc |
-| **Casimir force** | **absent as radiated force — the spectral variant is the open fork.** Two different mechanisms must not be conflated: geometric *shadowing* (structurally forbidden — no collimated transport, every umbra refills in ~2 cells) vs spectral *mode exclusion* (the real Casimir mechanism — the cavity filters which modes can stand, not which flux can arrive). The substrate's "vacuum" is conducted by live structure: a gap that can't support the resonant path **starves the medium's structure**, not its flux. Even in nature the mainstream view is that the force is *matter-generated*: Lifshitz sums retarded van der Waals between plate atoms, Jaffe (2005) derives it with no zero-point vocabulary. Substrate version: mode exclusion needs a standing cloud — first ring-cavity matrix found none (ev50=0: offers confirm faster than they coexist, so the gate never compares phases) | casimir.mjs null ×2; shadow-probe.mjs; ring-cavity.mjs matrix; depletion-gravity.mjs |
-| **force at range** | **current along a path.** Momentum is a marching order relayed through winding/mass — it leads the mass, drains at dead ends, and is vacuumed on matter-free cells. Update: the `well` register (in `node_live`) now carries a mass-sourced *resting* potential — `qWellMode=1` eikonal cones give stable-mass attraction at range (`qWellPush`), so 'no resting field' holds only for the conducted-momentum channel. The substrate remains a contact universe for flux, with wells as the one authored field exception | momentum-field.mjs |
+| **electromagnetism (E/B)** | `qMaxwell` staggered Yee lattice: exact `Q/(4π)` Gauss law to `0.2%`, dipole radiation, closed `r_0` threshold across two octaves, `E×B` vector-Poynting capture (`94%` in `y∈[14,18]`). The field vocabulary now has real register referents — E and B are staggered lattice registers, not bookkeeping | qMaxwell; maxwell-equations |
+| **redshift** | nu-decay in transit (`ev7` books `decay·nu` → heat). Energy lost per hop to the medium, not stretched space. **Update:** `dedx.mjs` measured a `−1.000` nu/link paving toll; `qVacFlight = 1` closed the flight leg; and `clock-program`'s Substrate Theorem bounds which decay mechanisms can mimic cosmological redshift — cadence stretches only via kinematic Doppler; static media attenuate amplitude (Beer–Lambert), they do not widen pulses | conservation arc; dedx.mjs; clock-program |
+| **Casimir force** | **absent as radiated force — the spectral variant is the open fork.** Two different mechanisms must not be conflated: geometric *shadowing* (structurally forbidden — no collimated transport, every umbra refills in ~2 cells) vs spectral *mode exclusion* (the real Casimir mechanism — the cavity filters which modes can stand, not which flux can arrive). The substrate's "vacuum" is conducted by live structure: a gap that can't support the resonant path **starves the medium's structure**, not its flux. Even in nature the mainstream view is that the force is *matter-generated*: Lifshitz sums retarded van der Waals between plate atoms, Jaffe (2005) derives it with no zero-point vocabulary. Substrate version: mode exclusion needs a standing cloud — first ring-cavity matrix found none (ev50=0: offers confirm faster than they coexist, so the gate never compares phases). **Update (Campaign 3):** the volumetric thermal Casimir arc then measured real scale-dependent attraction — `~1/L`, `~0.87/L²`, `~0.5/L³` across geometries — and `action-ladder.mjs` resolved the cavity mode ladder itself at `256/gcd(C,256)` | casimir.mjs null ×2; shadow-probe.mjs; ring-cavity.mjs matrix; depletion-gravity.mjs; action-ladder.mjs |
+| **force at range** | **current along a path.** Momentum is a marching order relayed through winding/mass — it leads the mass, drains at dead ends, and is vacuumed on matter-free cells. Update: the `well` register (in `node_live`) now carries a mass-sourced *resting* potential — `qWellMode=1` eikonal cones give stable-mass attraction at range (`qWellPush`), so 'no resting field' holds only for the conducted-momentum channel. The substrate remains a contact universe for flux. **Update (Campaigns 3–6):** force at range is now crowded with measured referents — `qPackPress` elastic piston rebound (`21.6 → 7.7`), `elec` static `1/r²`, `qMaxwell` (exact `Q/(4π)` Gauss, dipole radiation, Lorentz curvature), `qSpinCouple`/`qDescForce` — wells are no longer the one authored exception | momentum-field.mjs; qPackPress; elec; qMaxwell |
 | **gravity** | **density macro-effect, not a force law.** Measured: `force = net mass-flow imbalance` — net eater repels (−4.31), balanced recycler is transparent, net emitter attracts (+2.39, dose-response monotonic). Transactions pull *upstream* toward the source, so Le Sage inverts: a pure sink repels. Update: `qWellMode` wells + `qWellPush` give stable mass an authored attraction channel (eikonal cone → bound orbital rings under attract+repel) — 'attraction is a decay signature' describes the conducted route only. Range is **flat** — carrier-lifetime screening, not power law. GR's famous non-localizability of field energy is the same fact from above: there is nothing local to count, only a gradient. Falsifiable edge: strength should track ambient conducted density — cold vacuum weak, dense web strong | source-pull.mjs; knot-source.mjs (cold/living/starved ×d=4–16); depletion-gravity.mjs |
-| **mass (rest mass)** | **confined frequency — nu bound into circulation.** Winding = deviation looping in place; the structure's characteristic line `geo_gap` is its frequency readout, measurable only through re-emission spectra (how nature reads resonance masses too — via decay products, never directly). `mass` register = parked condensation quantum; `winding` = the bound cycle. The distinction nature's photon makes literal: a packet has nu (rate) but no bound cycle → no mass | resonance.mjs re-emission census; thingtrack.mjs |
+| **mass (rest mass)** | **confined frequency — nu bound into circulation.** Winding = deviation looping in place; the structure's characteristic line `geo_gap` is its frequency readout, measurable only through re-emission spectra (how nature reads resonance masses too — via decay products, never directly). `mass` register = parked condensation quantum; `winding` = the bound cycle. The distinction nature's photon makes literal: a packet has nu (rate) but no bound cycle → no mass. **Update:** `qEnergyMass = 1` — non-mass energy now carries weight too (exact active/passive gravitational equivalence, radiated mass loss `3760 → 2362`, `qSkeletonShift` co-migration). `bravais3`'s Dirac zig-zag supplies the confined-motion-makes-mass referent on the v3 engine | resonance.mjs re-emission census; thingtrack.mjs; qEnergyMass; bravais3 |
 | **stimulated emission** | exact resonance at `nu == geo_gap` — flagged offer routes the site to unwind ~`line` of committed winding; the stimulator *transmits* and a clone exits collimated on its channel at line `nu`, phase-locked to the offer's epoch (`incipBorn` inheritance). Underfunded states transmit without gain — the inversion requirement falls out of the funding law | resonance.mjs (ev17 sweep) |
 | **optical gain / coherence** | ~3× downstream flux at the line; emitted clone carries nu=line, stimulator's channel, and the offer's birth epoch — a true coherent pair. Conservation closes: `32 consumed + 32 released → 64 emitted` | resonance.mjs gain sweep |
 | **linewidth** | ensemble histogram over a *decaying* structure's drifting line: ~20% of line position, comb teeth at the visited decay frequencies. The per-tick gate is a delta; the width lives only in the histogram — the ensemble-observables principle, matching nature (nobody measures a single-event width either) | resonance.mjs unpumped sweep |
@@ -78,10 +79,12 @@ agree; worse, offers confirm in ~2 ticks while the cloud needs
 coexisting incipients to compare — at 8-tick injection spacing the
 table never holds two phases at once. Deposits tracked nu, not
 admission: `detWind` rose monotonically with nu regardless of
-ladder position. The ladder is not disproven — it is unbuilt:
-mode selection needs a standing cloud (denser injection, longer
-incipient lifetime, or self-sustaining circulation), and until one
-exists there is nothing for a cavity to cut.
+ladder position. **Update (Campaign 3):** the ladder got built —
+`action-ladder.mjs` resolved cavity mode selection at
+`256/gcd(C,256)`, and the volumetric thermal Casimir arc measured
+real scale-dependent attraction (`~1/L`, `~0.87/L²`, `~0.5/L³`).
+The earlier "unbuilt" verdict was instrument history, not the final
+state.
 
 ## What changes when you translate
 
@@ -101,8 +104,12 @@ have arrived as authored rules and been measured: contact
 exclusion (`qParCore`/`qChargeCore` refuse same-sign occupancy —
 standoff and co-move, still no recoil bounce), authored string
 tension (`qTubeToll`/`qString`), and field pressure
-(`qVacPol`/`qFieldReact`, `well` in node_live). Ballistics exist;
-bounce still does not.
+(`qVacPol`/`qFieldReact`, `well` in node_live). **Update:** bounce
+now exists too — `qPackPress` measured an elastic piston rebound
+(`21.6 → 7.7`), `elec` carries static `1/r²`, and `qMaxwell` closed
+the EM block (exact `Q/(4π)` Gauss, dipole radiation, Lorentz
+curvature). "Force" is still a funded write; there are just more
+funded writes than there were.
 
 **Wavelength is an interference property.** λ = 256/nu is defined
 only where two phases meet — at the merge gate, in the record of a
@@ -122,13 +129,17 @@ its memory kernel happens to be ~16 ticks deep.
 
 ## Doc sections to re-read through this lens
 
-- `paradox/quantum.md §3` (double slit): already substrate-honest —
-  "the wave was strictly an ensemble histogram of arrival timing."
+- `paradox/quantum.md §3` (double slit): **superseded** — its
+  "strictly an ensemble histogram" reading predates `qVacWave`; the
+  wave register now carries literal spatial fringes, so the histogram
+  line survives only as the packet-layer account.
 - `paradox/quantum.md §4` (Casimir): the wavelength-restriction
   mechanism has no referent — falsified as shadowing; see the
   findings null and the rail-mode fork above.
-- `paradox/relativistic.md` (redshift): "network drag widening the
-  pulse" ≈ `ev7` decay-to-heat — same sentence, translated.
+- `paradox/relativistic.md` (redshift): **superseded** — `clock-program`
+  falsified "network drag widening the pulse" (static media attenuate
+  amplitude, they do not stretch cadence). The honest referent is the
+  `ev7`/`dedx.mjs` per-hop toll on `nu`, not pulse widening.
 - `qi3.md`, `vanguard.md`, `source.md`: earlier-generation docs in
   wave vocabulary — read each "field/wave/resonance" as the register
   or record named above.

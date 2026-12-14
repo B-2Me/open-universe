@@ -17,7 +17,7 @@ I hold a Bachelor of Science in Computer Science from a California university an
 
 This site is an **audit of our philosophical architecture**. 
 
-For centuries, thinkers have proposed high-level designs for how the universe works. Determinism, simulation theory, the static block universe. Today, we have the actual material specifications, provided by statistical physics, thermodynamics, and information theory. My intent is to act as a systems integrator. **I am doing the exact work that institutional physics abandoned: dragging the math back down out of the chalkboard clouds and forcing it to answer to objective, measured nature.**
+For centuries, thinkers have proposed high-level designs for how the universe works. Determinism, simulation theory, the static block universe. Today, we have the actual material specifications, provided by statistical physics, thermodynamics, and information theory. My intent is to act as a systems integrator. **I am doing the exact work that institutional physics abandoned: dragging the math back down out of abstraction and forcing it to answer to objective, measured nature.**
 
 ## What the Substrate Is
 
@@ -32,7 +32,7 @@ The claim is deliberately bounded: we didn't find reality's hardware — we can'
 We are auditing legacy ideas to see which ones hold their boundaries, and which ones physically dissipate when exposed to the actual mechanics of **The Planck Field**:
 
 *   **The Block Universe dissipates** because a zero-storage physical field possesses no archival memory to store a past, nor the capacity to sustain a pre-actualized future. It violates the thermodynamics of time.
-*   **Simulation Theory decoheres** because mathematical incompleteness proves nature contains non-algorithmic properties. You cannot simulate uncomputable physics on an algorithmic architecture.
+*   **Simulation Theory decoheres** as an architecture claim, whatever nature itself contains. Every engine on this site is a fully deterministic, algorithmic cellular automaton — what they demonstrate is the provable version of the argument: the substrate is **computationally irreducible**, so no shortcut reaches a future state faster than running it. A faithful simulation of this physics would have to run it at 1:1 cost — at which point it is no longer a shortcut but the thing itself. Whether nature additionally carries genuinely non-algorithmic content remains a philosophical wager, not something the lattice settles.
 *   **Passive Observation fails** because biological perception is not a playback mechanism; maintaining a local boundary requires continuous thermodynamic dissipation. Without metabolic upkeep, the interface dissolves into background noise.
 
 ## The Thermodynamic Baseline

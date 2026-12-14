@@ -66,7 +66,7 @@ scheduling.*
 
 ## What's open
 
-- Emergent (unseeded) 3-way shared-past correlation — the superdeterminism experiment; moore26's dissipative packets washed out (`I → 0.00004` by t=400); the Z2 gap is the first medium with a real shot. Paper V territory.
+- Emergent (unseeded) 3-way shared-past correlation — Phase 1 ran (`bell-v5-emerge.mjs`, below): spanning-probe transport works but is traversal-by-construction (PR-class), while *disjoint* emergence fails on every channel (`arm4 ~ 0`, `arm5 = 0.001`) — the conservation ledger forbids silent bit-copying, the same wall that killed it in rel-link-2 and moore26. What remains open is a genuinely disjoint emergence channel; unseeded 3-way synergy is not observed on any channel yet. Paper V continues.
 - Two-particle sector synthesis from local rules — the `bondTab` floor is documented (`S ≤ 2` per-site ceiling); pushing past it is a research program.
 - `bravais3_rg_refresh` packed-RGBA8 export for `64³` volume rendering — deferred to keep `d34434b` frozen; the demo packs JS-side at `16³` instead.
 

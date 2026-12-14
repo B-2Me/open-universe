@@ -1038,7 +1038,7 @@ demon verdict stands in both; only the cost MODEL differs.
 
 ---
 
-## Engine v2 — `src/bravais.c` (M2, commit 91bc666+)
+## Engine v2 — `src/bravais.c` (M2–M9, checkpoint 9be61bf)
 
 The audited JS results above compiled into a sealed C kernel — clean-room,
 not a `moore26.c` fork: `NodeState` is four registers (`mass`, `heat`,
@@ -1155,7 +1155,10 @@ guard): the herald-blind ensemble average `bar(E)_ab` washes to
 `S_uncond=0.0283` — without the 2-bit classical herald from the
 meeting site the swap carries zero signal (the four Bell-branch
 correlators sum to exactly 0, preserved under identical local
-transport).  cert6c anti-counterfeit: pair1 replaced by a separable
+transport).  *Chronology note:* the `cert6a/6b` numbers above are the
+`TR=200` run (`S_uncond = 0.0283`), superseded post-`fmix64` by
+`TR=800` (`S_uncond = 0.0955` — see `cert8d` below).  cert6c
+anti-counterfeit: pair1 replaced by a separable
 product bond (`bravais_bond_product`, C=0) — every outcome stays
 separable `S_maxMax=2.0000`; the BSM projection mints no counterfeit
 entanglement from unentangled input.  cert6d wall stall: on a k=3
@@ -1500,7 +1503,7 @@ Measured (E_VISON=8, N=16):
 |---|---|
 | D1 isolated link | vb=4 -> mu_eff=32 derived; zE=+-32, collapse exact (maxErr 9e-8), resid=0 |
 | D2 threshold | ke=31 -> crossed 100/200 (aligned rolls only); ke=33 -> 200/200 — the wall sits at the DERIVED 32, not an authored 8 |
-| D3 dead analyzer | vb=2 -> no readout: |E|^2=3.0 = transported singlet (full-rank, unmeasured), zE=0, passage completely free (dE=0 too) |
+| D3 dead analyzer | vb=2 -> no readout: \|E\|^2=3.0 = transported singlet (full-rank, unmeasured), zE=0, passage completely free (dE=0 too) |
 | D4 conversion | vb=4 then vb=3 sequential: zE -32 -> +16, delta books (dL=[0,0,0,-64,+16,+48], resid=0 — incl. the OTHER wing's clean-hop mint +32/-4visons, mode>=1 toggles EVERY crossed link) |
 | D5 statistics | Born 0.482, memory 1.000, orthog 0.512, 60deg 0.775 — identical to mode 3: probabilities don't see the scale |
 
@@ -1522,7 +1525,7 @@ Three candidate measures for the derived gap, all implemented and
 measured side-by-side — mu_eff = |4-2vb| (m4) | vb (m5) | (4-vb)
 (m6), all x E_VISON:
 
-| vb | m4 |4-2v| | m5 v | m6 4-v |
+| vb | m4 \|4-2v\| | m5 v | m6 4-v |
 |---|---|---|---|---|
 | 0 | 32 | dead | 32 |
 | 1 | 16 | 8 | 24 |
@@ -1630,7 +1633,7 @@ transported frame); destroyed bit -> the measurement un-happened.
 
 | arm | result |
 |---|---|
-| E0 deferred collapse | lone crossing: |E|^2 = 3.00 (m8, still coherent) vs 1.00 (m7, collapsed) — the record exists, the collapse hasn't happened |
+| E0 deferred collapse | lone crossing: \|E\|^2 = 3.00 (m8, still coherent) vs 1.00 (m7, collapsed) — the record exists, the collapse hasn't happened |
 | E1 intact record | same-axis sequential: repeat = 1.000 — consult conforms psi to the stored bit |
 | E2 eraser | record bit toggled between analyzers: repeat = 0.430 (~0.5) — destroying which-way info restores fresh Born statistics |
 | E3 orthog | second analyzer on orthogonal axis: repeat = 0.540 — conformed eigenstate, fresh Born on the new axis |
@@ -1695,8 +1698,8 @@ Verification matrix (`script/rellink/zeeman-coherent.mjs`):
 | arm | result |
 |---|---|
 | F1 mode-8 regression | <E^2>=3.00, recOn==2 200/200; same-axis 1.000, orthog 0.500, 60deg 0.750 — all at theta=0 with resid=0 |
-| F2 single-wing fringe | polarized input, theta=pi/2: y|bit0 sweeps **-1.000 -> 0 -> +1.000 -> 0** over phi = 0..1.5pi (=-cos phi, visibility V=1.00); y|bit1 the complement (+cos phi); unconditioned flat |
-| F3 transport phase | one extra clean c0 hop BEFORE the rotation inverts the conditioned fringe EXACTLY (y|bit0 -1.000 -> +1.000) — delta += pi from u6 = +-i acting directly on the |+-n0> computational branches |
+| F2 single-wing fringe | polarized input, theta=pi/2: y\|bit0 sweeps **-1.000 -> 0 -> +1.000 -> 0** over phi = 0..1.5pi (=-cos phi, visibility V=1.00); y\|bit1 the complement (+cos phi); unconditioned flat |
+| F3 transport phase | one extra clean c0 hop BEFORE the rotation inverts the conditioned fringe EXACTLY (y\|bit0 -1.000 -> +1.000) — delta += pi from u6 = +-i acting directly on the \|+-n0> computational branches |
 | F4 singlet two-wing cert | theta=0: E00^2+E08^2 = 0.000 (product records); theta=pi/2: 1.000 (conditioned states stay maximally entangled); single-wing marginal flat 0.000 at all phi (no-signaling cert) |
 | F5 bystander decoherence | a massless unbonded bystander crossing the record link BEFORE the rotation resolves it (recOn 2->0, 120/120 verified) and the conditioned readout sits flat 0.000 at phi=0 — where the intact fringe is at \|y\|=1.  The early consult collapses psi onto n0, and n0 perp n2 |
 
