@@ -53,6 +53,7 @@ Its successor-generation kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a
 *   **[Cartan's Cascade](/cascade-demo)** — watch it run: the live substrate in your browser.
 *   **[Dirac's Belt · Engine v3](/belt3-demo)** — the bravais3 kernel live: wave↔matter loop, Aharonov–Bohm quadrature, discrete `1/γ`.
 *   **[Moore26 Findings](/moore26-tour)** — the measured record, including the honest deviation audit.
+*   **[From Theory to Wind Tunnel](/interference/essays/part-1)** — the three-part essay: how the running lattice rewrote its own mathematics.
 *   **[Bravais3 Findings](/bravais3-findings)** — the Engine v3 record: 11 certs, Bell carrier, the unified 36-byte ledger.
 *   **[The Planck Field](/field)** — the theory: why a process-ontology substrate at all.
 *   **[The Program](/interference)** — the lab hub: instruments, roadmap, and how to reproduce every number.

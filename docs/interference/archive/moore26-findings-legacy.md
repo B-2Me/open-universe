@@ -5,7 +5,7 @@ title: Moore26 Findings — Campaign Archive
 > **CAMPAIGN ARCHIVE** — the concluded moore26 measurement arcs:
 > transport/pair-production foundations through the thermal-vacuum,
 > bath-equilibrium, forgetting-pool, and bunching programs. The live
-> record continues at [Moore26 Findings](/moore26-findings); the
+> record continues at [Moore26 Findings](/interference/archive/moore26-findings); the
 > second campaign (chirality & discrete symmetries → Bell/desc
 > corridors → EOS) is in
 > [Campaign Archive 2](/interference/archive/moore26-findings-chirality-bell).

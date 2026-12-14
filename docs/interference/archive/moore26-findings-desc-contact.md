@@ -9,7 +9,7 @@ title: Moore26 Findings — Widened Descriptors & Entanglement-Active Contact
 > force (singlet `dot = -12`, `3x` attraction, `184 nu` exported),
 > and `qDescDecoh` density-driven native decoherence (vacuum
 > no-op, singlet DFS, `|Psi-> -> |ud>` floor, full depolarization).
-> The live record continues at [Moore26 Findings](/moore26-findings);
+> The live record continues at [Moore26 Findings](/interference/archive/moore26-findings);
 > the third campaign (mass-spectrum → scattering → wave optics →
 > collisions → Coulomb → spin splitting) is in
 > [Campaign Archive 3](/interference/archive/moore26-findings-scattering-spin).

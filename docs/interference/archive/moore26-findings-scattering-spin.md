@@ -11,7 +11,7 @@ title: Moore26 Findings — Scattering, Fields & Spin Campaigns
 > Rutherford), the unified-dial audits, and the oddFrame
 > spin->energy coupling (hyperfine force + Delta->N+gamma defect,
 > 104/128 nu exported bit-exact). The live record continues at
-> [Moore26 Findings](/moore26-findings); the earlier arcs are in
+> [Moore26 Findings](/interference/archive/moore26-findings); the earlier arcs are in
 > [Campaign Archive 1](/interference/archive/moore26-findings-legacy)
 > and [Campaign Archive 2](/interference/archive/moore26-findings-chirality-bell).
 > Kept intact for provenance; the [Constants Catalog](/moore26-constants)

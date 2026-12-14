@@ -16,7 +16,9 @@ as the [technical findings sheet](/interference/archive/moore26-findings)
 in plain language. It walks all six measurement campaigns in order,
 then gives an honest accounting of where the substrate matches
 nature, where it doesn't, and what's next. Companion to
-[Substrate](moore26-substrate) (the formal abstract).*
+[Substrate](moore26-substrate) (the formal abstract). For the
+narrative version of this record, see the three-part essay
+[From Theory to Wind Tunnel](/interference/essays/part-1).*
 
 ## What this thing actually is
 

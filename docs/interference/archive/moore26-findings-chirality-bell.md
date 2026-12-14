@@ -9,7 +9,7 @@ title: Moore26 Findings — Chirality & Bell-Corridor Campaigns
 > the Bell/desc[32] corridor program (path-bell S = 2.8281, heralded
 > swap, eraser, fluxcasimir), the carrier-lifecycle work, and the
 > transport/spectral arcs around them. The live record continues at
-> [Moore26 Findings](/moore26-findings); the first campaign
+> [Moore26 Findings](/interference/archive/moore26-findings); the first campaign
 > (transport foundations → thermal/bunching) is in
 > [Campaign Archive 1](/interference/archive/moore26-findings-legacy).
 > Kept intact for provenance; the [Constants Catalog](/moore26-constants)
@@ -1800,7 +1800,7 @@ single-shot.
 ## fluxcav-modes — the exclusion curve exists: discrete cavity modes filter the interior
 
 Audit-driven redesign (three mechanical catches in v1: linear
-normal-blind qFieldReact -> <F>=0 under symmetric noise; RX=2
+normal-blind qFieldReact -> &lt;F>=0 under symmetric noise; RX=2
 drains 100% fluxV/tick = absorber not mirror; white noise +
 Neumann dead ends = equipartition). The selectivity lives in the
 cavity RESPONSE, not the boundary: a short box can't resonate at
@@ -1809,7 +1809,7 @@ long wavelengths no matter how leaky its walls.
 fluxcav-modes.mjs: ONE continuous 40-link committed wire
 (qVacPol=3, qFieldReact=0 — no drain), two LEAKY Dirichlet pins
 (flux,fluxV *= 0.7/tick) as the plates, white bath maintained at
-both far ends. Measure steady-state <fluxV^2> per link inside vs
+both far ends. Measure steady-state &lt;fluxV^2> per link inside vs
 outside vs (L, T0).
 
 | L \ T0 | 32 | 48 | 64 | 96 |
@@ -2056,7 +2056,7 @@ physically gone.
   interaction zone; neither openbox (even-sublattice flux only) nor
   the 8/tick phonon shed can clear them before the next trial.
   Minimal C fix: momentum-gated phonon decay — cells with all-zero
-  momentum AND winding<commitMin shed mass>>n (not fixed 8) so a
+  momentum AND winding&lt;commitMin shed mass>>n (not fixed 8) so a
   parked record dies in ~2^n ticks while flying carriers (p!=0)
   stay immune — plus desc[32] wipe when mass reaches 0.
 
@@ -2077,7 +2077,7 @@ The parked-record disposal gap above is now closed in moore26.c
   while the park arm keeps a sealed torus.
 * **qRestDecay (moore26_rest_decay_set, default 0=off)** —
   momentum-gated exponential decay for parked bare odd mass: cells
-  with all-zero momentum AND winding<commitMin shed
+  with all-zero momentum AND winding&lt;commitMin shed
   k=(mass>>n)?(mass>>n):1 per tick (the floor kills the
   integer-shift fossil: mass<2^n stalls at k=0 without it) into
   heat, draining to mass=0. Flying carriers are immune by
