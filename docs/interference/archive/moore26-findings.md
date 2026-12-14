@@ -95,7 +95,8 @@ null (`-0.82 +- 0.89`) once unsteered wrapped arrivals are excluded.
 satellite+central) split by a sharp `y = 9-11` null (`1.0`/bin,
 `y = 10` zero) — `70%` visibility (`0x2ff`: `44%`); the Andersen-Bohr
 central wall fills the null `3x` (`3 -> 9` clicks, both dials) and
-collapses visibility to `17%`. The matched empty-slit control
+collapses visibility to `17%` (`0x3ff`; `0x2ff` reads `-15%`). The
+matched empty-slit control
 (`--cl2`, gap1 closed with launch fixed — a slit the packet never
 enters) cuts survival `78-88% -> 52-53%`, drains the central ridge
 (`72% -> 29%` at `0x2ff`, `78% -> 42%` at `0x3ff`), and floods the
@@ -143,15 +144,17 @@ charge quanta. Harness: `script/cascade/maxwell.mjs` (5 arms);
 native smoke `test_m26max` (7-arm matrix).
 
 **Ledger sealing.** `inv() = H_EM + rem + W_QUANT·(heat + mass +
-packetNu + strainBank + ev44 + exports[0,1,2])` is bit-exact for
+packetNu + strainBank + ev44 + qKickSink + exports[0,1,2])` is
+bit-exact for
 200 ticks on all 7 native arms and both wasm openbox arms —
 `dI = 0`, `divB = 0`, `divE = 0`, including a moving carrier
 crossing the openbox shell. Sealing it required four real engine
 fixes: in-flight `nu = 0` packets count `nu||1` (matching the
 export booking); the odd-mass export's funded-wear toll is paid by
 `qExport[1]` when the destination stays empty; funded momentum
-kicks credit `ev44` (kinematics is a one-way sink — `|momentum|`
-itself is excluded from L); and `qExport[3]` (charge export) is
+kicks credit `qKickSink` (split off `ev44` in Stage 2 — kinematics
+is a one-way sink, `|momentum|` itself is excluded from L, and
+`ev44` stays a pure heat drain); and `qExport[3]` (charge export) is
 excluded from the energy invariant entirely — charge was never
 energy in the trimmed ledger. Charge terms (`|charge|`,
 `|chargeFlight|`) are likewise excluded: mints are funded by
@@ -361,7 +364,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 | **Weak symmetries & flavor** `[N]` | Maximal P & C violation, CP violation, CPT conservation, 3 families / CKM | Contact burn realizes exact P-odd, C-odd, T-even, CP-even, CPT-even; CPV lives in the mixing channel (`qParAsym`, mirror-exact `R+(a) = R-(256-a)`). **Gaps:** one real mixing dial — no 3 generations, no complex `delta_CP` phase, no flavor eigenstates | **Discrete symmetry table closed; flavor minimal** |
 | **Lorentz invariance & proper time** `[M]` | No preferred frame, continuous `gamma`, isotropic continuum to `~1e-18`, rigid boosts | Far-field wavefronts circularize (`aniso 1.39` at 6 cells -> `1.03` at 20+ cells), and `qPropTime` slows moving decay (`0.915` at `15%` hops). **Gaps:** global synchronous tick (preferred frame); `phase` runs `15-25x` *faster* under work (wrong sign); `qPropTime` is linear in hop fraction, not Lorentzian `gamma`; `c = 1` link/tick hard cap; moving lumps erode as density waves rather than rigidly translating | **Hard structural ceiling** |
 | **Stochasticity** `[N]` | Irreducible outcome randomness | `rand_site` deterministic SplitMix64 hash; `'t Hooft` shared-past leaks closed in-engine (`bell-internal-switch`: `I -> 0.00004`, `S <= 2.04`) and hash replay *attenuates* Bell (`1.603`, `-0.46`) rather than lifting it | **Falsification-clean (no loophole)** |
-| **Cross-sector unification** `[N]` | Single medium + single carrier family | 15-dial unified preset holds all Seam B fixtures (`plate`, `anchor`, `conveyor`, `path-bell S = 2.8281`) and cold `freecavity`. **Remaining seam:** under hot `vr = 64` + `qVacFlight=1`, drip-free packets ablate unpinned plates (`holes = 60/42/56`). The `flux/fluxV` vs. `packet[]` register split is narrowed by `qWaveGuide`: matched carrier speeds, wave-steered hops with `SPLIT = 0` exclusivity, resonant sub-threshold settlement off the ambient bath, and a `2^20`-resolution remainder bank — still two registers coupled by steering rather than one carrier | **Seam A/A'/B closed; dual-carrier split narrowed (coupled, not unified)** |
+| **Cross-sector unification** `[N]` | Single medium + single carrier family | 15-dial unified preset holds all Seam B fixtures (`plate`, `anchor`, `conveyor`, `path-bell S = 2.8281`) and cold `freecavity`. **Remaining seam:** under hot `vr = 64` + `qVacFlight=1`, drip-free packets ablate unpinned plates (`holes = 60/42/56`). The `flux/fluxV` vs. `packet[]` register split is narrowed by `qWaveGuide`: matched carrier speeds, wave-steered hops with `SPLIT = 0` exclusivity, resonant sub-threshold settlement off the ambient bath, and a `2^20`-resolution remainder bank — still two registers coupled by steering rather than one carrier. `qMaxwell`'s `0x40` steering couples packets to the true vector `S = E×B` (Stage-3 slit capture `94%` in `y∈[14,18]`), while `flux[0..2]` and `maxE`/`maxB` remain two uncoupled field layers — and winding is not an EM dielectric (prism null) | **Seam A/A'/B closed; dual-carrier split narrowed (coupled, not unified)** |
 
 ### The deeper shift in verdict
 
@@ -389,7 +392,14 @@ are simple dial fixes:
    (`sin²θ` pattern, polar null `0.075`), exact `divE`/`divB`,
    and a sealed `2^20` ledger — so transverse Maxwell
    polarization now exists alongside the still-uncoupled
-   `flux[0..2]` scalar layer. What remains open inside the wall:
+   `flux[0..2]` scalar layer. Stage 3 then reproduced
+   two-source interference *in the Poynting vector itself*:
+   `0x40` `S = E×B` steering captured `129/200` packets onto the
+   central maximum (`94%` in `y∈[14,18]`, tighter than the
+   post-slit scalar arm's `72%` ridge), with the single-dipole
+   control diffuse at `62%` loss — while the EM prism ran
+   bit-identical null (`bare` ≡ `wedge`): committed winding is
+   not an EM dielectric. What remains open inside the wall:
    only the moderate-coupling band (`|q| >= 8` at `push_sh <= 8`)
    still runs away — the self-force maps to the classical
    self-radius `r₀ ∝ q²/(m·2^push_sh)` and both `q = 8` and
@@ -423,13 +433,10 @@ moving-composite integrity at nuclear speeds (`v ~ 0.3-0.7c` —
 kicked R=3 wound ball sprays ~80 cells, single carrier sheds its
 skeleton by `t=15` unless `qSkeletonShift` full-hands-off); the
 `release=0` fusion defect photon (`n+p -> d+gamma` needs an intact
-moving target first); mobile-charge dynamics (`elec` landed —
-unscreened 1/r^2 + Newton-III + Rutherford verified; `qMaxwell`
-Stage 1 adds the curl-coupled sector with a bit-exact ledger;
-Stage-2 remediation traced the `|q| >= 8` selfwake runaway to the
-classical self-radius threshold `r₀ ∝ q²/(m·2^push_sh)` and closed
-it — `q = 8` bounded at `push_sh = 10`, `q = 16` bounded at
-`push_sh = 12`, two octaves of `q²` scaling);
+moving target first); an EM dielectric coupling for `qMaxwell`
+(committed winding is invisible to `maxE`/`maxB` — the prism ran
+`bare` ≡ `wedge` bit-identical, so a Snell-grade EM refractor
+needs polarizable charged matter, e.g. charged sheets);
 composite-scale bound-state retention under `qSpinCouple`/`qDescForce`
 (the spin force + exported-gamma splitting is verified — the 2-cell
 dimer just de-bonds at `t~16-24`); `desc[]` correlation algebra

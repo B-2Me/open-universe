@@ -9,7 +9,7 @@ title: Moore26 Findings — Widened Descriptors & Entanglement-Active Contact
 > force (singlet `dot = -12`, `3x` attraction, `184 nu` exported),
 > and `qDescDecoh` density-driven native decoherence (vacuum
 > no-op, singlet DFS, `|Psi-> -> |ud>` floor, full depolarization).
-> The live record continues at [Moore26 Findings](/interference/archive/moore26-findings);
+> The live record continues at [Moore26 Tour](/moore26-tour) and [Findings (technical)](/interference/archive/moore26-findings);
 > the third campaign (mass-spectrum → scattering → wave optics →
 > collisions → Coulomb → spin splitting) is in
 > [Campaign Archive 3](/interference/archive/moore26-findings-scattering-spin).
@@ -138,7 +138,7 @@ kicks/tick on `B` vs `1` on `A` from `CJ`):
 `Etot` bit-exact on every arm (`4336` / `4736` / `5536` incl.
 slab mass) — the evicted norm books to `ev87` only.
 
-**Four audit fixes folded in:** (1) `Src`/`Dst` separation —
+**Six audit fixes folded in:** (1) `Src`/`Dst` separation —
 in-place emission was read-after-write corrupting later terms
 (`dot -12 -> -9` drift bought a 5th shed tick -> `FA = 408`,
 `w = 18`); (2) `etag = 128+hash32(ni)` — `ni&0xFE|1` aliased

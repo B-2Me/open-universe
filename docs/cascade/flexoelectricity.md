@@ -5,7 +5,16 @@ description: The moore26 substrate's curvature-coupled charge response, measured
 
 # Induced Polarization in `moore26`
 
-*How a curved flux boundary couples a neutral kinetic probe to signed-charge displacement — and what the ensemble actually measured.*
+> **Superseded measurement.** This page records the pre-Meissner-lock
+> result. The post-lock audit retracted flexoelectric dipole induction
+> outright — the `charge += cq` transfers that would polarize are the
+> same transfers the Meissner lock froze — and the corrected 64³
+> `hexbuckle-ensemble` measured the *opposite* sign: curvature
+> **screening**, with dipoles suppressed `−18%` to `−36%` relative to
+> flat. See [moore26-findings-legacy](/interference/archive/moore26-findings-legacy)
+> for the sealed record.
+
+*How a curved flux boundary couples a neutral kinetic probe to signed-charge displacement — and what the ensemble actually measured (pre-Meissner-lock).*
 
 ## The question
 
@@ -54,12 +63,12 @@ This is, honestly, *more* interesting than a deterministic response would have b
 
 ## The one-line version
 
-`moore26` derives induced polarization as a mechanical side-effect of local transaction routing — a curved boundary roughly *doubles the rate* at which a neutral probe drives a signed-charge dipole, with no electromagnetic field anywhere in the substrate.
+`moore26` derives induced polarization as a mechanical side-effect of local transaction routing — a curved boundary roughly *doubles the rate* at which a neutral probe drives a signed-charge dipole, with no electromagnetic field anywhere in the pre-Campaign-3/6 substrate. **Note:** this conclusion was later retracted — post-Meissner-lock, the ensemble reads as curvature *screening* (`−18%` to `−36%`), and `qMaxwell` now provides a real `E`/`B` sector.
 
 ::: details 🔬 Reproduce
 
 ```bash
-node script/cascade/hexbuckle-ensemble.mjs --n=20 --ticks=100 --w=128
+node script/cascade/hexbuckle-ensemble.mjs --n=20 --ticks=100 --w=64
 # → results/cascade/hexbuckle-ensemble.{log,json}
 # single run: node script/cascade/moore26-harness.mjs --scen=hexbuckle --dip=16
 ```

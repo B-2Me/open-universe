@@ -18,8 +18,8 @@ When pure, infinitely scalable mathematics is projected onto a physical universe
 
 **The Planck Field Reconciliation:** Simulation theory is a modern resurgence of deterministic, block-universe thinking. It assumes a higher-level "server" is rendering our reality using algorithmic software. When grounded in physical thermodynamics, the math prohibits this:
 *   **The Hardware Limit:** Any computer, no matter how advanced, operates on algorithms (step-by-step syntactic rules). 
-*   **The Uncomputable Horizon:** As proven by mathematical incompleteness (Gödel, Turing, Chaitin), formal systems contain undecidable properties. A substrate built on thermodynamic actualization does not run a closed algorithmic loop, and if reality works the same way, it cannot be one either.
-*   **The Verdict:** On this reading, you cannot simulate non-algorithmic physics on algorithmic architecture. The Planck Field models nature as algorithmically irreducible: which, if the model holds, means we are plugged directly into a substrate no virtual machine could host.
+*   **The Irreducible Horizon:** A substrate built on thermodynamic actualization is algorithmic — a strict deterministic transition rule — but **computationally irreducible**: there is no algebraic shortcut to a future state faster than running the steps (Wolfram's irreducibility, not Gödel/Turing non-algorithmic uncomputability — the engines on this site are cellular automata and they run fine).
+*   **The Verdict:** A faithful simulation of the Planck Field would therefore require at least the full thermodynamic and causal resources of the universe itself — every shortcut is still a run of the thing. On this reading, we are plugged directly into a substrate that no virtual machine could host *cheaply*: the simulation is either the full computation or it is not the physics.
 
 ---
 

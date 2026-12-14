@@ -1,3 +1,7 @@
+---
+title: "Dirac's Zig-Zag — the Two-Halves Bridge"
+---
+
 # Dirac's Zig-Zag — the Two-Halves Bridge
 
 *Video transcript (YouTube qeOB9PU12Zk, Brian Greene lecture) — spin
@@ -17,6 +21,15 @@ genuine single-particle `C² ⊕ C²` bispinor already lives in the
 rel-link-14 gauged wave sector, and the zig-zag cert is real and
 buildable there. The prototype below has been run; numbers are
 measured.
+
+**Status update (`bravais3` v3.0.0):** the build this page
+described as the porting path has since shipped — the `8 × int16`
+A2 cubic Dirac kernel carries coherent zig-zag mixing natively,
+`localTime ∝ |⟨τ_x⟩ + i⟨τ_y⟩|` (proper time off coherent overlap,
+not the work odometer) lands exact discrete `1/γ = 0.9569`, and
+the sealed `W_QUANT = 2^20` wave↔matter↔gauge ledger holds
+residual zero. See [Bravais3 Findings](/bravais3-findings) and
+[Dirac's Belt](/belt3-demo).
 
 ## Post-mortem: the failed identification
 

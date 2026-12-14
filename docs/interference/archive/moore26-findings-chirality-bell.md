@@ -6,10 +6,10 @@ title: Moore26 Findings — Chirality & Bell-Corridor Campaigns
 > chirality/discrete-symmetry/domain-wall campaign (P & C violation,
 > earned-bath selection, qTransGate, Sakharov null, CPV), the
 > amplitude/Born/EPR program, clock & dilation probes, the EOS arc,
-> the Bell/desc[32] corridor program (path-bell S = 2.8281, heralded
+> the Bell/desc[32] corridor program (desc-bell S = 2.8281, heralded
 > swap, eraser, fluxcasimir), the carrier-lifecycle work, and the
 > transport/spectral arcs around them. The live record continues at
-> [Moore26 Findings](/interference/archive/moore26-findings); the first campaign
+> [Moore26 Tour](/moore26-tour) and [Findings (technical)](/interference/archive/moore26-findings); the first campaign
 > (transport foundations → thermal/bunching) is in
 > [Campaign Archive 1](/interference/archive/moore26-findings-legacy).
 > Kept intact for provenance; the [Constants Catalog](/moore26-constants)

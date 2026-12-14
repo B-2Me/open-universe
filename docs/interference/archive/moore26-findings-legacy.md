@@ -5,7 +5,7 @@ title: Moore26 Findings — Campaign Archive
 > **CAMPAIGN ARCHIVE** — the concluded moore26 measurement arcs:
 > transport/pair-production foundations through the thermal-vacuum,
 > bath-equilibrium, forgetting-pool, and bunching programs. The live
-> record continues at [Moore26 Findings](/interference/archive/moore26-findings); the
+> record continues at [Moore26 Tour](/moore26-tour) and [Findings (technical)](/interference/archive/moore26-findings); the
 > second campaign (chirality & discrete symmetries → Bell/desc
 > corridors → EOS) is in
 > [Campaign Archive 2](/interference/archive/moore26-findings-chirality-bell).
@@ -2354,6 +2354,7 @@ Fixture: wound composite (mass=500 + committed winding pair
 isotropic edge bath, qEvapShift=3 (mass tax on shed events).
 
 | rate | M trajectory | regime |
+|---|---|---|
 | 0  | 500 -> 89 asymptotic | extinction: de-excites to remnant |
 | 4  | fluctuating 870-1480 | marginal burn |
 | 16 | 500 -> 1890 plateau  | clean burn: feed-rate-dependent |

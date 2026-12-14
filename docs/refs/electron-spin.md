@@ -1,3 +1,7 @@
+---
+title: "Electron Spin — The Angular-Momentum Question"
+---
+
 # Electron Spin — The Angular-Momentum Question
 
 *Video transcript (YouTube B0JzlbPL7EE) — the measured route from
@@ -13,9 +17,9 @@ and the substrate has a candidate register for nearly every verdict.*
 |---|---|---|---|
 | Einstein–de Haas 1915 + Barnett | magnetizing a rod makes it rotate; AM conserved; moment per unit L is 2× the orbital ratio | no AM column exists because there is no separate AM observable: an internal flip IS a gauge operation — crossing a defected link PE-flips the frame AND toggles the link, booking `dE=(4−2vb)·E_VISON` into ke (inertial) or landing-site heat (ergodic — the "rod" absorbing recoil) | **measured** (`align-audit`): 12-flip batch, Δke=+384 / Δgauge_E=−384, resid=0 |
 | Stern–Gerlach 1922 | beam splits into exactly 2 lines — a two-valuedness, not a smear | `PAR(f)=f&1` splits the 96-state frame into two sheets; walker species g/u (gerade/ungerade); the demon's species-gated cut at x=7.5 is a working S–G analog — admits g, refuses u | by construction; turnstile scenario demonstrates it live |
-| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | species-gap channel added (`GAUGE_MODE=2`, `MU`): g/u crossing energy splits by ±MU — a two-level Zeeman term with a sixth `internal` ledger column; refusal at ke<MU is the energetic S–G force | **measured** (`zeeman`) — channel works, coupling still inserted (parameter, not derived); g-ratio needs the holonomy-direction coupling |
+| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | species-gap channel added (`GAUGE_MODE=2`, `MU`): g/u crossing energy splits by ±MU — a two-level Zeeman term with a sixth `internal` ledger column; refusal at ke<MU is the energetic S–G force | **measured** (`zeeman` + `zeeman-sg` + `zeeman-derived` + `zeeman-measure`) — σ·B coupling now *derived*: unique Z2-symmetric form `|4 − 2vb|` with scale `|dE|` read off the field |
 | Thomas precession ½ | geometric phase: orbiting the nucleus retro-precesses the spin at half the field rate | wing hops conjugate the joint state by `u6(g_c)` — gauge transport on a curved path accumulates holonomy | **measured** (`precession`): π spinor rotation per hop, rep-exact to 3e-7 |
-| Rauch–Werner 1975–78 | spinor period is 4π: counts repeat at 716.8°±3.8, not 360° | the frame group IS a double cover — O_h^D = 2O × C2; a spatial 2π lifts to a non-identity element, only 4π closes | structural; the −1 sheet-flip itself unmeasured (proposed experiment below) |
+| Rauch–Werner 1975–78 | spinor period is 4π: counts repeat at 716.8°±3.8, not 360° | the frame group IS a double cover — O_h^D = 2O × C2; a spatial 2π lifts to a non-identity element, only 4π closes | **measured** (`holonomy`, below): one vison lap flips the sheet (`F_end == F_clean·PE`), two restore it |
 
 ## The lift that the algebra demands
 
@@ -61,9 +65,12 @@ integral.
    `GAUGE_MODE=2` adds the species gap MU — a two-level Zeeman term
    where g/u crossing energies split by ±MU, refusal at ke<MU is the
    energetic S–G force, and a sixth `internal` ledger column keeps
-   the books honest. What remains unearned: the coupling is inserted
-   as a parameter, not derived from the transport law — a true g
-   ratio still needs the plaquette-holonomy direction coupling.
+   the books honest. And the remaining gap closed too: `zeeman-sg`
+   built the plaquette-holonomy coupling (`σ·B` on the bond's own
+   axis), `zeeman-derived` read the splitting scale `|dE|` off the
+   field rather than the parameter, and `zeeman-measure` confirmed
+   the unique Z2-symmetric form `|4 − 2vb|` — the coupling is now
+   derived, not inserted.
 
 ## Substrate mappings (bravais + moore26)
 

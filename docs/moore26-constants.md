@@ -822,7 +822,7 @@ swarm economics is a separate, MORE dissipative nu regime.
 | selfwake runaway (fixed harness, `push_sh=4`) | `q=8: pmax=326`, `q=16: pmax=1940` — vs Stage-1 `258/852` | same | maxwell --arm=selfwake |
 | 1-pt push stencil (dial `0x100`) | never stabilizes: `push=4` → `1172/4510`, `push=10` → `180/374` — 19-pt dilution is load-bearing | `--stencil=0` | maxwell --arm=selfwake |
 | 3 Yee substeps (dial `0x200`) | bit-identical pmax to 2-substep — residual is not superluminal-hop Cherenkov (`c_EM=1.5>√2`) | `--sub3` | maxwell --arm=selfwake |
-| coulomb `E_y·r²` (clean) | `3600, 3744, 4032, 4300, 6696, 4214` at `r=4..14` — flat ±8% (r=12 sponge standing-mode); earlier ±40% wobble was harness artifact | dressed ±256 source, relax=120, `vac_rate=0`, per-radius boot | maxwell --arm=coulomb |
+| coulomb `E_y·r²` (clean, nominal `r`) | `3600, 3744, 4032, 4300, 6696, 4214` at `r=4..14` — flat ±8% (r=12 sponge standing-mode); earlier ±40% wobble was harness artifact. **Uncorrected nominal-`r` readout — superseded by the `r_eff` row below** | dressed ±256 source, relax=120, `vac_rate=0`, per-radius boot | maxwell --arm=coulomb |
 | coulomb Gauss coefficient | `E_y·r_eff² ≈ 5096–5203` at `r_eff=7..11` — the exact continuum `Q/(4π) = 256·256/4π = 5215` to ~2% (0.2% at `r_eff=11`), from local integer curls + a 1D Dirac string with no Poisson solver | parity bump shifts probes `r→r+1`; `r_eff=p[1]-src[1]` (was mis-multiplied by `r²` in Stage-2 report) | maxwell --arm=coulomb |
 | coulomb directionality (clean) | `6/6` at `+q`, `5/6` at `−q` (r=4 attracted probe falls through source — physical, not sign error) | grid-wide signed `p_y` (momentum follows moved mass) | maxwell --arm=coulomb |
 | poynting packet steering | `ev88=13` steers, lateral drift `17→6` cells vs unsteered ballistic `(17,17,0)` | `qWaveGuide=0xff` + `qMaxwell 0x40` vector `S=E×B`, `nu=64` ch6 packet in equatorial wavetrain, `vac_flight` | maxwell --arm=poynting |
@@ -833,7 +833,7 @@ swarm economics is a separate, MORE dissipative nu regime.
 |---|---|---|---|
 | EM `S_x` fringe map (2-src) | `S_x` maxima at det plane `y ≈ 16` (central `~1.1e3`), `~8.5`, `~23.5`; minima `~0` at `y = 12, 20, 28` — genuine two-source interference in the Poynting flux itself | two `J_add` z-dipoles at `{12,12,16}`/`{12,20,16}`, `T0=4` (λ=4), period-averaged cell-centered `E×B` at `x=23,z=16` | wave-guide.mjs field probe |
 | EM fringe spacing | `Δy ≈ 7.5` cells vs continuum `λL/d = 4·11/8 = 5.5` | same | same |
-| EM 2-src steered landing | `129/200` clicks, **unimodal at `y=16`** (central `S` max — 80% within ±2 cells, peak bin 35, σ≈1.5) | `qWaveGuide=0x2ff` + `qMaxwell 0x10|0x40`, `--srcgaps=1 --lx=14` | wave-guide --arm=slits --em=1 --srcgaps=1 --lx=14 |
+| EM 2-src steered landing | `129/200` clicks, **unimodal at `y=16`** (central `S` max — 94% within ±2 cells `y∈[14,18]`, 73% within ±1, peak bin 35, σ≈1.5) | `qWaveGuide=0x2ff` + `qMaxwell 0x10|0x40`, `--srcgaps=1 --lx=14` | wave-guide --arm=slits --em=1 --srcgaps=1 --lx=14 |
 | EM 1-src steered landing | `76/200` clicks, broad diffuse `y∈[7,23]` — radial `S` antiguides, no focus (proves 2-src capture is interference, not source attraction) | `--cl2=1` | same --cl2=1 |
 | EM unsteered control | `194/200` clicks all at `y=24` ballistic | dial `0xa00` | same --dials=a00 |
 | scalar slit steered (same session) | `103/200` clicks, broad noisy multi-modal `y∈[0,20]` | `--em=0`, standard slit barrier arm | wave-guide --arm=slits |

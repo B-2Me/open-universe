@@ -8,7 +8,7 @@ audio: /audio/methodology.mp3
 
 # Methodology & Reproducibility
 
-> **Program History.** This documents the earlier single-spin prototype engines (`planck.c` / `planck3.c`): still the correct spec for reproducing the Hopfion Zoo and Hopf's Loom milestones. The active engine is `src/moore26.c` — see [moore26 Findings](/moore26-tour); the `meso3i` era is archived in the [Friction Substrate monograph](/interference/archive/meso-monograph) and the [Multi-Channel Bridge](/interference/archive/meso-bridge)
+> **Program History.** This documents the earlier single-spin prototype engines (`planck.c` / `planck3.c`): still the correct spec for reproducing the Hopfion Zoo and Hopf's Loom milestones. The active engine is `src/moore26.c` — see [moore26 Findings](/moore26-tour); the `meso3i` era is archived in the [Friction Substrate monograph](/interference/archive/meso-monograph) and the [Multi-Channel Bridge](/interference/archive/meso-bridge).
 
 This document specifies the formal mathematical architecture, state-space invariants, causal thermodynamic laws, and deterministic reproduction protocols for the **Langevin's Wake** (`planck.c`) and **Hopf's Loom** (`planck3.c`) discrete lattice engines.
 
@@ -166,8 +166,8 @@ node script/collide.mjs --config=config/collide-matrix.json
 ```
 
 ### 4. Binary Telemetry Formats (`ZOO3` and `P3ST`)
-* **`ZOO3` Sparse Specimen Format (`/public/hopfion/*.bin`):**
+* **`ZOO3` Sparse Specimen Format (`docs/public/hopfion/*.bin`, served as `/hopfion/*.bin`):**
   * **Header (20 bytes):** `0x5a4f4f33` (`"ZOO3"` big-endian magic, 4B) + `w` (`u32` LE, 4B) + `h` (`u32` LE, 4B) + `d` (`u32` LE, 4B) + `n` (`u32` LE active cells, 4B).
   * **Records ($n \times 7$ bytes):** `[x: u8, y: u8, z: u8, quanta: u8, spin: u8, tension: u8, painted: u8]`.
-* **`P3ST` Full Lattice Snapshot (`/public/loom/hopfion.p3st`):**
+* **`P3ST` Full Lattice Snapshot (`docs/public/loom/hopfion.p3st`, served as `/loom/hopfion.p3st`):**
   * **Header (16 bytes)** followed by $W \times H \times D \times 6\text{ bytes}$ of raw `Node3` records.

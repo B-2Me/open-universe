@@ -16,7 +16,7 @@ The deviation audit in [Moore26 Findings](/moore26-tour) is the honest scorecard
 
 ## Step 1: Charge range — a field, not a jam *(conducted channel built)*
 
-Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law. **Update (moore26):** conducted charge transport now exists — `qChargeKick`/`qChargeRange`/`qChargeFlow` drive a conducted Coulomb with Kirchhoff-exact circuits, Ohm's law, diodes, and Faraday induction (charge-circuit.mjs, paper1 §4.1–4.2). A vacuum-radiated `1/r²` field remains open; the conduction channel closed. **Update (Campaign 3):** free-space Coulomb landed via `elec` — unscreened `1/r²` static law + Newton-III + Rutherford deflection verified; the retarded-Jacobi self-wake still runs away on any moving charge (the open piece is dynamics, not the law).
+Today the charge law fires under offer congestion — a `cap` gate, a traffic jam. Nature's Coulomb acts at distance. The open question: can a standing virtual layer — persistent unconfirmed offers or phase bias radiated into the vacuum halo — project a gradient that steers traffic before it arrives? **Update:** the vacuum census bounds this hard — the undriven vacuum is perfectly inert (0 fluctuations) and bare mass emits nothing, so there is no ambient field to project. The only mediated "field" measured is the driven sidescatter halo (~42% of lane flux, phase-preserving, ~1–2 cells wide) — a force channel, not a Coulomb. The question narrows to whether halo-mediated coupling between adjacent lanes can be shaped into a gradient law. **Update (moore26):** conducted charge transport now exists — `qChargeKick`/`qChargeRange`/`qChargeFlow` drive a conducted Coulomb with Kirchhoff-exact circuits, Ohm's law, diodes, and Faraday induction (charge-circuit.mjs, paper1 §4.1–4.2). A vacuum-radiated `1/r²` field remains open; the conduction channel closed. **Update (Campaign 3):** free-space Coulomb landed via `elec` — unscreened `1/r²` static law + Newton-III + Rutherford deflection verified; the retarded-Jacobi self-wake still runs away on any moving charge (the open piece is dynamics, not the law). **Update (Campaign 6):** the `qMaxwell` curl-coupled lattice closed the law side properly — `E·r_eff² ≈ Q/(4π)` to `0.2%` from pure local integer curls — and closed the moving-charge self-wake as the classical self-radius `r₀ ∝ q²/(m·2^push_sh)`, bounded across two octaves (`q = 8` at `push_sh = 10`, `q = 16` at `push_sh = 12`).
 
 ## Step 1b: Interference — phase arbitration *(measured — authored law)*
 
@@ -167,6 +167,9 @@ streamline non-crossing, no packet-sector elastic `dσ/dΩ`,
 a required non-empty ambient bath floor, and still two
 registers. Archived:
 [moore26-findings](/interference/archive/moore26-findings).
+
+## Step 11: Staggered Maxwell lattice — *(closed in Campaign 6)*
+
 **Wall 2 — `qMaxwell` Stage 1 is landed:** a staggered
 curl-coupled `E`/`B` Yee lattice (2 pre-shifted sub-steps/tick,
 ohmic sponge on openbox, J hooked on every charge-write path,
@@ -174,7 +177,7 @@ Dirac-stringed mints) reproduces the signed static `1/r²`
 Coulomb *and* transverse dipole radiation (`sin²θ` pattern,
 polar null `0.075`, `Ez²/E² = 0.70`) under a bit-exact
 `divE`/`divB`/`dI` ledger for 200 ticks (`script/cascade/
-maxwell.mjs`, `test_m26max`). **Stage 2** then remediating
+maxwell.mjs`, `test_m26max`). **Stage 2** then remediated
 the moving-charge self-wake: a mis-credited kick counter
 (`qKickSink`, `ev44` restored to pure heat drain — Campaign 5
 re-verified `resid == 0`), a stale-site push that read the
@@ -194,9 +197,17 @@ packet steering (`ev88 = 13`, lateral drift `17 → 6`).
 interference pattern *in the Poynting flux itself* (`S_x`
 maxima/minima at the det plane, `S_y` converging on maxima),
 and steered packets land in a tight unimodal cluster on the
-central maximum (`129/200` clicks, `σ ≈ 1.5` cells) versus the
-scalar arm's broad multi-modal scatter — with the single-dipole
-control (diffuse, 62% loss) proving the capture is
+central maximum (`129/200` clicks, `94%` in `y∈[14,18]`,
+`73%` within ±1 of `y=16`, `σ ≈ 1.5` cells) — measurably
+tighter than the apples-to-apples post-slit *scalar* baseline
+(`72%` of clicks in the central ridge at `0x2ff`, `slits-gap`
+`--lx=12 --delay=6`). The steering-rate sweep is the corrected
+dial attribution (`b0ee35f`): bit-9 bath top-up covers the
+paving toll on unworn wall channels, so `0x27f / 0x2bf / 0x2ff`
+gives `31 / 38 / 39` of 60 clicks tightening onto `y=16` —
+the earlier `0x7f/bf/ff` 100%-loss sweep was starved arrivals,
+not vortex wandering. The single-dipole
+control (diffuse, 62% loss) proves the capture is
 interference, not source attraction (`wave-guide.mjs --em=1
 --srcgaps=1`). EM prism is a documented null — winding is not
 an EM dielectric (`bare` ≡ `wedge` bit-identical), so the

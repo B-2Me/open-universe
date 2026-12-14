@@ -445,9 +445,14 @@ with the same million-fold exact energy book as everything else.
   single-source control proves it's interference: one dipole
   alone only pushes quanta *away* from its axis (62% lost,
   diffuse landings) — it takes the second source's interference
-  to *capture*. Compared to the scalar arm's broad noisy
-  scatter, vector-Poynting steering focuses tighter — `E×B`
-  gradients are sharper and keep one sign per half-wave. One
+  to *capture*. Against the apples-to-apples post-slit *scalar*
+  baseline (`slits-gap --lx=12 --delay=6`: `72%` of clicks in
+  the central ridge), the `E×B` arm is measurably tighter —
+  `94%` of clicks inside `y∈[14,18]`, `73%` within one cell of
+  center. The steering-rate sweep (`0x27f / 0x2bf / 0x2ff` →
+  `31 / 38 / 39` of 60 clicks converging on `y=16`) confirms a
+  smooth focusing curve — the earlier all-lost run was starved
+  paving-toll arrivals, not a steering failure. One
   honest null: an electromagnetic prism can't run yet — the
   winding wedge that refracts the scalar wave is invisible to
   `E`/`B` (bit-identical trajectories with and without it), so
@@ -529,8 +534,8 @@ experiment program exists to find out which.
   Planck-shaped law yet); the *static* `1/r²` Coulomb law is
   verified (`elec` — unscreened, Newton-III, sign-separated
   Rutherford deflection; `qMaxwell` reproduces it on the curl
-  lattice at the exact continuum coefficient — `E·r² ≈ Q/4π`
-  within ~2%) and the dynamical half is mostly closed — the
+  lattice at the exact continuum coefficient — `E·r_eff² ≈ Q/4π`
+  within ~2%) and the dynamical half is closed — the
   self-acceleration maps to the classical self-radius
   `r₀ ∝ q²/(m·2^push)` — `q ≤ 8` bounded at `push_sh = 10` and
   `q = 16` bounded at `push_sh = 12`, closing the self-force
