@@ -158,7 +158,7 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
 * **The Point of Divergence (Where We Disagree):**  
   Standard QFT treats this non-linearity as a perturbative quantum correction: calculating virtual electron-positron loop Feynman diagrams in a continuous mathematical vacuum. This obscures the physical mechanism behind infinite mathematical integrals that require artificial renormalization to cancel.
 * **The Planck Field Realization:**  
-  Vacuum non-linearity is a native hardware threshold. On our discrete lattice, each node has a finite routing bandwidth (`FLOW_CAP = 160`, `DEADLOCK = 200`). At low densities (dilute beams), quanta traverse shared regions without cross-talk. The corpuscular analog of linear superposition (`beamcross.mjs`: dilute glancing streams cross without interaction). But when two packets co-arrive at the exact same cell at the exact same tick, local capacity saturates: glancing streams vector-sum and steer, while head-on collisions cancel spatial momentum ($v=1 \to v=0$) and condense into bound stationary rest mass — the `moore26` collide matrix (`qFusionWall = 256`) resolves the outcome space: fusion, Pauli jam, or `83%` annihilation, with `release = 0`.
+  Vacuum non-linearity is a native hardware threshold. On our discrete lattice, each node has a finite routing bandwidth (`FLOW_CAP = 160`, `DEADLOCK = 200`). At low densities (dilute beams), quanta traverse shared regions without cross-talk. The corpuscular analog of linear superposition (`beamcross.mjs`: dilute glancing streams cross without interaction). But when two packets co-arrive at the exact same cell at the exact same tick, the precipitation gate resolves the outcome: opposing arrivals with `nua+nub ≥ qFusionWall = 256` fuse into a mass + signed-charge pair ($\gamma + \gamma \to +q/−q$), and below threshold the offer/decline negotiation arbitrates occupancy. The matter-sector counterpart is the `~0.9c` composite `collide` matrix (`qParCore` contact exclusion): fusion, Pauli jam, or `83%` annihilation, with `release = 0`.
 
 ---
 
@@ -187,9 +187,9 @@ $10^{137}$ operations exceeds the thermodynamic information capacity of the obse
 ### The Wind Tunnel Analogy
 Aeronautical engineers do not model every atmospheric molecule to design an aircraft; they place a sub-scale model inside a **wind tunnel** to discover the constitutive fluid laws, boundary drag coefficients, and Reynolds number transitions.
 
-The `moore26.c` engine (0.1 fm/node, 26-neighbor Moore stencil — six closed measurement campaigns) and `bravais3 v3.0.0` (fixed-point `8 × int16` complex bispinors on True-FCC) are our **discrete wind tunnels**:
-* We simulate arenas of $400,000$ to $16,000,000$ discrete nodes at the Planck scale.
-* We do not simulate human biology; we isolate the **fundamental S-matrix**: how discrete packets scatter, how breathers nucleate, why deadlock walls act as mirrors, and how exclusion rules emerge without continuous mathematics.
+The `moore26.c` engine (0.1 fm/node, 26-neighbor Moore stencil — six closed measurement campaigns) and `bravais3 v3.0.0` (fixed-point `8 × int16` complex bispinors on the bipartite simple-cubic face-hop stencil) are our **discrete wind tunnels**:
+* We simulate arenas of $32^3$–$64^3$ nodes at 0.1 fm/node (`moore26`) and $16^3$–$32^3` sealed-ledger cells (`bravais3`).
+* We do not simulate human biology; we isolate the **fundamental S-matrix**: how discrete packets scatter, how bound composites nucleate and shear, why parity walls act as species-selective membranes, and how exclusion rules emerge without continuous mathematics.
 * `planck3.c` — the first-generation tunnel — proved the exact boundary of its universality class: single-spin winner-take-all dynamics enforce a binary velocity spectrum ($v \in \{0, 1\}$). `meso3i.c` carried the second generation (integer-conserving, multi-channel lattice gas); `moore26` and `bravais3` are the third, two full engine generations past where this section originally stood.
 
 ---

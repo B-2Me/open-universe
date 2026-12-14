@@ -98,7 +98,7 @@ per two laps) — the 4π shield, asserted at init.</p>
   <tr><td><code>psi[8]</code></td><td>i16</td><td>A2 chiral bispinor <code>[L0 L1 R0 R1] × [re,im]</code>, fixed point S = 16384 — the wave sector (16 B)</td></tr>
   <tr><td><code>mass</code></td><td>i32</td><td>parked integer matter</td></tr>
   <tr><td><code>heat</code></td><td>i32</td><td>thermodynamic heat bath — the demon's fuel register</td></tr>
-  <tr><td><code>localTime</code></td><td>u32</td><td>proper-time accumulator = <code>|⟨t_x⟩+i⟨t_y⟩|</code>, the exact discrete <code>1/γ</code> density — float-free</td></tr>
+  <tr><td><code>localTime</code></td><td>u32</td><td>proper-time accumulator = <code>|⟨τ_x⟩+i⟨τ_y⟩|</code> (Pauli chiral-mixing matrices), the exact discrete <code>1/γ</code> density — float-free</td></tr>
   <tr><td><code>head</code></td><td>i32</td><td>occupant walker list head (−1 empty)</td></tr>
   <tr><td><code>defect</code></td><td>u8</td><td>bits 0..2 = Z₂ gauge on the +x,+y,+z <em>outbound</em> links — one canonical bit per link, desync impossible by construction</td></tr>
   <tr><td><code>wall</code></td><td>u8</td><td>0 none · 1 parity-U wall · 2 seal</td></tr>
@@ -146,10 +146,11 @@ into the <code>WHEAT</code> wave-heat partition, so the wave sector keeps its ow
   <code>v = √(ke·(ke+2E₀))/E</code> accumulated in 16.16 fixed point, or picks a random
   non-backtracking channel. En route the new frame is right-multiplied by the channel's
   GAUGE6 element, the canonical link defect applies its ±1 sign, and the x-seam
-  <strong>cuts</strong> run the parity demon: a gate that refuses <code>g→u</code> only while
-  the hot side can pay the refusal cost from its own heat — the Carnot gradient is the fuel.
-  Refusal-funding failure makes the gate <em>fail open</em>. Denied hops thermalize the
-  walker's ke into the site. <code>EXCH_MODE</code> mints pairs on unbound contact;
+  <strong>cuts</strong> run the parity demon: a gate that admits <code>g→u</code> freely but
+  refuses <code>u→g</code> only while the hot side can pay the refusal cost from its own
+  heat — the Carnot gradient is the fuel. Refusal-funding failure makes the gate
+  <em>fail open</em>. Denied hops thermalize the walker's ke into the site.
+  <code>EXCH_MODE</code> mints pairs on unbound contact;
   <code>SWAP_MODE</code> runs the heralded swap on two bonded pairs.</p>
 </div></div>
 
@@ -162,7 +163,7 @@ into the <code>WHEAT</code> wave-heat partition, so the wave sector keeps its ow
   are add/sub + one trunc-to-0 halving, the z step is a pure select; all intermediates fit
   int32, zero multiplies. Dropped wave energy books into <code>WHEAT</code>
   (<code>dE ≥ 0</code> contractive; <code>dE&lt;0</code> counts as a mint event).
-  <code>lt_accum()</code> then banks <code>isqrt(⟨t_x⟩²+⟨t_y⟩²)</code> into
+  <code>lt_accum()</code> then banks <code>isqrt(⟨τ_x⟩²+⟨τ_y⟩²)</code> into
   <code>localTime</code> — coherent Dirac zig-zag overlap <em>is</em> the proper-time density.</p>
 </div></div>
 
@@ -224,8 +225,8 @@ not laws.</p>
   <tr><td>vison energy</td><td>E_VISON = 8</td><td>plaquette backreaction unit</td></tr>
   <tr><td>speed ceiling</td><td>v = √(ke(ke+2E₀))/E ≤ 1 hop/tick</td><td>relativistic dispersion, 16.16 fixed point</td></tr>
   <tr><td>plaquette holonomy</td><td>−e per lap, +e per two laps</td><td>init-asserted — the 4π / 720° shield</td></tr>
-  <tr><td>proper time</td><td>localTime ∝ |⟨t_x⟩+i⟨t_y⟩| = |coh|</td><td>exact discrete 1/γ — coherent zig-zag overlap, not a clock register</td></tr>
-  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>E_wave + WHEAT + mass·8 + heat + drained + ke + vison_E + bond_E sealed (cert 11)</td></tr>
+  <tr><td>proper time</td><td>localTime ∝ |⟨τ_x⟩+i⟨τ_y⟩| = |coh|</td><td>exact discrete 1/γ — coherent zig-zag overlap, not a clock register</td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>E_wave + WHEAT + W_QUANT·(8·mass + heat + drained + ke + vison_E + bond_E) sealed (cert 11) — wave columns in wave units, thermo columns scaled by 2²⁰</td></tr>
 </table>
 
 <footer>

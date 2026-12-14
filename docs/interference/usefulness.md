@@ -86,7 +86,7 @@ In solid-state physics, chiral magnets, frustrated ferromagnets, superfluids, an
 
 ### 4. Auditing Cosmological & Quantum Foundations
 Every anomaly currently patched by an invisible entity in standard physics can be formulated as a finite-bandwidth stress test in a Causal Thermodynamic simulation:
-* **Propagation Redshift:** Measuring cumulative hop-friction exhaust across multi-million-tick corridor transits without phase scrambling.
+* **Propagation Redshift:** Measuring cumulative hop-friction exhaust across multi-million-tick corridor transits without phase scrambling (see §1 caveat — tired-light cadence-stretching is falsified; this probes medium stopping power, not cosmic redshift).
 * **Detector Localization (Collapse):** Measuring the minimum relational stiffness required for a boundary wall to force an incoming wavepacket to resolve into a localized deadlock.
 
 ---

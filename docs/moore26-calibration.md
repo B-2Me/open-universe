@@ -197,7 +197,7 @@ charge magnitude* (linearly, not q² as in nature). Setting
 charge" calibration point *if* the substrate's charge sector ever
 maps to electromagnetism. **Update (Campaigns 3 & 6):** the force
 law now exists at both registers — `elec` verified a static `1/r²`
-conducted law, and `qMaxwell` closed the continuum version:
+free-space law, and `qMaxwell` closed the continuum version:
 `E_y·r_eff² ≈ Q/(4π) = 5215` (`0.2%` at `r_eff = 11`) with a closed
 two-octave self-radius threshold (`q = 8` at `push_sh = 10`,
 `q = 16` at `push_sh = 12`). `α_sub` is load-bearing against a real

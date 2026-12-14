@@ -41,7 +41,7 @@ needs curve/systematics; **open** = not yet attempted.
 | elastic σ / dσ/dΩ | scattering at fixed E | probe survives, deflected — channel-resolved | **done — folded into the detector-fixed dσ/dΩ row below** (elastic σ ≡ 0; capture/arming carries the cross-section) |
 | absorption σ_abs | transmission loss | probe deposits into structure (resonant whole-capture) | **done** once: nu=34 → 100% capture |
 | inelastic/fragmentation σ | shower products, missing energy | above-gap shattering → soft shower | **done** once: nu=150 → ~119×nu≈5 |
-| excitation function σ(E) | beam-energy sweep, resonances | σ(nu) sweep → absorption peak at nu=line | **done**: `spectro-xsec.mjs` closed the b=0 nu-scan — resonance curve resolved |
+| excitation function σ(E) | beam-energy sweep, resonances | σ(nu) sweep → absorption peak at nu=line | **done (sharp delta falsified)**: `spectro-xsec.mjs` — no delta-absorption lines: ground state arrests at `tv ≤ 512` with a broad geometric shoulder + energy-dependent capture tail at `ν = 80`; excited state shows no `P_int` peak at `ν = 50`, only grazing `b = 1.41` band-broadened stimulated clones at `geo_gap ± 8` |
 | threshold behavior | σ onset vs E | capture vs shatter vs transmit boundary in nu | partial — qualitative only |
 | multiplicity ⟨n⟩ vs E | shower counting | emitted-shower quanta per absorbed probe | partial — one point (150→119) |
 | fusion/merge σ | compound-nucleus formation | two bound objects at overlapping wells → merger | **done (contact menu + relativistic matrix)**: `chiral-collide.mjs` mapped the six-state two-body contact table — fuse, annihilate, co-move, standoff, ghost, bound-composite; Campaign 3 added the `~0.9c` two-composite `collide` matrix — fusion vs Pauli jam vs `83%` annihilation, `release = 0` |
@@ -52,7 +52,7 @@ needs curve/systematics; **open** = not yet attempted.
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
 | nuclear attenuation length | beam dump depth | beam survival vs penetration depth | **done**: capture disk + density-tax profiles |
-| stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | **done (Bethe-Bloch inversion, lone-quantum)**: -1.000 nu/link paving toll on virgin lanes, 0.000 on worn lanes (w>=qWornGate), mass contributes exactly zero TO THE nu-LOSS CHANNEL at any v — swarms DO attenuate in mass via the count channel: v=64 → −2.0..−2.5 quanta/link unpaved (opacity tax (v·live)>>8 truncates to 0 only at v=1). **Update:** post-`qVacFlight = 1` the flight leg closes exactly — the paving toll stands as the measured per-link loss channel |
+| stopping power dE/dx | energy loss per length | packet nu decrement per hop through structure | **done (Bethe-Bloch inversion, lone-quantum)**: -1.000 nu/link paving toll on virgin lanes, 0.000 on worn lanes (w>=qWornGate), mass contributes exactly zero TO THE nu-LOSS CHANNEL at any v — swarms DO attenuate in mass via the count channel: v=64 → −2.0..−2.5 quanta/link unpaved (opacity tax (v·live)>>8 truncates to 0 only at v=1). **Update:** `qVacFlight = 1` restores right-side-up Bethe–Bloch — bare vacuum is now lossless (`0.000 nu/link`, `drip = 0`) and the `−1.000 nu/link` paving toll applies only in occupied media (`mass > 0` or `heat > 0`) |
 | refraction/lensing | phase shifts | qLens deflection vs b | **done** post-fix: 273 bends, sign-correct. **Update (Campaign 5):** `qVacWave`/`qWaveGuide` measured genuine Snell refraction on the wave register — `qLens` was the packet-sector precursor |
 | Cherenkov/wake | radiation at superluminal passage | packet faster than local v_g? | **done (measured on medium)**: packet front on bare vacuum/carved lanes = exactly 1 edge-hop/tick (v_g=1 is the causal cone) — BUT `strain-cherenkov` measured a real Mach cone on a `qVacPol` sheet (~30° vs arcsin(0.43)=25.5° at c=0.43), and `qPhaseSync` carries a ~5–6c Jacobi phase wire (`bell-suiteA`). The effective speed bound is medium-dependent, not universal |
 
@@ -70,13 +70,13 @@ needs curve/systematics; **open** = not yet attempted.
 | species/chirality selection | parity asymmetry in products | lane parity census + product bondPar census | **done (resolved + P-symmetric)**: drift was the untagged-scar production bug (see findings); deeper census: corr(dir×bondPar)=±1.000 exactly across 150 productions mirroring parent ordering — production replays chirality, zero lattice-handedness (bondpar-census.mjs) |
 | flux quantum content | vortex/flux-tube carries fixed quantum (h/2e, σ/length) | committed-lane depth distribution | **done (measured)**: native lanes quantize EXISTENCE not content — depth is an unpinned tally (peaks = seed-dependent unwind staircase). Authored fix measured: qBathEq bath exchange converges lanes to w̄=heat>>shift — seed-independent, bath-dependent, 1:1 conserved (batheq-test). κ is now available as an AUTHORED dial, not an emergent constant |
 
-## F. Coupled-carrier & electrodynamic observables (Campaigns 5–6)
+## F. Coupled-carrier & electrodynamic observables (Campaigns 4–6)
 
 | nature observable | nature's method | substrate analog | status |
 |---|---|---|---|
 | wave–particle duality (interferes AND clicks) | double-slit + photon counting | coupled packet ↔ `fluxV` carriers | **done**: `qWaveGuide` speed-matched both carriers (`~√2` cells/tick) and coupled them — `70%` single-click fringes, `SPLIT = 0` |
 | Maxwell electrodynamics | Gauss / Ampère / Faraday laws, EM waves | staggered Yee lattice registers | **done**: `qMaxwell` — exact `Q/(4π)` Gauss law to `0.2%`, dipole radiation, closed `r_0` threshold across two octaves, vector-Poynting `E×B` capture (`94%` in `y∈[14,18]`) |
-| measurement back-action / decoherence | pointer-basis records, bath kicks | description-channel force + decoherence | **done**: `qDescForce`/`qDescDecoh` — material occupancy drives Pauli-bath kicks on `desc[]` records, evicted norm² → `ev87` entropy counter, exact decoherence-free subspace for shared baths |
+| measurement back-action / decoherence | pointer-basis records, bath kicks | description-channel force + decoherence | **done**: `qDescForce`/`qDescDecoh` — material occupancy drives Pauli-bath kicks on `desc[]` records (evicted norm² → `ev87`, exact decoherence-free subspace for shared baths); `qDescForce` splits triplet repulsion vs `3×` singlet attraction (`dot = −12`, `184 nu` exported) |
 
 ## G. What success looks like (the contract)
 

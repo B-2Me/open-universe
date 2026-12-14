@@ -1372,7 +1372,7 @@ pairs against `-(R^n a).b`:
 | arm | result |
 |---|---|
 | P1 bare, A rides c0 | maxErr ~3e-7 over 8 hops — rep-exact, **zero anomalous term**.  E(0,0) alternates -1/+1 (pi per hop, SO3 period 2); axis-invariant E(7,7)=-1; U^2=-I at 2 hops, U^4=+I at 4 |
-| P2 lockstep control | both wings ride: pinned at 3e-7 — (U x -U)|singlet> = -|singlet>, phase only (differential transport, not tick noise) |
+| P2 lockstep control | both wings ride: pinned at 3e-7 — (U x -U)\|singlet> = -\|singlet>, phase only (differential transport, not tick noise) |
 | P3 direction | A rides c4 -> axis swaps to (1,0,1)/sqrt2 — the connection, not a universal rotation |
 | P4 dressed | mode 1, painted rail: heals accelerate the massive wing (ke 32->128->32, hop schedule shifts 0,1,2,2,3,4,5,6) but Eab-vs-hop-count stays 3e-7 — **the dressing perturbs the trajectory, not the transport law**; resid=0 |
 
@@ -1454,7 +1454,7 @@ Measured (MU=8, N=16):
 | S2 Born on singlets | aligned 189/400 = 0.47 (~0.5), sum_resid=0 |
 | S3 same axis (c0->c0) | repeat = 1.000 — the analyzer has memory |
 | S3 orthogonal (c0->c2) | repeat = 0.512 (~0.5) |
-| S3 60 deg (c0->c4) | repeat = 0.775 (~cos^2 30deg = 0.75), P(al2|al1)=0.772 — the conditional Born law on the bond's spinor |
+| S3 60 deg (c0->c4) | repeat = 0.775 (~cos^2 30deg = 0.75), P(al2\|al1)=0.772 — the conditional Born law on the bond's spinor |
 | S4 bounce (ke=4<MU=8) | crossed 90/bounced 110; bond left uncollapsed on every bounce (110/110), resid=0 |
 
 This is the strongest spin-structure measurement so far: not just
@@ -1526,7 +1526,7 @@ measured side-by-side — mu_eff = |4-2vb| (m4) | vb (m5) | (4-vb)
 (m6), all x E_VISON:
 
 | vb | m4 \|4-2v\| | m5 v | m6 4-v |
-|---|---|---|---|---|
+|---|---|---|---|
 | 0 | 32 | dead | 32 |
 | 1 | 16 | 8 | 24 |
 | 2 | dead | 16 | 16 |

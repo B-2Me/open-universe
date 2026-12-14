@@ -59,7 +59,7 @@ Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — rel
 
 | Need | What for |
 |---|---|
-| **Node 18+** | The headless harnesses (`script/meso/*.mjs`, `script/planck3/*.mjs`). They use only `node:` builtins: no `npm install` required to run an experiment. |
+| **Node 18+** | The headless harnesses (`script/cascade/*.mjs`, `script/rellink/*.mjs`, `script/meso/*.mjs`, `script/planck3/*.mjs`). They use only `node:` builtins: no `npm install` required to run an experiment. |
 | **Docker** | The pinned WASM toolchain (`emscripten/emsdk:3.1.61`) and native C builds (`gcc:13`). The only way to build on Windows, where there is no local `emcc`/`gcc`. |
 | **emsdk 3.1.61** *(optional)* | Same WASM build without Docker, if you have Emscripten installed natively. |
 | **CUDA toolkit + NVIDIA GPU** *(optional)* | Only for the `smatrix` batch engine (planck3-era batch jobs). Not needed for any meso3i measurement. |
@@ -122,11 +122,9 @@ No config files, no output files: read the header comment at the top of each scr
 | `wave-optics.mjs` | Wave-sector form factor / knot diffraction | shadow cone + `68–83°` lensing rings |
 | `wireless.mjs` | Free-space EM radiation & reception ("wireless Faraday") | antenna → empty-space wave → detector loop |
 | `freecavity.mjs` | Free-space thermal Casimir on `qVacWave` (Seam A) | Dirichlet-plate attraction |
-| `spin-dimer.mjs` | Pauli-bath decoherence (`--mode=decoh`) | `qDescDecoh` X/Y contract + DFS |
-| `wave-guide.mjs` | Coupled packet↔`fluxV` optics (Campaign 5) | `70%` single-click fringes, `SPLIT = 0` |
-| `maxwell.mjs` | Staggered `E`/`B` Yee lattice (Campaign 6) | `Q/(4π)` Gauss, dipole radiation, `E×B` capture |
-
-### The archived engines' recipes
+| `spin-dimer.mjs` | Spin-dependent dimer forces + decoherence (`--mode=decoh`) | `qSpinCouple` (`Δ→N+γ`), `qDescForce` (`--mode=desc`), `qDescDecoh` X/Y contract + DFS |
+| `wave-guide.mjs` | Coupled packet↔`fluxV` optics (Campaigns 5–6) | `70%` single-click fringes, `SPLIT = 0`; `E×B` double-slit capture `94%` (`--em=1 --srcgaps=1`) |
+| `maxwell.mjs` | Staggered `E`/`B` Yee lattice (Campaign 6) | `Q/(4π)` Gauss, dipole radiation, Lorentz curvature, `r₀` self-wake sweep, equatorial Poynting steering (`17 → 6`) |
 
 ### The archived `meso3i` harness map
 

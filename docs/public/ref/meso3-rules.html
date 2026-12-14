@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-  Planck Node Architecture: Data Layout & Tick Execution Rules
+  Planck Node Architecture: Data Layout &amp; Tick Execution Rules
   Copyright (c) 2026 Nathan / btwo.me
 -->
 <html lang="en">
@@ -219,7 +219,7 @@
     </header>
 
     <section>
-      <h2>1. Coordinate Stencil & Even-Parity Sub-Lattice</h2>
+      <h2>1. Coordinate Stencil &amp; Even-Parity Sub-Lattice</h2>
       <p>
         The substrate runs on a 3D Face-Centered Cubic (FCC) lattice mapped onto a regular cubic coordinate array.
         Only the <strong>even-parity sites</strong> exist as physical nodes:
@@ -354,7 +354,7 @@
 
       <div class="card">
         <h3>Step 1: Edge Delivery (Sub-Light Delay Line)</h3>
-        <p>If <code>DWELL > 1</code>, quanta waiting in stage 0 of the edge buffer arrive at their destination nodes and land in local channel buffers. All deeper delay stages shift down by one slot (<code>j → j - 1</code>). <em>(Canonical: DWELL=1 — direct hop.)</em></p>
+        <p>If <code>DWELL &gt; 1</code>, quanta waiting in stage 0 of the edge buffer arrive at their destination nodes and land in local channel buffers. All deeper delay stages shift down by one slot (<code>j → j - 1</code>). <em>(Canonical: DWELL=1 — direct hop.)</em></p>
       </div>
 
       <div class="card">
@@ -368,14 +368,14 @@
         <ul>
           <li><strong>Transit Cadence:</strong> If moving mass is present, <code>iLT++</code>; if quiet, reset <code>iLT = 0</code>.</li>
           <li><strong>Carrier-Gated Boil-Off:</strong> Parked mass can re-emit into moving channels. When <code>IFRICM &lt; 0</code>, emission requires a transiting carrier dwelling for at least <code>ILAT</code> ticks. If <code>IDREST=1</code>, quanta return to their original directional channel.</li>
-          <li><strong>Thermal Spontaneous Decay:</strong> If excitation <code>iE > 0</code>, the node probabilistically sheds bound energy (<code>iE--</code>) and emits a free photon (Einstein A21 spontaneous emission).</li>
+          <li><strong>Thermal Spontaneous Decay:</strong> If excitation <code>iE &gt; 0</code>, the node probabilistically sheds bound energy (<code>iE--</code>) and emits a free photon (Einstein A21 spontaneous emission).</li>
           <li><strong>Pair Capture (Breit-Wheeler / Winding):</strong> Opposing quanta meeting head-on <code>{c, -c}</code> probabilistically bind into rest mass, locking the collision axis in directional rest.</li>
           <li><strong>Pair-Group Collision Shuffle:</strong> Two moving quanta are picked. The engine computes their vector sum <code>c_i + c_j</code>, looks up the equal-sum momentum group from <code>GPAIRS</code>, and swaps them for another member pair. Mass and momentum are conserved exactly.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3>Step 4: Core Clock Emission & Overflow</h3>
+        <h3>Step 4: Core Clock Emission &amp; Overflow</h3>
         <p>If Q-mode is active, nodes on their local clock beat emit excess core mass into moving channels. Any core mass exceeding capacity migrates to the lowest-density neighbor (gradient conduction). <em>(Canonical: IQMODE=0 — skipped.)</em></p>
       </div>
 
@@ -384,14 +384,14 @@
         <p>Quanta in moving channels attempt to advance along their channel vector <code>c</code>:</p>
         <ul>
           <li><strong>Rest Mass:</strong> Remains stationary at the current node (<code>Δx = 0</code>).</li>
-          <li><strong>Transit Drag (Space-as-Friction):</strong> If the destination density <code>iR[dest] >= IFRIC</code>, arriving quanta shed momentum and park into directional rest (or thermalize into excitation <code>iE</code> under IPHOT ≥ 6).</li>
+          <li><strong>Transit Drag (Space-as-Friction):</strong> If the destination density <code>iR[dest] &gt;= IFRIC</code>, arriving quanta shed momentum and park into directional rest (or thermalize into excitation <code>iE</code> under IPHOT ≥ 6).</li>
           <li><strong>Elastic Reflection (Wall Refusal):</strong> If destination density exceeds <code>IREFL</code>, the hop is refused <em>deterministically</em> — the quantum reflects onto the opposite channel (<code>c ⊕ 1</code>) at the source node. No RNG is consumed — a hard congestion wall, not a probabilistic one.</li>
           <li><strong>Free Flight:</strong> Otherwise, quanta land cleanly in channel <code>c</code> at the destination node.</li>
         </ul>
       </div>
 
       <div class="card">
-        <h3>Step 6: Massless Photon Streaming & Matter Coupling</h3>
+        <h3>Step 6: Massless Photon Streaming &amp; Matter Coupling</h3>
         <p>Photons advance along directional channels (<code>iPA → iPB</code>):</p>
         <ul>
           <li><strong>Vacuum Flight:</strong> Photons never collide with each other; speed of light c = 1 hop/tick is invariant.</li>
@@ -550,6 +550,8 @@
         <a href="/interference/archive/meso-monograph" style="color:var(--accent)">meso monograph</a>
         &mdash;
         <a href="./moore26-rules.html" style="color:var(--accent)">moore26 rules</a>
+        &mdash;
+        <a href="./bravais3-rules.html" style="color:var(--accent)">bravais3 rules</a>
       </span>
       <span>Sources: src/meso3i.c · src/meso_core.c · src/meso_perf.c</span>
     </footer>

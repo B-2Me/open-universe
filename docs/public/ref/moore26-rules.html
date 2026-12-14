@@ -150,7 +150,7 @@ reconnection permutes it — a bend that is free in the ledger).</p>
 <h4>Boundary records &amp; path sheets</h4>
 <table>
   <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
-  <tr><td><code>desc[256]</code></td><td>u8</td><td>descriptor payload — the boundary-carried operator record (<code>M26_DESC_BYTES</code>; position / dict tags / 16-slot Q8.8 amplitudes, X,Y,Z blocks). Read by <code>qDescForce</code>, <code>qDescDecoh</code>, <code>qRestDecay</code>; relocates whole on mass handoffs</td></tr>
+  <tr><td><code>desc[256]</code></td><td>u8</td><td>descriptor payload — the boundary-carried operator record (<code>M26_DESC_BYTES</code>; position / a 16-tag dictionary / 38 slots of Q8.8 amplitude + 32-bit word + Pauli, X,Y,Z blocks). Read by <code>qDescForce</code>, <code>qDescDecoh</code>, <code>qRestDecay</code>; relocates whole on mass handoffs</td></tr>
   <tr><td><code>oddFrame</code></td><td>u8</td><td>2O path-sheet register for odd carriers (0–47) — right-multiplied by <code>M26GAUGE</code> per complete edge handoff</td></tr>
   <tr><td><code>packetFrame[12]</code></td><td>u8</td><td>2O path-sheet per edge channel (0–47) — non-abelian "how you got here" compression, right-multiplied per hop</td></tr>
   <tr><td><code>incipFrame[12]</code></td><td>u8</td><td>the standing offer's frozen 2O frame — the sheet the <code>qFrameGate</code> merge arbitration compares arrivals against</td></tr>
@@ -297,7 +297,7 @@ out of <code>qEvents[44]</code> so kicks don't double-book next to signed <code>
   <h3>Phase-sync &amp; proper time</h3>
   <p>Pull-model Jacobi relaxation (~10 iters) equilibrates the phase field across the bound
   state. <code>phase</code> nominally spans 0–511 (double-cover), but the 720-spinor audit
-  masked every read to <code>phase &amp; 255</code>: bit 8 does no work — the whole field is
+  found every gate masks to <code>phase &amp; 255</code>: bit 8 does no work — the whole field is
   ~0.09% bookkeeping overhead. The clock free-runs on spare bandwidth:
   <code>phase += (cap − load)·qPhaseAdv</code> where <code>load = armed incipients + txnWork</code>
   and <code>cap = qWorkCap</code> (or <code>mass·qMassCap&gt;&gt;4</code> — mass-scaled tick rate,
@@ -466,7 +466,7 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
   <tr><td><code>nusplit</code></td><td>0</td><td>conservative collision repartition of nu (Gibbs route to P(nu)~exp(−nu/μ))</td></tr>
   <tr><td><code>rung_shift</code></td><td>2</td><td>off-shell mode sheds a rung at 1/2^N per tick</td></tr>
   <tr><td><code>evap_shift / grav_rad</code></td><td>0 / 0</td><td>bare-mass evaporation; surface-gravity multiplier (Hawking analog)</td></tr>
-  <tr><td><code>rest_decay</code></td><td>0</td><td>rest-frame decay shift 0–15: zero-momentum, uncommitted cells shed mass&gt;&gt;n to heat (moving carriers immune — free time dilation)</td></tr>
+  <tr><td><code>rest_decay</code></td><td>0</td><td>rest-frame decay shift 0–15: zero-momentum, uncommitted parked odd cells <em>carrying a nonzero <code>desc[]</code> payload</em> shed mass&gt;&gt;n to heat (bare apparatus survives; moving carriers immune — free time dilation)</td></tr>
   <tr><td><code>confine / confinevol</code></td><td>0 / 0</td><td>shelter protection for routed mass; baryon shelter volume rule</td></tr>
   <tr><td><code>embath</code></td><td>0</td><td>volumetric EM thermostat — committed hot cells radiate white kicks into <code>fluxV</code> funded from heat; flux resistive loss pays back, a real thermostat loop</td></tr>
 </table>
@@ -502,7 +502,7 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
   <tr><td><code>vac_wave</code></td><td>0</td><td>Seam-A inversion: empty lattice IS the wave medium; <code>mass≥N</code> → Dirichlet mirror, committed winding → n→√2 dielectric, vacuum → open lossless</td></tr>
   <tr><td><code>vac_flight</code></td><td>0</td><td>packet-sector inversion: bare vacuum lossless (0 nu/link, no drip/catch); opacity lives in occupancy — Bethe-Bloch right-side-up</td></tr>
   <tr><td><code>wave_guide</code></td><td>0</td><td>two-layer wave-particle coupling: 2 symplectic sub-steps/tick + quadratic W_QUANT ledger; bits0–7 p_steer/255, bit8 hybrid weight, bit9 bath top-up, bit10 wake-split, bit11 wave-only</td></tr>
-  <tr><td><code>maxwell</code></td><td>0</td><td>staggered E/B Yee lattice — 2 curl sub-steps + J-deposition + post-hop Lorentz push; bit5 mirrors fields into flux/fluxV for rendering</td></tr>
+  <tr><td><code>maxwell</code></td><td>0</td><td>staggered E/B Yee lattice — 2 curl sub-steps + J-deposition + post-hop Lorentz push; bit5 mirrors fields into flux/fluxV for rendering; bit6 (<code>0x40</code>) vector-Poynting <code>S = E×B</code> steering</td></tr>
   <tr><td><code>elec_tune</code></td><td>src/diff/leak</td><td>(src,diff,leak) triple — electrostatic field gain, Jacobi divisor, Yukawa leak for the <code>elec</code> register</td></tr>
   <tr><td><code>elecpush</code></td><td>0</td><td>F = −q·∇elec on charged odd cells — retarded free-space Coulomb, no wire (measures self-wake propulsion on movers)</td></tr>
   <tr><td><code>spin_couple</code></td><td>0</td><td>hyperfine exchange between odd pairs sharing a committed conduit — 2O frame dot → force + antiparallel mass-defect shed</td></tr>
@@ -541,6 +541,7 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
 <footer>
   <p>moore26.c — strictly conserved transaction ledger (resid = 0, Campaigns 1–6). See also
   <a href="/moore26-paper1" style="color:var(--acc)">Paper I — Lattice Ledger</a>,
+  <a href="./bravais3-rules.html" style="color:var(--acc)">bravais3-rules.html</a>,
   <a href="./meso3-rules.html" style="color:var(--acc)">meso3-rules.html</a> and
   <a href="/moore26-constants" style="color:var(--acc)">moore26-constants</a>.</p>
 </footer>

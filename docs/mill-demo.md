@@ -4,12 +4,7 @@ description: The archived `meso3i` instrument. A live 3D lattice gas where matte
 outline: false
 layout: page
 pageClass: mill-page
-audio: /audio/mill-demo.mp3
 ---
-
-<ClientOnly>
-  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
-</ClientOnly>
 
 <ClientOnly>
   <div class="mill-stage">
@@ -23,11 +18,11 @@ audio: /audio/mill-demo.mp3
 
 *The friction substrate, live in your browser: a universe where nothing moves for free and everything interesting happens at contact.*
 
+> **Milestone archive.** This is the `meso3i`-era instrument — the active engine is `moore26`, live at [Cartan's Cascade](/cascade-demo); the current measured record is [Moore26 Findings](/moore26-tour).
+
 This is `meso3i` compiled to WebAssembly: 93,000 live cells, each carrying 19 integer channels of real quanta. There is no empty space and there are no objects: only directional traffic on a lattice, and the parked deposits that congestion leaves behind. Cyan is moving flux; amber is **parked momentum**: mass, in the only sense this universe has. Every behavior you can produce here is a measured milestone in the [Friction Substrate](/interference/archive/meso-monograph) record (M33–M51), not a scripted animation.
 
 The page boots into the **glowing ember**: a lone lump under feed, radiating photons that re-absorb as **bound excitation** — Planck's `n`, glowing magenta where light gets stored inside matter. It's the E20 greenhouse scene live. From there the controls are the experiment, grouped by job: **time** (play/step/reset), **inject** (**☀** pours an 18-spoke convergent feed that grows a breathing dissipative core; **➤** fires an apertured photon plane wave; **⚭** drops the two-body preset), **ops** (orbit, snapshot), and **presets** — the **Scene** menu reproduces the milestone regimes in one click.
-
-> **Milestone archive.** This is the `meso3i`-era instrument — the active engine is `moore26`, live at [Cartan's Cascade](/cascade-demo); the current measured record is [Moore26 Findings](/moore26-tour).
 
 ## Play with it
 

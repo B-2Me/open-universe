@@ -531,24 +531,25 @@ experiment program exists to find out which.
 - **What does not yet resemble nature**: the radiation spectrum is
   only partially assembled (the `(1+n)` bunching, ν² mode-density,
   and a measured log-linear power envelope exist — but no
-  Planck-shaped law yet); the *static* `1/r²` Coulomb law is
-  verified (`elec` — unscreened, Newton-III, sign-separated
-  Rutherford deflection; `qMaxwell` reproduces it on the curl
-  lattice at the exact continuum coefficient — `E·r_eff² ≈ Q/4π`
-  within ~2%) and the dynamical half is closed — the
-  self-acceleration maps to the classical self-radius
-  `r₀ ∝ q²/(m·2^push)` — `q ≤ 8` bounded at `push_sh = 10` and
-  `q = 16` bounded at `push_sh = 12`, closing the self-force
-  question across two octaves of charge; temperature is a
-  register,
+  Planck-shaped law yet); the moderate-coupling self-force band
+  (`push_sh ≤ 8`) still runs away — only the `r₀` threshold is
+  closed, not a bounded moving charge — and there is no EM
+  dielectric dressing; temperature is a register,
   not a Boltzmann average — there is no microscopic statistics,
   so no `S = k ln Ω` entropy, and the second law is enforced
   structurally rather than emergent statistically; degeneracy
   pressure is a page-limit wall plus an authored elastic knob,
   not an emergent ρ^5/3.
-- **What does resemble**: conservation to >99.9%; c emergent;
-  diffusion exact; Carnot bound emergent with the right *form*
-  (`1 − Tc/Th` read off native registers); an exclusion
+- **What does resemble**: conservation to `resid == 0` (bit-exact);
+  c emergent; diffusion exact; Carnot bound emergent with the
+  right *form* (`1 − Tc/Th` read off native registers); a static
+  `1/r²` Coulomb law in both registers (`elec` — unscreened,
+  Newton-III, sign-separated Rutherford deflection; `qMaxwell`
+  reproduces it on the curl lattice at the exact continuum
+  coefficient `E·r_eff² ≈ Q/4π` within ~2%) with the
+  self-acceleration mapped to the classical self-radius
+  `r₀ ∝ q²/(m·2^push)` — `q ≤ 8` bounded at `push_sh = 10`,
+  `q = 16` bounded at `push_sh = 12`; an exclusion
   equilibrium; elastic recoil from stored compression;
   surface-ordered radiation.
 
@@ -580,7 +581,7 @@ where nuclear physics should live) and the **macro scale-up**
 | **Spectra & blackbody** | level cascades, Planck spectrum, `T⁴` | Multi-line cascades and multi-photon coincidences work; a Wien-like energy-peak migration emerges — but radiated power refuses the `T⁴` law, the peak frequency sits far off the blackbody ratio, and sharp absorption lines were falsified. | level schemes closed; blackbody ceiling |
 | **Hadron structure & EOS** | confinement, string breaking, stiff `P(ρ)` | Three-plane baryon shelter, string breaking landing on light-baryon scales untuned, a cohesive self-bound drop — but bulk pressure stays flat-to-declining under compression; no stiff rising EOS branch. | confinement strong; bulk EOS ceiling |
 | **Weak symmetries** | maximal P, C violation; CPT held | The contact burn realizes the exact pattern — P-odd, C-odd, T-even, CP-even, CPT-even — with CP violation living in a mixing channel. One mixing dial only: no three generations, no CP phase. | discrete table closed; flavor minimal |
-| **Lorentz invariance** | no preferred frame, continuous γ | Wavefronts circularize with distance; a work-odometer clock slows under hop load — but there is a global synchronous tick (a real preferred frame), dilation is linear not Lorentzian, and moving lumps erode as density waves rather than riding rigidly. | hard structural ceiling |
+| **Lorentz invariance** | no preferred frame, continuous γ | Wavefronts circularize with distance; a hop-tax lever (`qPropTime`) slows decay under hop load `0.915×` — while the `phase` work-odometer runs *faster* under kicks — but there is a global synchronous tick (a real preferred frame), dilation is linear not Lorentzian, and moving lumps erode as density waves rather than riding rigidly. | hard structural ceiling |
 | **Stochasticity** | irreducible randomness | The substrate is a deterministic hash — and the Bell loopholes that determinism could leak through were tested and found closed; hash replay *weakens* correlations rather than faking them. | falsification-clean |
 | **Cross-sector unity** | one medium, one carrier family | All the fixture families coexist under one 15-dial preset, and the wave-packet seam is now coupled under an exact ledger — but they remain *two registers*, bridged by steering rather than one object. | seams closed; carrier split narrowed |
 

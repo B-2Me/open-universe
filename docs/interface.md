@@ -121,7 +121,7 @@ If reality were a pre-recorded block universe or a static script, a feedback loo
 
 ## Maintenance as Relational Persistence
 
-The necessity of constant upkeep: such as an insect meticulously cleaning its antennal pores to preserve its chemical sensitivity, or a human maintaining cellular homeostasis — reveals that a local interface is always tending toward decoherence against environmental noise.
+The necessity of constant upkeep — such as an insect meticulously cleaning its antennal pores to preserve its chemical sensitivity, or a human maintaining cellular homeostasis — reveals that a local interface is always tending toward decoherence against environmental noise.
 
 The Local Interface is the ultimate macroscopic Prigogine dissipative structure. It must actively consume and route thermodynamic energy to keep its boundaries intact against the ambient quantum foam. If physical upkeep ceases, the structural clarity of the interface collapses back into the static. 
 
