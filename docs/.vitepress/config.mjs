@@ -27,9 +27,6 @@ const readingOrder = [
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Substrate Ontology', link: '/interference/ontology' },
   { text: 'Roadmap', link: '/interference/roadmap' },
-  { text: "Cartan's Cascade", link: '/cascade-demo' },
-  { text: "Dirac's Belt", link: '/belt-demo' },
-  { text: "Dirac's Belt v3", link: '/belt3-demo' },
   { text: 'Moore26 Tour', link: '/moore26-tour' },
   { text: 'Moore26 Findings (technical)', link: '/interference/archive/moore26-findings' },
   { text: 'Moore26 Constants', link: '/moore26-constants' },
@@ -55,11 +52,6 @@ const readingOrder = [
   { text: 'Collider Matrix', link: '/interference/archive/collider' },
   { text: 'Why Simulate', link: '/interference/usefulness' },
 
-  { text: "Yarkovsky's Ember", link: '/ember-demo' },
-  { text: "Joule's Mill", link: '/mill-demo' },
-  { text: "Hopf's Loom", link: '/loom-demo' },
-  { text: 'Hopfion Zoo', link: '/hopfion-zoo' },
-  { text: "Langevin's Wake", link: '/wake-demo' },
   { text: 'Audiocast', link: '/interference/sessions' },
   { text: 'Intent', link: '/intent' },
   // — engine archive: the retired substrates stay linked as
@@ -95,10 +87,27 @@ const readingOrder = [
   { text: 'What Is Mass?', link: '/refs/what-is-mass' }
 ]
 
+// The instrument demos are deliberately OUT of the footer chain — they
+// render as full-canvas simulators with no prose/footer flow, so a
+// prev/next step that lands on one dead-ends the walk. They stay
+// reachable through the navbar Instruments dropdown.
+const CHAIN_EXCLUDE = new Set([
+  'cascade-demo.md',
+  'belt-demo.md',
+  'belt3-demo.md',
+  'ember-demo.md',
+  'mill-demo.md',
+  'loom-demo.md',
+  'hopfion-zoo.md',
+  'wake-demo.md',
+  'index.md',
+])
+
 // Guard the chain: transformPageData resolves links via findIndex (FIRST
 // match wins), so a duplicate link silently loops prev/next — /moore26-tour
 // appeared twice and produced a 3-page cycle. And any docs/*.md not listed
-// here is invisible to the footer path — fail loudly on both.
+// here (or whitelisted above) is invisible to the footer path — fail loudly
+// on both.
 {
   const seen = new Set()
   for (const { link } of readingOrder) {
@@ -116,7 +125,7 @@ const readingOrder = [
       const rel = p.slice(DOCS.length + 1).replace(/\\/g, '/')
       if (skip(rel)) continue
       if (statSync(p).isDirectory()) walk(p, out)
-      else if (name.endsWith('.md') && rel !== 'index.md') out.push(rel)
+      else if (name.endsWith('.md') && !CHAIN_EXCLUDE.has(name)) out.push(rel)
     }
     return out
   }
