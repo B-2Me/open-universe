@@ -25,13 +25,27 @@ const readingOrder = [
   { text: 'Theory→Wind Tunnel II', link: '/interference/essays/theory-to-wind-tunnel-2' },
   { text: 'Theory→Wind Tunnel III', link: '/interference/essays/theory-to-wind-tunnel-3' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
+  { text: 'Substrate Ontology', link: '/interference/ontology' },
   { text: 'Roadmap', link: '/interference/roadmap' },
   { text: "Cartan's Cascade", link: '/cascade-demo' },
   { text: "Dirac's Belt", link: '/belt-demo' },
-  { text: 'Moore26 Findings', link: '/moore26-tour' },
+  { text: "Dirac's Belt v3", link: '/belt3-demo' },
+  { text: 'Moore26 Tour', link: '/moore26-tour' },
+  { text: 'Moore26 Findings (technical)', link: '/interference/archive/moore26-findings' },
   { text: 'Moore26 Constants', link: '/moore26-constants' },
   { text: 'Moore26 Substrate', link: '/moore26-substrate' },
-  { text: 'Moore26 Tour', link: '/moore26-tour' },
+  { text: 'Moore26 Calibration', link: '/moore26-calibration' },
+  { text: 'Moore26 Targets', link: '/moore26-targets' },
+  { text: 'Moore26 Contexts', link: '/moore26-contexts' },
+  { text: 'Transaction Ledger', link: '/transaction-ledger' },
+  { text: 'Paper I — Lattice Ledger', link: '/moore26-paper1' },
+  { text: 'Paper II — The Second Sheet', link: '/bravais-paper2' },
+  { text: 'Paper III — The Measurement Floor', link: '/bravais-paper3' },
+  { text: 'Paper IV — The Closed 36-Byte Loop', link: '/bravais-paper4' },
+  { text: 'rel-link-1 Checkpoint', link: '/rel-link-1-findings' },
+  { text: 'bravais Findings (v2)', link: '/bravais-findings' },
+  { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
+  { text: 'Engineering Patterns', link: '/engineering-patterns' },
   { text: 'Nature → Substrate', link: '/nature-translation' },
 
   { text: 'Build & Validate', link: '/interference/reproduce' },
@@ -42,6 +56,7 @@ const readingOrder = [
   { text: 'Why Simulate', link: '/interference/usefulness' },
 
   { text: "Yarkovsky's Ember", link: '/ember-demo' },
+  { text: "Joule's Mill", link: '/mill-demo' },
   { text: "Hopf's Loom", link: '/loom-demo' },
   { text: 'Hopfion Zoo', link: '/hopfion-zoo' },
   { text: "Langevin's Wake", link: '/wake-demo' },
@@ -49,8 +64,11 @@ const readingOrder = [
   { text: 'Intent', link: '/intent' },
   // — engine archive: the retired substrates stay linked as
   // provenance, below the current engine's record
-  { text: '— Archive —', link: '/interference/archive/qi3-findings' },
-  { text: 'Moore26 Legacy', link: '/interference/archive/moore26-findings-legacy' },
+  { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
+  { text: 'Moore26 Chirality–Bell', link: '/interference/archive/moore26-findings-chirality-bell' },
+  { text: 'Moore26 Scattering–Spin', link: '/interference/archive/moore26-findings-scattering-spin' },
+  { text: 'Moore26 Descriptors–Contact', link: '/interference/archive/moore26-findings-desc-contact' },
+  { text: 'Clock Program', link: '/interference/archive/clock-program' },
   { text: 'Meso Bridge', link: '/interference/archive/meso-bridge' },
   { text: 'qi3 Findings', link: '/interference/archive/qi3-findings' },
   { text: 'qi3 Design', link: '/interference/archive/qi3-design' },
@@ -59,8 +77,55 @@ const readingOrder = [
   { text: 'qi3 Summary', link: '/interference/archive/qi3-summary' },
   { text: 'link3 Report', link: '/interference/archive/link3-substrate-report' },
   { text: 'FCC Substrate', link: '/interference/archive/fcc-substrate' },
-  { text: 'Knot Primer', link: '/interference/archive/knot-primer' }
+  { text: 'Knot Primer', link: '/interference/archive/knot-primer' },
+  { text: 'Identification Bridge', link: '/interference/archive/identification' },
+  { text: 'Archive Ontology', link: '/interference/archive/ontology' },
+
+  // — external-source analysis shelf: analyses of library papers,
+  // each ending in a Substrate mappings section
+  { text: 'Flexoelectricity', link: '/cascade/flexoelectricity' },
+  { text: "Dirac's Zig-Zag", link: '/refs/dirac-zigzag' },
+  { text: 'Electron Spin', link: '/refs/electron-spin' },
+  { text: 'Flavour Physics', link: '/refs/flavour-physics' },
+  { text: 'Maxwell Equations', link: '/refs/maxwell-equations' },
+  { text: 'Vinen Turbulence', link: '/refs/vinen-turbulence' },
+  { text: 'Visualizing the Neutrino', link: '/refs/visualizing-the-neutrino' },
+  { text: 'Visualizing the Nucleus', link: '/refs/visualizing-the-nucleus' },
+  { text: 'Visualizing the Proton', link: '/refs/visualizing-the-proton' },
+  { text: 'What Is Mass?', link: '/refs/what-is-mass' }
 ]
+
+// Guard the chain: transformPageData resolves links via findIndex (FIRST
+// match wins), so a duplicate link silently loops prev/next — /moore26-tour
+// appeared twice and produced a 3-page cycle. And any docs/*.md not listed
+// here is invisible to the footer path — fail loudly on both.
+{
+  const seen = new Set()
+  for (const { link } of readingOrder) {
+    if (seen.has(link)) throw new Error(`readingOrder duplicate link: ${link}`)
+    seen.add(link)
+  }
+  const { readdirSync, statSync } = createRequire(import.meta.url)('fs')
+  const { join, dirname } = createRequire(import.meta.url)('path')
+  const { fileURLToPath } = createRequire(import.meta.url)('url')
+  const DOCS = dirname(dirname(fileURLToPath(import.meta.url))) // repo docs/
+  const skip = (rel) => rel.startsWith('public') || rel.startsWith('.vitepress')
+  const walk = (d, out = []) => {
+    for (const name of readdirSync(d)) {
+      const p = join(d, name)
+      const rel = p.slice(DOCS.length + 1).replace(/\\/g, '/')
+      if (skip(rel)) continue
+      if (statSync(p).isDirectory()) walk(p, out)
+      else if (name.endsWith('.md') && rel !== 'index.md') out.push(rel)
+    }
+    return out
+  }
+  for (const rel of walk(DOCS)) {
+    const route = '/' + rel.slice(0, -3).replace(/\/index$/, '')
+    if (!seen.has(route))
+      throw new Error(`page missing from readingOrder: ${rel} (route ${route})`)
+  }
+}
 
 const paradoxItems = [
   { text: 'Overview', link: '/paradox' },
