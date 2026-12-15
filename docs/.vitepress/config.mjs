@@ -27,10 +27,10 @@ const readingOrder = [
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Substrate Ontology', link: '/interference/ontology' },
   { text: 'Roadmap', link: '/interference/roadmap' },
+  { text: 'Moore26 Substrate', link: '/moore26-substrate' },
   { text: 'Moore26 Tour', link: '/moore26-tour' },
   { text: 'Moore26 Findings (technical)', link: '/interference/archive/moore26-findings' },
   { text: 'Moore26 Constants', link: '/moore26-constants' },
-  { text: 'Moore26 Substrate', link: '/moore26-substrate' },
   { text: 'Moore26 Calibration', link: '/moore26-calibration' },
   { text: 'Moore26 Targets', link: '/moore26-targets' },
   { text: 'Moore26 Contexts', link: '/moore26-contexts' },
@@ -160,13 +160,16 @@ const interferenceItems = [
     { text: 'Part II — Waves, Entanglement & Time', link: '/interference/essays/theory-to-wind-tunnel-2' },
     { text: 'Part III — What the Boundaries Taught Us', link: '/interference/essays/theory-to-wind-tunnel-3' }
   ]},
+  { text: 'Substrate Ontology', link: '/interference/ontology' },
+  { text: 'Roadmap', link: '/interference/roadmap' },
   { text: 'Moore26', items: [
     { text: 'Substrate', link: '/moore26-substrate' },
     { text: 'Tour', link: '/moore26-tour' },
-    { text: 'Calibration', link: '/moore26-calibration' },
-    { text: 'Findings', link: '/moore26-tour' },
     { text: 'Findings (technical)', link: '/interference/archive/moore26-findings' },
     { text: 'Constants', link: '/moore26-constants' },
+    { text: 'Calibration', link: '/moore26-calibration' },
+    { text: 'Targets', link: '/moore26-targets' },
+    { text: 'Contexts', link: '/moore26-contexts' },
     { text: 'Transaction Ledger', link: '/transaction-ledger' },
     { text: 'Paper I — Lattice Ledger', link: '/moore26-paper1' },
     { text: 'Paper II — The Second Sheet', link: '/bravais-paper2' },
@@ -175,12 +178,11 @@ const interferenceItems = [
     { text: 'rel-link-1 Checkpoint', link: '/rel-link-1-findings' },
     { text: 'bravais Findings (v2)', link: '/bravais-findings' },
     { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
-    { text: 'Engineering Patterns', link: '/engineering-patterns' }
+    { text: 'Engineering Patterns', link: '/engineering-patterns' },
+    { text: 'Nature → Substrate', link: '/nature-translation' }
   ]},
-  { text: 'Substrate Ontology', link: '/interference/ontology' },
-  { text: 'Roadmap', link: '/interference/roadmap' },
-  { text: 'Why Simulate', link: '/interference/usefulness' },
-  { text: 'Build & Validate', link: '/interference/reproduce' }
+  { text: 'Build & Validate', link: '/interference/reproduce' },
+  { text: 'Why Simulate', link: '/interference/usefulness' }
 ]
 
 // The active instrument first; milestone builds preserved underneath.
@@ -198,18 +200,50 @@ const instrumentItems = [
 // Earlier campaigns, prototype engines, and superseded proposals —
 // the provenance of the current model, kept for context.
 const historyItems = [
-  { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
-  { text: 'Moore26 Chirality–Bell', link: '/interference/archive/moore26-findings-chirality-bell' },
-  { text: 'Moore26 Scattering–Spin', link: '/interference/archive/moore26-findings-scattering-spin' },
-  { text: 'Moore26 Descriptors–Contact', link: '/interference/archive/moore26-findings-desc-contact' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Methodology', link: '/interference/archive/methodology' },
   { text: 'Open Frontier', link: '/interference/archive/frontier' },
   { text: 'Theoretical Audits', link: '/interference/archive/audits' },
   { text: 'Collider Matrix', link: '/interference/archive/collider' },
+  { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
+  { text: 'Moore26 Chirality–Bell', link: '/interference/archive/moore26-findings-chirality-bell' },
+  { text: 'Moore26 Scattering–Spin', link: '/interference/archive/moore26-findings-scattering-spin' },
+  { text: 'Moore26 Descriptors–Contact', link: '/interference/archive/moore26-findings-desc-contact' },
+  { text: 'Clock Program', link: '/interference/archive/clock-program' },
+  { text: 'Meso Bridge', link: '/interference/archive/meso-bridge' },
+  { text: 'qi3 Findings', link: '/interference/archive/qi3-findings' },
+  { text: 'qi3 Design', link: '/interference/archive/qi3-design' },
+  { text: 'qi3 Overview', link: '/interference/archive/qi3' },
+  { text: 'qi3 Method', link: '/interference/archive/qi3-method' },
+  { text: 'qi3 Summary', link: '/interference/archive/qi3-summary' },
+  { text: 'link3 Report', link: '/interference/archive/link3-substrate-report' },
+  { text: 'FCC Substrate', link: '/interference/archive/fcc-substrate' },
+  { text: 'Knot Primer', link: '/interference/archive/knot-primer' },
   { text: 'Identification Bridge', link: '/interference/archive/identification' },
   { text: 'Substrate Ontology', link: '/interference/archive/ontology' }
 ]
+
+// Dropdown order must follow chain order: within each items[] group,
+// links that are on the tour (in readingOrder) must appear in ascending
+// chain position — otherwise the footer walk and the menus disagree
+// (the moore26 cluster drifted exactly this way).
+{
+  const idx = new Map(readingOrder.map((it, i) => [it.link, i]))
+  const checkGroup = (groupName, items) => {
+    let last = -1
+    for (const it of items) {
+      const i = idx.get(it.link)
+      if (i === undefined) continue // off-chain page (instruments etc.)
+      if (i < last)
+        throw new Error(`${groupName} dropdown order diverges from readingOrder at ${it.link}`)
+      last = i
+    }
+  }
+  checkGroup('theoryItems', theoryItems.flatMap(i => i.items ?? [i]))
+  checkGroup('interferenceItems', interferenceItems.flatMap(i => i.items ?? [i]))
+  checkGroup('historyItems', historyItems)
+  checkGroup('paradoxItems', paradoxItems)
+}
 
 // Top bar = section heads only. Everything else in readingOrder is
 // dropdown content, so the map whitelists the two standalone links —
