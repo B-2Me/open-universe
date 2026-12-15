@@ -2889,6 +2889,7 @@ void moore26_tick(void){
                      * cell's handedness conducts the mismatch: the cell
                      * edge burns into scar, the charge spends down */
                     {int cx3=x+((d==0)-(d==1)),cy3=y+((d==2)-(d==3)),cz3=z+((d==4)-(d==5));
+                     QWRAP3(cx3,cy3,cz3);
                      if(cx3>=0&&cx3<QWidth&&cy3>=0&&cy3<QHeight&&cz3>=0&&cz3<QDepth){
                          int cj=(cz3*QHeight+cy3)*QWidth+cx3;
                          int16_t cq=grid_current[cj].charge;
@@ -2929,8 +2930,14 @@ void moore26_tick(void){
                         /* energy lands as WINDING on the shared
                          * conduit — the persistent ledger register
                          * (carved trails proved it holds); the
-                         * annihilation scar IS a transaction record */
-                        int cx2=(x+nx2)/2, cy2=(y+ny2)/2, cz2=(z+nz2)/2;
+                         * annihilation scar IS a transaction record.
+                         * The conduit is the 1-step face cell — NOT
+                         * (x+nx2)/2, which lands at W/2 for a pair
+                         * straddling the wrapped seam */
+                        int cx2=x+((d==0)-(d==1)),
+                            cy2=y+((d==2)-(d==3)),
+                            cz2=z+((d==4)-(d==5));
+                        QWRAP3(cx2,cy2,cz2);
                         int ci=(cz2*QHeight+cy2)*QWidth+cx2;
                         uint32_t e=a+b; if(e>4096)e=4096;
                         uint32_t cur=grid_current[ci].winding[d];
@@ -2991,7 +2998,12 @@ void moore26_tick(void){
                     if(ni2<=si)continue;   /* one pass per pair */
                     const NodeState *nb=&grid_current[ni2];
                     if(!nb->mass)continue;
-                    int cx2=(x+nx2)/2,cy2=(y+ny2)/2,cz2=(z+nz2)/2;
+                    /* shared conduit = 1-step face cell — see the
+                     * contact-annihilation note: (x+nx2)/2 wraps wrong */
+                    int cx2=x+((d==0)-(d==1)),
+                        cy2=y+((d==2)-(d==3)),
+                        cz2=z+((d==4)-(d==5));
+                    QWRAP3(cx2,cy2,cz2);
                     int ci=(cz2*QHeight+cy2)*QWidth+cx2;
                     const NodeState *cn=&grid_current[ci];
                     uint32_t mn=0;        /* conduit commitment */
@@ -3245,10 +3257,10 @@ void moore26_tick(void){
                              * space plates, qMagInd EMF fires on
                              * vacuum waves. All inner blocks stay
                              * dial-gated; only the conduit-membership
-                             * test is bypassed. */
-                            int ex=x+((d==0)-(d==1)),
-                                ey=y+((d==2)-(d==3)),
-                                ez=z+((d==4)-(d==5));
+                             * test is bypassed. ex/ey/ez/ei are the
+                             * OUTER QWRAP3'd conduit coords — don't
+                             * re-declare them here (an inner clip
+                             * shadow would silently un-wrap the seam) */
                             int fired=0,mfired=0;
                             /* VACUUM POLARIZATION, write side (qVacPol)
                              * — the carrier poles the medium: this cell's
@@ -4189,6 +4201,7 @@ void moore26_tick(void){
                  * sets the knot's speed — congestion, not schedule.
                  * (This is the gate, returned as physics.) */
                 {int cx0=x+v[0];
+                 if(qWrap&1)cx0&=QMaskX;
                  if(cx0>=0&&cx0<QWidth){
                      int ci0=(z*QHeight+y)*QWidth+cx0;
                      uint8_t load=grid_current[ci0].incip[2*be];
@@ -4420,6 +4433,7 @@ void moore26_tick(void){
                  * exchange cell between source and destination books
                  * the transaction: the ledger sees every hop */
                 int cx=x+v[0],cy=y,cz=z;   /* even conduit at +v[0] */
+                if(qWrap&1)cx&=QMaskX;
                 if(cx>=0&&cx<QWidth){
                     int ci=(cz*QHeight+cy)*QWidth+cx;
                     if(qVisc){
@@ -4544,6 +4558,7 @@ void moore26_tick(void){
                  * stays with the source as retained back-pressure.
                  * Default off: legacy full-p handoff untouched. */
                 int pcx=x+v[0];
+                if(qWrap&1)pcx&=QMaskX;
                 int pci=(pcx>=0&&pcx<QWidth)
                         ?(z*QHeight+y)*QWidth+pcx:-1;
                 for(int e=0;e<QChannels/2;e++){
@@ -6542,6 +6557,7 @@ void moore26_tick(void){
                         int32_t nc=(int32_t)n->charge+q2;
                         const int8_t *bv=QChannelVec[c];
                         int bxx=x-bv[0],byy=y-bv[1],bzz=z-bv[2];
+                        QWRAP3(bxx,byy,bzz);
                         /* the pair mint is ATOMIC: if either endpoint
                          * can't hold its quantum neither is written —
                          * a bond can't mint a charge the ledger can't
@@ -7152,10 +7168,12 @@ void moore26_tick(void){
                  * post-break stub (64/dir) does NOT mark inward —
                  * a spent tube stops pulling. */
                 int ax=x+v[0],ay=y+v[1],az=z+v[2];
+                QWRAP3(ax,ay,az);
                 if(ax>=0&&ax<QWidth&&ay>=0&&ay<QHeight&&az>=0&&az<QDepth){
                     const NodeState *cn=&grid_current[(az*QHeight+ay)*QWidth+ax];
                     wp=cn->winding[2*e]>=qConfine&&cn->winding[2*e+1]>=qConfine;}
                 ax=x-v[0];ay=y-v[1];az=z-v[2];
+                QWRAP3(ax,ay,az);
                 if(ax>=0&&ax<QWidth&&ay>=0&&ay<QHeight&&az>=0&&az<QDepth){
                     const NodeState *cn=&grid_current[(az*QHeight+ay)*QWidth+ax];
                     wm=cn->winding[2*e]>=qConfine&&cn->winding[2*e+1]>=qConfine;}
@@ -8718,7 +8736,8 @@ void moore26_wave_guide_set(int v){qWaveGuide=v;}
  * — the quadratic ledger the qWaveGuide sub-steps book against.
  * Forward half of the edge stencil (c=6,8,...,16) counts each
  * undirected edge once; out-of-bounds neighbors are open boundary
- * (no wrap — same bounds rule as Phase 1d). */
+ * (same bounds rule as Phase 1d — clipped, or folded when qWrap
+ * covers that axis). */
 int64_t moore26_wave_H_get(void){
     if(!grid_current)return 0;
     int64_t h=0;
@@ -8787,6 +8806,7 @@ int moore26_wave_kick_funded(int x,int y,int z,int axis,
     for(int c=6;c<18;c++){
         const int8_t *v=QChannelVec[c];
         int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+        QWRAP3(hx,hy,hz);
         if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
            ||hz<0||hz>=QDepth)continue;
         const NodeState *hn=&grid_current[(hz*QHeight+hy)*QWidth+hx];
