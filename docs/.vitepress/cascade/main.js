@@ -296,10 +296,9 @@ export async function initCascadeSimulator(root, opts = {}) {
     hud.textContent = 'engine out of memory — mobile wasm cap. Reload or try a smaller grid (?w=16).';
     return () => {};
   }
-  /* the calibrated mass tax — knots now breathe at a real
-   * equilibrium (open-box: mass ~ flux * 2^shift), not unbounded
-   * condensers. shift=4 was the verified calibration point. */
-  if (wasm._moore26_evap_shift_set) wasm._moore26_evap_shift_set(4);
+  /* every engine dial is applied in seedScenario below — init
+   * resets the lattice but NOT the q* statics, so the sealed
+   * configuration lives in exactly one place. */
   const N3 = W3 * H3 * D3;
   const CX = W3 >> 1, CY = H3 >> 1, CZ = D3 >> 1;
   const cenX = W3 * 0.5, cenY = H3 * 0.5, cenZ = D3 * 0.5;
@@ -709,31 +708,64 @@ export async function initCascadeSimulator(root, opts = {}) {
     return n;
   };
 
+  /* dial setter with a stale-artifact guard — a knob absent from an
+   * older wasm build degrades to a no-op instead of a crash */
+  const set = (n, v) => { const f = wasm[`_moore26_${n}_set`]; if (f) f(v); };
   /* scenario dispatch — shared by the Scenario select AND reset,
    * so ⟲ restores the same seed every time. */
   const seedScenario = (s) => {
     /* per-scenario state that inject()/tick consult — clear first so
      * a stale fixture can't leak into the next seed */
     ui.laserCells = null; ui.beamNu = 0;
+    /* the sealed Campaign-6 configuration — every scenario runs the
+     * measured engine, not the legacy zero-default paths. Same dial
+     * set the unified headless audits seal their numbers against:
+     * E_REST mass law, sheet-aware merge arbitration, mode-ledgered
+     * heat, funded absorption recoil, reflecting declines, the wide
+     * arbitration window, and lossless-vacuum flight (the toll lives
+     * inside occupied media only). Dial statics persist across
+     * moore26_init, so every branch below re-states its settings. */
+    set('energy_mass', 1);       /* m0 = E_REST — the sealed mass law */
+    set('frame_gate', 1);        /* sheet-aware merge arbitration */
+    set('mode_ledger', 1);       /* heat underpinned by modes */
+    set('rung_shift', 1);        /* rung-cascade rate */
+    set('catch_recoil', 1);      /* funded absorption kicks */
+    set('reflect', 255);         /* declined offers reflect */
+    set('incip_ttl', 200);       /* wide arbitration window */
+    set('vac_flight', 1);        /* lossless vacuum — toll in media */
+    set('evap_shift', 4);        /* calibrated mass tax */
     /* measured emission law: radiated quanta carry the structure's
      * characteristic line (geo_gap), not shed/2 — the spectral
      * signature is what makes radiative decay readable */
-    if (wasm._moore26_res_emit_set) wasm._moore26_res_emit_set(1);
-    /* scenario-specific registers: ring needs the rail bypass ON
-     * (persistent current); the rest run negotiation as normal */
-    wasm._moore26_rail_gate_set(s === 'ring' ? 64 : 0);
-    /* glide = the momentum scenario: inertial drift ON so the knot
-     * can walk on stored p; all other scenarios run it off */
-    if (wasm._moore26_momentum_set)
-      wasm._moore26_momentum_set(s === 'glide' || s === 'walker' ? 255 : 0);
+    set('res_emit', 1);
+    /* Deliberately OFF: rest_decay (drains desc-bearing parked mass —
+     * the demo's seeds ARE the scene, not audit apparatus) and the
+     * bath/stress arms (vac_pol/embath/wave_press/vac_wave/maxwell —
+     * arm-specific noise floors, not engine defaults). Pinned anyway —
+     * dials persist across moore26_init, so OFF must be restated. */
+    set('rest_decay', 0);
+    set('vac_pol', 0); set('embath', 0); set('wave_press', 0);
+    set('vac_wave', 0); set('maxwell', 0);
+    /* moving-body arms (walker/glide): the funded-kick recoil law
+     * burns mass per hop — the composite-dissolution failure the
+     * intact-band audit found — so they run the legacy flat kick.
+     * skel=6 is the mid-band intact setting; the unified audit
+     * baseline elsewhere is 3. */
+    const moving = (s === 'glide' || s === 'walker');
+    set('recoil_law', moving ? 0 : 4);
+    set('skeleton_shift', moving ? 6 : 3);
+    /* glide/walker = the momentum scenarios: inertial drift ON so the
+     * knot can walk on stored p; all other scenarios run it off */
+    set('momentum', moving ? 255 : 0);
     /* composite-coherence tuners — bond-share carries the impulse
      * through committed conduits (1 bond/tick internal sound speed);
      * vol-route draws lockstep hops from the shared reservoir.
      * Only the walker needs them. */
-    if (wasm._moore26_bond_share_set)
-      wasm._moore26_bond_share_set(s === 'walker' ? 1 : 0);
-    if (wasm._moore26_vol_route_set)
-      wasm._moore26_vol_route_set(s === 'walker' ? 1 : 0);
+    set('bond_share', s === 'walker' ? 1 : 0);
+    set('vol_route', s === 'walker' ? 1 : 0);
+    /* scenario-specific registers: ring needs the rail bypass ON
+     * (persistent current); the rest run negotiation as normal */
+    set('rail_gate', s === 'ring' ? 64 : 0);
     if (s === 'glide') {
       /* bare-mass knot + seeded momentum — the Newton-1 coast. Mass
        * goes on ODD cells only: the matter lattice walks odd->odd
@@ -756,8 +788,7 @@ export async function initCascadeSimulator(root, opts = {}) {
     /* absorbing wall for emitter scenarios — torus wrap would
      * recirculate the pumped stream back into the scene. laser too:
      * the amplified beam should exit, not wrap and re-hit */
-    if (wasm._moore26_absorb_set)
-      wasm._moore26_absorb_set((s === 'attract' || s === 'repel' || s === 'laser') ? 1 : 0);
+    set('absorb', (s === 'attract' || s === 'repel' || s === 'laser') ? 1 : 0);
     /* tube scenario = the STRING LIFECYCLE in three ribbons:
      * top: a 220 string — glows then conducts its winding into the
      * vacuum (bare tubes dim; the energy spreads, not vanishes)
