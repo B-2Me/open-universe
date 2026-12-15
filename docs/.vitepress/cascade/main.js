@@ -755,8 +755,13 @@ export async function initCascadeSimulator(root, opts = {}) {
     set('recoil_law', moving ? 0 : 4);
     set('skeleton_shift', moving ? 6 : 3);
     /* glide/walker = the momentum scenarios: inertial drift ON so the
-     * knot can walk on stored p; all other scenarios run it off */
+     * knot can walk on stored p; all other scenarios run it off.
+     * They also get the full torus (wrap=7): the box's open walls park
+     * a walker with its p intact — a wall-pin reads as a stall. On the
+     * torus the walk runs indefinitely, Newton-1 for real. Every other
+     * scenario keeps the bounded box (emitters need walls/absorb). */
     set('momentum', moving ? 255 : 0);
+    set('wrap', moving ? 7 : 0);
     /* composite-coherence tuners — bond-share carries the impulse
      * through committed conduits (1 bond/tick internal sound speed);
      * vol-route draws lockstep hops from the shared reservoir.
@@ -911,8 +916,9 @@ export async function initCascadeSimulator(root, opts = {}) {
     if (s === 'walker') {
       /* three-cell chain — odd members at cx-2/cx/cx+2 linked by two
        * committed conduits (cx must be ODD so members sit on the
-       * relay lattice at every grid size). Verified: the trio walks
-       * ~22 cells in lockstep and re-forms a bound triad at the wall */
+       * relay lattice at every grid size). On the scenario's torus
+       * the trio loops the {1,1,0} diagonal indefinitely — ~1
+       * cell/tick in lockstep, verified 4+ circuits / 400t. */
       const cx = CX - 7, cy = Math.max(2, CY - 8);   /* odd cx at any even W3; cy>=2 keeps the chain off the boundary plane */
       const members = [[cx - 2, cy, CZ], [cx, cy, CZ], [cx + 2, cy, CZ]];
       for (const [kx, ky, kz] of [[cx - 1, cy, CZ], [cx + 1, cy, CZ]])
@@ -1085,13 +1091,18 @@ export async function initCascadeSimulator(root, opts = {}) {
           wasm._moore26_rail_gate_set(64);
           say(n ? `waveguide loop painted — ${n} cells, stream riding (rail bypass on)` : 'off-lattice', 3500);
         } else if (ui.thrustArm) {
-          /* the kick — write momentum[3] directly on a 3³ block at the
-           * tap point: an impulse to the pair3 axis, then it coasts
-           * on stored p. Shift-click kicks the opposite direction.
+          /* the kick — write momentum[THRUST_AXIS] directly on a 3³
+           * block at the tap point: an impulse on that pair axis, then
+           * it coasts on stored p. Shift-click kicks the opposite
+           * direction. THRUST_AXIS is pair5 = {1,0,1} — deliberately
+           * NOT the walker's pair3 {1,1,0}, so kicking a walker always
+           * adds a visible new component instead of topping up a
+           * saturated axis (a saturated kick was a silent no-op).
            * Two gotchas: the engine only listens to p when inertial
-           * drift is ON (glide turns it on — other scenarios run it
-           * off, so enable it here like the ring tool arms rail_gate);
-           * and kicking vacuum does nothing — say so honestly. */
+           * drift is ON (walker/glide turn it on — other scenarios run
+           * it off, so enable it here like the ring tool arms
+           * rail_gate); and kicking vacuum does nothing — say so
+           * honestly. */
           if (wasm._moore26_momentum_at_set) {
             const dir = shiftKey ? -1 : 1;
             let mass = 0;
@@ -1103,13 +1114,13 @@ export async function initCascadeSimulator(root, opts = {}) {
                     /* odd cells carry the walk — strong p there;
                      * even cells just feed the field-drag */
                     const odd = ((kx + ky + kz) & 1) !== 0;
-                    wasm._moore26_momentum_at_set(kx, ky, kz, 3, (odd ? 3200 : 400) * dir);
+                    wasm._moore26_momentum_at_set(kx, ky, kz, 5, (odd ? 3200 : 400) * dir);
                     mass += wasm._moore26_mass_get(kx, ky, kz);
                   }
                 }
             if (wasm._moore26_momentum_set) wasm._moore26_momentum_set(255);
             say(mass > 0
-              ? `${dir > 0 ? '+' : '-'}{1,1,0} impulse applied — inertial drift on, coasting`
+              ? `${dir > 0 ? '+' : '-'}{1,0,1} impulse applied — inertial drift on, coasting`
               : 'kick went to vacuum — tap on a structure to move it', 3500);
           } else say('momentum register not in this wasm build', 3500);
         } else {
@@ -1379,7 +1390,7 @@ export async function initCascadeSimulator(root, opts = {}) {
   const HELP = {
     'grp-time': ['time controls', '⏸ play/pause the tick loop · ⏭ step exactly one tick · ⟲ reset — re-initializes the quiet field scenario.'],
     'grp-ops': ['session ops', '⟳ orbit — turntable camera; double-click the gizmo to reset the view.'],
-    'grp-inject': ['injection tools', 'things that add to the field: ☀ feed — convergent 26-spoke quantum drive · ➤ beam — quantum stream on {1,1,0}, the probe bombardment · ⌖ lump — drop a -dd condenser (shift-tap = +dd) · — tube — paint a saturating fuse string · ◦ ring — paint a waveguide loop with a live stream · ⚡ thrust — kick a structure on stored momentum (shift-tap = reverse).'],
+    'grp-inject': ['injection tools', 'things that add to the field: ☀ feed — convergent 26-spoke quantum drive · ➤ beam — quantum stream on {1,1,0}, the probe bombardment · ⌖ lump — drop a -dd condenser (shift-tap = +dd) · — tube — paint a saturating fuse string · ◦ ring — paint a waveguide loop with a live stream · ⚡ thrust — kick a structure on the {1,0,1} axis (shift-tap = {-1,0,-1}).'],
     focus: ['Focus', 'camera presets — named orbits plus a matched slice jump. Double-tap the gizmo to reset to Full lattice.'],
     view: ['View', 'render channel — composite: all layers · structure: occupancy · wake: phase · thermal: rest mass · pol: net charge · current: packets in flight (rail streams) · handed: dd coil handedness (indigo -dd, amber +dd).'],
     scenario: ['Scenario', 'reseed the field — then tap ? again for help specific to the selected scenario.'],
@@ -1403,9 +1414,9 @@ export async function initCascadeSimulator(root, opts = {}) {
     pair:    'one condenser of each handedness — a -dd and a +dd coil side by side.\nView: handed (indigo vs amber).',
     attract: 'a -q charged wall with a +par stream aimed at it — opposite-sign packets bind and pass through.\nWatch the stream continue past the wall.',
     repel:   'a +q charged wall with a +par stream aimed at it — same-sign packets are declined.\nWatch the spray pile up at the wall and the downstream thin out.',
-    glide:   'a bare-mass knot coasting on seeded momentum — the Newton-1 relay.\n· mass walks odd->odd through the even conduit, ~1 cell/tick\n· each hop is a complete local handoff — there is no moving object, only transactions\n· the faint wake it leaves is the trail of formation events; the ≈ trail toggle hides it.',
+    glide:   'a bare-mass knot coasting on seeded momentum — the Newton-1 relay.\n· mass walks odd->odd through the even conduit, ~1 cell/tick\n· each hop is a complete local handoff — there is no moving object, only transactions\n· the faint wake it leaves is the trail of formation events; the ≈ trail toggle hides it.\n· this scene runs on the torus — the knot wraps the seam and coasts forever.',
     quark:   'a sparse +dd condenser seed under the quantum pump — the accreting species forming live (amber coil).',
-    walker:  'a bonded triad — three masses linked by committed conduits, momentum shared through the bonds.\n· the impulse crosses each bond at 1 bond/tick — an internal sound speed\n· the cells draw identical hops from their shared reservoir: LOCKSTEP, geometry held\n· a structure that walks — the triad is a relation, not a transported object.',
+    walker:  'a bonded triad — three masses linked by committed conduits, momentum shared through the bonds.\n· the impulse crosses each bond at 1 bond/tick — an internal sound speed\n· the cells draw identical hops from their shared reservoir: LOCKSTEP, geometry held\n· a structure that walks — the triad is a relation, not a transported object\n· the lattice is a torus here — it walks the {1,1,0} diagonal forever.',
     laser:   'stimulated emission — three wound cells sit on the beam path, pumped so their line stays at nu=32, probed by a resonant nu=32 stream.\n· probes arm at the line and fire ev17: the transmitted packet gets a collimated clone — the beam leaves BRIGHTER than it entered\n· the pumped winding holds the line; unwound, the medium would detune and go dark — that detuning IS the measured linewidth.',
     meson:   'two -dd condensers bridged by a heavy flux tube — the strong-force demo.\n· the tube feeds the knots and may fracture (string-break)\n· the knots plateau while the bridge conducts',
     proton:  'three -dd condensers in a triangle — the 3-quark bound-state attempt.',

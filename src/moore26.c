@@ -967,6 +967,15 @@ static int qOpenBox=0;   /* open-box shell thickness in cells: cells
  * substrate is unbounded; the closed box was always a finite-window
  * artifact — this is the honest analog of radiation leaving the
  * observed region. Structure (winding/mass/incip) is untouched. */
+static int qWrap=0;      /* periodic STRUCTURE boundary bitmask
+ * (1=x, 2=y, 4=z). Mobile flux already lives on the torus — nbr()
+ * wraps every packet/field hop. What stays clipped are the bound-state
+ * transport paths (mass relay, winding commit, conduit bond-share,
+ * conduction): a walker parks at x=W-1 with its momentum intact. On a
+ * wrapped axis those lookups fold mod the pow2 dim and structures cross
+ * the seam like flux does. Unwrapped axes keep the open-box wall, and
+ * qOpenBox/qAbsorbWall still drain their shells either way. 0 = the
+ * sealed baseline. */
 static uint64_t qExport[4];  /* 0=packet nu, 1=mass flight,
     2=heat, 3=charge magnitude — the boundary ledger */
 static int qReconRad=0;  /* settlement product: 0=mass (re-parked),
@@ -1408,6 +1417,12 @@ static int qGravRad=0;   /* 0=off: evaporation is a per-cell tax.
  * skin emits proportionally to its well depth. Hawking analog:
  * radiation is a horizon phenomenon, rate ~ surface gravity. */
 static int QMaskX, QMaskY, QMaskZ, QMaskCX, QMaskCY, QMaskCZ;
+/* fold the wrapped axes of a neighbor coordinate before the caller's
+ * existing bounds check — unwrapped axes still fail the clip as usual */
+#define QWRAP3(a_,b_,c_) do{ \
+    if(qWrap&1)(a_)&=QMaskX; \
+    if(qWrap&2)(b_)&=QMaskY; \
+    if(qWrap&4)(c_)&=QMaskZ; }while(0)
 
 /* thread-safe stochasticity: a hash of (site, tick) — no shared RNG
  * state to race on under OpenMP. Same site+tick -> same stream. */
@@ -1471,6 +1486,7 @@ static inline int wave_odd_walls(int x,int y,int z){
     for(int fc=0;fc<6;fc++){
         const int8_t *fv=QChannelVec[fc];
         int fx=x+fv[0],fy=y+fv[1],fz=z+fv[2];
+        QWRAP3(fx,fy,fz);
         if(fx<0||fx>=QWidth||fy<0||fy>=QHeight||fz<0||fz>=QDepth)
             continue;
         if(grid_current[(fz*QHeight+fy)*QWidth+fx].mass
@@ -1527,6 +1543,7 @@ static inline int route_catch_recoil(int x,int y,int z,int pe,int32_t imp){
     int bi=-1;uint32_t bm=0;
     for(int d=0;d<6;d++){
         int nx=x+(d==0)-(d==1),ny=y+(d==2)-(d==3),nz=z+(d==4)-(d==5);
+        QWRAP3(nx,ny,nz);
         if(nx<0||nx>=QWidth||ny<0||ny>=QHeight||nz<0||nz>=QDepth)continue;
         int ni=(nz*QHeight+ny)*QWidth+nx;
         uint32_t m=grid_current[ni].mass;
@@ -1749,6 +1766,7 @@ static inline void mx_mint_do(int x,int y,int z,int32_t dq){
 }
 static void mx_mint(int x,int y,int z,int32_t dq){
     if(!maxE||!maxRho)return;
+    QWRAP3(x,y,z);
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return;
     mx_mint_do(x,y,z,dq);mark_chunk(x,y,z);
 }
@@ -2723,6 +2741,7 @@ void moore26_tick(void){
              * exchange, not free radiation) */
             for(int d=0;d<6&&!catch_;d++){
                 int nx=x+(d==0)-(d==1),ny=y+(d==2)-(d==3),nz=z+(d==4)-(d==5);
+                QWRAP3(nx,ny,nz);
                 if(nx<0||nx>=QWidth||ny<0||ny>=QHeight||nz<0||nz>=QDepth)continue;
                 if(grid_current[(nz*QHeight+ny)*QWidth+nx].mass>0)catch_=1;
             }
@@ -2806,6 +2825,7 @@ void moore26_tick(void){
                             int fw=(d==0||d==2);   /* +x,+y face neighbors */
                             if(!fw&&d<4)continue;  /* only forward faces */
                             int nx=x+(d==0)-(d==1),ny=y+(d==2)-(d==3),nz=z+(d==4)-(d==5);
+                            QWRAP3(nx,ny,nz);
                             if(nx<0||nx>=QWidth||ny<0||ny>=QHeight||nz<0||nz>=QDepth)continue;
                             int ni=(nz*QHeight+ny)*QWidth+nx;
                             uint32_t give=pk>>2;if(!give)continue;
@@ -2896,6 +2916,7 @@ void moore26_tick(void){
                     int nx2=x+2*((d==0)-(d==1)),
                         ny2=y+2*((d==2)-(d==3)),
                         nz2=z+2*((d==4)-(d==5));
+                    QWRAP3(nx2,ny2,nz2);
                     if(nx2<0||nx2>=QWidth||ny2<0||ny2>=QHeight||nz2<0||nz2>=QDepth)continue;
                     int ni2=(nz2*QHeight+ny2)*QWidth+nx2;
                     if(ni2<=si)continue;   /* one pass per pair —
@@ -2963,6 +2984,7 @@ void moore26_tick(void){
                     int nx2=x+2*((d==0)-(d==1)),
                         ny2=y+2*((d==2)-(d==3)),
                         nz2=z+2*((d==4)-(d==5));
+                    QWRAP3(nx2,ny2,nz2);
                     if(nx2<0||nx2>=QWidth||ny2<0||ny2>=QHeight
                        ||nz2<0||nz2>=QDepth)continue;
                     int ni2=(nz2*QHeight+ny2)*QWidth+nx2;
@@ -3065,6 +3087,8 @@ void moore26_tick(void){
                     int dx=(d==0)-(d==1),dy=(d==2)-(d==3),dz=(d==4)-(d==5);
                     int xa=x+dx,ya=y+dy,za=z+dz,
                         xb=x-dx,yb=y-dy,zb=z-dz;
+                    QWRAP3(xa,ya,za);
+                    QWRAP3(xb,yb,zb);
                     if(xa<0||xa>=QWidth||ya<0||ya>=QHeight||za<0||za>=QDepth)continue;
                     if(xb<0||xb>=QWidth||yb<0||yb>=QHeight||zb<0||zb>=QDepth)continue;
                     int ia=(za*QHeight+ya)*QWidth+xa,
@@ -3167,6 +3191,7 @@ void moore26_tick(void){
                  * can no longer mint momentum every tick it sits. */
                 for(int d=0;d<6;d++){
                     int ex=x+(d==0)-(d==1),ey=y+(d==2)-(d==3),ez=z+(d==4)-(d==5);
+                    QWRAP3(ex,ey,ez);
                     if(ex<0||ex>=QWidth||ey<0||ey>=QHeight||ez<0||ez>=QDepth)continue;
                     int ei=(ez*QHeight+ey)*QWidth+ex;
                     /* conduit = the shared EVEN face cell between two
@@ -3286,6 +3311,7 @@ void moore26_tick(void){
                                 int px=ex+((pf==0)-(pf==1)),
                                     py=ey+((pf==2)-(pf==3)),
                                     pz=ez+((pf==4)-(pf==5));
+                                QWRAP3(px,py,pz);
                                 if(px<0||px>=QWidth||py<0||py>=QHeight||pz<0||pz>=QDepth)continue;
                                 int pi=(pz*QHeight+py)*QWidth+px;
                                 if(pi==si)continue;
@@ -3488,6 +3514,8 @@ void moore26_tick(void){
                                             int nx2=x+2*((df==0)-(df==1)),
                                                 ny2=y+2*((df==2)-(df==3)),
                                                 nz2=z+2*((df==4)-(df==5));
+                                            QWRAP3(gx,gy,gz);
+                                            QWRAP3(nx2,ny2,nz2);
                                             if(gx<0||gx>=QWidth||gy<0||gy>=QHeight
                                                ||gz<0||gz>=QDepth
                                                ||nx2<0||nx2>=QWidth||ny2<0||ny2>=QHeight
@@ -3723,6 +3751,8 @@ void moore26_tick(void){
                                     int nx2=x+2*((df==0)-(df==1)),
                                         ny2=y+2*((df==2)-(df==3)),
                                         nz2=z+2*((df==4)-(df==5));
+                                    QWRAP3(gx,gy,gz);
+                                    QWRAP3(nx2,ny2,nz2);
                                     if(gx<0||gx>=QWidth||gy<0||gy>=QHeight
                                        ||gz<0||gz>=QDepth
                                        ||nx2<0||nx2>=QWidth||ny2<0||ny2>=QHeight
@@ -3789,6 +3819,7 @@ void moore26_tick(void){
                                             int fx=cx2+((f==0)-(f==1)),
                                                 fy=cy2+((f==2)-(f==3)),
                                                 fz=cz2+((f==4)-(f==5));
+                                            QWRAP3(fx,fy,fz);
                                             if(fx<0||fx>=QWidth||fy<0||fy>=QHeight||fz<0||fz>=QDepth)continue;
                                             int fi=(fz*QHeight+fy)*QWidth+fx;
                                             if(fi==si)continue;
@@ -3799,6 +3830,7 @@ void moore26_tick(void){
                                         for(int c=6;c<18;c++){
                                             const int8_t *v=QChannelVec[c];
                                             int hx=cx2+v[0],hy=cy2+v[1],hz=cz2+v[2];
+                                            QWRAP3(hx,hy,hz);
                                             if(hx<0||hx>=QWidth||hy<0||hy>=QHeight||hz<0||hz>=QDepth)continue;
                                             int hi=(hz*QHeight+hy)*QWidth+hx;
                                             const NodeState *hn=&grid_current[hi];
@@ -3856,6 +3888,7 @@ void moore26_tick(void){
                                             int fx=cx2+((f==0)-(f==1)),
                                                 fy=cy2+((f==2)-(f==3)),
                                                 fz=cz2+((f==4)-(f==5));
+                                            QWRAP3(fx,fy,fz);
                                             if(fx<0||fx>=QWidth||fy<0||fy>=QHeight||fz<0||fz>=QDepth)continue;
                                             int fi=(fz*QHeight+fy)*QWidth+fx;
                                             if(fi==si)continue;
@@ -3867,6 +3900,7 @@ void moore26_tick(void){
                                         for(int c=6;c<18;c++){
                                             const int8_t *v=QChannelVec[c];
                                             int hx=cx2+v[0],hy=cy2+v[1],hz=cz2+v[2];
+                                            QWRAP3(hx,hy,hz);
                                             if(hx<0||hx>=QWidth||hy<0||hy>=QHeight||hz<0||hz>=QDepth)continue;
                                             int hi=(hz*QHeight+hy)*QWidth+hx;
                                             const NodeState *hn=&grid_current[hi];
@@ -3927,6 +3961,8 @@ void moore26_tick(void){
                         int vx=x+2*((dv==0)-(dv==1)),
                             vy=y+2*((dv==2)-(dv==3)),
                             vz=z+2*((dv==4)-(dv==5));
+                        QWRAP3(ux,uy,uz);
+                        QWRAP3(vx,vy,vz);
                         if(ux<0||ux>=QWidth||uy<0||uy>=QHeight||uz<0||uz>=QDepth)continue;
                         if(vx<0||vx>=QWidth||vy<0||vy>=QHeight||vz<0||vz>=QDepth)continue;
                         int eux=x+(du==0)-(du==1),
@@ -3935,6 +3971,7 @@ void moore26_tick(void){
                         int evx=x+(dv==0)-(dv==1),
                             evy=y+(dv==2)-(dv==3),
                             evz=z+(dv==4)-(dv==5);
+                        QWRAP3(eux,euy,euz);QWRAP3(evx,evy,evz);
                         uint32_t mn2=0;
                         const NodeState *en2=
                             &grid_current[(euz*QHeight+euy)*QWidth+eux];
@@ -4089,8 +4126,10 @@ void moore26_tick(void){
                  * composite toward the leading edge instead of every
                  * cell bleeding uniformly (approximates a transit ledger
                  * with no extra state) */
+                QWRAP3(nx,ny,nz);
                 int tail=0,front=0;
                 {int bx=x-v[0],by=y-v[1],bz=z-v[2];
+                 QWRAP3(bx,by,bz);
                  if(bx>=0&&bx<QWidth&&by>=0&&by<QHeight&&bz>=0&&bz<QDepth){
                      if(grid_current[(bz*QHeight+by)*QWidth+bx].mass==0)tail=1;}
                  if(nx>=0&&nx<QWidth&&ny>=0&&ny<QHeight&&nz>=0&&nz<QDepth){
@@ -4294,6 +4333,7 @@ void moore26_tick(void){
                         int fx=a==0?x+v[a]:x,
                             fy=a==1?y+v[a]:y,
                             fz=a==2?z+v[a]:z;
+                        QWRAP3(fx,fy,fz);
                         if(fx<0||fx>=QWidth||fy<0||fy>=QHeight
                            ||fz<0||fz>=QDepth)continue;
                         int fi=(fz*QHeight+fy)*QWidth+fx;
@@ -4712,6 +4752,7 @@ void moore26_tick(void){
             {
              for(int d=0;d<6;d++){
                 int nx=x+(d==0)-(d==1),ny=y+(d==2)-(d==3),nz=z+(d==4)-(d==5);
+                QWRAP3(nx,ny,nz);
                 if(nx<0||nx>=QWidth||ny<0||ny>=QHeight||nz<0||nz>=QDepth)continue;
                 int ni=(nz*QHeight+ny)*QWidth+nx;
                 if(IS_EVEN(nx,ny,nz))continue;
@@ -4748,6 +4789,7 @@ void moore26_tick(void){
                  * own cluster — only pull OTHER receivers toward it */
                 if(d==hd)continue;
                 int nx=x+(d==0)-(d==1),ny=y+(d==2)-(d==3),nz=z+(d==4)-(d==5);
+                QWRAP3(nx,ny,nz);
                 if(nx<0||nx>=QWidth||ny<0||ny>=QHeight||nz<0||nz>=QDepth)continue;
                 int ni=(nz*QHeight+ny)*QWidth+nx;
                 if(IS_EVEN(nx,ny,nz))continue;
@@ -4809,6 +4851,7 @@ void moore26_tick(void){
                      * edge forward: emission asymmetry = propulsion */
                     const int8_t *v=QChannelVec[o->momentum[de]>0?2*de:2*de+1];
                     int bx=x-v[0],by=y-v[1],bz=z-v[2];
+                    QWRAP3(bx,by,bz);
                     if(bx>=0&&bx<QWidth&&by>=0&&by<QHeight&&bz>=0&&bz<QDepth){
                         const NodeState *bn=&grid_current[(bz*QHeight+by)*QWidth+bx];
                         uint32_t ba=bn->winding[2*de],bb=bn->winding[2*de+1];
@@ -4873,6 +4916,7 @@ void moore26_tick(void){
                 int lc=qLaunchMode==2?(fc^1):fc;
                 if(qLaunchMode==3){
                     int nx=x+QChannelVec[fc][0],ny=y+QChannelVec[fc][1],nz=z+QChannelVec[fc][2];
+                    QWRAP3(nx,ny,nz);
                     if(nx>=0&&nx<QWidth&&ny>=0&&ny<QHeight&&nz>=0&&nz<QDepth){
                         NodeState *fn=&grid_next[(nz*QHeight+ny)*QWidth+nx];
                         fn->winding[fc]+=(uint16_t)(k>65534-fn->winding[fc]?65534-fn->winding[fc]:k);
@@ -4964,6 +5008,7 @@ void moore26_tick(void){
                     for(int c=6;c<18;c++){
                         const int8_t *v=QChannelVec[c];
                         int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                        QWRAP3(hx,hy,hz);
                         if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
                            ||hz<0||hz>=QDepth)continue;
                         int hi=(hz*QHeight+hy)*QWidth+hx;
@@ -5093,6 +5138,7 @@ void moore26_tick(void){
                             for(int c=6;c<18;c++){
                                 const int8_t *v=QChannelVec[c];
                                 int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                                QWRAP3(hx,hy,hz);
                                 if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
                                    ||hz<0||hz>=QDepth)continue;
                                 const NodeState *hn=&grid_current[
@@ -5116,6 +5162,7 @@ void moore26_tick(void){
                     for(int c=6;c<18;c++){
                         const int8_t *v=QChannelVec[c];
                         int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                        QWRAP3(hx,hy,hz);
                         if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
                            ||hz<0||hz>=QDepth)continue;
                         int hi=(hz*QHeight+hy)*QWidth+hx;
@@ -5229,6 +5276,7 @@ void moore26_tick(void){
                 if(qVacWave)for(int fc=0;fc<6;fc++){
                     const int8_t *fv=QChannelVec[fc];
                     int fx=x+fv[0],fy=y+fv[1],fz=z+fv[2];
+                    QWRAP3(fx,fy,fz);
                     if(fx<0||fx>=QWidth||fy<0||fy>=QHeight
                        ||fz<0||fz>=QDepth)continue;
                     if(grid_current[(fz*QHeight+fy)*QWidth+fx].mass
@@ -5243,6 +5291,7 @@ void moore26_tick(void){
                 for(int c=6;c<18;c++){
                     const int8_t *v=QChannelVec[c];
                     int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+                    QWRAP3(hx,hy,hz);
                     if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
                        ||hz<0||hz>=QDepth)continue;
                     int hi=(hz*QHeight+hy)*QWidth+hx;
@@ -6467,6 +6516,7 @@ void moore26_tick(void){
                      * mid-body: momentum books where the quantum lands */
                     const int8_t *v=QChannelVec[c];
                     int nx=x+v[0],ny=y+v[1],nz=z+v[2];
+                    QWRAP3(nx,ny,nz);
                     if(nx>=0&&nx<QWidth&&ny>=0&&ny<QHeight&&nz>=0&&nz<QDepth){
                         const NodeState *fn=&grid_current[(nz*QHeight+ny)*QWidth+nx];
                         uint32_t fa=fn->winding[c&~1],fb=fn->winding[c|1];
@@ -7423,6 +7473,7 @@ void moore26_tick(void){
                 if(be>=0){
                     const int8_t *v=QChannelVec[o->momentum[be]>0?2*be:2*be+1];
                     int bx=x-v[0],by=y-v[1],bz=z-v[2];
+                    QWRAP3(bx,by,bz);
                     if(bx>=0&&bx<QWidth&&by>=0&&by<QHeight&&bz>=0&&bz<QDepth){
                         const NodeState *bn=&grid_current[(bz*QHeight+by)*QWidth+bx];
                         uint32_t ba=bn->winding[2*be],bb=bn->winding[2*be+1];
@@ -7672,6 +7723,7 @@ void moore26_tick(void){
                     qEvents[62]++;
                     const int8_t *v=QChannelVec[o->momentum[be]>0?2*be:2*be+1];
                     int bx=x-v[0],by=y-v[1],bz=z-v[2];
+                    QWRAP3(bx,by,bz);
                     if(bx>=0&&bx<QWidth&&by>=0&&by<QHeight&&bz>=0&&bz<QDepth){
                         const NodeState *bn=&grid_current[(bz*QHeight+by)*QWidth+bx];
                         uint32_t ba=bn->winding[2*be],bb=bn->winding[2*be+1];
@@ -8643,6 +8695,7 @@ void moore26_momentum_at_set(int x,int y,int z,int e,int v){
 void moore26_vol_share_set(int v){qVolShare=v;}
 void moore26_vol_route_set(int v){qVolRoute=v;}
 void moore26_bond_share_set(int v){qBondShare=v>0&&v<16?v:0;}
+void moore26_wrap_set(int v){qWrap=v&7;}
 void moore26_charge_kick_set(int v){qChargeKick=v>0&&v<16?v:0;}
 void moore26_charge_range_set(int v){qChargeRange=v>0&&v<32?v:0;}
 void moore26_charge_flow_set(int v){qChargeFlow=v>0&&v<16?v:0;}
@@ -8680,6 +8733,7 @@ int64_t moore26_wave_H_get(void){
         for(int c=6;c<18;c+=2){
             const int8_t *v=QChannelVec[c];
             int hx=x+v[0],hy=y+v[1],hz=z+v[2];
+            QWRAP3(hx,hy,hz);
             if(hx<0||hx>=QWidth||hy<0||hy>=QHeight
                ||hz<0||hz>=QDepth)continue;
             const NodeState *hn=&grid_current[

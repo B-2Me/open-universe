@@ -290,6 +290,14 @@ alignment scheme changes again.
   massive cell, not just the face partner — knots near committed
   structure legitimately behave differently. Re-tune scenarios by
   eyeball if they look off; the code itself isn't stale.
+- `moore26_wrap_set` (qWrap bitmask 1=x,2=y,4=z): mobile flux has
+  ALWAYS lived on the torus (`nbr()` masks every packet/field hop);
+  what clipped were the bound-state transport paths (mass relay,
+  winding commit, conduit bond-share, conduction — ~35 sites now
+  pre-wrapped by QWRAP3 before their existing bounds checks). With an
+  axis wrapped, structures cross the seam like flux does. 0 = sealed
+  baseline (bit-identical). The demo sets wrap=7 for walker/glide
+  only — emitters/absorb scenarios keep the bounded box.
 - Sim/demo template convention: **Cartan's Cascade** is the
   reference for all new 3D instruments (single-file WebGL2
   instanced-billboard pipeline, orbit camera, slice slab,

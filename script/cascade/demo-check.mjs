@@ -119,6 +119,7 @@ function seedScenario(s) {
   set('recoil_law', moving ? 0 : 4);
   set('skeleton_shift', moving ? 6 : 3);
   set('momentum', moving ? 255 : 0);
+  set('wrap', moving ? 7 : 0);   /* walker/glide run the torus — demo parity */
   set('bond_share', s === 'walker' ? 1 : 0);
   set('vol_route', s === 'walker' ? 1 : 0);
   set('rail_gate', s === 'ring' ? 64 : 0);
@@ -274,16 +275,35 @@ for (const s of SCENS) {
   initM26(q, W3, H3, D3);
   const seeded = seedScenario(s);
   const t0 = totals(q, W3);
-  const cx0 = centroid(q, W3, 'x');
+  /* circular-mean centroid — the naive linear mean lands mid-grid when
+   * a blob straddles the torus seam, which makes a walking knot read
+   * as oscillating. Only used for the walk metric. */
+  const ccen = () => {
+    let s = 0, c = 0, n = 0;
+    for (let z = 0; z < W3; z++) for (let y = 0; y < W3; y++) for (let x = 0; x < W3; x++) {
+      const m = q._moore26_mass_get(x, y, z); if (!m) continue;
+      const a = (x / W3) * 2 * Math.PI; s += Math.sin(a) * m; c += Math.cos(a) * m; n += m;
+    }
+    if (!n) return -1;
+    const a = Math.atan2(s, c);
+    return ((a < 0 ? a + 2 * Math.PI : a) / (2 * Math.PI)) * W3;
+  };
+  const cx0 = ccen();
   let minMass = t0.mass;
+  let walk = 0, cxp = cx0;   /* wrap-aware cumulative drift: the torus
+    makes naive cx1-cx0 meaningless — accumulate shortest-arc deltas */
   for (let t = 0; t < TICKS; t++) {
     inject();
     q._moore26_tick();
+    if ((t & 7) === 7) {
+      const c = ccen();
+      if (c >= 0 && cxp >= 0) walk += ((c - cxp + W3 / 2) % W3 + W3) % W3 - W3 / 2;
+      cxp = c;
+    }
     if ((t & 31) === 31) { const m = totals(q, W3).mass; if (m < minMass) minMass = m; }
   }
   const t1 = totals(q, W3);
-  const cx1 = centroid(q, W3, 'x');
-  const drift = cx0 >= 0 && cx1 >= 0 ? (cx1 - cx0).toFixed(1) : 'n/a';
+  const drift = cx0 >= 0 ? walk.toFixed(1) : 'n/a';
   console.log(
     `${s.padEnd(7)} seeded=${String(seeded).padStart(3)} ` +
     `mass ${t0.mass} -> ${t1.mass} (min ${minMass})  wind ${t0.wind} -> ${t1.wind}  ` +
