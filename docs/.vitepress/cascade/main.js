@@ -15,7 +15,7 @@
  *
  * Controls mirror the cascade test rig:
  *   ☀ drive — convergent quantum feed (26 spokes aimed at the core)
- *   ➤ beam  — +x quantum stream (the hexbuckle probe)
+ *   ➤ beam  — {1,1,0} quantum stream (the hexbuckle probe)
  *   ⌖ lump  — drop a wound rest-mass lump onto the slice plane
  */
 
@@ -770,7 +770,10 @@ export async function initCascadeSimulator(root, opts = {}) {
     set('vol_route', s === 'walker' ? 1 : 0);
     /* scenario-specific registers: ring needs the rail bypass ON
      * (persistent current); the rest run negotiation as normal */
-    set('rail_gate', s === 'ring' ? 64 : 0);
+    /* rail_gate: the waveguide bypass — ring AND link both carry
+     * painted rail streams; without it packets fly straight off the
+     * diamond corners into vacuum instead of circulating the loops */
+    set('rail_gate', (s === 'ring' || s === 'link') ? 64 : 0);
     if (s === 'glide') {
       /* bare-mass knot + seeded momentum — the Newton-1 coast. Mass
        * goes on ODD cells only: the matter lattice walks odd->odd
@@ -1200,7 +1203,14 @@ export async function initCascadeSimulator(root, opts = {}) {
   document.addEventListener('visibilitychange', keepAwake);
   canvas.addEventListener('wheel', e => {
     e.preventDefault(); poke();
-    tgt.dist = Math.max(8, Math.min(400, tgt.dist * (1 + e.deltaY * 0.001)));
+    if (e.shiftKey) {
+      /* shift+scroll scrubs the slice plane (advertised in HELP.slice) */
+      ui.zCenter = Math.max(0, Math.min(D3 - 1, ui.zCenter + Math.sign(e.deltaY)));
+      const zc = root.querySelector('[data-zcenter]');
+      if (zc) { zc.value = ui.zCenter; zc.dispatchEvent(new Event('input')); }
+    } else {
+      tgt.dist = Math.max(8, Math.min(400, tgt.dist * (1 + e.deltaY * 0.001)));
+    }
     dirty = true;
   }, { passive: false });
 
@@ -1249,7 +1259,7 @@ export async function initCascadeSimulator(root, opts = {}) {
     ui.thrustArm = on;
     canvas.style.cursor = on ? TOOL_CURSOR : '';
     if (thrustBtn) { thrustBtn.classList.toggle('armed', on); thrustBtn.setAttribute('aria-pressed', String(on)); }
-    say(on ? 'thrust tool armed — tap a structure to kick it along +x · shift-tap = -x · ⚡ to cancel' : '', 0);
+    say(on ? 'thrust tool armed — tap a structure to kick it along {1,0,1} · shift-tap = {-1,0,-1} · ⚡ to cancel' : '', 0);
   };
   bind('[data-thrust]', 'click', () => { setLumpArm(false); setTubeArm(false); setRingArm(false); setThrustArm(!ui.thrustArm); });
   bind('[data-reset]', 'click', () => {
@@ -1390,9 +1400,10 @@ export async function initCascadeSimulator(root, opts = {}) {
   const HELP = {
     'grp-time': ['time controls', '⏸ play/pause the tick loop · ⏭ step exactly one tick · ⟲ reset — re-initializes the quiet field scenario.'],
     'grp-ops': ['session ops', '⟳ orbit — turntable camera; double-click the gizmo to reset the view.'],
-    'grp-inject': ['injection tools', 'things that add to the field: ☀ feed — convergent 26-spoke quantum drive · ➤ beam — quantum stream on {1,1,0}, the probe bombardment · ⌖ lump — drop a -dd condenser (shift-tap = +dd) · — tube — paint a saturating fuse string · ◦ ring — paint a waveguide loop with a live stream · ⚡ thrust — kick a structure on the {1,0,1} axis (shift-tap = {-1,0,-1}).'],
+    'grp-inject': ['injection tools', 'things you paint into the field: ⌖ lump — drop a -dd condenser (shift-tap = +dd) · — tube — paint a saturating fuse string · ◦ ring — paint a waveguide loop with a live stream · ⚡ thrust — kick a structure on the {1,0,1} axis (shift-tap = {-1,0,-1}).'],
+    'grp-emit': ['emitters', 'sustained sources — toggle on, they run every tick: ☀ feed — convergent 26-spoke quantum drive pouring at the core · ➤ beam — quantum stream on {1,1,0}, the probe bombardment.'],
     focus: ['Focus', 'camera presets — named orbits plus a matched slice jump. Double-tap the gizmo to reset to Full lattice.'],
-    view: ['View', 'render channel — composite: all layers · structure: occupancy · wake: phase · thermal: rest mass · pol: net charge · current: packets in flight (rail streams) · handed: dd coil handedness (indigo -dd, amber +dd).'],
+    view: ['View', 'render channel — composite: all layers · structure: occupancy · wake: phase · thermal: heat reservoir · pol: net charge · current: packets in flight (rail streams) · handed: dd coil handedness (indigo -dd, amber +dd).'],
     scenario: ['Scenario', 'reseed the field — then tap ? again for help specific to the selected scenario.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives structures more runway (scenes re-seed scaled to the grid). Changing it reloads the field — the engine allocates its buffers at init.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
@@ -1408,7 +1419,7 @@ export async function initCascadeSimulator(root, opts = {}) {
     vacuum:  'truly empty lattice — nothing seeded.\n· ☀ feed is an opt-in probe: switch it on for the convergent drive.',
     tube:    'the string lifecycle:\n· top string bleeds its winding into the vacuum (tubes dim by conduction)\n· mid fuse string saturates and fractures live — the string-break\n· bottom drains slowly\npaint a longer one with — for another snap.',
     lump:    'a bound wound knot — it radiates from its surface only; interior density stalls decay.',
-    buckle:  'a U-bent string — the flexoelectric subject. Fire ➤ beam at the bend and watch the charge dipole (pol view).',
+    buckle:  'a U-bent string — the curvature-screening probe (formerly flexoelectric). Fire ➤ beam at the bend and watch the charge response (pol view).',
     ring:    '{111} waveguide loops at four sizes (6/12/24/36 cells) — packets ride loss-free as persistent current.\nView: current.',
     link:    'the Hopf link — two perpendicular diamond loops interlocked. Stream rides both rails.\nView: current.',
     pair:    'one condenser of each handedness — a -dd and a +dd coil side by side.\nView: handed (indigo vs amber).',
@@ -1626,6 +1637,10 @@ export async function initCascadeSimulator(root, opts = {}) {
     else
       el.addEventListener('click', () => applyPreset(el.dataset.preset));
   }
+  /* sync the cosmetic sliders to boot state — the markup defaults
+   * (Size 55, Speed 20) don't match ui.size=0.70 / ui.tps=4 */
+  setRange('[data-size]', Math.round(ui.size * 100));
+  setRange('[data-speed]', ui.tps);
 
   const resize = () => {
     const dpr = Math.min(1.5, devicePixelRatio || 1);

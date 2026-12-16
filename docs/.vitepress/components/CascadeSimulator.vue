@@ -101,7 +101,7 @@ onUnmounted(() => {
             <button data-lump title="Lump tool — arm, then click to drop a wound condenser (shift-click: +dd handedness)" aria-label="Wound lump tool" aria-pressed="false"><span class="g">⌖</span><span class="l">lump</span></button>
             <button data-tube title="Tube tool — arm, then click to paint a fuse string that saturates and fractures" aria-label="Flux tube tool" aria-pressed="false"><span class="g">—</span><span class="l">tube</span></button>
             <button data-ringt title="Ring tool — arm, then click to paint a {111} waveguide loop with a live stream" aria-label="Ring tool" aria-pressed="false"><span class="g">◦</span><span class="l">ring</span></button>
-            <button data-thrust title="Thrust tool — arm, then click to kick a structure along the {1,1,0} axis with stored momentum (shift-click: reverse)" aria-label="Thrust kick tool" aria-pressed="false"><span class="g">⚡</span><span class="l">thrust</span></button>
+            <button data-thrust title="Thrust tool — arm, then click to kick a structure along the {1,0,1} axis with stored momentum (shift-click: {-1,0,-1})" aria-label="Thrust kick tool" aria-pressed="false"><span class="g">⚡</span><span class="l">thrust</span></button>
           </div>
         </div>
         <div class="cascade-grp grp-emit">

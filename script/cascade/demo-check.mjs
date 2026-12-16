@@ -78,14 +78,14 @@ const seedRing = (cx, cy, cz, stream = 3, side = 1) => {
   return n;
 };
 const seedTube = (lx, ly, lz, half = 8, w = 128) => {
-  let n = 0;
+  let n = 0; const cells = [];
   for (let i = -half; i <= half; i++) {
     const x = lx + i, y = ly + i, z = lz;
     if (x < 1 || x >= W3 - 1 || y < 1 || y >= H3 - 1) continue;
     if (i === -half || i === half) mset(x, y, z, 512);
-    wset(x, y, z, 6, w); wset(x, y, z, 7, w); n++;
+    wset(x, y, z, 6, w); wset(x, y, z, 7, w); n++; cells.push([x, y, z]);
   }
-  return n;
+  return { n, cells };
 };
 const seedBond = (ax, ay, az, bx, by, bz) => {
   let x = ax, y = ay, z = az, n = 0;
@@ -113,7 +113,7 @@ function sealed() {
 /* ---------- scenarios ---------- */
 const pump = { on: false, at: null, rate: 0, chargeSites: null, laserCells: null, beam: false };
 function seedScenario(s) {
-  pump.on = false; pump.at = null; pump.rate = 0; pump.chargeSites = null; pump.laserCells = null; pump.beam = false;
+  pump.on = false; pump.at = null; pump.rate = 0; pump.chargeSites = null; pump.laserCells = null; pump.beam = false; pump.fuse = null;
   sealed();
   const moving = (s === 'glide' || s === 'walker');
   set('recoil_law', moving ? 0 : 4);
@@ -122,7 +122,7 @@ function seedScenario(s) {
   set('wrap', moving ? 7 : 0);   /* walker/glide run the torus — demo parity */
   set('bond_share', s === 'walker' ? 1 : 0);
   set('vol_route', s === 'walker' ? 1 : 0);
-  set('rail_gate', s === 'ring' ? 64 : 0);
+  set('rail_gate', (s === 'ring' || s === 'link') ? 64 : 0);
   set('absorb', (s === 'attract' || s === 'repel' || s === 'laser') ? 1 : 0);
   switch (s) {
     case 'vacuum': return 0;
@@ -149,9 +149,12 @@ function seedScenario(s) {
       return seedRing(CX - 6, CY - 6, CZ + 6, 2, 6);
     }
     case 'tube': {
-      return seedTube(CX, CY, CZ - 4, 5, 240)
-           + seedTube(CX, CY, CZ, 8, 124)
-           + seedTube(CX, CY, CZ + 4, 5, 200);
+      /* replicate main.js: mid string seeds at 124 then ramps
+       * +1 winding/tick to 128 — that's what triggers ev6 fuse */
+      const fuse = seedTube(CX, CY, CZ, 8, 124).cells;
+      pump.fuse = fuse;
+      return seedTube(CX, CY, CZ - 4, 5, 240).n + fuse.length
+           + seedTube(CX, CY, CZ + 4, 5, 200).n;
     }
     case 'lump': return seedLump(CX, CY, CZ);
     case 'buckle': {
@@ -258,12 +261,25 @@ function inject() {
     for (const [kx, ky, kz] of pump.laserCells)
       for (let c = 6; c < 18; c++) wset(kx, ky, kz, c, 128);
   if (pump.beam) {
-    /* one-sided +x stream along ch6 at nu=32, upstream slab */
-    for (let dy = -2; dy <= 2; dy++) for (let dz = -2; dz <= 2; dz++) {
-      const [sx, sy, sz] = evenSnap(4, CY + dy, CZ + dz);
+    /* {1,1,0} diagonal stream — source offset DOWN by the travel
+     * distance so the beam climbs +y through the core, matching
+     * main.js's evenSnap(2, CY - (CX - 2) + dy, CZ + dz) slab */
+    for (let dy = -2; dy <= 2; dy++) for (let dz = -1; dz <= 1; dz++) {
+      const [sx, sy, sz] = evenSnap(2, CY - (CX - 2) + dy, CZ + dz);
+      if (sy < 1 || sy >= H3 - 1 || sz < 1 || sz >= D3 - 1) continue;
       const cur = q._moore26_packet_get(sx, sy, sz, 6);
-      if (cur < 10) { pset(sx, sy, sz, 6, cur + 3); nuset(sx, sy, sz, 6, 32); }
+      if (cur < 10) { pset(sx, sy, sz, 6, cur + 2); nuset(sx, sy, sz, 6, 32); }
     }
+  }
+  if (pump.fuse) {
+    /* fuse ramp: +1 winding/member/tick to 128 — the engine's
+     * fracture gate then fires ev6 (mirrors main.js) */
+    let done = true;
+    for (const [fx, fy, fz] of pump.fuse) {
+      const a = q._moore26_winding_get(fx, fy, fz, 6);
+      if (a < 128) { wset(fx, fy, fz, 6, a + 1); wset(fx, fy, fz, 7, a + 1); done = false; }
+    }
+    if (done) pump.fuse = null;
   }
 }
 
@@ -308,6 +324,6 @@ for (const s of SCENS) {
     `${s.padEnd(7)} seeded=${String(seeded).padStart(3)} ` +
     `mass ${t0.mass} -> ${t1.mass} (min ${minMass})  wind ${t0.wind} -> ${t1.wind}  ` +
     `phot ${t0.phot} -> ${t1.phot}  heat ${t0.heat} -> ${t1.heat}  driftX=${drift}  ` +
-    `ev[conf=${ev(q, 3)} emit=${ev(q, 4)} annih=${ev(q, 9)} fuse=${ev(q, 23)}]`
+    `ev[conf=${ev(q, 3)} emit=${ev(q, 4)} annih=${ev(q, 9)} fuse=${ev(q, 6)}]`
   );
 }
