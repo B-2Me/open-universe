@@ -2184,6 +2184,7 @@ static uint64_t LE_(const NodeState*n){
     return t+qKickSink;
 }
 int64_t moore26_audit(int i){return (i>=0&&i<32)?qAuditD[i]:0;}
+void moore26_audit_reset(void){for(int i=0;i<32;i++)qAuditD[i]=0;}
 #else
 #define AUDIT_PH(p)
 #endif
@@ -2814,6 +2815,23 @@ void moore26_tick(void){
                 continue;
             }
             uint32_t a=in[2*e],b=in[2*e+1];
+            if(a||b){
+                /* the arriving flight's charge lands ONCE — residue
+                 * of an annihilation or the parked ride are the same
+                 * ledger deposit (was booked in BOTH the hit and the
+                 * catch branch — a double-count of cin) */
+                int32_t ch=(int32_t)grid_next[si].charge
+                          +(int)cin[2*e]+(int)cin[2*e+1];
+                if(ch>32767){uint32_t h2=grid_next[si].heat
+                                +(uint32_t)(ch-32767);
+                    grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                    ch=32767;}
+                else if(ch<-32767){uint32_t h2=grid_next[si].heat
+                                +(uint32_t)(-32767-ch);
+                    grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                    ch=-32767;}
+                grid_next[si].charge=(int16_t)ch;
+            }
             uint32_t hit=a<b?a:b;
             if(hit){
                 in[2*e]-=hit;in[2*e+1]-=hit;
@@ -2823,6 +2841,11 @@ void moore26_tick(void){
                  * energy — the +1.9% ledger drift). */
                 uint32_t r0=255-grid_next[si].packet[2*e],r1=255-grid_next[si].packet[2*e+1];
                 uint32_t in0=hit<r0?hit:r0, in1=hit<r1?hit:r1;
+                /* merge at nu: the channel may already hold packets —
+                 * repricing the whole pool to nu=1 silently destroys
+                 * count*(nu_old-1) quanta */
+                pkn_merge(&grid_next[si],2*e,nu,in0);
+                pkn_merge(&grid_next[si],2*e+1,nu,in1);
                 grid_next[si].packet[2*e]  +=in0;
                 grid_next[si].packet[2*e+1]+=in1;
                 /* thermal overflow — congestion becomes friction:
@@ -2832,16 +2855,10 @@ void moore26_tick(void){
                 if(ov){uint32_t h2=grid_next[si].heat+ov;
                        grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
                        qEvents[52]+=ov;}
-                grid_next[si].packetNu[2*e]=nu;
-                grid_next[si].packetNu[2*e+1]=nu;
                 grid_next[si].packetBorn[2*e]=(uint8_t)qTick;
                 grid_next[si].packetBorn[2*e+1]=(uint8_t)qTick;
                 grid_next[si].packetGen[2*e]=0;
                 grid_next[si].packetGen[2*e+1]=0;
-                /* charge residue is the SIGNED sum of what arrived —
-                 * e+ + e- leaves nothing; like signs accumulate. */
-                int32_t ch=(int32_t)grid_next[si].charge+(int)cin[2*e]+(int)cin[2*e+1];
-                grid_next[si].charge=(int16_t)(ch>32767?32767:ch<-32767?-32767:ch);
                 qEvents[0]+=hit*2;qEvents[9]+=hit;
             }
             if(catch_){
@@ -2874,7 +2891,12 @@ void moore26_tick(void){
                             int ni=(nz*QHeight+ny)*QWidth+nx;
                             uint32_t give=pk>>2;if(!give)continue;
                             uint32_t m2=grid_next[ni].mass+give;
-                            grid_next[ni].mass=(uint16_t)(m2>65535?65535:m2);
+                            if(m2>65535){uint32_t h2=grid_next[ni].heat
+                                            +(m2-65535);
+                                grid_next[ni].heat=(uint16_t)
+                                    (h2>65535?65535:h2);
+                                m2=65535;}
+                            grid_next[ni].mass=(uint16_t)m2;
                             pk-=give;   /* conservation: donated share leaves the catch */
                             if(netP){
                                 int32_t dp=(int32_t)((int64_t)netP*(int32_t)give
@@ -2892,10 +2914,10 @@ void moore26_tick(void){
                         grid_next[si].momentum[e]=
                             v2>(1<<30)?(1<<30):v2<-(1<<30)?-(1<<30):v2;
                     }
-                    grid_next[si].mass=(uint16_t)(m>65535?65535:m);
-                    /* the parked mass lands with its carried charge */
-                    int32_t ch=(int32_t)grid_next[si].charge+(int)cin[2*e]+(int)cin[2*e+1];
-                    grid_next[si].charge=(int16_t)(ch>32767?32767:ch<-32767?-32767:ch);
+                    if(m>65535){uint32_t h2=grid_next[si].heat+(m-65535);
+                        grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                        m=65535;}
+                    grid_next[si].mass=(uint16_t)m;
                 }
             } else {
                 /* not caught — stays in-flight for next tick's pull */
@@ -3168,6 +3190,8 @@ void moore26_tick(void){
                               *nbb=&grid_current[ib];
                     if(na->mass||nbb->mass)continue;   /* occupied —
                      * production needs empty sites on both sides */
+                    if(na->mass||nbb->mass)continue;   /* occupied —
+                     * production needs empty sites on both sides */
                     uint32_t half=scar>>1;
                     uint32_t sa=half,sb=scar-half;
                     /* AXIAL SPIN — the scar's direction is the pair's
@@ -3278,6 +3302,7 @@ void moore26_tick(void){
                  * conduit onto the next odd site. Direction = dominant
                  * momentum pair: the hop follows p, so a "thrown" pattern
                  * walks where its momentum says. */
+
                 /* FLUX-DRAG (read side) — the stream itself drags
                  * matter by ABSORPTION: the body eats `share` packets
                  * off the dominant member of each pair (1dp/packet,
@@ -4250,6 +4275,7 @@ void moore26_tick(void){
                  * p is now ubiquitous (field-drag) so this gate is
                  * load-bearing, not just a front flag */
                 int ni=(nz*QHeight+ny)*QWidth+nx;
+
                 /* HANDEDNESS LAW — matching parity merges; opposite
                  * parity CANCELS: the handoff goes through but both
                  * sides thermalize — matter+antimatter doesn't refuse
@@ -4471,6 +4497,7 @@ void moore26_tick(void){
                         }
                     }
                 }
+
                 /* INVERTED — relocation is a complete handoff: the
                  * decode zone fully passes through a site, clearing
                  * its whole residue at once. The wake is reserved
@@ -5032,7 +5059,14 @@ void moore26_tick(void){
                     QWRAP3(nx,ny,nz);
                     if(nx>=0&&nx<QWidth&&ny>=0&&ny<QHeight&&nz>=0&&nz<QDepth){
                         NodeState *fn=&grid_next[(nz*QHeight+ny)*QWidth+nx];
-                        fn->winding[fc]+=(uint16_t)(k>65534-fn->winding[fc]?65534-fn->winding[fc]:k);
+                        int32_t wadd=(int32_t)k>65534-fn->winding[fc]
+                                   ?65534-fn->winding[fc]:(int32_t)k;
+                        fn->winding[fc]+=(uint16_t)wadd;
+                        if((int32_t)k>wadd){
+                            uint32_t h2=grid_next[si].heat
+                                       +(uint32_t)k-(uint32_t)wadd;
+                            grid_next[si].heat=(uint16_t)
+                                (h2>65535?65535:h2);}
                     }
                 } else {
                     uint32_t pk=grid_next[si].packet[lc]+(k>8?8:k);
@@ -5047,7 +5081,9 @@ void moore26_tick(void){
                 }
             } else {
             uint32_t f=grid_next[si].massFlight[fc]+k;
-            if(f>65535){f=65535;if(grid_next[si].sat<255)grid_next[si].sat++;}
+            if(f>65535){uint32_t h2=grid_next[si].heat+(f-65535);
+                grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                f=65535;if(grid_next[si].sat<255)grid_next[si].sat++;}
             grid_next[si].massFlight[fc]=(uint16_t)f;
             }
             /* the launched mass carries a proportional charge share —
@@ -5056,15 +5092,22 @@ void moore26_tick(void){
              * +q/-q on distant conduits (the parity signal at range) */
             int32_t qc=(int32_t)o->charge>>qChargeShed;
             grid_next[si].charge-=qc;
-            if(o->bondPar)qc+=(o->bondPar>0?1:-1);
+            if(o->bondPar){int32_t tg=o->bondPar>0?1:-1;
+                qc+=tg;grid_next[si].charge-=tg;}
             /* qMaxwell: the handedness-signature +-1 minted into
              * flight carries its Dirac string (the shedded share is
              * a register-local charge->flight move — already exact) */
             if((qMaxwell&0x10)&&o->bondPar)
                 mx_mint(x,y,z,o->bondPar>0?1:-1);
             int32_t cf=(int32_t)grid_next[si].chargeFlight[fc]+qc;
-            grid_next[si].chargeFlight[fc]=(int8_t)(cf>127?127:cf<-127?-127:cf);
+
+            if(cf>127){uint32_t h2=grid_next[si].heat+(uint32_t)(cf-127);
+                grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);cf=127;}
+            else if(cf<-127){uint32_t h2=grid_next[si].heat+(uint32_t)(-127-cf);
+                grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);cf=-127;}
+            grid_next[si].chargeFlight[fc]=(int8_t)cf;
         PROC_NODES_END
+    AUDIT_PH(10)
     }
 
     /* Phase 1d: VACUUM WAVE (qVacPol) — the conduit lattice carries
@@ -5221,6 +5264,7 @@ void moore26_tick(void){
                 }
             }
         PROC_NODES_END
+    AUDIT_PH(11)
         /* pass B: v_half -> v1 on the intermediate field f1 (waveF);
          * writes fluxP=f1 (so flux-fluxP = v identically), fluxV=v1,
          * flux=f2. Shell cells pin v1=0 — rim energy drains through
@@ -5352,6 +5396,7 @@ void moore26_tick(void){
                 }
             }
         PROC_NODES_END
+    AUDIT_PH(12)
     } else
     PROC_NODES
         if(IS_EVEN(x,y,z)){
@@ -5521,6 +5566,7 @@ void moore26_tick(void){
             }
         }
     PROC_NODES_END
+    AUDIT_PH(13)
 
     /* Phase 1d-MAXWELL (qMaxwell) — staggered curl-coupled E/B
      * lattice. PRE-SHIFTED Yee: sshift before the curl, never after —
@@ -5585,6 +5631,7 @@ void moore26_tick(void){
                              ef<INT32_MIN?INT32_MIN:ef);
                     }
                 PROC_NODES_END
+    AUDIT_PH(14)
                 /* ledger pass — every read is a post-update static
                  * field (E1/E0/B1/B0) or a recomputed pre-shift; no
                  * same-pass neighbor races. book_wave_dh settles the
@@ -5605,6 +5652,7 @@ void moore26_tick(void){
                     }
                     book_wave_dh(si,dH);
                 PROC_NODES_END
+    AUDIT_PH(15)
             }
             memset(maxJ,0,(size_t)QSites*3*sizeof(int32_t));
             if(qMaxwell&0x20){
