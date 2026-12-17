@@ -2154,21 +2154,22 @@ void moore26_init(int w,int h,int d){
 static int64_t qAuditD[16];
 static uint64_t qAuditLast=0;
 static uint64_t audit_L(void){
+    /* same convention as moore26_ledger_get (nu||1 packets, no
+     * charge registers, kickSink + strainBank included) so the
+     * per-phase deltas equal true ledger deltas. */
     const int ns=QWidth*QHeight*QDepth;
     uint64_t t=0;
     for(int i=0;i<ns;i++){
         NodeState *n=&grid_next[i];
-        t+=n->mass;t+=n->heat;
-        t+=n->charge<0?-(int32_t)n->charge:n->charge;
+        t+=n->mass;t+=n->heat;t+=n->strainBank;
         for(int c=0;c<QChannels;c++){
             t+=n->winding[c];
-            t+=(uint64_t)n->packet[c]*n->packetNu[c];
+            t+=(uint64_t)n->packet[c]*(n->packetNu[c]?n->packetNu[c]:1);
             t+=(uint64_t)n->incip[c]*INU(n,c);
             t+=n->massFlight[c];
-            t+=n->chargeFlight[c]<0?-(int32_t)n->chargeFlight[c]:n->chargeFlight[c];
         }
     }
-    t+=qEvents[44];
+    t+=qEvents[44]+qKickSink;
     return t;
 }
 #define AUDIT_PH(p){uint64_t l_=audit_L();qAuditD[p]+=(int64_t)(l_-qAuditLast);qAuditLast=l_;}
@@ -2932,7 +2933,12 @@ void moore26_tick(void){
                               * rate — the signal spends as it conducts */
                              if(burn>0){
                                  uint32_t cur=grid_current[cj].winding[d];
-                                 uint32_t nv=cur+burn; if(nv>65535)nv=65535;
+                                 uint32_t nv=cur+burn;
+                                 if(nv>65535){uint32_t h2=grid_next[cj].heat
+                                        +(nv-65535);
+                                     grid_next[cj].heat=(uint16_t)
+                                        (h2>65535?65535:h2);
+                                     nv=65535;}
                                  grid_current[cj].winding[d]=(uint16_t)nv;
                                  grid_next[cj].winding[d]=(uint16_t)nv;
                                  int32_t nq=grid_current[cj].charge-(cq>0?burn/4:-burn/4);
@@ -2972,9 +2978,19 @@ void moore26_tick(void){
                             cz2=z+((d==4)-(d==5));
                         QWRAP3(cx2,cy2,cz2);
                         int ci=(cz2*QHeight+cy2)*QWidth+cx2;
-                        uint32_t e=a+b; if(e>4096)e=4096;
+                        uint32_t e=a+b;
+                        if(e>4096){uint32_t h2=grid_next[ci].heat
+                                      +(e-4096);
+                            grid_next[ci].heat=(uint16_t)
+                                (h2>65535?65535:h2);
+                            e=4096;}
                         uint32_t cur=grid_current[ci].winding[d];
-                        uint32_t nv=cur+e; if(nv>65535)nv=65535;
+                        uint32_t nv=cur+e;
+                        if(nv>65535){uint32_t h2=grid_next[ci].heat
+                                        +(nv-65535);
+                            grid_next[ci].heat=(uint16_t)
+                                (h2>65535?65535:h2);
+                            nv=65535;}
                         grid_current[ci].winding[d]=(uint16_t)nv;
                         grid_next[ci].winding[d]=(uint16_t)nv;
                         /* the scar REMEMBERS handedness: bit d of
@@ -3161,10 +3177,34 @@ void moore26_tick(void){
                     uint32_t qa=sa>>4,qb=sb>>4,ska=0,skb=0;
                     for(int i2=0;i2<4;i2++){
                         int e=AXP[d>>1][i2];
-                        na->winding[2*e]=(uint16_t)qa;
-                        na->winding[2*e+1]=(uint16_t)(qa>>1);
-                        nbb->winding[2*e]=(uint16_t)(qb>>1);
-                        nbb->winding[2*e+1]=(uint16_t)qb;
+                        /* accumulate, not overwrite: a massless odd
+                         * cell can still hold winding (skeleton
+                         * survives mass drain) — clobbering it was an
+                         * unbooked loss of the pre-existing record */
+                        uint32_t w0=na->winding[2*e]+qa,
+                                 w1=na->winding[2*e+1]+(qa>>1);
+                        if(w0>65535){uint32_t h2=grid_next[ia].heat
+                                        +(w0-65535);
+                            grid_next[ia].heat=(uint16_t)
+                                (h2>65535?65535:h2);w0=65535;}
+                        if(w1>65535){uint32_t h2=grid_next[ia].heat
+                                        +(w1-65535);
+                            grid_next[ia].heat=(uint16_t)
+                                (h2>65535?65535:h2);w1=65535;}
+                        na->winding[2*e]=(uint16_t)w0;
+                        na->winding[2*e+1]=(uint16_t)w1;
+                        w0=nbb->winding[2*e]+(qb>>1);
+                        w1=nbb->winding[2*e+1]+qb;
+                        if(w0>65535){uint32_t h2=grid_next[ib].heat
+                                        +(w0-65535);
+                            grid_next[ib].heat=(uint16_t)
+                                (h2>65535?65535:h2);w0=65535;}
+                        if(w1>65535){uint32_t h2=grid_next[ib].heat
+                                        +(w1-65535);
+                            grid_next[ib].heat=(uint16_t)
+                                (h2>65535?65535:h2);w1=65535;}
+                        nbb->winding[2*e]=(uint16_t)w0;
+                        nbb->winding[2*e+1]=(uint16_t)w1;
                         ska+=qa+(qa>>1); skb+=qb+(qb>>1);
                         na->bondDist[e]=2;nbb->bondDist[e]=2;
                     }
