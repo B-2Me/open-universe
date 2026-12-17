@@ -848,6 +848,27 @@ static uint64_t qSeedSalt;  /* per-trial decorrelation: folds into
  * every rand_site draw, replacing the old k*37 idle-tick shift (the
  * idles cost ~2s/tick each — a full shot's worth of dead compute by
  * late k). moore26_init resets it; harnesses set it per trial. */
+/* pkn_merge: `emit` quanta at `nu` join channel c's shared packetNu
+ * register — count-weighted average, truncation remainder to heat
+ * (ev52, booked). A bare `packetNu=nu` overwrite reprices every
+ * standing packet on the channel by (nu-nu_old)*count with no
+ * ledger entry — the closed-box mint the planckbath arm measured
+ * (audit: +1k..+591k quanta at vac_spec=47). Caller still does the
+ * packet[] increment (this merges the nu pool only). */
+static void pkn_merge(NodeState *n,int c,uint32_t nu,uint32_t emit){
+    uint32_t k=n->packet[c];
+    if(nu>255)nu=255;
+    if(!k){if(emit)n->packetNu[c]=(uint8_t)nu;return;}
+    if(!emit)return;
+    uint64_t tot=(uint64_t)n->packetNu[c]*k+(uint64_t)nu*emit;
+    uint32_t nn=(uint32_t)(tot/(k+emit));
+    if(nn>255)nn=255;
+    uint64_t rem=tot-(uint64_t)nn*(k+emit);
+    n->packetNu[c]=(uint8_t)nn;
+    if(rem){uint32_t h=n->heat+(uint32_t)rem;
+            n->heat=(uint16_t)(h>65535?65535:h);
+            qEvents[52]+=rem;}
+}
 /* radiate: emit `emit` packets at `nu` on channel c, born/par given.
  * Packet-register overflow thermalizes to heat (ev52 — booked,
  * never dropped). Shared by TTL radiative decay and rung cascades. */
@@ -876,7 +897,8 @@ static void radiate(NodeState *n,int c,uint32_t nu,
     }
     if(emit){uint8_t g=(n->packet[c]&&n->packetGen[c]>gen)
                        ?n->packetGen[c]:gen;
-             n->packet[c]+=(uint8_t)emit;n->packetNu[c]=(uint8_t)nu;
+             pkn_merge(n,c,nu,emit);
+             n->packet[c]+=(uint8_t)emit;
              n->packetBorn[c]=(uint8_t)born;PAR_MERGE(n,c,par*emit);
              n->packetGen[c]=g;}
 }
@@ -2319,11 +2341,22 @@ void moore26_tick(void){
              if(pool>1&&o->winding[c]<qWornGate&&(!qVacFlight||live>0)){
                  pool--;
                  uint32_t n2=pool/v[c];
-                 uint32_t rem=pool-n2*v[c];
-                 nu[c]=(uint8_t)(n2>255?255:n2);
-                 if(rem){uint32_t h=grid_next[si].heat+rem;
-                     grid_next[si].heat=(uint16_t)(h>65535?65535:h);
-                     qEvents[52]+=rem;}
+                 if(n2>=1){
+                     uint32_t rem=pool-n2*v[c];
+                     nu[c]=(uint8_t)(n2>255?255:n2);
+                     if(rem){uint32_t h=grid_next[si].heat+rem;
+                         grid_next[si].heat=(uint16_t)(h>65535?65535:h);
+                         qEvents[52]+=rem;}
+                 }else{
+                     /* quantum floor: a nu=1 swarm can't redshift, so
+                      * the toll THINS it — pool packets ride on at
+                      * nu=1, the spent quantum paved the lane. (The
+                      * old nu->0 write left the whole swarm alive
+                      * under the nu||1 ledger convention, re-minting
+                      * pool+v tolls every hop — the L=13 +128 mint.) */
+                     v[c]=pool;
+                     nu[c]=1;
+                 }
                  uint32_t w0=o->winding[c]+1;
                  grid_next[si].winding[c]=(uint16_t)(w0>65535?65535:w0);}
             }
@@ -4480,13 +4513,15 @@ void moore26_tick(void){
                          * no nu, no parity, no phase. Zero the stale
                          * nu so the record reads incipNu==0, the
                          * bookkeeping signature the confirm path
-                         * tests. Only when the channel is empty —
-                         * merging into standing offers leaves the
-                         * offer's real nu in charge. */
+                         * tests. A record may ONLY join an unpriced
+                         * channel: on a priced one it would inherit
+                         * incipNu and mint +nu (the planckbath leak:
+                         * records crossing live modes minted ~3k/t). */
                         if(grid_next[ci].incip[2*be]==0)
                             {grid_next[ci].incipNu[2*be]=0;
                              grid_next[ci].incipGen[2*be]=0;}
-                        grid_next[ci].incip[2*be]++;
+                        if(!grid_next[ci].incipNu[2*be])
+                            grid_next[ci].incip[2*be]++;
                     }
                     /* qRecoilLaw: the transit also WEARS the lane —
                      * the crossed conduit deepens on the transit-
@@ -4940,8 +4975,8 @@ void moore26_tick(void){
                     uint32_t pk=grid_next[si].packet[lc]+(k>8?8:k);
                     if(pk>255)pk=255;
                     uint32_t add=pk-grid_next[si].packet[lc];
+                    pkn_merge(&grid_next[si],lc,1,add);
                     grid_next[si].packet[lc]=(uint16_t)pk;
-                    grid_next[si].packetNu[lc]=1;
                     grid_next[si].packetBorn[lc]=(uint8_t)qTick;
                     PAR_MERGE(&grid_next[si],lc,add*((lc&1)?-1:1));
                     grid_next[si].packetGen[lc]=0;
@@ -5730,8 +5765,17 @@ void moore26_tick(void){
                         rc=o->winding[2*e2]>o->winding[2*e2+1]?2*e2:2*e2+1;}
                 }
                 if(rc>=0&&(rand_site(si,75+c+att*32)&255)>=(uint32_t)qRailSigma){
-                    if(rc!=c){n->packet[rc]+=n->packet[c];
-                        n->packetNu[rc]=n->packetNu[c];
+                    if(rc!=c){pkn_merge(n,rc,n->packetNu[c],n->packet[c]);
+                        uint32_t np=n->packet[rc]+n->packet[c];
+                        if(np>255){/* u8 overflow would wrap to ~0 —
+                             * the excess quanta thermalize at the
+                             * merged nu instead of vanishing */
+                            uint32_t over=np-255;
+                            uint32_t h2=n->heat+over*n->packetNu[rc];
+                            n->heat=(uint16_t)(h2>65535?65535:h2);
+                            qEvents[52]+=over*n->packetNu[rc];
+                            np=255;if(n->sat<255)n->sat++;}
+                        n->packet[rc]=(uint8_t)np;
                         n->packetBorn[rc]=n->packetBorn[c];
                         n->packetPar[rc]=n->packetPar[c];
                         n->packetGen[rc]=n->packetGen[c];
@@ -5809,15 +5853,21 @@ void moore26_tick(void){
                  * conservation law as the sparse-path split: share
                  * bounded so both halves fit uint8, no heat. */
                 if(qNuSplit&&((int)(rand_site(si,73)&255)<qNuSplit)
-                   &&n->incip[c]&&n->incipNu[c]
+                   &&n->incip[c]==1&&n->incipNu[c]
                    &&n->incipNu[c]!=(uint8_t)nu){
+                    /* exact 2-body exchange only: the shared register
+                     * reprices the whole mode — for incip>1 the split
+                     * minted/destroyed (h-1)*(share-u0) unbooked.
+                     * share>=1 and nu'>=1: a 0 half reads nu||1 and
+                     * mints 1 quantum. */
                     uint32_t pool=(uint32_t)INU(n,c)+(uint32_t)nu;
-                    uint32_t lo=pool>255?pool-255:0,
-                             hi=pool>255?255:pool;
+                    uint32_t lo=pool>256?pool-255:1,
+                             hi=pool>255?255:pool-1;
                     uint32_t share=lo+((uint32_t)rand_site(si,74+c)
                                       %(hi-lo+1));
-                    n->incipNu[c]&=0x80;
-                    n->incipNu[c]|=(uint8_t)share;
+                    n->incipNu[c]=(qModeLedger
+                        ?(uint8_t)share
+                        :(uint8_t)((n->incipNu[c]&0x80)|share));
                     nu=(int)(pool-share);
                     qEvents[77]++;
                 }
@@ -5857,8 +5907,8 @@ void moore26_tick(void){
                         if(s>best){best=s;bc=c2;}
                     }
                     if(bc>=0&&best>0&&n->packet[bc]<255){
+                        pkn_merge(n,bc,(uint32_t)nu,1);
                         n->packet[bc]++;
-                        n->packetNu[bc]=(uint8_t)nu;
                         n->packetBorn[bc]=n->packetBorn[c];
                         n->packetGen[bc]=n->packetGen[c];
                         if(IS_EDGE(c)&&IS_EDGE(bc))
@@ -5876,8 +5926,15 @@ void moore26_tick(void){
                      * field literally pushes back. ev53 */
                     int mc=c^1;
                     if(n->packet[mc]<255){
+                        uint32_t rnu=qModeLedger?(uint32_t)nu
+                                               :(nu>127?127u:(uint32_t)nu);
+                        if(!qModeLedger&&nu>127){ /* legacy clip — book
+                             * the excess instead of dropping it */
+                            uint32_t h2=n->heat+(uint32_t)(nu-127);
+                            n->heat=(uint16_t)(h2>65535?65535:h2);
+                            qEvents[52]+=nu-127;}
+                        pkn_merge(n,mc,rnu,1);
                         n->packet[mc]++;
-                        n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
                         n->packetBorn[mc]=n->packetBorn[c];
                         n->packetGen[mc]=n->packetGen[c];
                         if(IS_EDGE(c))
@@ -5925,9 +5982,13 @@ void moore26_tick(void){
                     }
                 }
                 int em=n->packet[fc]<255;
-                if(em)n->packet[fc]++;
-                else{n->heat++;if(n->sat<255)n->sat++;}
-                n->packetNu[fc]=(uint8_t)nu;
+                if(em){pkn_merge(n,fc,(uint32_t)nu,1);n->packet[fc]++;}
+                else{/* saturated: the declined quantum thermalizes
+                      * whole — nu to heat, not 1 (unbooked loss) */
+                     uint32_t h2=n->heat+(uint32_t)nu;
+                     n->heat=(uint16_t)(h2>65535?65535:h2);
+                     qEvents[52]+=nu;
+                     if(n->sat<255)n->sat++;}
                 n->packetFrame[fc-6]=
                     IS_EDGE(c)?n->packetFrame[c-6]:0;
                 n->packet[c]--;
@@ -5974,8 +6035,14 @@ void moore26_tick(void){
                     if(REFLECT(si,c)){
                         int mc=c^1;
                         if(n->packet[mc]<255){
+                            uint32_t rnu=qModeLedger?(uint32_t)nu
+                                                   :(nu>127?127u:(uint32_t)nu);
+                            if(!qModeLedger&&nu>127){
+                                uint32_t h2=n->heat+(uint32_t)(nu-127);
+                                n->heat=(uint16_t)(h2>65535?65535:h2);
+                                qEvents[52]+=nu-127;}
+                            pkn_merge(n,mc,rnu,1);
                             n->packet[mc]++;
-                            n->packetNu[mc]=(uint8_t)(qModeLedger?nu:(nu>127?127:nu));
                             n->packetBorn[mc]=n->packetBorn[c];
                             n->packetGen[mc]=n->packetGen[c];
                             if(IS_EDGE(c))
@@ -6050,27 +6117,44 @@ void moore26_tick(void){
                      * exact and no heat is minted. The arrival then
                      * scatters on the mirror channel carrying its
                      * new nu — reflection WITH exchange. */
-                    if(qNuSplit&&((int)(rand_site(si,71)&255)<qNuSplit)){
+                    if(qNuSplit&&n->incip[c]==1
+                       &&((int)(rand_site(si,71)&255)<qNuSplit)){
+                        /* exact 2-body exchange ONLY: the shared-nu
+                         * register reprices the whole standing mode,
+                         * so for incip>1 the split minted/destroyed
+                         * (h-1)*(share-u0) unbooked. share>=1,fly>=1
+                         * — a 0 half reads nu||1 and mints 1. */
                         uint32_t pool=(uint32_t)INU(n,c)+(uint32_t)nu;
-                        uint32_t lo=pool>255?pool-255:0,hi=pool>255?255:pool;
+                        uint32_t lo=pool>256?pool-255:1,
+                                 hi=pool>255?255:pool-1;
                         uint32_t share=lo+((uint32_t)rand_site(si,72+c)
                                           %(hi-lo+1));
                         uint32_t fly=pool-share;
-                        /* forward scatter: the packet keeps its
-                         * channel and history, only its nu changed
-                         * — refraction-like exchange, no momentum
-                         * bookkeeping needed (flight unchanged). */
-                        n->incipNu[c]&=0x80;
-                        n->incipNu[c]|=(uint8_t)share;
-                        n->packetNu[c]=(uint8_t)fly;
+                        n->incipNu[c]=(qModeLedger
+                            ?(uint8_t)share
+                            :(uint8_t)((n->incipNu[c]&0x80)|share));
+                        /* the shared register can't hold the
+                         * arrival's nu separately: reprice the pool
+                         * (k*old - nu + fly)/k, remainder to heat */
+                        {uint32_t k=n->packet[c];
+                         int64_t tp=(int64_t)n->packetNu[c]*(int64_t)k
+                                  +(int64_t)fly-(int64_t)nu;
+                         if(tp<0)tp=0;
+                         uint32_t nn=k?(uint32_t)(tp/k):0;
+                         if(nn>255)nn=255;
+                         uint64_t rem=(uint64_t)tp-(uint64_t)nn*k;
+                         n->packetNu[c]=(uint8_t)nn;
+                         if(rem){uint32_t h2=n->heat+(uint32_t)rem;
+                             n->heat=(uint16_t)(h2>65535?65535:h2);
+                             qEvents[52]+=rem;}}
                         qEvents[77]++;
                         continue;
                     }
                     if(REFLECT(si,c)){
                         int mc=c^1;
                         if(n->packet[mc]<255){
+                            pkn_merge(n,mc,(uint32_t)nu,1);
                             n->packet[mc]++;
-                            n->packetNu[mc]=(uint8_t)nu;
                             n->packetBorn[mc]=n->packetBorn[c];
                             n->packetGen[mc]=n->packetGen[c];
                             if(IS_EDGE(c))
@@ -6090,7 +6174,14 @@ void moore26_tick(void){
                     qEvents[50]++;
                     continue;
                 }
-                if(!n->incipNu[c])n->incipNu[c]=(uint8_t)nu;
+                /* Bookkeeping records (incip>0, incipNu==0) carry no
+                 * energy — an arm must NOT stamp nu onto them (that
+                 * repriced h records to +h*nu, the planckbath mint).
+                 * Records clear like the !INU confirm path does;
+                 * a stale nu on an EMPTIED channel likewise must not
+                 * price the new arrival — always stamp fresh. */
+                if(!n->incipNu[c])n->incip[c]=0;
+                if(!n->incip[c])n->incipNu[c]=(uint8_t)nu;
             } else {
                 uint32_t nnu=nu>127?127:nu;
                 if(nu>127){uint32_t h2=n->heat+(nu-127);
@@ -6928,11 +7019,21 @@ void moore26_tick(void){
                     if(rad){
                         grid_next[si].winding[big]-=rad;
                         sent[big]+=rad;
-                        int np=grid_next[si].packet[big]+1;
-                        grid_next[si].packet[big]=(uint8_t)(np>255?255:np);
-                        int rnu=(int)(rad>255?255:rad);
-                        if(rnu>grid_next[si].packetNu[big])
-                            grid_next[si].packetNu[big]=(uint8_t)rnu;
+                        /* the quantum's nu carries rad — the u8 nu cap
+                         * and the u8 count cap each thermalize their
+                         * clipped share instead of dropping it */
+                        uint32_t rnu=rad>255?255:rad;
+                        if(rad>rnu){
+                            uint32_t h2=grid_next[si].heat+(rad-rnu);
+                            grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                            qEvents[52]+=rad-rnu;}
+                        if(grid_next[si].packet[big]<255){
+                            pkn_merge(&grid_next[si],big,rnu,1);
+                            grid_next[si].packet[big]++;
+                        }else{uint32_t h2=grid_next[si].heat+rnu;
+                            grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                            qEvents[52]+=rnu;
+                            if(grid_next[si].sat<255)grid_next[si].sat++;}
                         PAR_MERGE(&grid_next[si],big,PAR_SIGN(o,big));
                         qEvents[33]+=rad;
                     }
@@ -7138,8 +7239,8 @@ void moore26_tick(void){
                      * back to heat when the cell can't transport. */
                     int c2=6+rand_site(si,18)%12;
                     if(IS_EVEN(x,y,z)&&grid_next[si].packet[c2]<255){
+                        pkn_merge(&grid_next[si],c2,1,1);
                         grid_next[si].packet[c2]++;
-                        grid_next[si].packetNu[c2]=1;
                         grid_next[si].packetBorn[c2]=(uint8_t)qTick;
                         PAR_MERGE(&grid_next[si],c2,(c2&1)?-1:1);
                         if(grid_next[si].packet[c2]==1)
@@ -7240,15 +7341,20 @@ void moore26_tick(void){
                 } else {
                     grid_next[si].mass-=k;
                     DESC_WIPE(&grid_next[si]);
-                    grid_next[si].packet[ch]++;
                     /* book-neutral round-trip follows the engine's
                      * own emission convention (nu = shed/2): deposit
                      * credits nu to EACH lane of the pair, restoring
                      * 2*nu — so mass->packet at nu=k>>1 redeposits
                      * exactly k. nu=k minted 2x/cycle (tangle audit:
                      * 14.4M minted even with recon/vacfloor off). */
-                    if(nu>255)nu=255;
-                    grid_next[si].packetNu[ch]=(uint8_t)nu;
+                    if(nu>255){/* u8 nu cap — the clipped share
+                         * thermalizes instead of vanishing */
+                        uint32_t h2=grid_next[si].heat+(nu-255);
+                        grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                        qEvents[52]+=nu-255;
+                        nu=255;}
+                    pkn_merge(&grid_next[si],ch,nu,1);
+                    grid_next[si].packet[ch]++;
                     grid_next[si].packetBorn[ch]=(uint8_t)qTick;
                     PAR_MERGE(&grid_next[si],ch,(ch&1)?-1:1);
                     if(grid_next[si].packet[ch]==1)
@@ -7614,13 +7720,18 @@ void moore26_tick(void){
                     if(IS_EDGE(c)&&grid_next[si].packet[c]<255)ch=c;
                     else if(IS_EDGE(d)&&grid_next[si].packet[d]<255)ch=d;
                     if(ch>=0){
+                        pkn_merge(&grid_next[si],ch,(uint32_t)dd,1);
                         grid_next[si].packet[ch]++;
-                        grid_next[si].packetNu[ch]=(uint8_t)dd;
                         grid_next[si].packetBorn[ch]=(uint8_t)qTick;
                         PAR_MERGE(&grid_next[si],ch,(ch&1)?-1:1);
                         if(grid_next[si].packet[ch]==1)
                             grid_next[si].packetGen[ch]=0;
-                    } else grid_next[si].heat++;
+                    } else {/* saturated routes thermalize the FULL
+                             * dd — heat++ booked only 1 (unbooked
+                             * loss of dd-1) */
+                        uint32_t h2=grid_next[si].heat+(uint32_t)dd;
+                        grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                        qEvents[52]+=dd;}
                 }
             }
             if(drew){
@@ -7688,8 +7799,8 @@ void moore26_tick(void){
                                         >grid_next[si].winding[2*e2+1]?2*e2:2*e2+1;}
                 }
                 if(dch>=0&&grid_next[si].packet[dch]<255){
+                    pkn_merge(&grid_next[si],dch,1,1);
                     grid_next[si].packet[dch]++;
-                    grid_next[si].packetNu[dch]=1;
                     grid_next[si].packetBorn[dch]=(uint8_t)qTick;
                     PAR_MERGE(&grid_next[si],dch,(dch&1)?-1:1);
                     if(grid_next[si].packet[dch]==1)
