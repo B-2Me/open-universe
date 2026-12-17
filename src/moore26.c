@@ -6915,13 +6915,19 @@ void moore26_tick(void){
                             mx_mint(x,y,z,(int32_t)n->charge-ch0);
                         continue;
                     }
-                    if(qWearSplit){
-                        uint32_t dep=nuIn2>>1;
-                        n->winding[2*fe]+=dep;n->winding[2*fe+1]+=dep;
-                        if(nuIn2&1)n->heat++;   /* odd remnant, kept */
-                    }else{
-                        n->winding[2*fe]+=nuIn2;n->winding[2*fe+1]+=nuIn2;
-                    }
+                    /* the offer's nuIn2 is a TOTAL across the pair —
+                     * depositing nuIn2 to EACH lane booked 2*nuIn2
+                     * (the "nu per lane" convention belongs to the
+                     * mass-emit debit at ~7330; the ledger counts
+                     * packets at nu, so per-lane deposit mints +nuIn2
+                     * per internally-routed confirm — the dominant
+                     * planckbath closed-box leak). qWearSplit's halved
+                     * form WAS the conserving one; it is now the only
+                     * form. */
+                    {uint32_t dep=nuIn2>>1;
+                     n->winding[2*fe]+=dep;n->winding[2*fe+1]+=dep;
+                     if(nuIn2&1){uint32_t h2=(uint32_t)n->heat+1;
+                         n->heat=(uint16_t)(h2>65535?65535:h2);}}
                 }
             }
             qEvents[3]+=h;qEvents[16]+=(uint64_t)h*nu;
@@ -7341,18 +7347,14 @@ void moore26_tick(void){
                 } else {
                     grid_next[si].mass-=k;
                     DESC_WIPE(&grid_next[si]);
-                    /* book-neutral round-trip follows the engine's
-                     * own emission convention (nu = shed/2): deposit
-                     * credits nu to EACH lane of the pair, restoring
-                     * 2*nu — so mass->packet at nu=k>>1 redeposits
-                     * exactly k. nu=k minted 2x/cycle (tangle audit:
-                     * 14.4M minted even with recon/vacfloor off). */
-                    if(nu>255){/* u8 nu cap — the clipped share
-                         * thermalizes instead of vanishing */
-                        uint32_t h2=grid_next[si].heat+(nu-255);
-                        grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
-                        qEvents[52]+=nu-255;
-                        nu=255;}
+                    /* the quantum carries the FULL k — the ledger
+                     * counts packets at nu and deposits are total-nu,
+                     * so nu=k>>1 silently burned k/2 per decay (the
+                     * old "nu per lane" deposit convention that made
+                     * the round trip balance minted on every OTHER
+                     * absorption — the planckbath +3.3M closed-box
+                     * leak). nu=k is the exact book-neutral emit. */
+                    uint32_t nu=k;
                     pkn_merge(&grid_next[si],ch,nu,1);
                     grid_next[si].packet[ch]++;
                     grid_next[si].packetBorn[ch]=(uint8_t)qTick;
