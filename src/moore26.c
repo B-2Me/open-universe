@@ -5664,7 +5664,8 @@ void moore26_tick(void){
                 uint32_t pair=a<b?a:b;
                 n->packet[c]-=pair;n->packet[oc]-=pair;
                 uint64_t dep=(uint64_t)pair*(nua+nub);
-                uint32_t m=n->mass+(uint32_t)(dep>>5);
+                uint32_t rest=(uint32_t)(dep>>5);
+                uint32_t m=n->mass+rest;
                 n->mass=(uint16_t)(m>65535?65535:m);
                 /* SIGNED pair: the separating fragments carry +q/-q
                  * (net zero minted — gamma+gamma -> e+ + e-). */
@@ -5678,9 +5679,21 @@ void moore26_tick(void){
                 if(qc>lim)qc=lim;
                 n->chargeFlight[c]=(int8_t)(n->chargeFlight[c]+qc);
                 n->chargeFlight[oc]=(int8_t)(n->chargeFlight[oc]-qc);
-                uint32_t f0=n->massFlight[c]+pair,f1=n->massFlight[oc]+pair;
-                if(f0>65535){f0=65535;if(n->sat<255)n->sat++;}
-                if(f1>65535){f1=65535;if(n->sat<255)n->sat++;}
+                /* the pair flies apart carrying dep minus the booked
+                 * rest mass and wound residual — massFlight is 1
+                 * quantum per unit (mass--->massFlight++ elsewhere),
+                 * so it must take the whole remainder; crediting
+                 * `pair` units evaporated ~97% of dep (ev23 drain). */
+                uint64_t kin=dep-rest-2u*(pair>>2);
+                uint32_t k0=(uint32_t)(kin>>1),k1=(uint32_t)(kin-k0);
+                uint64_t f0=(uint64_t)n->massFlight[c]+k0,
+                         f1=(uint64_t)n->massFlight[oc]+k1;
+                if(f0>65535){uint32_t h2=n->heat+(uint32_t)(f0-65535);
+                    n->heat=(uint16_t)(h2>65535?65535:h2);
+                    f0=65535;if(n->sat<255)n->sat++;}
+                if(f1>65535){uint32_t h2=n->heat+(uint32_t)(f1-65535);
+                    n->heat=(uint16_t)(h2>65535?65535:h2);
+                    f1=65535;if(n->sat<255)n->sat++;}
                 n->massFlight[c]=(uint16_t)f0;
                 n->massFlight[oc]=(uint16_t)f1;
                 n->winding[c]+=pair>>2;          /* residual wound */
@@ -6603,12 +6616,13 @@ void moore26_tick(void){
                          * arrives WITH its flux — Dirac string from
                          * this node, image credited on the rim */
                         if(qMaxwell&0x10)mx_mint(x,y,z,(int32_t)rc);
-                        uint32_t mf=(uint32_t)n->massFlight[c^1]+(nu>4?nu>>2:1);
+                        uint32_t fl=nu>4?nu>>2:1;
+                        uint32_t mf=(uint32_t)n->massFlight[c^1]+fl;
                         if(mf>65535){mf=65535;if(n->sat<255)n->sat++;}
                         n->massFlight[c^1]=(uint16_t)mf;
-                        uint32_t ht3=(uint32_t)n->heat+(nu>>1);
+                        uint32_t ht3=(uint32_t)n->heat+(nu-fl);
                         n->heat=(uint16_t)(ht3>65535?65535:ht3);
-                        qEvents[52]+=nu>>1;
+                        qEvents[52]+=nu-fl;
                         qEvents[82]++;   /* parity-gated declines */
                         jrn(si,-1,66,(int32_t)rc);   /* refusal recoil logged */
                         continue;
