@@ -2151,7 +2151,7 @@ void moore26_init(int w,int h,int d){
 /* per-phase ledger attribution — audit_L sweeps the staged
  * grid_next at each phase boundary; qAuditD[p] accumulates that
  * phase's delta. The phase that drops L is the bleeder. */
-static int64_t qAuditD[16];
+static int64_t qAuditD[32];
 static uint64_t qAuditLast=0;
 static uint64_t audit_L(void){
     /* same convention as moore26_ledger_get (nu||1 packets, no
@@ -2173,7 +2173,17 @@ static uint64_t audit_L(void){
     return t;
 }
 #define AUDIT_PH(p){uint64_t l_=audit_L();qAuditD[p]+=(int64_t)(l_-qAuditLast);qAuditLast=l_;}
-int64_t moore26_audit(int i){return (i>=0&&i<16)?qAuditD[i]:0;}
+static uint64_t LE_(const NodeState*n){
+    uint64_t t=n->mass+n->heat+n->strainBank;
+    for(int c=0;c<QChannels;c++){
+        t+=n->winding[c];
+        t+=(uint64_t)n->packet[c]*(n->packetNu[c]?n->packetNu[c]:1);
+        t+=(uint64_t)n->incip[c]*INU(n,c);
+        t+=n->massFlight[c];
+    }
+    return t+qKickSink;
+}
+int64_t moore26_audit(int i){return (i>=0&&i<32)?qAuditD[i]:0;}
 #else
 #define AUDIT_PH(p)
 #endif
@@ -3296,11 +3306,24 @@ void moore26_tick(void){
                         if(n>avail)n=avail;
                         if(!n)continue;
                         grid_next[ei].packet[dom]=(uint8_t)(avail-n);
-                        qEvents[52]+=(uint64_t)n*grid_current[ei].packetNu[dom];
+                        /* live-nu booking: the staged pool may have been
+                         * repriced by this tick's arrivals/merges — each
+                         * removed quantum is worth packetNu as it stands
+                         * NOW (grid_next), not the pre-tick snapshot.
+                         * Booking the stale nu under-credits the heat
+                         * return and bleeds n·(nu_next-nu_cur) per event. */
+                        uint32_t lnu=grid_next[ei].packetNu[dom];
+                        qEvents[52]+=(uint64_t)n*lnu;
                         uint32_t h=(uint32_t)grid_next[si].heat+
-                                   (uint32_t)n*grid_current[ei].packetNu[dom];
+                                   (uint32_t)n*lnu;
                         grid_next[si].heat=(uint16_t)(h>65535?65535:h);
                         grid_next[si].momentum[e]+=share<0?-n:n;
+#ifdef M26_AUDIT
+                        qAuditD[20]+=(int64_t)n*(int64_t)grid_next[ei].packetNu[dom]
+                                    -(int64_t)n*(int64_t)grid_current[ei].packetNu[dom];
+                        if(h>65535)qAuditD[21]+=(int64_t)h-65535;
+                        qAuditD[22]+=n;
+#endif
                     }
                     /* BOND-SHARE (qBondShare) — the momentum a body
                      * holds should act on the WHOLE bound structure,
@@ -6410,6 +6433,9 @@ void moore26_tick(void){
         }
         for(int c=0;c<QChannels;c++){
             uint32_t h=o->incip[c];
+#ifdef M26_AUDIT
+            uint64_t e0_=LE_(n);
+#endif
             if(!h)continue;
             /* bookkeeping species (qRecoilLaw): hop-transit ledger
              * records are paperwork, not offers — the hop write
@@ -6418,7 +6444,15 @@ void moore26_tick(void){
              * gates, force, acks or thermalized expiry: the ledger
              * sees every crossing, paperwork is not an interaction. */
             if((qRecoilLaw||qModeLedger)&&!INU(o,c)){
-                n->incip[c]-=h;
+                /* clear only records that are STILL bookkeeping in the
+                 * staged state: if this tick's arm already swept the
+                 * old records and stamped incipNu>0, n->incip[c] holds
+                 * REAL priced offers — subtracting the stale pre-tick
+                 * count h destroys them (loss) or wraps u8 (mint). */
+                if(!n->incipNu[c])n->incip[c]=0;
+#ifdef M26_AUDIT
+                qAuditD[23]+=(int64_t)(LE_(n)-e0_);
+#endif
                 continue;
             }
             /* standing offers persist: an incipient is consumed only
@@ -6443,11 +6477,17 @@ void moore26_tick(void){
                      * mode's phase clock resumes where it froze. */
                     radiate(n,c,inu,h,o->incipBorn[c],o->incipPar[c],
                             o->incipGen[c]);
+#ifdef M26_AUDIT
+                    qAuditD[24]+=(int64_t)(LE_(n)-e0_);
+#endif
                     continue;
                 }
                 uint32_t ht=(uint32_t)n->heat+h*inu;
                 n->heat=(uint16_t)(ht>65535?65535:ht);
                 qEvents[52]+=(uint64_t)h*inu;
+#ifdef M26_AUDIT
+                qAuditD[24]+=(int64_t)(LE_(n)-e0_);
+#endif
                 continue;
             }
             if(qModeLedger&&qRungShift){
@@ -6463,10 +6503,14 @@ void moore26_tick(void){
                  * remainder radiates at TTL. The emitted photons are
                  * on-shell BY CONSTRUCTION (nu=line) — the cascade
                  * feeds the ladder's own ground line. */
-                uint32_t inu0=INU(o,c);
+                /* live reads (grid_next): the pool's count and mode
+                 * may already have moved this tick — repricing must
+                 * pay rungs for the records actually staged, not the
+                 * pre-tick snapshot. */
+                uint32_t inu0=INU(n,c),hh=n->incip[c];
                 uint32_t line2=((uint32_t)o->mass+(o->winding[c]>>2))>>2;
                 if(line2<1)line2=1;
-                if(inu0>line2&&(inu0%line2)!=0
+                if(inu0>line2&&(inu0%line2)!=0&&hh
                    &&(rand_site(si,90+c)&((1<<qRungShift)-1))==0){
                     n->incipNu[c]=(uint8_t)(inu0-line2);
                     /* ISOTROPIC emission — a standing mode is a
@@ -6474,9 +6518,12 @@ void moore26_tick(void){
                      * radiates onto a random edge, not the armed
                      * channel (that's transmission, not decay). */
                     int ec=6+rand_site(si,91)%12;
-                    radiate(n,ec,line2,h,(uint32_t)qTick,o->incipPar[c],
+                    radiate(n,ec,line2,hh,(uint32_t)qTick,o->incipPar[c],
                             o->incipGen[c]<255?o->incipGen[c]+1:255);
-                    qEvents[66]+=(uint64_t)h*line2;
+                    qEvents[66]+=(uint64_t)hh*line2;
+#ifdef M26_AUDIT
+                    qAuditD[25]+=(int64_t)(LE_(n)-e0_);
+#endif
                     continue;
                 }
             }
@@ -6528,7 +6575,13 @@ void moore26_tick(void){
                         } else {n->packetNu[c]=(uint8_t)nu;
                                 n->packetGen[c]=cg;}
                         PAR_MERGE(n,c,PAR_SIGN(n,c));
-                        n->packet[c]=(n->packet[c]<=253)?n->packet[c]+2:255;
+                        if(n->packet[c]<=253)n->packet[c]+=2;
+                        else{/* u8 count cap — the short quantum's nu
+                              * thermalizes instead of vanishing */
+                             uint32_t sh=(n->packet[c]==254)?nu:2*nu;
+                             uint32_t h2=(uint32_t)n->heat+sh;
+                             n->heat=(uint16_t)(h2>65535?65535:h2);
+                             qEvents[52]+=sh;n->packet[c]=255;}
                         n->packetBorn[c]=o->incipBorn[c];
                         qEvents[17]++;
                         /* clone recoil — the clone mints +nu forward
@@ -6559,7 +6612,10 @@ void moore26_tick(void){
                                 n->packetGen[c]=o->incipGen[c];}
                         PAR_MERGE(n,c,PAR_SIGN(n,c));
                         if(n->packet[c]<255)n->packet[c]++;
-                        else{n->heat++;if(n->sat<255)n->sat++;}
+                        else{uint32_t h2=(uint32_t)n->heat+nu;
+                             n->heat=(uint16_t)(h2>65535?65535:h2);
+                             qEvents[52]+=nu;
+                             if(n->sat<255)n->sat++;}
                         n->packetBorn[c]=o->incipBorn[c];
                     }
                 } else {
@@ -6575,9 +6631,15 @@ void moore26_tick(void){
                             n->packetGen[c]=o->incipGen[c];}
                     PAR_MERGE(n,c,PAR_SIGN(n,c));
                     if(n->packet[c]<255)n->packet[c]++;
-                    else{n->heat++;if(n->sat<255)n->sat++;}
+                    else{uint32_t h2=(uint32_t)n->heat+nu;
+                             n->heat=(uint16_t)(h2>65535?65535:h2);
+                             qEvents[52]+=nu;
+                             if(n->sat<255)n->sat++;}
                     n->packetBorn[c]=(uint8_t)qTick;
                 }
+#ifdef M26_AUDIT
+                qAuditD[26]+=(int64_t)(LE_(n)-e0_);
+#endif
                 continue;
             }
             int arr=c>>1;
@@ -6960,6 +7022,13 @@ void moore26_tick(void){
                         if(m2<(uint32_t)qSat&&m2<fm){fm=m2;fe=e2;}
                     }
                     if(fe<0){
+                        /* charge is NOT a ledgered register — sinking
+                         * nuIn2 there destroyed the offer's energy
+                         * outright. Thermalize to heat (counted) and
+                         * keep the charge bump as the event record. */
+                        uint32_t hf=(uint32_t)n->heat+nuIn2;
+                        n->heat=(uint16_t)(hf>65535?65535:hf);
+                        qEvents[52]+=nuIn2;
                         int32_t ch0=n->charge;
                         int32_t ch=(int32_t)n->charge+(int32_t)nuIn2;
                         n->charge=(int16_t)(ch>32767?32767:ch);
@@ -6996,6 +7065,9 @@ void moore26_tick(void){
                 n->ack[oc]+=1;n->ackTtl[oc]=(uint8_t)tau;
                 n->ackRtt[oc]=(uint8_t)(2*tau);
             }
+#ifdef M26_AUDIT
+            qAuditD[28]+=(int64_t)(LE_(n)-e0_);
+#endif
         }
     PROC_NODES_END
 
@@ -8040,6 +8112,9 @@ void moore26_tick(void){
          * for reabsorption (the spectral-line closure). */
         uint32_t enu=qResEmit?(uint32_t)line:(shed>>1);
         uint32_t pn=enu>255?255:enu<1?1:enu;
+        /* the quantum can't carry more than was unwound — an
+         * off-ladder line above shed minted pn-shed per emit */
+        if(pn>shed)pn=shed;
         /* conserving: the rung sheds 'shed' total — the packet
          * carries pn, the remainder dissipates as friction heat.
          * (shed>>1 alone lost half of every emission.) */
