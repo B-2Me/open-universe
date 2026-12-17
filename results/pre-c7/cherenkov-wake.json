@@ -1,0 +1,1273 @@
+{
+  "gitrev": "d3853cd",
+  "fault": null,
+  "mass": 200,
+  "charge": 8,
+  "push_sh": 10,
+  "cEM": {
+    "A": 1,
+    "B": 1.5
+  },
+  "ticks": 40,
+  "rows": [
+    {
+      "arm": "A",
+      "p3": 0,
+      "seeds": 8,
+      "vMean": 0,
+      "vPhys": 0,
+      "dH_EM_mean": "32707868",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.05072305398449452,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 60,
+      "seeds": 8,
+      "vMean": 0.41542523394709674,
+      "vPhys": 0.4242640687119285,
+      "dH_EM_mean": "89297236",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.519480132705418,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 100,
+      "seeds": 8,
+      "vMean": 0.7159456159513795,
+      "vPhys": 0.7071067811865476,
+      "dH_EM_mean": "122814728",
+      "dP3_mean": 0,
+      "wakeBA_mean": 1.366941324443281,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 130,
+      "seeds": 8,
+      "vMean": 0.8617863895711048,
+      "vPhys": 0.9192388155425119,
+      "dH_EM_mean": "138614195",
+      "dP3_mean": 0,
+      "wakeBA_mean": 2.2225362338058607,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 150,
+      "seeds": 8,
+      "vMean": 1.087176676074317,
+      "vPhys": 1.0606601717798214,
+      "dH_EM_mean": "168924648",
+      "dP3_mean": 0,
+      "wakeBA_mean": 5.343083906767902,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 170,
+      "seeds": 8,
+      "vMean": 1.2285980323116263,
+      "vPhys": 1.2020815280171309,
+      "dH_EM_mean": "190581683",
+      "dP3_mean": 0,
+      "wakeBA_mean": 9.253796448440639,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 200,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 260,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 400,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 0,
+      "seeds": 8,
+      "vMean": 0,
+      "vPhys": 0,
+      "dH_EM_mean": "68670252",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.042644296295715756,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 60,
+      "seeds": 8,
+      "vMean": 0.41542523394709674,
+      "vPhys": 0.4242640687119285,
+      "dH_EM_mean": "124201207",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.32489646739074046,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 100,
+      "seeds": 8,
+      "vMean": 0.7159456159513795,
+      "vPhys": 0.7071067811865476,
+      "dH_EM_mean": "158852312",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.9185552819032926,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 130,
+      "seeds": 8,
+      "vMean": 0.8617863895711048,
+      "vPhys": 0.9192388155425119,
+      "dH_EM_mean": "170837668",
+      "dP3_mean": 0,
+      "wakeBA_mean": 1.5300356546857397,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 150,
+      "seeds": 8,
+      "vMean": 1.087176676074317,
+      "vPhys": 1.0606601717798214,
+      "dH_EM_mean": "181844645",
+      "dP3_mean": 0,
+      "wakeBA_mean": 3.371716042871771,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 170,
+      "seeds": 8,
+      "vMean": 1.2285980323116263,
+      "vPhys": 1.2020815280171309,
+      "dH_EM_mean": "184463560",
+      "dP3_mean": 0,
+      "wakeBA_mean": 5.547339064013122,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 200,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "173537459",
+      "dP3_mean": 0,
+      "wakeBA_mean": 11.440107834333695,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 260,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "173537459",
+      "dP3_mean": 0,
+      "wakeBA_mean": 11.440107834333695,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 400,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "173537459",
+      "dP3_mean": 1,
+      "wakeBA_mean": 11.440107834333695,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 0,
+      "seeds": 8,
+      "vMean": 0,
+      "vPhys": 0,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 60,
+      "seeds": 8,
+      "vMean": 0.41542523394709674,
+      "vPhys": 0.4242640687119285,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 100,
+      "seeds": 8,
+      "vMean": 0.7159456159513795,
+      "vPhys": 0.7071067811865476,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 130,
+      "seeds": 8,
+      "vMean": 0.8617863895711048,
+      "vPhys": 0.9192388155425119,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 150,
+      "seeds": 8,
+      "vMean": 1.087176676074317,
+      "vPhys": 1.0606601717798214,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 170,
+      "seeds": 8,
+      "vMean": 1.2285980323116263,
+      "vPhys": 1.2020815280171309,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 200,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 260,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "C",
+      "p3": 400,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "0",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A0",
+      "p3": 0,
+      "seeds": 4,
+      "vMean": 0,
+      "vPhys": 0,
+      "dH_EM_mean": "32707868",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.05072305398449453,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A0",
+      "p3": 260,
+      "seeds": 4,
+      "vMean": 1.4142135623730951,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A0",
+      "p3": 400,
+      "seeds": 4,
+      "vMean": 1.4142135623730951,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A1",
+      "p3": 60,
+      "seeds": 4,
+      "vMean": 0.4331029034767604,
+      "vPhys": 0.4242640687119285,
+      "dH_EM_mean": "92192139",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.5277394692252909,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A1",
+      "p3": 150,
+      "seeds": 4,
+      "vMean": 1.078337841309485,
+      "vPhys": 1.0606601717798214,
+      "dH_EM_mean": "167909618",
+      "dP3_mean": 0,
+      "wakeBA_mean": 5.201303186712088,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A1",
+      "p3": 260,
+      "seeds": 4,
+      "vMean": 1.4142135623730951,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A1",
+      "p3": 400,
+      "seeds": 4,
+      "vMean": 1.4142135623730951,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    }
+  ],
+  "gates": [
+    {
+      "name": "resid==0 armA p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armC p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armC p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armC p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA0 p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA0 p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA0 p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA0 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA0 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA0 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA0 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA0 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA0 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA1 p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA1 p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA1 p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA1 p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA1 p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA1 p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA1 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA1 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA1 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA1 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA1 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA1 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=0",
+      "pass": true,
+      "expected": "v=0.000±3% or 3σ",
+      "observed": "v=0.000 sig=0.000"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=60",
+      "pass": true,
+      "expected": "v=0.424±3% or 3σ",
+      "observed": "v=0.415 sig=0.036"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=100",
+      "pass": true,
+      "expected": "v=0.707±3% or 3σ",
+      "observed": "v=0.716 sig=0.040"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=130",
+      "pass": true,
+      "expected": "v=0.919±3% or 3σ",
+      "observed": "v=0.862 sig=0.038"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=150",
+      "pass": true,
+      "expected": "v=1.061±3% or 3σ",
+      "observed": "v=1.087 sig=0.034"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=170",
+      "pass": true,
+      "expected": "v=1.202±3% or 3σ",
+      "observed": "v=1.229 sig=0.028"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=200",
+      "pass": true,
+      "expected": "v=1.414±3% or 3σ",
+      "observed": "v=1.414 sig=0.000"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=260",
+      "pass": true,
+      "expected": "v=1.414±3% or 3σ",
+      "observed": "v=1.414 sig=0.000"
+    },
+    {
+      "name": "neutral dH_EM==0 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral dP3==0 p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "neutral v-law p3=400",
+      "pass": true,
+      "expected": "v=1.414±3% or 3σ",
+      "observed": "v=1.414 sig=0.000"
+    },
+    {
+      "name": "superluminal motion-H ratio p3=260",
+      "pass": false,
+      "expected": "dH_motion_A/dH_motion_B > 2",
+      "observed": "194660092/104867207 = 1.86"
+    },
+    {
+      "name": "trailing wake p3=260",
+      "pass": true,
+      "expected": "B/A asymmetry > 2",
+      "observed": "17.26"
+    },
+    {
+      "name": "superluminal motion-H ratio p3=400",
+      "pass": false,
+      "expected": "dH_motion_A/dH_motion_B > 2",
+      "observed": "194660092/104867207 = 1.86"
+    },
+    {
+      "name": "trailing wake p3=400",
+      "pass": true,
+      "expected": "B/A asymmetry > 2",
+      "observed": "17.26"
+    },
+    {
+      "name": "radiative drag p3=260",
+      "pass": false,
+      "expected": "dP3<0",
+      "observed": "0.0"
+    },
+    {
+      "name": "radiative drag p3=400",
+      "pass": false,
+      "expected": "dP3<0",
+      "observed": "0.0"
+    }
+  ],
+  "summary": {
+    "total": 135,
+    "pass": 131,
+    "fail": 4
+  }
+}

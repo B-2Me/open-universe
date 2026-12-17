@@ -1,0 +1,843 @@
+{
+  "gitrev": "d3853cd",
+  "fault": "no_bath_coupling",
+  "arm3A": [],
+  "arm3B": [
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 32,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 64,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 128,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 192,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 256,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 384,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 512,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 768,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 1024,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 2048,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 4096,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 32,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 64,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 128,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 192,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 256,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 384,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 512,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 768,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 1024,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 2048,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 4096,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 32,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 64,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 128,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 192,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 256,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 384,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 512,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 768,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 1024,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 2048,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 4096,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 32,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 64,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 128,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 192,
+      "wCore": 240,
+      "wBulk": 5.296,
+      "dW": 234.704,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "1067450368",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 256,
+      "wCore": 240.7,
+      "wBulk": 12.328,
+      "dW": 228.37199999999999,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "1900019712",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 384,
+      "wCore": 240,
+      "wBulk": 16.616,
+      "dW": 223.38400000000001,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "1344274432",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 512,
+      "wCore": 240,
+      "wBulk": 19.544,
+      "dW": 220.456,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "1922039808",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 768,
+      "wCore": 240,
+      "wBulk": 25.672,
+      "dW": 214.328,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "2515533824",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 1024,
+      "wCore": 240,
+      "wBulk": 31.744,
+      "dW": 208.256,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "3612344320",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 2048,
+      "wCore": 240,
+      "wBulk": 49.128,
+      "dW": 190.872,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "7860125696",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 4096,
+      "wCore": 240,
+      "wBulk": 87.248,
+      "dW": 152.752,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "125128671232",
+      "arm": "planckbath"
+    }
+  ],
+  "gates": [
+    {
+      "name": "resid==0 3B batheq2 T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "L_break audit recorded",
+      "pass": true,
+      "expected": "uniform or null",
+      "observed": "[,,]"
+    },
+    {
+      "name": "T0=0 tube persists (>80% winding)",
+      "pass": true,
+      "expected": ">192",
+      "observed": "240.0"
+    },
+    {
+      "name": "no melt crossing in 200t (batheq2)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=240.0 of 240"
+    },
+    {
+      "name": "no melt crossing in 200t (batheq3)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=240.0 of 240"
+    },
+    {
+      "name": "no melt crossing in 200t (mutfric8)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=240.0 of 240"
+    },
+    {
+      "name": "no melt crossing in 200t (planckbath)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=152.8 of 240"
+    },
+    {
+      "name": "FAULT no_bath_coupling: melt anyway",
+      "pass": false,
+      "expected": "melted (<24) — impossible with bath off",
+      "observed": "dW=240.0"
+    }
+  ],
+  "arm3A_summary": {
+    "sigmas": {
+      "96": null,
+      "128": null,
+      "160": null
+    },
+    "breaks": {
+      "96": null,
+      "128": null,
+      "160": null
+    },
+    "L_break_by_qSat": [
+      null,
+      null,
+      null
+    ]
+  },
+  "melt": {
+    "batheq2": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 240
+    },
+    "batheq3": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 240
+    },
+    "mutfric8": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 240
+    },
+    "planckbath": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 152.752
+    }
+  },
+  "summary": {
+    "total": 43,
+    "pass": 42,
+    "fail": 1
+  }
+}

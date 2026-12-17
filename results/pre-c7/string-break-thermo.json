@@ -1,0 +1,1523 @@
+{
+  "gitrev": "d3853cd",
+  "fault": null,
+  "arm3A": [
+    {
+      "L": 6,
+      "qSat": 96,
+      "w": 96,
+      "E0": 1152,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 1152,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 8,
+      "qSat": 96,
+      "w": 96,
+      "E0": 1536,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 1536,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 10,
+      "qSat": 96,
+      "w": 96,
+      "E0": 1920,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 1920,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 11,
+      "qSat": 96,
+      "w": 96,
+      "E0": 2112,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 2112,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 12,
+      "qSat": 96,
+      "w": 96,
+      "E0": 2304,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1216,
+        1216
+      ],
+      "wDrain": 1536,
+      "wAfter": 768,
+      "wAtBreak": 768,
+      "resid": "0"
+    },
+    {
+      "L": 13,
+      "qSat": 96,
+      "w": 96,
+      "E0": 2496,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1280,
+        1280
+      ],
+      "wDrain": 1664,
+      "wAfter": 832,
+      "wAtBreak": 832,
+      "resid": "134217728"
+    },
+    {
+      "L": 14,
+      "qSat": 96,
+      "w": 96,
+      "E0": 2688,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1344,
+        1344
+      ],
+      "wDrain": 1792,
+      "wAfter": 896,
+      "wAtBreak": 896,
+      "resid": "0"
+    },
+    {
+      "L": 16,
+      "qSat": 96,
+      "w": 96,
+      "E0": 3072,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1472,
+        1472
+      ],
+      "wDrain": 2048,
+      "wAfter": 1028,
+      "wAtBreak": 1024,
+      "resid": "0"
+    },
+    {
+      "L": 20,
+      "qSat": 96,
+      "w": 96,
+      "E0": 3840,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1472,
+        960
+      ],
+      "wDrain": 2048,
+      "wAfter": 1795,
+      "wAtBreak": 1792,
+      "resid": "0"
+    },
+    {
+      "L": 6,
+      "qSat": 128,
+      "w": 128,
+      "E0": 1536,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 1536,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 8,
+      "qSat": 128,
+      "w": 128,
+      "E0": 2048,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 2048,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 10,
+      "qSat": 128,
+      "w": 128,
+      "E0": 2560,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 2560,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 11,
+      "qSat": 128,
+      "w": 128,
+      "E0": 2816,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 2816,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 12,
+      "qSat": 128,
+      "w": 128,
+      "E0": 3072,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1216,
+        1216
+      ],
+      "wDrain": 1536,
+      "wAfter": 1536,
+      "wAtBreak": 1536,
+      "resid": "0"
+    },
+    {
+      "L": 13,
+      "qSat": 128,
+      "w": 128,
+      "E0": 3328,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1280,
+        1280
+      ],
+      "wDrain": 1664,
+      "wAfter": 1664,
+      "wAtBreak": 1664,
+      "resid": "134217728"
+    },
+    {
+      "L": 14,
+      "qSat": 128,
+      "w": 128,
+      "E0": 3584,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1344,
+        1344
+      ],
+      "wDrain": 1792,
+      "wAfter": 1792,
+      "wAtBreak": 1792,
+      "resid": "0"
+    },
+    {
+      "L": 16,
+      "qSat": 128,
+      "w": 128,
+      "E0": 4096,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1472,
+        1472
+      ],
+      "wDrain": 2048,
+      "wAfter": 2052,
+      "wAtBreak": 2048,
+      "resid": "0"
+    },
+    {
+      "L": 20,
+      "qSat": 128,
+      "w": 128,
+      "E0": 5120,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1472,
+        960
+      ],
+      "wDrain": 2048,
+      "wAfter": 3075,
+      "wAtBreak": 3072,
+      "resid": "0"
+    },
+    {
+      "L": 6,
+      "qSat": 160,
+      "w": 160,
+      "E0": 1920,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 1920,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 8,
+      "qSat": 160,
+      "w": 160,
+      "E0": 2560,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 2560,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 10,
+      "qSat": 160,
+      "w": 160,
+      "E0": 3200,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 3200,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 11,
+      "qSat": 160,
+      "w": 160,
+      "E0": 3520,
+      "ev6": 0,
+      "breakTick": -1,
+      "massAtBreak": [
+        0,
+        0
+      ],
+      "wDrain": 0,
+      "wAfter": 3520,
+      "wAtBreak": 0,
+      "resid": "0"
+    },
+    {
+      "L": 12,
+      "qSat": 160,
+      "w": 160,
+      "E0": 3840,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1216,
+        1216
+      ],
+      "wDrain": 1536,
+      "wAfter": 2304,
+      "wAtBreak": 2304,
+      "resid": "0"
+    },
+    {
+      "L": 13,
+      "qSat": 160,
+      "w": 160,
+      "E0": 4160,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1280,
+        1280
+      ],
+      "wDrain": 1664,
+      "wAfter": 2496,
+      "wAtBreak": 2496,
+      "resid": "134217728"
+    },
+    {
+      "L": 14,
+      "qSat": 160,
+      "w": 160,
+      "E0": 4480,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1344,
+        1344
+      ],
+      "wDrain": 1792,
+      "wAfter": 2688,
+      "wAtBreak": 2688,
+      "resid": "0"
+    },
+    {
+      "L": 16,
+      "qSat": 160,
+      "w": 160,
+      "E0": 5120,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1472,
+        1472
+      ],
+      "wDrain": 2048,
+      "wAfter": 3076,
+      "wAtBreak": 3072,
+      "resid": "0"
+    },
+    {
+      "L": 20,
+      "qSat": 160,
+      "w": 160,
+      "E0": 6400,
+      "ev6": 1,
+      "breakTick": 0,
+      "massAtBreak": [
+        1472,
+        960
+      ],
+      "wDrain": 2048,
+      "wAfter": 4355,
+      "wAtBreak": 4352,
+      "resid": "0"
+    }
+  ],
+  "arm3B": [
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 32,
+      "wCore": 238.6,
+      "wBulk": 0,
+      "dW": 238.6,
+      "ev79": 14,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 64,
+      "wCore": 234.2,
+      "wBulk": 0,
+      "dW": 234.2,
+      "ev79": 58,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 128,
+      "wCore": 231,
+      "wBulk": 0,
+      "dW": 231,
+      "ev79": 90,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 192,
+      "wCore": 230.6,
+      "wBulk": 0,
+      "dW": 230.6,
+      "ev79": 94,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 256,
+      "wCore": 229.8,
+      "wBulk": 0,
+      "dW": 229.8,
+      "ev79": 102,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 384,
+      "wCore": 231.2,
+      "wBulk": 0,
+      "dW": 231.2,
+      "ev79": 88,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 512,
+      "wCore": 233.4,
+      "wBulk": 0,
+      "dW": 233.4,
+      "ev79": 66,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 768,
+      "wCore": 249.4,
+      "wBulk": 0,
+      "dW": 249.4,
+      "ev79": 16,
+      "ev80": 110,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 1024,
+      "wCore": 266.2,
+      "wBulk": 0,
+      "dW": 266.2,
+      "ev79": 0,
+      "ev80": 1048,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 2048,
+      "wCore": 291.8,
+      "wBulk": 0,
+      "dW": 291.8,
+      "ev79": 0,
+      "ev80": 22826,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 4096,
+      "wCore": 295.8,
+      "wBulk": 0.144,
+      "dW": 295.656,
+      "ev79": 0,
+      "ev80": 31997,
+      "ev6": 1,
+      "resid": "0",
+      "arm": "batheq2"
+    },
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 32,
+      "wCore": 235.8,
+      "wBulk": 0,
+      "dW": 235.8,
+      "ev79": 42,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 64,
+      "wCore": 231,
+      "wBulk": 0,
+      "dW": 231,
+      "ev79": 90,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 128,
+      "wCore": 224.4,
+      "wBulk": 0,
+      "dW": 224.4,
+      "ev79": 156,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 192,
+      "wCore": 222.8,
+      "wBulk": 0,
+      "dW": 222.8,
+      "ev79": 172,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 256,
+      "wCore": 218.8,
+      "wBulk": 0,
+      "dW": 218.8,
+      "ev79": 212,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 384,
+      "wCore": 214,
+      "wBulk": 0,
+      "dW": 214,
+      "ev79": 260,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 512,
+      "wCore": 211.2,
+      "wBulk": 0,
+      "dW": 211.2,
+      "ev79": 288,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 768,
+      "wCore": 212.6,
+      "wBulk": 0,
+      "dW": 212.6,
+      "ev79": 274,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 1024,
+      "wCore": 221,
+      "wBulk": 0,
+      "dW": 221,
+      "ev79": 196,
+      "ev80": 6,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 2048,
+      "wCore": 273.6,
+      "wBulk": 0,
+      "dW": 273.6,
+      "ev79": 8,
+      "ev80": 16572,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 4096,
+      "wCore": 275.8,
+      "wBulk": 0,
+      "dW": 275.8,
+      "ev79": 0,
+      "ev80": 28481,
+      "ev6": 1,
+      "resid": "0",
+      "arm": "batheq3"
+    },
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 32,
+      "wCore": 237,
+      "wBulk": 0,
+      "dW": 237,
+      "ev79": 30,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 64,
+      "wCore": 230.8,
+      "wBulk": 0,
+      "dW": 230.8,
+      "ev79": 92,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 128,
+      "wCore": 226,
+      "wBulk": 0,
+      "dW": 226,
+      "ev79": 140,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 192,
+      "wCore": 224.8,
+      "wBulk": 0,
+      "dW": 224.8,
+      "ev79": 152,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 256,
+      "wCore": 222.2,
+      "wBulk": 0,
+      "dW": 222.2,
+      "ev79": 178,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 384,
+      "wCore": 218.4,
+      "wBulk": 0,
+      "dW": 218.4,
+      "ev79": 216,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 512,
+      "wCore": 215.6,
+      "wBulk": 0,
+      "dW": 215.6,
+      "ev79": 244,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 768,
+      "wCore": 224,
+      "wBulk": 0,
+      "dW": 224,
+      "ev79": 284,
+      "ev80": 124,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 1024,
+      "wCore": 238.2,
+      "wBulk": 0,
+      "dW": 238.2,
+      "ev79": 370,
+      "ev80": 352,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 2048,
+      "wCore": 285.2,
+      "wBulk": 0,
+      "dW": 285.2,
+      "ev79": 5876,
+      "ev80": 23762,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 4096,
+      "wCore": 290.8,
+      "wBulk": 0,
+      "dW": 290.8,
+      "ev79": 10206,
+      "ev80": 32010,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "mutfric8"
+    },
+    {
+      "T0": 0,
+      "wCore": 240,
+      "wBulk": 0,
+      "dW": 240,
+      "ev79": 0,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 32,
+      "wCore": 238.6,
+      "wBulk": 0,
+      "dW": 238.6,
+      "ev79": 14,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 64,
+      "wCore": 234.2,
+      "wBulk": 0,
+      "dW": 234.2,
+      "ev79": 58,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 128,
+      "wCore": 231,
+      "wBulk": 0,
+      "dW": 231,
+      "ev79": 90,
+      "ev80": 0,
+      "ev6": 0,
+      "resid": "0",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 192,
+      "wCore": 230.6,
+      "wBulk": 8.68,
+      "dW": 221.92,
+      "ev79": 94,
+      "ev80": 57624,
+      "ev6": 0,
+      "resid": "1075838976",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 256,
+      "wCore": 230.7,
+      "wBulk": 23.584,
+      "dW": 207.11599999999999,
+      "ev79": 100,
+      "ev80": 188010,
+      "ev6": 0,
+      "resid": "1995440128",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 384,
+      "wCore": 231.2,
+      "wBulk": 42.392,
+      "dW": 188.808,
+      "ev79": 88,
+      "ev80": 436982,
+      "ev6": 0,
+      "resid": "1451229184",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 512,
+      "wCore": 233.2,
+      "wBulk": 65.472,
+      "dW": 167.728,
+      "ev79": 68,
+      "ev80": 789374,
+      "ev6": 0,
+      "resid": "1873805312",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 768,
+      "wCore": 246.2,
+      "wBulk": 129.64,
+      "dW": 116.56,
+      "ev79": 28,
+      "ev80": 1760790,
+      "ev6": 0,
+      "resid": "2185232384",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 1024,
+      "wCore": 264.6,
+      "wBulk": 211.72,
+      "dW": 52.880000000000024,
+      "ev79": 8,
+      "ev80": 3041903,
+      "ev6": 0,
+      "resid": "5030019072",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 2048,
+      "wCore": 288.2,
+      "wBulk": 666.88,
+      "dW": -378.68,
+      "ev79": 21,
+      "ev80": 10379671,
+      "ev6": 0,
+      "resid": "82488328192",
+      "arm": "planckbath"
+    },
+    {
+      "T0": 4096,
+      "wCore": 313.2,
+      "wBulk": 1367.472,
+      "dW": -1054.272,
+      "ev79": 13,
+      "ev80": 21418948,
+      "ev6": 0,
+      "resid": "619769233408",
+      "arm": "planckbath"
+    }
+  ],
+  "gates": [
+    {
+      "name": "resid==0 3A qSat=96 L=6",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=8",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=10",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=11",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=12",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=13",
+      "pass": false,
+      "expected": "0",
+      "observed": "134217728"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=14",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=16",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=96 L=20",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=6",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=8",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=10",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=11",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=12",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=13",
+      "pass": false,
+      "expected": "0",
+      "observed": "134217728"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=14",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=16",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=128 L=20",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=6",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=8",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=10",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=11",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=12",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=13",
+      "pass": false,
+      "expected": "0",
+      "observed": "134217728"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=14",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=16",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3A qSat=160 L=20",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq2 T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B batheq3 T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B mutfric8 T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "break boundary qSat=128 L=6",
+      "pass": true,
+      "expected": "ev6==0",
+      "observed": "ev6=0"
+    },
+    {
+      "name": "break boundary qSat=128 L=8",
+      "pass": true,
+      "expected": "ev6==0",
+      "observed": "ev6=0"
+    },
+    {
+      "name": "break boundary qSat=128 L=10",
+      "pass": true,
+      "expected": "ev6==0",
+      "observed": "ev6=0"
+    },
+    {
+      "name": "break boundary qSat=128 L=11",
+      "pass": true,
+      "expected": "ev6==0",
+      "observed": "ev6=0"
+    },
+    {
+      "name": "break boundary qSat=128 L=12",
+      "pass": true,
+      "expected": "ev6>0",
+      "observed": "ev6=1"
+    },
+    {
+      "name": "break boundary qSat=128 L=13",
+      "pass": true,
+      "expected": "ev6>0",
+      "observed": "ev6=1"
+    },
+    {
+      "name": "break boundary qSat=128 L=14",
+      "pass": true,
+      "expected": "ev6>0",
+      "observed": "ev6=1"
+    },
+    {
+      "name": "break boundary qSat=128 L=16",
+      "pass": true,
+      "expected": "ev6>0",
+      "observed": "ev6=1"
+    },
+    {
+      "name": "break boundary qSat=128 L=20",
+      "pass": true,
+      "expected": "ev6>0",
+      "observed": "ev6=1"
+    },
+    {
+      "name": "fracture ledger 2*endMass+128=drain",
+      "pass": true,
+      "expected": "2*end+128=drain",
+      "observed": "ends=1216,1216 minted=704,704 drain=1536"
+    },
+    {
+      "name": "R_break recorded",
+      "pass": true,
+      "expected": ">0",
+      "observed": "2.182"
+    },
+    {
+      "name": "L_break audit recorded",
+      "pass": true,
+      "expected": "uniform or null",
+      "observed": "[12,12,12]"
+    },
+    {
+      "name": "T0=0 tube persists (>80% winding)",
+      "pass": true,
+      "expected": ">192",
+      "observed": "240.0"
+    },
+    {
+      "name": "no melt crossing in 200t (batheq2)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=229.8 of 240"
+    },
+    {
+      "name": "no melt crossing in 200t (batheq3)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=211.2 of 240"
+    },
+    {
+      "name": "no melt crossing in 200t (mutfric8)",
+      "pass": true,
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=215.6 of 240"
+    },
+    {
+      "name": "melt crossing bracketed (planckbath)",
+      "pass": true,
+      "expected": "bracket exists",
+      "observed": "T_melt=1093"
+    }
+  ],
+  "arm3A_summary": {
+    "sigmas": {
+      "96": 192,
+      "128": 256,
+      "160": 320
+    },
+    "breaks": {
+      "96": {
+        "L": 12,
+        "endMass": [
+          1216,
+          1216
+        ],
+        "wDrain": 1536
+      },
+      "128": {
+        "L": 12,
+        "endMass": [
+          1216,
+          1216
+        ],
+        "wDrain": 1536
+      },
+      "160": {
+        "L": 12,
+        "endMass": [
+          1216,
+          1216
+        ],
+        "wDrain": 1536
+      }
+    },
+    "R_break": 2.1818181818181817,
+    "L_break_by_qSat": [
+      12,
+      12,
+      12
+    ]
+  },
+  "melt": {
+    "batheq2": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 229.8
+    },
+    "batheq3": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 211.2
+    },
+    "mutfric8": {
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
+      "dW0": 240,
+      "minDW": 215.6
+    },
+    "planckbath": {
+      "Tmelt": 1092.526091389378,
+      "between": [
+        1024,
+        2048
+      ],
+      "dW0": 240,
+      "Tmelt_over_sqrtSigma": 68.28288071183613
+    }
+  },
+  "summary": {
+    "total": 80,
+    "pass": 77,
+    "fail": 3
+  }
+}

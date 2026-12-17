@@ -459,6 +459,81 @@ with the same million-fold exact energy book as everything else.
   `qMaxwell` still needs its own dielectric coupling before a
   Snell test means anything.
 
+## Pre-Campaign-7 — the baseline, pinned down
+
+Before the next campaign touches how composites move and bind,
+three harnesses froze a calibration record against the
+Campaign-6 engine — each one self-asserting (writes a JSON of
+gates, exits nonzero on failure) and each shipped with a
+planted-fault control that must fail on exactly the gate it
+targets. All four faults trip correctly; every baseline
+failure below is a real engine finding, not a script bug.
+
+**Dispersion.** On a 64³ torus, both wave sectors were asked
+the same question: how fast does a wave of wavevector `k`
+actually travel, along three different lattice directions?
+The scalar waveguide carrier runs at `c0 = 1.4142` — the
+predicted `√2` hop speed — and slows with `k` by almost
+exactly the analytic FCC stencil factors (`−1/24`, `−1/16`,
+`−5/72` along `[001]/[110]/[111]`, all within 10%). The Yee
+`E`/`B` sector runs at `c0 = 0.9998` with the *mirror-image*
+anisotropy — fastest along `[111]`, slowest along `[001]` —
+exactly the Yee-stencil prediction. Circular polarization is
+exactly degenerate: left and right modes oscillate at the
+same frequency to measurement precision (no birefringence).
+There is no linear-in-`k` speed shift — the small residual
+terms that remain change sign from ray to ray and shrink at
+low `k`, which is the fingerprint of fitting noise, not of
+Lorentz violation. And on the long baseline the Maxwell wave
+keeps its promise: a pulse stretched across a 4096-cell
+corridor (`409.6 fm`) travels at `0.999885c` — three
+hundredths of a percent off.
+
+That corridor run surfaced a real engine limit: the scalar
+wave sector has a *quantization floor*. Its field update only
+moves when the local curvature exceeds `8` integer units, so
+any wave longer than roughly 240 cells (24 fm) — 800 cells
+even at the absolute int16 amplitude ceiling — simply
+freezes. The waveguide physically cannot carry the
+409.6-fm mode; the Maxwell sector can. That's now a recorded
+boundary of what the engine can reach, not a bug to fix for
+this campaign.
+
+**Cherenkov.** A charged carrier driven to `v = 1.414` —
+faster than its own light cone at `c_EM = 1.0` — leaves an
+unmistakable conical wake: the field energy behind it
+outweighs the field ahead by **17×**. Total emitted energy
+beats the subluminal control by 1.86× — real Cherenkov
+excess, though under the 2× gate because the control arm
+sits just 6% below *its* light speed and radiates nearly as
+much. Two honest negatives: the back-reaction never fires
+(the engine's self-force stencil averages the carrier's own
+field to ~0 at its position, so `ev91/ev92` stay at zero and
+the carrier never feels drag), and a neutral carrier obeys
+the free-flight law `v = √2·min(1, p3/200)` exactly —
+mechanics confirmed, recoil absent.
+
+**String breaking & melting.** A saturated flux tube snaps
+if and only if it is at least 12 cells long — the same
+threshold at three different saturation gauges, so the break
+is *structural* (the Phase-7 head detector) rather than
+energetic. Each break's energy books exactly
+(`2·endMass + 128 = drain`), with one genuine ledger hole:
+at length 13 — and only there — a dying fragment mints 128
+quanta out of nothing on the decline path. Kept as a strict
+failure; it's a real corner-case bookkeeping bug in the
+engine. Heating the tube doesn't melt it the way hot matter
+should: a uniform heat bath first erodes the winding, then
+*inverts* and starts investing winding back in past
+`T0 ≈ 1024`. Only the open Planck-bath arm (a legitimate
+energy source) finds a crossing, at `T_melt ≈ 1093` in
+lattice units.
+
+Score: `46/50`, `131/135`, `77/80` gates green, with every
+remaining failure one of the documented findings above. The
+baseline is now strict enough that if Campaign 7 moves any of
+these numbers, the harnesses will say so.
+
 ## Emergent vs authored — the honesty table
 
 Everything the substrate does falls into three categories, and

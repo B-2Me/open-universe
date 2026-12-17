@@ -842,3 +842,25 @@ swarm economics is a separate, MORE dissipative nu regime.
 | post-slit scalar baseline (C5) | `78–88%` survival, `72%` of clicks in central ridge `y∈[13,17]` at `0x2ff` — vs EM `64.5%` survival, `94%` in `y∈[14,18]` (73% within ±1 of `y=16`): tighter capture, comparable survival | `slits-gap` arm `--lx=12 --delay=6` (apples-to-apples post-slit launch) | m26run --arm=slits (C5 record) |
 | near-field trapping | steered packets orbit driven-sheet near zones (plane source / prism band → lost) — fringe tests need point sources + downstream launch | observed in all plane-drive EM runs | wave-guide --em=1 |
 | EM prism (Snell) | **null**: `bare` ≡ `wedge` bit-identical (`ev88=232`, centroid 14.5) — committed winding is not an EM dielectric | `--arm=prism --em=1` | wave-guide --arm=prism --em=1 |
+
+## Pre-Campaign-7 baseline (disp-aniso-3d / cherenkov-wake / string-break-thermo, rev=d3853cd)
+
+| constant | value | conditions | harness |
+|---|---|---|---|
+| `qWaveGuide` low-k speed | `c0 = 1.4142 ± 0.001` (predicted `√2`) | 64³ periodic, `vac_pol=3, wave_guide=2048`, standing-wave projection, all 3 rays | disp-aniso-3d |
+| `qWaveGuide` dispersion `b` | `{−0.0432, −0.0593, −0.0702}` on `[001]/[110]/[111]` vs `b_FCC = {−1/24, −1/16, −5/72}` — within 10%, ordered `[001]>[110]>[111]` ([111] slowest) | same | same |
+| `qMaxwell` low-k speed | `c0 = 0.9998` (predicted `1.0`) | `qMaxwell=0x10`, same geometry | same |
+| `qMaxwell` dispersion `b` | `{−0.0641, −0.0223, −0.0076}` on `[001]/[110]/[111]` vs `b_Yee = {−1/16, −1/48, −1/144}` — within 10%, **opposite ordering** `[111]>[110]>[001]` ([111] fastest) | same | same |
+| linear-LIV bound `a1` | no isotropic `O(k)` term: residuals `−3.8e-3/+1.5e-3/+1.1e-3` on `wg[110]/mx[001]/mx[110]` are ray-inconsistent in sign + sector, and arm-B `a1 → ~2e-4` at low k — under-modeling leakage, not LIV. 3/12 fits exceed the spec's `1e-3` bound (documented failure) | 12-ray fit set | same |
+| LCP/RCP degeneracy | `|ω_f − ω_b|/ω` = 0 at extraction precision, all 12 seeded modes | circular base-state drive | same |
+| **wave-sector quantization floor** | `wave_step` freezes any mode with `|lap| < eps = 8` (integer `lap/eps`); plane wave `|lap|max = 4Ak²` → `k_floor = √(2/A)` → `λ_max ≈ 240 cells` at `A=3000`, `~800 cells ≈ 80 fm` at int16 ceiling `A=32767` | 4096×8×8 corridor, `m=1` mode frozen (`C(t) ≡ 1`) | disp-aniso-3d corridor + direct probe |
+| `qMaxwell` 409.6 fm endpoint | `c(m=1) = 0.999885` — `0.012%` off `c = 1` at `λ = 4096` cells | 4096×8×8 corridor, `0x10` | disp-aniso-3d corridor |
+| neutral free-flight law | `v = √2·min(1, p3/200)` tracks within Bernoulli σ over `p3 ∈ {0..400}` × 8 seeds | 64³, `mass=200` neutral carrier, `T=40` | cherenkov-wake arm C |
+| Cherenkov superluminal excess | dress-subtracted `ΔH_EM` ratio `A/B = 1.86` (gate `>2` — sub-threshold; arm B at `c_EM=1.5` sits 6% under its own cone, near-threshold emission `104.8M` vs A `194.7M`) | `p3 ∈ {260,400}`, `q=8`, `0x10` vs `0x210` | cherenkov-wake |
+| Cherenkov wake asymmetry | trailing `B/A = 17.26×` far-field energy asymmetry — conical wake signature decisive | `p3 = 200`, A vs B sums | same |
+| radiative drag | `Δp3 = 0` — `ev91/ev92 = 0` at every setting: 19-point self-wake stencil averages the carrier's own field to ~0 at its site, Lorentz push never engages (identical at `push_sh = 0` and `= 10`; `energy_mass=1` parity matches arm A bit-for-bit) | all arms | same |
+| string `L_break` hard gate | `ev6` fires iff `len ≥ 12` — identical at `qSat ∈ {96,128,160}` → break length is structural (Phase-7 head-detector), not energetic | `{1,1,0}` saturated tubes `L ∈ {6..20}`, 32³ | string-break-thermo |
+| fracture ledger | `2·endMass + 128 = wDrain` exact at every break | same | same |
+| L=13 ledger anomaly | `resid = +2^27` (one `W_QUANT·128` mint): dying `nu=128` fragment books `+127 heat + 2 winding` vs `−1 nu` on the offer-decline path — genuine bookkeeping hole on odd-length fracture only | `L=13`, all three `qSat` | same |
+| bath melting | `qBathEq` does NOT cleanly melt: `ev79` erosion at `T0 ≤ 512` inverts to `ev80` investment at `T0 ≥ 1024` (lanes pulled to `w̄ = T0>>batheq`); `ev6` fires at `T0=4096` from inflation-driven saturation | `T0 ∈ {64..4096}` | same |
+| `T_melt` (planckbath) | `T0 ≈ 1093` bracketed → `T_melt/√σ = 68.28` lattice units (LQCD `~0.629`; lattice-unit mismatch recorded, not matched) | `vac_rate=64, vac_spec=47` open arm | same |

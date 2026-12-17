@@ -324,6 +324,87 @@ ridge `y∈[13,17]` — vs EM `64.5%` survival, **`94%` of clicks
 in `y∈[14,18]`** (73% within ±1 of `y = 16`). Tighter capture,
 comparable survival.
 
+## Pre-Campaign-7 baseline — three characterization harnesses
+
+Before Campaign 7 alters moving-composite and dimer mechanics, three
+self-asserting harnesses froze the `0.1–409.6 fm` physical baseline
+on the Campaign-6 engine (`rev=d3853cd`, zero `moore26.c` changes):
+`script/cascade/disp-aniso-3d.mjs`, `cherenkov-wake.mjs`,
+`string-break-thermo.mjs` — each writing machine-readable JSON with
+gates under `results/pre-c7/`, each with a `--fault=` planted-fault
+control that must exit 1 (all four verified).
+
+**Exp 1 — dispersion & anisotropy (`disp-aniso-3d`).** 64³ periodic
+box, three rays `[001]/[110]/[111]`, standing-wave projection +
+leapfrog/Prony ω extraction. *qWaveGuide* (`vac_pol=3, wave_guide=2048`):
+`c0 = 1.4142±0.001` on all rays (predicted `√2`); `b = {−0.0432,
+−0.0593, −0.0702}` vs analytic `b_FCC = {−1/24, −1/16, −5/72}` —
+inside 10%, strictly ordered `[001]>[110]>[111]` ([111] slowest).
+*qMaxwell* (`0x10`): `c0 = 0.9998`; `b = {−0.0641, −0.0223, −0.0076}`
+vs `b_Yee = {−1/16, −1/48, −1/144}` — the **opposite** ordering
+`[111]>[110]>[001]` ([111] fastest), matching the theoretical
+sector-mirror prediction. LCP/RCP degenerate at extraction precision
+(12/12 null). `resid = divB = divE = 0` on every run. *Two
+documented shortfalls:* (i) `a1` linear-LIV coefficient reads
+`−3.8e-3 / +1.5e-3 / +1.1e-3` on `wg[110]/mx[001]/mx[110]` — above
+the `1e-3` spec bound but **ray-inconsistent in sign and sector**,
+and arm-B's a1 decays cleanly to `~2e-4` at low k — under-modeling
+leakage (higher-order anisotropic curvature), not isotropic LIV;
+(ii) the `409.6 fm` corridor exposes a **wave-sector quantization
+floor**: `wave_step` freezes any mode with `|lap| < eps = 8`
+(integer `lap/eps` step), and a plane wave's `|lap|max = 4Ak²`
+puts `k_floor = √(2/A)` — `λ_max ≈ 240 cells` at `A = 3000`, and
+even at the int16 ceiling `A = 32767` only `~800 cells ≈ 80 fm`.
+The waveguide simply cannot carry a `4096`-cell mode; the
+`qMaxwell` corridor *does* resolve it — `c(m=1) = 0.999885`,
+`0.012%` off `c = 1.0` at full `409.6 fm` wavelength.
+
+**Exp 2 — Cherenkov wake (`cherenkov-wake`).** Single odd carrier,
+`mass = 200, q = 8`, `p3 ∈ {0..400}` × 8 seeds on 64³, `T = 40`.
+Neutral arm tracks `v = √2·min(1, p3/200)` within Bernoulli σ.
+Superluminal `v = 1.414` (arm A, `c_EM = 1.0`) vs subluminal (arm B,
+`0x210`, `c_EM = 1.5`): dress-relaxation-subtracted `ΔH_EM`
+ratio `= 1.86` — a real but *sub-threshold* excess (gate `>2`;
+arm B sits only 6% under its own light cone, so it radiates
+near-threshold itself). The directional signature is decisive:
+**trailing wake `B/A = 17.26×`** energy asymmetry — the conical
+Cherenkov wake is unambiguous even though the total-energy ratio
+is diluted by per-hop `J` deposits (~equal in both arms).
+**Radiative drag is structurally inert**: `Δp3 = 0` at every
+setting — `ev91/ev92 = 0` always; the 19-point self-wake stencil
+averages the carrier's own field to ~0 at its position, so the
+Lorentz push never engages (confirmed identical at `push_sh = 0`
+and `= 10`, and `energy_mass = 1` parity row matches arm A
+bit-for-bit: `ΔH = 227.4M` at `p3 ≥ 200`).
+
+**Exp 3 — string break & thermal melting (`string-break-thermo`).**
+Static `{1,1,0}` saturated tubes, `L ∈ {6..20}` × `qSat ∈
+{96,128,160}`: `ev6` fires iff `len ≥ 12` — the Phase-7 head-detector
+**hard gate**, identical across all three saturation gauges — the
+break length is structural, not energetic (`R_break` audit records
+`L·σ/(2E_end)` accordingly). Fracture ledger exact:
+`2·endMass + 128 = wDrain`. **L = 13 ledger anomaly (real hole,
+kept strict)**: on the odd-length fracture a dying `nu = 128`
+packet mints `+128` quanta (`resid = 2^27`) — traced to the
+offer-decline path thermalizing `nu → heat (+127)` plus a stray
+`+2` winding vs `−1` packet nu under the `nu||1` convention. Arm 3B:
+`qBathEq` does *not* cleanly melt — `ev79` erosion at low `T0`
+inverts to `ev80` investment at `T0 ≥ 1024` (bath pulls lanes
+toward `w̄ = T0>>batheq`), and `ev6` even fires at `T0 = 4096`
+from inflation-driven saturation. Only the open `planckbath` arm
+(`vac_rate = 64, vac_spec = 47` — a legitimate energy *source*,
+so its resid growth is telemetry, not a violation) brackets a
+crossing: `T_melt ≈ 1093 → T_melt/√σ = 68.28` in lattice units
+(LQCD `~0.629` — lattice-unit mismatch, recorded not matched).
+
+**Gate score:** `disp 46/50`, `cherenkov 131/135`, `string-break
+77/80` — every failure is a documented finding above (quantization
+floor, a1 leakage, sub-threshold ratio, inert drag, L=13 hole).
+Fault controls: `aniso_flip` fails the flipped ordering,
+`bad_div` fails `divE = 0` on all three rays, `zero_charge` fails
+the superluminal ratio + wake gates, `no_bath_coupling` fails
+melting (tube frozen at `dW = 240`) — all exit 1.
+
 ## Deviations from nature — observational domains only
 
 Deliberately not model-comparisons (no GR, no QM formalism) —

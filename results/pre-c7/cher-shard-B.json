@@ -1,0 +1,300 @@
+{
+  "gitrev": "d3853cd",
+  "fault": null,
+  "mass": 200,
+  "charge": 8,
+  "push_sh": 10,
+  "cEM": {
+    "A": 1,
+    "B": 1.5
+  },
+  "ticks": 40,
+  "rows": [
+    {
+      "arm": "B",
+      "p3": 0,
+      "seeds": 8,
+      "vMean": 0,
+      "vPhys": 0,
+      "dH_EM_mean": "68670252",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.042644296295715756,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 60,
+      "seeds": 8,
+      "vMean": 0.41542523394709674,
+      "vPhys": 0.4242640687119285,
+      "dH_EM_mean": "124201207",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.32489646739074046,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 100,
+      "seeds": 8,
+      "vMean": 0.7159456159513795,
+      "vPhys": 0.7071067811865476,
+      "dH_EM_mean": "158852312",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.9185552819032926,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 130,
+      "seeds": 8,
+      "vMean": 0.8617863895711048,
+      "vPhys": 0.9192388155425119,
+      "dH_EM_mean": "170837668",
+      "dP3_mean": 0,
+      "wakeBA_mean": 1.5300356546857397,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 150,
+      "seeds": 8,
+      "vMean": 1.087176676074317,
+      "vPhys": 1.0606601717798214,
+      "dH_EM_mean": "181844645",
+      "dP3_mean": 0,
+      "wakeBA_mean": 3.371716042871771,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 170,
+      "seeds": 8,
+      "vMean": 1.2285980323116263,
+      "vPhys": 1.2020815280171309,
+      "dH_EM_mean": "184463560",
+      "dP3_mean": 0,
+      "wakeBA_mean": 5.547339064013122,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 200,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "173537459",
+      "dP3_mean": 0,
+      "wakeBA_mean": 11.440107834333695,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 260,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "173537459",
+      "dP3_mean": 0,
+      "wakeBA_mean": 11.440107834333695,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "B",
+      "p3": 400,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "173537459",
+      "dP3_mean": 1,
+      "wakeBA_mean": 11.440107834333695,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    }
+  ],
+  "gates": [
+    {
+      "name": "resid==0 armB p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armB p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armB p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armB p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    }
+  ],
+  "summary": {
+    "total": 27,
+    "pass": 27,
+    "fail": 0
+  }
+}

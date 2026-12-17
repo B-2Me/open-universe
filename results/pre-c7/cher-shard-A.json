@@ -1,0 +1,312 @@
+{
+  "gitrev": "d3853cd",
+  "fault": null,
+  "mass": 200,
+  "charge": 8,
+  "push_sh": 10,
+  "cEM": {
+    "A": 1,
+    "B": 1.5
+  },
+  "ticks": 40,
+  "rows": [
+    {
+      "arm": "A",
+      "p3": 0,
+      "seeds": 8,
+      "vMean": 0,
+      "vPhys": 0,
+      "dH_EM_mean": "32707868",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.05072305398449452,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 60,
+      "seeds": 8,
+      "vMean": 0.41542523394709674,
+      "vPhys": 0.4242640687119285,
+      "dH_EM_mean": "89297236",
+      "dP3_mean": 0,
+      "wakeBA_mean": 0.519480132705418,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 100,
+      "seeds": 8,
+      "vMean": 0.7159456159513795,
+      "vPhys": 0.7071067811865476,
+      "dH_EM_mean": "122814728",
+      "dP3_mean": 0,
+      "wakeBA_mean": 1.366941324443281,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 130,
+      "seeds": 8,
+      "vMean": 0.8617863895711048,
+      "vPhys": 0.9192388155425119,
+      "dH_EM_mean": "138614195",
+      "dP3_mean": 0,
+      "wakeBA_mean": 2.2225362338058607,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 150,
+      "seeds": 8,
+      "vMean": 1.087176676074317,
+      "vPhys": 1.0606601717798214,
+      "dH_EM_mean": "168924648",
+      "dP3_mean": 0,
+      "wakeBA_mean": 5.343083906767902,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 170,
+      "seeds": 8,
+      "vMean": 1.2285980323116263,
+      "vPhys": 1.2020815280171309,
+      "dH_EM_mean": "190581683",
+      "dP3_mean": 0,
+      "wakeBA_mean": 9.253796448440639,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 200,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 260,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    },
+    {
+      "arm": "A",
+      "p3": 400,
+      "seeds": 8,
+      "vMean": 1.4142135623730954,
+      "vPhys": 1.4142135623730951,
+      "dH_EM_mean": "227367960",
+      "dP3_mean": 0,
+      "wakeBA_mean": 17.260297885657284,
+      "maxResid": "0",
+      "maxDivB": "0",
+      "maxDivE": "0"
+    }
+  ],
+  "gates": [
+    {
+      "name": "resid==0 armA p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=60",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=100",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=130",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=150",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=170",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=200",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=260",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 armA p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divB==0 armA p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "divE armA p3=400",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "radiative drag p3=260",
+      "pass": false,
+      "expected": "dP3<0",
+      "observed": "0.0"
+    },
+    {
+      "name": "radiative drag p3=400",
+      "pass": false,
+      "expected": "dP3<0",
+      "observed": "0.0"
+    }
+  ],
+  "summary": {
+    "total": 29,
+    "pass": 27,
+    "fail": 2
+  }
+}
