@@ -2680,7 +2680,7 @@ void moore26_tick(void){
                      * unfunded — also skip, can't afford the quantum. */
                     nu=o->packet[c]?(uint32_t)o->packetNu[c]
                                    :(uint32_t)(o->incipNu[c]&0x7f);
-                    if(nu>=(uint32_t)h)nu=0;
+                    if(nu>=(uint32_t)grid_next[si].heat)nu=0;
                 }else if(qVacSpec&15){
                     /* SPECTRAL emission: nu built ONE LEDGER UNIT at a
                      * time — the unit is the action quantum (step
@@ -2706,8 +2706,12 @@ void moore26_tick(void){
                     int axes=(qVacSpec&32)?3:1;
                     nu=0;
                     for(int a=0;a<axes;a++){
+                        uint32_t hlive=grid_next[si].heat;
+                        if(nu>=255||nu>=hlive)break;   /* h is the
+                         * pre-drain snapshot — the live register
+                         * funds the mint, so it is the real cap */
                         nu++;
-                        while(nu<255&&nu<(uint32_t)h){
+                        while(nu<255&&nu<hlive){
                             rs=rs*1664525u+1013904223u;
                             if((int)(rs>>24)>=(int)p)break;
                             nu++;
@@ -2718,22 +2722,26 @@ void moore26_tick(void){
                 }
                 if(nu){
                     grid_next[si].heat-=(uint16_t)nu;
-                    /* merge nu into occupied channel — count*nu preserved,
-                     * truncation remainder books to heat */
-                    if(grid_next[si].packet[c]){
-                        uint32_t tot=(uint32_t)grid_next[si].packetNu[c]*grid_next[si].packet[c]+nu;
-                        grid_next[si].packetNu[c]=(uint8_t)(tot/(grid_next[si].packet[c]+1));
-                        uint32_t rem=tot-(uint32_t)grid_next[si].packetNu[c]*(grid_next[si].packet[c]+1);
-                        grid_next[si].heat=(uint16_t)((grid_next[si].heat+rem)>65535?65535:(grid_next[si].heat+rem));
-                        qEvents[52]+=rem;
-                    } else {grid_next[si].packetNu[c]=(uint8_t)nu;
-                            grid_next[si].packetGen[c]=0;}
-                    PAR_MERGE(&grid_next[si],c,PAR_SIGN(o,c));
-                    if(grid_next[si].packet[c]<255)grid_next[si].packet[c]++;
-                    else{grid_next[si].heat++;qEvents[52]++;
-                         if(grid_next[si].sat<255)grid_next[si].sat++;}   /* thermal overflow — cap hits
-                                                 * friction, not a u8 wrap */
-                    grid_next[si].packetBorn[c]=(uint8_t)qTick;
+                    if(grid_next[si].packet[c]<255){
+                        /* merge nu into occupied channel — count*nu
+                         * preserved, truncation remainder to heat */
+                        if(grid_next[si].packet[c]){
+                            uint32_t tot=(uint32_t)grid_next[si].packetNu[c]*grid_next[si].packet[c]+nu;
+                            grid_next[si].packetNu[c]=(uint8_t)(tot/(grid_next[si].packet[c]+1));
+                            uint32_t rem=tot-(uint32_t)grid_next[si].packetNu[c]*(grid_next[si].packet[c]+1);
+                            grid_next[si].heat=(uint16_t)((grid_next[si].heat+rem)>65535?65535:(grid_next[si].heat+rem));
+                            qEvents[52]+=rem;
+                        } else {grid_next[si].packetNu[c]=(uint8_t)nu;
+                                grid_next[si].packetGen[c]=0;}
+                        PAR_MERGE(&grid_next[si],c,PAR_SIGN(o,c));
+                        grid_next[si].packet[c]++;
+                        grid_next[si].packetBorn[c]=(uint8_t)qTick;
+                    }else{uint32_t h2=grid_next[si].heat+nu;
+                          grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
+                          qEvents[52]+=nu;   /* channel full — the
+                           * quantum can't ride; the debit refunds
+                           * to heat instead of booking 1/nu */
+                          if(grid_next[si].sat<255)grid_next[si].sat++;}
                     qEvents[10]++;
                     qEvents[51]+=nu;   /* minted nu — the bath's
                      * energy flux, ledger-visible */
@@ -2822,15 +2830,8 @@ void moore26_tick(void){
                  * catch branch — a double-count of cin) */
                 int32_t ch=(int32_t)grid_next[si].charge
                           +(int)cin[2*e]+(int)cin[2*e+1];
-                if(ch>32767){uint32_t h2=grid_next[si].heat
-                                +(uint32_t)(ch-32767);
-                    grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
-                    ch=32767;}
-                else if(ch<-32767){uint32_t h2=grid_next[si].heat
-                                +(uint32_t)(-32767-ch);
-                    grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);
-                    ch=-32767;}
-                grid_next[si].charge=(int16_t)ch;
+                grid_next[si].charge=(int16_t)
+                    (ch>32767?32767:ch<-32767?-32767:ch);
             }
             uint32_t hit=a<b?a:b;
             if(hit){
@@ -5091,21 +5092,18 @@ void moore26_tick(void){
              * so the stream carries chirality as charge, landing as
              * +q/-q on distant conduits (the parity signal at range) */
             int32_t qc=(int32_t)o->charge>>qChargeShed;
-            grid_next[si].charge-=qc;
-            if(o->bondPar){int32_t tg=o->bondPar>0?1:-1;
-                qc+=tg;grid_next[si].charge-=tg;}
-            /* qMaxwell: the handedness-signature +-1 minted into
-             * flight carries its Dirac string (the shedded share is
-             * a register-local charge->flight move — already exact) */
-            if((qMaxwell&0x10)&&o->bondPar)
-                mx_mint(x,y,z,o->bondPar>0?1:-1);
-            int32_t cf=(int32_t)grid_next[si].chargeFlight[fc]+qc;
-
-            if(cf>127){uint32_t h2=grid_next[si].heat+(uint32_t)(cf-127);
-                grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);cf=127;}
-            else if(cf<-127){uint32_t h2=grid_next[si].heat+(uint32_t)(-127-cf);
-                grid_next[si].heat=(uint16_t)(h2>65535?65535:h2);cf=-127;}
-            grid_next[si].chargeFlight[fc]=(int8_t)cf;
+            if(o->bondPar)qc+=(o->bondPar>0?1:-1);   /* the
+             * handedness tag rides the shed share — a charge->flight
+             * transfer, not a mint (no mx_mint: the quantum is real
+             * already, a string deposit would double-fund divE) */
+            int32_t cf0=(int32_t)grid_next[si].chargeFlight[fc];
+            /* back-pressure: only what fits in +-127 flight leaves
+             * charge — the remainder stays on the emitter instead
+             * of evaporating as a clamped record */
+            int32_t room=qc>0?127-cf0:(qc<0?-127-cf0:0);
+            int32_t qcA=qc>0?(qc>room?room:qc):(qc<room?room:qc);
+            grid_next[si].chargeFlight[fc]=(int8_t)(cf0+qcA);
+            grid_next[si].charge-=(int16_t)qcA;
         PROC_NODES_END
     AUDIT_PH(10)
     }
