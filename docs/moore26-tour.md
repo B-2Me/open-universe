@@ -493,8 +493,8 @@ terms that remain change sign from ray to ray and shrink at
 low `k`, which is the fingerprint of fitting noise, not of
 Lorentz violation. And on the long baseline the Maxwell wave
 keeps its promise: a pulse stretched across a 4096-cell
-corridor (`409.6 fm`) travels at `0.999885c` — three
-hundredths of a percent off.
+corridor (`409.6 fm`) travels at `0.999885c` — one
+hundredth of a percent off.
 
 That corridor run surfaced a real engine limit: the scalar
 wave sector has a *quantization floor*. Its field update only

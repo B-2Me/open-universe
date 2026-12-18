@@ -192,8 +192,8 @@ const report = { gitrev: q.ccall('moore26_gitrev', 'string', [], []),
 
 const ARM_ALL = [
   { key: 'A', mx: 0x10 | PUSH, charge: CHARGE, em: 0 },
-  { key: 'A0', mx: 0x10, charge: CHARGE, em: 0 },   /* push_sh=0: unscreened
-     back-reaction probe — records whether the Lorentz kick can fire at all */
+  { key: 'A0', mx: 0x10, charge: CHARGE, em: 0 },   /* push_sh=0: push-off
+     control — field evolves + current deposits, Lorentz kick disabled */
   { key: 'B', mx: 0x210 | PUSH, charge: CHARGE, em: 0 },
   { key: 'C', mx: 0x10 | PUSH, charge: 0, em: 0 },
   { key: 'A1', mx: 0x10 | PUSH, charge: CHARGE, em: 1 },  /* parity row */
