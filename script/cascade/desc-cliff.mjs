@@ -29,22 +29,25 @@
  *           -> Rovelli 'stable facts' classicalization threshold.
  *   dfs     mode=1, BOTH wings dwell next to a shared slab (4
  *           mutual-neighbor cells at z=15, same etags): control —
- *           asserts shared-bath kicks do NOT dephase the corridor
- *           (S~2.828, ev87~0).
- *   razor   L=0 vacuum; at benchA the record is committed to a
- *           scalar outcome label (product state on a fresh tag) —
- *           the planted-fault Bell arm: asserts S <= 2 strictly.
+ *           on the true |Psi-> singlet (all 3 generator blocks,
+ *           <XX>=<YY>=<ZZ>=-1) shared-bath kicks are an exact DFS:
+ *           asserts S~2.828, ev87~0. Requires the post-dwell RY2 —
+ *           rotating B pre-dwell leaves the m_z=0 subspace.
+ *   razor   L=0 vacuum; at benchA the record is Z-diagonalized
+ *           locally (X/Y dropped, shared-tag Z survives) — the
+ *           planted-fault Bell arm: asserts S <= 2 strictly.
  *
- * Analytic benchmarks (unitary cosine, N kicks on wing A):
- *   mode1 Z-dephase: S = sqrt2*(1+cos^N th)   -> S=2 at cos^N=.4142
- *   mode2 depolarize: S = 2sqrt2*cos^(2N) th  -> S=2 at cos^2N=.7071
- * (moore26 mode2 shares ONE etag across the 3 axis kicks per
- * neighbor-tick — kicks=3*rho*L; the benchmark uses N_modes=rho*L
- * and is approximate: X_e.X_e=I recoherence lives in it.)
+ * Analytic benchmarks (parked slab = rho modes kicked L times
+ * coherently; --fresh = rho*L independent modes):
+ *   mode1 Z-dephase, parked: S = sqrt2*(1+cos^rho(L*th_eff))
+ *   mode1 Z-dephase, fresh:  S = sqrt2*(1+cos^(rho*L)(th_eff))
+ *   mode2 depolarize (approx): S ~ 2sqrt2*cos^(2rho)(3*L*th_eff)
+ * th_eff = the engine's real Q8.8 kick angle (atan2(s8,c8)),
+ * e.g. ang=8 -> 0.1929 rad.
  *
  * Run: node script/cascade/desc-cliff.mjs
  *      [--arm=slab|eraser|dfs|razor] [--mode=1|2] [--ang=8]
- *      [--rho=2] [--ls=4] [--trials=6] [--dbg=0] [--out=path]
+ *      [--rho=2] [--ls=4] [--trials=6] [--fresh=0] [--dbg=0] [--out=path]
  */
 import { loadM26, initM26, nodeOff } from '../lib/m26.mjs';
 import * as D from '../lib/desc.mjs';
@@ -97,14 +100,30 @@ const CNOT = (I, J) => { I.X = omul(I.X, J.X); J.Z = omul(J.Z, I.Z); };
 // ---------- birth tags ----------
 const ORACLE = new Map(); let BIRTH = 0, COLLIS = 0;
 const newTag = () => {
-  const t = 1 + Math.floor(rnd() * 255);
+  /* birth tags 1..127 — moore26 bath etags live in 128..255
+   * (etag = 128 + hash(ni)); drawing birth tags from 1..255
+   * collided them: a birth tag landing on an active etag made
+   * every later kick on that neighbor hit the pe>=2 eviction
+   * branch (the sporadic ev87 spikes in cliff-m1-a8). */
+  const t = 1 + Math.floor(rnd() * 127);
   if (ORACLE.has(t)) COLLIS++; else ORACLE.set(t, ++BIRTH);
   return t;
 };
+const oscaleC = (o, c2) => o.map(t => ({ c: cmul(t.c, c2), w: t.w }));
+const mkY = d => oscaleC(omul(d.X, d.Z), [0, 1]);   /* Y = i·X·Z (su(2) closure) */
 function mintPair() {
   const l1 = newTag(); let l2 = newTag(); while (l2 === l1) l2 = newTag();
   const A = { Z: O(new Map([[l1, 'X']])), X: O(new Map([[l1, 'Z'], [l2, 'X']])) };
   const B = { Z: O(new Map([[l1, 'X'], [l2, 'Z']])), X: O(new Map([[l2, 'X']])) };
+  /* |Psi-> singlet: <XX>=<YY>=<ZZ>=-1. The bare mint above is
+   * |Phi+> (+1,-1,+1) — SUPER-decohering (cos 2th) under a shared
+   * Z_A+Z_B bath; negating both of B's blocks gives the m_z=0
+   * singlet where (Z_A+Z_B)|Psi->=0 protects the corridor exactly.
+   * Y = iXZ populated on both wings: Z-dephasing mixes X<->Y
+   * (lo=blk0,hi=blk1) and the DFS needs the s^2<Y_A Y_B>=-s^2
+   * cancellation term. */
+  B.Z = oscale(B.Z, -1); B.X = oscale(B.X, -1);
+  A.Y = mkY(A); B.Y = mkY(B);
   return { A, B };
 }
 const mintDet = () => { const l = newTag();
@@ -153,8 +172,17 @@ const SLAB = {
   A1: [[13,14,15],[13,15,15],[13,16,15],[14,14,15],[13,14,16],[13,15,16],[13,16,16],[13,14,17]],
 };
 /* dfs arm: the four cells adjacent to BOTH starts (the shared
- * bath modes — same etag hash(ni) on both wings). */
+ * bath modes — same etag hash(ni) on both wings). rho slices the
+ * first rho of them — term count doubles per kick (X/Y emit into
+ * each other), so DFS stays representable only while
+ * 2^(rho*L+1) fits NSLOTS=38: rho=1 holds to L~4, rho=4 only L~1.
+ * Past that, top-|amp| pruning banks the s^k tails to ev87 —
+ * INVISIBLY (amp<=15 books amp^2>>8=0) — and the DFS degrades:
+ * finite-register capacity pressure, not a unitary failure. */
 const SLAB_DFS = [[14,15,15],[14,16,15],[15,15,15],[15,16,15]];
+/* union of SLAB.A0 + SLAB.A1, deduped — 15 distinct cells, all
+ * 26-adjacent to A's start (14,15,16): the --fresh bath pool. */
+const POOL16 = [...new Map(SLAB.A0.concat(SLAB.A1).map(c => [c.join(','), c])).values()];
 const HEAT_LVL = 400;
 
 function stepCarrier(arm) {
@@ -176,15 +204,18 @@ function stepCarrier(arm) {
   return null;
 }
 
-/* razor arm: local scalar-outcome commit — replaces the record
- * with a product-state record whose Z word carries a definite ±1
- * on a FRESH tag. The shared-tag words die with it: the record is
- * definite data, but the scalar label is now local + classical. */
-function commitScalar(A, tag) {
-  const s = oeval(A.Z) >= 0 ? 1 : -1;
+/* razor arm: local scalar-outcome commit at benchA — sample ±1
+ * and write a definite Z-eigenword ON THE SAME shared tag (a
+ * Z-eigenstate record: Z=±Z_l, X=X_l, Y=±Y_l). Any faithful
+ * local commit replaces the shared-tag operator word, so the
+ * joint contraction with B's off-diagonal word yields E=0 —
+ * there is no middle ground where classical correlation survives
+ * (dropping X/Y alone is NOT a commit: the corridor contracts
+ * Z-blocks only, and shared-tag Z words survive untouched). */
+function commitScalar(A, tag, s) {
   A.Z = [{ c: [s, 0], w: new Map([[tag, 'Z']]) }];
   A.X = [{ c: [1, 0], w: new Map([[tag, 'X']]) }];
-  A.Y = [];
+  A.Y = [{ c: [s, 0], w: new Map([[tag, 'Y']]) }];
 }
 
 /* one trial. cfg: {arm, mode, ang, rho, L} — returns {E, ev, ...} */
@@ -198,36 +229,73 @@ function trial(armA, armB, cfg) {
   q._moore26_transpar_set(0);
   ORACLE.clear(); BIRTH = 0;
   const pair = mintPair();
-  const Bc = pair.B; RY2(Bc, Math.PI / 4);
+  const l1ForCommit = [...pair.A.Z[0].w.keys()][0]; /* shared birth tag */
   const a = JSON.parse(JSON.stringify(armA)), b = JSON.parse(JSON.stringify(armB));
   a.legIdx = 0; b.legIdx = 0;
   a.active = a.legs[0][0]; b.active = b.legs[0][0];
   q._moore26_mass_set(...a.start, M0); q._moore26_mass_set(...b.start, M0);
-  dset(...a.start, packDesc(toR(pair.A))); dset(...b.start, packDesc(toR(Bc)));
+  dset(...a.start, packDesc(toR(pair.A))); dset(...b.start, packDesc(toR(pair.B)));
 
   /* norm2_0 = initial Frobenius norm^2 of wing A's record, in the
    * same units ev87 banks (amp_int^2 >> 8). */
-  const norm2_0 = pair.A.Z.concat(pair.A.X)
+  const norm2_0 = pair.A.Z.concat(pair.A.X, pair.A.Y)
     .reduce((s, t) => s + Math.round(t.c[0] * 256) ** 2, 0) >> 8;
   const ev0 = ev87();
 
   /* --- slab + dwell: the controlled bath exposure --- */
   const slab =
-    cfg.arm === 'dfs' ? SLAB_DFS :
+    cfg.arm === 'dfs' ? SLAB_DFS.slice(0, Math.max(1, Math.min(cfg.rho, 4))) :
     cfg.arm === 'razor' ? [] :
     (SLAB[armA === ARMS.A0 ? 'A0' : 'A1'] || SLAB.A0).slice(0, cfg.rho);
   for (const [x, y, z] of slab) heatSet(x, y, z, HEAT_LVL);
   const dwell = cfg.arm === 'eraser' ? 2 * cfg.L : cfg.L;
+
+  /* --fresh: cycle the rho heat cells through POOL16 (16 distinct
+   * cells all 26-adjacent to A's start) so each tick exposes FRESH
+   * bath modes (new etags) instead of re-kicking the same rho
+   * modes coherently — the difference between cos^rho(L*th_eff)
+   * (parked) and cos^(rho*L)(th_eff) (independent modes, the real
+   * decoherence cliff + nt/NSLOTS capacity pressure). Eraser
+   * replays the identical sequence in reverse so kicks uncompute
+   * on the same etags. */
+  const seq = [];
+  if (FRESH && cfg.arm !== 'dfs' && cfg.arm !== 'razor') {
+    for (let t = 0; t < cfg.L; t++) {
+      const base = (t * cfg.rho) % POOL16.length, cells = [];
+      for (let j = 0; j < cfg.rho; j++) cells.push(POOL16[(base + j) % POOL16.length]);
+      seq.push(cells);
+    }
+    for (const c of slab) heatSet(c[0], c[1], c[2], 0); /* replace fixed slab */
+  }
+  let liveHeat = [];
+  const setHeat = cells => {
+    for (const c of liveHeat) heatSet(c[0], c[1], c[2], 0);
+    for (const c of cells) heatSet(c[0], c[1], c[2], HEAT_LVL);
+    liveHeat = cells;
+  };
   if (dwell > 0) {
     q._moore26_desc_decoh_set((cfg.mode << 8) | cfg.ang);
     for (let t = 1; t <= dwell; t++) {
       if (cfg.arm === 'eraser' && t > cfg.L)
         q._moore26_desc_decoh_set((cfg.mode << 8) | (256 - cfg.ang));
+      if (seq.length) setHeat(seq[t <= cfg.L ? t - 1 : seq.length - (t - cfg.L)]);
       q._moore26_tick();
     }
     q._moore26_desc_decoh_set(0);
+    if (seq.length) setHeat([]);
   }
   const evAfterDwell = ev87();
+
+  /* Bob's pi/4 analyzer offset — applied POST-dwell. Rotating B
+   * before the bath fires tilts it out of the shared-Z eigenbasis
+   * and kills the m_z=0 DFS on its own (the false-negative in the
+   * first dfs run). Nothing modifies B's record between here and
+   * the bench, so this is equivalent to applying it at benchB. */
+  {
+    const Bpost = toC(unpackDesc(dget(...b.start)));
+    RY2(Bpost, Math.PI / 4);
+    dset(...b.start, packDesc(toR(Bpost)));
+  }
 
   /* --- flight (momentum arms only now — A's record was kicked
    *     while parked; B's was not) --- */
@@ -242,7 +310,7 @@ function trial(armA, armB, cfg) {
       const g = q._moore26_desc_apply_frame(...a.bench);
       ev.gA = g; ev.frameA = a.frame;
       const A = toC(unpackDesc(dget(...a.bench)));
-      if (cfg.arm === 'razor') commitScalar(A, newTag());
+      if (cfg.arm === 'razor') commitScalar(A, l1ForCommit, rnd() < 0.5 ? -1 : 1);
       const det = mintDet();
       CNOT(A, det);
       if (imErr(det) > 1e-9 || imErr(A) > 1e-9) ev.imWarn = 1;
@@ -298,6 +366,7 @@ function trial(armA, armB, cfg) {
 
 // ---------- sweep ----------
 const ARM = arg('arm', 'slab');
+const FRESH = +arg('fresh', 0);
 const TRIALS = +arg('trials', 6);
 const MODES = arg('mode', '1,2').split(',').map(Number);
 const ANGS = arg('ang', '8').split(',').map(Number);
@@ -305,12 +374,36 @@ const RHOS = arg('rho', '4').split(',').map(Number);
 const LSS = arg('ls', '0,4,8,12').split(',').map(Number);
 const SPEC = [['A0', 'B0'], ['A0', 'B1'], ['A1', 'B0'], ['A1', 'B1']];
 
-/* analytic unitary benchmark: mode1 N=rho*L kicks; mode2
- * N_modes=rho*L (3 axis-kicks each, shared etag). */
-const thOf = ang => ang * 2 * Math.PI / 256;
-const predS = (mode, ang, Nexp) => mode === 1
-  ? Math.SQRT2 * (1 + Math.cos(thOf(ang)) ** Nexp)
-  : 2 * Math.SQRT2 * Math.cos(thOf(ang)) ** (2 * Nexp);
+/* analytic benchmark. Parked slab = rho bath modes kicked L
+ * times COHERENTLY (U^L = exp(-i L th_eff/2 Z_A X_e)): the exact
+ * mode-1 unitary curve is sqrt2*(1+cos^rho(L*th_eff)) — matches
+ * cliff-m1-a8 to ~1% incl. the cos<0 dips and rho=2,L=12 revival.
+ * th_eff is the ENGINE's real kick angle from Q8.8 trig
+ * (ang=8 -> c8=251,s8=49 -> th_eff=atan(49/251)=0.1929 rad), not
+ * ang*2pi/256. --fresh exposes rho*L INDEPENDENT modes ->
+ * sqrt2*(1+cos^(rho*L)(th_eff)). Mode-2 (3 shared-etag axis kicks
+ * per mode-tick) is approximate — X_e.X_e recoherence unmodeled. */
+const FSIN_Q8 = [0,13,25,38,50,62,74,86,98,109,121,132,142,152,162,172,181,
+  190,198,206,213,220,226,231,237,241,245,248,251,253,255,256,256];
+function fsin8(th) {
+  let m = th % 1608; if (m < 0) m += 1608;
+  let neg = 0;
+  if (m >= 804) { neg = 1; m -= 804; }
+  if (m > 402) m = 804 - m;
+  let idx = Math.floor(m * 16 / 201), frac = m * 16 - idx * 201;
+  if (idx > 31) { idx = 31; frac = 201; }
+  const s = FSIN_Q8[idx] + Math.trunc((FSIN_Q8[idx + 1] - FSIN_Q8[idx]) * frac / 201);
+  return neg ? -s : s;
+}
+const fcos8 = th => fsin8(th + 402);
+const thEff = ang => { const th8 = (ang * 1608 + 128) >> 8; return Math.atan2(fsin8(th8), fcos8(th8)); };
+const predS = (mode, ang, rho, L, fresh) => {
+  const te = thEff(ang);
+  if (mode === 1) return fresh
+    ? Math.SQRT2 * (1 + Math.cos(te) ** (rho * L))
+    : Math.SQRT2 * (1 + Math.cos(L * te) ** rho);
+  return 2 * Math.SQRT2 * Math.cos(3 * L * te) ** (2 * rho); /* approx */
+};
 
 console.log(`=== desc-cliff: bath-vs-CHSH on desc[${DB}], arm=${ARM}, trials=${TRIALS} ===`);
 const rows = [];
@@ -333,7 +426,7 @@ for (const mode of MODES) for (const ang of ANGS)
       }
       const S = Math.abs(cells['A0,B0'] + cells['A0,B1'] + cells['A1,B0'] - cells['A1,B1']);
       const row = { arm: ARM, mode, ang, rho, L, N: Nexp,
-        S: +S.toFixed(4), Spred: +predS(mode, ang, Nexp).toFixed(4),
+        S: +S.toFixed(4), Spred: +predS(mode, ang, rho, L, FRESH).toFixed(4),
         ev87: n0 ? +(evSum / n0).toFixed(2) : 0, met: stats.met, drops: { ...stats.drop } };
       rows.push(row);
       console.log(`  mode=${mode} ang=${ang} rho=${rho} L=${L} N=${Nexp}  S=${row.S.toFixed(4)}` +

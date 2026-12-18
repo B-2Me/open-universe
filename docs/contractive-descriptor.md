@@ -118,8 +118,14 @@ Kick cosines `c14, s14` come from a Q1.14 sine table (period
   `Δ‖q‖² ≤ 0` unconditionally for every polynomial and every
   interference pattern.
 * **Frobenius non-increase (testable invariant):** per kick,
-  `Σa_i'² ≤ Σa_i²`. Evicted norm² banks `amp²>>14` (Q14-scale
-  bookkeeping) to `ev87`.
+  `Σa_i'² ≤ Σa_i²`. Evicted norm² banks **unshifted `amp²`** to
+  `ev87` — moore26's `(amp²)>>8` is blind to any term with
+  `|amp| ≤ 15` (`225>>8 == 0`), which is exactly where capacity
+  pressure lands (`s^k` tails, `amp ~ 2–10`); `rho=8` mode-2 rows
+  evicted dozens of terms while `ev87` read `0`. Under Q1.14,
+  `16384² ≈ 2.7×10⁸` so a `u64` counter holds `>6×10¹⁰` full-norm
+  evictions — zero sub-LSB blindness. Readers normalize by
+  `norm2_0` computed in the same unshifted units.
 * **`ev87` stays pure entropy:** evicted norm² books monotonically to
   `qEvents[87]` and is **never** minted into heat/`Etot` — descriptor
   norm is not lattice energy; the `resid == 0` energy ledger stays

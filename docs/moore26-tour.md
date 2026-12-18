@@ -311,16 +311,19 @@ cargo into live physics.
   paving-toll ceiling, books closed bit-exact.
 - **Density drives decoherence.** With `qDescDecoh` on, material
   surroundings kick the record like a bath: a singlet parked in
-  true vacuum stays pristine, and a one-sided slab either rotates
-  it onto the product-state floor or depolarizes it entirely. The
-  substrate's first native decoherence model. *(Correction: the
-  earlier "shared-bath decoherence-free subspace" claim was
-  algebraic — the zero-occupancy `vacdc` arm never fired a kick.
-  The first real shared-bath test (`desc-cliff --arm=dfs`, both
-  wings on the same four bath cells) shows **no** protection:
-  `S` falls to `1.35` at `N = 32` shared kicks, because each
-  wing's emitted bath terms live in different word contexts and
-  the shared-tag cancellation never applies pairwise.)*
+  true vacuum stays pristine, a shared bath leaves it protected
+  in an exact decoherence-free subspace, and a one-sided slab
+  either rotates it onto the product-state floor or depolarizes
+  it entirely. The substrate's first native decoherence model.
+  *(The shared-bath DFS is now measured, not just algebraic:
+  `desc-cliff --arm=dfs` on the true `|Ψ−⟩` three-block singlet
+  holds `S = 2.80–2.82` flat through `N = 6` shared kicks where an
+  independent-mode bath would decay to `1.98` — `(Z_A+Z_B)|Ψ−⟩ = 0`
+  is exact under same-`etag` kicks. An earlier `desc-cliff` dfs run
+  that reported "no protection" (`S = 1.35`) was a harness bug: it
+  minted `|Φ+⟩` — super-decohering under a shared Z bath — with an
+  empty Y block and a pre-dwell analyzer rotation, all three of
+  which independently break the DFS.)*
 
 ## Campaign 5 — the two carriers learn to couple
 
@@ -790,12 +793,17 @@ remnant of expansion.
    the difference between an authored payload and a native qubit.
    The decoherence-vs-CHSH cliff is now mapped on this register
    (`desc-cliff`, the clean-room descriptor spec's Verification
-   Arm (b) baseline): a native bath of `N = ρ·L` site-hashed kicks
-   drags `S` off `2.8281` faster than the unitary `cos^N` curve —
-   mode-1 hits `0.48` at `N = 12` (finite-mode recurrences pull it
-   back to `2.04` at `N = 24`), mode-2 depolarizes to `~0` by
-   `N = 32` with `ev87` capacity evictions climbing — and the
-   return-leg uncompute revives `S` to `2.7+` at `N = 32`, so most
-   of the forward decay is still *reversible* entanglement. The
-   true irreversibility threshold (banked `ev87` killing revival)
-   sits deeper than this grid reached.
+   Arm (b) baseline): a parked slab of `ρ` bath cells held `L`
+   ticks kicks each of `ρ` fixed modes coherently — mode-1 `S`
+   tracks `√2(1+cos^ρ(L·θ_eff))` to ~1% (the `0.48` at `N = 12`
+   is `cos(12θ_eff) < 0`, not faster-than-unitary decay, and the
+   "recurrence" to `2.04` is `cos²(12θ_eff) > 0`). Fresh-mode
+   exposure (`--fresh`, cycling distinct neighbor cells each tick)
+   tracks the independent-mode `cos^N` curve instead; mode-2
+   depolarizes to `~0` at high `N`; and the return-leg uncompute
+   revives `S` to `2.7+`, so most forward decay is *reversible*
+   entanglement. The true irreversibility threshold (banked `ev87`
+   killing revival) sits deeper than this grid reached — and
+   `ev87`'s `amp²>>8` bookkeeping is blind below `|amp| = 16`, so
+   light capacity pruning is already firing invisibly (the spec
+   now accumulates unshifted `amp²` in `u64`).

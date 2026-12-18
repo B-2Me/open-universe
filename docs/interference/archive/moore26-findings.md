@@ -460,17 +460,23 @@ mass-merge lump risk), held `L` ticks before momentum arms —
 `N = ρ·L` kick-exposures, identical across `A0`/`A1`. Wing B parks
 the same ticks in vacuum (zero kicks, det timing preserved).
 
-**Slab arm (`S_direct`, `ang = 8` i.e. `θ = 0.196`, trials=4/cell):**
-mode-1 world-Z dephasing falls far faster than the unitary
-`√2(1+cos^N θ)` benchmark and non-monotonically — `N=12 → 0.475`
-(vs `2.53` predicted), `N=24 → 2.04` (finite-mode recurrence),
-`N=96 → 1.55`. Mode-2 isotropic (3 shared-etag kicks/exposure)
-falls to `S ≈ 0` by `N ≥ 32` at `ρ = 8` (`ev87` climbing to
-`~22`/tr — dict/slot overflow real). Two decay mechanisms,
-distinct in origin: Q8.8 **truncation-floor** erosion (truncated
-terms vanish with `ev87 = 0` — unbooked) and **capacity eviction**
-(`ev87 > 0`). The recurrence structure is real physics: a small
-fixed bath (same `etag` re-kicked) partially re-coheres.
+**Slab arm (`S_direct`, `ang = 8`, trials=4–6/cell):** a parked
+slab is `ρ` fixed bath modes kicked `L` times *coherently*
+(`U^L = exp(−i Lθ_eff/2 · P X_e)`, `θ_eff = atan(49/251) = 0.1929`
+from the engine's Q8.8 `c8/s8`). Mode-1 tracks
+`√2(1+cos^ρ(L·θ_eff))` to ~1% everywhere — the `0.475` at
+`ρ=1,L=12` is `cos(12θ_eff) = −0.68 < 0` and the `2.04` "recurrence"
+at `ρ=2,L=12` is `cos²(12θ_eff) = +0.46` — coherent rotation of a
+few fixed modes, NOT faster-than-unitary truncation decay (that
+interpretation, and its "Q8.8 truncation-floor" mechanism label,
+were wrong). `--fresh` cycles `ρ` cells through a 15-cell pool each
+tick → `ρ·L` independent modes → `S` tracks the independent-mode
+`cos^N(θ_eff)` curve instead (`2.62` at `N=8`, `2.36` at `N=16`,
+`ρ=2`). Mode-2 isotropic (3 shared-etag kicks/exposure) still
+depolarizes to `S ≈ 0` by `N ≥ 32` at `ρ = 8`. Caveat: `ev87`'s
+`amp²>>8` banking is blind to `|amp| ≤ 15`, so light capacity
+pruning fires invisibly — the spec now banks unshifted `amp²` in
+`u64`.
 
 **Eraser arm (`S_rev`):** same exposure, second `L` ticks at
 `ang' = 256−ang` (`fsin8` folds give `s' = −s`, `c' = c` bit-exact —
@@ -481,26 +487,38 @@ The capacity-driven "stable facts" irreversibility threshold
 (`S_rev < 2` via `ev87` banking) is NOT yet reached in this grid —
 it lives at higher `ρ·L` or smaller slot budgets.
 
-**DFS arm — prior claim REVISED:** campaign 4's "singlet
-decoherence-free subspace" was an algebraic assertion (`(Z_A+Z_B)
-|Ψ−⟩ = 0` on a zero-occupancy `vacdc` arm — no kicks ever fired).
-The first actual shared-bath test (both wings dwelling on the same
-4 bath cells, identical `etag`s, mode 1): `S = 2.20/1.43/1.35` at
-`N = 8/16/32` — **no protection**. Each wing's emitted bath terms
-sit in different birth-tag word contexts, so shared-tag
-`X_e·X_e = I` cancellation does not apply pairwise; the per-record
-`cosθ` amplitude drain is unaffected. DFS protection is not a
-property of shared `etag` noise on this corridor.
+**DFS arm — VERIFIED (earlier "no protection" run was a triple
+harness bug):** on the true three-block `|Ψ−⟩` singlet
+(`⟨XX⟩=⟨YY⟩=⟨ZZ⟩=−1`, `Y = iXZ` populated on both wings), both
+wings dwelling on the same shared bath cells (identical `etag`s,
+mode 1, `ρ=1`): `S = 2.82/2.82/2.82/2.81/2.80` at `N = 1/2/3/4/6`
+shared kicks while the independent-mode curve decays to `1.98` —
+`(Z_A+Z_B)|Ψ−⟩ = 0` is exact under same-`etag` kicks, and the
+`s²⟨Y_A Y_B⟩ = −s²` term supplies the cancellation. The earlier
+`S = 1.35` run minted `|Φ+⟩` (`+1,−1,+1` — super-decohering at
+`cos 2θ` under a shared Z bath), left `Y` empty (no cancellation
+term), and applied Bob's `π/4` analyzer rotation pre-dwell (leaving
+the `m_z = 0` subspace before the bath fired). Term count doubles
+per kick (`2^(N+1)` vs `NSLOTS = 38`), so beyond `N ≳ 5` capacity
+pruning degrades the DFS gracefully — `S` wobbles (`2.27` at
+`ρ=4,L=4`) rather than collapsing, with the evicted `s^k` tails
+invisible to `ev87`. That degradation is the finite-register
+physics the spec predicts, not a unitary failure.
 
-**Razor arm:** scalar-outcome commit at benchA (record replaced by
-a `±1`-labeled product state on a fresh tag) severs the shared-tag
-record — `S = 0.0000` exactly (`31` meets): the outcome-label
-invariant is the load-bearing piece; a committed wing correlates
-with nothing.
+**Razor arm:** local scalar commit at benchA — sample `±1`, write
+a definite Z-eigenword on the SAME shared tag — severs the joint
+contraction: `S = 0.0000` exactly (`29` meets). The corridor
+contracts Z-blocks only, so merely dropping `X`/`Y` leaves the
+shared-tag `Z` words untouched and `S` stays `2.8281` — a commit
+must scalarize the shared word itself, and once it does there is
+no residual classical correlation (the committed wing's
+contraction with B's off-diagonal words vanishes). The
+outcome-label invariant is the load-bearing piece.
 
 Data: `results/cliff-m1-a8.json`, `results/cliff-m2-a8.json`,
-`results/cliff-eraser.json` (rows: `{arm, mode, ang, rho, L, N, S,
-Spred, ev87/tr, met, drops}`).
+`results/cliff-eraser.json`, `results/cliff-dfs2.json`,
+`results/cliff-razor2.json`, `results/cliff-fresh-m1.json` (rows:
+`{arm, mode, ang, rho, L, N, S, Spred, ev87/tr, met, drops}`).
 
 ## Deviations from nature — observational domains only
 
