@@ -820,7 +820,9 @@ static int qMaxwell=0;   /* 0=off (legacy engine untouched).
  *   bit 9 0x200 Yee substeps = 3 (c_EM = 1.5 > sqrt2 FCC hop — keeps
  *            even saturated |p|>=m diagonal hops inside the light
  *            cone). 0 = 2 substeps (c_EM = 1)
- * ev91 = |electric impulse| deposited, ev92 = |v x B impulse|. */
+ * ev91 = |electric impulse| deposited, ev92 = |v x B impulse|,
+ * ev93 = |total impulse| deposited (ka: Fe+Fb can clear 2^push_sh
+ * while each component alone cannot — ev91=ev92=0 with ev93>0). */
 /* forward decls — radiate() (below) uses these before their
  * definitions can sit beside the dials they read. */
 static inline int64_t isqrt64(int64_t v);
@@ -5714,6 +5716,20 @@ void moore26_tick(void){
                                     *QChannelVec[2*e][a];
                             vel[a]=(Pa*256)/m0;
                         }
+                        /* saturate |v| at the lattice hop ceiling
+                         * sqrt(2) (Q8: 362): raw p/m can exceed c
+                         * (p3=400,m=200 -> vel 2.0c) while the hop
+                         * scheduler already refuses to honor it —
+                         * feeding it to q(v x B) over-reads the
+                         * magnetic force. Arm-B dP3=+1 was exactly
+                         * this: vel=2.0c pushed Fe+Fb just over
+                         * 2^push_sh, depositing ka=+1 with ke=kb=0. */
+                        {int64_t v2=vel[0]*vel[0]+vel[1]*vel[1]
+                            +vel[2]*vel[2];
+                         if(v2>(int64_t)362*362){
+                             int64_t s=(362LL<<8)/isqrt64(v2);
+                             for(int a=0;a<3;a++)
+                                 vel[a]=(vel[a]*s)>>8;}}
                         for(int a=0;a<3;a++){
                             int b1=(a+1)%3,b2=(a+2)%3;
                             int64_t Fe=(int64_t)o->charge*Ec[a];
@@ -5734,6 +5750,9 @@ void moore26_tick(void){
                             if(kb){uint64_t m=kb<0?-kb:kb;
                                 #pragma omp atomic
                                 qEvents[92]+=m;}
+                            if(ka){uint64_t m=ka<0?-ka:ka;
+                                #pragma omp atomic
+                                qEvents[93]+=m;}
                         }
                     }
                 }
