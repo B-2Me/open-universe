@@ -419,9 +419,11 @@ erodes (`dW 226 → 61` over `T0 = 1024 → 4096`) but does not melt.
 telemetry" remark was stale: vac emission is heat-funded. Lattice
 `T_melt` unmeasured; LQCD `~0.629` comparison withdrawn.
 
-**Gate score:** `disp 46/50`, `cherenkov 131/135`, `string-break
-77/80` — every failure is a documented finding above (quantization
-floor, a1 leakage, sub-threshold ratio, inert drag).
+**Gate score:** `disp 58/62` (12 new LCP `divE ≤ 8` gates added;
+the 4 fails are the quantization floor + 3 `a1` leakage rays),
+`cherenkov 131/135`, `string-break 92/92` — every failure is a
+documented finding above (quantization floor, a1 leakage,
+sub-threshold ratio, inert drag).
 Fault controls: `aniso_flip` fails the flipped ordering,
 `bad_div` fails `divE = 0` on all three rays, `zero_charge` fails
 the superluminal ratio + wake gates, `no_bath_coupling` fails

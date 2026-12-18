@@ -545,10 +545,10 @@ fake-crossed the threshold. Measured properly (tube
 channels only), the core erodes to 25% at `T0 = 4096` but
 never melts in 200 ticks.
 
-Score: `46/50` (in-flight), `131/135`, `92/92` gates green —
-string-break now passes everything including `resid = 0` on
-the open Planck-bath arm, and every remaining failure is one
-of the documented findings above. The
+Score: `58/62`, `131/135`, `92/92` gates green — string-break
+now passes everything including `resid = 0` on the open
+Planck-bath arm, and every remaining failure is one of the
+documented findings above. The
 baseline is now strict enough that if Campaign 7 moves any of
 these numbers, the harnesses will say so.
 

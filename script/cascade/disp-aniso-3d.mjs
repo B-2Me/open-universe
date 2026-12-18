@@ -156,6 +156,9 @@ function fitDispersion(pts) {          /* pts: [{k, w}] */
       for (let j = 0; j < 3; j++) m[i][j] += b[i] * b[j];
     }
   }
+  /* covariance reads X'X — snapshot before elimination rewrites m
+   * in place (was inverting the LU factors -> seB garbage) */
+  const mRaw = m.map(row => row.slice());
   for (let c = 0; c < 3; c++) {
     let p = c;
     for (let r2 = c + 1; r2 < 3; r2++) if (Math.abs(m[r2][c]) > Math.abs(m[p][c])) p = r2;
@@ -189,7 +192,7 @@ function fitDispersion(pts) {          /* pts: [{k, w}] */
     rss += (y - yh) * (y - yh);
   }
   const dof = Math.max(1, pts.length - 3);
-  const cov = inv3(m).map(row => row.map(v => v * rss / dof));
+  const cov = inv3(mRaw).map(row => row.map(v => v * rss / dof));
   const se = i => Math.sqrt(Math.max(0, cov[i][i]));
   return { c0: Math.sqrt(p[0]), a1: p[1] / p[0], b: p[2] / p[0],
     seC0: se(0) / (2 * Math.sqrt(p[0])), seA1: se(1) / p[0], seB: se(2) / p[0] };
@@ -371,12 +374,14 @@ function fitTwoPhasor(M, wLo, wHi) {
       const c2 = Math.cos(w2 * t), s2 = Math.sin(w2 * t);
       /* <p1|p1>, <p2|p2>, <p1|p2>, <p1|M>, <p2|M> */
       s11 += 1; s22 += 1;
-      s12r += c1 * c2 - s1 * s2 * -1;   /* Re(p1* conj p2): (c1+is1)(c2-is2) */
-      s12i += -c1 * s2 + s1 * c2;
+      s12r += c1 * c2 + s1 * s2;        /* <p1|p2> = (c1-is1)(c2+is2):
+                                           Re = c1c2 + s1s2 */
+      s12i += c1 * s2 - s1 * c2;        /* Im = c1 s2 - s1 c2 (was negated) */
       b1r += M[t].re * c1 + M[t].im * s1;
       b1i += -M[t].re * s1 + M[t].im * c1;
-      b2r += M[t].re * c2 - M[t].im * s2;
-      b2i += M[t].re * s2 + M[t].im * c2;
+      b2r += M[t].re * c2 + M[t].im * s2;   /* <p2|M> = (c2-is2).M:
+                                             Re = c2 Mr + s2 Mi (was -) */
+      b2i += -M[t].re * s2 + M[t].im * c2;  /* Im = c2 Mi - s2 Mr (was +) */
     }
     const det = s11 * s22 - (s12r * s12r + s12i * s12i);
     if (Math.abs(det) < 1e-9) return Infinity;
@@ -423,21 +428,45 @@ function fitTwoPhasor(M, wLo, wHi) {
 function runCircular(W, H, D, rayName, m, h, T) {
   const rd = RAYS[rayName], mag = Math.hypot(...rd.dir);
   const kf = {
-    dot: (x, y, z) => 2 * Math.PI / W * m * (rd.dir[0] * x + rd.dir[1] * y + rd.dir[2] * z) / mag,
+    /* integer cycles per axis — periodic on the W torus for ANY dir;
+     * the old /mag phase was non-periodic for sqrt2/sqrt3 dirs and
+     * descriptively lied about |k| (mag claimed 2pi m mag/W while the
+     * seeded wave really ran 2pi m/W) */
+    dot: (x, y, z) => 2 * Math.PI / W * m * (rd.dir[0] * x + rd.dir[1] * y + rd.dir[2] * z),
     mag: 2 * Math.PI / W * m * mag,
   };
+  const khat = rd.dir.map(v => v / mag);
   initM26(q, W, H, D);
   pinBase();
   set('maxwell', 0x10);
   const A = 4000;
   const [e1, e2] = [rd.e1, rd.e2];
   const axes = [0, 1, 2].filter(a => e1[a] || e2[a]);
-  for (let z = 0; z < D; z++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++)
+  const cross = (u, v) => [
+    u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+  const bAxes = [0, 1, 2].filter(a => {
+    const kx1 = khat[(a + 1) % 3] * e1[(a + 2) % 3] - khat[(a + 2) % 3] * e1[(a + 1) % 3];
+    const kx2 = khat[(a + 1) % 3] * e2[(a + 2) % 3] - khat[(a + 2) % 3] * e2[(a + 1) % 3];
+    return kx1 || kx2;
+  });
+  for (let z = 0; z < D; z++) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
     for (const a of axes) {
       const ph = kf.dot(x + 0.5 * (a === 0), y + 0.5 * (a === 1), z + 0.5 * (a === 2));
       q._moore26_maxwell_E_set(x, y, z, a,
         Math.round(A * (e1[a] * Math.cos(ph) + h * e2[a] * Math.sin(ph))));
     }
+    /* travelling wave: B = khat x E on each B-face (offset halfway
+     * in the two axes perp to a). Without it the seed was an E-only
+     * blob that split evenly into +-k — the two-phasor fit then read
+     * a standing wave, not the LCP channel */
+    for (const a of bAxes) {
+      const pb = kf.dot(x + 0.5 * (a !== 0), y + 0.5 * (a !== 1), z + 0.5 * (a !== 2));
+      const Ev = [0, 1, 2].map(i =>
+        A * (e1[i] * Math.cos(pb) + h * e2[i] * Math.sin(pb)));
+      const Bv = cross(khat, Ev);
+      q._moore26_maxwell_B_set(x, y, z, a, Math.round(Bv[a]));
+    }
+  }
   const I0 = invEm();
   /* M(t) = sum_x,a E_a . (e1 + i h e2)_a e^{-ik.xe} on a stride-4 set */
   const series = [];
@@ -459,9 +488,10 @@ function runCircular(W, H, D, rayName, m, h, T) {
   const resid = invEm() - I0;
   /* center the two-phasor scan on the expected k*c0 window */
   const { w1, w2, err } = fitTwoPhasor(series, 0.6 * kf.mag, 1.4 * kf.mag);
+  const dE = divE().toString();
   console.log(`  LCP ${rayName} m=${m} h=${h}: w_fwd=${w1.toFixed(6)} w_bwd=${w2.toFixed(6)} ` +
     `resid=${resid} fitErr=${err.toExponential(2)}`);
-  return { w1, w2, resid: resid.toString(), divE: divE().toString() };
+  return { w1, w2, resid: resid.toString(), divE: dE };
 }
 
 /* ---- k factories (64^3) ---- */
@@ -485,6 +515,8 @@ const PATCH = arg('patch', null);
 let wgRuns = [], mxRuns = [], wgFit = {}, mxFit = {}, lcp = {};
 if (MERGE) {
   const base = JSON.parse(readFileSync(MERGE, 'utf8'));
+  report.fault = base.fault ?? null;   /* merged output inherits the
+   * base's planted-fault provenance — was silently rewritten null */
   report.runs.push(...base.runs);
   report.lcp = base.lcp ?? {};
   report.corridor = base.corridor;
@@ -573,6 +605,10 @@ if (!SKIP.has('lcp')) {
       for (const h of [1, -1]) {
         const r = runCircular(64, 64, 64, rname, m, h, 160);
         om[h] = r.w1;
+        /* E seeded on 3 edge-offset phases -> integer rounding leaves
+         * O(1) div residue on multi-axis rays (amplitude ~4000); the
+         * bad_div fault arm seeds E || k -> div ~ thousands */
+        check(`lcp divE~0 ${rname} m=${m} h=${h}`, Number(r.divE) <= 8, '<=8', r.divE);
         report.runs.push({ tag: `LCP ${rname} m=${m} h=${h}`,
           resid: r.resid, w1: r.w1, w2: r.w2, divE: r.divE });
       }
