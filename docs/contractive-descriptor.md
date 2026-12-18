@@ -29,18 +29,18 @@ option preserved for tight grids):
 
 | Field | Bytes | Content |
 |---|---|---|
-| header | 12 | `cnt[3]` block term counts, `nt` dict count, flags byte, `rem[3]` (3×i16 axis remainder banks, §5) |
+| header | 8 | `cnt[3]` block term counts, `nt` dict count, flags byte, 3B pad |
 | tag dict | 32 | ≤16 × u16 tag slots (§3) |
-| terms | 210 | 35 × `{i16 amp Q8.8, u32 word}` — word = 16 positions × 2-bit Pauli `{I,X,Y,Z}` |
-| spare | 2 | alignment pad |
+| terms | 216 | 36 × `{i16 amp Q1.14, u32 word}` — word = 16 positions × 2-bit Pauli `{I,X,Y,Z}` |
 
-**Generator alphabet: full `{I,X,Y,Z}`, 2 bits per tag — mandatory.**
-The `{X,Z}`-restricted alphabet is rejected: the system blocks
-`q_X/q_Y/q_Z` need all four letters on birth tags, and `desc_contract`'s
-Heisenberg contraction closes over `X·Y = ±iZ` phases — its `O(slots²)`
-inner loop is the `qDescForce` hot path and stays exactly as measured.
-The +50% slot depth a narrower alphabet might buy is not worth losing
-Pauli closure (or paying a four-index contraction kernel).
+**Generator set: all three blocks `{q_X, q_Y, q_Z}` — mandatory.** The
+`{q_X, q_Z}` two-block subset (dropping `q_Y`) is rejected:
+`desc_contract`'s Heisenberg contraction sums `<X_AX_B + Y_AY_B +
+Z_AZ_B>` — dropping `q_Y` both loses a third of the contraction and
+breaks the su(2) algebra's closure (`q_X` kicks mix `q_Y ↔ q_Z`).
+The per-tag alphabet stays the full 2-bit `{I,X,Y,Z}` — never proposed
+for narrowing. The `O(slots²)` contraction inner loop is the
+`qDescForce` hot path and stays exactly as measured.
 
 **Blocks:** `cnt[0..2]` index the three separate generator polynomials
 `q_X(t), q_Y(t), q_Z(t)` — each its own sparse polynomial over
@@ -55,15 +55,23 @@ audit: `blk` was never a system Pauli factor on the word).
 | `1..32767` | **birth tags** (conserved) | 15-bit monotonic per-site counter ⊕ site-hash — kills the 8-bit `11.9%` collision floor measured in `desc-swap` |
 | `32768..65535` | **bath tags** | `32768 \| hash15(ni, ax)` — see below |
 
-**Per-axis bath convention (locked):** bath tags hash `(ni, ax)` so an
+**Per-axis bath convention (locked):** bath tags hash `(ni, world_ax)`
+— the *world* axis, not the carrier's local block index — so an
 isotropic 3-axis kick addresses **three independent bath modes**, not
-one. A shared per-neighbor `etag` across axes lets `X_e·X_e = I`
-re-cohere the same bath mode on successive kicks — that undercounts
-depolarization; moore26's current `else` branch (one `etag` for all
-three axes) is preserved behavior to fix, not to keep. Bath coupling is
-strictly `X_e(0)` on every axis: `[q_b(t), X_e(0)] = 0` holds for all
-`b`, so the `su(2)` update stays exact and `O(slots)` — no `Y_e/Z_e`
-branches exist or are needed.
+one, and mode-1's world-Z dephasing maps through `oddFrame` before
+hashing. Two refinements from the audit: (a) hashing local `ax` would
+give two differently-framed carriers touching the same neighbor `ni`
+different bath tags — breaking the shared-bath DFS on moving pairs;
+`world_ax` keeps `world_ax = 2` neighbors identical across frames;
+(b) mode-2 now consumes **3 dict slots per material neighbor** —
+saturating a 16-tag dict at ~5 occupied neighbors on tick 1 — so expect
+`ev87` to climb ~3× earlier than moore26 measured; that is the honest
+depolarizing cost, not a bug. A shared per-neighbor `etag` across axes
+lets `X_e·X_e = I` re-cohere the same bath mode on successive kicks —
+moore26's current behavior, retired here. Bath coupling is strictly
+`X_e(0)` on every axis: `[q_b(t), X_e(0)] = 0` holds for all `b`, so
+the `su(2)` update stays exact and `O(slots)` — no `Y_e/Z_e` branches
+exist or are needed.
 
 **Future bath evolution clause:** if a later engine couples bath
 qubits on `Y_e/Z_e`, the update multiplies `q_lo/q_hi` by the bath
@@ -80,20 +88,38 @@ slot, emitted terms bank to `ev87` (unchanged).
 
 ## 4. Contractive fixed-point discipline
 
-Amplitudes stay **Q8.8 int16**; kick cosines `c8, s8` stay Q8.8 via the
-`fsin8/fcos8` table (period 1608 = 2π).
+Amplitudes are **Q1.14 int16** (`S = 16384` — `bravais3`'s exact
+scale). A normalized generator polynomial satisfies `Σa_i² ≤ S²`, so
+Q8.8's representable amplitudes above `1.0` wasted 6 bits of `int16`
+headroom; Q1.14 gives 64× finer weak-coupling resolution for free.
+Kick cosines `c14, s14` come from a Q1.14 sine table (period
+`1608·64 = 102912` = 2π in Q14 units); the `ang` encoding is unchanged
+(`th14 = ang·102912/256`).
 
 * **Truncate, never round:** `rnds8` (`sshift64(v ± 128, 8)`,
-  round-half-away) is replaced by pure `sshift` truncate-toward-zero —
-  `a1 = sshift64(a0·c8, 8)`, `ga = sshift64(a0·s8, 8)`. Round-half-away
-  can land 1 LSB *above* the exact scaled amplitude; truncation cannot.
-* **Coin guard:** require `c8² + s8² ≤ 256²` per kick; the table's ±1
-  LSB interpolation error is absorbed by deflating `c8` toward zero
+  round-half-away) is replaced by pure `sshift` truncate-toward-zero.
+  Round-half-away can land 1 LSB *above* the exact scaled amplitude;
+  truncation cannot.
+* **Coin guard:** require `c14² + s14² ≤ 16384²` per kick; the table's
+  ±1 LSB interpolation error is absorbed by deflating `c14` toward zero
   whenever the sum exceeds the bound. Never upscale.
+* **Merge in exact precision — Parseval, not termwise (corrects a
+  spec-level bug):** termwise `a1² + ga² ≤ a0²` proves contraction only
+  when no two source terms collide on the same `(blk, word)`. When
+  `lo`/`hi` feeds overlap, truncating each product *before* summing
+  injects a cross-term error that can overshoot — e.g. `a = 256` on
+  `(lo, P)` and `c = 255` on `(hi, PX_e)` under `c = 255, s = 22` (in
+  Q8.8 units: `a²+c² = 130561`) truncates each product separately to
+  `(255−21)² + (254+22)² = 130932` — `+371` norm² minted. So: `Dst`
+  entries accumulate **unshifted
+  i64 numerators** `a0·c14` and `±a0·s14`; duplicate `(blk, word)`
+  merges sum in full precision; `sshift(·, 14)` applies **once per
+  merged `Dst` term** before pruning. Parseval then guarantees
+  `Δ‖q‖² ≤ 0` unconditionally for every polynomial and every
+  interference pattern.
 * **Frobenius non-increase (testable invariant):** per kick,
-  `Σa_i'² ≤ Σa_i²`. Proof shape: `a1² + ga² ≤ a0²·(c8²+s8²)/65536 ≤ a0²`
-  termwise; i16 merge saturation is contractive; every dropped term
-  banks `amp²>>8` to `ev87`.
+  `Σa_i'² ≤ Σa_i²`. Evicted norm² banks `amp²>>14` (Q14-scale
+  bookkeeping) to `ev87`.
 * **`ev87` stays pure entropy:** evicted norm² books monotonically to
   `qEvents[87]` and is **never** minted into heat/`Etot` — descriptor
   norm is not lattice energy; the `resid == 0` energy ledger stays
@@ -116,13 +142,18 @@ Per kick, in order:
 5. **Wipe-on-vacancy** — `mass == 0` zeroes record *and* `oddFrame`
    (`DESC_WIPE`, retained).
 
-**Zeno guard (`δ/Δt` floor):** truncation means `s8 < 256` gives
-`ga = sshift(a0·s8, 8) = 0` for `a0 = 1` — weak bath coupling would
-silently freeze decoherence. Fix: **per-axis sub-LSB remainder banks**
-`rem[ax]` (i16, header bytes above). Each kick banks the truncation
-remainder `a0·s8 mod 256` per axis; when `|rem[ax]| ≥ 256` the carry
-emits into the emitted-term amplitude. Arbitrarily small `δ/Δt` still
-decoheres at the correct expected rate — no silent floor, no minting.
+**Zeno guard (`δ/Δt` floor) — resolution, not remainder banks:** an
+earlier draft banked `a0·s8 mod 256` into per-axis `rem[ax]` carries —
+rejected on two grounds: a `+1` carry can push a coin-guarded pair over
+`a0²` (minting norm², breaking `Δ‖q‖² ≤ 0`), and pooling remainders
+across unrelated `(blk, word)` entries and bath tags breaks linearity
+and risks DFS leakage. The actual fix is free: **Q1.14 resolution**.
+`ga` truncates to zero only when `|a0·s14| < 16384`; for a unit-norm
+term (`a0 = 16384`) any `s14 ≥ 1` still emits — the weak-coupling
+freeze moves ~64× deeper than Q8.8, to `s14·a0 < S` (`θ ≲ 10⁻⁴` per
+term). Below that floor, coupling is handled by a documented
+**stochastic kick rate** — a rare `s14`-scaled kick at the correct
+expected rate — never by carry minting.
 
 ## 6. The outcome-label invariant (the commit razor)
 

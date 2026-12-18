@@ -447,7 +447,63 @@ Fault controls: `aniso_flip` fails the flipped ordering,
 the superluminal ratio + wake gates, `no_bath_coupling` fails
 melting (tube frozen at `dW = 240`) — all exit 1.
 
+## Decoherence-vs-CHSH cliff — `desc-cliff` (Verification Arm (b) baseline)
+
+The clean-room descriptor spec
+([contractive-descriptor](/contractive-descriptor)) gets its
+decoherence-vs-CHSH cliff measured on the CURRENT engine first —
+`desc-cliff.mjs` rides the `path-bell` holonomy corridor
+(`S = 2.8281` vacuum baseline reproduced, `ev87 = 0`) with a
+controlled native bath: `ρ` parked heat cells adjacent to wing A's
+start cell (`heat > 0` counts as `qDescDecoh` occupancy without the
+mass-merge lump risk), held `L` ticks before momentum arms —
+`N = ρ·L` kick-exposures, identical across `A0`/`A1`. Wing B parks
+the same ticks in vacuum (zero kicks, det timing preserved).
+
+**Slab arm (`S_direct`, `ang = 8` i.e. `θ = 0.196`, trials=4/cell):**
+mode-1 world-Z dephasing falls far faster than the unitary
+`√2(1+cos^N θ)` benchmark and non-monotonically — `N=12 → 0.475`
+(vs `2.53` predicted), `N=24 → 2.04` (finite-mode recurrence),
+`N=96 → 1.55`. Mode-2 isotropic (3 shared-etag kicks/exposure)
+falls to `S ≈ 0` by `N ≥ 32` at `ρ = 8` (`ev87` climbing to
+`~22`/tr — dict/slot overflow real). Two decay mechanisms,
+distinct in origin: Q8.8 **truncation-floor** erosion (truncated
+terms vanish with `ev87 = 0` — unbooked) and **capacity eviction**
+(`ev87 > 0`). The recurrence structure is real physics: a small
+fixed bath (same `etag` re-kicked) partially re-coheres.
+
+**Eraser arm (`S_rev`):** same exposure, second `L` ticks at
+`ang' = 256−ang` (`fsin8` folds give `s' = −s`, `c' = c` bit-exact —
+true `U†` on the same etags): `S_rev = 2.78/2.77/2.71` at
+`N = 8/16/32` where `S_direct ≈ 2.4/1.8/1.4` — the forward decay is
+~93% *reversible* entanglement dilution, not irreversible loss.
+The capacity-driven "stable facts" irreversibility threshold
+(`S_rev < 2` via `ev87` banking) is NOT yet reached in this grid —
+it lives at higher `ρ·L` or smaller slot budgets.
+
+**DFS arm — prior claim REVISED:** campaign 4's "singlet
+decoherence-free subspace" was an algebraic assertion (`(Z_A+Z_B)
+|Ψ−⟩ = 0` on a zero-occupancy `vacdc` arm — no kicks ever fired).
+The first actual shared-bath test (both wings dwelling on the same
+4 bath cells, identical `etag`s, mode 1): `S = 2.20/1.43/1.35` at
+`N = 8/16/32` — **no protection**. Each wing's emitted bath terms
+sit in different birth-tag word contexts, so shared-tag
+`X_e·X_e = I` cancellation does not apply pairwise; the per-record
+`cosθ` amplitude drain is unaffected. DFS protection is not a
+property of shared `etag` noise on this corridor.
+
+**Razor arm:** scalar-outcome commit at benchA (record replaced by
+a `±1`-labeled product state on a fresh tag) severs the shared-tag
+record — `S = 0.0000` exactly (`31` meets): the outcome-label
+invariant is the load-bearing piece; a committed wing correlates
+with nothing.
+
+Data: `results/cliff-m1-a8.json`, `results/cliff-m2-a8.json`,
+`results/cliff-eraser.json` (rows: `{arm, mode, ang, rho, L, N, S,
+Spred, ev87/tr, met, drops}`).
+
 ## Deviations from nature — observational domains only
+
 
 Deliberately not model-comparisons (no GR, no QM formalism) —
 each row is a measured/observable difference. Left column =

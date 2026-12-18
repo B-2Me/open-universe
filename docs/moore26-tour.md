@@ -311,10 +311,16 @@ cargo into live physics.
   paving-toll ceiling, books closed bit-exact.
 - **Density drives decoherence.** With `qDescDecoh` on, material
   surroundings kick the record like a bath: a singlet parked in
-  true vacuum stays pristine, a shared bath leaves it protected
-  in an exact decoherence-free subspace, and a one-sided slab
-  either rotates it onto the product-state floor or depolarizes
-  it entirely. The substrate's first native decoherence model.
+  true vacuum stays pristine, and a one-sided slab either rotates
+  it onto the product-state floor or depolarizes it entirely. The
+  substrate's first native decoherence model. *(Correction: the
+  earlier "shared-bath decoherence-free subspace" claim was
+  algebraic — the zero-occupancy `vacdc` arm never fired a kick.
+  The first real shared-bath test (`desc-cliff --arm=dfs`, both
+  wings on the same four bath cells) shows **no** protection:
+  `S` falls to `1.35` at `N = 32` shared kicks, because each
+  wing's emitted bath terms live in different word contexts and
+  the shared-tag cancellation never applies pairwise.)*
 
 ## Campaign 5 — the two carriers learn to couple
 
@@ -782,3 +788,14 @@ remnant of expansion.
 5. **Emerging the correlation record.** `desc[]` still lives in a
    vertex-side register rather than growing out of bare winding —
    the difference between an authored payload and a native qubit.
+   The decoherence-vs-CHSH cliff is now mapped on this register
+   (`desc-cliff`, the clean-room descriptor spec's Verification
+   Arm (b) baseline): a native bath of `N = ρ·L` site-hashed kicks
+   drags `S` off `2.8281` faster than the unitary `cos^N` curve —
+   mode-1 hits `0.48` at `N = 12` (finite-mode recurrences pull it
+   back to `2.04` at `N = 24`), mode-2 depolarizes to `~0` by
+   `N = 32` with `ev87` capacity evictions climbing — and the
+   return-leg uncompute revives `S` to `2.7+` at `N = 32`, so most
+   of the forward decay is still *reversible* entanglement. The
+   true irreversibility threshold (banked `ev87` killing revival)
+   sits deeper than this grid reached.
