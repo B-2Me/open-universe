@@ -799,11 +799,14 @@ remnant of expansion.
    is `cos(12θ_eff) < 0`, not faster-than-unitary decay, and the
    "recurrence" to `2.04` is `cos²(12θ_eff) > 0`). Fresh-mode
    exposure (`--fresh`, cycling distinct neighbor cells each tick)
-   tracks the independent-mode `cos^N` curve instead; mode-2
-   depolarizes to `~0` at high `N`; and the return-leg uncompute
-   revives `S` to `2.7+`, so most forward decay is *reversible*
-   entanglement. The true irreversibility threshold (banked `ev87`
-   killing revival) sits deeper than this grid reached — and
-   `ev87`'s `amp²>>8` bookkeeping is blind below `|amp| = 16`, so
-   light capacity pruning is already firing invisibly (the spec
-   now accumulates unshifted `amp²` in `u64`).
+   tracks the independent-mode `cos^N` curve; the shared-bath DFS
+   holds `S = 2.63–2.82` through `N = 48` same-`etag` kicks; and
+   the return-leg uncompute pins the **stable-facts
+   irreversibility threshold** where `ev87` kills the revival:
+   `S_rev < 2` first at `N ≈ 14` distinct bath modes (mode-1,
+   `ang = 16`), `N ≈ 9` (mode-2, `ang = 8`), `N ≈ 3` (mode-2,
+   `ang = 16`) — while mode-1 `ang = 8` still revives at `2.61`
+   out to `N = 15`, because the pruned `s^k` tails carry too
+   little norm to matter. `ev87`'s `amp²>>8` bookkeeping is blind
+   below `|amp| = 16`, so the spec now accumulates unshifted
+   `amp²` in `u64`.

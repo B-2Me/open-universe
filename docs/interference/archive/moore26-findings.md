@@ -481,29 +481,49 @@ pruning fires invisibly — the spec now banks unshifted `amp²` in
 **Eraser arm (`S_rev`):** same exposure, second `L` ticks at
 `ang' = 256−ang` (`fsin8` folds give `s' = −s`, `c' = c` bit-exact —
 true `U†` on the same etags): `S_rev = 2.78/2.77/2.71` at
-`N = 8/16/32` where `S_direct ≈ 2.4/1.8/1.4` — the forward decay is
-~93% *reversible* entanglement dilution, not irreversible loss.
-The capacity-driven "stable facts" irreversibility threshold
-(`S_rev < 2` via `ev87` banking) is NOT yet reached in this grid —
-it lives at higher `ρ·L` or smaller slot budgets.
+`N = 8/16/32` parked where `S_direct ≈ 2.4/1.8/1.4` — the forward
+decay is ~93% *reversible* entanglement dilution. The **`--fresh`
+grid (independent modes) pins the stable-facts threshold**
+(`S_rev < 2`): mode-1 `ang=8` does NOT cross by `N=15`
+(`S_rev = 2.61`, `ev87 = 0` — pruned `s^k` tails too small to
+matter); mode-1 `ang=16` crosses between `N = 12` (`2.099`) and
+`N = 15` (`1.917`) with `ev87` climbing `0 → 166`/tr and `nt`
+hitting the `16`-tag dict cap; mode-2 `ang=8` crosses between
+`N = 8` (`2.005`) and `N = 10` (`1.740`); mode-2 `ang=16`
+crosses between `N = 2` (`2.59`) and `N = 4` (`1.679`) and
+reaches `S = 0.0000` at `N = 15` (`ev87 = 275`/tr). Thresholds
+`(mode, ang) → N_c`: `(1,16) → ~14`, `(2,8) → ~9`,
+`(2,16) → ~3`. Caveats: the mode-2 eraser isn't an exact `U†`
+(within-tick kick order `X,Y,Z` isn't reversed on the return
+leg), so its `S_rev` mixes true irreversibility with imperfect
+inversion; and `ev87` under-reports (`amp²>>8` is blind below
+`|amp|=16`, where pruned tails live). These are the moore26
+baseline numbers the clean-room Q1.14 descriptor's Arm (b) run
+compares against.
 
 **DFS arm — VERIFIED (earlier "no protection" run was a triple
 harness bug):** on the true three-block `|Ψ−⟩` singlet
 (`⟨XX⟩=⟨YY⟩=⟨ZZ⟩=−1`, `Y = iXZ` populated on both wings), both
 wings dwelling on the same shared bath cells (identical `etag`s,
-mode 1, `ρ=1`): `S = 2.82/2.82/2.82/2.81/2.80` at `N = 1/2/3/4/6`
-shared kicks while the independent-mode curve decays to `1.98` —
+mode 1): `S = 2.80–2.82` at `ρ=1` through `N = 6`, and
+`2.74/2.72/2.63` at `ρ=4` through `N = 16/32/48` shared kicks —
 `(Z_A+Z_B)|Ψ−⟩ = 0` is exact under same-`etag` kicks, and the
-`s²⟨Y_A Y_B⟩ = −s²` term supplies the cancellation. The earlier
-`S = 1.35` run minted `|Φ+⟩` (`+1,−1,+1` — super-decohering at
-`cos 2θ` under a shared Z bath), left `Y` empty (no cancellation
-term), and applied Bob's `π/4` analyzer rotation pre-dwell (leaving
-the `m_z = 0` subspace before the bath fired). Term count doubles
-per kick (`2^(N+1)` vs `NSLOTS = 38`), so beyond `N ≳ 5` capacity
-pruning degrades the DFS gracefully — `S` wobbles (`2.27` at
-`ρ=4,L=4`) rather than collapsing, with the evicted `s^k` tails
-invisible to `ev87`. That degradation is the finite-register
-physics the spec predicts, not a unitary failure.
+`s²⟨Y_A Y_B⟩ = −s²` term supplies the cancellation. A parked
+slab's term count saturates at `2^(ρ+1)+1` (`X_e²=I` + `Dst`
+merging), so `ρ=4` holds `33 ≤ 38` terms forever and the DFS
+never hits capacity. The earlier `S = 1.35` run minted `|Φ+⟩`
+(`+1,−1,+1` — super-decohering at `cos 2θ` under a shared Z
+bath), left `Y` empty (no cancellation term), and applied Bob's
+`π/4` analyzer rotation pre-dwell (leaving the `m_z = 0`
+subspace); a second false-negative (`2.27` at `ρ=4,L=4`) came
+from repacking the `RY2`-rotated `50`-term record into the
+`38`-slot cap — `RY2` now applies pre-holonomy in memory at
+benchB (probed `M26ROT[g]` conjugation), so no >38-term record
+is ever stored. The `k ≥ 5` DFS capacity wall needs `> 4` mutual
+neighbors — only 4 cells are adjacent to both starts, so that
+wall is out of this corridor's reach (a one-sided `ρ ≥ 5` parked
+slab does hit `2^6+1 = 65 > 38`; see slab `ρ = 8` rows where
+`terms = 38` saturates and `ev87 = 3`/tr fires).
 
 **Razor arm:** local scalar commit at benchA — sample `±1`, write
 a definite Z-eigenword on the SAME shared tag — severs the joint
@@ -517,8 +537,10 @@ outcome-label invariant is the load-bearing piece.
 
 Data: `results/cliff-m1-a8.json`, `results/cliff-m2-a8.json`,
 `results/cliff-eraser.json`, `results/cliff-dfs2.json`,
-`results/cliff-razor2.json`, `results/cliff-fresh-m1.json` (rows:
-`{arm, mode, ang, rho, L, N, S, Spred, ev87/tr, met, drops}`).
+`results/cliff-razor2.json`, `results/cliff-fresh-m{1,2}-a{8,16}.json`,
+`results/cliff-fresh-eraser-m{1,2}-a{8,16}.json` (rows: `{arm,
+mode, ang, rho, L, N, S, Spred, ev87/tr, ntMax, termsMax, met,
+drops}`).
 
 ## Deviations from nature — observational domains only
 

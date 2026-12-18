@@ -33,9 +33,11 @@
  *           <XX>=<YY>=<ZZ>=-1) shared-bath kicks are an exact DFS:
  *           asserts S~2.828, ev87~0. Requires the post-dwell RY2 —
  *           rotating B pre-dwell leaves the m_z=0 subspace.
- *   razor   L=0 vacuum; at benchA the record is Z-diagonalized
- *           locally (X/Y dropped, shared-tag Z survives) — the
- *           planted-fault Bell arm: asserts S <= 2 strictly.
+ *   razor   L=0 vacuum; at benchA a sampled +-1 Z-eigenword is
+ *           committed on the SAME shared tag — the planted-fault
+ *           Bell arm: asserts S <= 2 strictly (S = 0.0000; the
+ *           corridor contracts Z-blocks only, so a scalarized
+ *           shared word leaves no residual correlation).
  *
  * Analytic benchmarks (parked slab = rho modes kicked L times
  * coherently; --fresh = rho*L independent modes):
@@ -173,17 +175,57 @@ const SLAB = {
 };
 /* dfs arm: the four cells adjacent to BOTH starts (the shared
  * bath modes — same etag hash(ni) on both wings). rho slices the
- * first rho of them — term count doubles per kick (X/Y emit into
- * each other), so DFS stays representable only while
- * 2^(rho*L+1) fits NSLOTS=38: rho=1 holds to L~4, rho=4 only L~1.
- * Past that, top-|amp| pruning banks the s^k tails to ev87 —
- * INVISIBLY (amp<=15 books amp^2>>8=0) — and the DFS degrades:
- * finite-register capacity pressure, not a unitary failure. */
+ * first rho of them. Parked-term ceiling is 2^(rho+1)+1
+ * INDEPENDENT of L: repeated kicks on the same tag toggle X_e
+ * (X_e.X_e=I) and Dst merges, so rho=1 stays 5 terms and rho=4
+ * stays 33 <= 38 forever — desc_kick_axis can never overflow
+ * NSLOTS on a parked slab. The k>=5 capacity wall is only
+ * reachable with FRESH distinct bath tags (--fresh). */
 const SLAB_DFS = [[14,15,15],[14,16,15],[15,15,15],[15,16,15]];
-/* union of SLAB.A0 + SLAB.A1, deduped — 15 distinct cells, all
- * 26-adjacent to A's start (14,15,16): the --fresh bath pool. */
-const POOL16 = [...new Map(SLAB.A0.concat(SLAB.A1).map(c => [c.join(','), c])).values()];
+/* --fresh bath pool: every 26-neighbor of A's start (14,15,16)
+ * that is NOT adjacent to B's start (15,16,14) — 22 cells (the
+ * 4 SLAB_DFS cells are excluded; hop-cell adjacency is harmless
+ * since heat is cleared at dwell end and decoh is off in flight). */
+const POOL22 = [
+  [13,14,15],[13,15,15],[13,16,15],[14,14,15],[15,14,15],
+  [13,14,16],[13,15,16],[13,16,16],[14,14,16],[14,16,16],[15,14,16],[15,15,16],[15,16,16],
+  [13,14,17],[13,15,17],[13,16,17],[14,14,17],[14,15,17],[14,16,17],[15,14,17],[15,15,17],[15,16,17]];
 const HEAT_LVL = 400;
+
+/* M26ROT[g] probe (cached): pack a 3-term probe desc (one term
+ * per block on distinct tags) onto a spare odd cell, set
+ * oddFrame=g, apply_frame, and read back which source block +
+ * sign fed each output block — the engine's frame-conjugation
+ * row. Lets the dfs arm apply RY2(B) in memory PRE-holonomy and
+ * conjugate afterwards, preserving path-bell ordering without
+ * ever repacking a 50-term record (see benchB below). */
+const ROTCACHE = {};
+function m26rot(g) {
+  if (ROTCACHE[g]) return ROTCACHE[g];
+  const P = [31, 31, 31]; /* odd parity, far corner, unused */
+  const probe = {
+    X: [{ a: 1, w: new Map([[201, 'X']]) }],
+    Y: [{ a: 1, w: new Map([[202, 'X']]) }],
+    Z: [{ a: 1, w: new Map([[203, 'X']]) }] };
+  dset(...P, packDesc(probe));
+  q._moore26_odd_frame_set(...P, g);
+  q._moore26_desc_apply_frame(...P);
+  const out = unpackDesc(dget(...P));
+  const rot = ['X', 'Y', 'Z'].map(blk => {
+    const t = out[blk][0], tag = [...t.w.keys()][0];
+    return (tag - 200) * (t.a < 0 ? -1 : 1);
+  });
+  dset(...P, new Uint8Array(DB));
+  return (ROTCACHE[g] = rot);
+}
+const conjFrame = (d, rot) => { /* new[ax] = sgn*old[|r|-1] */
+  const BLK = ['X', 'Y', 'Z'], out = {};
+  for (const [i, blk] of BLK.entries()) {
+    const r = rot[i];
+    out[blk] = oscaleC(d[BLK[Math.abs(r) - 1]], r < 0 ? [-1, 0] : [1, 0]);
+  }
+  return out;
+};
 
 function stepCarrier(arm) {
   if (arm.done) return null;
@@ -250,7 +292,7 @@ function trial(armA, armB, cfg) {
   for (const [x, y, z] of slab) heatSet(x, y, z, HEAT_LVL);
   const dwell = cfg.arm === 'eraser' ? 2 * cfg.L : cfg.L;
 
-  /* --fresh: cycle the rho heat cells through POOL16 (16 distinct
+  /* --fresh: cycle the rho heat cells through POOL22 (22 distinct
    * cells all 26-adjacent to A's start) so each tick exposes FRESH
    * bath modes (new etags) instead of re-kicking the same rho
    * modes coherently — the difference between cos^rho(L*th_eff)
@@ -261,8 +303,8 @@ function trial(armA, armB, cfg) {
   const seq = [];
   if (FRESH && cfg.arm !== 'dfs' && cfg.arm !== 'razor') {
     for (let t = 0; t < cfg.L; t++) {
-      const base = (t * cfg.rho) % POOL16.length, cells = [];
-      for (let j = 0; j < cfg.rho; j++) cells.push(POOL16[(base + j) % POOL16.length]);
+      const base = (t * cfg.rho) % POOL22.length, cells = [];
+      for (let j = 0; j < cfg.rho; j++) cells.push(POOL22[(base + j) % POOL22.length]);
       seq.push(cells);
     }
     for (const c of slab) heatSet(c[0], c[1], c[2], 0); /* replace fixed slab */
@@ -286,16 +328,21 @@ function trial(armA, armB, cfg) {
   }
   const evAfterDwell = ev87();
 
-  /* Bob's pi/4 analyzer offset — applied POST-dwell. Rotating B
-   * before the bath fires tilts it out of the shared-Z eigenbasis
-   * and kills the m_z=0 DFS on its own (the false-negative in the
-   * first dfs run). Nothing modifies B's record between here and
-   * the bench, so this is equivalent to applying it at benchB. */
-  {
+  /* Bob's pi/4 analyzer offset. For dfs it lands at benchB after
+   * apply_frame (see below): repacking a kicked record post-dwell
+   * inflates B to 17+16+17=50 terms > NSLOTS and packDesc evicts
+   * the 12 smallest (the rho=4,L=4 '2.27 dip' — a packing bug,
+   * not DFS decay). For all one-sided arms B's record stays
+   * 3-term (zero kicks), so a post-dwell repack is lossless and
+   * keeps the original pre-holonomy offset semantics. */
+  if (cfg.arm !== 'dfs') {
     const Bpost = toC(unpackDesc(dget(...b.start)));
     RY2(Bpost, Math.PI / 4);
     dset(...b.start, packDesc(toR(Bpost)));
   }
+  const dA0 = unpackDesc(dget(...a.start)), dB0 = unpackDesc(dget(...b.start));
+  const postDwell = { ntA: dA0.tags.length, termsA: dA0.X.length + dA0.Y.length + dA0.Z.length,
+                      ntB: dB0.tags.length, termsB: dB0.X.length + dB0.Y.length + dB0.Z.length };
 
   /* --- flight (momentum arms only now — A's record was kicked
    *     while parked; B's was not) --- */
@@ -322,13 +369,29 @@ function trial(armA, armB, cfg) {
       ev.benchA = t;
     }
     if (stepCarrier(b)) {
-      const g = q._moore26_desc_apply_frame(...b.bench);
-      ev.gB = g; ev.frameB = b.frame;
-      const B = toC(unpackDesc(dget(...b.bench)));
+      let B, g;
+      if (cfg.arm === 'dfs') {
+        /* analyzer offset PRE-holonomy, in memory: unpack before
+         * the frame is consumed, RY2 (no repack => no 50-term
+         * clip), conjugate by the probed M26ROT[g] row — exactly
+         * what the engine would produce had B carried RY2 through
+         * the holonomy. The stored record is conjugated by the
+         * engine call (unused afterwards, no repack needed). */
+        g = q._moore26_odd_frame_get(...b.bench);
+        const Bpre = toC(unpackDesc(dget(...b.bench)));
+        RY2(Bpre, Math.PI / 4);
+        B = conjFrame(Bpre, m26rot(g));
+        ev.gB = q._moore26_desc_apply_frame(...b.bench);
+      } else {
+        g = q._moore26_desc_apply_frame(...b.bench);
+        ev.gB = g;
+        B = toC(unpackDesc(dget(...b.bench)));
+      }
+      ev.frameB = b.frame;
       const det = mintDet();
       CNOT(B, det);
       if (imErr(det) > 1e-9 || imErr(B) > 1e-9) ev.imWarn = 1;
-      dset(...b.bench, packDesc(toR(B)));
+      if (cfg.arm !== 'dfs') dset(...b.bench, packDesc(toR(B)));
       q._moore26_mass_set(...b.stage, M0);
       dset(...b.stage, packDesc(toR(det)));
       q._moore26_momentum_at_set(...b.stage, 3, b.detDir);
@@ -357,7 +420,7 @@ function trial(armA, armB, cfg) {
         if (!dA.flags || !dB.flags || (!dA.Z.length && !dA.X.length && !dA.Y.length) || (!dB.Z.length && !dB.X.length && !dB.Y.length))
           return { drop: 'desc-lost', ev };
         const E = oeval(omul(toC(dA).Z, toC(dB).Z));
-        return { E, ev, t, collis: COLLIS - c0, evDwell: evAfterDwell - ev0, evTot: ev87() - ev0, norm2_0 };
+        return { E, ev, t, collis: COLLIS - c0, evDwell: evAfterDwell - ev0, evTot: ev87() - ev0, norm2_0, postDwell };
       }
     }
   }
@@ -412,7 +475,7 @@ for (const mode of MODES) for (const ang of ANGS)
     for (const L of (ARM === 'razor' ? [0] : ARM === 'dfs' ? LSS.map(v => Math.max(v, 0)) : LSS)) {
       const Nexp = rho * L;
       const cells = {}, stats = { met: 0, drop: {} };
-      let evSum = 0, n0 = 0;
+      let evSum = 0, n0 = 0, ntMax = 0, tmMax = 0;
       for (const [an, bn] of SPEC) {
         let Es = 0, n = 0, Ec = 0, nc = 0;
         for (let i = 0; i < TRIALS; i++) {
@@ -420,6 +483,7 @@ for (const mode of MODES) for (const ang of ANGS)
           if (r.drop) { stats.drop[r.drop] = (stats.drop[r.drop] || 0) + 1; continue; }
           if (r.collis) { Ec += r.E; nc++; } else { Es += r.E; n++; }
           evSum += r.evDwell; n0++;
+          ntMax = Math.max(ntMax, r.postDwell.ntA); tmMax = Math.max(tmMax, r.postDwell.termsA);
         }
         cells[`${an},${bn}`] = n ? Es / n : 0;
         stats.met += n;
@@ -427,10 +491,12 @@ for (const mode of MODES) for (const ang of ANGS)
       const S = Math.abs(cells['A0,B0'] + cells['A0,B1'] + cells['A1,B0'] - cells['A1,B1']);
       const row = { arm: ARM, mode, ang, rho, L, N: Nexp,
         S: +S.toFixed(4), Spred: +predS(mode, ang, rho, L, FRESH).toFixed(4),
-        ev87: n0 ? +(evSum / n0).toFixed(2) : 0, met: stats.met, drops: { ...stats.drop } };
+        ev87: n0 ? +(evSum / n0).toFixed(2) : 0, ntMax, termsMax: tmMax,
+        met: stats.met, drops: { ...stats.drop } };
       rows.push(row);
       console.log(`  mode=${mode} ang=${ang} rho=${rho} L=${L} N=${Nexp}  S=${row.S.toFixed(4)}` +
-        `  (unitary ${row.Spred.toFixed(4)})  ev87/tr=${row.ev87}  met=${stats.met} drop=${JSON.stringify(stats.drop)}`);
+        `  (unitary ${row.Spred.toFixed(4)})  ev87/tr=${row.ev87}  nt=${ntMax} terms=${tmMax}` +
+        `  met=${stats.met} drop=${JSON.stringify(stats.drop)}`);
     }
 const out = arg('out', '');
 if (out) { const fs = await import('fs'); fs.writeFileSync(out, JSON.stringify(rows, null, 1)); console.log(`wrote ${out}`); }

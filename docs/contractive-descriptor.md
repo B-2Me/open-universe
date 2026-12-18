@@ -137,8 +137,9 @@ Per kick, in order:
 
 1. **Read-only unpack** — the kick sees only pre-kick amplitudes
    (in-place merging was the `vacdc FA=408` anomaly).
-2. **Merge-before-prune** — same `(blk, word)` terms sum first,
-   i16-saturating.
+2. **Merge-before-prune** — same `(blk, word)` terms sum first in
+   full precision (unshifted `i64` numerators), then
+   `sshift(·, 14)` once per merged `Dst` term (§4).
 3. **Pauli-weight cap `W`** — terms whose non-`I` bath-tag count exceeds
    `W` (default 8 = half the dict) bank to `ev87` **before** capacity
    pruning. Weight-bounded truncation keeps the record's large terms and
