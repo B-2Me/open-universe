@@ -42,6 +42,7 @@ const readingOrder = [
   { text: 'rel-link-1 Checkpoint', link: '/rel-link-1-findings' },
   { text: 'bravais Findings (v2)', link: '/bravais-findings' },
   { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
+  { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
   { text: 'Engineering Patterns', link: '/engineering-patterns' },
   { text: 'Nature → Substrate', link: '/nature-translation' },
 
@@ -178,6 +179,7 @@ const interferenceItems = [
     { text: 'rel-link-1 Checkpoint', link: '/rel-link-1-findings' },
     { text: 'bravais Findings (v2)', link: '/bravais-findings' },
     { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
+    { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
     { text: 'Engineering Patterns', link: '/engineering-patterns' },
     { text: 'Nature → Substrate', link: '/nature-translation' }
   ]},
