@@ -210,12 +210,15 @@ frozen at `c3344a6`; data `results/desc-clean-all.json`):
   colliding-word, GC-reuse) — `Δ‖q‖² ≤ 0` bit-exact on every kick.
   `64` minted pairs, `0` unintended tag collisions,
   `contract = −12` on all.
-- **Arm (b)**: fresh slab tracks `√2(1+cos^N θ14)` to `≤ 0.0004`;
-  exact-`U†` eraser `S_rev < 2` windows `(1,16): N = 12→15`,
-  `(2,8): N = 8→10`, `(2,16): N = 2→4` — same windows as the
-  moore26 baseline with stronger mode-2 revival (`1.988` vs
-  `1.679` at `(2,16), N = 4`). `ev87` banks true unshifted norm²;
-  `f = ev87/‖q0‖²` per row.
+- **Arm (b)**: fresh slab tracks `√2(1+cos^N θ14)` (mode 1) and
+  `2√2·cos^{2N}(θ14)` (mode 2) to `≤ 0.0004`; exact-`U†` eraser
+  `S_rev < 2` windows `(1,16): N = 12→15`, `(2,8): N = 8→10`,
+  `(2,16): N = 2→4` — same windows as the moore26 baseline with
+  stronger mode-2 revival (`1.988` vs `1.679` at `(2,16), N = 4`).
+  `ev87` banks true unshifted norm²; with `fF = evF/‖q0_active‖²`
+  every eraser row lands on the parameter-free projection law
+  `S_rev = √2(2−fF)` (mode 1) / `2√2(1−fF)` (mode 2), residuals
+  `≤ 0.05`; total `f = (evF+evR)/‖q0‖² ≤ 1` (max `0.9942`).
 - **DFS refinement**: dark pairs `(0,0),(17,17),(0,17),(2,2)`
   hold `S = 2.8148` at `48` shared kicks (`ev87 = 0`,
   `termsB = 33` = the `2^(ρ+1)+1` ceiling); boundary pairs

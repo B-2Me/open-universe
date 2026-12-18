@@ -579,12 +579,35 @@ thresholds: `(1,16)` `2.0896 → 1.8589` between `N = 12 → 15`;
 (`2.64` at `N = 15`). Same windows as the moore26 baseline but
 with **stronger** mode-2 revival (`(2,16)` `N = 4`: `1.988` vs
 `1.679`) — the reversed-axis-order return leg removed moore26's
-imperfect-inversion component. `ev87` now banks true evicted
-norm² unshifted (`f = ev87/‖q0‖²` per row; `f > 1` is possible
-because re-emitted tails re-evict across kicks).
+imperfect-inversion component. `ev87` banks true evicted norm²
+unshifted; `f = (evF+evR)/‖q0‖² ≤ 1` everywhere (max measured
+`0.9942` at `(2,16), N = 15` — contractivity forbids `f > 1`).
+**The revival obeys an exact parameter-free projection law:**
+with `fF = evF / ‖q0_active‖²` the forward-leg evicted fraction
+of the kicked blocks (`2/3·‖q0‖²` mode 1, `‖q0‖²` mode 2), all
+`32` eraser rows collapse onto `S_rev = √2(2 − fF)` (mode 1) /
+`S_rev = 2√2(1 − fF)` (mode 2) with `|resid| ≤ 0.05` (most
+`≤ 0.02`) — e.g. `(1,16) N=12`: `fF = 0.521 → 2.091` vs `2.0896`;
+`(2,8) N=10`: `fF = 0.367 → 1.789` vs `1.7859`; `(2,16) N=8`:
+`fF = 0.786 → 0.605` vs `0.5989`. Fresh mode-2 slab tracks
+`2√2·cos^{2N}(θ14)` to 4 decimals (`2.4142/1.5010/0.7964` pred
+vs `2.4138/1.5002/0.7954` obs) — `(ni, world_ax)` hashing killed
+moore26's artificial `X_e·X_e` recoherence completely.
 `--wcap=0` vs `8` identical on the `ρ = 1` fresh grid — the
 weight cap never fires there (words stay under `9` bath
 positions); it only binds under heavier multi-tag pressure.
+
+**Post-`f4025cd` audit fixes:** `DC_ROT[48]` had only `47`
+initializers — dropped `{2,3,1}` at index `35` shifted the edge
+π-rotations and left `DC_ROT[47] = {0,0,0}` (would index axis
+`−1`); restored and verified row-for-row against
+`build_frames()` + a startup signed-permutation assert.
+`dc_birth_tag` masked `0x7FFE` (odd-only, 14-bit — collided `n`
+with `n^1`) → now full 15-bit `1..32767`. `dc_store` now zeroes
+tail bytes past `nT` terms. The earlier `f = 5.965` reading was
+a `6×` reporting bug (`evF+evR` over trials ÷ per-trial norm) —
+`f_tot = 0.9942` corrected, and the "f can exceed 1" caveat is
+retracted: it can't.
 
 **DFS across frames — refinement of the spec's claim:** kicks hit
 local block `|ROT[f][2]|−1` with amplitude sign `sgn(ROT[f][2])`,
@@ -605,7 +628,7 @@ corridor frames that happened to be sign-compatible).
 strictly.
 
 Data: `results/desc-clean-all.json` (rows: `{arm, mode, ang, N,
-S, Spred, evF, evR, f, nt, terms, met}`).
+S, Spred, evF, evR, f, fF, nt, terms, met}`).
 
 ## Deviations from nature — observational domains only
 

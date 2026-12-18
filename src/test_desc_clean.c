@@ -32,6 +32,24 @@
 static uint32_t RS = 1234;
 static uint32_t rnd(void){RS^=RS<<13;RS^=RS>>17;RS^=RS<<5;return RS;}
 static int ri(int n){return (int)(rnd()%(uint32_t)n);}
+static int JFIRST = 0;   /* JSON array comma state */
+
+/* startup assert: every DC_ROT row must be a signed permutation of
+ * {1,2,3} — a dropped table row leaves a {0,0,0} row that silently
+ * indexes axis -1 in conj/contract. */
+static int check_rot_table(void){
+    for(int g=0;g<48;g++){
+        int a[3]={dc_rot(g,0),dc_rot(g,1),dc_rot(g,2)};
+        int m[3]={0,0,0};
+        for(int i=0;i<3;i++){
+            int v=a[i]<0?-a[i]:a[i];
+            if(v<1||v>3||m[v-1]){printf("ROT FAIL g=%d\n",g);return 1;}
+            m[v-1]=1;
+        }
+    }
+    printf("DC_ROT[48] table: 48/48 signed perms valid\n");
+    return 0;
+}
 
 static int ARGC; static const char **ARGV;
 static const char *arg(const char *k,const char *d){
@@ -251,20 +269,31 @@ static int arm_cliff(int eraser,int mode,int ang,int trials,
         int32_t c,s0;dc_coin(ang,&c,&s0);
         double te=atan2((double)s0,(double)c);
         double sp=mode==1?sqrt(2.0)*(1+pow(cos(te),N))
-                         :2*sqrt(2.0)*pow(cos(3.0*N*te),2); /* approx */
-        double ftot=(double)(evF+evR)/((double)n2sum/met);
+                         :2*sqrt(2.0)*pow(cos(te),2.0*N);
+        double ftot=(double)(evF+evR)/(double)n2sum;
+        /* forward active-block eviction fraction: mode-1 kicks only
+         * touch the (X,Y) share (2/3 of the singlet norm2); mode-2
+         * isotropic touches all of it. */
+        double fF=mode==1?(double)evF/(2.0/3.0*(double)n2sum)
+                         :(double)evF/(double)n2sum;
+        double sproj=eraser?(mode==1?sqrt(2.0)*(2.0-fF)
+                                    :2*sqrt(2.0)*(1.0-fF)):0;
+        double resid=eraser?S14/(double)DC_Q14-sproj:0;
         printf("  mode=%d ang=%d N=%d  S=%.4f  (unitary %.4f)  "
-               "evF=%llu evR=%llu f=%.4f nt=%d terms=%d met=%d\n",
+               "evF=%llu evR=%llu f=%.4f fF=%.4f nt=%d terms=%d met=%d",
                mode,ang,N,S14/(double)DC_Q14,sp,
                (unsigned long long)(evF/trials),
-               (unsigned long long)(evR/trials),ftot,ntMax,tmMax,met);
+               (unsigned long long)(evR/trials),ftot,fF,ntMax,tmMax,met);
+        if(eraser)printf("  Sproj=%.4f resid=%.4f",sproj,resid);
+        printf("\n");
         if(jf)fprintf(jf,
-            "{\"arm\":\"%s\",\"mode\":%d,\"ang\":%d,\"N\":%d,"
+            "%s{\"arm\":\"%s\",\"mode\":%d,\"ang\":%d,\"N\":%d,"
             "\"S\":%.4f,\"Spred\":%.4f,\"evF\":%llu,\"evR\":%llu,"
-            "\"f\":%.4f,\"nt\":%d,\"terms\":%d,\"met\":%d},\n",
+            "\"f\":%.4f,\"fF\":%.4f,\"nt\":%d,\"terms\":%d,\"met\":%d}",
+            JFIRST++?",\n":"",
             eraser?"eraser":"slab",mode,ang,N,S14/(double)DC_Q14,sp,
             (unsigned long long)(evF/trials),
-            (unsigned long long)(evR/trials),ftot,ntMax,tmMax,met);
+            (unsigned long long)(evR/trials),ftot,fF,ntMax,tmMax,met);
         if(eraser&&S14<2*DC_Q14)
             printf("  --> S_rev < 2.0000 at N=%d (stable-facts "
                    "threshold crossed)\n",N);
@@ -371,7 +400,7 @@ int main(int argc,char **argv){
     const char *out=arg("out","");
     if(*out){jf=fopen(out,"w");if(jf)fprintf(jf,"[\n");}
     find_settings();
-    int fail=0,doall=!strcmp(ARM,"all");
+    int fail=check_rot_table(),doall=!strcmp(ARM,"all");
     if(doall||!strcmp(ARM,"fuzz"))
         fail|=arm_fuzz(atoi(arg("kicks","10000")));
     if(doall||!strcmp(ARM,"swap"))
@@ -390,7 +419,7 @@ int main(int argc,char **argv){
     }
     if(doall||!strcmp(ARM,"dfs"))fail|=arm_dfs(ang,trials,48,wmax);
     if(doall||!strcmp(ARM,"razor"))fail|=arm_razor(trials*4);
-    if(jf){fprintf(jf,"{}\n]\n");fclose(jf);}
+    if(jf){fprintf(jf,"\n]\n");fclose(jf);}
     printf("%s\n",fail?"FAIL":"PASS");
     return fail;
 }

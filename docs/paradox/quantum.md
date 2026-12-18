@@ -24,6 +24,7 @@ Here is how the active substrate resolves the core quantum paradoxes.
 *   The wave function does not collapse probabilistically; it resolves deterministically when the local routing buffer hits the absolute saturation threshold of the hardware: $\text{If } Q_{pending} \ge FLOW\_CAP, \text{ then } \text{Actualize}(x, t)$. You aren't "looking" at a particle; your detector forced the local grid to exceed its capacity, forcing it to precipitate a state to satisfy the collision.
 
 *   **Substrate grounding (prototype measurement, since retracted):** the APD cascade. Sub-threshold un-actualized flux (q=3) deterministically triggering macroscopic click amplification (q≈160) once local capacity saturates at an armed boundary: was demonstrated on the single-spin prototype; single-quantum antibunching remains unresolved.
+*   **Substrate grounding (current engine):** two classicalization mechanisms are measured, not asserted. On the packet channel, an `incip → confirm` negotiation resolves the instant capacity binds (`FLOW_CAP`) — a transaction, not an observer. On the descriptor channel, `qDescDecoh`/`desc_clean` finite-slot eviction banks pruned correlation tails into `ev87`, and the return-leg revival obeys a parameter-free collapse law — `S_rev = √2(2−f_XY)` / `2√2(1−f_tot)` — driving `S_rev < 2.000` past the stable-facts threshold. Both are capacity limits, one currency.
 
 ---
 
@@ -39,6 +40,17 @@ Here is how the active substrate resolves the core quantum paradoxes.
 *   *The commit razor:* scalarizing the outcome register at either wing before records meet — a local saturation commit or even mere local diagonalization — creates definite `A(x,λ,μ) = ±1` on both sides and locks `S ≤ 2`. Contact-only contraction is the **only** register-only single-trajectory path above the classical bound; committing *at* the shared vertex is trivially safe because Bell's bound needs spacelike-separated wings to bite.
 *   **Measured corridor (Campaign 4):** `desc[]` boundary-carried records on `2O` `oddFrame` sheets hit `S = 2.8281` through lattice-path holonomy (`path-bell.mjs`), plus heralded swap (`S_cond = 2.69–2.74` — the `11.9%` 8-bit tag-collision floor dilutes it below the clean corridor's `2.8281`) and reversible erasure through `nb = 10`. The correlation lives in shared birth-tag records riding the conduit — vertex-side algebra with an inspectable common cause.
 *   **Candid boundary:** real photomultiplier clicks are definite macroscopic events, and nature's Bell data violate CHSH with separated clicks. The engine reproduces the contact-contraction observable; whether a strictly single-realized-world ledger can host nature's separated-click statistics is the open frontier seam.
+
+**The Missing Bridge: Reversibility Below Capacity, Classicality Above It.** Every live interpretation of quantum mechanics pays a hidden price for the same unexamined axiom — that storing a physical state costs nothing. The `desc_clean` certification runs (see [moore26 Findings](/interference/archive/moore26-findings), `results/desc-clean-all.json`) let us put that axiom's price tag on the record:
+
+| Camp | The hidden price tag |
+| :--- | :--- |
+| **Pure unitary / Everettian** | Infinite-precision state storage is free *and* every branch is kept forever — an unbounded memory budget buys you `S > 2` cheaply but also buys you no arrow of time, no irreversibility, and no mechanism that ever classicalizes a record. |
+| **Copenhagen / Operationalist / RQM + CPL** | The collapse cut is declared, not modeled: either an irreducible randomness is bolted on at the measurement boundary, or a new axiom (CPL) is needed to make Alice's record match what Bob reads — which then collides with the framework's own no-hidden-variables constraint. Free storage means the cut can always hide in the unmodeled margin. |
+| **Block-universe / Superdeterminist / Retrocausal** | Storage is free *because the future already exists* — the price is the forward causal arrow itself. All correlations were written at `t = 0`; nothing is ever forgotten because nothing is ever written. |
+| **Finite-register process ontology (this substrate)** | Storage is `36` slots and a `16`-tag dictionary — measured, not assumed. Below capacity (`ev87 = 0`) evolution is *reversible*: the return leg restores `S ≈ 2.83` bit-for-bit. Above capacity, slot overflow overwrites the pruned tails into `ev87` one-way, and revival obeys the exact projection law `S_rev = √2(2−f_XY)` / `2√2(1−f_tot)` — the same `f` budget crossing `S = 2` in every configuration tested. **Candid seam:** the separated single-world click problem above stays open — this row buys the arrow and the classicalization mechanism with finite registers, and we flag rather than paper over what it hasn't yet paid for. |
+
+`S > 2` is measured to require local reversibility — correlations survive only where nothing was thrown away. Finite capacity therefore makes the quantum-to-classical wall (`S = 2`) and the arrow of time **the exact same cliff**: the moment the record must forget, the bond hardens into ordinary classical physics, permanently. One cliff, one forgetting register, one direction.
 
 ---
 

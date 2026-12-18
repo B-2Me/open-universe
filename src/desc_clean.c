@@ -18,9 +18,9 @@ static const int8_t DC_ROT[48][3] = {
   {1,3,-2},{1,-3,2},{1,-3,2},{1,3,-2},{-3,2,1},{3,2,-1},{3,2,-1},{-3,2,1},
   {2,-1,3},{-2,1,3},{-2,1,3},{2,-1,3},{2,3,1},{3,1,2},{-3,-1,2},{-2,3,-1},
   {3,-1,-2},{-2,-3,1},{2,-3,-1},{-3,1,-2},{-3,1,-2},{2,-3,-1},{-2,-3,1},
-  {3,-1,-2},{-2,3,-1},{-3,-1,2},{3,1,2},{2,1,-3},{-2,-1,-3},{-2,-1,-3},
-  {2,1,-3},{3,-2,1},{-3,-2,-1},{-3,-2,-1},{3,-2,1},{-1,3,2},{-1,-3,-2},
-  {-1,-3,-2},{-1,3,2}
+  {3,-1,-2},{-2,3,-1},{-3,-1,2},{3,1,2},{2,3,1},{2,1,-3},{-2,-1,-3},
+  {-2,-1,-3},{2,1,-3},{3,-2,1},{-3,-2,-1},{-3,-2,-1},{3,-2,1},{-1,3,2},
+  {-1,-3,-2},{-1,-3,-2},{-1,3,2}
 };
 int dc_rot(int g, int ax) {
     if (g < 0 || g > 47) g = 0;
@@ -80,7 +80,8 @@ uint16_t dc_birth_tag(uint32_t site, uint32_t n) {
     /* 15-bit: per-site monotonic counter xor-folded with site hash —
      * kills moore26's 8-bit 11.9% collision floor. */
     uint32_t v = ((site * 2654435761u) >> 16) ^ n;
-    return (uint16_t)(1 + (v & 0x7FFE));
+    uint16_t t = (uint16_t)(v & 0x7FFF);
+    return t ? t : 1;
 }
 uint16_t dc_bath_tag(uint32_t ni, int world_ax) {
     /* (ni, world_ax) hashing: an isotropic 3-axis kick addresses
@@ -205,6 +206,7 @@ static uint64_t dc_store(uint8_t *d, uint16_t *dict, int nt,
         int b = T[i].blk, o = bs[b] + wp[b]++;
         wr_term(d, o, T[i].amp, T[i].w);
     }
+    memset(d + 40 + nT*6, 0, (size_t)(DC_BYTES - 40 - nT*6));
     return ev;
 }
 
