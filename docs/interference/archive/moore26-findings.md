@@ -542,6 +542,71 @@ Data: `results/cliff-m1-a8.json`, `results/cliff-m2-a8.json`,
 mode, ang, rho, L, N, S, Spred, ev87/tr, ntMax, termsMax, met,
 drops}`).
 
+## Clean-room descriptor — `desc_clean` (Q1.14 spec implemented + certified)
+
+`src/desc_clean.[ch]` implements
+[contractive-descriptor](/contractive-descriptor) as a standalone
+float-free module: 256 B record (`8B header + 16×u16 dict +
+36×{i16 Q1.14 amp, u32 word}`), period-`102912 = 402×256` Q1.14
+sine table with coin guard (`c14²+s14² ≤ 16384²`, deflate-only),
+unshifted-i64 numerator merge-before-prune with a single
+`sshift(·,14)` per merged term, `W = 8` bath-weight cap before the
+top-`|amp|` prune, tag GC (free-slot reuse), unshifted `u64 ev87`,
+`(ni, world_ax)` 15-bit bath hashing, and exact-`U†` mode-2
+inverse legs (reversed `world_ax` order when `ang > 128`).
+`src/test_desc_clean.c` is the self-asserting verification suite
+covering all three §7 arms (`gcc -O2 -Wall desc_clean.c
+test_desc_clean.c -o dct -lm`; `./dct --arm=all`). `src/moore26.c`
+stays frozen at `c3344a6` — this is the bravais3 reference, not an
+engine patch.
+
+**Arm (a) algebra & tag cert:** `10,000` random kicks over `84`
+generated records (dict-full, colliding-word `Parseval` stress,
+GC-reuse) — `Δ‖q‖² ≤ 0` bit-exact on **every** kick; the
+merge-in-i64-then-single-shift pipeline makes contraction
+unconditional (the spec §4 colliding-word case that minted `+371`
+norm² under termwise truncation now banks correctly). Swap cert:
+`64` pairs on 15-bit `(site⊕counter)` birth tags — `0` unintended
+collisions, `contract = −12` on all `64` (moore26's `11.9%` 8-bit
+floor is gone).
+
+**Arm (b) cliff:** fresh-mode slab tracks `√2(1+cos^N θ14)` to
+`≤ 0.0004` absolute (`th14 = ang·402` is exact — no `ang = 16`
+half-integer rounding asymmetry). Exact-`U†` eraser `S_rev < 2`
+thresholds: `(1,16)` `2.0896 → 1.8589` between `N = 12 → 15`;
+`(2,8)` `2.0929 → 1.7859` between `N = 8 → 10`; `(2,16)`
+`2.8042 → 1.9880` between `N = 2 → 4`; `(1,8)` does not cross
+(`2.64` at `N = 15`). Same windows as the moore26 baseline but
+with **stronger** mode-2 revival (`(2,16)` `N = 4`: `1.988` vs
+`1.679`) — the reversed-axis-order return leg removed moore26's
+imperfect-inversion component. `ev87` now banks true evicted
+norm² unshifted (`f = ev87/‖q0‖²` per row; `f > 1` is possible
+because re-emitted tails re-evict across kicks).
+`--wcap=0` vs `8` identical on the `ρ = 1` fresh grid — the
+weight cap never fires there (words stay under `9` bath
+positions); it only binds under heavier multi-tag pressure.
+
+**DFS across frames — refinement of the spec's claim:** kicks hit
+local block `|ROT[f][2]|−1` with amplitude sign `sgn(ROT[f][2])`,
+so in *stored* coordinates the joint generator is
+`exp(−iθ/2·(Z_A + sgn_A·sgn_B·Z_B)·X_e)` — **dark iff
+`ROT[fA][2] == ROT[fB][2]` (signed)**. `(ni, world_ax)` hashing
+makes the bath *tag* shared across carriers, but darkness also
+needs the signed world→local map to match. Measured: dark pairs
+`(0,0)`, `(17,17)`, `(0,17)`, `(2,2)` hold `S = 2.8148` at `48`
+shared kicks with `ev87 = 0` and `termsB = 33` (the `2^(ρ+1)+1`
+ceiling; `−0.0135` drift is Q1.14 truncation); boundary pairs
+`(0,38)` (sign-flipped Z-map → `Z_A−Z_B`, not dark) and `(0,8)`
+(world-Z maps to B's local `Y`) decohere genuinely to `1.41` /
+`0.50` — matching moore26's algebra exactly (its dfs arms ran
+corridor frames that happened to be sign-compatible).
+
+**Arm (c) razor:** scalar commit → `S = 0.0000 ≤ 2.0000`
+strictly.
+
+Data: `results/desc-clean-all.json` (rows: `{arm, mode, ang, N,
+S, Spred, evF, evR, f, nt, terms, met}`).
+
 ## Deviations from nature — observational domains only
 
 

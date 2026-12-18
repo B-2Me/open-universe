@@ -4,12 +4,15 @@ title: The Contractive Relational Descriptor — clean-room spec
 
 # The Contractive Relational Descriptor — clean-room spec
 
-**Status: DRAFT** — the specification for the descriptor register in
-the clean-room engine (the `bravais3` fork line). Everything here is
-written against the audited `moore26` implementation
-(`src/moore26.c` `desc_kick_axis` / `desc_contract` / `qDescDecoh`),
-keeping what proved correct and fixing what the campaign measured
-against the wall.
+**Status: IMPLEMENTED & CERTIFIED** — the specification for the
+descriptor register in the clean-room engine (the `bravais3` fork
+line), now backed by a working reference (`src/desc_clean.[ch]`)
+with a self-asserting verification suite (`src/test_desc_clean.c`)
+covering all three arms of §7 — see the certification record there.
+Everything here is written against the audited `moore26`
+implementation (`src/moore26.c` `desc_kick_axis` /
+`desc_contract` / `qDescDecoh`), keeping what proved correct and
+fixing what the campaign measured against the wall.
 
 ## 1. What the record is
 
@@ -62,7 +65,15 @@ one, and mode-1's world-Z dephasing maps through `oddFrame` before
 hashing. Two refinements from the audit: (a) hashing local `ax` would
 give two differently-framed carriers touching the same neighbor `ni`
 different bath tags — breaking the shared-bath DFS on moving pairs;
-`world_ax` keeps `world_ax = 2` neighbors identical across frames;
+`world_ax` keeps `world_ax = 2` neighbors identical across frames.
+(Certification refinement: `world_ax` hashing makes the bath *tag*
+shared, but in *stored* coordinates the kick lands on local block
+`|ROT[f][ax]|−1` with sign `sgn(ROT[f][ax])`, so the joint
+generator is `exp(−iθ/2·(P_A + sgn_A·sgn_B·P_B)·X_e)` — the shared
+DFS is dark iff the two carriers' signed world→local maps agree,
+e.g. `ROT[fA][2] == ROT[fB][2]` for a `world_ax = 2` bath.
+Sign-flipped or axis-mismatched carriers decohere genuinely —
+measured `S = 1.41 / 0.50` boundary pairs in §7's certification);
 (b) mode-2 now consumes **3 dict slots per material neighbor** —
 saturating a 16-tag dict at ~5 occupied neighbors on tick 1 — so expect
 `ev87` to climb ~3× earlier than moore26 measured; that is the honest
@@ -189,3 +200,25 @@ Arm (b) is the falsifiable core of *finite capacity = decoherence*;
 arm (c) is the razor arm — it demonstrates the bound bites *because of*
 the invariant, and would catch a future regression that smuggles scalar
 outcomes back in.
+
+**Certification record** (`src/desc_clean.[ch]` +
+`src/test_desc_clean.c`, `gcc -O2 -Wall desc_clean.c
+test_desc_clean.c -o dct -lm && ./dct --arm=all` — moore26 stays
+frozen at `c3344a6`; data `results/desc-clean-all.json`):
+
+- **Arm (a)**: `10,000` random kicks / `84` records (dict-full,
+  colliding-word, GC-reuse) — `Δ‖q‖² ≤ 0` bit-exact on every kick.
+  `64` minted pairs, `0` unintended tag collisions,
+  `contract = −12` on all.
+- **Arm (b)**: fresh slab tracks `√2(1+cos^N θ14)` to `≤ 0.0004`;
+  exact-`U†` eraser `S_rev < 2` windows `(1,16): N = 12→15`,
+  `(2,8): N = 8→10`, `(2,16): N = 2→4` — same windows as the
+  moore26 baseline with stronger mode-2 revival (`1.988` vs
+  `1.679` at `(2,16), N = 4`). `ev87` banks true unshifted norm²;
+  `f = ev87/‖q0‖²` per row.
+- **DFS refinement**: dark pairs `(0,0),(17,17),(0,17),(2,2)`
+  hold `S = 2.8148` at `48` shared kicks (`ev87 = 0`,
+  `termsB = 33` = the `2^(ρ+1)+1` ceiling); boundary pairs
+  `(0,38)` sign-flip and `(0,8)` axis-mismatch decohere to
+  `1.41` / `0.50` — see the §3 refinement note.
+- **Arm (c)**: `S = 0.0000 ≤ 2.0000` strictly.

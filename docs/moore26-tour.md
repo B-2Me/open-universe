@@ -809,4 +809,17 @@ remnant of expansion.
    out to `N = 15`, because the pruned `s^k` tails carry too
    little norm to matter. `ev87`'s `amp²>>8` bookkeeping is blind
    below `|amp| = 16`, so the spec now accumulates unshifted
-   `amp²` in `u64`.
+   `amp²` in `u64`. **The spec is now implemented and certified:**
+   `src/desc_clean.[ch]` is a standalone float-free Q1.14 module
+   (`src/test_desc_clean.c`, `gcc -O2 … && ./dct --arm=all`) —
+   `Δ‖q‖² ≤ 0` bit-exact on all `10,000` fuzz kicks, `0` tag
+   collisions across `64` minted pairs, the same `S_rev < 2`
+   windows (`N = 12→15`, `8→10`, `2→4`) but with *stronger*
+   mode-2 revival (`1.988` vs `1.679` at `N = 4` — the
+   reversed-axis `U†` leg removed imperfect inversion), and a
+   refinement of the DFS story: darkness is a *stored-coords*
+   condition — the joint bath kicks are
+   `exp(−iθ/2·(Z_A ± Z_B)X_e)` under `(ni, world_ax)` hashing, dark
+   iff `ROT[fA][2] == ROT[fB][2]` signed (matching-sign carrier
+   pairs hold `2.815` at `48` kicks, `ev87 = 0`; sign-flipped or
+   axis-mismatched carriers decohere genuinely).
