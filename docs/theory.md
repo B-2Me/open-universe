@@ -20,7 +20,7 @@ Start where standard models break. Wave-function collapse, the simulation hypoth
 
 ## 2. [The Source](/source): the substrate model
 
-The conceptual foundation: what the substrate *is*. Entropic gravity, actualization-capacity time, propagation-friction redshift, phase-friction charge, and mass as deadlocked topology: each legacy force translated into a discrete, thermodynamic mechanism. Then the philosophical lineage, Whitehead, Popper, Prigogine, that process ontology inherits.
+The conceptual foundation: what the substrate *is*. Entropic gravity, actualization-capacity time, occupied-medium stopping power and non-expanding redshift bounds, phase-friction charge, and mass as deadlocked topology: each legacy force translated into a discrete, thermodynamic mechanism. Then the philosophical lineage, Whitehead, Popper, Prigogine, that process ontology inherits.
 
 ## 3. [The Math](/math): the formal machinery
 

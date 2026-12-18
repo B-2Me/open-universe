@@ -23,7 +23,7 @@ hero:
 
 features:
   - title: Matter Is Trapped Traffic
-    details: In the substrate, a particle is not a thing that moves. It is momentum that couldn't leave. Congested flux parks as rest mass; parked flux radiates only when a carrier passes through it.
+    details: In the substrate, a particle is not a thing that moves. It is momentum that couldn't leave. Congested flux locks into bound knots — that is rest mass — and the ledger stays exact through every local handoff.
   - title: Light Writes, Contact Transacts
     details: Absorbed photons deposit directional momentum into matter. Light literally writes spin. Every irreversible event in the engine happens at contact, and the ledger counts zero in free flight.
   - title: Measured, Not Scripted
@@ -38,7 +38,7 @@ features:
 
 **For three centuries, the map has been a container full of objects.** Empty space as a stage; particles as little things sitting on it; forces as invisible ropes connecting them. That picture, *substance ontology*, works brilliantly until it doesn't, and the places it doesn't are exactly the famous ones: quantum measurement, dark matter, the arrow of time, what an electron *is* between interactions.
 
-The Open Universe proposes the opposite silhouette: no container, no passive objects. A dense, discrete, continuously-updating **substrate** where every locus hands state to its neighbors each tick, where "space" is the tension between adjacent updates, and where a "particle" is a *pattern of traffic that fails to dissipate*, a standing process, not a standing thing.
+The Open Universe proposes the opposite silhouette: no container, no passive objects. A dense, discrete, continuously-updating **substrate** where every locus hands state to its neighbors each tick, where "space" is the tension between adjacent updates, and where a "particle" is a *pattern of traffic that fails to dissipate*, a standing process, not a standing thing. Its registers are finite and carry no scratch space — a write that cannot fit is refused, thermalized, or overwrites, and that is where the arrow of time comes from.
 
 This is not a metaphor we ask you to accept. It is an engine we ask you to measure. We can't step outside reality to inspect what it *is*: all anyone can do is build a substrate that reproduces its *how*, and record how far the resemblance goes.
 
@@ -46,7 +46,7 @@ This is not a metaphor we ask you to accept. It is an engine we ask you to measu
 
 The instrument that runs this claim is `moore26` — a discrete, local, causal lattice substrate at `0.1 fm` per node. Particles are knots of trapped traffic; light is momentum in flight; every exchange is a negotiated transaction between neighbors. It reproduces stable rest mass, radiative decay, signed charge, pair production, string-breaking confinement, stimulated emission with real gain, phase-coherent clones, ensemble linewidths, and two-particle femtoscopy correlations — all measured, all in the open. On top of that carrier it now runs a live wave vacuum (`qVacWave`, `qWaveGuide` — single-click interference steered by a real medium), a `desc[]` relational-record Bell corridor at the quantum bound, and a staggered curl-coupled `qMaxwell` `E`/`B` sector that reproduces the exact `Q/(4π)` Coulomb coefficient and transverse dipole radiation under a bit-exact ledger. Where it stops matching nature is written down too, line by line.
 
-Its successor-generation kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone.
+Its clean-room reference kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone. `moore26` remains the live measurement engine — Campaign 7 runs on it.
 
 ## Where to Go
 

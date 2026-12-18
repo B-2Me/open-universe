@@ -988,7 +988,9 @@ static int qOpenBox=0;   /* open-box shell thickness in cells: cells
  * within N of any face absorb mobile flux instead of relaying —
  * packets (nu), massFlight, chargeFlight, and local heat exit the
  * window and book to qExport[]. 0 = torus (the sealed box). The
- * substrate is unbounded; the closed box was always a finite-window
+ * substrate is unbounded — edgeless, not "infinitely large": every
+ * node's registers are strictly finite, but no boundary condition
+ * exists for a wall to be. The closed box was always a finite-window
  * artifact — this is the honest analog of radiation leaving the
  * observed region. Structure (winding/mass/incip) is untouched. */
 static int qWrap=0;      /* periodic STRUCTURE boundary bitmask
@@ -1832,13 +1834,13 @@ static int node_live(const NodeState *n){
     for(int c=0;c<QChannels;c++)
         if(n->winding[c]||n->packet[c]||n->massFlight[c]||n->incip[c])return 1;
     if(n->strainBank)return 1;
-    if(n->well)return 1;   /* the field is a substance — a cell
-        * carrying potential is not vacuum. Without this the
+    if(n->well)return 1;   /* the field is persisting ledger state —
+        * a cell carrying potential is not vacuum. Without this the
         * phantom-resurrection seal erased every chunk whose only
         * content was the well: the cone died at the mass chunk's
         * boundary (r=8) no matter the kernel parameters. */
-    if(n->elec)return 1;   /* the signed field is a substance too —
-        * same seal-erosion trap as well */
+    if(n->elec)return 1;   /* the signed field is persisting state
+        * too — same seal-erosion trap as well */
     if(n->sat)return 1;    /* the flag is neighbor-readable state —
         * a cell with a pending "not clear to send" must stay on the
         * process list until the semaphore times out, or vacuum-skip

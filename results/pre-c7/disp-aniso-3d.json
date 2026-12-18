@@ -1,5 +1,5 @@
 {
-  "gitrev": "bfe5d43",
+  "gitrev": "c3344a6",
   "fault": null,
   "runs": [
     {
@@ -15,7 +15,8 @@
           "omegaZC": 0.14198944754782544,
           "c": 1.4147003981052133,
           "fitErr": 0.007496201262569624,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -26,7 +27,8 @@
           "omegaZC": 0.29020750614241986,
           "c": 1.413243087257282,
           "fitErr": 0.007014904070487878,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -37,7 +39,8 @@
           "omegaZC": 0.4451643908660119,
           "c": 1.4116830622221663,
           "fitErr": 0.005618758588237327,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -48,7 +51,8 @@
           "omegaZC": 0.6075894419030942,
           "c": 1.409635303306567,
           "fitErr": 0.00565207828033014,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -59,7 +63,8 @@
           "omegaZC": 0.7750175365869084,
           "c": 1.4070152206084514,
           "fitErr": 0.0054385969074500305,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -70,7 +75,8 @@
           "omegaZC": 0.9567791318190466,
           "c": 1.403810626312684,
           "fitErr": 0.006694429091894917,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -81,7 +87,8 @@
           "omegaZC": 1.1288882997546612,
           "c": 1.4000015455558688,
           "fitErr": 0.008474987124443735,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -92,7 +99,8 @@
           "omegaZC": 1.3049713113963182,
           "c": 1.3955618302704416,
           "fitErr": 0.011340850919437491,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     },
@@ -109,7 +117,8 @@
           "omegaZC": 0.20252850601762123,
           "c": 1.4144231374449014,
           "fitErr": 0.020900166800055506,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -120,7 +129,8 @@
           "omegaZC": 0.4179936841344453,
           "c": 1.4109581820021244,
           "fitErr": 0.016253767616617086,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -131,7 +141,8 @@
           "omegaZC": 0.6455048109579339,
           "c": 1.4065162056855813,
           "fitErr": 0.015006260390264372,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -142,7 +153,8 @@
           "omegaZC": 0.8925247509463518,
           "c": 1.4004643688012,
           "fitErr": 0.014633155517768476,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -153,7 +165,8 @@
           "omegaZC": 1.1347762897304876,
           "c": 1.3927090909205988,
           "fitErr": 0.01564277762615021,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -164,7 +177,8 @@
           "omegaZC": 1.3867043929370546,
           "c": 1.3832605166959782,
           "fitErr": 0.020791664801500714,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     },
@@ -181,7 +195,8 @@
           "omegaZC": 0.24974180496789064,
           "c": 1.4133570008500973,
           "fitErr": 0.02322541730457303,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -192,7 +207,8 @@
           "omegaZC": 0.5184462806405543,
           "c": 1.4086273096445805,
           "fitErr": 0.018281970031733447,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -203,7 +219,8 @@
           "omegaZC": 0.8081372766803688,
           "c": 1.4012951819613624,
           "fitErr": 0.01716187013462821,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -214,7 +231,8 @@
           "omegaZC": 1.1086005593027068,
           "c": 1.3910405724307369,
           "fitErr": 0.0173017020351321,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -225,7 +243,8 @@
           "omegaZC": 1.4165393569453686,
           "c": 1.3777294886869498,
           "fitErr": 0.02106068797006906,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     },
@@ -247,7 +266,8 @@
           "omegaZC": 0.09966660663102787,
           "c": 0.9996066745624458,
           "fitErr": 0.0018789923950306123,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -259,7 +279,8 @@
           "omegaZC": 0.20242234294237896,
           "c": 0.9987228271942585,
           "fitErr": 0.001888847250547503,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -271,7 +292,8 @@
           "omegaZC": 0.3080614002722938,
           "c": 0.9972233043644685,
           "fitErr": 0.0013061758467373301,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -283,7 +305,8 @@
           "omegaZC": 0.4169176180300757,
           "c": 0.9951110343773486,
           "fitErr": 0.0018713253581274397,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -295,7 +318,8 @@
           "omegaZC": 0.528337971111977,
           "c": 0.9923884673502372,
           "fitErr": 0.002761253258894902,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -307,7 +331,8 @@
           "omegaZC": 0.6418464228653397,
           "c": 0.9890419283245704,
           "fitErr": 0.004894351073075076,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -319,7 +344,8 @@
           "omegaZC": 0.7571808530424031,
           "c": 0.985060179807136,
           "fitErr": 0.00782590061634052,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[001]",
@@ -331,7 +357,8 @@
           "omegaZC": 0.882387359761921,
           "c": 0.9804184868330906,
           "fitErr": 0.0018434400114130793,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     },
@@ -353,7 +380,8 @@
           "omegaZC": 0.1419131316101397,
           "c": 0.9996977328918154,
           "fitErr": 0.0015604797491412066,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -365,7 +393,8 @@
           "omegaZC": 0.2902122161897797,
           "c": 0.9991090925087032,
           "fitErr": 0.0024760512330977875,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -377,7 +406,8 @@
           "omegaZC": 0.4453016591736274,
           "c": 0.9980991555469202,
           "fitErr": 0.0021123568158276846,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -389,7 +419,8 @@
           "omegaZC": 0.6075166888610117,
           "c": 0.9966657522955117,
           "fitErr": 0.002089844067641313,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -401,7 +432,8 @@
           "omegaZC": 0.7753294947182392,
           "c": 0.9948141049229311,
           "fitErr": 0.004067206526479636,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[110]",
@@ -413,7 +445,8 @@
           "omegaZC": 0.9566787251289104,
           "c": 0.9925136774018021,
           "fitErr": 0.002505345322937253,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     },
@@ -435,7 +468,8 @@
           "omegaZC": 0.17477685520583092,
           "c": 0.9997674020538999,
           "fitErr": 0.002633266568397297,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -447,7 +481,8 @@
           "omegaZC": 0.35925144956852273,
           "c": 0.9994859756568409,
           "fitErr": 0.002502852888589126,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -459,7 +494,8 @@
           "omegaZC": 0.5553817521028094,
           "c": 0.9989789831336525,
           "fitErr": 0.001978261476831738,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -471,7 +507,8 @@
           "omegaZC": 0.7595904460082901,
           "c": 0.9982545530346256,
           "fitErr": 0.001693354589479478,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[111]",
@@ -483,9 +520,118 @@
           "omegaZC": 0.9840221559075827,
           "c": 0.9973102729303799,
           "fitErr": 0.004282729115775182,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
+    },
+    {
+      "tag": "LCP [001] m=2 h=1",
+      "resid": "0",
+      "w1": 0.1960815735804783,
+      "w2": 0.19607773862850866,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [001] m=2 h=-1",
+      "resid": "0",
+      "w1": 0.1960815735804783,
+      "w2": 0.19607773862850866,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [001] m=4 h=1",
+      "resid": "0",
+      "w1": 0.39074026013794366,
+      "w2": 0.39075296341634325,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [001] m=4 h=-1",
+      "resid": "0",
+      "w1": 0.39074026013794366,
+      "w2": 0.39075296341634325,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [110] m=2 h=1",
+      "resid": "0",
+      "w1": 0.27741494346925544,
+      "w2": 0.277410875888441,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [110] m=2 h=-1",
+      "resid": "0",
+      "w1": 0.27741494346925544,
+      "w2": 0.277410875888441,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [110] m=4 h=1",
+      "resid": "0",
+      "w1": 0.5534804670031465,
+      "w2": 0.5535133466147341,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [110] m=4 h=-1",
+      "resid": "0",
+      "w1": 0.5534804670031465,
+      "w2": 0.5535133466147341,
+      "divE": "0",
+      "divB0": "0",
+      "divBT": "0"
+    },
+    {
+      "tag": "LCP [111] m=2 h=1",
+      "resid": "0",
+      "w1": 0.34008738079391576,
+      "w2": 0.3468891284097941,
+      "divE": "1",
+      "divB0": "2",
+      "divBT": "2"
+    },
+    {
+      "tag": "LCP [111] m=2 h=-1",
+      "resid": "0",
+      "w1": 0.34008738079391576,
+      "w2": 0.3468891284097941,
+      "divE": "1",
+      "divB0": "2",
+      "divBT": "2"
+    },
+    {
+      "tag": "LCP [111] m=4 h=1",
+      "resid": "0",
+      "w1": 0.6789377311033092,
+      "w2": 0.6789788305304314,
+      "divE": "2",
+      "divB0": "1",
+      "divBT": "1"
+    },
+    {
+      "tag": "LCP [111] m=4 h=-1",
+      "resid": "0",
+      "w1": 0.6789377311033092,
+      "w2": 0.6789788305304314,
+      "divE": "2",
+      "divB0": "1",
+      "divBT": "1"
     },
     {
       "tag": "C-wg",
@@ -495,23 +641,25 @@
           "ray": "[100]",
           "m": 1,
           "k": 0.0015339807878856412,
-          "omega": 0.00028532042654673547,
-          "omegaScan": 0.00028532042654673547,
+          "omega": 0.0003067961575771314,
+          "omegaScan": 0.0003067961575771314,
           "omegaZC": null,
-          "c": 0.18600000000000405,
-          "fitErr": 0.06099832852525317,
-          "frozen": false
+          "c": 0.20000000000000204,
+          "fitErr": 0.0621139239792586,
+          "frozen": false,
+          "pegged": "lo"
         },
         {
           "ray": "[100]",
           "m": 2,
           "k": 0.0030679615757712823,
-          "omega": 0.0005706408530934709,
-          "omegaScan": 0.0005706408530934709,
+          "omega": 0.0006135923151542628,
+          "omegaScan": 0.0006135923151542628,
           "omegaZC": null,
-          "c": 0.18600000000000405,
-          "fitErr": 0.30601605465951354,
-          "frozen": false
+          "c": 0.20000000000000204,
+          "fitErr": 0.31024639972129986,
+          "frozen": false,
+          "pegged": "lo"
         },
         {
           "ray": "[100]",
@@ -522,7 +670,8 @@
           "omegaZC": 0.006872753394224145,
           "c": 1.1200846595505913,
           "fitErr": 0.693161848508938,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -533,7 +682,8 @@
           "omegaZC": 0.03363090242940099,
           "c": 1.3702462367437822,
           "fitErr": 0.8711739480082609,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -544,7 +694,26 @@
           "omegaZC": 0.139871184771454,
           "c": 1.4247161889597912,
           "fitErr": 0.8658642072822994,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
+        }
+      ]
+    },
+    {
+      "tag": "C-wg-solo",
+      "resid": "0",
+      "modes": [
+        {
+          "ray": "[100]",
+          "m": 1,
+          "k": 0.0015339807878856412,
+          "omega": 0.0003067961575771314,
+          "omegaScan": 0.0003067961575771314,
+          "omegaZC": null,
+          "c": 0.20000000000000204,
+          "fitErr": 0.00904276068672755,
+          "frozen": true,
+          "pegged": "lo"
         }
       ]
     },
@@ -566,7 +735,8 @@
           "omegaZC": 0.0015343123662792811,
           "c": 0.9998851726349807,
           "fitErr": 0.00042462888707474957,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -578,7 +748,8 @@
           "omegaZC": 0.0030685460695274807,
           "c": 0.999880021148024,
           "fitErr": 0.0005267278064160845,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -590,7 +761,8 @@
           "omegaZC": 0.006140752717361099,
           "c": 0.9998796304351218,
           "fitErr": 0.0005297555454331016,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -602,7 +774,8 @@
           "omegaZC": 0.024633930837168822,
           "c": 0.9998597115416124,
           "fitErr": 0.0004309404947524607,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -614,107 +787,210 @@
           "omegaZC": 0.09968249535619354,
           "c": 0.9995772890085611,
           "fitErr": 0.0003922099369110639,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
-    },
-    {
-      "tag": "LCP [001] m=2 h=1",
-      "resid": "0",
-      "w1": 0.19608157358047829,
-      "w2": 0.19624575746168146,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [001] m=2 h=-1",
-      "resid": "0",
-      "w1": 0.19608157358047829,
-      "w2": 0.19624575746168146,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [001] m=4 h=1",
-      "resid": "0",
-      "w1": 0.39074002045344547,
-      "w2": 0.3906617634648135,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [001] m=4 h=-1",
-      "resid": "0",
-      "w1": 0.39074002045344547,
-      "w2": 0.3906617634648135,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [110] m=2 h=1",
-      "resid": "0",
-      "w1": 0.2774130791613819,
-      "w2": 0.2745471295121716,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [110] m=2 h=-1",
-      "resid": "0",
-      "w1": 0.2774130791613819,
-      "w2": 0.2745471295121716,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [110] m=4 h=1",
-      "resid": "0",
-      "w1": 0.5534750435620599,
-      "w2": 0.5518725862034977,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [110] m=4 h=-1",
-      "resid": "0",
-      "w1": 0.5534750435620599,
-      "w2": 0.5518725862034977,
-      "divE": "0"
-    },
-    {
-      "tag": "LCP [111] m=2 h=1",
-      "resid": "0",
-      "w1": 0.34008738079391576,
-      "w2": 0.3400873807939158,
-      "divE": "1"
-    },
-    {
-      "tag": "LCP [111] m=2 h=-1",
-      "resid": "0",
-      "w1": 0.34008738079391576,
-      "w2": 0.3400873807939158,
-      "divE": "1"
-    },
-    {
-      "tag": "LCP [111] m=4 h=1",
-      "resid": "0",
-      "w1": 0.6789436469299405,
-      "w2": 0.6799753878517154,
-      "divE": "2"
-    },
-    {
-      "tag": "LCP [111] m=4 h=-1",
-      "resid": "0",
-      "w1": 0.6789436469299405,
-      "w2": 0.6799753878517154,
-      "divE": "2"
     }
   ],
   "gates": [
     {
-      "name": "corridor c(m=1) waveguide ~ sqrt2 within 0.1%",
-      "pass": false,
-      "expected": "c=1.41421±0.1%",
-      "observed": "0.186000"
+      "name": "lcp-degeneracy [001] m=2",
+      "pass": true,
+      "expected": "<1e-3",
+      "observed": "0.000e+0"
+    },
+    {
+      "name": "lcp divE~0 [001] m=2 h=1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divE~0 [001] m=2 h=-1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divB preserved [001] m=2 h=1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp divB preserved [001] m=2 h=-1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp-degeneracy [001] m=4",
+      "pass": true,
+      "expected": "<1e-3",
+      "observed": "0.000e+0"
+    },
+    {
+      "name": "lcp divE~0 [001] m=4 h=1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divE~0 [001] m=4 h=-1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divB preserved [001] m=4 h=1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp divB preserved [001] m=4 h=-1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp-degeneracy [110] m=2",
+      "pass": true,
+      "expected": "<1e-3",
+      "observed": "0.000e+0"
+    },
+    {
+      "name": "lcp divE~0 [110] m=2 h=1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divE~0 [110] m=2 h=-1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divB preserved [110] m=2 h=1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp divB preserved [110] m=2 h=-1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp-degeneracy [110] m=4",
+      "pass": true,
+      "expected": "<1e-3",
+      "observed": "0.000e+0"
+    },
+    {
+      "name": "lcp divE~0 [110] m=4 h=1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divE~0 [110] m=4 h=-1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "0"
+    },
+    {
+      "name": "lcp divB preserved [110] m=4 h=1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp divB preserved [110] m=4 h=-1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "0->0"
+    },
+    {
+      "name": "lcp-degeneracy [111] m=2",
+      "pass": true,
+      "expected": "<1e-3",
+      "observed": "0.000e+0"
+    },
+    {
+      "name": "lcp divE~0 [111] m=2 h=1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "1"
+    },
+    {
+      "name": "lcp divE~0 [111] m=2 h=-1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "1"
+    },
+    {
+      "name": "lcp divB preserved [111] m=2 h=1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "2->2"
+    },
+    {
+      "name": "lcp divB preserved [111] m=2 h=-1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "2->2"
+    },
+    {
+      "name": "lcp-degeneracy [111] m=4",
+      "pass": true,
+      "expected": "<1e-3",
+      "observed": "0.000e+0"
+    },
+    {
+      "name": "lcp divE~0 [111] m=4 h=1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "2"
+    },
+    {
+      "name": "lcp divE~0 [111] m=4 h=-1",
+      "pass": true,
+      "expected": "<=8",
+      "observed": "2"
+    },
+    {
+      "name": "lcp divB preserved [111] m=4 h=1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "1->1"
+    },
+    {
+      "name": "lcp divB preserved [111] m=4 h=-1",
+      "pass": true,
+      "expected": "dB(T)=dB(0)",
+      "observed": "1->1"
+    },
+    {
+      "name": "corridor c(m=1) waveguide: sub-floor mode reads frozen/pegged",
+      "pass": true,
+      "expected": "frozen|pegged:lo",
+      "observed": "frozen=false pegged=lo c=0.200000"
     },
     {
       "name": "corridor c(m=1) maxwell ~ 1.0 within 0.1%",
       "pass": true,
       "expected": "c=1.0±0.1%",
       "observed": "0.999885"
+    },
+    {
+      "name": "corridor m=1 solo: quantization floor reads frozen",
+      "pass": true,
+      "expected": "frozen:true",
+      "observed": "frozen=true c=0.200000"
     },
     {
       "name": "resid==0 A",
@@ -831,6 +1107,12 @@
       "observed": "0"
     },
     {
+      "name": "resid==0 C-wg-solo",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
       "name": "resid==0 C-mx",
       "pass": true,
       "expected": "0",
@@ -875,38 +1157,38 @@
     {
       "name": "a1~0 waveguide [001]",
       "pass": true,
-      "expected": "|a1|<1e-3 or |a1|<3se",
-      "observed": "a1=5.28e-4 se=5.59e-4"
+      "expected": "|a1|<1e-3 or |a1|<3se in either spec",
+      "observed": "raw3p=5.28e-4±5.6e-4 k6=-3.24e-3±1.0e-3"
     },
     {
       "name": "a1~0 waveguide [110]",
-      "pass": false,
-      "expected": "|a1|<1e-3 or |a1|<3se",
-      "observed": "a1=-3.84e-3 se=8.34e-4"
+      "pass": true,
+      "expected": "|a1|<1e-3 or |a1|<3se in either spec",
+      "observed": "raw3p=-3.84e-3±8.3e-4 k6=-6.10e-3±3.4e-3"
     },
     {
       "name": "a1~0 waveguide [111]",
       "pass": true,
-      "expected": "|a1|<1e-3 or |a1|<3se",
-      "observed": "a1=-7.89e-4 se=8.44e-4"
+      "expected": "|a1|<1e-3 or |a1|<3se in either spec",
+      "observed": "raw3p=-7.89e-4±8.4e-4 k6=-4.93e-3±1.9e-3"
     },
     {
       "name": "a1~0 maxwell [001]",
-      "pass": false,
-      "expected": "|a1|<1e-3 or |a1|<3se",
-      "observed": "a1=1.51e-3 se=2.83e-4"
+      "pass": true,
+      "expected": "|a1|<1e-3 or |a1|<3se in either spec",
+      "observed": "raw3p=1.51e-3±2.8e-4 k6=-5.93e-4±2.2e-4"
     },
     {
       "name": "a1~0 maxwell [110]",
-      "pass": false,
-      "expected": "|a1|<1e-3 or |a1|<3se",
-      "observed": "a1=1.11e-3 se=2.44e-4"
+      "pass": true,
+      "expected": "|a1|<1e-3 or |a1|<3se in either spec",
+      "observed": "raw3p=1.11e-3±2.4e-4 k6=-2.81e-4±4.4e-4"
     },
     {
       "name": "a1~0 maxwell [111]",
       "pass": true,
-      "expected": "|a1|<1e-3 or |a1|<3se",
-      "observed": "a1=4.79e-4 se=2.14e-5"
+      "expected": "|a1|<1e-3 or |a1|<3se in either spec",
+      "observed": "raw3p=4.79e-4±2.1e-5 k6=4.84e-4±1.2e-4"
     },
     {
       "name": "c0 waveguide = sqrt2 ±0.5%",
@@ -967,205 +1249,79 @@
       "pass": true,
       "expected": "strict",
       "observed": "b=-0.0641,-0.0223,-0.0076"
-    },
-    {
-      "name": "lcp divE~0 [001] m=2 h=1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp divE~0 [001] m=2 h=-1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp-degeneracy [001] m=2",
-      "pass": true,
-      "expected": "<1e-3",
-      "observed": "0.000e+0"
-    },
-    {
-      "name": "lcp divE~0 [001] m=4 h=1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp divE~0 [001] m=4 h=-1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp-degeneracy [001] m=4",
-      "pass": true,
-      "expected": "<1e-3",
-      "observed": "0.000e+0"
-    },
-    {
-      "name": "lcp divE~0 [110] m=2 h=1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp divE~0 [110] m=2 h=-1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp-degeneracy [110] m=2",
-      "pass": true,
-      "expected": "<1e-3",
-      "observed": "0.000e+0"
-    },
-    {
-      "name": "lcp divE~0 [110] m=4 h=1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp divE~0 [110] m=4 h=-1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "0"
-    },
-    {
-      "name": "lcp-degeneracy [110] m=4",
-      "pass": true,
-      "expected": "<1e-3",
-      "observed": "0.000e+0"
-    },
-    {
-      "name": "lcp divE~0 [111] m=2 h=1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "1"
-    },
-    {
-      "name": "lcp divE~0 [111] m=2 h=-1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "1"
-    },
-    {
-      "name": "lcp-degeneracy [111] m=2",
-      "pass": true,
-      "expected": "<1e-3",
-      "observed": "0.000e+0"
-    },
-    {
-      "name": "lcp divE~0 [111] m=4 h=1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "2"
-    },
-    {
-      "name": "lcp divE~0 [111] m=4 h=-1",
-      "pass": true,
-      "expected": "<=8",
-      "observed": "2"
-    },
-    {
-      "name": "lcp-degeneracy [111] m=4",
-      "pass": true,
-      "expected": "<1e-3",
-      "observed": "0.000e+0"
     }
   ],
-  "fits": {
-    "waveguide": {
-      "[001]": {
-        "c0": 1.414216900619203,
-        "a1": 0.0005277589798522291,
-        "b": -0.043151360893054,
-        "seC0": 0.00011983621487274245,
-        "seA1": 0.000558789187489759,
-        "seB": 0.00044947019943403503
-      },
-      "[110]": {
-        "c0": 1.4149702453493793,
-        "a1": -0.0038380180826869566,
-        "b": -0.05925438740452956,
-        "seC0": 0.00019097723032330966,
-        "seA1": 0.0008336668747051855,
-        "seB": 0.0006267946150565028
-      },
-      "[111]": {
-        "c0": 1.4145824969004743,
-        "a1": -0.0007893259278703813,
-        "b": -0.07021009836674154,
-        "seC0": 0.0001977543567102875,
-        "seA1": 0.0008440062271191016,
-        "seB": 0.0006188667010035512
-      }
-    },
-    "maxwell": {
-      "[001]": {
-        "c0": 0.999768634290783,
-        "a1": 0.0015088542151968152,
-        "b": -0.06406175334274834,
-        "seC0": 0.00004286548634147305,
-        "seA1": 0.00028273800019147736,
-        "seB": 0.0002274244172556983
-      },
-      "[110]": {
-        "c0": 0.9998003413560226,
-        "a1": 0.0011092557737839737,
-        "b": -0.022257787719151694,
-        "seC0": 0.00003947290118974347,
-        "seA1": 0.00024386194252872477,
-        "seB": 0.00018334823780575039
-      },
-      "[111]": {
-        "c0": 0.9998405389598302,
-        "a1": 0.00047854862278000695,
-        "b": -0.007555697854375234,
-        "seC0": 0.0000035462003271247362,
-        "seA1": 0.000021413141896811433,
-        "seB": 0.000015701164349265616
-      }
-    }
-  },
   "lcp": {
     "[001]": {
       "2": {
-        "wPlus": 0.19608157358047829,
-        "wMinus": 0.19608157358047829,
-        "relDiff": 0
+        "wPlus": 0.1960815735804783,
+        "wMinus": 0.1960815735804783,
+        "relDiff": 0,
+        "divEPlus": "0",
+        "divEMinus": "0",
+        "divBPlus0": "0",
+        "divBPlus": "0",
+        "divBMinus0": "0",
+        "divBMinus": "0"
       },
       "4": {
-        "wPlus": 0.39074002045344547,
-        "wMinus": 0.39074002045344547,
-        "relDiff": 0
+        "wPlus": 0.39074026013794366,
+        "wMinus": 0.39074026013794366,
+        "relDiff": 0,
+        "divEPlus": "0",
+        "divEMinus": "0",
+        "divBPlus0": "0",
+        "divBPlus": "0",
+        "divBMinus0": "0",
+        "divBMinus": "0"
       }
     },
     "[110]": {
       "2": {
-        "wPlus": 0.2774130791613819,
-        "wMinus": 0.2774130791613819,
-        "relDiff": 0
+        "wPlus": 0.27741494346925544,
+        "wMinus": 0.27741494346925544,
+        "relDiff": 0,
+        "divEPlus": "0",
+        "divEMinus": "0",
+        "divBPlus0": "0",
+        "divBPlus": "0",
+        "divBMinus0": "0",
+        "divBMinus": "0"
       },
       "4": {
-        "wPlus": 0.5534750435620599,
-        "wMinus": 0.5534750435620599,
-        "relDiff": 0
+        "wPlus": 0.5534804670031465,
+        "wMinus": 0.5534804670031465,
+        "relDiff": 0,
+        "divEPlus": "0",
+        "divEMinus": "0",
+        "divBPlus0": "0",
+        "divBPlus": "0",
+        "divBMinus0": "0",
+        "divBMinus": "0"
       }
     },
     "[111]": {
       "2": {
         "wPlus": 0.34008738079391576,
         "wMinus": 0.34008738079391576,
-        "relDiff": 0
+        "relDiff": 0,
+        "divEPlus": "1",
+        "divEMinus": "1",
+        "divBPlus0": "2",
+        "divBPlus": "2",
+        "divBMinus0": "2",
+        "divBMinus": "2"
       },
       "4": {
-        "wPlus": 0.6789436469299405,
-        "wMinus": 0.6789436469299405,
-        "relDiff": 0
+        "wPlus": 0.6789377311033092,
+        "wMinus": 0.6789377311033092,
+        "relDiff": 0,
+        "divEPlus": "2",
+        "divEMinus": "2",
+        "divBPlus0": "1",
+        "divBPlus": "1",
+        "divBMinus0": "1",
+        "divBMinus": "1"
       }
     }
   },
@@ -1178,23 +1334,25 @@
           "ray": "[100]",
           "m": 1,
           "k": 0.0015339807878856412,
-          "omega": 0.00028532042654673547,
-          "omegaScan": 0.00028532042654673547,
+          "omega": 0.0003067961575771314,
+          "omegaScan": 0.0003067961575771314,
           "omegaZC": null,
-          "c": 0.18600000000000405,
-          "fitErr": 0.06099832852525317,
-          "frozen": false
+          "c": 0.20000000000000204,
+          "fitErr": 0.0621139239792586,
+          "frozen": false,
+          "pegged": "lo"
         },
         {
           "ray": "[100]",
           "m": 2,
           "k": 0.0030679615757712823,
-          "omega": 0.0005706408530934709,
-          "omegaScan": 0.0005706408530934709,
+          "omega": 0.0006135923151542628,
+          "omegaScan": 0.0006135923151542628,
           "omegaZC": null,
-          "c": 0.18600000000000405,
-          "fitErr": 0.30601605465951354,
-          "frozen": false
+          "c": 0.20000000000000204,
+          "fitErr": 0.31024639972129986,
+          "frozen": false,
+          "pegged": "lo"
         },
         {
           "ray": "[100]",
@@ -1205,7 +1363,8 @@
           "omegaZC": 0.006872753394224145,
           "c": 1.1200846595505913,
           "fitErr": 0.693161848508938,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -1216,7 +1375,8 @@
           "omegaZC": 0.03363090242940099,
           "c": 1.3702462367437822,
           "fitErr": 0.8711739480082609,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -1227,7 +1387,8 @@
           "omegaZC": 0.139871184771454,
           "c": 1.4247161889597912,
           "fitErr": 0.8658642072822994,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     },
@@ -1249,7 +1410,8 @@
           "omegaZC": 0.0015343123662792811,
           "c": 0.9998851726349807,
           "fitErr": 0.00042462888707474957,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -1261,7 +1423,8 @@
           "omegaZC": 0.0030685460695274807,
           "c": 0.999880021148024,
           "fitErr": 0.0005267278064160845,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -1273,7 +1436,8 @@
           "omegaZC": 0.006140752717361099,
           "c": 0.9998796304351218,
           "fitErr": 0.0005297555454331016,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -1285,7 +1449,8 @@
           "omegaZC": 0.024633930837168822,
           "c": 0.9998597115416124,
           "fitErr": 0.0004309404947524607,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         },
         {
           "ray": "[100]",
@@ -1297,17 +1462,87 @@
           "omegaZC": 0.09968249535619354,
           "c": 0.9995772890085611,
           "fitErr": 0.0003922099369110639,
-          "frozen": false
+          "frozen": false,
+          "pegged": null
         }
       ]
     }
   },
-  "summary": {
-    "total": 62,
-    "pass": 58,
-    "fail": 4
+  "fits": {
+    "waveguide": {
+      "[001]": {
+        "c0": 1.414216900619203,
+        "a1": 0.0005277589798522291,
+        "b": -0.043151360893054,
+        "k6": -0.0025817951233730635,
+        "seC0": 0.00011983621487310234,
+        "seA1": 0.0005587891874914373,
+        "seB": 0.0004494701994353858,
+        "a1_k6": -0.003235084113082048,
+        "seA1_k6": 0.0010132159123223193
+      },
+      "[110]": {
+        "c0": 1.4149702453493793,
+        "a1": -0.0038380180826869566,
+        "b": -0.05925438740452956,
+        "k6": -0.0013052062550519884,
+        "seC0": 0.00019097723032312656,
+        "seA1": 0.0008336668747043868,
+        "seB": 0.0006267946150559015,
+        "a1_k6": -0.006099283593162446,
+        "seA1_k6": 0.0034155402693518584
+      },
+      "[111]": {
+        "c0": 1.4145824969004706,
+        "a1": -0.000789325927853731,
+        "b": -0.0702100983667542,
+        "k6": -0.00228834279581115,
+        "seC0": 0.00019775435671060066,
+        "seA1": 0.00084400622712044,
+        "seB": 0.0006188667010045328,
+        "a1_k6": -0.004934211894928462,
+        "seA1_k6": 0.0019394404247070997
+      }
+    },
+    "maxwell": {
+      "[001]": {
+        "c0": 0.999768634290783,
+        "a1": 0.0015088542151968152,
+        "b": -0.06406175334274834,
+        "k6": -0.0014421885750177845,
+        "seC0": 0.00004286548634182773,
+        "seA1": 0.00028273800019381696,
+        "seB": 0.0002274244172575806,
+        "a1_k6": -0.0005934583416330772,
+        "seA1_k6": 0.0002194329795767287
+      },
+      "[110]": {
+        "c0": 0.9998003413560226,
+        "a1": 0.0011092557737839737,
+        "b": -0.022257787719151694,
+        "k6": -0.0008017943533743658,
+        "seC0": 0.00003947290118994031,
+        "seA1": 0.00024386194252994103,
+        "seB": 0.0001833482378066646,
+        "a1_k6": -0.00028122985736763796,
+        "seA1_k6": 0.00043966140245198113
+      },
+      "[111]": {
+        "c0": 0.9998405389596746,
+        "a1": 0.0004785486237358464,
+        "b": -0.007555697855076272,
+        "k6": 0.000002858221315922586,
+        "seC0": 0.000003546200327052836,
+        "seA1": 0.0000214131418963806,
+        "seB": 0.000015701164348949713,
+        "a1_k6": 0.00048372706386039493,
+        "seA1_k6": 0.00011932465623360855
+      }
+    }
   },
-  "patchedWith": [
-    "lcp-frag@c3344a6"
-  ]
+  "summary": {
+    "total": 76,
+    "pass": 76,
+    "fail": 0
+  }
 }

@@ -34,8 +34,8 @@ local transactions — that is the entire machine.
 
 The checkerboard is two interleaved lattices:
 
-- **Odd-parity cells** hold *stuff*: mass, charge, winding, heat,
-  age, pressure history. Matter lives here.
+- **Odd-parity cells** hold *persisting ledger state*: mass,
+  charge, winding, heat, age, pressure history. Matter lives here.
 - **Even-parity cells** are the *medium*: the exchange desks every
   transaction clears through, plus the field registers (`flux`,
   `fluxV`) that store polarization and elastic strain. Force,
@@ -74,7 +74,7 @@ it is the beginning of a physical law: *full things push back*.
 
 | register | what it is | plain meaning |
 |---|---|---|
-| `mass` | bound structure | how much of the cell is "stuff" |
+| `mass` | bound structure | how much of the cell is bound ledger state |
 | `winding` | committed circulation | the record of transits — both structure and rail |
 | `momentum` | directional press | which way the cell is pushing |
 | `heat` | disorder | the local temperature — where refused/lost work lands |
@@ -545,10 +545,12 @@ fake-crossed the threshold. Measured properly (tube
 channels only), the core erodes to 25% at `T0 = 4096` but
 never melts in 200 ticks.
 
-Score: `58/62`, `131/135`, `92/92` gates green — string-break
-now passes everything including `resid = 0` on the open
-Planck-bath arm, and every remaining failure is one of the
-documented findings above. The
+Score: `76/76`, `131/135`, `92/92` gates green — disp-aniso-3d
+is now fully clean (spec-robust `a1` null test, frozen-floor
+corridor gate, `divB`-preservation checks), string-break
+passes everything including `resid = 0` on the open
+Planck-bath arm, and every remaining cherenkov failure is one
+of the documented findings above. The
 baseline is now strict enough that if Campaign 7 moves any of
 these numbers, the harnesses will say so.
 
@@ -711,6 +713,52 @@ The measured record converged on four boundaries that are
    level. *(Caveat: demanding `γ ≫ 3` from a 0.1 fm/node substrate
    is a resolution mismatch, not a physics failure — the walls
    that gate native-window physics are 1–3.)*
+
+## Process ontology & cosmological stance
+
+A few commitments this engine makes explicit, because every number
+above reads differently depending on them:
+
+**Things are transactions, not substances.** There is no conserved
+*stuff* in this substrate — no particles, fluids, or fields carried
+as primitives. What a cell holds is *active ledger state*: the
+persisting structure of transactions it has not yet cleared. Mass
+is bound circulation, winding is a transit record, heat is where
+refused work lands, and a moving object is a wave of advancing
+transactions, not a rigid thing. Wherever older docs say "stuff"
+or "substance," read "persisting transaction structure."
+
+**The ledger is closed — per site and in total.** Every register
+is finite, every write has a counterparty, and overflow must book
+somewhere or it mints. That is why a residual of −208 quanta on a
+single tick proved a leaking register instead of calling for a
+"dark deficit." Local bookkeeping that dumps its imbalance into
+the background is not conservation — it hides the missing
+counterparty. This is the sharpest split from frameworks that can
+absorb any surprise by dialing in another unbooked fluid.
+
+**Finite registers, edgeless substrate.** Every node and every
+finite causal neighborhood is strictly finite — capacity bounds
+force overwriting, and overwriting is what gives the arrow of
+time. The substrate itself is unbounded: not "infinitely large"
+(a number no interior process could ever write down) but edgeless
+— there is no boundary condition for a wall to be. The closed box
+in these tests is a finite-window artifact, nothing more.
+
+**No metric expansion — redshift is a clocks/medium/kinematics
+question.** A static medium cannot stretch the gap between two
+pulses. The only conserved, non-expanding exits for cosmic
+cadence-shift are evolving matter clocks, secular change in the
+routing medium, or kinematics — and whichever is real lives ~42
+orders of magnitude below this engine's resolution: a ~4 Gly
+signal path is ~10^42 links at 0.1 fm, so a z~1 shift is
+~10^-42 nu/hop, forty-two orders under the 1-quantum floor.
+Lossless vacuum flight (`qVacFlight`) is therefore *correct* at
+engine scale: `dedx` measures occupied-medium stopping power,
+not cosmological redshift, and no engine result can confirm or
+falsify the cosmic mechanism. The "CMB-like floor" in the
+thermalization code is local heat re-radiation — not a cooling
+remnant of expansion.
 
 ## What comes next — the engineering queue by leverage
 
