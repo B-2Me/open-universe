@@ -107,4 +107,4 @@ console.log(`E(theta): ${THETAS.map(t=>`${t}:${(E[t]??0).toFixed(2)}`).join(' ')
 console.log(`pB(theta): ${THETAS.map(t=>`${t}:${(pB[t]??0).toFixed(2)}`).join(' ')}`);
 console.log(`pA(theta): ${THETAS.map(t=>`${t}:${(pA[t]??0).toFixed(2)}`).join(' ')}`);
 console.log(`asym(E(-32)-E(+32))=${asym.toFixed(3)} dPB=${dPB.toFixed(3)} E(0)=${(E[0]??0).toFixed(3)} S_rot=${S.toFixed(3)} stray=${stray.toFixed(3)}`);
-fs.writeFileSync(`logs/bellB-arm${ARM}-dt${DT}.json`,JSON.stringify({arm:ARM,dt:DT,tq:TQ,cut:CUT,N:rec.length,E,pB,pA,asym,dPB,S,stray,rec},null,1));
+fs.writeFileSync(`results/bell/bellB-arm${ARM}-dt${DT}.json`,JSON.stringify({arm:ARM,dt:DT,tq:TQ,cut:CUT,N:rec.length,E,pB,pA,asym,dPB,S,stray,rec},null,1));

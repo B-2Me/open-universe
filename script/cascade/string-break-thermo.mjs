@@ -154,10 +154,13 @@ function runBath(T0, { batheq = 2, hflow = 6, mutfric = 0, vacr = 0, vacs = 0 } 
   const e79_0 = ev(q, 79), e80_0 = ev(q, 80), e6_0 = ev(q, 6);
   for (let t = 0; t < T_B; t++) q._moore26_tick();
   const wCore = wSum(cells) / cells.length;
-  /* bulk = far-lattice sample, all channels */
+  /* bulk = far-lattice sample, same ch6/7 order parameter as wCore
+   * (summing all 26 channels conflated the tube signal with
+   * unrelated conduit winding — the melt bracket then misread) */
   let bw = 0, bn = 0;
   for (let z = 2; z < D; z += 6) for (let y = 2; y < H; y += 6) for (let x = 2; x < W; x += 6) {
-    for (let c = 0; c < 26; c++) bw += q._moore26_winding_get(x, y, z, c);
+    bw += q._moore26_winding_get(x, y, z, 6)
+        + q._moore26_winding_get(x, y, z, 7);
     bn++;
   }
   const wBulk = bw / bn;
@@ -250,15 +253,14 @@ for (const arm of BATH_ARMS) {
 }
 
 /* ============================= GATES ============================= */
-/* invariants — gated on the CLOSED arms only. planckbath runs
- * vac_rate=64 + vac_spec=47: the vacuum spectral bath SOURCES
- * quanta into the universe by design, so the closed invariant
- * legitimately grows — its resid is recorded as the bath's total
- * energy input (telemetry), not a conservation failure. */
+/* invariants — every arm, planckbath included: vac emission is
+ * funded by the cell's own heat (heat-=nu -> packet+nu), so the
+ * closed invariant must hold there too. (Was skipped on the stale
+ * assumption that the spectral bath sources unbacked quanta — the
+ * vac-walk funding bugs that made that true are sealed.) */
 for (const r of report.arm3A)
   check(`resid==0 3A qSat=${r.qSat} L=${r.L}`, r.resid === '0', '0', r.resid);
 for (const r of report.arm3B) {
-  if (r.arm === 'planckbath') continue;
   check(`resid==0 3B ${r.arm} T0=${r.T0}`, r.resid === '0', '0', r.resid);
 }
 

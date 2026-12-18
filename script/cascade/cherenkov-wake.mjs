@@ -54,7 +54,7 @@ const q = await loadM26();
 const WQ = 1n << 20n;
 const set = (n, v) => { const f = q[`_moore26_${n}_set`]; if (f) f(v); };
 const W = 64, H = 64, D = 64;
-const EV90 = 91, EV92 = 92;
+const EV90 = 91, EV92 = 92, EV93 = 93;
 
 const gates = [];
 const check = (name, pass, expected, observed) => {
@@ -104,6 +104,10 @@ function findCarrier(cx, cy, cz) {
   return [bx, by, bz, bm];
 }
 
+/* wrap-aware displacement on the torus — x/y/z wrap, so a raw a-b
+ * flips sign whenever the carrier crosses a seam */
+const du = (a, b, M) => { let d = a - b; if (d > M / 2) d -= M; if (d < -M / 2) d += M; return d; };
+
 /* EM energy split + wake asymmetry on a stride-2 sublattice
  * (field is smooth; ~8x cheaper than a full scan) */
 function fieldScan(vx, vy, vz, cHat) {
@@ -117,7 +121,7 @@ function fieldScan(vx, vy, vz, cHat) {
     }
     ue += e2; ub += b2;
     /* wrap-aware displacement along v-hat */
-    const dxw = x - vx, dyw = y - vy, dzw = z - vz;
+    const dxw = du(x, vx, W), dyw = du(y, vy, H), dzw = du(z, vz, D);
     const s = dxw * cHat[0] + dyw * cHat[1] + dzw * cHat[2];
     if (s > 0) ahead += e2 + b2; else if (s < 0) behind += e2 + b2;
   }
@@ -141,7 +145,8 @@ function runCarrier(arm, p3, seed) {
 
   const I0 = inv();
   const dB0 = divB(), dE0 = divE();
-  const ev91_0 = BigInt(ev(q, EV90)), ev92_0 = BigInt(ev(q, EV92));
+  const ev91_0 = BigInt(ev(q, EV90)), ev92_0 = BigInt(ev(q, EV92)),
+        ev93_0 = BigInt(ev(q, EV93));
   const H0 = BigInt(q._moore26_maxwell_H_get());
 
   const pos = [[cx, cy, cz]];
@@ -151,7 +156,6 @@ function runCarrier(arm, p3, seed) {
     pos.push([cx, cy, cz]);
   }
   /* wrap-aware displacement along {1,1,0}: net hops n -> (n,n,0) */
-  const du = (a, b, M) => { let d = a - b; if (d > M / 2) d -= M; if (d < -M / 2) d += M; return d; };
   let hops = 0;
   for (let t = 1; t < pos.length; t++) {
     const dx = du(pos[t][0], pos[t - 1][0], W), dy = du(pos[t][1], pos[t - 1][1], H);
@@ -176,6 +180,7 @@ function runCarrier(arm, p3, seed) {
     divE: [dE0.toString(), divE().toString()],
     ev91: (BigInt(ev(q, EV90)) - ev91_0).toString(),
     ev92: (BigInt(ev(q, EV92)) - ev92_0).toString(),
+    ev93: (BigInt(ev(q, EV93)) - ev93_0).toString(),
   };
 }
 
@@ -221,13 +226,14 @@ if (MERGE) {
     let sv = 0, sdh = 0n, sdp = 0, n = 0, sba = 0;
     let maxR = 0n, maxDivB = 0n, maxDivE = 0n;
     const rows = [];
-    let ev91 = 0n, ev92 = 0n;
+    let ev91 = 0n, ev92 = 0n, ev93 = 0n;
     for (const seed of armSeeds) {
       const r = runCarrier(arm, p3, seed);
       rows.push(r);
       sv += r.vMean; sdh += BigInt(r.dH_EM); sdp += r.dP3;
       if (r.wakeBA != null) sba += r.wakeBA;
       ev91 += BigInt(r.ev91); ev92 += BigInt(r.ev92);
+      ev93 += BigInt(r.ev93 ?? 0);
       const ar = r.resid.startsWith('-') ? -BigInt(r.resid) : BigInt(r.resid);
       if (ar > maxR) maxR = ar;
       for (const s of r.divB) { const v = BigInt(s); if (v > maxDivB) maxDivB = v; }
@@ -242,11 +248,12 @@ if (MERGE) {
       dP3_mean: sdp / n,
       wakeBA_mean: sba / n,
       maxResid: maxR.toString(), maxDivB: maxDivB.toString(), maxDivE: maxDivE.toString(),
-      ev91: ev91.toString(), ev92: ev92.toString(),
+      ev91: ev91.toString(), ev92: ev92.toString(), ev93: ev93.toString(),
     };
     report.rows.push(row);
     console.log(`arm${arm.key} p3=${p3} v=${row.vMean.toFixed(3)} (free ${vPhys.toFixed(3)}) ` +
-      `dH_EM=${row.dH_EM_mean} dP3=${row.dP3_mean.toFixed(1)} wakeB/A=${row.wakeBA_mean.toFixed(2)}`);
+      `dH_EM=${row.dH_EM_mean} dP3=${row.dP3_mean.toFixed(1)} wakeB/A=${row.wakeBA_mean.toFixed(2)} ` +
+      `ev91/92/93=${row.ev91}/${row.ev92}/${row.ev93}`);
   }
 }
 

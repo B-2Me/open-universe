@@ -120,5 +120,5 @@ for(const dt of DTS){
   console.log(`  E(48,176)=${E['48|176']?.toFixed(3)} E(48,0)=${E['48|0']?.toFixed(3)} E(128,176)=${E['128|176']?.toFixed(3)} E(128,0)=${E['128|0']?.toFixed(3)}`);
   console.log(`  S=${out[dt].S}  dNS(b1)=${out[dt].dNS}  dNS(b2)=${out[dt].dNS0}  stray=${out[dt].stray}  pA=${out[dt].pA} pB=${out[dt].pB}`);
 }
-fs.writeFileSync(`logs/bellA-arm${ARM}.json`,JSON.stringify({arm:ARM,tq:TQ,cut:CUT,burst:BURST,cnt:CNT,out},null,1));
+fs.writeFileSync(`results/bell/bellA-arm${ARM}.json`,JSON.stringify({arm:ARM,tq:TQ,cut:CUT,burst:BURST,cnt:CNT,out},null,1));
 console.log(`total ${((Date.now()-t0)/1000).toFixed(0)}s`);

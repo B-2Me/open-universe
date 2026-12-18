@@ -479,8 +479,15 @@ exactly the analytic FCC stencil factors (`−1/24`, `−1/16`,
 `E`/`B` sector runs at `c0 = 0.9998` with the *mirror-image*
 anisotropy — fastest along `[111]`, slowest along `[001]` —
 exactly the Yee-stencil prediction. Circular polarization is
-exactly degenerate: left and right modes oscillate at the
-same frequency to measurement precision (no birefringence).
+exactly degenerate: a travelling `+k` seed (E plus its
+`k̂×E` magnetic partner, launched on a torus-periodic
+carrier) returns the identical forward-branch frequency for
+both handednesses on all three rays — no birefringence.
+(The first version of that test was vacuous: a
+non-torus-periodic phase on `[110]`/`[111]`, a sign-broken
+two-phasor least-squares, and no divergence gate meant the
+fit read the same standing-wave residue for both `h` and
+called it a match.)
 There is no linear-in-`k` speed shift — the small residual
 terms that remain change sign from ray to ray and shrink at
 low `k`, which is the fingerprint of fitting noise, not of
@@ -501,36 +508,47 @@ this campaign.
 
 **Cherenkov.** A charged carrier driven to `v = 1.414` —
 faster than its own light cone at `c_EM = 1.0` — leaves an
-unmistakable conical wake: the field energy behind it
-outweighs the field ahead by **17×**. Total emitted energy
-beats the subluminal control by 1.86× — real Cherenkov
-excess, though under the 2× gate because the control arm
-sits just 6% below *its* light speed and radiates nearly as
-much. Two honest negatives: the back-reaction never fires
-(the engine's self-force stencil averages the carrier's own
-field to ~0 at its position, so `ev91/ev92` stay at zero and
-the carrier never feels drag), and a neutral carrier obeys
-the free-flight law `v = √2·min(1, p3/200)` exactly —
-mechanics confirmed, recoil absent.
+unmistakable conical wake: the far-field energy behind it
+outweighs the field ahead by **2.7×** (the `17×` first
+reported was inflated — the wake split didn't wrap around
+the torus seam and dumped near-field into "behind"). Total
+emitted energy beats the subluminal control by 1.86× — real
+Cherenkov excess, though under the 2× gate because the
+control arm sits just 6% below *its* light speed and
+radiates nearly as much. Two honest negatives: the
+back-reaction never fires — the new `ev93` total-impulse
+counter confirms the Lorentz push deposits nothing anywhere
+(the old `dP3 = +1` at `p3 = 400` was a real bug, now
+fixed: unclamped `vel = 2.0c` in `q(v×B)` pushed `Fe+Fb`
+just over the `2^push_sh` deposit threshold while each
+component alone stayed under — `ev91 = ev92 = 0` hid a
+nonzero `ka`; `|vel|` is now saturated at the `√2` lattice
+ceiling), and a neutral carrier obeys the free-flight law
+`v = √2·min(1, p3/200)` exactly — mechanics confirmed,
+recoil absent.
 
 **String breaking & melting.** A saturated flux tube snaps
 if and only if it is at least 12 cells long — the same
 threshold at three different saturation gauges, so the break
 is *structural* (the Phase-7 head detector) rather than
 energetic. Each break's energy books exactly
-(`2·endMass + 128 = drain`), with one genuine ledger hole:
-at length 13 — and only there — a dying fragment mints 128
-quanta out of nothing on the decline path. Kept as a strict
-failure; it's a real corner-case bookkeeping bug in the
-engine. Heating the tube doesn't melt it the way hot matter
-should: a uniform heat bath first erodes the winding, then
-*inverts* and starts investing winding back in past
-`T0 ≈ 1024`. Only the open Planck-bath arm (a legitimate
-energy source) finds a crossing, at `T_melt ≈ 1093` in
-lattice units.
+(`2·endMass + 128 = drain`) — and since the conservation
+sprint, `resid = 0` on every arm, including the once-leaky
+`L = 13` odd-length fracture. Heating the tube doesn't melt
+it the way hot matter should: a uniform heat bath first
+erodes the winding, then *inverts* and starts investing
+winding back in past `T0 ≈ 1024`. The one reported crossing
+(`T_melt ≈ 1093`, Planck-bath arm) turned out to be a
+harness artifact — the bulk winding probe counted all 26
+channels, and bath-invested winding on unrelated channels
+fake-crossed the threshold. Measured properly (tube
+channels only), the core erodes to 25% at `T0 = 4096` but
+never melts in 200 ticks.
 
-Score: `46/50`, `131/135`, `77/80` gates green, with every
-remaining failure one of the documented findings above. The
+Score: `46/50` (in-flight), `131/135`, `92/92` gates green —
+string-break now passes everything including `resid = 0` on
+the open Planck-bath arm, and every remaining failure is one
+of the documented findings above. The
 baseline is now strict enough that if Campaign 7 moves any of
 these numbers, the harnesses will say so.
 

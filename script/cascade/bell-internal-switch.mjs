@@ -233,6 +233,6 @@ for(const tp of tps){
     console.log(`  I(src:i) heat=${ledger.heat.toFixed(4)} mass=${ledger.mass.toFixed(4)} wind=${ledger.wind.toFixed(4)} detPar=${ledger.detPar.toFixed(4)}`);
     console.log(`  I(src:j) heat=${ledgerJ.heat.toFixed(4)} mass=${ledgerJ.mass.toFixed(4)} wind=${ledgerJ.wind.toFixed(4)} detPar=${ledgerJ.detPar.toFixed(4)}`);
     fs.mkdirSync('logs',{recursive:true});
-    fs.writeFileSync(`logs/bis-${tap}-tp${tp}.json`,JSON.stringify({tap,tpast:tp,n,bias,biasJ,Iij:MI(ijs,jjs),S,E,ledger,ledgerJ},null,1));
+    fs.writeFileSync(`results/bell/bis-${tap}-tp${tp}.json`,JSON.stringify({tap,tpast:tp,n,bias,biasJ,Iij:MI(ijs,jjs),S,E,ledger,ledgerJ},null,1));
   }
 }

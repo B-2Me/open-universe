@@ -1,5 +1,5 @@
 {
-  "gitrev": "d3853cd",
+  "gitrev": "bfe5d43",
   "fault": null,
   "arm3A": [
     {
@@ -96,7 +96,7 @@
       "wDrain": 1664,
       "wAfter": 832,
       "wAtBreak": 832,
-      "resid": "134217728"
+      "resid": "0"
     },
     {
       "L": 14,
@@ -240,7 +240,7 @@
       "wDrain": 1664,
       "wAfter": 1664,
       "wAtBreak": 1664,
-      "resid": "134217728"
+      "resid": "0"
     },
     {
       "L": 14,
@@ -384,7 +384,7 @@
       "wDrain": 1664,
       "wAfter": 2496,
       "wAtBreak": 2496,
-      "resid": "134217728"
+      "resid": "0"
     },
     {
       "L": 14,
@@ -560,8 +560,8 @@
     {
       "T0": 4096,
       "wCore": 295.8,
-      "wBulk": 0.144,
-      "dW": 295.656,
+      "wBulk": 0,
+      "dW": 295.8,
       "ev79": 0,
       "ev80": 31997,
       "ev6": 1,
@@ -879,89 +879,89 @@
     {
       "T0": 192,
       "wCore": 230.6,
-      "wBulk": 8.68,
-      "dW": 221.92,
+      "wBulk": 1.544,
+      "dW": 229.05599999999998,
       "ev79": 94,
-      "ev80": 57624,
+      "ev80": 57520,
       "ev6": 0,
-      "resid": "1075838976",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 256,
       "wCore": 230.7,
-      "wBulk": 23.584,
-      "dW": 207.11599999999999,
+      "wBulk": 4.448,
+      "dW": 226.25199999999998,
       "ev79": 100,
-      "ev80": 188010,
+      "ev80": 187863,
       "ev6": 0,
-      "resid": "1995440128",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 384,
       "wCore": 231.2,
-      "wBulk": 42.392,
-      "dW": 188.808,
+      "wBulk": 7.784,
+      "dW": 223.416,
       "ev79": 88,
-      "ev80": 436982,
+      "ev80": 436829,
       "ev6": 0,
-      "resid": "1451229184",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 512,
       "wCore": 233.2,
-      "wBulk": 65.472,
-      "dW": 167.728,
+      "wBulk": 11.96,
+      "dW": 221.23999999999998,
       "ev79": 68,
-      "ev80": 789374,
+      "ev80": 789259,
       "ev6": 0,
-      "resid": "1873805312",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 768,
       "wCore": 246.2,
-      "wBulk": 129.64,
-      "dW": 116.56,
+      "wBulk": 23.936,
+      "dW": 222.26399999999998,
       "ev79": 28,
-      "ev80": 1760790,
+      "ev80": 1760801,
       "ev6": 0,
-      "resid": "2185232384",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 1024,
       "wCore": 264.6,
-      "wBulk": 211.72,
-      "dW": 52.880000000000024,
+      "wBulk": 38.344,
+      "dW": 226.25600000000003,
       "ev79": 8,
-      "ev80": 3041903,
+      "ev80": 3040950,
       "ev6": 0,
-      "resid": "5030019072",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 2048,
-      "wCore": 288.2,
-      "wBulk": 666.88,
-      "dW": -378.68,
-      "ev79": 21,
-      "ev80": 10379671,
+      "wCore": 288.6,
+      "wBulk": 117.8,
+      "dW": 170.8,
+      "ev79": 0,
+      "ev80": 10301342,
       "ev6": 0,
-      "resid": "82488328192",
+      "resid": "0",
       "arm": "planckbath"
     },
     {
       "T0": 4096,
-      "wCore": 313.2,
-      "wBulk": 1367.472,
-      "dW": -1054.272,
-      "ev79": 13,
-      "ev80": 21418948,
+      "wCore": 294.8,
+      "wBulk": 233.64,
+      "dW": 61.160000000000025,
+      "ev79": 0,
+      "ev80": 21018267,
       "ev6": 0,
-      "resid": "619769233408",
+      "resid": "0",
       "arm": "planckbath"
     }
   ],
@@ -998,9 +998,9 @@
     },
     {
       "name": "resid==0 3A qSat=96 L=13",
-      "pass": false,
+      "pass": true,
       "expected": "0",
-      "observed": "134217728"
+      "observed": "0"
     },
     {
       "name": "resid==0 3A qSat=96 L=14",
@@ -1052,9 +1052,9 @@
     },
     {
       "name": "resid==0 3A qSat=128 L=13",
-      "pass": false,
+      "pass": true,
       "expected": "0",
-      "observed": "134217728"
+      "observed": "0"
     },
     {
       "name": "resid==0 3A qSat=128 L=14",
@@ -1106,9 +1106,9 @@
     },
     {
       "name": "resid==0 3A qSat=160 L=13",
-      "pass": false,
+      "pass": true,
       "expected": "0",
-      "observed": "134217728"
+      "observed": "0"
     },
     {
       "name": "resid==0 3A qSat=160 L=14",
@@ -1345,6 +1345,78 @@
       "observed": "0"
     },
     {
+      "name": "resid==0 3B planckbath T0=0",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=32",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=64",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=128",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=192",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=256",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=384",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=512",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=768",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=1024",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=2048",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
+      "name": "resid==0 3B planckbath T0=4096",
+      "pass": true,
+      "expected": "0",
+      "observed": "0"
+    },
+    {
       "name": "break boundary qSat=128 L=6",
       "pass": true,
       "expected": "ev6==0",
@@ -1441,10 +1513,10 @@
       "observed": "min=215.6 of 240"
     },
     {
-      "name": "melt crossing bracketed (planckbath)",
+      "name": "no melt crossing in 200t (planckbath)",
       "pass": true,
-      "expected": "bracket exists",
-      "observed": "T_melt=1093"
+      "expected": "min dW > 10% of cold value",
+      "observed": "min=61.2 of 240"
     }
   ],
   "arm3A_summary": {
@@ -1506,18 +1578,15 @@
       "minDW": 215.6
     },
     "planckbath": {
-      "Tmelt": 1092.526091389378,
-      "between": [
-        1024,
-        2048
-      ],
+      "Tmelt": null,
+      "note": "no 10% crossing in sweep",
       "dW0": 240,
-      "Tmelt_over_sqrtSigma": 68.28288071183613
+      "minDW": 61.160000000000025
     }
   },
   "summary": {
-    "total": 80,
-    "pass": 77,
-    "fail": 3
+    "total": 92,
+    "pass": 92,
+    "fail": 0
   }
 }

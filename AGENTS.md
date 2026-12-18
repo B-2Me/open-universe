@@ -219,8 +219,16 @@ alignment scheme changes again.
 - `logs/` stays fully ignored — it's the scratch dir for bulk
   regenerable binary output (`.smxst` state snapshots, `.smx` job
   blobs, `.vtk` frames, `.bin` knot states, `*.meta.json` painted
-  masks). After a run worth keeping, move its small JSON/log output
-  into `results/` and any new harness into `script/meso/`.
+  masks), heartbeats, and scratch probes.
+- CONVENTION — where harnesses write: a harness that emits a small
+  verdict/measurement JSON the docs cite writes it DIRECTLY to
+  `results/<campaign-or-family>/` (bell-*.mjs → `results/bell/`,
+  pre-C7 cascade → `results/pre-c7/`, hexbuckle → `results/cascade/`).
+  Anything bulky, binary, per-tick, or throwaway goes to `logs/`.
+  planck3/smatrix legacy: writes everything to `logs/` at runtime and
+  curated copies land flat in `results/` — don't "fix" those paths,
+  they're the archived record. New work: write verdicts to
+  `results/<subdir>/` directly.
 
 ## moore26 (0.1fm cascade engine)
 

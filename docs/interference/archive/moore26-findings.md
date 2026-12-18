@@ -343,8 +343,14 @@ inside 10%, strictly ordered `[001]>[110]>[111]` ([111] slowest).
 *qMaxwell* (`0x10`): `c0 = 0.9998`; `b = {−0.0641, −0.0223, −0.0076}`
 vs `b_Yee = {−1/16, −1/48, −1/144}` — the **opposite** ordering
 `[111]>[110]>[001]` ([111] fastest), matching the theoretical
-sector-mirror prediction. LCP/RCP degenerate at extraction precision
-(12/12 null). `resid = divB = divE = 0` on every run. *Two
+sector-mirror prediction. LCP/RCP degenerate — `ω_f` bit-exact
+across `h = ±1` on all 12 modes (now a real measurement:
+travelling-wave `B = k̂×E` seed on a torus-periodic carrier,
+fixed phasor normal equations; the original test was vacuous —
+non-periodic `[110]`/`[111]` seed phase, sign-flipped `<p1|p2>`
+and `<p2|M>` terms, no divergence gate). `resid = divB = 0` on
+every run; `divE ≤ 8` (integer-rounding floor on multi-axis
+polarizations, amplitude ~4000). *Two
 documented shortfalls:* (i) `a1` linear-LIV coefficient reads
 `−3.8e-3 / +1.5e-3 / +1.1e-3` on `wg[110]/mx[001]/mx[110]` — above
 the `1e-3` spec bound but **ray-inconsistent in sign and sector**,
@@ -367,15 +373,23 @@ Superluminal `v = 1.414` (arm A, `c_EM = 1.0`) vs subluminal (arm B,
 ratio `= 1.86` — a real but *sub-threshold* excess (gate `>2`;
 arm B sits only 6% under its own light cone, so it radiates
 near-threshold itself). The directional signature is decisive:
-**trailing wake `B/A = 17.26×`** energy asymmetry — the conical
+**trailing wake `B/A = 2.70×`** energy asymmetry — the conical
 Cherenkov wake is unambiguous even though the total-energy ratio
-is diluted by per-hop `J` deposits (~equal in both arms).
+is diluted by per-hop `J` deposits (~equal in both arms). (The
+`17.26×` originally recorded was inflated — `fieldScan`'s
+ahead/behind split wasn't torus-wrap-aware and misbinned the
+near field across the seam.)
 **Radiative drag is structurally inert**: `Δp3 = 0` at every
-setting — `ev91/ev92 = 0` always; the 19-point self-wake stencil
-averages the carrier's own field to ~0 at its position, so the
-Lorentz push never engages (confirmed identical at `push_sh = 0`
-and `= 10`, and `energy_mass = 1` parity row matches arm A
-bit-for-bit: `ΔH = 227.4M` at `p3 ≥ 200`).
+setting — `ev91/ev92/ev93 = 0` always; the 19-point self-wake
+stencil averages the carrier's own field to ~0 at its position,
+so the Lorentz push never engages (confirmed identical at
+`push_sh = 0` and `= 10`, and `energy_mass = 1` parity row
+matches arm A bit-for-bit: `ΔH = 227.4M` at `p3 ≥ 200`).
+Historical: arm B once recorded `dP3 = +1` at `p3 = 400` — raw
+`p/m` velocity (`2.0c`) fed `q(v×B)` while the hop scheduler
+saturates at `√2`; `Fe+Fb ≥ 2^push_sh` deposited `ka = +1`
+while `ke = kb = 0` hid it. `|vel|` now clamps at `√2` and
+`ev93` counts total impulse directly (rev ≥ c3344a6).
 
 **Exp 3 — string break & thermal melting (`string-break-thermo`).**
 Static `{1,1,0}` saturated tubes, `L ∈ {6..20}` × `qSat ∈
@@ -383,23 +397,31 @@ Static `{1,1,0}` saturated tubes, `L ∈ {6..20}` × `qSat ∈
 **hard gate**, identical across all three saturation gauges — the
 break length is structural, not energetic (`R_break` audit records
 `L·σ/(2E_end)` accordingly). Fracture ledger exact:
-`2·endMass + 128 = wDrain`. **L = 13 ledger anomaly (real hole,
-kept strict)**: on the odd-length fracture a dying `nu = 128`
-packet mints `+128` quanta (`resid = 2^27`) — traced to the
-offer-decline path thermalizing `nu → heat (+127)` plus a stray
-`+2` winding vs `−1` packet nu under the `nu||1` convention. Arm 3B:
+`2·endMass + 128 = wDrain`. **L = 13 ledger anomaly — FIXED
+(rev ≥ 0269877)**: the odd-length fracture `+128` mint
+(`resid = 2^27`) was the offer-decline path thermalizing
+`nu → heat (+127)` plus a stray `+2` winding vs `−1` packet nu
+under the `nu||1` convention; the conservation sprint closed it
+and `resid = 0` at `L=13` on all three `qSat` gauges. Arm 3B:
 `qBathEq` does *not* cleanly melt — `ev79` erosion at low `T0`
 inverts to `ev80` investment at `T0 ≥ 1024` (bath pulls lanes
-toward `w̄ = T0>>batheq`), and `ev6` even fires at `T0 = 4096`
-from inflation-driven saturation. Only the open `planckbath` arm
-(`vac_rate = 64, vac_spec = 47` — a legitimate energy *source*,
-so its resid growth is telemetry, not a violation) brackets a
-crossing: `T_melt ≈ 1093 → T_melt/√σ = 68.28` in lattice units
-(LQCD `~0.629` — lattice-unit mismatch, recorded not matched).
+toward `w̄ = T0>>batheq`), and `ev6` fires at `T0 = 4096` on the
+closed `batheq2/3` arms from inflation-driven saturation.
+**`T_melt ≈ 1093` retracted (harness artifact)**: the planckbath
+`wBulk` order parameter summed all 26 winding channels while the
+compare arm counted only the tube's own ch 6/7 — bath-invested
+winding on unrelated channels fake-crossed the 10% threshold.
+With `wBulk` restricted to ch 6/7 the open arm shows NO crossing
+in 200t (`min dW = 61.2` of `240` at `T0 = 4096`); the tube core
+erodes (`dW 226 → 61` over `T0 = 1024 → 4096`) but does not melt.
+`resid == 0` now gates every arm including `vac_spec = 47`
+(`92/92` pass, rev ≥ bfe5d43) — the earlier "resid growth is
+telemetry" remark was stale: vac emission is heat-funded. Lattice
+`T_melt` unmeasured; LQCD `~0.629` comparison withdrawn.
 
 **Gate score:** `disp 46/50`, `cherenkov 131/135`, `string-break
 77/80` — every failure is a documented finding above (quantization
-floor, a1 leakage, sub-threshold ratio, inert drag, L=13 hole).
+floor, a1 leakage, sub-threshold ratio, inert drag).
 Fault controls: `aniso_flip` fails the flipped ordering,
 `bad_div` fails `divE = 0` on all three rays, `zero_charge` fails
 the superluminal ratio + wake gates, `no_bath_coupling` fails

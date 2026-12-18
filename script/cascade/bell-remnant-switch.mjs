@@ -641,6 +641,6 @@ for(const tp of TPAST){
     console.log(`  I(src:i) heat=${lI.heat.toFixed(4)} mass=${lI.mass.toFixed(4)} wind=${lI.wind.toFixed(4)} detPar=${lI.detPar.toFixed(4)}`);
     console.log(`  I(src:j) heat=${lJ.heat.toFixed(4)} mass=${lJ.mass.toFixed(4)} wind=${lJ.wind.toFixed(4)} detPar=${lJ.detPar.toFixed(4)}`);
     fs.mkdirSync('logs',{recursive:true});
-    fs.writeFileSync(`logs/brs-${tap}-tp${tp}.json`,JSON.stringify({tap,tp,n,bias,biasJ,Iij:MI(ijs,jjs),S,sErr,dNS,E,nC,lI,lJ},null,1));
+    fs.writeFileSync(`results/bell/brs-${tap}-tp${tp}.json`,JSON.stringify({tap,tp,n,bias,biasJ,Iij:MI(ijs,jjs),S,sErr,dNS,E,nC,lI,lJ},null,1));
   }
 }

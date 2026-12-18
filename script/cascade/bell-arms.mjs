@@ -112,4 +112,4 @@ for(const b of [0,16,32,48,64,80,96,112,128,144,160,176,192,208,224,240]){
 console.log(`arm=${ARM} jitter=${JITTER} burst=${BURST} cnt=${CNT} N=${rows} (${((Date.now()-t0)/1000).toFixed(0)}s)`);
 console.log(`E(theta): ${Object.entries(E).sort((a,b)=>a[0]-b[0]).map(([k,v])=>`${k}:${v.toFixed(2)}`).join(' ')}`);
 console.log(`S_CHSH=${Schsh.toFixed(3)}  P(A+)=${pA.toFixed(3)} P(B+)=${pB.toFixed(3)}  dNS=${dns.toFixed(3)}`);
-fs.writeFileSync(`logs/bell-arm${ARM}${JITTER?'':'-nojitter'}.json`,JSON.stringify({arm:ARM,jitter:JITTER,rows,E,S:Schsh,pA,pB,dns,rec:rec.slice(0,200)},null,1));
+fs.writeFileSync(`results/bell/bell-arm${ARM}${JITTER?'':'-nojitter'}.json`,JSON.stringify({arm:ARM,jitter:JITTER,rows,E,S:Schsh,pA,pB,dns,rec:rec.slice(0,200)},null,1));
