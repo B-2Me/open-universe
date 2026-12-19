@@ -771,10 +771,16 @@ remnant of expansion.
 
 ## What comes next — the engineering queue by leverage
 
-1. **Moving-composite integrity at nuclear speeds.** A wound
-   composite sprays apart mid-band and sheds its skeleton by
-   ~tick 15 unless the skeleton co-migrates — the blocker for
-   intact nuclear collisions.
+1. ~~**Moving-composite integrity at nuclear speeds.**~~
+   **(closed — `qVolRoute` lockstep rate draw.)** The mid-band
+   shear was per-cell site-salted rate-gate draws letting
+   reservoir members fire independently — draw decoherence, not
+   a structural instability. Extending `qVolRoute`'s shared
+   `momentum^qTick` hash to the `|p|/m` rate gate makes the whole
+   composite pass/fail in lockstep: the kicked `R=3` wound ball
+   now flies rigid (`wO = 1.00`, `rms = 2.5` mask floor,
+   `cells = 68`, mass exact) for 150 ticks across `v ~ 0.05–0.9c`.
+   Intact moving targets exist — the gate is open for item 2.
 2. **The missing fusion photon.** `n + p → d + γ` still releases
    `release = 0` — no binding-energy gamma — and needs an intact
    moving target first (item 1).

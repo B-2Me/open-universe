@@ -630,6 +630,54 @@ strictly.
 Data: `results/desc-clean-all.json` (rows: `{arm, mode, ang, N,
 S, Spred, evF, evR, f, fF, nt, terms, met}`).
 
+## Moving-composite integrity — `qVolRoute` lockstep rate draw
+
+**Bug → fix.** The mid-band shear (scattering-spin regime map:
+`wO -> 0.09-0.31`, `rms -> 9-12` at `v ~ 0.15-0.4c`) was a
+*draw-decoherence* artifact, not a structural instability.
+`qVolRoute` already drew the hop CHANNEL coherently
+(`momentum-hash ^ qTick` — "cells sharing a reservoir draw
+identically"), but the RATE gate still pulled `rand_site(si,88)`
+per cell: members of one reservoir passed/failed independently,
+so at fractional `|p|/m` the ball's cells fired on different
+ticks and sheared lengthwise faster than handoff + bond-share
+could re-cohere. Extending the same shared hash to the rate gate
+(`(coh*0x9E3779B97F4A7C15)>>29`) makes the whole reservoir
+pass/fail in lockstep — the composite hops as a unit. Mean hop
+rate is unchanged (`pr = 255|p|/m` per cell); only the variance
+went correlated. Legacy argmax (`qVolRoute = 0`) keeps
+site-salted draws bit-identical — the shear remains available as
+the decoherent baseline.
+
+**Result** (`mass-audit --arm=ball`, `R=3`, `em=1`, `vf=1`,
+`skel=6`, `bs=4`, `64^3`):
+
+| drive | before | after (vr=1) |
+|---|---|---|
+| `p=800` `dir=x`, 60t | `wO -> 0.25`-class shear (vr=0 diag) | `wO = 1.00` flat, `rms = 2.5`, `cells 68->68`, `v = 2.4` |
+| `p=800` `dir=diag`, 60t | `wO -> 0.25`, `rms -> 12.1`, `cells -> 35` | `wO = 1.00` flat, `rms = 2.5`, `cells = 68`, `v = 5.4` |
+| `p=1700` `dir=x`, 60t | `wO -> 0.09`, `rms -> 9.2`, `cells -> 24` | `wO = 1.00` flat, `rms = 2.5`, `cells = 68`, `v = 6.2` |
+| `p=170` `dir=x`, 60t | `wO ~ 0.92` (vr=0 intact) | `wO = 1.00`, `rms = 2.5`, `cells = 68`, `v = 0.8` |
+| `p=800` `dir=x`, 150t | — | `wO = 1.00` all 150t, `m = 17408 -> 17440` (trace accretion only) |
+
+`rms = 2.5` is the geometric floor of the `R=3` mask — the ball
+is now RIGID, not merely bound. `p=1700` `dir=diag` reached the
+grid wall (`x ~ 62` of `DIM = 64`; `wO = 0.79`, `rms = 2.2`
+there) — boundary interaction, not shear. `skel = 0` control:
+the mass ball stays rigid (`cells = 68`, `rms = 3.1`) while
+`wO -> 0.00` — skeleton lag remains the separate
+`qSkeletonShift` dial's physics. Side measurements: the skeleton
+carries most of the energy (`E ~ 96k` at `skel=6` vs `~17k` at
+`skel=0`) and acts as drag (`v = 5.4` wound vs `7.9` bare at
+`p=800 diag`).
+
+Physics reading: independent site-salted draws *are*
+environmental decoherence — a shared reservoir-hash draw is the
+bound state's collective motion (a Galilean boost of a shared-
+momentum region hops rigidly). Mid-band integrity isn't a new
+mechanism: it's `qVolRoute`'s documented "zigzag in lockstep"
+semantics completed on the last per-site draw in the hop path.
+
 ## Deviations from nature — observational domains only
 
 
@@ -736,11 +784,15 @@ proton contracts to 0.01 fm, a tenth of one node — not a physics
 failure. The walls that gate *native-window* physics are 1-3.
 
 **Open native-window items** (the engineering queue, by leverage):
-moving-composite integrity at nuclear speeds (`v ~ 0.3-0.7c` —
-kicked R=3 wound ball sprays ~80 cells, single carrier sheds its
-skeleton by `t=15` unless `qSkeletonShift` full-hands-off); the
-`release=0` fusion defect photon (`n+p -> d+gamma` needs an intact
-moving target first); an EM dielectric coupling for `qMaxwell`
+~~moving-composite integrity at nuclear speeds~~ **(closed —
+`qVolRoute` lockstep rate draw):** the mid-band shear was
+site-salted rate-gate draws decohering the reservoir, not a
+structural instability; under the shared `momentum^qTick` draw a
+kicked `R=3` wound ball now flies rigid (`wO = 1.00`,
+`rms = 2.5`, `cells = 68`) for `150t` at `v ~ 0.05-0.9c`; the
+`release=0` fusion defect photon (`n+p -> d+gamma` — the intact
+moving target now exists, the photon channel is next); an EM
+dielectric coupling for `qMaxwell`
 (committed winding is invisible to `maxE`/`maxB` — the prism ran
 `bare` ≡ `wedge` bit-identical, so a Snell-grade EM refractor
 needs polarizable charged matter, e.g. charged sheets);

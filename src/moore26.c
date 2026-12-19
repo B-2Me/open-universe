@@ -4210,6 +4210,7 @@ void moore26_tick(void){
                         if(f)grid_next[si].flux[a2]=(int16_t)(f-(f>>5));
                     }
                 int be=-1,dir=1;
+                uint64_t coh=0;
                 if(qVolRoute){
                     /* VOLUMETRIC ROUTING — draw the hop axis weighted
                      * by |p| each tick: the walk samples the momentum
@@ -4242,6 +4243,7 @@ void moore26_tick(void){
                             h^=h>>13;}
                         h^=qTick*0x9E3779B97F4A7C15ULL;
                         h^=h>>13;h*=0xBF58476D1CE4E5B9ULL;h^=h>>27;
+                        coh=h;
                         int64_t pick=(int64_t)(h%(uint64_t)tot);
                         for(int e=0;e<QChannels/2;e++){
                             int32_t a=o->momentum[e];if(a<0)a=-a;
@@ -4321,7 +4323,19 @@ void moore26_tick(void){
                  if(!m0)m0=1;
                  int pr=(int)((int64_t)pm*255/(int64_t)m0);
                  if(pr>255)pr=255;
-                 if((rand_site(si,88)&255)>=pr)continue;}
+                 /* qVolRoute extends its lockstep draw to the RATE gate:
+                  * cells on one momentum reservoir pass/fail together,
+                  * so the whole composite hops as a unit — site-salted
+                  * draws let mid-band (0.15-0.4c) members fire
+                  * independently and shear the skeleton into a
+                  * filament (measured wO->0.1-0.3). Mean rate is
+                  * unchanged (each cell still fires pr/255 of ticks);
+                  * the variance is now correlated, not independent. */
+                 if(qVolRoute){
+                     uint64_t hr=coh*0x9E3779B97F4A7C15ULL;
+                     hr^=hr>>29;
+                     if((hr&255)>=(uint64_t)pr)continue;
+                 }else if((rand_site(si,88)&255)>=pr)continue;}
                 /* BACKPRESSURE — the conduit's own incipient record
                  * throttles the hop: a loaded lane stalls, a clear
                  * lane lets the relay through. The medium's traffic
