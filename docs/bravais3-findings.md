@@ -28,7 +28,7 @@ proper time, gauge backreaction, closed-loop exchange — fits
 inside strictly local integer arithmetic; spacelike Bell
 correlations stay on the explicit `bondTab` floor.
 
-## The certification suite (all 11 PASS, native + WASM bit-identical)
+## The certification suite (all 12 PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -43,6 +43,7 @@ correlations stay on the explicit `bondTab` floor.
 | 9 | Coherent `C^8` record | joint fringe `V > 0.9`, `+1` x-hop `π` inversion, cardinal singlet `E(xx)² + E(xy)² = 1.000`, bystander decoherence kill |
 | 10 / 10b | Unified bridge | walker ring read as exact `psi = −control` sign flip; gauge-invariant `rePow ↔ imPow` quadrature swap (`112.8M ↔ 21.4M`) at bit-identical `|ψ|² = 134.2M` |
 | 11 | Closed-loop `couple_phase` | `W_QUANT = 2^20`: wave→walker→vison→10b probe, `isqrt64` emission + `WHI` clamp refund, 200t coupled gas; `resid_total == 0`, `mints == 0` across all certs (`keMax = 178`, `wave_E = 29957608`, gas `2522023000/2081570728/64`) |
+| 12 | `desc_clean` descriptor sector | `DCREC[NWKMAX][256]` side-table records on walkers: minted singlet `contract = −12` **invariant through 20 hops of non-involution frame transport**, native `S = 2.8284` CHSH (2O setting scan + RY2 `π/4`), density-bath decoherence cliff `−10 → −3` with `ev87 = 1.07e9`, heralded `dc_swap` re-pairs remote wings into the herald's Bell state — `bondTab` silent |
 
 *The Weyl-doubling census (`112 → 16 → 2` nodes across the three stencil
 arms) lives in `script/rellink/dirac-minimal.mjs`, not this suite: Arm 3
@@ -50,6 +51,25 @@ hits the 2-node Nielsen–Ninomiya floor at the cost of a drifting frame;
 bravais3's chosen Arm-2 bipartite cubic stencil lands at 16 isotropic
 Weyl nodes — species count set by stencil geometry, not substep
 scheduling.*
+
+### The descriptor sector (`e279415`, `DESC_MODE` bitfield)
+
+The standalone-certified `src/desc_clean.[ch]` relational record
+(`contractive-descriptor.md`) rides walkers via a 256 B side-table —
+`Walker`/`NodeState` untouched. Records live in each carrier's **local
+frame**; `F>>1` is the 2O conjugation element everywhere the API wants
+a frame (the parity bit is invisible to axial conjugation). Two
+convention catches the standalone cert never reached (its frames were
+all π-rotation involutions): **store is `conj(rec, INV[f])`, not
+`conj(rec, f)`** — the pull map only self-inverts on involutions —
+and **frame advances re-express the record** (`dc_frame_rotate` lift
+by `f_old`, store by `INV[f_new]`) or the world-frame correlation
+tumbles with the carrier. `desc_phase` drives `dc_kick_nbr` from SC
+face-neighbor occupancy (`mass | heat | link_visons`); evicted
+norm² banks to `DCEV87` as pure entropy — never the `resid == 0`
+energy seal. `DESC_MODE & 2` swaps `bondTab`'s contact mint/swap for
+`DSPAIR` + `dc_contract`-based singlets and BSM heralds (float
+`bondTab` remains as the A/B control).
 
 ## Measured constants of the campaign
 

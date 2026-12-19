@@ -4,11 +4,18 @@ title: The Contractive Relational Descriptor — clean-room spec
 
 # The Contractive Relational Descriptor — clean-room spec
 
-**Status: IMPLEMENTED & CERTIFIED** — the specification for the
-descriptor register in the clean-room engine (the `bravais3` fork
-line), now backed by a working reference (`src/desc_clean.[ch]`)
-with a self-asserting verification suite (`src/test_desc_clean.c`)
-covering all three arms of §7 — see the certification record there.
+**Status: IMPLEMENTED & CERTIFIED — and now riding `bravais3`
+walkers** (`e279415`): the specification for the descriptor register
+in the clean-room engine (the `bravais3` fork line), backed by a
+working reference (`src/desc_clean.[ch]`) with a self-asserting
+verification suite (`src/test_desc_clean.c`) covering all three arms
+of §7, plus engine-side cert 12 in `src/test_bravais3.c` — minted
+singlet `contract = −12` invariant under live frame transport,
+native `S = 2.8284` CHSH, density-bath decoherence cliff, heralded
+descriptor swap with `bondTab` as A/B control. Two integration
+conventions the standalone cert's involution-only frames hid —
+INV-store and hop-time record re-expression — are recorded in
+[bravais3 findings](/bravais3-findings#the-descriptor-sector-e279415-desc_mode-bitfield).
 Everything here is written against the audited `moore26`
 implementation (`src/moore26.c` `desc_kick_axis` /
 `desc_contract` / `qDescDecoh`), keeping what proved correct and
