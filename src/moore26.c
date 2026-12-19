@@ -823,6 +823,16 @@ static int qMaxwell=0;   /* 0=off (legacy engine untouched).
  * ev91 = |electric impulse| deposited, ev92 = |v x B impulse|,
  * ev93 = |total impulse| deposited (ka: Fe+Fb can clear 2^push_sh
  * while each component alone cannot — ev91=ev92=0 with ev93>0). */
+static int qDielectric=0;/* 0=off. Else edges touching a charged cell
+ * update Ampere with permittivity eps = 1 + (|q0|+|q1|)>>qDielectric:
+ * E1 = E0 + (curlB - J)/eps — the implicit-division dielectric, the
+ * lagged J_p=chi*dE deposit measured unstable (feedback gain >1).
+ * Bound charge polarizes in place — no carrier hop, no plasma
+ * runaway; the wave SLOWS in the medium (c_eff = c/eps) and
+ * impedance mismatches at faces reflect. divE reads the induced
+ * bound divergence as residual — physically it IS the surface
+ * charge a real dielectric shows; the Gauss ledger can't tell
+ * bound from free. */
 /* forward decls — radiate() (below) uses these before their
  * definitions can sit beside the dials they read. */
 static inline int64_t isqrt64(int64_t v);
@@ -5773,7 +5783,9 @@ void moore26_tick(void){
                     }
                 PROC_NODES_END
                 /* Ampere-Maxwell pass — divE changes ONLY through the
-                 * injected current (Gauss source term). The ohmic
+                 * injected current (Gauss source term) plus, under
+                 * qDielectric, the bound-charge scaling on charged
+                 * edges. The ohmic
                  * sponge damps E on the absorbing rim — never B, so
                  * divB==0 holds bit-exact everywhere incl. the shell;
                  * static lines ground on the rim like elec's shell. */
@@ -5797,6 +5809,16 @@ void moore26_tick(void){
                             ef-=sshift32(
                             (int32_t)(ef>INT32_MAX?INT32_MAX:
                                       ef<INT32_MIN?INT32_MIN:ef),2);
+                        if(qDielectric){
+                            int cq0=grid_current[si].charge,
+                                cq1=grid_current[nbr(x,y,z,
+                                    a==0,a==1,a==2)].charge;
+                            int64_t eps=1+(((cq0<0?-cq0:cq0)
+                                          +(cq1<0?-cq1:cq1))
+                                          >>qDielectric);
+                            ef=maxE0[si][a]
+                              +(ef-maxE0[si][a])/eps;
+                        }
                         maxE[si][a]=(int32_t)
                             (ef>INT32_MAX?INT32_MAX:
                              ef<INT32_MIN?INT32_MIN:ef);
@@ -9406,6 +9428,7 @@ void moore26_fluxv_set(int x,int y,int z,int a,int v){
 }
 /* ---- qMaxwell exports (Campaign 6 staggered E/B lattice) ---- */
 void moore26_maxwell_set(int v){qMaxwell=v;}
+void moore26_dielectric_set(int v){qDielectric=v<0?0:v>24?24:v;}
 int32_t moore26_maxwell_E_get(int x,int y,int z,int a){
     if(!maxE||a<0||a>2)return 0;
     if(x<0||x>=QWidth||y<0||y>=QHeight||z<0||z>=QDepth)return 0;

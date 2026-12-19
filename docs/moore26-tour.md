@@ -461,12 +461,19 @@ with the same million-fold exact energy book as everything else.
   center. The steering-rate sweep (`0x27f / 0x2bf / 0x2ff` →
   `31 / 38 / 39` of 60 clicks converging on `y=16`) confirms a
   smooth focusing curve — the earlier all-lost run was starved
-  paving-toll arrivals, not a steering failure. One
-  honest null: an electromagnetic prism can't run yet — the
-  winding wedge that refracts the scalar wave is invisible to
-  `E`/`B` (bit-identical trajectories with and without it), so
-  `qMaxwell` still needs its own dielectric coupling before a
-  Snell test means anything.
+  paving-toll arrivals, not a steering failure. The
+  electromagnetic prism has since closed: `qDielectric` gives
+  edges touching bound charge a real permittivity
+  (`eps = 1 + (|q0|+|q1|)>>N`, implicit in the Ampère update —
+  the lagged `J_p ∝ dE` deposit diverged, and massed free
+  carriers run away as a collisionless plasma). A dipole-row
+  wedge (`|q| = 64` on odd cells, 26.6° exit face) now deflects
+  the driven `Ez` beam `+5.6` cells at `eps = 2`, `+3` at
+  `eps = 3`, and at `eps = 5` shows *no* refracted beam at all —
+  total internal reflection, the critical angle `arcsin(1/√5) ≈
+  26.5°` landing a hair under the incidence angle
+  (`em-dielectric.mjs --arm=wedge`). Uncharged mass is a
+  bit-identical control — the wave only feels charge.
 
 ## Pre-Campaign-7 — the baseline, pinned down
 
@@ -677,7 +684,7 @@ where nuclear physics should live) and the **macro scale-up**
 
 | Domain | What nature does | What the substrate measured | Verdict |
 |---|---|---|---|
-| **Vacuum & wave optics** | lossless waves at *c*: diffraction, refraction, interference | Living wave vacuum with measured speed, lossless `√2` dielectric, double-slit fringes at predicted spacing, prism refraction at the Snell angle, and a 3D radio link across bare vacuum. Campaign 5 then *coupled* the two carrier layers: steered quanta refract, interfere at 70% visibility single-click-at-a-time, and are measurably influenced by a slit they never pass through. Campaign 6 adds the curl-coupled `E`/`B` sector: a driven dipole radiates the `sin²θ` doughnut with a real polar null under a bit-exact ledger. | substantially narrowed — carriers coupled; curl-coupled EM landed, self-force mapped to its r₀ threshold |
+| **Vacuum & wave optics** | lossless waves at *c*: diffraction, refraction, interference | Living wave vacuum with measured speed, lossless `√2` dielectric, double-slit fringes at predicted spacing, prism refraction at the Snell angle, and a 3D radio link across bare vacuum. Campaign 5 then *coupled* the two carrier layers: steered quanta refract, interfere at 70% visibility single-click-at-a-time, and are measurably influenced by a slit they never pass through. Campaign 6 adds the curl-coupled `E`/`B` sector: a driven dipole radiates the `sin²θ` doughnut with a real polar null under a bit-exact ledger, and bound-charge `qDielectric` edges refract the beam through a wedge — Snell deflection plus total internal reflection at the computed critical angle. | substantially narrowed — carriers coupled; curl-coupled EM landed, self-force mapped to its r₀ threshold, EM dielectric refracts |
 | **Zero-point vacuum (Casimir)** | `T = 0` mode exclusion pressure | The measured cavity force is classical *thermal* mode-counting and matches in 1D/2D/3D — but a `T = 0` vacuum is exactly empty; there is no quantum zero-point floor. | thermal closed; `T=0` ceiling |
 | **Stopping power & scattering** | `dE/dx`, diffractive form factors | Lossless ballistic flight plus a right-side-up Bethe-Bloch stopping law and a clean impact-parameter capture curve; wave-sector knot scattering shows shadow cone + halo lensing; packet-side knot now measured too — real absorption and shadow-edge redistribution, but still **no elastic ring differential** in the discrete channel. | flight + wave-sector closed; packet `dσ/dΩ` still absent |
 | **Spinors, correlations & Bell** | continuous spin states, `S = 2√2` with no signaling | The double-cover merge gate is certified; bare registers cap at the classical bound `S ≤ 2`; the authored descriptor payload reaches `S = 2.8281` with swapping and erasure — correlation is real but carried by a side-channel operator record, not bare entanglement. | split: double-cover & corridor work; bare registers stay classical |

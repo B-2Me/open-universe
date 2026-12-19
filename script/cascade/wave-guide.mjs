@@ -33,6 +33,8 @@ const S2 = STAGE2.has(ARM);
 const EM = +arg('em', 0);               /* Stage 3: Maxwell E/B wave
   * drive (J_add) + vector-S steering weight (qMaxwell 0x40) in place
   * of the scalar fluxV wave + gradient steering */
+const DIEL = +arg('diel', 0);           /* qDielectric shift — prism
+  * wedge paints bound charge on odd cells when set (EM arm) */
 const W = +arg('w', 32), H = +arg('h', S2 ? 32 : 16), D = +arg('d', S2 ? 32 : 16);
 /* Stage-2 mass ladder (Gemini catch): qVacWave is THE wall threshold —
  * every mass >= VWALL cell is a hard Dirichlet mirror + a steering
@@ -297,6 +299,8 @@ if (S2) {
       * curl-coupled E/B wave + steering weight reads vector S=E x B
       * instead of the scalar -Sum(v.df) gradient. qWaveGuide stays
       * live for the p_steer gate — 0x40 swaps only the weight. */
+    if (EM && DIEL) q._moore26_dielectric_set(DIEL); /* bound-charge
+      * permittivity on charged edges — the EM prism's real medium */
     q._moore26_wave_guide_set(wg);
     endWalls();                         /* x mirrors bound the wave;
       * y/z stay periodic (torus) for diagonal trajectories */
@@ -500,7 +504,7 @@ if (S2) {
 
   /* ----- prism: guided beam through the n=sqrt2 winding wedge ------ */
   if (ARM === 'prism') {
-    const X0 = +arg('x0', 14), WW = +arg('ww', 64);
+    const X0 = +arg('x0', 14), WW = +arg('ww', 64), CQ = +arg('cq', 64);
     const src = plane(XSRC2, yc - 6, yc + 6, 0, D);   /* collimated band */
     /* launch INSIDE the beam at (lx,yc,z0): the +x wave carries the
      * packet into the wedge (bare centroid ~yc vs +y Snell wedge) */
@@ -510,8 +514,17 @@ if (S2) {
         if (withWedge) for (let x = X0; x < X0 + 12; x++) for (let y = 0; y < H; y++) for (let z = 0; z < D; z++) {
           /* cap x <= XSCR2-2: the wedge's high-y tail must not paint
            * committed winding ONTO the detector wall (phantom clicks) */
-          if (!even(x, y, z) || x > XSCR2 - 2 || !(x < X0 + Math.max(0, (y - 8) / 2))) continue;
-          for (let c = 6; c < 18; c++) q._moore26_winding_set(x, y, z, c, WW);
+          if (x > XSCR2 - 2 || !(x < X0 + Math.max(0, (y - 8) / 2))) continue;
+          if (DIEL) {
+            /* EM dielectric wedge: bound charge on ODD cells (the
+             * dual of the winding paint). No mass — carriers never
+             * hop, permittivity is the whole coupling. eps =
+             * 1 + 64>>DIEL per edge; alternating rows keep the sheet
+             * neutral (dipole, no net static field). */
+            if (!even(x, y, z))
+              q._moore26_charge_set(x, y, z, ((x + z) & 2 ? 1 : -1) * CQ);
+          } else if (even(x, y, z))
+            for (let c = 6; c < 18; c++) q._moore26_winding_set(x, y, z, c, WW);
         }
         detWall(XSCR2);
       };
