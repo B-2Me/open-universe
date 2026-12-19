@@ -650,8 +650,7 @@ experiment program exists to find out which.
   and a measured log-linear power envelope exist — but no
   Planck-shaped law yet); the moderate-coupling self-force band
   (`push_sh ≤ 8`) still runs away — only the `r₀` threshold is
-  closed, not a bounded moving charge — and there is no EM
-  dielectric dressing; temperature is a register,
+  closed, not a bounded moving charge; temperature is a register,
   not a Boltzmann average — there is no microscopic statistics,
   so no `S = k ln Ω` entropy, and the second law is enforced
   structurally rather than emergent statistically; degeneracy

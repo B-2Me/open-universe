@@ -1698,8 +1698,13 @@ static inline int32_t mx_curlBt(int x,int y,int z,int a){
 /* edge permittivity under qDielectric — exactly 1 on dielectric-free
  * edges, so every booking degenerates to the vacuum invariant. ONE
  * static expression shared by Ampere, the dH ledger, H_get, and the
- * J/mint string bookings — a charge that HOPS through a medium seals
- * too, not just one that stands still. */
+ * J/mint string bookings — the field-side bookkeeping seals even
+ * when a charge HOPS through a medium. One live-eps caveat: mx_eps
+ * reads grid_current, so a carrier hopping while maxE!=0 changes
+ * eps on the vacated/newly occupied edges at the buffer swap
+ * WITHOUT booking the Delta(2*eps*E^2) term — the live-epsilon(x,t)
+ * transition work is an unsealed channel (bound charge never hops,
+ * so every dielectric test is unaffected). */
 static inline int64_t mx_eps(int x,int y,int z,int a){
     if(!qDielectric)return 1;
     int si=((z&QMaskZ)*QHeight+(y&QMaskY))*QWidth+(x&QMaskX);
