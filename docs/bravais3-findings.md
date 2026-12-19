@@ -28,7 +28,7 @@ proper time, gauge backreaction, closed-loop exchange — fits
 inside strictly local integer arithmetic; spacelike Bell
 correlations stay on the explicit `bondTab` floor.
 
-## The certification suite (all 12 PASS, native + WASM bit-identical)
+## The certification suite (all 13 PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -44,6 +44,7 @@ correlations stay on the explicit `bondTab` floor.
 | 10 / 10b | Unified bridge | walker ring read as exact `psi = −control` sign flip; gauge-invariant `rePow ↔ imPow` quadrature swap (`112.8M ↔ 21.4M`) at bit-identical `|ψ|² = 134.2M` |
 | 11 | Closed-loop `couple_phase` | `W_QUANT = 2^20`: wave→walker→vison→10b probe, `isqrt64` emission + `WHI` clamp refund, 200t coupled gas; `resid_total == 0`, `mints == 0` across all certs (`keMax = 178`, `wave_E = 29957608`, gas `2522023000/2081570728/64`) |
 | 12 | `desc_clean` descriptor sector | `DCREC[NWKMAX][256]` side-table records on walkers: minted singlet `contract = −12` **invariant through 20 hops of non-involution frame transport**, native `S = 2.8284` CHSH (2O setting scan + RY2 `π/4`), density-bath decoherence cliff `−10 → −3` with `ev87 = 1.07e9`, heralded `dc_swap` re-pairs remote wings into the herald's Bell state — `bondTab` silent |
+| 13 | Descriptor measurements | collapse law native: `S_rev = √2(2 − fF)` to `resid ≤ 0.021` (eraser arm, `fF = evF/(2/3‖q0‖²)`), stable-facts cliff `S_rev = 1.79` at `N = 16`; relativistic decoherence: contract-vs-kick-count **velocity-invariant** (`max |Δc| = 2` across parked / `v ≈ 0.51` / `v = 1` wings) — per-interaction decoherence, no `1/γ` clock |
 
 *The Weyl-doubling census (`112 → 16 → 2` nodes across the three stencil
 arms) lives in `script/rellink/dirac-minimal.mjs`, not this suite: Arm 3
