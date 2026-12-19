@@ -796,9 +796,24 @@ remnant of expansion.
    `q ≤ 8` stable at `push_sh = 10`, `q = 16` stable at
    `push_sh = 12`. Electromagnetism's dynamical side is closed
    in the weak-coupling band.
-4. **Bound-state retention under the contact force.** The verified
-   spin force de-bonds its own dimer by ~tick 16–24 — the force
-   works, the glue doesn't last.
+4. ~~Bound-state retention under the contact force~~ **(closed —
+   AFM frame order).** The de-bond mapped cleanly at composite
+   scale (`composite-dimer.mjs`): an uncommitted lump interior
+   has *zero* bonds (kinematic cohesion only — any member given
+   differential momentum leaves), and a committed *uniform-frame*
+   composite detonates on `dot=+4` repulsion across every
+   interior pair. The glue is the same hyperfine force, applied
+   to an antiferromagnetic sheet order — `oddFrame` painted as
+   the `((x+y+z−1)/2)&1` checkerboard makes *every* interior
+   pair `dot=−4` attractive. With `qBondShare` spreading impulse
+   through the conduit graph and `qParCore` as the repulsive
+   core: two `144c` slabs merge into one `288c` body holding
+   `~273` bonds flat through `150t` (formation defect exported,
+   `exp0 → 800`), two `R=3` balls lock as a molecule at `sep=8`
+   (`117` internal bonds each, `100t` bit-stable), and a lone
+   AFM slab is self-bound (`132` bonds, `150t` exact). Honest
+   boundary: `parCore` jams translation — the bound state is
+   static; a flying molecule still needs a non-refusing core.
 5. **Emerging the correlation record.** `desc[]` still lives in a
    vertex-side register rather than growing out of bare winding —
    the difference between an authored payload and a native qubit.
