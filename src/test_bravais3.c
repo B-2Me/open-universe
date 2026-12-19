@@ -103,6 +103,7 @@ double bravais3_desc_ev87(void);
 int  bravais3_desc_last_bsm(void);
 int  bravais3_desc_bsm(int);
 double bravais3_desc_kick(int,int,int,int);
+int  bravais3_desc_kicks(int);
 void bravais3_gauge_mu(int);
 void bravais3_couple_mode(int,int);
 void bravais3_couple_atten(int);
@@ -1306,6 +1307,113 @@ int main(int argc,char**argv){
         "12d: remote wings hold a Bell state (|E|=1 all axes)");
     chk(bravais3_bond_get(0,0)<=0,
         "12d: bondTab untouched (descriptor path only)");
+  }
+
+  /* ================= Cert 13: descriptor measurements ============
+   * 13a: the certified collapse law natively — eraser arm,
+   *   N forward kicks then exact-Udag return leg (reversed tags,
+   *   ang'=256-ang): S_rev tracks the parameter-free projection
+   *   Sproj = sqrt2(2 - fF) with fF = evF/(2/3 norm2) (mode 1).
+   * 13b: relativistic decoherence — parked vs moving wings through
+   *   the same density bath: decoherence per BATH INTERACTION is
+   *   kinematics-invariant (the descriptor carries no internal
+   *   clock — no 1/gamma suppression per tick inside the bath). */
+  printf("\n-- Cert 13: descriptor measurements --\n");
+  {
+    /* find the 2O setting optimum once on a fresh RY2'd pair —
+     * the certified find_settings recipe (world-frame settings are
+     * carrier-frame invariant). */
+    int gA1=0,gB1=0;
+    {
+      bravais3_init(D,D,D,7);
+      bravais3_desc_mode(1);
+      int a=bravais3_seed_walker(4,5,5,0),b=bravais3_seed_walker(12,5,5,8);
+      bravais3_wset(a,6,12);bravais3_wset(b,6,12);
+      bravais3_desc_mint(a,b);
+      bravais3_desc_ry2(b,32);
+      int best=-1;
+      for(int ga=0;ga<48;ga++)for(int gb=0;gb<48;gb++){
+        int s=abs(bravais3_desc_eab(a,b,0,0)+bravais3_desc_eab(a,b,0,gb)
+                 +bravais3_desc_eab(a,b,ga,0)-bravais3_desc_eab(a,b,ga,gb));
+        if(s>best){best=s;gA1=ga;gB1=gb;}}
+      printf("  13a: settings gA={0,%d} gB={0,%d} S0=%.4f\n",
+             gA1,gB1,best/16384.0);
+    }
+
+    /* 13a: eraser sweep, mode=1 ang=16 — the certified stable-facts
+     * window (S_rev < 2 at N ~ 12..15). */
+    double worst=0;int cliff=-1;
+    static const int NS[5]={2,4,8,12,16};
+    for(int li=0;li<5;li++){
+      int N=NS[li];
+      bravais3_init(D,D,D,7);
+      bravais3_desc_mode(1);
+      int a=bravais3_seed_walker(4,5,5,0),b=bravais3_seed_walker(12,5,5,8);
+      bravais3_wset(a,6,12);bravais3_wset(b,6,12);
+      bravais3_desc_mint(a,b);
+      double n0=bravais3_desc_norm2(a);
+      uint64_t evF=0,evR=0;
+      for(int i=0;i<N;i++)evF+=(uint64_t)bravais3_desc_kick(a,30000+i,1,16);
+      for(int i=N-1;i>=0;i--)evR+=(uint64_t)bravais3_desc_kick(a,30000+i,1,240);
+      bravais3_desc_ry2(b,32);
+      int32_t s14=bravais3_desc_eab(a,b,0,0)+bravais3_desc_eab(a,b,0,gB1)
+                 +bravais3_desc_eab(a,b,gA1,0)-bravais3_desc_eab(a,b,gA1,gB1);
+      double S=fabs((double)s14)/16384.0;
+      double fF=(double)evF/(2.0/3.0*n0);
+      double sproj=sqrt(2.0)*(2.0-fF);
+      double resid=S-sproj;if(resid<0)resid=-resid;
+      if(resid>worst)worst=resid;
+      if(cliff<0&&S<2.0)cliff=N;
+      printf("  13a: N=%2d  S_rev=%.4f  Sproj=%.4f  fF=%.4f  resid=%.4f\n",
+             N,S,sproj,fF,resid);
+    }
+    chk(worst<=0.05,"13a: S_rev tracks the parameter-free collapse law");
+    chk(cliff>=0,"13a: stable-facts cliff (S_rev<2) reached");
+
+    /* 13b: moving vs parked worldlines — bath wall x in [8,20] on a
+     * 32x16x16 lattice; mode2 isotropic bath. Partners held outside
+     * the bath (x=26) so only the bath-side wing decoheres. */
+    bravais3_init(32,16,16,7);
+    bravais3_desc_mode(1);
+    bravais3_desc_decoh((2<<8)|16);
+    bravais3_heat_range(8,20,64);
+    int pA=bravais3_seed_walker(14,8,8,0), pB=bravais3_seed_walker(26,8,8,0);
+    int sM=bravais3_seed_walker(2,8,4,0),  sB=bravais3_seed_walker(26,8,4,0);
+    int fM=bravais3_seed_walker(2,8,12,0), fB=bravais3_seed_walker(26,8,12,0);
+    int ws[6]={pA,pB,sM,sB,fM,fB};
+    for(int i=0;i<6;i++)bravais3_wset(ws[i],6,12);
+    bravais3_wset(sM,5,0);bravais3_wset(sM,8,16);  /* v~0.51 */
+    bravais3_wset(fM,5,0);bravais3_wset(fM,8,64);  /* v=1.0  */
+    chk(bravais3_desc_mint(pA,pB)==0&&bravais3_desc_mint(sM,sB)==0
+        &&bravais3_desc_mint(fM,fB)==0,"13b: three descriptor pairs minted");
+    int cP[64],kP[64],cS[64],kS[64],cF[64],kF[64];
+    for(int t=0;t<48;t++){
+      bravais3_tick();
+      cP[t]=bravais3_desc_contract(pA,pB);kP[t]=bravais3_desc_kicks(pA);
+      cS[t]=bravais3_desc_contract(sM,sB);kS[t]=bravais3_desc_kicks(sM);
+      cF[t]=bravais3_desc_contract(fM,fB);kF[t]=bravais3_desc_kicks(fM);
+      if(t%8==7)
+        printf("  13b: t=%2d parked c=%3d k=%3d | slow c=%3d k=%3d x=%d"
+               " | fast c=%3d k=%3d x=%d\n",
+               t+1,cP[t],kP[t],cS[t],kS[t],bravais3_walker_get(sM,0),
+               cF[t],kF[t],bravais3_walker_get(fM,0));
+    }
+    /* per-encounter invariance: contract at MATCHED kick budgets —
+     * for each kick level the mover traversed, the parked wing's
+     * contract at the same level must agree (the bath counts
+     * interactions, not lab or proper time). */
+    double mr=0;
+    for(int K=12;K<=kS[47]&&K<=kP[47];K+=12){
+      int tp=-1,ts=-1;
+      for(int t=0;t<48;t++){if(kP[t]>=K&&tp<0)tp=t;if(kS[t]>=K&&ts<0)ts=t;}
+      if(tp<0||ts<0)break;
+      double d=fabs(cS[ts]-cP[tp]);if(d>mr)mr=d;}
+    printf("  13b: max |cS-cP| at matched kick budgets = %.0f "
+           "(kicks: parked %d, slow %d, fast %d)\n",
+           mr,kP[47],kS[47],kF[47]);
+    chk(mr<=4.0,"13b: contract vs kick-count is velocity-invariant");
+    chk(kS[47]>0&&kF[47]>0,
+        "13b: movers sampled the bath (kicks registered)");
   }
 
   printf("\n%s (%d failures)\n",FAILS?"CERTS FAILED":"ALL CERTS PASS",FAILS);

@@ -264,6 +264,7 @@ static int EXCH_MODE=0,SWAP_MODE=0;
 static int DESC_MODE=0;
 static uint8_t (*DCREC)[DC_BYTES];
 static int16_t *DSPAIR;
+static int *DCKICKS;
 static void dc_mint_singlet(int wiA,int wiB);
 static int dc_swap(int wiB,int wiC);
 #define PE 1
@@ -880,6 +881,7 @@ static void desc_phase(void){
       if(!occ)continue;
       DCEV87+=dc_kick_nbr(DCREC[wi],(uint32_t)ni,mode,ang,
                           w->F>>1,DC_WMAX);
+      DCKICKS[wi]++;
     }
   }
 }
@@ -1200,9 +1202,10 @@ void bravais3_init(int nx,int ny,int nz,uint32_t seed){
   grid=calloc(NSITES,sizeof(NodeState));
   PSI2=calloc(NSITES*8,sizeof(int16_t));
   NWKMAX=NSITES/4+64;WK=calloc(NWKMAX,sizeof(Walker));
-  free(DCREC);free(DSPAIR);
+  free(DCREC);free(DSPAIR);free(DCKICKS);
   DCREC=calloc(NWKMAX,DC_BYTES);
   DSPAIR=malloc(NWKMAX*sizeof(int16_t));
+  DCKICKS=calloc(NWKMAX,sizeof(int));
   for(int i=0;i<NWKMAX;i++)DSPAIR[i]=-1;
   DCEV87=0;DCBIRTH=0;DESC_MODE=0;DESC_DECOH=0;
   DBLAST=-1;for(int i=0;i<4;i++)DBN[i]=0;
@@ -1338,6 +1341,10 @@ double bravais3_desc_kick(int wi,int ni,int mode,int ang){
   uint64_t ev=dc_kick_nbr(DCREC[wi],(uint32_t)ni,mode,ang,
                           WK[wi].F>>1,DC_WMAX);
   DCEV87+=ev;return (double)ev;}
+/* cumulative bath-kick count on wi's record — the interaction
+ * budget the relativistic-decoherence arm measures against. */
+int bravais3_desc_kicks(int wi){
+  return (wi>=0&&wi<NWK&&DCKICKS)?DCKICKS[wi]:-1;}
 
 const double*bravais3_EL(int i){return EL[i];}
 uint8_t bravais3_bmul(int a,int b){return BVCAY[a][b];}
