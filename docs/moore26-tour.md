@@ -467,13 +467,19 @@ with the same million-fold exact energy book as everything else.
   (`eps = 1 + (|q0|+|q1|)>>N`, implicit in the Ampère update —
   the lagged `J_p ∝ dE` deposit diverged, and massed free
   carriers run away as a collisionless plasma). A dipole-row
-  wedge (`|q| = 64` on odd cells, 26.6° exit face) now deflects
-  the driven `Ez` beam `+5.6` cells at `eps = 2`, `+3` at
-  `eps = 3`, and at `eps = 5` shows *no* refracted beam at all —
-  total internal reflection, the critical angle `arcsin(1/√5) ≈
-  26.5°` landing a hair under the incidence angle
-  (`em-dielectric.mjs --arm=wedge`). Uncharged mass is a
-  bit-identical control — the wave only feels charge.
+  wedge (`|q| = 64` on odd cells, `arctan(1/2) = 26.565°` exit
+  face) now deflects the driven `Ez` beam `+5.6` cells at
+  `eps = 2` and `+10` at `eps = 3` (Snell predicts `+4.5` and
+  `+9.0` — the `H = 32` run's `+3` was torus wraparound,
+  resolved at `H = 64`), and at `eps = 5` shows *no* refracted
+  beam at all — total internal reflection, `sin(θ_t) = 1.000`
+  dead-on the face angle (`em-dielectric.mjs --arm=wedge`).
+  Uncharged mass is a bit-identical control — the wave only
+  feels charge. The books close too: the conserved invariant
+  `H_diel = Σ(2εE² + 2B² − B·curlE)` is booked through one
+  shared `mx_eps` expression (Ampère, dH ledger, `H_get`, and
+  the J/mint strings), and an undriven pulse ringing 200 ticks
+  through the charged slab holds `resid == 0` bit-exact.
 
 ## Pre-Campaign-7 — the baseline, pinned down
 
@@ -820,7 +826,9 @@ remnant of expansion.
    (`117` internal bonds each, `100t` bit-stable), and a lone
    AFM slab is self-bound (`132` bonds, `150t` exact). The
    molecule also *flies* now: `qParCore=2` (vacancy-aware core
-   + contact bonds + a chirality-domain drumbeat keyed on the
+   + contact bonds carrying a symmetric `(Δp)>>bs` transfer —
+   the one-pass pair loop had made a naive share a one-way
+   conveyor — + a chirality-domain drumbeat keyed on the
    body's dominant heading, all behind the mode value, default
    unchanged) lets two `R=3` odd-sublattice balls merge into
    one `123c` body translating `~0.5` cells/tick intact for

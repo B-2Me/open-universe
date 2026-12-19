@@ -809,7 +809,14 @@ bound state still conserving (`resid = 0` over `60t`):
    pair interacts as a CONTACT bond (the parity record both
    members carry is the shared history), and `qBondShare`
    equilibrates across the same contact pairs — the bond
-   graph rides the members.
+   graph rides the members. The share is a symmetric
+   difference transfer `sshift64(p_si - p_ni2, bs)`: the pair
+   loop visits each (si,ni2) once (`ni2<=si` skips reverse),
+   so the first-pass `p_si>>bs` form was a one-way conveyor
+   draining the trailing half into the lead — that pump is
+   what shredded the dimer at `bs=2`, not "violent mixing".
+   Committed-conduit pairs (`mn>=qCommitMin`) are excluded —
+   the JUNCTION share already runs both directions there.
 3. **The lockstep draw decorrelates**: `coh` hashed the full
    momentum vector, so internal force deposits desynced
    members' picks -> decorrelated fire -> shear. Mode 2 keys
@@ -967,19 +974,27 @@ lagged `J_p = chi*dE` deposit ran away (feedback gain > 1 at
 `E1 = E0 + (curlB - J)/eps` with
 `eps = 1 + (|q0|+|q1|)>>qDielectric`. `em-dielectric.mjs`
 `--arm=wedge` (band `J_z` drive, dipole-row wedge `|q|=64` on
-odd cells, sloped exit face at 26.6deg): the transmitted beam
-centroid deflects `+5.6` cells at `eps=2` (`diel=6`) and `+3` at
-`eps=3` (`diel=5`), while `eps=5` (`diel=4`) shows NO refracted
-beam — total internal reflection, the critical angle
-`arcsin(1/sqrt(5)) = 26.5deg` landing a hair under the wedge's
-26.6deg incidence. The free-carrier alternative (`push_sh > 0`
-with massed charge) is a collisionless-plasma runaway —
-bound charge is the only stable dielectric. Caveats: the
-polarization energy `(eps-1)*E^2/2` has no ledger register
-(driven resid drifts ~2.7e9 above bare over 60t — stored medium
-excitation, not a closable leak), and `divE` reads the induced
-bound surface charge as residual — physically correct, metric
-indistinguishable;
+odd cells, sloped exit face at `arctan(1/2) = 26.565deg`): the
+transmitted beam centroid deflects `+5.6` cells at `eps=2`
+(`diel=6`, Snell predicts `+4.5` over the ~20-cell run) and the
+`eps=3` arm (`diel=5`) reads `+3` at `H=32` — a torus-wrap
+artifact: at `H=64` the same arm resolves `Delta-y ~= +10`
+(Snell predicts `+9.0`). `eps=5` (`diel=4`) shows NO refracted
+beam — total internal reflection, `sin(theta_t) = sqrt(5/5) =
+1.000`, the critical angle dead-on the 26.565deg face. The
+free-carrier alternative (`push_sh > 0` with massed charge) is
+a collisionless-plasma runaway — bound charge is the only
+stable dielectric. Ledger: **sealed bit-exact** — the conserved
+invariant of the implicit-eps scheme is
+`H_diel = Sum(2*eps*E^2 + 2*B^2 - B.curlE)`, booked through ONE
+shared `mx_eps(x,y,z,a)` expression in the Ampere pass, the dH
+ledger pass, `maxwell_H_get`, and the J/mint string bookings —
+undriven pulse ringing 200t through the charged slab holds
+`resid == 0` (the earlier ~2.7e9 drift report was partly a
+probe artifact — the invariant omits the heat register — and
+the residual eps-discrepancy is now closed). `divE` reads the
+induced bound surface charge as residual — physically correct,
+metric indistinguishable;
 ~~composite-scale bound-state retention under `qSpinCouple`~~
 **(closed — AFM frame order + `qBondShare` + `qParCore`):**
 uniform-frame composites self-repel on every interior pair;

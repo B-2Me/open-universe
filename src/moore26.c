@@ -828,7 +828,7 @@ static int qDielectric=0;/* 0=off. Else edges touching a charged cell
  * E1 = E0 + (curlB - J)/eps — the implicit-division dielectric, the
  * lagged J_p=chi*dE deposit measured unstable (feedback gain >1).
  * Bound charge polarizes in place — no carrier hop, no plasma
- * runaway; the wave SLOWS in the medium (c_eff = c/eps) and
+ * runaway; the wave SLOWS in the medium (c_eff = c/sqrt(eps)) and
  * impedance mismatches at faces reflect. divE reads the induced
  * bound divergence as residual — physically it IS the surface
  * charge a real dielectric shows; the Gauss ledger can't tell
@@ -1695,6 +1695,18 @@ static inline int32_t mx_curlBt(int x,int y,int z,int a){
          -(sshift32(mxAt(maxB,x,y,z,0),1)
           -sshift32(mxAt(maxB,x,y-1,z,0),1));
 }
+/* edge permittivity under qDielectric — exactly 1 on dielectric-free
+ * edges, so every booking degenerates to the vacuum invariant. ONE
+ * static expression shared by Ampere, the dH ledger, H_get, and the
+ * J/mint string bookings — a charge that HOPS through a medium seals
+ * too, not just one that stands still. */
+static inline int64_t mx_eps(int x,int y,int z,int a){
+    if(!qDielectric)return 1;
+    int si=((z&QMaskZ)*QHeight+(y&QMaskY))*QWidth+(x&QMaskX);
+    int cq0=grid_current[si].charge,
+        cq1=grid_current[nbr(x,y,z,a==0,a==1,a==2)].charge;
+    return 1+(((cq0<0?-cq0:cq0)+(cq1<0?-cq1:cq1))>>qDielectric);
+}
 /* vertex-centered field averages — symmetric, so a static lone
  * charge reads zero self-field. */
 static inline void mx_cell_eb(int x,int y,int z,
@@ -1726,7 +1738,7 @@ static void add_edge_J(int x,int y,int z,int ax,int sgn,int32_t dj){
     if(sgn<0){x-=(ax==0);y-=(ax==1);z-=(ax==2);dj=-dj;}
     int si=((z&QMaskZ)*QHeight+(y&QMaskY))*QWidth+(x&QMaskX);
     int64_t e0=maxE[si][ax],e1=e0-dj;
-    book_wave_dh(si,(e1-e0)*(2*(e1+e0)
+    book_wave_dh(si,(e1-e0)*(mx_eps(x,y,z,ax)*2*(e1+e0)
                    -(int64_t)mx_curlB(maxB,x,y,z,ax)));
     #pragma omp atomic
     maxE[si][ax]-=dj;
@@ -1795,7 +1807,7 @@ static inline void mx_mint_do(int x,int y,int z,int32_t dq){
         int esi=si0+xi;
         int64_t e0=maxE[esi][0],e1=e0+dp;
         int64_t cb=mx_curlB(maxB,xi,y,z,0);
-        book_wave_dh(esi,(e1-e0)*(2*(e1+e0)-cb));
+        book_wave_dh(esi,(e1-e0)*(mx_eps(xi,y,z,0)*2*(e1+e0)-cb));
         #pragma omp atomic
         maxE[esi][0]+=dp;
         mark_chunk(xi,y,z);
@@ -1804,7 +1816,7 @@ static inline void mx_mint_do(int x,int y,int z,int32_t dq){
         int esi=si0+xi;
         int64_t e0=maxE[esi][0],e1=e0-dm;
         int64_t cb=mx_curlB(maxB,xi,y,z,0);
-        book_wave_dh(esi,(e1-e0)*(2*(e1+e0)-cb));
+        book_wave_dh(esi,(e1-e0)*(mx_eps(xi,y,z,0)*2*(e1+e0)-cb));
         #pragma omp atomic
         maxE[esi][0]-=dm;
         mark_chunk(xi,y,z);
@@ -3224,11 +3236,22 @@ void moore26_tick(void){
                      * the co-moving contact graph (one conduit's worth
                      * of history per tick, same currency as the conduit
                      * share), so the lockstep draw re-coheres instead of
-                     * members spraying on decorrelated picks. */
-                    if(qBondShare&&qParCore==2&&o->bondPar&&nb->bondPar
+                     * members spraying on decorrelated picks.
+                     * Difference transfer — the pair loop visits each
+                     * (si,ni2) once (ni2<=si skips the reverse), so a
+                     * one-way o->momentum>>bs deposit was a directional
+                     * conveyor draining the trailing half into the
+                     * lead. mn<qCommitMin: pairs through a committed
+                     * conduit already share both ways via the JUNCTION
+                     * block — no double currency. Pre-tick reads like
+                     * the conduit share (1 bond/tick, no cascade). */
+                    if(qBondShare&&qParCore==2&&mn<(uint32_t)qCommitMin
+                       &&o->bondPar&&nb->bondPar
                        &&(o->bondPar>0)==(nb->bondPar>0))
                     for(int m=0;m<QChannels/2;m++){
-                        int32_t share=o->momentum[m]>>qBondShare;
+                        int32_t share=(int32_t)sshift64(
+                            (int64_t)o->momentum[m]-nb->momentum[m],
+                            qBondShare);
                         if(share){
                             grid_next[ni2].momentum[m]+=share;
                             grid_next[si].momentum[m]-=share;}
@@ -5810,12 +5833,7 @@ void moore26_tick(void){
                             (int32_t)(ef>INT32_MAX?INT32_MAX:
                                       ef<INT32_MIN?INT32_MIN:ef),2);
                         if(qDielectric){
-                            int cq0=grid_current[si].charge,
-                                cq1=grid_current[nbr(x,y,z,
-                                    a==0,a==1,a==2)].charge;
-                            int64_t eps=1+(((cq0<0?-cq0:cq0)
-                                          +(cq1<0?-cq1:cq1))
-                                          >>qDielectric);
+                            int64_t eps=mx_eps(x,y,z,a);
                             ef=maxE0[si][a]
                               +(ef-maxE0[si][a])/eps;
                         }
@@ -5836,7 +5854,14 @@ void moore26_tick(void){
                                 B0=maxB0[si][a],B1=maxB[si][a],
                                 dE=E1-E0;
                         int64_t Et=sshift32(maxE0[si][a],1);
-                        dH+=2*dE*(E1+E0)
+                        /* dielectric edge: the conserved invariant is
+                         * H_diel = Sum(2*eps*E^2 + 2*B^2 - B.curlE)
+                         * — eps on the E^2 term cancels the 1/eps
+                         * Ampere factor identically against the
+                         * Faraday cross-terms. Truncation in /eps is
+                         * purely dissipative -> waveRem -> heat. */
+                        int64_t eps_=mx_eps(x,y,z,a);
+                        dH+=eps_*2*dE*(E1+E0)
                            -2*Et*((int64_t)mx_curlB(maxB,x,y,z,a)
                                  +(int64_t)mx_curlB(maxB0,x,y,z,a))
                            +(int64_t)mx_curlEt(x,y,z,a)
@@ -9481,10 +9506,12 @@ int64_t moore26_maxwell_H_get(void){
     for(int z=0;z<QDepth;z++)for(int y=0;y<QHeight;y++)
     for(int x=0;x<QWidth;x++){
         int si=(z*QHeight+y)*QWidth+x;
-        for(int a=0;a<3;a++)
-            h+=2*(int64_t)maxE[si][a]*maxE[si][a]
+        for(int a=0;a<3;a++){
+            int64_t eps_=mx_eps(x,y,z,a);
+            h+=eps_*2*(int64_t)maxE[si][a]*maxE[si][a]
               +2*(int64_t)maxB[si][a]*maxB[si][a]
               -(int64_t)maxB[si][a]*mx_curlE(maxE,x,y,z,a);
+        }
     }
     return h;
 }

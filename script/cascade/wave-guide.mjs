@@ -299,8 +299,8 @@ if (S2) {
       * curl-coupled E/B wave + steering weight reads vector S=E x B
       * instead of the scalar -Sum(v.df) gradient. qWaveGuide stays
       * live for the p_steer gate — 0x40 swaps only the weight. */
-    if (EM && DIEL) q._moore26_dielectric_set(DIEL); /* bound-charge
-      * permittivity on charged edges — the EM prism's real medium */
+    q._moore26_dielectric_set(DIEL);           /* bound-charge eps on
+      * charged edges — unconditional (0 = off), inert unless EM */
     q._moore26_wave_guide_set(wg);
     endWalls();                         /* x mirrors bound the wave;
       * y/z stay periodic (torus) for diagonal trajectories */

@@ -42,7 +42,8 @@ q._moore26_openbox_set(1);
 q._moore26_vac_flight_set(+arg('vf', 1));
 q._moore26_momentum_set(QMOM);
 q._moore26_maxwell_set(0x10 | (PUSH & 15));   /* Yee + Lorentz push */
-if (DIEL) q._moore26_dielectric_set(DIEL);    /* bound-charge J_p */
+q._moore26_dielectric_set(DIEL);              /* bound-charge eps —
+  * unconditional: 0 is the off state, no q* persistence trap */
 
 /* slab: y,z in [10,22); mass on every cell in-slab (oddonly-style is
  * unnecessary — carrier motion is what feeds J back); charge on odd

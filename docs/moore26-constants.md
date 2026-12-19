@@ -871,10 +871,10 @@ swarm economics is a separate, MORE dissipative nu regime.
 | `qDielectric` law | charged edges update Ampère as `E1 = E0 + (curlB − J)/eps`, `eps = 1 + (|q0|+|q1|)>>N` — implicit-division form; the lagged `J_p = chi·dE` deposit diverged at `chi >= 1` (`H → −7e17`) | `qMaxwell=0x10`, `push=0` | moore26.c Ampère pass |
 | uncharged-mass control | `mass=240` slab ≡ `bare` **bit-identical** — mass is EM-invisible; only `charge` couples | `--arm=uncharged` | em-dielectric --arm=uncharged |
 | free-carrier plasma runaway | `push=5 qmom=255` massed `q=64` slab: `Ez → 2297`, `H → 9.5e11` (Lorentz→hop→`J=k·MQ_SCALE` feedback) — bound charge is the only stable dielectric | `--arm=slab` push>0 | em-dielectric --arm=slab |
-| in-slab field concentration | `eps=2`: `Ez` inside slab `11.7` vs bare `5.4` (2.2×), `By` collapses `0.2` vs `1.6` — impedance drop + slowed `c/eps` buildup | `--arm=slab --xdn=32` | same |
-| EM refraction (prism broken) | transmitted `|Ez|` y-centroid `+5.6` cells at `eps=2` (`diel=6`), `+3` at `eps=3` (`diel=5`) vs bare `yc≈15.4` — sloped exit face 26.6° | `--arm=wedge`, band `J_z` drive `amp=2000`, dipole-row wedge `\|q\|=64` odd cells | em-dielectric --arm=wedge |
-| total internal reflection | `eps=5` (`diel=4`): NO refracted beam — critical angle `arcsin(1/√5) = 26.5°` vs 26.6° incidence — TIR cutoff where Snell puts it | same | same |
-| dielectric ledger caveat | polarization energy `(eps−1)·E²/2` has no register — driven resid drifts ~2.7e9 above bare over 60t (stored medium excitation, not a closable leak); `divE` reads bound surface charge as residual | driven `--arm=wedge` 60t | resid probe |
+| in-slab field concentration | `eps=2`: `Ez` inside slab `11.7` vs bare `5.4` (2.2×), `By` collapses `0.2` vs `1.6` — impedance drop + slowed `c/√eps` buildup | `--arm=slab --xdn=32` | same |
+| EM refraction (prism broken) | transmitted `|Ez|` y-centroid `+5.6` cells at `eps=2` (`diel=6`; Snell `+4.5`), `+10` at `eps=3` (`diel=5`, `H=64`; Snell `+9.0` — the `H=32` `+3` read was torus wrap) vs bare `yc≈15.4` — exit face `arctan(1/2)=26.565°` | `--arm=wedge`, band `J_z` drive `amp=2000`, dipole-row wedge `\|q\|=64` odd cells | em-dielectric --arm=wedge |
+| total internal reflection | `eps=5` (`diel=4`): NO refracted beam — `sin(θ_t)=1.000`, critical angle dead-on the 26.565° face — TIR cutoff where Snell puts it | same | same |
+| dielectric ledger seal | `H_diel = Σ(2·eps·E² + 2·B² − B·curlE)` via shared `mx_eps` in Ampère/dH-ledger/H_get/J-string bookings — undriven 200t through the charged slab `resid == 0` bit-exact; `divE` reads bound surface charge as residual (physically correct) | `--arm=slab` undriven 200t | seal probe |
 
 | constant | value | conditions | harness |
 |---|---|---|---|
