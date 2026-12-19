@@ -681,7 +681,7 @@ where nuclear physics should live) and the **macro scale-up**
 | **Zero-point vacuum (Casimir)** | `T = 0` mode exclusion pressure | The measured cavity force is classical *thermal* mode-counting and matches in 1D/2D/3D — but a `T = 0` vacuum is exactly empty; there is no quantum zero-point floor. | thermal closed; `T=0` ceiling |
 | **Stopping power & scattering** | `dE/dx`, diffractive form factors | Lossless ballistic flight plus a right-side-up Bethe-Bloch stopping law and a clean impact-parameter capture curve; wave-sector knot scattering shows shadow cone + halo lensing; packet-side knot now measured too — real absorption and shadow-edge redistribution, but still **no elastic ring differential** in the discrete channel. | flight + wave-sector closed; packet `dσ/dΩ` still absent |
 | **Spinors, correlations & Bell** | continuous spin states, `S = 2√2` with no signaling | The double-cover merge gate is certified; bare registers cap at the classical bound `S ≤ 2`; the authored descriptor payload reaches `S = 2.8281` with swapping and erasure — correlation is real but carried by a side-channel operator record, not bare entanglement. | split: double-cover & corridor work; bare registers stay classical |
-| **Mass, gravity & equivalence** | `m_inert = m_grav = E/c²`, `1/r²` gravity, fusion photons | Active and passive gravitational mass equal rest energy exactly; mass-defect radiation works; spin-pair splitting radiates real photons. Gravity is short-range (Yukawa-like) or linear-eikonal, not `1/r²`; no binding-energy photon is emitted when two nucleons merge. | partial; `1/r²` gravity & fusion defect missing |
+| **Mass, gravity & equivalence** | `m_inert = m_grav = E/c²`, `1/r²` gravity, fusion photons | Active and passive gravitational mass equal rest energy exactly; mass-defect radiation works; spin-pair splitting radiates real photons; fusion emits the defect as a real gamma cascade (`qFuseGamma`, `exp0 → 11094`); AFM-ordered composites bind (`~273` bonds, `150t`) and, under the vacancy-aware core, translate intact in flight. Gravity is short-range (Yukawa-like) or linear-eikonal, not `1/r²`. | partial; `1/r²` gravity missing |
 | **Spectra & blackbody** | level cascades, Planck spectrum, `T⁴` | Multi-line cascades and multi-photon coincidences work; a Wien-like energy-peak migration emerges — but radiated power refuses the `T⁴` law, the peak frequency sits far off the blackbody ratio, and sharp absorption lines were falsified. | level schemes closed; blackbody ceiling |
 | **Hadron structure & EOS** | confinement, string breaking, stiff `P(ρ)` | Three-plane baryon shelter, string breaking landing on light-baryon scales untuned, a cohesive self-bound drop — but bulk pressure stays flat-to-declining under compression; no stiff rising EOS branch. | confinement strong; bulk EOS ceiling |
 | **Weak symmetries** | maximal P, C violation; CPT held | The contact burn realizes the exact pattern — P-odd, C-odd, T-even, CP-even, CPT-even — with CP violation living in a mixing channel. One mixing dial only: no three generations, no CP phase. | discrete table closed; flavor minimal |
@@ -811,9 +811,19 @@ remnant of expansion.
    `~273` bonds flat through `150t` (formation defect exported,
    `exp0 → 800`), two `R=3` balls lock as a molecule at `sep=8`
    (`117` internal bonds each, `100t` bit-stable), and a lone
-   AFM slab is self-bound (`132` bonds, `150t` exact). Honest
-   boundary: `parCore` jams translation — the bound state is
-   static; a flying molecule still needs a non-refusing core.
+   AFM slab is self-bound (`132` bonds, `150t` exact). The
+   molecule also *flies* now: `qParCore=2` (vacancy-aware core
+   + contact bonds + a chirality-domain drumbeat keyed on the
+   body's dominant heading, all behind the mode value, default
+   unchanged) lets two `R=3` odd-sublattice balls merge into
+   one `123c` body translating `~0.5` cells/tick intact for
+   `~40t`, `resid = 0` — where `parCore=1` jams and grinds
+   (`ev76 → 455`, `53` fragments, centroid frozen). Mass must
+   live on the odd sublattice to fly — painted even-mass is a
+   static scaffold the skeleton shears off. Honest boundary:
+   the flyer still sprays surface cells at `t ≳ 40` and the
+   committed-conduit skeleton never migrates (contact bonds
+   carry the cohesion instead).
 5. **Emerging the correlation record.** `desc[]` still lives in a
    vertex-side register rather than growing out of bare winding —
    the difference between an authored payload and a native qubit.

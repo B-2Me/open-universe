@@ -1410,7 +1410,13 @@ static int qParCore=0;   /* 0=off: chirality exclusion — a hop
  * the composite level: same bondPar sign can't co-occupy).
  * Opposite bondPar annihilates at range-2 (existing scar burn);
  * bondPar=0 merges freely (no chirality = no identity). ev76 =
- * refused like-handed mergers. */
+ * refused like-handed mergers. 2=vacancy-aware: a like-handed
+ * destination whose OWN relay fires this tick is not occupancy —
+ * under the lockstep draw every member of a packed composite
+ * vacates in the same phase, so the whole body translates instead
+ * of dissolving at its leading edge (mode 1 jammed flight). */
+static uint8_t *qVacMap=0; /* per-site "relays this tick" prediction —
+ * filled by the phase-1c pre-sweep when qParCore==2; NULL otherwise */
 static int qBreakKick=0; /* 0=off: string-break recoil on the odd
  * lattice — minted endpoints get outward momentum endMass>>shift.
  * ev75 = total recoil impulse issued. */
@@ -2089,6 +2095,7 @@ void moore26_init(int w,int h,int d){
     if(procList){free(procList);procList=0;}
     if(rgBuf){free(rgBuf);rgBuf=0;}
     if(saveBuf){free(saveBuf);saveBuf=0;}
+    if(qVacMap){free(qVacMap);qVacMap=0;}
     /* enforce it: floor each dim to the nearest pow2 >= 8 — a masked
      * wrap on a non-pow2 grid silently corrupts neighbor indices
      * (N=40 -> CW=5 -> dead chunks, packets pinned at their seeds). */
@@ -2949,6 +2956,91 @@ void moore26_tick(void){
      * the hop, a clear lane lets it through. Speed is set by the
      * medium's traffic, not a schedule. */
     {
+        /* VACANCY PRE-SWEEP (qParCore==2) — occupancy lives in
+         * grid_next, so a destination that is itself relaying out
+         * this tick is empty when the hop lands. The map predicts
+         * each odd cell's relay fire by re-running the same
+         * deterministic draws the gate below re-makes (pick, bounds,
+         * |p|/m draw — all read pre-tick grid_current), so the
+         * prediction is bit-exact for the relay path. Later refusals
+         * a predicted hop hits (congestion, walls, transGate,
+         * parCore on a staying site) still fire — a predicted-but-
+         * blocked destination merely softens the core one tick. */
+        if(qParCore==2){
+            if(!qVacMap)qVacMap=calloc(QSites,1);
+            if(qVacMap){
+                memset(qVacMap,0,(size_t)QSites);
+                PROC_NODES
+                    NodeState *o=&grid_current[si];
+                    if(IS_EVEN(x,y,z)||!o->mass)continue;
+                    int be=-1,dir=1;
+                    uint64_t coh=0;
+                    if(qVolRoute){
+                        int64_t tot=0;
+                        for(int e=0;e<QChannels/2;e++){
+                            int32_t a=o->momentum[e];
+                            if(a<0)a=-a;tot+=a;}
+                        if(tot>0){
+                            if(qParCore==2){
+                                int32_t best=0;
+                                for(int e=0;e<QChannels/2;e++){
+                                    int32_t p=o->momentum[e];
+                                    int32_t a=p<0?-p:p;
+                                    if(a>best){best=a;be=e;
+                                               dir=p<0?-1:1;}}
+                                uint64_t h=(uint64_t)(2*be+(dir<0))
+                                          *0x9E3779B97F4A7C15ULL
+                                         ^qTick*0xD1B54A32D192ED03ULL;
+                                h^=h>>30;h*=0xBF58476D1CE4E5B9ULL;
+                                h^=h>>27;h*=0x94D049BB133111EBULL;
+                                h^=h>>31;
+                                coh=h;
+                            }else{
+                            uint64_t h=1469598103934665603ULL;
+                            for(int e=0;e<QChannels/2;e++){
+                                h^=(uint64_t)(uint32_t)o->momentum[e];
+                                h*=1099511628211ULL;
+                                h^=h>>13;}
+                            h^=qTick*0x9E3779B97F4A7C15ULL;
+                            h^=h>>13;h*=0xBF58476D1CE4E5B9ULL;h^=h>>27;
+                            coh=h;
+                            int64_t pick=(int64_t)(h%(uint64_t)tot);
+                            for(int e=0;e<QChannels/2;e++){
+                                int32_t a=o->momentum[e];
+                                if(a<0)a=-a;
+                                if(pick<a){be=e;
+                                    dir=o->momentum[e]<0?-1:1;break;}
+                                pick-=a;}
+                            }
+                        }
+                    }else{
+                        int32_t best=0;
+                        for(int e=0;e<QChannels/2;e++){
+                            int32_t p=o->momentum[e];
+                            int32_t a=p<0?-p:p;
+                            if(a>best){best=a;be=e;dir=p<0?-1:1;}}
+                    }
+                    if(be<0)continue;
+                    {int ch=2*be+(dir<0);
+                     const int8_t *v=QChannelVec[ch];
+                     int nx=x+v[0],ny=y+v[1],nz=z+v[2];
+                     QWRAP3(nx,ny,nz);
+                     if(nx<0||nx>=QWidth||ny<0||ny>=QHeight
+                        ||nz<0||nz>=QDepth)continue;
+                     int32_t pm=o->momentum[be];if(pm<0)pm=-pm;
+                     uint32_t m0=qEnergyMass?EREST(o)
+                                          :(o->mass?o->mass:1);
+                     if(!m0)m0=1;
+                     int pr=(int)((int64_t)pm*255/(int64_t)m0);
+                     if(pr>255)pr=255;
+                     if(qVolRoute){
+                         uint64_t hr=coh*0x9E3779B97F4A7C15ULL;
+                         hr^=hr>>29;
+                         if((hr&255)<(uint64_t)pr)qVacMap[si]=1;
+                     }else if((rand_site(si,88)&255)<pr)qVacMap[si]=1;}
+                PROC_NODES_END
+            }
+        }
         PROC_NODES
             NodeState *o=&grid_current[si];
             if(!IS_EVEN(x,y,z)){
@@ -3103,7 +3195,34 @@ void moore26_tick(void){
                         uint32_t mm=cn->winding[2*e2]<cn->winding[2*e2+1]
                                   ?cn->winding[2*e2]:cn->winding[2*e2+1];
                         if(mm>mn)mn=mm;}
-                    if(mn<(uint32_t)qCommitMin)continue;
+                    if(mn<(uint32_t)qCommitMin){
+                        /* qParCore==2 — CONTACT bond: a like-handed
+                         * pair needs no laid conduit. bondPar is the
+                         * membership record both members carry; the
+                         * midpoint's transit history can't follow a
+                         * translating body, so the vacancy-aware mode
+                         * lets the bond ride the members — the AFM
+                         * composite stays coherent in flight instead
+                         * of shearing off its static scaffold. */
+                        if(!(qParCore==2&&o->bondPar&&nb->bondPar
+                             &&(o->bondPar>0)==(nb->bondPar>0)))
+                            continue;
+                    }
+                    /* CONTACT BOND-SHARE (qParCore==2) — the bond that
+                     * rides the members also equilibrates them: the
+                     * body's momentum reservoir re-uniformizes across
+                     * the co-moving contact graph (one conduit's worth
+                     * of history per tick, same currency as the conduit
+                     * share), so the lockstep draw re-coheres instead of
+                     * members spraying on decorrelated picks. */
+                    if(qBondShare&&qParCore==2&&o->bondPar&&nb->bondPar
+                       &&(o->bondPar>0)==(nb->bondPar>0))
+                    for(int m=0;m<QChannels/2;m++){
+                        int32_t share=o->momentum[m]>>qBondShare;
+                        if(share){
+                            grid_next[ni2].momentum[m]+=share;
+                            grid_next[si].momentum[m]-=share;}
+                    }
                     int dot;
                     if(qDescForce
                        &&(o->desc[0]|o->desc[1]|o->desc[2])
@@ -4232,6 +4351,30 @@ void moore26_tick(void){
                     for(int e=0;e<QChannels/2;e++){
                         int32_t a=o->momentum[e];if(a<0)a=-a;tot+=a;}
                     if(tot>0){
+                        if(qParCore==2){
+                            /* chirality-domain drumbeat: the contact-
+                             * bonded body's dominant heading IS the
+                             * shared reservoir. Hash (be,dir,tick) —
+                             * not the full vector, which internal
+                             * force deposits decorrelate — and ride
+                             * the dominant channel outright, so a
+                             * marching body fires in lockstep. A cell
+                             * whose deposits flip its dominant channel
+                             * leaves the beat: it IS locally
+                             * disrupted. */
+                            int32_t best=0;
+                            for(int e=0;e<QChannels/2;e++){
+                                int32_t p=o->momentum[e];
+                                int32_t a=p<0?-p:p;
+                                if(a>best){best=a;be=e;
+                                           dir=p<0?-1:1;}}
+                            uint64_t h=(uint64_t)(2*be+(dir<0))
+                                      *0x9E3779B97F4A7C15ULL
+                                     ^qTick*0xD1B54A32D192ED03ULL;
+                            h^=h>>30;h*=0xBF58476D1CE4E5B9ULL;
+                            h^=h>>27;h*=0x94D049BB133111EBULL;h^=h>>31;
+                            coh=h;
+                        }else{
                         /* the momentum field + drumbeat draw the
                          * channel — not a site coin. Cells sharing a
                          * reservoir at the same tick draw IDENTICALLY:
@@ -4255,6 +4398,7 @@ void moore26_tick(void){
                             int32_t a=o->momentum[e];if(a<0)a=-a;
                             if(pick<a){be=e;dir=o->momentum[e]<0?-1:1;break;}
                             pick-=a;}
+                        }
                     }
                 }else{
                     int32_t best=0;
@@ -4448,8 +4592,13 @@ void moore26_tick(void){
                 if(qParCore){
                     int8_t pa=o->bondPar,
                            pb=grid_current[ni].bondPar;
+                    /* mode 2: a like-handed cell that is itself
+                     * relaying out this tick (qVacMap pre-sweep)
+                     * is a vacancy-in-flight, not occupancy — the
+                     * exclusion binds only what stays. */
                     if(pa&&pb&&(pa>0)==(pb>0)
-                       &&grid_current[ni].mass){
+                       &&grid_current[ni].mass
+                       &&!(qParCore==2&&qVacMap&&qVacMap[ni])){
                         if(grid_next[si].creep<32767)
                             grid_next[si].creep++;
                         qEvents[76]++;

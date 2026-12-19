@@ -784,6 +784,59 @@ would grow them). A moving bound state still needs a
 non-refusing core (momentum dissipation or partial-transfer
 exclusion).
 
+## Flying molecule — `qParCore=2` vacancy-aware core
+
+The jam decomposed into three layers, all now closed with the
+bound state still conserving (`resid = 0` over `60t`):
+
+1. **`qParCore` reads pre-tick occupancy** (`grid_current`): a
+   packed same-`bondPar` body cannot translate because every
+   forward hop lands on a member that has not yet vacated *in
+   scan order*. Mode 2 runs a `qVacMap` PRE-SWEEP inside phase
+   1c that re-makes each odd cell's relay decision with the
+   same deterministic draws (bit-exact for the relay path) —
+   a like-handed destination whose own relay fires this tick
+   is a vacancy-in-flight, not occupancy. Exclusion binds only
+   what stays. (`moore26.c` pre-sweep + `qVacMap`; `ev76`
+   still counts refusals.)
+2. **Bonds are lattice-anchored**: the committed conduit
+   midpoint is a transit record on a STATIC even cell — a
+   translating pair leaves its `mn>=32` skeleton behind, so
+   `bonds -> 0` and cohesion dies mid-flight. Mode 2 relaxes
+   the `qSpinCouple` pair gate: a like-`bondPar` distance-2
+   pair interacts as a CONTACT bond (the parity record both
+   members carry is the shared history), and `qBondShare`
+   equilibrates across the same contact pairs — the bond
+   graph rides the members.
+3. **The lockstep draw decorrelates**: `coh` hashed the full
+   momentum vector, so internal force deposits desynced
+   members' picks -> decorrelated fire -> shear. Mode 2 keys
+   the drumbeat on the dominant heading `(be,dir,tick)` —
+   the contact-bonded body's shared reservoir — and rides the
+   dominant channel outright.
+
+Plus a substrate requirement measured on the way: mass on
+EVEN cells never relays (the transport graph is odd-only),
+so a both-parity painted composite is `45%` static scaffold —
+`--oddonly` paints mass/momentum only on the odd sublattice.
+
+Measured (`composite-dimer`, 64^3, `sc=8 wsite=40 bs=8
+bondpar=1 oddonly=1 volroute=1 slabw=120 mass=256`):
+
+| run | outcome |
+|---|---|
+| `checker pc=2 kick=170` | two `R=3` balls fly `+x,+y` and MERGE into one `123c` body (`~91%` mass) translating `~0.5` cells/tick coherent `~40t`, then sprays at box edge; `ev76 <= 130`, `resid = 0` exact |
+| `checker pc=1 kick=170` (control) | jams: `ev76 -> 455`, `53` frags, centroid frozen |
+| `checker pc=2 kick=0` | static bound state holds: `sep=7.9`, mass flat, `~104` bonds |
+| `off pc=2 kick=170` | unbound ball flies intact (`68/68` cells, `+6.5,+6.5` per `20t`, `resid=0`) |
+
+Honest remaining gap: the flying molecule slowly sprays
+surface cells (`n -> 26` frags by `60t` — internal vibration
+accumulates on sub-dominant channels until picks flip); the
+committed-conduit census reads `bonds -> 0` because the
+skeleton still does not migrate — contact bonds carry the
+cohesion instead, invisible to that metric.
+
 ## Deviations from nature — observational domains only
 
 
@@ -819,7 +872,7 @@ Rows tagged `[N]` = native window, `[M]` = macro scale-up,
 | **Quantum vacuum (Casimir)** `[M]` | Zero-point `T = 0` mode exclusion (`F/A ~ hbar c / L^4`) | Classical thermal (Lifshitz) mode-counting measured across all dimensions: `~1/L` (1D), `~0.87/L^2` (2D), `~0.5/L^3` (`(1-Tn)*L^3 ~ 0.4-0.6`, 3D free-space). **Gaps:** cold vacuum is `0/0` (no `T=0` zero-point energy); 3D `qWavePress` load-cell force at `wp <= 18` is plate-drain cooling (`netfx*L ~ const`), leaving field-level `Tn` as the only clean 3D observable | **Thermal closed; T=0 ceiling** |
 | **Stopping power & scattering (A.15, D.51)** `[N+M]` | Lossless vacuum flight, material `dE/dx`, diffractive form factors `F(q^2)` | `qVacFlight=1` restores lossless vacuum (`0.000 nu/link`, `drip = 0`), right-side-up Bethe-Bloch (`-1.000 nu/link` in mass/heat, equalized `v=1/v=64` carry), and clean `sigma(b)` (`P_past = 0.50` at `b=0 -> 0.88-1.00` at `|b|>=1.41`). `wave-optics --arm=knot` closes A.15 in the wave sector: mass-core forward shadow cone (`0.45/0.54/0.85` at `8/23/38deg`) + dielectric-halo lensing (ring deficit `0.42-0.83`, bright ring `1.10-1.14` at `68-83deg`). Campaign 5 `knot` (bare-subtracted) adds the packet side: real core absorption (`0.24-0.83x` bare survival), shadow-edge redistribution (`L1 = 0.38-0.79`, `Dy_circ` to `-7.4`), and the halo-rim impact inversion under horizontal lock (`0.24-0.29x` grazing vs `0.74-0.83x` clear). **Gaps:** no far-field elastic `d sigma/d Omega` rings in the packet sector — guided packets show capture + redistribution, not ring structure (and raw `thetaDeg` retires: `39-46deg` appears on bare space alone) | **Packet flight + wave-sector form factor closed; packet-side knot absorption/redistribution measured — no dσ/dΩ** |
 | **Spinors, correlations & Bell** `[N]` | Continuous Bloch-sphere states, `4pi` spinor double cover, `E(theta) = -cos(theta)`, Bell `S = 2sqrt2` with no-signaling | `frame-rw` certifies the 2O double-cover merge gate (`-e` decline vs. `-i`/`+e` admit). Bare-register fracture remnants give `E(theta) ~ cos(1.2 theta)` (`S_max = 2.0000`), and `0/24336` covariant latches counterfeit QM. `desc[]` (`M26_DESC_BYTES = 256`) + `oddFrame` hits `S = 2.8281` via lattice-path holonomy (`path-bell`), heralded swapping (`S_cond = 2.69-2.74`), and reversible erasure through `nb = 10`. The widened format is `{X,Y,Z}`-closed: `desc_apply_frame` is total on `2O` — an `xy+yz` edge path reaches the same CHSH setting (`S = 2.8281`, `--arm=xyp`) that leaked `-1` under the old `{Z,X}` layout. `qDescForce` makes the payload interaction-active: the local `C_AB = <sigma_A . sigma_B>` contraction feeds `qSpinCouple`, giving `dot = +4` for `|uu> = |T_0>` (repel, `exp0 = 0`), `dot = -4` for `|ud>` (`128 nu` shed), and **`dot = -12` for `|Psi->`** — `3x` attraction, `184 nu` exported (all 8 emitted photons escape — `100%` of the paving-toll ceiling), `Etot = 4336` bit-exact. `qDescDecoh` adds density-driven native decoherence: strict vacuum no-op (parked record byte-exact), a shared `Z`-bath leaves the singlet in an exact DFS (`vacdc` ≡ `vac` bit-for-bit), a one-sided slab glides `|Psi->` onto the `|ud>` floor (`dot -12 -> -4`, `exp0 = 103`) or depolarizes it entirely (`dot ~ 0`, `iso`), with evicted norm banked to `ev87` and `Etot` bit-exact. **Gaps:** native holonomy is Clifford-discrete (`+45deg` authored once at prep); `desc[]` still runs vertex-side algebra rather than emerging from bare winding; singlet drain ends early by construction (conduit decommits at `w < qCommitMin` after `4` shed ticks) | **Split: double-cover, DH corridor & entanglement-active force work; bare NodeState[N] stays LHV (S <= 2)** |
-| **Mass, gravity & equivalence** `[N+M]` | `m_inert = m_grav = E_rest/c^2`, `1/r^2` long-range gravity, binding-energy radiation, Compton `R*M = const` | Under `qEnergyMass=1`, active and passive `m_grav = E_rest` (`1:1`), radiative mass defect works (`wellmax` drops `3760 -> 2362` as packets escape), and the `qSpinCouple` `Delta -> N + gamma` splitting is conserved: an antiparallel-`oddFrame` dimer sheds `128 nu` as transporting photons, `exp0 = 104` vs `0` controls, `Ebox + nuFly + exp0` bit-exact. `qDescForce` adds Pauli singlet–triplet splitting on the same seam: `|T_0>` repels (`exp0 = 0`) while `|Psi->` attracts `3x` (`dot = -12`, `exp0 = 184`). Fusion now radiates the defect: `qFuseGamma` discharges the merger-pooled over-mass surplus as transporting gammas (`exp[0] -> 11094`, `E_rest` -1:1). Composite-scale bound states retain under `qSpinCouple` when frame-ordered AFM (`dot=-4` on all interior pairs) with `qBondShare` impulse spread + `qParCore` core: `288c` merged body `~273` bonds `150t`, plus exported formation defect (`exp0 = 800`). **Gaps:** bound states are STATIC (`parCore` jams translation — no moving molecule yet); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); gravity is short-range Yukawa (`lambda ~ 5-7`) or linear eikonal, not `1/r^2`; knots obey `R ~ M^{1/3}` (density-set, no Compton scaling) | **Partial; 1/r^2 missing, bound state static** |
+| **Mass, gravity & equivalence** `[N+M]` | `m_inert = m_grav = E_rest/c^2`, `1/r^2` long-range gravity, binding-energy radiation, Compton `R*M = const` | Under `qEnergyMass=1`, active and passive `m_grav = E_rest` (`1:1`), radiative mass defect works (`wellmax` drops `3760 -> 2362` as packets escape), and the `qSpinCouple` `Delta -> N + gamma` splitting is conserved: an antiparallel-`oddFrame` dimer sheds `128 nu` as transporting photons, `exp0 = 104` vs `0` controls, `Ebox + nuFly + exp0` bit-exact. `qDescForce` adds Pauli singlet–triplet splitting on the same seam: `|T_0>` repels (`exp0 = 0`) while `|Psi->` attracts `3x` (`dot = -12`, `exp0 = 184`). Fusion now radiates the defect: `qFuseGamma` discharges the merger-pooled over-mass surplus as transporting gammas (`exp[0] -> 11094`, `E_rest` -1:1). Composite-scale bound states retain under `qSpinCouple` when frame-ordered AFM (`dot=-4` on all interior pairs) with `qBondShare` impulse spread + `qParCore` core: `288c` merged body `~273` bonds `150t`, plus exported formation defect (`exp0 = 800`). The bound state FLIES under `qParCore=2` (vacancy-aware core + contact bonds + chirality-domain drumbeat): two kicked `R=3` odd-sublattice balls merge into one `123c` body translating `~0.5` cells/tick intact `~40t` (mass flat, `resid = 0`); `parCore=1` control jams and grinds (`ev76 -> 455`, `53` frags, centroid frozen). **Gaps:** bound state flight is coherent but slowly sprays surface cells at the ~40t+ scale (`resid` stays 0); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); moving knots abandon their winding skeleton by `t = 15` unless `qSkeletonShift` co-migrates it (reversing `m_inert` back toward bare `mass`); gravity is short-range Yukawa (`lambda ~ 5-7`) or linear eikonal, not `1/r^2`; knots obey `R ~ M^{1/3}` (density-set, no Compton scaling) | **Partial; 1/r^2 missing, bound state static** |
 | **Spectra & blackbody thermodynamics** `[N+M]` | Multi-line level cascades, Planck spectrum, Stefan-Boltzmann `P ~ T^4`, sharp absorption lines | `linescheme` delivers multi-ladder cascades and simultaneous 3-4 photon coincidences on one cell; `qVacSpec` yields Wien-like energy-peak migration (`nu^2` mode density + Bose bunching). **Gaps:** radiated power stays `P(h) ~ h^{0.78-1.01}` (no `T^4`), `nu_peakE/h ~ 0.02-0.03` vs. `2.82`, hard `nu <= 255` ceiling, and `spectro-xsec` falsified sharp delta-absorption lines in both ground (`tv <= 512` arrested) and excited states | **Level schemes closed; blackbody ceiling** |
 | **Hadron structure & nuclear EOS** `[N]` | Confined baryons/mesons, string breaking (~1.2 fm, ~0.9 GeV/fm), stiff rising hard-core `P(rho)` | `qConfineVol` gives 3-plane baryon shelter; string breaking lands untuned on light-baryon scales (`r_break = 12` links, `704-960u ~ 1.0-1.35 GeV`); `eos-wall v7` yields a cohesive self-bound drop (`rho ~ 160-260`). **Gaps:** compressed wall pressure is flat-to-declining (`0.565 -> 0.404` across `7x` compression — surface/drive-set, no stiff bulk `P(rho)` branch before parity-shedding attrition `~50%`/leg) | **Confinement strong; bulk EOS ceiling** |
 | **Weak symmetries & flavor** `[N]` | Maximal P & C violation, CP violation, CPT conservation, 3 families / CKM | Contact burn realizes exact P-odd, C-odd, T-even, CP-even, CPT-even; CPV lives in the mixing channel (`qParAsym`, mirror-exact `R+(a) = R-(256-a)`). **Gaps:** one real mixing dial — no 3 generations, no complex `delta_CP` phase, no flavor eigenstates | **Discrete symmetry table closed; flavor minimal** |

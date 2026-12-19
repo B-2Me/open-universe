@@ -33,7 +33,7 @@ const WSITE = +arg('wsite', 6), BM = +arg('mass', 256), R = +arg('r', 3);
 const SLAB_R = +arg('slab', 4), SLAB_W = +arg('slabw', 120);
 const GF = +arg('gf', 120), VR = +arg('volroute', 1), BS = +arg('bondshare', 0);
 const PC = +arg('parcore', 0), VISC = +arg('visc', 0), BP = +arg('bondpar', 0);
-const KICK = +arg('kick', 0);
+const KICK = +arg('kick', 0), ODDONLY = +arg('oddonly', 0);
 const GEO = arg('geo', 'spheres');
 const A = [28, 32, 32], B = [36, 32, 32];
 
@@ -44,14 +44,18 @@ const A = [28, 32, 32], B = [36, 32, 32];
 function block(x0, x1, y0, y1, z0, z1, mass, wsite, f) {
   for (let z = z0; z <= z1; z++) for (let y = y0; y <= y1; y++)
     for (let x = x0; x <= x1; x++) {
-      q._moore26_mass_set(x, y, z, mass);
+      /* oddonly: mass only on the odd sublattice — even cells carry
+       * no relay, so painted even-mass is a static scaffold the
+       * translating skeleton shears off (flight jettisons ~45%) */
+      const odd = (x + y + z) & 1;
+      if (!ODDONLY || odd) q._moore26_mass_set(x, y, z, mass);
       if (wsite) for (let e = 3; e < 6; e++) {
         q._moore26_winding_set(x, y, z, 2 * e, wsite);
         q._moore26_winding_set(x, y, z, 2 * e + 1, wsite);
       }
-      if (((x + y + z) & 1) && f !== null)
+      if (odd && f !== null)
         q._moore26_odd_frame_set(x, y, z, f === 'chk' ? CHK(x, y, z) : f);
-      if (BP) q._moore26_bondpar_set(x, y, z, BP);
+      if (BP && (!ODDONLY || odd)) q._moore26_bondpar_set(x, y, z, BP);
     }
 }
 
@@ -60,14 +64,15 @@ function lump(cx, cy, cz, mass, wsite, R, f) {
     for (let dx = -R; dx <= R; dx++) {
       if (dx * dx + dy * dy + dz * dz > R * R) continue;
       const x = cx + dx, y = cy + dy, z = cz + dz;
-      q._moore26_mass_set(x, y, z, mass);
+      const odd = (x + y + z) & 1;
+      if (!ODDONLY || odd) q._moore26_mass_set(x, y, z, mass);
       if (wsite) for (let e = 3; e < 6; e++) {
         q._moore26_winding_set(x, y, z, 2 * e, wsite);
         q._moore26_winding_set(x, y, z, 2 * e + 1, wsite);
       }
-      if (((x + y + z) & 1) && f !== null)
+      if (odd && f !== null)
         q._moore26_odd_frame_set(x, y, z, f === 'chk' ? CHK(x, y, z) : f);
-      if (BP) q._moore26_bondpar_set(x, y, z, BP);
+      if (BP && (!ODDONLY || odd)) q._moore26_bondpar_set(x, y, z, BP);
     }
 }
 /* antiferromagnetic frame order: odd cells take f in {0,1} by
@@ -85,8 +90,9 @@ function slab(xc, cy, cz, r, w) {
   }
 }
 
-/* 6-connected components over mass>0 cells; returns [{cells,mass,cx,cy,cz}]
- * sorted by mass desc. */
+/* components over mass>0 cells; oddonly uses 18-connectivity (odd
+ * cells adjoin through the 12 edge hops of the transport graph, not
+ * faces); default 6-connectivity. Sorted by mass desc. */
 function components() {
   const M = new Map();
   for (let z = 0; z < DIM; z++) for (let y = 0; y < DIM; y++) for (let x = 0; x < DIM; x++) {
@@ -94,7 +100,11 @@ function components() {
     if (m > 0) M.set(x + y * DIM + z * DIM * DIM, [x, y, z, m]);
   }
   const seen = new Set(), comps = [];
-  const DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+  const DIRS = ODDONLY
+    ? [[1, 1, 0], [-1, -1, 0], [1, -1, 0], [-1, 1, 0],
+       [1, 0, 1], [-1, 0, -1], [1, 0, -1], [-1, 0, 1],
+       [0, 1, 1], [0, -1, -1], [0, 1, -1], [0, -1, 1]]
+    : [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
   for (const [k, s] of M) {
     if (seen.has(k)) continue;
     const stack = [s]; seen.add(k);
@@ -164,7 +174,7 @@ function bondCensus(comps) {
   return { pairs, att, rep, cross };
 }
 
-console.log(`=== composite-dimer [${GEO}]: ${GEO === 'slabs' ? 'A=27..30 B=32..35 face 6x6' : `R=${R} A=${A} B=${B} (dx=8)`}, mass=${BM} wsite=${WSITE}, slab=${SLAB_W}, sc=${SC} em=${EM} gf=${GF} vr=${VR} bs=${BS} pc=${PC} visc=${VISC} bp=${BP} ${T}t ===`);
+console.log(`=== composite-dimer [${GEO}]: ${GEO === 'slabs' ? 'A=27..30 B=32..35 face 6x6' : `R=${R} A=${A} B=${B} (dx=8)`}, mass=${BM} wsite=${WSITE}, slab=${SLAB_W}, sc=${SC} em=${EM} gf=${GF} vr=${VR} bs=${BS} pc=${PC} visc=${VISC} bp=${BP} oo=${ODDONLY} ${T}t ===`);
 const ARMS = [
   { tag: 'checker', fB: 'chk', sc: SC, slab: 1 }, /* AFM order: all pairs attract */
   { tag: 'lonechk', fB: 'chk', sc: SC, slab: 0, lone: 1 }, /* one AFM slab, no partner */
@@ -219,12 +229,12 @@ for (const arm of ARMS) {
         for (let c = 0; c < 26; c++) eb += q._moore26_winding_get(x, y, z, c);
         for (let c = 6; c < 18; c++) { const p = q._moore26_packet_get(x, y, z, c); if (p) nuFly += p * q._moore26_packet_nu_get(x, y, z, c); }
       }
-      const exp0 = q._moore26_export_get(0), ev86 = q._moore26_events(86);
+      const exp0 = q._moore26_export_get(0), ev86 = q._moore26_events(86), ev76 = q._moore26_events(76);
       if (!t) eb0 = eb;
       const c0 = comps[0], c1 = comps[1];
       const sep = c1 ? Math.hypot(c0.cx - c1.cx, c0.cy - c1.cy, c0.cz - c1.cz).toFixed(1) : '—';
       const cs = comps.slice(0, 3).map(c => `{${c.cells}c/${c.mass}@(${c.cx.toFixed(1)},${c.cy.toFixed(1)},${c.cz.toFixed(1)})}`).join(' ');
-      console.log(`    t=${String(t).padStart(3)} n=${comps.length} sep=${sep} bonds=${bc.pairs}(int${bc.att}/x${bc.cross}) Ebox=${eb} dE=${eb - eb0} nuFly=${nuFly} exp0=${exp0} ev86=${ev86} | ${cs}`);
+      console.log(`    t=${String(t).padStart(3)} n=${comps.length} sep=${sep} bonds=${bc.pairs}(int${bc.att}/x${bc.cross}) Ebox=${eb} dE=${eb - eb0} nuFly=${nuFly} exp0=${exp0} ev86=${ev86} ev76=${ev76} | ${cs}`);
     }
   }
 }
