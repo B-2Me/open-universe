@@ -88,6 +88,21 @@ void bravais3_stats(int64_t*);
 double bravais3_stat_get(int);
 int  bravais3_nwk(void);
 void bravais3_gauge_mode(int,int);
+/* descriptor sector (desc_clean synthesis) */
+void bravais3_desc_mode(int);
+void bravais3_desc_decoh(int);
+int  bravais3_desc_mint(int,int);
+int  bravais3_desc_pair(int);
+int  bravais3_desc_get(int,int);
+double bravais3_desc_norm2(int);
+int  bravais3_desc_contract(int,int);
+int  bravais3_desc_corr(int,int,int);
+int  bravais3_desc_eab(int,int,int,int);
+int  bravais3_desc_ry2(int,int);
+double bravais3_desc_ev87(void);
+int  bravais3_desc_last_bsm(void);
+int  bravais3_desc_bsm(int);
+double bravais3_desc_kick(int,int,int,int);
 void bravais3_gauge_mu(int);
 void bravais3_couple_mode(int,int);
 void bravais3_couple_atten(int);
@@ -1197,6 +1212,100 @@ int main(int argc,char**argv){
       bravais3_visons(),bravais3_wave_mints());
     chk(T1-T0==0,"11c: resid_total == 0 over 200 coupled ticks");
     chk(bravais3_wave_mints()==0,"11c: 0 mints across coupled gas");
+  }
+
+  /* ================= Cert 12: desc_clean descriptor sector =======
+   * The certified Q1.14 relational descriptor riding walkers:
+   * 12a mint/contract, 12b CHSH = 2.828 via 2O setting scan,
+   * 12c local-density decoherence cliff + ev87, 12d heralded
+   * swap on records (bondTab untouched as the float control). */
+  printf("\n-- Cert 12: desc_clean relational descriptors --\n");
+  {
+    /* 12a: attach + birth-tag singlet, contract through real F */
+    bravais3_init(D,D,D,7);
+    bravais3_desc_mode(1);
+    int a=bravais3_seed_walker(4,5,5,0),b=bravais3_seed_walker(12,5,5,8);
+    bravais3_wset(a,6,12);bravais3_wset(b,6,12);   /* mass keeps recs */
+    chk(bravais3_desc_mint(a,b)==0,
+        "12a: desc_mint accepts two unpaired walkers");
+    chk(bravais3_desc_pair(a)==b&&bravais3_desc_pair(b)==a,
+        "12a: DSPAIR links the minted wings");
+    int c0=bravais3_desc_contract(a,b);
+    printf("  12a: contract=%d E=(%d,%d,%d) norm2=(%.0f,%.0f)\n",c0,
+           bravais3_desc_corr(a,b,0),bravais3_desc_corr(a,b,1),
+           bravais3_desc_corr(a,b,2),
+           bravais3_desc_norm2(a),bravais3_desc_norm2(b));
+    chk(c0==-12,"12a: minted singlet contracts -12 (M26DOT)");
+    /* parallel transport: 20t of ergodic hops advance both F
+     * frames through non-involution 2O elements — the world-frame
+     * contract must stay -12 (descriptor rides the frame, not
+     * tumbles with it). */
+    for(int t=0;t<20;t++)bravais3_tick();
+    int c1=bravais3_desc_contract(a,b);
+    printf("  12a: after 20 hops: contract=%d E=(%d,%d,%d)\n",c1,
+           bravais3_desc_corr(a,b,0),bravais3_desc_corr(a,b,1),
+           bravais3_desc_corr(a,b,2));
+    chk(c1==-12,"12a: contract invariant under frame transport");
+
+    /* 12b: CHSH on descriptors — RY2(pi/4) on wing B, then the
+     * 48^2 2O-setting scan for the S=2sqrt2 optimum (the
+     * test_desc_clean find_settings recipe). */
+    bravais3_desc_ry2(b,32);   /* pi/4: 32/256 turns (dc_coin units) */
+    int GA[2]={0,0},GB[2]={0,0};int32_t best=-1;
+    for(int ga=0;ga<48;ga++)for(int gb=0;gb<48;gb++){
+      int32_t s=abs(bravais3_desc_eab(a,b,0,0)
+                   +bravais3_desc_eab(a,b,0,gb)
+                   +bravais3_desc_eab(a,b,ga,0)
+                   -bravais3_desc_eab(a,b,ga,gb));
+      if(s>best){best=s;GA[1]=ga;GB[1]=gb;}}
+    double S=(double)best/16384.0;
+    printf("  12b: S=%.4f at gA={%d,%d} gB={%d,%d}\n",S,GA[0],GA[1],GB[0],GB[1]);
+    chk(S>2.8,"12b: descriptor CHSH S > 2.8 (S=2sqrt2 optimum)");
+
+    /* 12c: local-density decoherence — wings ergodic-hop, so the
+     * bath is lattice-wide heat (every face neighbor occupied).
+     * world-Z kicks, contract decays, ev87 banks. */
+    {
+      bravais3_heat_range(0,D-1,64);
+      bravais3_desc_decoh((1<<8)|16);   /* mode1 world-Z, 16/256 tr */
+      int c_pre=bravais3_desc_contract(a,b);
+      for(int t=0;t<40;t++)bravais3_tick();
+      int c_post=bravais3_desc_contract(a,b);
+      double ev=bravais3_desc_ev87();
+      printf("  12c: contract %d -> %d, ev87=%.3e\n",c_pre,c_post,ev);
+      chk(c_post>c_pre,"12c: density bath decoheres the contract");
+      chk(ev>0,"12c: ev87 banks unshifted evicted norm^2");
+    }
+
+    /* 12d: heralded descriptor swap — A-B + C-D pairs; B and C
+     * ride opposing rails (dir=0/-x vs dir=1/+x... EDGES6[0]=+x)
+     * and meet mid-row; the record BSM re-pairs A<->D with the
+     * herald's Pauli correction. bondTab silent. */
+    bravais3_init(D,D,D,7);
+    bravais3_desc_mode(3);   /* records + contract bonds */
+    bravais3_swap_mode(1);
+    int wA=bravais3_seed_walker(2,3,3,0),wB=bravais3_seed_walker(4,5,5,2);
+    int wC=bravais3_seed_walker(8,5,5,4),wD=bravais3_seed_walker(10,3,3,6);
+    for(int i=0;i<4;i++)
+      bravais3_wset((int[]){wA,wB,wC,wD}[i],6,12);
+    bravais3_wset(wB,5,0);bravais3_wset(wB,8,64);   /* dir=+x, ke */
+    bravais3_wset(wC,5,1);bravais3_wset(wC,8,64);   /* dir=-x, ke */
+    chk(bravais3_desc_mint(wA,wB)==0&&bravais3_desc_mint(wC,wD)==0,
+        "12d: two descriptor pairs minted");
+    int swapped=-1;
+    for(int t=0;t<12;t++){
+      bravais3_tick();
+      if(bravais3_desc_pair(wA)==wD&&swapped<0)swapped=t;}
+    int k=bravais3_desc_last_bsm();
+    int E0=bravais3_desc_corr(wA,wD,0),E1=bravais3_desc_corr(wA,wD,1),
+        E2=bravais3_desc_corr(wA,wD,2);
+    printf("  12d: swap@%d herald k=%d E(A,D)=(%d,%d,%d) ev87=%.3e\n",
+           swapped,k,E0,E1,E2,bravais3_desc_ev87());
+    chk(swapped>=0,"12d: heralded swap re-pairs remote wings");
+    chk(abs(E0)>15000&&abs(E1)>15000&&abs(E2)>15000,
+        "12d: remote wings hold a Bell state (|E|=1 all axes)");
+    chk(bravais3_bond_get(0,0)<=0,
+        "12d: bondTab untouched (descriptor path only)");
   }
 
   printf("\n%s (%d failures)\n",FAILS?"CERTS FAILED":"ALL CERTS PASS",FAILS);

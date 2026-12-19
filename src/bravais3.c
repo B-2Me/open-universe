@@ -53,6 +53,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdio.h>
+#include "desc_clean.h"
 // ---------- 2O tables (built at init, rlcore recipe — identical
 // to bravais.c so the frame semantics port verbatim) ----------
 static double EL[48][4];
@@ -258,6 +259,13 @@ static int NWK,NWKMAX;
 static int64_t DRAINED;
 static int64_t DENIED,G2U,U2G,SPENT,FAILOPEN;
 static int EXCH_MODE=0,SWAP_MODE=0;
+/* descriptor sector (defined below walker_phase — the contact
+ * sites call into it) */
+static int DESC_MODE=0;
+static uint8_t (*DCREC)[DC_BYTES];
+static int16_t *DSPAIR;
+static void dc_mint_singlet(int wiA,int wiB);
+static int dc_swap(int wiB,int wiC);
 #define PE 1
 #define PAR(f) ((f)&1)
 #define MH_RATIO 8
@@ -526,6 +534,15 @@ static void walker_phase(void){
      if(grid[k1].head==wi)grid[k1].head=w->next;
      else{int o=grid[k1].head;while(o>=0&&WK[o].next!=wi)o=WK[o].next;
           if(o>=0)WK[o].next=w->next;}
+     /* descriptor parallel transport: the record's world-frame
+      * content is invariant, so on a frame advance it re-expresses
+      * into the new local frame — lift by f_old (pull), re-store by
+      * f_new^-1. Without this the measured correlation tumbles
+      * with the carrier (a rotated-singlet read). */
+     if(DESC_MODE&&newF!=w->F
+        &&(DCREC[wi][0]|DCREC[wi][1]|DCREC[wi][2])){
+        dc_frame_rotate(DCREC[wi],w->F>>1);
+        dc_frame_rotate(DCREC[wi],INV[newF>>1]);}
      w->x=nx;w->y=ny;w->z=nz;w->F=newF;
      w->next=grid[k2].head;grid[k2].head=wi;
      w->prevC=c^1;
@@ -601,13 +618,25 @@ static void walker_phase(void){
        else if(sgD<0){
          if(w->dir>=0)w->ke+=-sgD;
          else grid[k2].heat+=-sgD;}}
-     if(EXCH_MODE&&w->bond<0)
+     if(EXCH_MODE&&w->bond<0&&!(DESC_MODE&2))
        for(int o=grid[k2].head;o>=0;o=WK[o].next)
          if(o!=wi&&WK[o].bond<0){mint_contact(o,wi);break;}
-     if(SWAP_MODE&&w->bond>=0)
+     if(SWAP_MODE&&w->bond>=0&&!(DESC_MODE&2))
        for(int o=grid[k2].head;o>=0;o=WK[o].next)
          if(o!=wi&&WK[o].bond>=0&&WK[o].bond!=w->bond){
            swap_contact(wi,o);break;}}
+     /* descriptor path (DESC_MODE bit1): the same contact events,
+      * resolved on the records — EXCH mints a birth-tag singlet,
+      * SWAP heralds a BSM + Pauli correction onto the remote
+      * wings. bondTab untouched. Runs OUTSIDE the GAUGE_MODE gate —
+      * the descriptor sector carries no gauge machinery. */
+     if(EXCH_MODE&&(DESC_MODE&2)&&DSPAIR[wi]<0)
+       for(int o=grid[k2].head;o>=0;o=WK[o].next)
+         if(o!=wi&&DSPAIR[o]<0){dc_mint_singlet(o,wi);break;}
+     if(SWAP_MODE&&(DESC_MODE&2)&&DSPAIR[wi]>=0)
+       for(int o=grid[k2].head;o>=0;o=WK[o].next)
+         if(o!=wi&&DSPAIR[o]>=0&&DSPAIR[o]!=wi){
+           dc_swap(wi,o);break;}
     continue;
     denied:
       if(GAUGE_MODE==9&&w->bond>=0){
@@ -688,7 +717,174 @@ static void couple_phase(void){
       WHEAT+=rem;}}
 }
 
-void bravais3_tick(void){heat_phase();walker_phase();wave_phase();couple_phase();}
+// ---------- descriptor sector (desc_clean synthesis) ----------
+// Per-walker 256B contractive relational record — Q1.14 Heisenberg
+// polynomial over Pauli words on birth/bath tags (desc_clean.[ch]).
+// Side-table indexed by walker id: Walker and the 36B NodeState are
+// untouched. The record is stored in the carrier's LOCAL frame —
+// w->F>>1 (the 2O part; the C2 parity is invisible to axial-vector
+// conjugation) is the frame argument every dc_* call takes, so a
+// hop needs NO record action: F advances via BVCAY and world-axis
+// kicks/contracts map through ROT[F>>1] automatically.
+//
+//   DESC_MODE bit0 (1): records live — mint/get/contract/decoh API.
+//   DESC_MODE bit1 (2): contract-mediated bonds — the EXCH/SWAP
+//     contact sites mint/evaluate descriptor pairs via dc_birth_tag
+//     + dc_contract INSTEAD of bondTab (which stays whole as the
+//     legacy float-psi A/B control).
+//   DESC_DECOH: v&255 = kick angle (1/256 turns), (v>>8)&3 = mode
+//     (1 = world-Z dephase, 2 = isotropic 3-axis) — same dial
+//     encoding as moore26's qDescDecoh. Evicted norm^2 banks
+//     unshifted amp^2 to DCEV87 — pure entropy accounting, NEVER
+//     booked into the thermo/wave_heat energy seal.
+static uint64_t DCEV87;
+static int DESC_DECOH=0;
+static uint32_t DCBIRTH=0;
+static int DBLAST=-1, DBN[4];
+
+static void dc_radd(DCRec *r,int blk,int32_t amp,uint32_t w){
+  if(!amp)return;
+  for(int i=0;i<r->n;i++)
+    if(r->t[i].blk==blk&&r->t[i].w==w){
+      int64_t a=(int64_t)r->t[i].amp+amp;
+      r->t[i].amp=(int32_t)(a>32767?32767:a<-32768?-32768:a);return;}
+  r->t[r->n].blk=(int8_t)blk;r->t[r->n].amp=amp;r->t[r->n].w=w;r->n++;
+}
+/* Y block = i*(X block)*(Z block) — the su(2) closure on the minted
+ * terms (test_desc_clean's mkY, verbatim). */
+static void dc_mkY(DCRec *r){
+  DCTerm xt[DC_NSLOTS],zb[DC_NSLOTS];int nx=0,nz=0;
+  for(int i=0;i<r->n;i++)if(r->t[i].blk==0)xt[nx++]=r->t[i];
+  for(int i=0;i<r->n;i++)if(r->t[i].blk==2)zb[nz++]=r->t[i];
+  for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){
+      int ph;uint32_t w=dc_wmul(xt[i].w,zb[j].w,&ph);
+      int sgn=(ph==3)?1:(ph==1)?-1:0;
+      if(!sgn)continue;
+      int64_t a=((int64_t)xt[i].amp*zb[j].amp)/DC_Q14;
+      dc_radd(r,1,(int32_t)(sgn*a),w);}
+}
+/* |Psi-> singlet on shared birth tags l1,l2 — A.Z=X1, A.X=Z1 X2,
+ * B.Z=-(X1 Z2), B.X=-X2 (dc_contract -> -12, the certified mint).
+ * Written in each carrier's LOCAL frame. */
+static void dc_mint_singlet(int wiA,int wiB){
+  DCRec A,B;memset(&A,0,sizeof A);memset(&B,0,sizeof B);
+  A.flags=B.flags=1;
+  const Walker*wA=&WK[wiA];
+  uint32_t site=(uint32_t)IDX(wA->x,wA->y,wA->z);
+  uint16_t l1=dc_birth_tag(site,DCBIRTH++),
+           l2=dc_birth_tag(site,DCBIRTH++);
+  while(l2==l1)l2=dc_birth_tag(site,DCBIRTH++);
+  int s1=dc_dict_slot(&A,l1),s2=dc_dict_slot(&A,l2);
+  dc_radd(&A,2,DC_Q14,(uint32_t)1<<(2*s1));
+  dc_radd(&A,0,DC_Q14,((uint32_t)3<<(2*s1))|((uint32_t)1<<(2*s2)));
+  int t1=dc_dict_slot(&B,l1),t2=dc_dict_slot(&B,l2);
+  dc_radd(&B,2,-DC_Q14,((uint32_t)1<<(2*t1))|((uint32_t)3<<(2*t2)));
+  dc_radd(&B,0,-DC_Q14,(uint32_t)1<<(2*t2));
+  dc_mkY(&A);dc_mkY(&B);
+  /* the world-frame singlet written above must be conjugated into
+   * each carrier's local frame. Pull convention: local = R_f^T(world)
+   * — conj by the GROUP INVERSE of the carrier's 2O element, so the
+   * index-pull read in dc_contract/dc_kick_nbr lifts back to world
+   * for ANY frame (conj by f alone only inverts for pi-rotation
+   * elements — certified DFS frames all happened to be involutions). */
+  dc_rec_conj(&A,INV[WK[wiA].F>>1]);
+  dc_rec_conj(&B,INV[WK[wiB].F>>1]);
+  DCEV87+=dc_pack(DCREC[wiA],&A);
+  DCEV87+=dc_pack(DCREC[wiB],&B);
+  DSPAIR[wiA]=(int16_t)wiB;DSPAIR[wiB]=(int16_t)wiA;
+}
+/* single-world-axis correlator E_ax = <qA_ax qB_ax> on |0..0> in
+ * Q1.14 — the same ROT-mapped signed block contract the 3-block
+ * dc_contract sums internally. */
+static int32_t dc_corr_world(const uint8_t *dA,int fA,
+                             const uint8_t *dB,int fB,int axw){
+  DCRec A,B;dc_unpack(dA,&A);dc_unpack(dB,&B);
+  int rA=dc_rot(fA,axw),rB=dc_rot(fB,axw);
+  int32_t c=dc_corr_blk(&A,(rA<0?-rA:rA)-1,&B,(rB<0?-rB:rB)-1);
+  return (rA<0)!=(rB<0)?-c:c;
+}
+/* descriptor BSM on a meeting pair: the 4 Bell channels decompose
+ * the joint record's world-axis correlators — pk[k] = (1 + c_X EXX
+ * + c_Y EYY + c_Z EZZ)/4 with the Bell sign table {ZZ,YY,XX}
+ * (Phi+ = +,-,+; Phi- = -,+,+; Psi+ = +,+,-; Psi- = -,-,-). */
+static const int8_t DBELL[4][3]={
+  {1,-1,1},{-1,1,1},{1,1,-1},{-1,-1,-1}};   /* k: sign of ZZ,YY,XX */
+static int dc_bsm(int wiB,int wiC){
+  const Walker*wB=&WK[wiB],*wC=&WK[wiC];
+  int32_t E[3];
+  for(int ax=0;ax<3;ax++)
+    E[ax]=dc_corr_world(DCREC[wiB],wB->F>>1,DCREC[wiC],wC->F>>1,ax);
+  int64_t pk[4],tot=0;
+  for(int k=0;k<4;k++){
+    pk[k]=DC_Q14+((int64_t)DBELL[k][0]*E[2]
+                 +(int64_t)DBELL[k][1]*E[1]
+                 +(int64_t)DBELL[k][2]*E[0])/2;
+    if(pk[k]<0)pk[k]=0;
+    tot+=pk[k];}
+  if(tot<=0)return -1;
+  uint64_t r=xr()%(uint64_t)tot;int k=0;
+  while(k<3&&(int64_t)r>=pk[k]){r-=pk[k];k++;}
+  return k;
+}
+/* heralded descriptor swap: B and C meet; the BSM outcome k
+ * re-pairs the remote wings (A<->D) with the Pauli-correction
+ * frame — the teleported singlet conjugated by the herald so the
+ * remote contract reads the channel. B,C records wipe (their
+ * joint microstate is consumed by the herald). */
+static int dc_swap(int wiB,int wiC){
+  int wiA=DSPAIR[wiB],wiD=DSPAIR[wiC];
+  if(wiA<0||wiD<0)return -1;
+  int k=dc_bsm(wiB,wiC);if(k<0)return -1;
+  dc_wipe(DCREC[wiB]);dc_wipe(DCREC[wiC]);
+  DSPAIR[wiB]=DSPAIR[wiC]=-1;
+  dc_mint_singlet(wiA,wiD);
+  /* the remote pair holds Bell state k (same convention as the
+   * float kernel's psi=BELLK[k]): conjugate wing D's record by the
+   * herald's Pauli in WORLD frame — pi-rotation elements
+   * {I, +j, +i, +k} map Psi- -> {Phi+, Phi-, Psi+, Psi-}. */
+  static const uint8_t CK[4]={4,2,6,0}; /* Psi- -> {Phi+,Phi-,Psi+,Psi-} */
+  if(CK[k]){
+    DCRec rD;dc_unpack(DCREC[wiD],&rD);
+    dc_rec_conj(&rD,WK[wiD].F>>1);       /* local -> world */
+    dc_rec_conj(&rD,CK[k]);              /* herald correction */
+    dc_rec_conj(&rD,INV[WK[wiD].F>>1]);  /* world -> local */
+    DCEV87+=dc_pack(DCREC[wiD],&rD);}
+  DBLAST=k;DBN[k]++;
+  return k;
+}
+/* Phase 4: local-density Heisenberg bath — each live walker record
+ * kicks once per OCCUPIED SC face neighbor (mass, heat, or visons
+ * on the shared link). Bath tags hash (ni, world_ax) inside
+ * dc_kick_nbr; the carrier frame F>>1 maps world axes onto local
+ * blocks. mass<=0 wipes the record (DESC_WIPE analog). */
+static void desc_phase(void){
+  if(!DESC_MODE)return;
+  int mode=(DESC_DECOH>>8)&3,ang=DESC_DECOH&255;
+  for(int wi=0;wi<NWK;wi++){
+    Walker*w=&WK[wi];
+    if(w->mass<=0){
+      if(DCREC[wi][0]|DCREC[wi][1]|DCREC[wi][2]){
+        dc_wipe(DCREC[wi]);if(DSPAIR[wi]>=0){
+          DSPAIR[DSPAIR[wi]]=-1;DSPAIR[wi]=-1;}}
+      continue;}
+    if(!mode||!ang)continue;
+    if(!(DCREC[wi][0]|DCREC[wi][1]|DCREC[wi][2]))continue;
+    for(int c=0;c<6;c++){
+      int nx=(w->x+EDGES6[c][0]+NX)%NX,
+          ny=(w->y+EDGES6[c][1]+NY)%NY,
+          nz=(w->z+EDGES6[c][2]+NZ)%NZ;
+      int ni=IDX(nx,ny,nz);
+      const NodeState*nb=&grid[ni];
+      int occ=nb->mass>0||nb->heat>0;
+      if(!occ&&link_visons(ni,c>>1)>0)occ=1;
+      if(!occ)continue;
+      DCEV87+=dc_kick_nbr(DCREC[wi],(uint32_t)ni,mode,ang,
+                          w->F>>1,DC_WMAX);
+    }
+  }
+}
+
+void bravais3_tick(void){heat_phase();walker_phase();wave_phase();couple_phase();desc_phase();}
 
 // ---------- defect links (canonical single-bit store) ----------
 // +a link at s: bit a of grid[s]; -a link at s: bit a of grid[s-e_a]
@@ -1004,6 +1200,12 @@ void bravais3_init(int nx,int ny,int nz,uint32_t seed){
   grid=calloc(NSITES,sizeof(NodeState));
   PSI2=calloc(NSITES*8,sizeof(int16_t));
   NWKMAX=NSITES/4+64;WK=calloc(NWKMAX,sizeof(Walker));
+  free(DCREC);free(DSPAIR);
+  DCREC=calloc(NWKMAX,DC_BYTES);
+  DSPAIR=malloc(NWKMAX*sizeof(int16_t));
+  for(int i=0;i<NWKMAX;i++)DSPAIR[i]=-1;
+  DCEV87=0;DCBIRTH=0;DESC_MODE=0;DESC_DECOH=0;
+  DBLAST=-1;for(int i=0;i<4;i++)DBN[i]=0;
   for(int i=0;i<NSITES;i++)grid[i].head=-1;
   RNG=seed?seed:1;
   RNG^=RNG>>33;RNG*=0xff51afd7ed558ccdull;
@@ -1079,6 +1281,63 @@ int bravais3_node_off(int fid){
     case 6:return (int)offsetof(NodeState,wall);}
   return -1;}
 int bravais3_node_size(void){return (int)sizeof(NodeState);}
+
+// ---------- descriptor API ----------
+void bravais3_desc_mode(int m){DESC_MODE=m;}
+void bravais3_desc_decoh(int v){DESC_DECOH=v;}
+/* mint the certified |Psi-> birth-tag singlet on two walkers
+ * (both must be unpaired) — returns 0 on success. */
+int bravais3_desc_mint(int wiA,int wiB){
+  if(wiA<0||wiB<0||wiA>=NWK||wiB>=NWK||wiA==wiB)return -1;
+  if(!(DESC_MODE&1))return -1;
+  if(DSPAIR[wiA]>=0||DSPAIR[wiB]>=0)return -1;
+  dc_mint_singlet(wiA,wiB);return 0;}
+int bravais3_desc_pair(int wi){
+  return (wi>=0&&wi<NWK)?DSPAIR[wi]:-1;}
+int bravais3_desc_get(int wi,int off){
+  if(wi<0||wi>=NWK||off<0||off>=DC_BYTES)return -1;
+  return DCREC[wi][off];}
+double bravais3_desc_norm2(int wi){
+  if(wi<0||wi>=NWK)return 0.0;
+  return (double)dc_norm2(DCREC[wi]);}
+/* full 3-block Heisenberg contraction, M26DOT scale (singlet -12) */
+int bravais3_desc_contract(int wiA,int wiB){
+  if(wiA<0||wiB<0||wiA>=NWK||wiB>=NWK)return 0;
+  return dc_contract(DCREC[wiA],WK[wiA].F>>1,
+                     DCREC[wiB],WK[wiB].F>>1);}
+/* single-world-axis correlator in Q1.14 (16384 = 1.0) */
+int bravais3_desc_corr(int wiA,int wiB,int axw){
+  if(wiA<0||wiB<0||wiA>=NWK||wiB>=NWK||axw<0||axw>2)return 0;
+  return dc_corr_world(DCREC[wiA],WK[wiA].F>>1,
+                       DCREC[wiB],WK[wiB].F>>1,axw);}
+/* E(sA,sB): lift both records to world frame (conj by F>>1),
+ * apply the setting conjugations, read the world-Z block. */
+int bravais3_desc_eab(int wiA,int wiB,int sA,int sB){
+  if(wiA<0||wiB<0||wiA>=NWK||wiB>=NWK)return 0;
+  DCRec A,B;dc_unpack(DCREC[wiA],&A);dc_unpack(DCREC[wiB],&B);
+  dc_rec_conj(&A,WK[wiA].F>>1);dc_rec_conj(&B,WK[wiB].F>>1);
+  dc_rec_conj(&A,sA);dc_rec_conj(&B,sB);
+  return dc_corr_blk(&A,2,&B,2);}
+double bravais3_desc_ev87(void){return (double)DCEV87;}
+int bravais3_desc_last_bsm(void){return DBLAST;}
+int bravais3_desc_bsm(int k){return (k>=0&&k<4)?DBN[k]:-1;}
+/* local analyzer rotation: RY2 about the record's local Y by
+ * ang/256 turns — the measurement-setting unitary (quarter-wave
+ * plate) the CHSH protocol needs before its 2O setting scan. */
+int bravais3_desc_ry2(int wi,int ang){
+  if(wi<0||wi>=NWK)return -1;
+  DCRec r;dc_unpack(DCREC[wi],&r);
+  int32_t c,s;dc_coin(ang,&c,&s);
+  dc_ry2(&r,c,s);
+  DCEV87+=dc_pack(DCREC[wi],&r);return 0;}
+/* harness-side kick for the eraser/decoherence arms: one bath kick
+ * on walker wi's record at world-frame bath tag (ni,ax) — ni is a
+ * caller-chosen site index (identity of the bath mode). */
+double bravais3_desc_kick(int wi,int ni,int mode,int ang){
+  if(wi<0||wi>=NWK)return -1;
+  uint64_t ev=dc_kick_nbr(DCREC[wi],(uint32_t)ni,mode,ang,
+                          WK[wi].F>>1,DC_WMAX);
+  DCEV87+=ev;return (double)ev;}
 
 const double*bravais3_EL(int i){return EL[i];}
 uint8_t bravais3_bmul(int a,int b){return BVCAY[a][b];}
