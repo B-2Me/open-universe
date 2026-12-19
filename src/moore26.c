@@ -952,6 +952,12 @@ static int qCatchRecoil=0;  /* 0 = baseline: absorption kicks (confirm,
     * retargets the same write, never adds a second booking. */
 static int qCatchGate=16;
 static int qCapGate=1;   /* capacitor gate: 0=open pump, 1=held-exempt, 2=parity */
+static int qFuseGamma=0; /* 0=off. Else a HELD cell stuck over-massed
+ * (bl<bm*4 disequilibrium that the held-exemption freezes — every
+ * route already committed) discharges (mass-lw/4)>>qFuseGamma per
+ * tick as a transporting packet: suppressed evaporation rerouted to
+ * radiation. Merger pools both parents' mass onto shared cells —
+ * the unbound share IS the binding-energy defect (n+p -> d+gamma). */
 static int qRecon=0;     /* reconnection settlement quantum/tick on
      * competing held pairs — the crowding-licensed decay channel
      * (Vinen analog): per-cell rate ~ (nHeld-1)*qRecon */
@@ -7792,6 +7798,59 @@ void moore26_tick(void){
                 dens=dens*(uint32_t)(urg>255?0:255-urg)/255;
             }
         }
+        /* FUSION GAMMA (qFuseGamma) — a HELD cell stuck over-massed
+         * (bl<bm*4 disequilibrium that the held-exemption freezes —
+         * every route already committed) discharges its surplus as a
+         * transporting packet: suppressed evaporation rerouted to
+         * radiation. Merger pools both parents' mass onto shared
+         * cells (~10x relaxed density) — the unbound share IS the
+         * binding-energy defect (n+p -> d+gamma). surplus = mass-lw/4
+         * (the capacitor's own 4m band edge); shed proportional,
+         * asymptotes to the band. The packet's nu IS the shed mass,
+         * so E_rest drops exactly the emitted energy and qExport[0]
+         * books the escape. The gamma is born on the transport graph
+         * at the thinnest even face — a photon, not capacitor work:
+         * it exempts the density refusal below. Lone/piled cells sit
+         * in-band (lw/m ~ 4.5): silent. */
+        if(qFuseGamma&&o->mass>1&&bl<(uint64_t)bm*4){
+            int held2=0;
+            for(int e2=0;e2<QChannels/2;e2++)
+                if(o->winding[2*e2]>=qCommitMin&&o->winding[2*e2+1]>=qCommitMin){held2=1;break;}
+            int64_t sur=(int64_t)o->mass-(int64_t)(bl>>2);
+            if(held2&&sur>0){
+                uint32_t s=(uint32_t)(sur>>qFuseGamma);
+                if(!s)s=1;
+                if(s>255)s=255;
+                if(s>grid_next[si].mass)s=grid_next[si].mass;
+                if(s){
+                    int fi=-1;uint32_t fw=0xffffffff;
+                    for(int d2=0;d2<6;d2++){
+                        int fni=nbr(x,y,z,
+                                    (d2==0)-(d2==1),
+                                    (d2==2)-(d2==3),
+                                    (d2==4)-(d2==5));
+                        if(fni<0)continue;
+                        uint32_t tv2=0;
+                        for(int e2=0;e2<QChannels/2;e2++){
+                            uint32_t m2=grid_next[fni].winding[2*e2]
+                                <grid_next[fni].winding[2*e2+1]
+                                ?grid_next[fni].winding[2*e2]
+                                :grid_next[fni].winding[2*e2+1];
+                            tv2+=m2;
+                        }
+                        if(tv2<fw){fw=tv2;fi=fni;}
+                    }
+                    if(fi<0)continue;
+                    grid_next[si].mass-=s;
+                    jrn(si,-1,60,(int32_t)s);
+                    radiate(&grid_next[fi],
+                            6+(int)(rand_site(si,91)%12),
+                            s,1,(uint32_t)qTick,0,0);
+                    qEvents[95]+=s;
+                    continue;
+                }
+            }
+        }
         if(dens&&(rand_site(si,10)&255)<(int)dens){
             /* momentum boundary exemption — a cell with a bare -p
              * neighbor is a SURFACE cell, not congested interior:
@@ -8917,6 +8976,7 @@ void moore26_confirm_cap_set(int v){qConfirmCap=v;}
 void moore26_recoil_law_set(int v){qRecoilLaw=v<0?0:v>7?7:v;}
 void moore26_catch_gate_set(int v){qCatchGate=v>0?v:16;}
 void moore26_capgate_set(int v){qCapGate=v<0?0:v>2?2:v;}
+void moore26_fuse_gamma_set(int v){qFuseGamma=v<0?0:v>15?15:v;}
 void moore26_recon_set(int v){qRecon=v<0?0:v>255?255:v;}
 void moore26_reconrad_set(int v){qReconRad=v?1:0;}
 void moore26_swap_set(int v){qSwap=v<0?0:v>255?255:v;}

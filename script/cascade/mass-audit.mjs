@@ -418,6 +418,10 @@ function collideRun(tag, opts) {
   q._moore26_heat_flow_set(hf);      /* odd->even heat conduction — the
    * annihilation heat lands on odd cells but thermal re-emission
    * (qVacRate) only reads even cells; hf>0 bridges the trap */
+  q._moore26_vol_route_set(+arg('volroute', 0)); /* lockstep rate draw —
+   * mid-band approach needs coherent hops or the balls shear en route */
+  q._moore26_fuse_gamma_set(+arg('fg', 0));      /* n+p->d+gamma: held
+   * over-massed cells radiate their unbindable surplus as packets */
   q._moore26_vac_rate_set(vr);
   q._moore26_vac_floor_set(vfl);
   const BM = +arg('bm', 256), BW = +arg('bw', 96), ODDW = +arg('oddw', 0);

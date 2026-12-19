@@ -781,9 +781,14 @@ remnant of expansion.
    now flies rigid (`wO = 1.00`, `rms = 2.5` mask floor,
    `cells = 68`, mass exact) for 150 ticks across `v ~ 0.05–0.9c`.
    Intact moving targets exist — the gate is open for item 2.
-2. **The missing fusion photon.** `n + p → d + γ` still releases
-   `release = 0` — no binding-energy gamma — and needs an intact
-   moving target first (item 1).
+2. ~~**The missing fusion photon.**~~ **(closed — `qFuseGamma`.)**
+   Two intact mid-band composites fusing head-on pooled ~10×
+   mass onto shared cells — an over-massed disequilibrium the
+   held-cell exemption froze (`release = 0`). The new dial
+   discharges `mass − lw/4` surplus as transporting packets born
+   on the thinnest even face: `exp[0] → 11094` over 250t,
+   `E_rest` drops 1:1, remnant stays bound, `parCore` jam and
+   lone ball emit `exp = 0`. Binding-energy radiation exists.
 3. ~~Dressed-charge self-force~~ **(closed, Stage 2).** The
    static `1/r²` field lands at the exact continuum coefficient
    (`E·r_eff² ≈ Q/4π`, `0.2%` at `r_eff = 11`), and the runaway

@@ -678,6 +678,52 @@ momentum region hops rigidly). Mid-band integrity isn't a new
 mechanism: it's `qVolRoute`'s documented "zigzag in lockstep"
 semantics completed on the last per-site draw in the hop path.
 
+## Fusion gamma — `qFuseGamma` (`n + p -> d + gamma`)
+
+**The defect.** Mid-band fusion baseline (`collide` arm A under
+the lockstep fix): two intact `R=3` wound balls merge head-on at
+`v ~ 0.3c`, mass pools fully mid-band (`34848`), remnant
+`iCells=31`, `iWo=0.73` — and `exp = 0,0,0,0`. The probe shows
+why: merger pools both parents' mass onto ~31 shared cells
+(`mass` to `2560`, `~10x` the relaxed `256`/cell), leaving them
+at `lw/m ~ 2.0-3.9` — below the capacitor's `4m` band. The
+normal relief (evaporation: mass -> winding mint) is *exempt for
+held cells* under `capGate = 1` — the whole disequilibrium is
+frozen, and surplus that cannot relieve itself cannot radiate.
+
+**The channel.** `qFuseGamma` (shift dial, default off): a HELD
+cell stuck over-massed (`bl < bm*4`, `sur = mass - bl/4 > 0`)
+discharges `sur >> qFuseGamma` per tick as a transporting
+packet — born on the thinnest of the 6 even face conduits (the
+transport graph — packets seeded on odd structure cells can't
+propagate), `nu = shed`, `ev95` books the total. The gamma
+exempts the density refusal — radiation is not congestion-
+metered capacitor work. Shed asymptotes to `m = lw/4` per cell
+(the band edge): the remnant keeps only the mass its skeleton
+binds; the compression surplus is the released binding energy.
+Conserved by construction: `-s mass`, `+s` packet nu, exit via
+`qExport[0]` under `openbox`/`vacflight`.
+
+**Measured** (`collide` arm A, `p=800`, `skel=6 bs=4 oddw=1
+em=1 vf=1 volroute=1 fg=4`, `64^3`, `250t`): merger at `t~30`,
+prompt cascade `pknu -> 4223`, `exp[0] -> 11094` and still
+trailing; remnant `mass 34840 -> 15599` decaying toward the
+band; `iE 191488 -> 180005` — `E_rest` drops 1:1 with escaping
+nu. `boxW +4870` (partial self-absorption deepens the remnant
+skeleton — conserved recapture), `boxH +2861` thermalized,
+`exp[1] = 38` trace mass-flight. Ledger:
+`dM = 19145 ~ exp0 11094 + exp1 38 + pknu 272 + boxH 2861 +
+dBoxW 4870 = 19135`. Remnant bound throughout (`iCells = 30`,
+`iWo = 0.71`).
+
+**Controls**: `parCore` hard-core jam — `exp = 0` through `120t`
+(pile cells sit in-band, never over-massed); lone relaxed ball —
+`ev95 = 0`, `exp = 0` (`lw/m = 4.5`, in-band); `fg = 0` —
+`release = 0` baseline unchanged. The release fraction is large
+(`~55%` asymptotic — substrate "binding" is the pooled
+compression itself, not a MeV-scale defect), but the channel is
+real, local, conserved, and fusion-triggered.
+
 ## Deviations from nature — observational domains only
 
 
@@ -789,10 +835,13 @@ failure. The walls that gate *native-window* physics are 1-3.
 site-salted rate-gate draws decohering the reservoir, not a
 structural instability; under the shared `momentum^qTick` draw a
 kicked `R=3` wound ball now flies rigid (`wO = 1.00`,
-`rms = 2.5`, `cells = 68`) for `150t` at `v ~ 0.05-0.9c`; the
-`release=0` fusion defect photon (`n+p -> d+gamma` — the intact
-moving target now exists, the photon channel is next); an EM
-dielectric coupling for `qMaxwell`
+`rms = 2.5`, `cells = 68`) for `150t` at `v ~ 0.05-0.9c`;
+~~the `release=0` fusion defect photon~~ **(`n+p -> d+gamma`
+closed — `qFuseGamma`):** merger-pooled surplus mass was frozen
+by the held-cell evaporation exemption; it now discharges as
+transporting packets born on the thinnest even face, `exp[0] ->
+11094` over `250t` with `E_rest` dropping 1:1 and the parCore
+jam + lone ball silent; an EM dielectric coupling for `qMaxwell`
 (committed winding is invisible to `maxE`/`maxB` — the prism ran
 `bare` ≡ `wedge` bit-identical, so a Snell-grade EM refractor
 needs polarizable charged matter, e.g. charged sheets);
