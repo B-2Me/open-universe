@@ -827,11 +827,17 @@ static int dc_bsm(int wiB,int wiC){
   while(k<3&&(int64_t)r>=pk[k]){r-=pk[k];k++;}
   return k;
 }
-/* heralded descriptor swap: B and C meet; the BSM outcome k
- * re-pairs the remote wings (A<->D) with the Pauli-correction
- * frame — the teleported singlet conjugated by the herald so the
- * remote contract reads the channel. B,C records wipe (their
- * joint microstate is consumed by the herald). */
+/* heralded descriptor swap — REMOTE-HERALD PROXY, not a local BSM:
+ * independent pairs carry disjoint birth tags, so the (B,C) joint
+ * correlator reads E~0 and k is sampled ~uniformly regardless of
+ * input quality; the remote wings then receive a FRESH minted
+ * singlet conjugated by the herald (the same idealization as the
+ * float kernel's psi=BELLK[k], but here even the herald is
+ * uninformative for unrelated pairs). A true local swap needs a
+ * CNOT+Hadamard descriptor gate on B,C leaving A,D untouched —
+ * not in the certified desc_clean API. Kept behind DESC_MODE bit1
+ * for the contact/topology semantics; cert 12d reads it as a
+ * re-pairing protocol, not a measured entanglement swap. */
 static int dc_swap(int wiB,int wiC){
   int wiA=DSPAIR[wiB],wiD=DSPAIR[wiC];
   if(wiA<0||wiD<0)return -1;
@@ -877,7 +883,10 @@ static void desc_phase(void){
       int ni=IDX(nx,ny,nz);
       const NodeState*nb=&grid[ni];
       int occ=nb->mass>0||nb->heat>0;
-      if(!occ&&link_visons(ni,c>>1)>0)occ=1;
+      /* canonical defect bit: +a link {s,s+e_a} stores at s (even
+       * channels); -a link {ni,ni+e_a} stores at ni (odd) — same
+       * (c&1)?k2:k1 convention as walker_phase. */
+      if(!occ&&link_visons((c&1)?ni:IDX(w->x,w->y,w->z),c>>1)>0)occ=1;
       if(!occ)continue;
       DCEV87+=dc_kick_nbr(DCREC[wi],(uint32_t)ni,mode,ang,
                           w->F>>1,DC_WMAX);

@@ -990,7 +990,7 @@ fi
 # registers), zero-multiply face-hop wave tick, canonical 3-bit defect
 # store, square-plaquette visons, int64 wave_heat seal partition.
 BRAVAIS3_REV=$(git log -1 --format=%h -- bravais3.c 2>/dev/null || echo "$GIT_REV")
-if emcc bravais3.c   -DGIT_REV=\"$BRAVAIS3_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s EXPORT_NAME="'createBravais3'"   -s EXPORTED_FUNCTIONS="[
+if emcc bravais3.c desc_clean.c   -DGIT_REV=\"$BRAVAIS3_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s EXPORT_NAME="'createBravais3'"   -s EXPORTED_FUNCTIONS="[
     '_bravais3_init',
     '_bravais3_tick',
     '_bravais3_setmu',
@@ -1056,6 +1056,20 @@ if emcc bravais3.c   -DGIT_REV=\"$BRAVAIS3_REV\"   -O3   -s WASM=1   -s MODULARI
     '_bravais3_stats',
     '_bravais3_stat_get',
     '_bravais3_census',
+    '_bravais3_desc_mode',
+    '_bravais3_desc_decoh',
+    '_bravais3_desc_mint',
+    '_bravais3_desc_pair',
+    '_bravais3_desc_norm2',
+    '_bravais3_desc_contract',
+    '_bravais3_desc_corr',
+    '_bravais3_desc_eab',
+    '_bravais3_desc_ev87',
+    '_bravais3_desc_last_bsm',
+    '_bravais3_desc_bsm',
+    '_bravais3_desc_ry2',
+    '_bravais3_desc_kick',
+    '_bravais3_desc_kicks',
     '_bravais3_gitrev',
     '_malloc',
     '_free'

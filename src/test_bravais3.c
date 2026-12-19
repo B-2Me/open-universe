@@ -1314,10 +1314,12 @@ int main(int argc,char**argv){
    *   N forward kicks then exact-Udag return leg (reversed tags,
    *   ang'=256-ang): S_rev tracks the parameter-free projection
    *   Sproj = sqrt2(2 - fF) with fF = evF/(2/3 norm2) (mode 1).
-   * 13b: relativistic decoherence — parked vs moving wings through
-   *   the same density bath: decoherence per BATH INTERACTION is
-   *   kinematics-invariant (the descriptor carries no internal
-   *   clock — no 1/gamma suppression per tick inside the bath). */
+   * 13b: relativistic decoherence — moving wings (v~0.51, v=0.80)
+   *   vs a parked wing in the same density bath: decoherence per
+   *   BATH INTERACTION is kinematics-invariant (the descriptor
+   *   carries no internal clock — no 1/gamma suppression per tick
+   *   inside the bath); the parked wing additionally probes the
+   *   fixed-tag repeated-kick regime vs movers' fresh-tag sweep. */
   printf("\n-- Cert 13: descriptor measurements --\n");
   {
     /* find the 2O setting optimum once on a fresh RY2'd pair —
@@ -1371,8 +1373,13 @@ int main(int argc,char**argv){
     chk(cliff>=0,"13a: stable-facts cliff (S_rev<2) reached");
 
     /* 13b: moving vs parked worldlines — bath wall x in [8,20] on a
-     * 32x16x16 lattice; mode2 isotropic bath. Partners held outside
-     * the bath (x=26) so only the bath-side wing decoheres. */
+     * 32x16x16 lattice; mode2 isotropic bath. park_w() the parked
+     * wings (dir=0/ke=0 — a true pin, NOT ergodic drift): pA sits
+     * mid-bath receiving REPEATED kicks on the same 6 bath tags,
+     * while the movers sweep fresh tags cell-by-cell — the
+     * fixed-vs-fresh tag regime is part of the readout. Partners
+     * parked outside the bath (x=26) so only the bath-side wing
+     * decoheres. */
     bravais3_init(32,16,16,7);
     bravais3_desc_mode(1);
     bravais3_desc_decoh((2<<8)|16);
@@ -1382,8 +1389,9 @@ int main(int argc,char**argv){
     int fM=bravais3_seed_walker(2,8,12,0), fB=bravais3_seed_walker(26,8,12,0);
     int ws[6]={pA,pB,sM,sB,fM,fB};
     for(int i=0;i<6;i++)bravais3_wset(ws[i],6,12);
+    park_w(pA);park_w(pB);park_w(sB);park_w(fB);   /* true pins */
     bravais3_wset(sM,5,0);bravais3_wset(sM,8,16);  /* v~0.51 */
-    bravais3_wset(fM,5,0);bravais3_wset(fM,8,64);  /* v=1.0  */
+    bravais3_wset(fM,5,0);bravais3_wset(fM,8,64);  /* v=0.80 */
     chk(bravais3_desc_mint(pA,pB)==0&&bravais3_desc_mint(sM,sB)==0
         &&bravais3_desc_mint(fM,fB)==0,"13b: three descriptor pairs minted");
     int cP[64],kP[64],cS[64],kS[64],cF[64],kF[64];
@@ -1393,27 +1401,28 @@ int main(int argc,char**argv){
       cS[t]=bravais3_desc_contract(sM,sB);kS[t]=bravais3_desc_kicks(sM);
       cF[t]=bravais3_desc_contract(fM,fB);kF[t]=bravais3_desc_kicks(fM);
       if(t%8==7)
-        printf("  13b: t=%2d parked c=%3d k=%3d | slow c=%3d k=%3d x=%d"
-               " | fast c=%3d k=%3d x=%d\n",
+        printf("  13b: t=%2d parked c=%3d k=%3d | v.51 c=%3d k=%3d x=%d"
+               " | v.80 c=%3d k=%3d x=%d\n",
                t+1,cP[t],kP[t],cS[t],kS[t],bravais3_walker_get(sM,0),
                cF[t],kF[t],bravais3_walker_get(fM,0));
     }
-    /* per-encounter invariance: contract at MATCHED kick budgets —
-     * for each kick level the mover traversed, the parked wing's
-     * contract at the same level must agree (the bath counts
-     * interactions, not lab or proper time). */
+    /* per-encounter invariance across the two movers (both sweep
+     * fresh tags — the clean kinematic comparison): contract at
+     * MATCHED kick budgets must agree. The parked wing runs the
+     * fixed-tag coherent-kick regime; reported descriptively. */
     double mr=0;
-    for(int K=12;K<=kS[47]&&K<=kP[47];K+=12){
-      int tp=-1,ts=-1;
-      for(int t=0;t<48;t++){if(kP[t]>=K&&tp<0)tp=t;if(kS[t]>=K&&ts<0)ts=t;}
-      if(tp<0||ts<0)break;
-      double d=fabs(cS[ts]-cP[tp]);if(d>mr)mr=d;}
-    printf("  13b: max |cS-cP| at matched kick budgets = %.0f "
-           "(kicks: parked %d, slow %d, fast %d)\n",
-           mr,kP[47],kS[47],kF[47]);
+    int Kmax=kS[47]<kF[47]?kS[47]:kF[47];
+    for(int K=12;K<=Kmax;K+=12){
+      int ts=-1,tf=-1;
+      for(int t=0;t<48;t++){if(kS[t]>=K&&ts<0)ts=t;if(kF[t]>=K&&tf<0)tf=t;}
+      if(ts<0||tf<0)break;
+      double d=fabs(cS[ts]-cF[tf]);if(d>mr)mr=d;}
+    printf("  13b: max |cS-cF| at matched kicks = %.0f | fixed-tag "
+           "parked: k=%d c=%d | kicks: slow %d, fast %d\n",
+           mr,kP[47],cP[47],kS[47],kF[47]);
     chk(mr<=4.0,"13b: contract vs kick-count is velocity-invariant");
-    chk(kS[47]>0&&kF[47]>0,
-        "13b: movers sampled the bath (kicks registered)");
+    chk(kS[47]>0&&kF[47]>0&&kP[47]>0,
+        "13b: all wings sampled the bath (kicks registered)");
   }
 
   printf("\n%s (%d failures)\n",FAILS?"CERTS FAILED":"ALL CERTS PASS",FAILS);

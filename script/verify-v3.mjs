@@ -53,7 +53,7 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL(?!URE.*know
 
 // ---------- Gate 1: native cert suite (11 certs) ----------
 if (!SKIP_NATIVE) {
-  const inner = 'gcc -O2 bravais3.c test_bravais3.c -o /tmp/t3 -lm && /tmp/t3';
+  const inner = 'gcc -O2 bravais3.c desc_clean.c test_bravais3.c -o /tmp/t3 -lm && /tmp/t3';
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
