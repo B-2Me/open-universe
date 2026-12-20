@@ -1164,6 +1164,8 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_node_size',
     '_weyl_rand',
     '_weyl_rf',
+    '_weyl_rg_pointer',
+    '_weyl_rg_refresh',
     '_weyl_gitrev',
     '_malloc',
     '_free'

@@ -44,6 +44,7 @@ const readingOrder = [
   { text: 'bravais Findings (v2)', link: '/bravais-findings' },
   { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
   { text: 'weyl Findings (v4)', link: '/weyl-findings' },
+  { text: 'weyl Tour (v4)', link: '/weyl-tour' },
   { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
   { text: 'Engineering Patterns', link: '/engineering-patterns' },
   { text: 'Nature → Substrate', link: '/nature-translation' },
@@ -102,6 +103,7 @@ const CHAIN_EXCLUDE = new Set([
   'mill-demo.md',
   'loom-demo.md',
   'hopfion-zoo.md',
+  'flux-demo.md',
   'wake-demo.md',
   'index.md',
 ])
@@ -183,6 +185,7 @@ const interferenceItems = [
     { text: 'bravais Findings (v2)', link: '/bravais-findings' },
     { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
     { text: 'weyl Findings (v4)', link: '/weyl-findings' },
+    { text: 'weyl Tour (v4)', link: '/weyl-tour' },
     { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
     { text: 'Engineering Patterns', link: '/engineering-patterns' },
     { text: 'Nature → Substrate', link: '/nature-translation' }
@@ -193,6 +196,7 @@ const interferenceItems = [
 
 // The active instrument first; milestone builds preserved underneath.
 const instrumentItems = [
+  { text: "Wilson's Flux · Engine v4", link: '/flux-demo' },
   { text: "Cartan's Cascade · Flagship", link: '/cascade-demo' },
   { text: "Dirac's Belt · Engine v2", link: '/belt-demo' },
   { text: "Dirac's Belt · Engine v3", link: '/belt3-demo' },

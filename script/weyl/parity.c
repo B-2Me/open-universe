@@ -12,11 +12,13 @@
 #include <stdint.h>
 #include <string.h>
 int weyl_init(int,int,int,unsigned),weyl_tick(void),weyl_setmu(double),
-    weyl_psi_set(int,int,int,int,int),weyl_ae_set(int,int,int,int,int,int),
-    weyl_em_evolve(int),weyl_compact_u1(int),weyl_spec2(int),
-    weyl_j_couple(int),weyl_qsign(int,int),weyl_decoh_clock(int),
+    weyl_psi_set(int,int,int,int,int),weyl_em_evolve(int),
+    weyl_compact_u1(int),weyl_spec2(int),weyl_j_couple(int),
+    weyl_qsign(int,int),weyl_decoh_clock(int),
     weyl_desc_attach(int,int,int,int),weyl_dress_gauss(void),
     weyl_gauge_psi_s(int,int,int,int,long long);
+void weyl_psi_set_s(int,int,int,int,int,int);
+void weyl_ae_set(int,int,int,int,int,int64_t);
 int64_t weyl_desc_tick(int,unsigned,int,int,int,int);
 unsigned char*weyl_desc_ptr(int);
 int weyl_psi_get(int,int,int,int),weyl_psi_get_s(int,int,int,int,int);
@@ -36,11 +38,17 @@ int main(void){
   weyl_dress_gauss();
   weyl_gauge_psi_s(1,4,4,4,1234);
   weyl_desc_attach(0,8,8,8);
-  /* mint a fixed descriptor byte pattern into slot 0 */
+  /* mint a live 1-tag record into slot 0 (dc_commit_z layout):
+   * flags=1, nt=1, dict[0]=1234, one term per block X/Y/Z each
+   * carrying its single Pauli factor at amp DC_Q14 — weyl_desc_tick
+   * then hashes real dc_kick_nbr arithmetic, not empty slots. */
   unsigned char*d=weyl_desc_ptr(0);
-  d[0]=1;d[2]=2;d[4]=100;d[6]=0;d[7]=80;
-  memset(d+8,0,24);
-  d[8+0]=3;d[8+1]=0;d[8+2]=0x64;d[8+3]=0;d[8+4]=0;d[8+5]=0;d[8+6]=0x20;d[8+7]=0;
+  memset(d,0,256);
+  d[0]=1;d[1]=1;d[2]=1;d[3]=1;d[4]=1;
+  d[8]=0xD2;d[9]=0x04;                       /* dict[0]=1234 u16 LE */
+  d[40]=0x00;d[41]=0x40;d[42]=1;           /* t0: amp=Q14, word=X0 */
+  d[46]=0x00;d[47]=0x40;d[48]=2;           /* t1: amp=Q14, word=Y0 */
+  d[52]=0x00;d[53]=0x40;d[54]=3;           /* t2: amp=Q14, word=Z0 */
   weyl_decoh_clock(1);
   uint64_t h=1469598103934665603ULL;
   for(int t=0;t<40;t++){weyl_tick();
@@ -52,6 +60,6 @@ int main(void){
     for(int a=0;a<3;a++)h=(h^(uint64_t)(int64_t)weyl_ae_get(x,y,z,0,a))*1099511628211ULL;}
   for(int i=0;i<32;i++)h=(h^d[i])*1099511628211ULL;
   for(int s=0;s<D*D*D;s+=13)
-    h=(h^(uint64_t)weyl_rhodamp_get(s%D,(s/D)%D,s/(D*D),0))*1099511628211ULL;
+    h=(h^(uint64_t)weyl_rhodamp_get(0,s%D,(s/D)%D,s/(D*D)))*1099511628211ULL;
   printf("hash=%llu heat=%.0f\n",(unsigned long long)h,weyl_wave_heat());
   return 0;}

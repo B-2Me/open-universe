@@ -1,0 +1,934 @@
+/*
+ * Wilson's Flux — live weyl Engine v4 lattice QED in the browser.
+ *
+ * Pipeline (parity with Cartan's Cascade): weyl.wasm ticks the
+ * 200B-NodeState chiral-bispinor + U(1)-holonomy lattice;
+ * weyl_rg_refresh(mode) packs the four flux channels into an RGBA8
+ * buffer inside the wasm heap -> gl.texSubImage3D uploads it straight
+ * to the GPU -> one drawArraysInstanced call renders every site.
+ *
+ * The four render layers (data-view select):
+ *   matter    — |psi|^2: species-0 cyan / species-1 amber
+ *   electric  — |E|^2 on the links: gold halo / wavefronts
+ *   magnetic  — |curlA|^2 plaquette flux: violet
+ *   proper t. — |coh| = 1/gamma clock density: ice blue
+ *
+ * Scenarios are the certified presets straight out of test_weyl.c:
+ *   cyclotron (W4) — k=pi/8 packet curving in a static B_z patch,
+ *                    live C(psi) antimatter + ±B mirror flips
+ *   rutherford(W8) — two-species scattering, +q/-q/0 charge select
+ *   antenna  (W1e) — driven J_z dipole, sin^2(theta) doughnut
+ *   boost    (W5)  — uniform E_x, live |coh| = 1/gamma dilation
+ *   monopole (W9c) — compact Wilson U(1), quantized -1/+1 pair
+ */
+
+// ---------- minimal mat4 (column-major, OpenGL order) ----------
+const m4 = {
+  mul(a, b) {
+    const o = new Array(16);
+    for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++) {
+      let s = 0;
+      for (let k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k];
+      o[c * 4 + r] = s;
+    }
+    return o;
+  },
+  persp(fov, asp, near, far) {
+    const f = 1 / Math.tan(fov / 2), nf = 1 / (near - far);
+    return [f / asp, 0, 0, 0, 0, f, 0, 0, 0, 0, (far + near) * nf, -1, 0, 0, 2 * far * near * nf, 0];
+  },
+  rotX(a) { const c = Math.cos(a), s = Math.sin(a); return [1, 0, 0, 0, 0, c, s, 0, 0, -s, c, 0, 0, 0, 0, 1]; },
+  rotY(a) { const c = Math.cos(a), s = Math.sin(a); return [c, 0, -s, 0, 0, 1, 0, 0, s, 0, c, 0, 0, 0, 0, 1]; },
+  translate(x, y, z) { return [1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, x, y, z, 1]; },
+};
+
+const VERT = `#version 300 es
+precision highp float;
+precision highp sampler3D;
+const vec2 CORNER[6] = vec2[6](
+  vec2(-1.0,-1.0), vec2(1.0,-1.0), vec2(1.0,1.0),
+  vec2(-1.0,-1.0), vec2(1.0,1.0),  vec2(-1.0,1.0));
+uniform sampler3D u_vol;    // RGBA8: r=|psi0|^2 g=|psi1|^2/|coh| b=|E|^2 a=|B|^2
+uniform mat4 u_mvp;
+uniform float u_size;
+uniform float u_z_center, u_z_thickness;
+uniform vec3 u_cam_pos, u_view_dir;
+uniform float u_dep_center;
+uniform float u_depth;        // 0 = z-slab, 1 = camera-depth slab
+uniform float u_ghost_alpha;
+uniform float u_qmin;
+uniform int u_colorMode;      // 0=composite 1=matter 2=electric 3=magnetic 4=proper-time
+uniform int u_nx, u_ny, u_nxy, u_step;
+out vec4 v_color;
+out vec2 v_uv;
+void main() {
+  vec2 a_corner = CORNER[gl_VertexID];
+  int id = gl_InstanceID;
+  int x = (id % u_nx) * u_step;
+  int y = ((id / u_nx) % u_ny) * u_step;
+  int z = (id / u_nxy) * u_step;
+  vec4 rg = texelFetch(u_vol, ivec3(x, y, z), 0);
+  float m0 = rg.r * 255.0;   // species-0 matter density (log scale)
+  float m1 = rg.g * 255.0;   // species-1 (mode 0) or |coh| (mode 1)
+  float el = rg.b * 255.0;   // electric |E|^2
+  float mg = rg.a * 255.0;   // magnetic |curlA|^2
+  float d = max(m0, max(m1, max(el, mg)));
+  v_uv = a_corner;
+  if (d < u_qmin) { gl_Position = vec4(0.0, 0.0, 2.0, 1.0); v_color = vec4(0.0); return; }
+  float halfT = u_z_thickness * 0.5;
+  vec3 p = vec3(float(x), float(y), float(z));
+  float coord = u_depth > 0.5
+      ? dot(p - u_cam_pos, u_view_dir) - u_dep_center
+      : float(z) - u_z_center;
+  float alpha = abs(coord) <= halfT ? 1.0 : u_ghost_alpha;
+  vec4 mv = u_mvp * vec4(p, 1.0);
+  float ps = u_size * (0.8 + 1.1 * d / 255.0);
+  mv.xy += a_corner * ps;
+  gl_Position = mv;
+  // matter-0: deep indigo -> cyan (same ramp as cascade's structure)
+  float s0 = pow(m0 / 255.0, 0.7);
+  vec3 m0Ramp = (s0 < 0.25 ? mix(vec3(0.02,0.02,0.14), vec3(0.05,0.16,0.62), s0 * 4.0)
+      :  s0 < 0.55 ? mix(vec3(0.05,0.16,0.62), vec3(0.00,0.60,1.00), (s0 - 0.25) * 3.33)
+      :  s0 < 0.80 ? mix(vec3(0.00,0.60,1.00), vec3(0.30,0.82,1.00), (s0 - 0.55) * 4.0)
+      :             mix(vec3(0.30,0.82,1.00), vec3(0.55,0.95,1.00), (s0 - 0.80) * 5.0));
+  // matter-1: ember amber -> white (the second species reads warm)
+  float s1 = pow(m1 / 255.0, 0.7);
+  vec3 m1Ramp = mix(vec3(0.30,0.10,0.02), vec3(1.00,0.72,0.25), s1);
+  // electric: dark gold -> bright gold (link energy)
+  float e = pow(el / 255.0, 0.75);
+  vec3 elRamp = mix(vec3(0.10,0.06,0.00), vec3(1.0,0.85,0.30), e);
+  // magnetic: deep violet -> bright violet (plaquette flux)
+  float b = pow(mg / 255.0, 0.75);
+  vec3 mgRamp = mix(vec3(0.06,0.02,0.14), vec3(0.72,0.45,1.00), b);
+  /* Additive volume: every fragment's contribution must stay small
+   * because a uniform field slab stacks ~N layers deep. The composite
+   * knee keeps matter (sparse, high value) dominant while smooth DC
+   * fields render as translucent atmosphere rather than a white wall. */
+  vec3 rgb;
+  if (u_colorMode == 1) {
+    rgb = m0Ramp * (0.30 + 0.70 * m0 / 255.0)
+        + m1Ramp * (0.30 + 0.70 * m1 / 255.0);
+    rgb *= 0.55;
+  } else if (u_colorMode == 2) {
+    rgb = elRamp * (0.30 + 0.90 * el / 255.0) * 0.45;
+  } else if (u_colorMode == 3) {
+    rgb = mgRamp * (0.30 + 0.90 * mg / 255.0) * 0.45;
+  } else if (u_colorMode == 4) {
+    /* proper time: rg.g carries |coh| (0..255 -> 0..1). A resting
+     * packet glows ice-blue; a boosted packet dims — the 1/gamma
+     * clock, live. Faint matter keeps the silhouette for context. */
+    float c = m1 / 255.0;
+    rgb = mix(vec3(0.02,0.05,0.18), vec3(0.55,0.90,1.00), c)
+        * (0.25 + 1.0 * c)
+        + m0Ramp * 0.20 * m0 / 255.0;
+    rgb *= 0.55;
+  } else {
+    rgb = m0Ramp * (0.30 + 0.70 * m0 / 255.0)
+        + m1Ramp * (0.25 + 0.60 * m1 / 255.0)
+        + elRamp * 0.18 + mgRamp * 0.20;
+    rgb = rgb / (1.0 + rgb);
+  }
+  /* Density-weighted: a voxel's contribution scales with its
+   * relative brightness squared, so a volume-filling low-density
+   * haze (post-dispersion thermalized wavefunction) contributes a
+   * faint fog instead of 25 additive layers of mid-grey. */
+  float wgt = d / 255.0;
+  rgb = rgb * (0.35 + 0.65 * wgt * wgt) + vec3(0.004);
+  v_color = vec4(rgb, alpha);
+}`;
+
+const FRAG = `#version 300 es
+precision highp float;
+in vec4 v_color;
+in vec2 v_uv;
+out vec4 frag;
+void main() {
+  /* cubic lattice -> soft round billboard (the hex glyph belonged
+   * to cascade's FCC tiling) */
+  float r2 = dot(v_uv, v_uv);
+  if (r2 > 1.0) discard;
+  float a = 1.0 - smoothstep(0.55, 0.95, r2);
+  frag = vec4(v_color.rgb * v_color.a * a, 1.0);
+}`;
+
+export async function initFluxSimulator(root, opts = {}) {
+  const wasmUrl = opts.wasmUrl || '/wasm/weyl/weyl.js';
+  const canvas = root.querySelector('canvas');
+  const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+  const hud = root.querySelector('[data-hud]');
+  if (!gl) { hud.textContent = 'WebGL2 unavailable'; return () => {}; }
+
+  const statusEl = root.querySelector('[data-status]');
+  let statusTimer = 0;
+  const say = (msg, ms = 3000) => {
+    if (!statusEl) return;
+    statusEl.textContent = msg;
+    clearTimeout(statusTimer);
+    statusTimer = ms > 0 ? setTimeout(() => { statusEl.textContent = ''; }, ms) : 0;
+  };
+
+  // ---------- wasm ----------
+  say('loading engine…');
+  const loadScript = (src) => new Promise((res, rej) => {
+    const sc = document.createElement('script');
+    sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('load failed: ' + src));
+    document.head.appendChild(sc);
+  });
+  if (typeof createWeyl === 'undefined') await loadScript(wasmUrl);
+  say('instantiating wasm…');
+  const wasm = await createWeyl();
+  const G = (n) => wasm[`_weyl_${n}`];
+
+  const qs = new URLSearchParams(location.search);
+  const dw = parseInt(qs.get('w') || '0');
+  let [W3, H3, D3] = opts.dims || (dw >= 16 ? [dw, dw, dw] : [32, 32, 32]);
+  const N3 = W3 * H3 * D3, cenX = W3 / 2, cenY = H3 / 2, cenZ = D3 / 2;
+  const SWS = 1 << 20;
+  const ae = (x, y, z, which, a, v) => G('ae_set')(x, y, z, which, a, BigInt(Math.round(v)));
+
+  // ---------- seeds (ported from test_weyl.c) ----------
+  const seedGauss = (sp, cx, cy, cz, sg, kx, mode) => {
+    let nrm = 0;
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
+      if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 <= 9 * sg * sg) nrm += Math.exp(-r2 / (sg * sg));
+    }
+    const A = SWS / Math.sqrt(nrm * 2);
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
+      if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 > 9 * sg * sg) continue;
+      const g = A * Math.exp(-r2 / (2 * sg * sg));
+      const th = kx * x;
+      const re = Math.round(g * Math.cos(th)), im = Math.round(g * Math.sin(th));
+      const last = mode === 0 ? 8 : 4;
+      for (let u = 0; u < last; u += 2) {
+        G('psi_set_s')(sp, x, y, z, u, re);
+        G('psi_set_s')(sp, x, y, z, u + 1, im);
+      }
+    }
+  };
+
+  /* W4's uniform-B_z patch: A_y ramps up on [8,20), returns on
+   * [20,28) — net flux zero on the torus (Stokes). sgn flips it
+   * LIVE — B is a static field here, so a flip rewrites the links
+   * mid-flight without touching the wave. */
+  const paintBz = (sgn) => {
+    const BZ = 512;
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      let ay = 0;
+      if (x >= 8 && x < 20) ay = sgn * BZ * (x - 8);
+      else if (x >= 20 && x < 28) ay = sgn * BZ * 12 * (28 - x) / 8;
+      ae(x, y, z, 0, 1, ay);
+    }
+  };
+  const conjAll = () => {
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++)
+      G('charge_conj')(x, y, z);
+  };
+
+  // ---------- scenarios ----------
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, vacuum: 0 };
+  const seedScenario = (s) => {
+    const C = W3 >> 1;
+    ui.antennaOn = false;
+    if (VIEW_HINT[s] !== undefined) {
+      ui.colorMode = VIEW_HINT[s];
+      const v = root.querySelector('[data-view]');
+      if (v) v.value = String(ui.colorMode);
+    }
+    if (s === 'cyclotron') {
+      /* demo tuning vs the W4 cert recipe: heavier mu slows
+       * dispersion so the arc stays readable, and an openbox
+       * sponge drains the wrap-around haze the closed torus
+       * would otherwise recycle back through the volume */
+      G('setmu')(0.45);
+      G('openbox')(5);
+      paintBz(ui.bFlip ? -1 : 1);
+      seedGauss(0, 12, C, C, 2.5, Math.PI / 8, 1);
+      say(`cyclotron — k=π/8 packet in a B_z patch, zero force code${ui.antimatter ? ' · C(ψ)' : ''}`);
+    } else if (s === 'rutherford') {
+      G('spec2')(1);
+      G('setmu_s')(0, 0.2); G('setmu_s')(1, 0.8);
+      G('qsign')(0, ui.charge); G('qsign')(1, 1);
+      G('openbox')(4); G('em_evolve')(1); G('j_couple')(1);
+      G('qshift')(27);
+      seedGauss(1, C, C, C, 2.5, 0, 0);          // heavy target
+      seedGauss(0, C - 6, C + 6, C, 2.5, Math.PI / 8, 1); // projectile, b=6
+      G('dress_gauss')(); G('seal_reset')();
+      G('dirac_evolve')(0);
+      for (let t = 0; t < 24; t++) G('tick')();  // EM-only Coulomb relax
+      G('dirac_evolve')(1);
+      const q = ui.charge > 0 ? '+q (repel)' : ui.charge < 0 ? '−q (attract)' : '0 (neutral)';
+      say(`rutherford — projectile ${q} vs +q target, Coulomb pre-relaxed`);
+    } else if (s === 'antenna') {
+      G('openbox')(6); G('em_evolve')(1);
+      ui.antennaOn = true;
+      say('dipole antenna — oscillating J_z source in the sponge');
+    } else if (s === 'boost') {
+      G('setmu')(0.2);
+      seedGauss(0, C, C, C, 2.5, 0, 0);          // rest packet
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++)
+        ae(x, y, z, 1, 0, 200);                  // uniform E_x = 200
+      G('em_evolve')(1);
+      say('electric boost — uniform E_x; watch |coh| dilate (view: proper time)');
+    } else if (s === 'monopole') {
+      G('compact_u1')(1); G('em_evolve')(1);
+      // W9c-ii: ±0.6P on adjacent A_z links -> quantized -1/+1 pair
+      const P6 = Math.round(0.6 * 65536);
+      ae(C, C + 1, C, 0, 2, P6);
+      ae(C, C, C, 0, 2, -P6);
+      say('monopole pair — 1.2P fractional flux, compact Wilson U(1)');
+    } else if (s === 'vacuum') {
+      say('cold vacuum');
+    }
+  };
+
+  // ---------- init ----------
+  G('init')(W3, H3, D3, 42);
+
+  // ---------- GL ----------
+  const sh = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS))
+      throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  const prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, VERT));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, FRAG));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS))
+    throw new Error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  const U = {};
+  for (const n of ['u_mvp', 'u_vol', 'u_size', 'u_z_center', 'u_z_thickness',
+    'u_ghost_alpha', 'u_qmin', 'u_colorMode',
+    'u_cam_pos', 'u_view_dir', 'u_dep_center', 'u_depth',
+    'u_nx', 'u_ny', 'u_nxy', 'u_step'])
+    U[n] = gl.getUniformLocation(prog, n);
+
+  const maxTex = gl.getParameter(gl.MAX_3D_TEXTURE_SIZE);
+  if (Math.max(W3, H3, D3) > maxTex) {
+    hud.textContent = `grid ${W3}x${H3}x${D3} exceeds GL 3D texture limit (${maxTex})`;
+    return () => {};
+  }
+  const tex = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_3D, tex);
+  gl.texImage3D(gl.TEXTURE_3D, 0, gl.RGBA8, W3, H3, D3, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+  for (const [k, v] of [[gl.TEXTURE_MIN_FILTER, gl.NEAREST], [gl.TEXTURE_MAG_FILTER, gl.NEAREST],
+    [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_R, gl.CLAMP_TO_EDGE]])
+    gl.texParameteri(gl.TEXTURE_3D, k, v);
+  gl.uniform1i(U.u_vol, 0);
+  gl.activeTexture(gl.TEXTURE0);
+
+  const upload = () => {
+    /* mode 1 puts |coh| on the G channel for the proper-time view */
+    G('rg_refresh')(ui.colorMode === 4 ? 1 : 0);
+    const rgPtr = G('rg_pointer')();
+    const h8 = wasm.HEAPU8 || new Uint8Array(wasm.wasmMemory.buffer);
+    gl.texSubImage3D(gl.TEXTURE_3D, 0, 0, 0, 0, W3, H3, D3, gl.RGBA, gl.UNSIGNED_BYTE,
+      h8.subarray(rgPtr, rgPtr + N3 * 4));
+  };
+
+  canvas.addEventListener('webglcontextlost', e => {
+    e.preventDefault();
+    say('GPU context lost — restarting…', 5000);
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    root.dispatchEvent(new CustomEvent('flux:reinit'));
+  });
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthMask(false);          // additive glow must not write depth
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+
+  // ---------- camera ----------
+  const cam = { yaw: 0.7, pitch: 0.45, dist: 70, cx: cenX, cy: cenY, cz: cenZ };
+  const tgt = { ...cam };
+  let lastInteract = 0, dirty = true;
+  const poke = () => { lastInteract = performance.now(); };
+  let dragging = false, lx = 0, ly = 0;
+  const pts = new Map();
+  let pinch = null;
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('pointerdown', e => {
+    poke();
+    dragging = true; lx = e.clientX; ly = e.clientY;
+    tgt.yaw = cam.yaw; tgt.pitch = cam.pitch;
+    pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (pts.size === 2) {
+      const p = [...pts.values()];
+      pinch = { d: Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y),
+                cx: (p[0].x + p[1].x) / 2, cy: (p[0].y + p[1].y) / 2,
+                dist: tgt.dist };
+    }
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    poke();
+    const rec = pts.get(e.pointerId);
+    if (rec) { rec.x = e.clientX; rec.y = e.clientY; }
+    if (pinch && pts.size >= 2) {
+      const p = [...pts.values()];
+      const nd = Math.hypot(p[0].x - p[1].x, p[0].y - p[1].y);
+      const ncx = (p[0].x + p[1].x) / 2, ncy = (p[0].y + p[1].y) / 2;
+      if (pinch.d > 1) tgt.dist = Math.max(8, Math.min(400, pinch.dist * pinch.d / nd));
+      tgt.yaw += (ncx - pinch.cx) * 0.006;
+      tgt.pitch = Math.max(-1.55, Math.min(1.55, tgt.pitch + (ncy - pinch.cy) * 0.006));
+      pinch.cx = ncx; pinch.cy = ncy;
+      lx = e.clientX; ly = e.clientY;
+      dirty = true;
+      return;
+    }
+    tgt.yaw += (e.clientX - lx) * 0.006;
+    tgt.pitch = Math.max(-1.55, Math.min(1.55, tgt.pitch + (e.clientY - ly) * 0.006));
+    lx = e.clientX; ly = e.clientY;
+    dirty = true;
+  });
+  const endPt = (e) => {
+    pts.delete(e.pointerId);
+    if (pts.size < 2) pinch = null;
+    if (pts.size === 0) dragging = false;
+    else if (pts.size === 1) { const p = [...pts.values()][0]; lx = p.x; ly = p.y; }
+  };
+  canvas.addEventListener('pointerup', endPt);
+  canvas.addEventListener('pointercancel', endPt);
+  const keepAwake = async () => {
+    if (!document.hidden && !wakeLock && 'wakeLock' in navigator)
+      try { wakeLock = await navigator.wakeLock.request('screen'); } catch (_) {}
+  };
+  let wakeLock = null;
+  keepAwake();
+  document.addEventListener('visibilitychange', keepAwake);
+  canvas.addEventListener('wheel', e => {
+    e.preventDefault(); poke();
+    if (e.shiftKey) {
+      ui.zCenter = Math.max(0, Math.min(D3 - 1, ui.zCenter + Math.sign(e.deltaY)));
+      const zc = root.querySelector('[data-zcenter]');
+      if (zc) { zc.value = ui.zCenter; zc.dispatchEvent(new Event('input')); }
+    } else {
+      tgt.dist = Math.max(8, Math.min(400, tgt.dist * (1 + e.deltaY * 0.001)));
+    }
+    dirty = true;
+  }, { passive: false });
+
+  // ---------- state / UI ----------
+  const ui = {
+    playing: true, tickMs: 0, budget: 400, tick: 0,
+    zCenter: D3 >> 1, zThick: D3, ghostAlpha: 0.06, depthSlice: false,
+    qmin: 24, size: 0.55, colorMode: 0, tps: 20, tickDebt: 0,
+    turntable: !matchMedia('(prefers-reduced-motion: reduce)').matches,
+    scenario: 'cyclotron', charge: 1, antimatter: false, bFlip: false,
+    antennaOn: false, replay: true,
+  };
+  for (const [sel, max, val] of [['[data-zcenter]', D3 - 1, D3 >> 1], ['[data-zthick]', D3, D3]]) {
+    const el = root.querySelector(sel);
+    if (el) { el.max = max; el.value = val;
+      const o = el.parentElement?.querySelector('output'); if (o) o.value = val; }
+  }
+  let rStep = 1;
+  const strideInfo = () => {
+    const nx = Math.ceil(W3 / rStep), ny = Math.ceil(H3 / rStep), nz = Math.ceil(D3 / rStep);
+    return { nx, ny, nxy: nx * ny, count: nx * ny * nz };
+  };
+  const bootT = performance.now();
+  let lowT = null, highT = null, lastSpent = 0;
+
+  /* ledger baselines — captured post-seed, reported as deltas (the
+   * same resid==0 bookkeeping the certs gate on) */
+  let em0 = 0, iw0 = 0;
+  const WQ = 1 << 20;
+  const captureBaselines = () => {
+    em0 = G('H_em')() + G('rem_total')() + G('heat_total')() * WQ;
+    iw0 = G('wave_E')() + G('wave_heat')();
+  };
+  const syncToolButtons = () => {
+    const q = root.querySelector('[data-charge]');
+    if (q) q.value = String(ui.charge);
+    const cb = root.querySelector('[data-antimatter]');
+    if (cb) { cb.classList.toggle('on', ui.antimatter); cb.setAttribute('aria-pressed', String(ui.antimatter)); }
+    const bb = root.querySelector('[data-bflip]');
+    if (bb) { bb.classList.toggle('on', ui.bFlip); bb.setAttribute('aria-pressed', String(ui.bFlip)); }
+    const mb = root.querySelector('[data-compact]');
+    if (mb) { const on = G('em_get')(11) === 1; mb.classList.toggle('on', on); mb.setAttribute('aria-pressed', String(on)); }
+    /* per-scenario control visibility */
+    root.querySelectorAll('[data-only]').forEach(el => {
+      el.style.display = el.dataset.only.split(',').includes(ui.scenario) ? '' : 'none';
+    });
+  };
+
+  const spinBtn = root.querySelector('[data-spin]');
+  if (spinBtn && !ui.turntable) { spinBtn.classList.remove('on'); spinBtn.setAttribute('aria-pressed', 'false'); }
+  seedScenario(ui.scenario);
+  captureBaselines();
+  syncToolButtons();
+  const bind = (sel, ev, fn) => { const el = root.querySelector(sel); if (el) el.addEventListener(ev, fn); return el; };
+  const toggle = (sel, key, onSay, offSay) => bind(sel, 'click', e => {
+    ui[key] = !ui[key];
+    const b = e.currentTarget;
+    b.classList.toggle('on', ui[key]);
+    b.setAttribute('aria-pressed', String(ui[key]));
+    say(ui[key] ? onSay : offSay);
+  });
+  bind('[data-play]', 'click', e => { ui.playing = !ui.playing; const g = e.currentTarget.querySelector('.g'); if (g) g.textContent = ui.playing ? '⏸' : '▶'; else e.currentTarget.textContent = ui.playing ? '⏸' : '▶'; });
+  bind('[data-step]', 'click', () => {
+    if (ui.antennaOn) G('j_add')(cenX | 0, cenY | 0, cenZ | 0, 2, Math.round(4000 * Math.sin(2 * Math.PI * ui.tick / 8)));
+    G('tick')();
+    ui.tick++; upload(); dirty = true;
+  });
+  bind('[data-reset]', 'click', () => {
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    seedScenario(ui.scenario);
+    captureBaselines(); syncToolButtons();
+    upload(); dirty = true;
+  });
+  bind('[data-scenario]', 'change', e => {
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    ui.scenario = e.target.value;
+    ui.antimatter = false; ui.bFlip = false;
+    seedScenario(ui.scenario);
+    captureBaselines(); syncToolButtons();
+    upload(); dirty = true;
+  });
+  bind('[data-charge]', 'change', e => {
+    ui.charge = +e.target.value;
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    seedScenario(ui.scenario);
+    captureBaselines();
+    upload(); dirty = true;
+  });
+  /* live physics toggles — no reseed: C(psi) is a global involution
+   * and the B flip rewrites the static link ramp mid-flight, so the
+   * packet keeps flying through the mirror (that IS the W4 cert). */
+  bind('[data-antimatter]', 'click', e => {
+    ui.antimatter = !ui.antimatter;
+    conjAll();
+    const b = e.currentTarget;
+    b.classList.toggle('on', ui.antimatter);
+    b.setAttribute('aria-pressed', String(ui.antimatter));
+    say(ui.antimatter
+      ? 'C(ψ) applied — the packet is now antimatter (same |ψ|², flipped charge)'
+      : 'C(ψ) again — back to matter');
+    dirty = true;
+  });
+  bind('[data-bflip]', 'click', e => {
+    ui.bFlip = !ui.bFlip;
+    paintBz(ui.bFlip ? -1 : 1);
+    const b = e.currentTarget;
+    b.classList.toggle('on', ui.bFlip);
+    b.setAttribute('aria-pressed', String(ui.bFlip));
+    say(ui.bFlip ? 'B → −B — watch the arc mirror (bit-exact per W4)' : 'B restored');
+    dirty = true;
+  });
+  bind('[data-replay]', 'click', e => {
+    ui.replay = !ui.replay;
+    const b = e.currentTarget;
+    b.classList.toggle('on', ui.replay);
+    b.setAttribute('aria-pressed', String(ui.replay));
+    say(ui.replay ? 'replay on — reseeds when the packet thermalizes' : 'replay off');
+  });
+  bind('[data-compact]', 'click', e => {
+    const on = G('em_get')(11) !== 1;
+    G('compact_u1')(on ? 1 : 0);
+    const b = e.currentTarget;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', String(on));
+    say(on ? 'compact Wilson U(1) — B_sin plaquettes' : 'linear Maxwell');
+    dirty = true;
+  });
+  bind('[data-spin]', 'click', e => {
+    ui.turntable = !ui.turntable;
+    e.currentTarget.setAttribute('aria-pressed', String(ui.turntable));
+    e.currentTarget.classList.toggle('on', ui.turntable);
+    poke();
+  });
+  const readout = e => {
+    const o = e.target.parentElement?.querySelector('output');
+    if (o) o.value = e.target.value;
+  };
+  bind('[data-zcenter]', 'input', e => { ui.zCenter = +e.target.value; readout(e); dirty = true; });
+  bind('[data-zthick]', 'input', e => { ui.zThick = +e.target.value; readout(e); dirty = true; });
+  bind('[data-qmin]', 'input', e => { ui.qmin = +e.target.value; readout(e); dirty = true; });
+  bind('[data-size]', 'input', e => { ui.size = +e.target.value / 100; readout(e); dirty = true; });
+  bind('[data-speed]', 'input', e => { ui.tps = +e.target.value; readout(e); });
+  bind('[data-view]', 'change', e => { ui.colorMode = +e.target.value; upload(); dirty = true; });
+  const gridSel = root.querySelector('[data-grid]');
+  if (gridSel) {
+    if (![...gridSel.options].some(o => o.value === String(W3)))
+      gridSel.add(new Option(`grid ${W3}³`, W3));
+    gridSel.value = String(W3);
+  }
+  bind('[data-grid]', 'change', e => {
+    const p = new URLSearchParams(location.search);
+    p.set('w', e.target.value);
+    location.search = p.toString();
+  });
+  bind('[data-depth]', 'click', e => {
+    ui.depthSlice = !ui.depthSlice;
+    const b = e.currentTarget;
+    b.classList.toggle('on', ui.depthSlice);
+    b.setAttribute('aria-pressed', String(ui.depthSlice));
+    say(ui.depthSlice
+      ? 'depth slice — slab follows the camera'
+      : 'z-slice — slab fixed on the lattice z axis');
+    dirty = true;
+  });
+  bind('[data-zoom]', 'input', e => { tgt.dist = +e.target.value; readout(e); poke(); dirty = true; });
+  const HELP = {
+    'grp-time': ['time controls', '⏸ play/pause the tick loop · ⏭ step exactly one tick · ⟲ reset — re-initializes the scenario.'],
+    'grp-ops': ['session ops', '🪐 orbit — turntable camera; double-click the gizmo to reset the view.'],
+    'grp-phys': ['physics toggles', 'live instruments — no reseed needed: C(ψ) — charge-conjugates every site (the packet turns antimatter mid-flight; |ψ|² untouched) · ±B — flips the static B_z patch, the arc mirrors bit-exact (W4) · ↻ — replay loop: reseeds the packet once it thermalizes (the arc is a first-30-tick phenomenon) · compact — switches the Ampère update to Wilson B_sin plaquettes (W9).'],
+    charge: ['Charge', 'projectile charge sign (rutherford) — +q repels the +q target, −q attracts, 0 flies straight through (W8). Re-seeds the scenario.'],
+    view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · vacuum.'],
+    grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
+    slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
+    slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
+    size: ['Size', 'billboard size per cell — pure cosmetics.'],
+    speed: ['Speed', 'tick governor in ticks/sec — c is 1 cell/tick, so uncapped the lattice outruns the eye.'],
+    qmin: ['Q≥', 'density floor — a cell is clipped unless its brightest channel reads at least this. Raise it to strip haze.'],
+    zoom: ['Zoom', 'camera distance — same as scroll/pinch or the lens dial at the canvas edge.'],
+  };
+  const SCEN_HELP = {
+    cyclotron: 'a k=π/8 wave packet inside a uniform B_z patch — it curves into a cyclotron arc with ZERO v×B code anywhere (W4).\n· C(ψ) flips it to antimatter live — |ψ|² is bit-untouched\n· ±B mirrors the arc bit-exactly\n· view: matter or magnetic.',
+    rutherford: 'two species — a heavy +q target (amber) and a light projectile (cyan) at impact b=6, sharing only link phases (W8).\n· charge +q repels · −q attracts · 0 flies straight\n· the target Coulomb field was pre-relaxed 24 ticks EM-only.',
+    antenna: 'a driven J_z oscillator radiating into the open-box sponge (W1e) — the sin²θ doughnut with the polar null.\n· view: electric for the E lobes, magnetic for the B torus.',
+    boost: 'a resting packet inside uniform E_x = 200 (W5) — it accelerates purely through Peierls phases and its internal clock dilates.\n· view: proper time — |coh| = 1/γ dims as it speeds up\n· HUD |coh| readout tracks the dilation live.',
+    monopole: 'compact Wilson U(1) with a 1.2P fractional-flux seed — a quantized DeGrand–Toussaint −1/+1 monopole pair whose flux spreads radially (W9c).\n· view: magnetic\n· compact toggle compares linear vs Wilson dynamics.',
+    vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
+  };
+  const card = root.querySelector('[data-card]');
+  const cardTitle = root.querySelector('[data-card-title]');
+  const cardBody = root.querySelector('[data-card-body]');
+  let cardKey = null;
+  const showCard = (key) => {
+    const h = HELP[key]; if (!h || !card) return;
+    if (!card.hidden && cardKey === key) { card.hidden = true; cardKey = null; return; }
+    cardTitle.textContent = h[0];
+    cardBody.style.whiteSpace = 'pre-line';
+    cardBody.textContent = key === 'scenario' && SCEN_HELP[ui.scenario]
+      ? SCEN_HELP[ui.scenario] : h[1];
+    card.hidden = false; cardKey = key;
+  };
+  root.addEventListener('contextmenu', e => e.preventDefault());
+  root.addEventListener('click', e => {
+    const hb = e.target.closest('[data-help]');
+    if (hb) { e.preventDefault(); showCard(hb.dataset.help); }
+    else if (e.target.closest('[data-card-x]')) { card.hidden = true; cardKey = null; }
+    else if (e.target.closest('[data-copy]')) {
+      const txt = hud?.textContent || '';
+      navigator.clipboard?.writeText(txt).then(() => {
+        const b = e.target.closest('[data-copy]');
+        if (b) { b.textContent = '✓'; setTimeout(() => b.textContent = '⧉', 900); }
+      });
+    }
+  });
+
+  // zoom lens + orientation gizmo (same widgets as cascade)
+  const zlens = root.querySelector('[data-zoomlens]');
+  const zctx = zlens?.getContext('2d');
+  if (zlens && zctx) {
+    let zy = null;
+    zlens.addEventListener('contextmenu', e => e.preventDefault());
+    zlens.addEventListener('pointerdown', e => {
+      zy = e.clientY; zlens.setPointerCapture(e.pointerId);
+    });
+    zlens.addEventListener('pointermove', e => {
+      if (zy === null) return;
+      tgt.dist = Math.max(8, Math.min(400, tgt.dist + (e.clientY - zy) * 0.5));
+      zy = e.clientY; dirty = true;
+    });
+    zlens.addEventListener('pointerup', () => { zy = null; syncZoom(); });
+    zlens.addEventListener('dblclick', e => { e.preventDefault(); tgt.dist = 80; dirty = true; });
+  }
+  const drawLens = () => {
+    if (!zctx) return;
+    const S = zlens.width, c = S / 2, R = S * 0.42;
+    zctx.clearRect(0, 0, S, S);
+    zctx.strokeStyle = 'rgba(160, 200, 255, 0.22)';
+    zctx.lineWidth = S * 0.016;
+    zctx.beginPath(); zctx.arc(c, c, R, 0, 7); zctx.stroke();
+    const zoom = 80 / tgt.dist;
+    zctx.fillStyle = 'rgba(127, 255, 238, 0.95)';
+    zctx.font = `600 ${S * 0.21}px monospace`;
+    zctx.textAlign = 'center'; zctx.textBaseline = 'middle';
+    zctx.fillText(zoom.toFixed(1) + 'x', c, c);
+  };
+  const zoomEl = root.querySelector('[data-zoom]');
+  const syncZoom = () => {
+    if (!zoomEl) return;
+    const v = Math.round(tgt.dist);
+    if (+zoomEl.value !== v) {
+      zoomEl.value = v;
+      const o = zoomEl.parentElement?.querySelector('output');
+      if (o) o.textContent = v;
+    }
+  };
+  const gizmo = root.querySelector('[data-gizmo]');
+  const g2 = gizmo?.getContext('2d');
+  const drawGizmo = () => {
+    if (!g2) return;
+    const S = gizmo.width, c = S / 2, r = S * 0.36;
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const cx = Math.cos(cam.pitch), sx = Math.sin(cam.pitch);
+    const rot = (x, y, z) => {
+      const x1 = cy * x + sy * z, z1 = -sy * x + cy * z;
+      return [x1, cx * y - sx * z1, sx * y + cx * z1];
+    };
+    g2.clearRect(0, 0, S, S);
+    for (const [x, y, z, col] of [[1,0,0,'#ffb347'], [0,1,0,'#7fe'], [0,0,1,'#b78aff']]) {
+      const [vx, vy, vz] = rot(x, y, z);
+      g2.globalAlpha = 0.35 + 0.65 * (vz * 0.5 + 0.5);
+      g2.strokeStyle = col; g2.lineWidth = S * 0.045; g2.lineCap = 'round';
+      g2.beginPath(); g2.moveTo(c, c); g2.lineTo(c + vx * r, c - vy * r); g2.stroke();
+      g2.fillStyle = col;
+      g2.beginPath(); g2.arc(c + vx * r, c - vy * r, S * 0.055, 0, 7); g2.fill();
+    }
+    g2.globalAlpha = 1;
+  };
+  if (gizmo) {
+    let lastTap = 0;
+    const resetView = () => { tgt.yaw = 0.7; tgt.pitch = 0.45; dirty = true; };
+    gizmo.addEventListener('dblclick', e => { e.preventDefault(); resetView(); });
+    gizmo.addEventListener('contextmenu', e => e.preventDefault());
+    let gDown = null, gDrag = false;
+    gizmo.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation();
+      gDown = [e.clientX, e.clientY]; gDrag = false;
+      tgt.yaw = cam.yaw; tgt.pitch = cam.pitch;
+      gizmo.setPointerCapture(e.pointerId);
+    });
+    gizmo.addEventListener('pointermove', e => {
+      if (!gDown) return;
+      const dx = e.clientX - gDown[0], dy = e.clientY - gDown[1];
+      if (Math.abs(dx) + Math.abs(dy) > 3) gDrag = true;
+      if (gDrag) {
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw);
+        let ox = syw * cp, oy = -sp, oz = cyw * cp;
+        const vx = -ox, vy = -oy, vz = -oz;
+        let rx = -vz, ry = 0, rz = vx;
+        const rl = Math.hypot(rx, ry, rz) || 1;
+        rx /= rl; rz /= rl;
+        const ux = ry * vz - rz * vy, uy = rz * vx - rx * vz, uz = rx * vy - ry * vx;
+        const rot = (v, a, t) => {
+          const c = Math.cos(t), s = Math.sin(t);
+          const [X, Y, Z] = v, [ax, ay, az] = a;
+          const d = ax * X + ay * Y + az * Z;
+          return [
+            X * c + (ay * Z - az * Y) * s + ax * d * (1 - c),
+            Y * c + (az * X - ax * Z) * s + ay * d * (1 - c),
+            Z * c + (ax * Y - ay * X) * s + az * d * (1 - c)];
+        };
+        let o = rot([ox, oy, oz], [ux, uy, uz], -dx * 0.008);
+        o = rot(o, [rx, ry, rz], dy * 0.008);
+        const ol = Math.hypot(o[0], o[1], o[2]) || 1;
+        tgt.yaw = Math.atan2(o[0] / ol, o[2] / ol);
+        tgt.pitch = Math.max(-1.55, Math.min(1.55, Math.asin(-o[1] / ol)));
+        gDown = [e.clientX, e.clientY];
+        dirty = true;
+      }
+    });
+    gizmo.addEventListener('pointerup', () => {
+      if (gDown && !gDrag) {
+        const t = performance.now();
+        if (t - lastTap < 330) resetView();
+        lastTap = t;
+      }
+      gDown = null;
+    });
+  }
+  bind('[data-uitoggle]', 'click', () => root.classList.toggle('dock-hidden'));
+  {
+    const fsBtn = root.querySelector('[data-fs]');
+    const enter = root.requestFullscreen || root.webkitRequestFullscreen;
+    if (!enter) fsBtn.style.display = 'none';
+    else bind('[data-fs]', 'click', () => {
+      const cur = document.fullscreenElement || document.webkitFullscreenElement;
+      if (cur) (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      else (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    });
+  }
+
+  const PRESETS = {
+    full:    { yaw: 0.7,  pitch: 0.45, dist: 80,  zCenter: D3 >> 1, zThick: D3 },
+    core:    { yaw: 0.9,  pitch: 0.6,  dist: 45,  zCenter: D3 >> 1, zThick: D3 },
+    slab:    { yaw: 0.7,  pitch: 0.15, dist: 110, zCenter: D3 >> 1, zThick: 4 },
+    side:    { yaw: 0.35, pitch: 0.10, dist: 120, zCenter: D3 >> 1, zThick: D3 },
+    lattice: { yaw: 0.7,  pitch: 0.6,  dist: 110, zCenter: D3 >> 1, zThick: 1 },
+  };
+  const setRange = (sel, v) => {
+    const el = root.querySelector(sel);
+    if (el) { el.value = v; el.dispatchEvent(new Event('input')); }
+  };
+  const applyPreset = (name) => {
+    const p = PRESETS[name];
+    if (!p) return;
+    Object.assign(tgt, { yaw: p.yaw, pitch: p.pitch, dist: p.dist, cx: cenX, cy: cenY, cz: cenZ });
+    ui.zCenter = p.zCenter; ui.zThick = p.zThick;
+    setRange('[data-zcenter]', ui.zCenter); setRange('[data-zthick]', ui.zThick);
+    poke(); dirty = true;
+  };
+  for (const el of root.querySelectorAll('[data-preset]')) {
+    if (el.tagName === 'SELECT')
+      el.addEventListener('change', () => applyPreset(el.value));
+    else
+      el.addEventListener('click', () => applyPreset(el.dataset.preset));
+  }
+  setRange('[data-size]', Math.round(ui.size * 100));
+  setRange('[data-speed]', ui.tps);
+
+  const resize = () => {
+    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    const w = canvas.clientWidth * dpr | 0, h = canvas.clientHeight * dpr | 0;
+    if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; dirty = true; }
+  };
+  const ro = new ResizeObserver(resize);
+  ro.observe(canvas);
+
+  /* sampled Gauss audit — a full O(N) sweep through the wasm
+   * boundary is too heavy every frame; every ~120 ticks sample
+   * every 8th site (512 calls) when j_couple is on. */
+  let gaussBad = -1;
+  const auditGauss = () => {
+    if (G('em_get')(5) !== 1) { gaussBad = -1; return; }
+    let bad = 0;
+    for (let z = 4; z < D3 - 4; z += 4) for (let y = 4; y < H3 - 4; y += 4)
+      for (let x = 4; x < W3 - 4; x += 4)
+        if (Number(G('gauss_err')(x, y, z)) !== 0) bad++;
+    gaussBad = bad;
+  };
+
+  // ---------- main loop ----------
+  upload();
+  let raf = 0, lastT = performance.now(), fps = 0, lastDrawT = 0;
+  const frame = (now) => {
+    raf = requestAnimationFrame(frame);
+    const dt = now - lastT; lastT = now;
+    fps = fps * 0.95 + (1000 / Math.max(1, dt)) * 0.05;
+
+    const renderMs = Math.max(1, dt - lastSpent);
+    if (now - bootT < 4000) { lowT = null; highT = null; }
+    else if (renderMs > 30) {
+      lowT = lowT || now; highT = null;
+      if (now - lowT > 2500 && rStep < 4) { rStep *= 2; lowT = null; dirty = true; }
+    } else {
+      lowT = null;
+      if ((renderMs < 14 || fps > 55) && rStep > 1) {
+        highT = highT || now;
+        if (now - highT > 4000) { rStep = Math.max(1, rStep / 2); highT = null; dirty = true; }
+      } else highT = null;
+    }
+
+    if (ui.turntable && ui.playing && now - lastInteract > 4000) { tgt.yaw += 0.0014; dirty = true; }
+
+    if (cam.yaw !== tgt.yaw || cam.pitch !== tgt.pitch || cam.dist !== tgt.dist
+        || cam.cx !== tgt.cx || cam.cy !== tgt.cy || cam.cz !== tgt.cz) {
+      const k = Math.min(1, dt * 0.012);
+      cam.yaw += (tgt.yaw - cam.yaw) * k;
+      cam.pitch += (tgt.pitch - cam.pitch) * k;
+      cam.dist += (tgt.dist - cam.dist) * k;
+      cam.cx += (tgt.cx - cam.cx) * k;
+      cam.cy += (tgt.cy - cam.cy) * k;
+      cam.cz += (tgt.cz - cam.cz) * k;
+      dirty = true;
+    }
+
+    if (ui.playing) {
+      ui.tickDebt = Math.min(ui.tickDebt + dt, 2000);
+      const quantum = 1000 / ui.tps;
+      let spent = 0;
+      while (ui.tickDebt >= quantum && spent < ui.budget) {
+        const t0 = performance.now();
+        if (ui.antennaOn)
+          G('j_add')(cenX | 0, cenY | 0, cenZ | 0, 2,
+            Math.round(4000 * Math.sin(2 * Math.PI * ui.tick / 8)));
+        G('tick')();
+        const ms = performance.now() - t0;
+        spent += ms;
+        ui.tick++;
+        ui.tickDebt -= quantum;
+        ui.tickMs = ui.tickMs * 0.9 + ms * 0.1;
+        if (ui.tickMs > ui.budget) break;
+      }
+      lastSpent = spent;
+      if (ui.tick % 120 === 0) auditGauss();
+      /* replay: the arc is a T≲30 phenomenon on a 32³ box — a
+       * dispersed packet thermalizes into uniform haze, so loop the
+       * seed like a cloud-chamber recording */
+      if (ui.replay && ui.scenario === 'cyclotron' && ui.tick > 260) {
+        G('init')(W3, H3, D3, 42);
+        ui.tick = 0;
+        seedScenario(ui.scenario);
+        captureBaselines();
+      }
+      if (ui.tick > 0 && spent > 0) { upload(); dirty = true; }
+    } else lastSpent = 0;
+
+    resize();
+    if (dirty && now - lastDrawT >= 33) {
+      lastDrawT = now;
+      const proj = m4.persp(0.9, canvas.width / Math.max(1, canvas.height), 1, 1200);
+      const view = m4.mul(m4.translate(0, 0, -cam.dist),
+        m4.mul(m4.rotX(cam.pitch), m4.mul(m4.rotY(cam.yaw),
+          m4.translate(-cam.cx, -cam.cy, -cam.cz))));
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.clearColor(0.02, 0.02, 0.05, 1);
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.uniformMatrix4fv(U.u_mvp, false, m4.mul(proj, view));
+      {
+        const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+        const cyw = Math.cos(cam.yaw), syw = Math.sin(cam.yaw);
+        gl.uniform3f(U.u_cam_pos,
+          cam.cx + syw * cp * cam.dist,
+          cam.cy - sp * cam.dist,
+          cam.cz + cyw * cp * cam.dist);
+        gl.uniform3f(U.u_view_dir, -syw * cp, sp, -cyw * cp);
+        gl.uniform1f(U.u_dep_center, cam.dist + ui.zCenter - (D3 >> 1));
+        gl.uniform1f(U.u_depth, ui.depthSlice ? 1 : 0);
+      }
+      gl.uniform1f(U.u_size, ui.size);
+      gl.uniform1f(U.u_z_center, ui.zCenter);
+      gl.uniform1f(U.u_z_thickness, ui.zThick);
+      gl.uniform1f(U.u_ghost_alpha, ui.ghostAlpha);
+      gl.uniform1f(U.u_qmin, ui.qmin);
+      gl.uniform1i(U.u_colorMode, ui.colorMode);
+      const si = strideInfo();
+      gl.uniform1i(U.u_nx, si.nx); gl.uniform1i(U.u_ny, si.ny);
+      gl.uniform1i(U.u_nxy, si.nxy); gl.uniform1i(U.u_step, rStep);
+      gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, si.count);
+      syncZoom();
+      drawGizmo(); drawLens();
+      dirty = false;
+    }
+
+    if (hud && (ui.tick < 10 || ui.tick % 10 === 0 || !ui.playing)) {
+      /* |coh| = |2<L†R>| / Σ|psi|² — the live 1/γ clock (W5/W11) */
+      const xr = G('coh_get')(0), xi = G('coh_get')(1), n = G('coh_get')(2);
+      const coh = n > 0 ? Math.hypot(xr, xi) / n : 0;
+      const dW = G('wave_E')() + G('wave_heat')() - iw0;
+      const dEM = G('H_em')() + G('rem_total')() + G('heat_total')() * WQ - em0;
+      const gs = gaussBad < 0 ? 'gauss —' : `gauss=${gaussBad}`;
+      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
+    }
+  };
+  raf = requestAnimationFrame(frame);
+
+  return () => {
+    cancelAnimationFrame(raf);
+    ro.disconnect();
+    document.removeEventListener('visibilitychange', keepAwake);
+    wakeLock?.release().catch(() => {});
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+  };
+}

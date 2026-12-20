@@ -3,7 +3,7 @@
 // Wilson U(1) + spec2 + gauge_psi_s + dress_gauss + proper-time desc
 // bridge) and demands the 64-bit FNV state hash and heat match
 // bit-for-bit.  Reference hash for rev 4a240e3:
-//   hash=9991718076850748070  heat=-43593395
+//   hash=15891703299408377090  heat=-43593395
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -42,9 +42,15 @@ W._weyl_gauge_psi_s(1, 4, 4, 4, 1234n);
 W._weyl_desc_attach(0, 8, 8, 8);
 const dp = W._weyl_desc_ptr(0);
 const H = new Uint8Array(W.wasmMemory.buffer);
-H[dp + 0] = 1; H[dp + 2] = 2; H[dp + 4] = 100; H[dp + 6] = 0; H[dp + 7] = 80;
-for (let i = 8; i < 32; i++) H[dp + i] = 0;
-H[dp + 8] = 3; H[dp + 10] = 0x64; H[dp + 14] = 0x20;
+// live 1-tag record (dc_commit_z layout): flags=1, nt=1,
+// dict[0]=1234, one Q14 term per block X/Y/Z — weyl_desc_tick then
+// hashes real dc_kick_nbr arithmetic, not empty slots.
+for (let i = 0; i < 32; i++) H[dp + i] = 0;
+H[dp + 0] = 1; H[dp + 1] = 1; H[dp + 2] = 1; H[dp + 3] = 1; H[dp + 4] = 1;
+H[dp + 8] = 0xD2; H[dp + 9] = 0x04;                       // dict[0]=1234 u16 LE
+H[dp + 40] = 0x00; H[dp + 41] = 0x40; H[dp + 42] = 1;   // t0: amp=Q14, word=X0
+H[dp + 46] = 0x00; H[dp + 47] = 0x40; H[dp + 48] = 2;   // t1: amp=Q14, word=Y0
+H[dp + 52] = 0x00; H[dp + 53] = 0x40; H[dp + 54] = 3;   // t2: amp=Q14, word=Z0
 W._weyl_decoh_clock(1);
 let h = 1469598103934665603n;
 for (let t = 0; t < 40; t++) {
@@ -66,7 +72,7 @@ const dp2 = W._weyl_desc_ptr(0);
 const H2 = new Uint8Array(W.wasmMemory.buffer);
 for (let i = 0; i < 32; i++) h = ((h ^ BigInt(H2[dp2 + i])) * M) & MASK;
 for (let s = 0; s < D * D * D; s += 13)
-  h = ((h ^ h64(W._weyl_rhodamp_get(s % D, ((s / D) | 0) % D, (s / (D * D)) | 0, 0))) * M) & MASK;
+  h = ((h ^ h64(W._weyl_rhodamp_get(0, s % D, ((s / D) | 0) % D, (s / (D * D)) | 0))) * M) & MASK;
 const wasmLine = `hash=${h.toString()} heat=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm:   ${wasmLine}`);
 

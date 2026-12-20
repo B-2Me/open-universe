@@ -10,7 +10,8 @@
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
-//   REV      weyl_gitrev() must match --rev (default 4a240e3)
+//   REV      weyl_gitrev() must match --rev (default: live
+//            `git log -1 -- src/weyl.c`, so the gate can't rot)
 //
 // Usage:  node script/verify-weyl.mjs [--rev=HASH] [--no-native]
 //   --rev=H      expected wasm gitrev (substring match)
@@ -26,7 +27,10 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const args = Object.fromEntries(process.argv.slice(2).map(a => {
   const m = a.match(/^--([^=]+)(?:=(.*))?$/); return m ? [m[1], m[2] ?? '1'] : [a, '1'];
 }));
-const WANT_REV = args.rev || '4a240e3', SKIP_NATIVE = !!args['no-native'];
+const WANT_REV = args.rev ||
+  execFileSync('git', ['log', '-1', '--format=%h', '--', 'src/weyl.c'],
+    { cwd: ROOT, encoding: 'utf8' }).trim() || 'nogit';
+const SKIP_NATIVE = !!args['no-native'];
 
 let fails = 0;
 const t0 = Date.now();

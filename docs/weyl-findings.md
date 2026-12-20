@@ -63,7 +63,7 @@ directly, and `dc_eval_4body` conditions each herald's full 3×3
 correlator matrix on the pair. Single-Pauli measurement settings
 provably cap at `S = 2`; the Horodecki bound reaches `2.8284`.
 
-Two M3.1 audit fixes now certified: `dc_dict_union_pass` merges
+Two M3.1 audit fixes now certified: `dc_dict_union_into` merges
 **birth tags first** (tag `< DC_BATH`) across all input records, then
 bath tags — bath tags can no longer crowd birth tags out of the
 `DC_NDICT = 16` dictionary; and `dc_remap_rec` **drops** any term
@@ -97,7 +97,7 @@ the surviving wing pair.
   unconditional `0.000`.
 - **`S: 1.940 ↔ 2.129`** — the proper-time Bell crossing at `ang = 2`,
   `T = 150` ticks (S crosses 2 at `K ≈ 135` rest kicks).
-- **Parity hash `9991718076850748070`, heat `−43593395`** — native
+- **Parity hash `15891703299408377090`, heat `−43593395`** — native
   and WASM agree bit-for-bit through `compact_u1` + `spec2` +
   `gauge_psi_s` + `dress_gauss` + the proper-time desc bridge
   (`script/weyl/parity.mjs`).
@@ -130,9 +130,10 @@ the surviving wing pair.
 
 ## Milestones
 
-- **M1** — contractive Q1.20 Dirac wave, unified `c = 1` cone, W0–W3.
-- **M2** — U(1) Peierls holonomy, temporal-gauge Maxwell, `C(ψ)`
-  involution, J backreaction, species-1 `psi1`, W4–W8.
+- **M1** (`86467f4`) — contractive Q1.20 Dirac wave, U(1) Peierls
+  holonomy, temporal-gauge Maxwell, `C(ψ)` involution, W0–W5.
+- **M2** (`86a2961`) — `J_Dirac → E` backreaction, exact integer
+  Gauss law (`rhoDamp`/`jRem` banks), species-1 `psi1`, W6–W8.
 - **M2.5** — W7 drive=0 ringdown arm, `gauge_psi_s` species-aware
   `rhoDamp` booking, W8 in-loop audits.
 - **M3** — compact Wilson U(1) (W9), local desc swap at Tsirelson

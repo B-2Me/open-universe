@@ -80,7 +80,9 @@ typedef struct {
   int32_t  rhoExt;      //  4 B: rim image / external static charge
   int32_t  pad2;        //  4 B: pad to 200 B
 } NodeState;
+_Static_assert(sizeof(NodeState) == 200, "NodeState must stay 200 bytes");
 static NodeState*grid=NULL;
+static uint8_t *RG=NULL;             /* RGBA8 volume pack (rg_refresh) */
 static int32_t*PSI2=NULL;               // shift scratch sp-0 (8/site)
 static int32_t*PSI2B=NULL;              // shift scratch sp-1
 static int32_t (*E0)[3]=NULL;           // per-substep E snapshot
@@ -652,6 +654,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   CW=NX/CHUNK;CH=NY/CHUNK;CD=NZ/CHUNK;nChunks=CW*CH*CD;
   free(grid);free(PSI2);free(PSI2B);free(E0);
   free(chunkLive);free(chunkProc);free(procList);
+  free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
   PSI2=calloc((size_t)NSITES*8,sizeof(int32_t));
   PSI2B=calloc((size_t)NSITES*8,sizeof(int32_t));
@@ -984,6 +987,99 @@ int weyl_node_off(int fid){
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}
 double weyl_rf(void){return rf();}
+
+// ---------- rg volume packer (flux-demo) ----------
+/* Zero-copy RGBA8 packer for the Wilson's Flux volume renderer: the
+ * JS side texSubImage3D's this buffer straight into a 3D texture.
+ * Channels are log2-scaled x8 (clip 255) so dense packet cores
+ * (|psi|^2 ~ 2^33) and faint radiation shells (|E|^2 ~ 2^6) stay
+ * legible on one texture.
+ *   R = species-0 matter density |psi|^2
+ *   G = species-1 |psi1|^2 (mode 0) or |coh| proper-time (mode 1)
+ *   B = electric energy |E|^2
+ *   A = magnetic plaquette energy |curlA|^2 */
+static inline uint8_t packlog(uint64_t v){
+  if(!v)return 0;
+  int lg=63-__builtin_clzll(v);
+  int r=lg*8;return r>255?255:r;}
+/* Adaptive log pack: byte = clamp(85*(lg-(m-3))) — a ~3-octave
+ * window (factor ~8 in density) below the channel max. A dispersing
+ * wave's haze sits only ~2 octaves under the peak; absolute log
+ * scale flattens it into a white wall in the additive renderer, so
+ * the tight window restores contrast between the core and the floor. */
+static inline uint8_t packrel(uint64_t v,int m){
+  if(!v||!m)return 0;
+  int lg=63-__builtin_clzll(v);
+  int r=(lg-(m-3))*85;
+  return r<0?0:(r>255?255:r);}
+uint32_t weyl_rg_pointer(void){return (uint32_t)(uintptr_t)RG;}
+void weyl_rg_refresh(int mode){
+  if(!grid){if(RG)memset(RG,0,(size_t)NSITES*4);return;}
+  if(!RG)RG=(uint8_t*)malloc((size_t)NSITES*4);
+  if(!RG)return;
+  /* pass 1: per-channel log max for the adaptive window */
+  int m0=0,m1=0,mE=0,mB=0;
+  for(int s=0;s<NSITES;s++){
+    const NodeState*n=&grid[s];
+    uint64_t d0=0,d1=0,e2=0;
+    for(int u=0;u<8;u++){
+      int64_t v=n->psi[u];d0+=(uint64_t)(v*v);
+      v=n->psi1[u];d1+=(uint64_t)(v*v);}
+    for(int a=0;a<3;a++){
+      int64_t v=n->E[a];if(v>(1<<30))v=1<<30;if(v<-(1<<30))v=-(1<<30);
+      e2+=(uint64_t)(v*v);}
+    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+    uint64_t b2=0;
+    for(int a=0;a<3;a++){
+      int64_t b=curlA(x,y,z,a);
+      uint64_t ab=(uint64_t)(b<0?-b:b);
+      if(ab>(1u<<30))ab=1u<<30;
+      b2+=ab*ab;}
+    if(d0){int l=63-__builtin_clzll(d0);if(l>m0)m0=l;}
+    if(d1){int l=63-__builtin_clzll(d1);if(l>m1)m1=l;}
+    if(e2){int l=63-__builtin_clzll(e2);if(l>mE)mE=l;}
+    if(b2){int l=63-__builtin_clzll(b2);if(l>mB)mB=l;}
+  }
+  for(int s=0;s<NSITES;s++){
+    const NodeState*n=&grid[s];
+    uint64_t d0=0,d1=0;
+    for(int u=0;u<8;u++){
+      int64_t v=n->psi[u];d0+=(uint64_t)(v*v);
+      v=n->psi1[u];d1+=(uint64_t)(v*v);}
+    uint64_t e2=0;
+    for(int a=0;a<3;a++){
+      int64_t v=n->E[a];if(v>(1<<30))v=1<<30;if(v<-(1<<30))v=-(1<<30);
+      e2+=(uint64_t)(v*v);}
+    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+    uint64_t b2=0;
+    for(int a=0;a<3;a++){
+      int64_t b=curlA(x,y,z,a);
+      uint64_t ab=(uint64_t)(b<0?-b:b);
+      if(ab>(1u<<30))ab=1u<<30;
+      b2+=ab*ab;}
+    RG[4*s+0]=packrel(d0,m0);
+    RG[4*s+0]=packlog(d0);
+    if(mode==1){
+      /* proper-time channel: |coh|=|2<L†R>|/|psi|^2 ∈ [0,1] inline
+       * (coh_site's fixed >>20 underflows thin tails; WDC_ACC
+       * aggregation stays on coh_site — DON'T share this code) */
+      const int32_t*p=n->psi;
+      int64_t xr2=2*((int64_t)p[0]*p[4]+(int64_t)p[1]*p[5]
+                    +(int64_t)p[2]*p[6]+(int64_t)p[3]*p[7]);
+      int64_t xi2=2*((int64_t)p[0]*p[5]-(int64_t)p[1]*p[4]
+                    +(int64_t)p[2]*p[7]-(int64_t)p[3]*p[6]);
+      uint8_t cb=0;
+      if(d0){
+        int sh=63-__builtin_clzll(d0);sh=sh>21?sh-21:0;
+        int64_t ar=ss64(xr2,sh),ai=ss64(xi2,sh),nq=(int64_t)(d0>>sh);
+        if(nq){int64_t mag=(int64_t)isqrt64((uint64_t)(ar*ar)+(uint64_t)(ai*ai));
+               int64_t r=mag*255/nq;cb=(uint8_t)(r>255?255:r);}}
+      RG[4*s+1]=cb;
+    }else RG[4*s+1]=packrel(d1,m1);
+    RG[4*s+2]=packrel(e2,mE);
+    RG[4*s+3]=packrel(b2,mB);
+  }
+}
 
 #ifndef GIT_REV
 #define GIT_REV "nogit"
