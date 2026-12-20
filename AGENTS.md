@@ -721,6 +721,45 @@ unreliable on this box (stub shim) — write scripts to files.
 in the wasm:build script). Run `npx vitepress build docs` directly, or
 run inside a Linux container.
 
+## weyl (Engine v4 — relativistic chiral bispinor + U(1) holonomy)
+
+- `src/weyl.c` + `src/desc_clean.[ch]` — 200B `NodeState`: Q1.20 int32
+  chiral bispinor `psi[8]` + int64 `A[3]` U(1) link phases + int32
+  `E[3]`/`J[3]` + `waveRem`/`rhoDamp[2]`/`jRem[3]`/`rhoRem0`/`rhoExt`
+  Gauss bookkeeping + `uint64 localTime` (|<t>| proper-time density)
+  + species-1 `psi1[8]`. Strang-split Dirac w/ Peierls phases,
+  temporal-gauge Yee Maxwell (2 substeps, unified c=1), optional
+  compact-Wilson `B_sin` LUT branch (`weyl_compact_u1`), exact int
+  Gauss law, `desc_clean` bridge on lattice sites
+  (`weyl_desc_attach/ptr/tick`, `weyl_decoh_clock`,
+  `weyl_coh_site`, `weyl_divB_compact`). Frozen at v4.0.0 / `4a240e3`.
+- Native gate: `gcc -O2 weyl.c desc_clean.c test_weyl.c -lm && ./tw`
+  — certs W0-W11 (`weyl M1-M3 certs` banner, `ALL CERTS PASS`).
+  Full bundle: `node script/verify-weyl.mjs` (native certs + numeric
+  gates + `script/weyl/parity.mjs` bit-parity + `weyl_gitrev`).
+  Wasm: `docs/public/wasm/weyl/weyl.js`, factory `createWeyl`,
+  `-DWEYL_REV` = last commit touching weyl.c. Monograph:
+  `docs/weyl-findings.md`.
+- Traps banked by M3.1: `dc_kick_nbr` needs a FRESH `ni` per tick
+  (constant ni = finite-bath X_bath toggle, recurrence not
+  decoherence); `dc_dict_union` merges birth tags (< DC_BATH) before
+  bath tags or bath crowding silently drops birth tags at
+  DC_NDICT=16; `dc_remap_rec` must DROP terms with non-identity
+  Pauli on unmapped tags (silent X->I collapse otherwise); single-
+  Pauli settings cap CHSH at S=2 — use the Horodecki T-matrix bound
+  2*sqrt(u1+u2) for S_cond; a +-P plaquette ring is closed-gauge
+  (divB_compact==0 guaranteed) — monopoles need fractional-flux
+  (1.2P) plaquettes. `weyl_psi_get` returns uint32 — JS must
+  `>>> 0` / `BigInt(x)&0xffffffffn` before hashing.
+- `dc_*` internals are NOT exported from the wasm bundle by
+  convention (matches bravais3) — harnesses use `weyl_desc_ptr`
+  raw memory + `weyl_desc_tick`, and `weyl_ae_set/gauge_cob` take
+  i64 args (pass BigInt from JS, WASM_BIGINT=1).
+- M4 spec catch: chiral SU(2)_L goes on the `(psi_L, psi1_L)`
+  FLAVOR doublet (commutes bit-for-bit with shift projectors
+  P±a), NEVER on the `[L0,L1]` spin indices (breaks shift
+  contractivity + spin-momentum locking).
+
 ## Mechanism audit — inversions + feedback loops (session findings)
 
 **Inversions** (where a mechanism's sign/direction flips vs intent):

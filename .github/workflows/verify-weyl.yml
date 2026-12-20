@@ -1,0 +1,46 @@
+name: weyl v4.0.0 verification
+
+# Weekly regression gate for the frozen Engine v4 kernel — runs the
+# verify-weyl suite (native W0-W11 certs, wasm bit-parity, weyl_gitrev
+# provenance, numeric gates on the monograph's headline numbers).
+# Deploy stays separate: a physics regression must fail loudly, not
+# hold up site builds.
+on:
+  schedule:
+    - cron: '0 7 * * 1'   # Mondays 07:00 UTC (offset from verify-v3)
+  workflow_dispatch:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      # fetch-depth 0: the provenance stamp needs full history — a
+      # depth-1 clone returns empty git-log output whenever HEAD
+      # didn't touch the kernel.
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+
+      # The wasm artifact is gitignored; CI must rebuild it.
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: '3.1.61'
+          actions-cache-folder: 'emsdk-cache'
+
+      # build.sh uses paths relative to src/ (../docs/public/wasm/...)
+      - name: Build WASM engines
+        working-directory: src
+        run: bash build.sh
+
+      # weyl stamps its own provenance: WEYL_REV in build.sh tracks
+      # the last commit touching weyl.c, not the generic planck.c
+      # stamp other engines use.
+      - name: Run verification suite
+        run: |
+          REV=$(git log -1 --format=%h -- src/weyl.c)
+          echo "expected gitrev: $REV"
+          node script/verify-weyl.mjs --rev="$REV"

@@ -1,0 +1,95 @@
+// parity.mjs — Engine v4 native<->WASM bit-parity gate (v4.0.0).
+// Runs the same fixed op sequence through both backends (compact_u1
+// Wilson U(1) + spec2 + gauge_psi_s + dress_gauss + proper-time desc
+// bridge) and demands the 64-bit FNV state hash and heat match
+// bit-for-bit.  Reference hash for rev 4a240e3:
+//   hash=9991718076850748070  heat=-43593395
+//
+// Usage:  node script/weyl/parity.mjs [--no-native]
+// Exits non-zero on divergence or a missing probe.
+import { spawnSync, execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
+import { fileURLToPath } from 'node:url';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+
+const require = createRequire(import.meta.url);
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+const NO_NATIVE = process.argv.includes('--no-native');
+
+// ---------- wasm leg ----------
+const file = resolve(ROOT, 'docs/public/wasm/weyl/weyl.js');
+const src = readFileSync(file, 'utf8');
+const mod = { exports: {} };
+new Function('module', 'exports', 'require', '__dirname', '__filename', src)(
+  mod, mod.exports, require, dirname(file), file);
+const W = await (mod.exports.createWeyl || mod.exports)({});
+
+const M = 1099511628211n, MASK = (1n << 64n) - 1n;
+const h64 = v => { (v &= MASK); if (v >= (1n << 63n)) v -= (1n << 64n); return v; };
+const D = 16;
+W._weyl_init(D, D, D, 777); W._weyl_setmu(0.3);
+W._weyl_em_evolve(1); W._weyl_j_couple(1); W._weyl_spec2(1);
+W._weyl_qsign(1, -1); W._weyl_compact_u1(1);
+for (let i = 0; i < 200; i++)
+  W._weyl_psi_set(4 + i % 6, 5 + (i * 7) % 6, 6 + (i * 5) % 6, i % 8, (i * 977) % 4096);
+for (let i = 0; i < 120; i++)
+  W._weyl_psi_set_s(1, 8 + i % 4, 7 + (i * 3) % 5, 4 + (i * 11) % 4, i % 8, (i * 613) % 2048);
+for (let i = 0; i < 40; i++)
+  W._weyl_ae_set(3 + i % 8, 4 + (i * 5) % 8, 5 + (i * 3) % 8, i & 1, i % 3, BigInt((i * 1237) % 65536));
+W._weyl_dress_gauss();
+W._weyl_gauge_psi_s(1, 4, 4, 4, 1234n);
+W._weyl_desc_attach(0, 8, 8, 8);
+const dp = W._weyl_desc_ptr(0);
+const H = new Uint8Array(W.wasmMemory.buffer);
+H[dp + 0] = 1; H[dp + 2] = 2; H[dp + 4] = 100; H[dp + 6] = 0; H[dp + 7] = 80;
+for (let i = 8; i < 32; i++) H[dp + i] = 0;
+H[dp + 8] = 3; H[dp + 10] = 0x64; H[dp + 14] = 0x20;
+W._weyl_decoh_clock(1);
+let h = 1469598103934665603n;
+for (let t = 0; t < 40; t++) {
+  W._weyl_tick();
+  h = ((h ^ h64(W._weyl_desc_tick(0, 900 + t, 2, 3, 0, 8))) * M) & MASK;
+}
+for (let s = 0; s < D * D * D; s += 7) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let u = 0; u < 8; u++) {
+    // weyl_psi_get returns a C uint32; BigInt() sign-extends, so
+    // >>> 0 (zero-extend) is mandatory before hashing.
+    h = ((h ^ BigInt(W._weyl_psi_get(x, y, z, u) >>> 0)) * M) & MASK;
+    h = ((h ^ BigInt(W._weyl_psi_get_s(1, x, y, z, u) >>> 0)) * M) & MASK;
+  }
+  for (let a = 0; a < 3; a++)
+    h = ((h ^ h64(BigInt(Math.round(W._weyl_ae_get(x, y, z, 0, a))))) * M) & MASK;
+}
+const dp2 = W._weyl_desc_ptr(0);
+const H2 = new Uint8Array(W.wasmMemory.buffer);
+for (let i = 0; i < 32; i++) h = ((h ^ BigInt(H2[dp2 + i])) * M) & MASK;
+for (let s = 0; s < D * D * D; s += 13)
+  h = ((h ^ h64(W._weyl_rhodamp_get(s % D, ((s / D) | 0) % D, (s / (D * D)) | 0, 0))) * M) & MASK;
+const wasmLine = `hash=${h.toString()} heat=${W._weyl_wave_heat().toFixed(0)}`;
+console.log(`wasm:   ${wasmLine}`);
+
+// ---------- native leg ----------
+let nativeLine = null;
+if (!NO_NATIVE) {
+  const inner = 'gcc -O2 weyl.c desc_clean.c ../script/weyl/parity.c -o /tmp/parity -lm && /tmp/parity';
+  let r;
+  try {
+    execFileSync('docker', ['version'], { stdio: 'ignore' });
+    r = spawnSync('docker', ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src',
+      'gcc:13', 'sh', '-c', inner], { encoding: 'utf8', cwd: ROOT });
+  } catch {
+    r = spawnSync('sh', ['-c', `cd src && ${inner}`], { encoding: 'utf8', cwd: ROOT });
+  }
+  const out = (r.stdout || '') + (r.stderr || '');
+  const m = out.match(/hash=\d+ heat=-?\d+/);
+  if (!m) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
+  nativeLine = m[0];
+  console.log(`native: ${nativeLine}`);
+}
+
+const ok = NO_NATIVE ? wasmLine.startsWith('hash=')
+                     : nativeLine === wasmLine;
+console.log(`WEYL PARITY: ${ok ? 'PASS' : 'FAIL'}`);
+process.exit(ok ? 0 : 1);
