@@ -1,4 +1,4 @@
-/* test_weyl — Milestone-1 gate for the weyl kernel.
+/* test_weyl — M1+M2 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -13,6 +13,12 @@
  *       C(psi) bit-exact |psi|^2 parity vs -B
  *   W5  electric boost + live 1/gamma: uniform E_x (em_evolve=1,
  *       periodic) accelerates a rest packet, |coh| drops 1/gamma
+ *   W6  exact continuity + Gauss law: gauss_err==0 site-by-site,
+ *       rhoDamp == 2*WHEAT identity, dressed packet self-force
+ *   W7  radiation from acceleration: charged packet in B patch vs
+ *       neutral control — outgoing Poynting excess
+ *   W8  two-species Rutherford: qsign +1/-1/0 projectile arms vs a
+ *       dressed heavy target — repel/attract/neutral
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -37,8 +43,11 @@ int  weyl_nchunks(void);
 void weyl_seal_reset(void);
 void weyl_psi_set(int,int,int,int,int);
 int  weyl_psi_get(int,int,int,int);
+void weyl_psi_set_s(int,int,int,int,int,int);
+int  weyl_psi_get_s(int,int,int,int,int,int);
 void weyl_clear_psi(void);
 void weyl_charge_conj(int,int,int);
+void weyl_charge_conj_s(int,int,int,int);
 void weyl_ae_set(int,int,int,int,int,int64_t);
 double weyl_ae_get(int,int,int,int,int);
 void weyl_j_add(int,int,int,int,int);
@@ -65,6 +74,19 @@ void weyl_setheat(int,int,int,int);
 void weyl_setwall(int,int,int,int);
 int  weyl_node_off(int);
 int  weyl_node_size(void);
+/* M2 */
+void weyl_j_couple(int);
+void weyl_dirac_evolve(int);
+void weyl_qshift(int);
+void weyl_spec2(int);
+void weyl_qsign(int,int);
+void weyl_setmu_s(int,double);
+int64_t weyl_divE(int,int,int);
+int64_t weyl_gauss_err(int,int,int);
+void weyl_dress_gauss(void);
+double weyl_work_total(void);
+double weyl_coh_get_s(int,int);
+int64_t weyl_rhodamp_get(int,int,int,int);
 uint64_t weyl_rand(void);
 double weyl_rf(void);
 const char*weyl_gitrev(void);
@@ -139,8 +161,9 @@ static void centroid_blk(int c0x,int c0y,int c0z,int lo,int hi,
 
 /* 3D Gaussian packet: sigma, center, kx phase ramp, mode:
  *   0 = tau_x rest eigen (L=R balanced, both spins)
- *   1 = pure-L sigma_x +1 mover (u0=u1)                        */
-static void seed_gauss(int cx,int cy,int cz,double sg,double kx,int mode){
+ *   1 = pure-L sigma_x +1 mover (u0=u1);  sp = species (0/1)   */
+static void seed_gauss(int sp,int cx,int cy,int cz,
+                       double sg,double kx,int mode){
   double nrm=0;
   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
     int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
@@ -158,13 +181,13 @@ static void seed_gauss(int cx,int cy,int cz,double sg,double kx,int mode){
     double th=kx*x;
     int re=(int)lrint(g*cos(th)),im=(int)lrint(g*sin(th));
     if(mode==0){  /* tau_x eigen: L=R spin-balanced */
-      weyl_psi_set(x,y,z,0,re);weyl_psi_set(x,y,z,1,im);
-      weyl_psi_set(x,y,z,2,re);weyl_psi_set(x,y,z,3,im);
-      weyl_psi_set(x,y,z,4,re);weyl_psi_set(x,y,z,5,im);
-      weyl_psi_set(x,y,z,6,re);weyl_psi_set(x,y,z,7,im);}
+      weyl_psi_set_s(sp,x,y,z,0,re);weyl_psi_set_s(sp,x,y,z,1,im);
+      weyl_psi_set_s(sp,x,y,z,2,re);weyl_psi_set_s(sp,x,y,z,3,im);
+      weyl_psi_set_s(sp,x,y,z,4,re);weyl_psi_set_s(sp,x,y,z,5,im);
+      weyl_psi_set_s(sp,x,y,z,6,re);weyl_psi_set_s(sp,x,y,z,7,im);}
     else{         /* L only, u0 = u1 */
-      weyl_psi_set(x,y,z,0,re);weyl_psi_set(x,y,z,1,im);
-      weyl_psi_set(x,y,z,2,re);weyl_psi_set(x,y,z,3,im);}}}
+      weyl_psi_set_s(sp,x,y,z,0,re);weyl_psi_set_s(sp,x,y,z,1,im);
+      weyl_psi_set_s(sp,x,y,z,2,re);weyl_psi_set_s(sp,x,y,z,3,im);}}}
 
 /* snapshot arrays for chunk A/B + C-parity compares */
 static int32_t *SN_psi,*SN_E;
@@ -188,9 +211,9 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1+M2 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
-  chk(weyl_node_size()==112,"NodeState == 112 bytes");
+  chk(weyl_node_size()==200,"NodeState == 200 bytes");
 
   /* ================= W0: plumbing & chunk-skip ================= */
   printf("\n-- W0: plumbing, chunk-skip parity, dual seal --\n");
@@ -241,7 +264,7 @@ int main(int argc,char**argv){
         (int64_t)((r>>8)%1201)-600);
     if(r&4)weyl_ae_set(x,y,z,1,(int)(r>>5)%3,
         (int64_t)((r>>12)%801)-400);}
-  seed_gauss(D/2,D/2,D/2,2.5,0,0);
+  seed_gauss(0,D/2,D/2,D/2,2.5,0,0);
   /* divB identically zero */
   {int bad=0;
    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
@@ -308,7 +331,7 @@ int main(int argc,char**argv){
            (int64_t)((r>>8)%1201)-600);
        if(r&4)weyl_ae_set(x,y,z,1,(int)(r>>5)%3,
            (int64_t)((r>>12)%801)-400);}
-     seed_gauss(D/2,D/2,D/2,2.5,0,0);
+     seed_gauss(0,D/2,D/2,D/2,2.5,0,0);
      if(arm==0)   /* apply the same quarter-turn transform as W1b */
        for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
          int64_t c0=((x*3+y*5+z*7)&3)*(PP/4);
@@ -454,7 +477,7 @@ int main(int argc,char**argv){
   chk(weyl_wave_mints()==0,"W2c: mints == 0 on random noise");
   /* 2d. Gaussian packet coherence past 24 sites (Q1.20 headroom) */
   weyl_init(D,D,D,12345);weyl_setmu(0.2);
-  seed_gauss(D/2,D/2,D/2,3.0,0,0);
+  seed_gauss(0,D/2,D/2,D/2,3.0,0,0);
   {double e0=weyl_wave_E();
    for(int t=0;t<30;t++)weyl_tick();
    int far=0;
@@ -469,7 +492,7 @@ int main(int argc,char**argv){
    chk(weyl_wave_mints()==0,"W2d: 0 mints");}
   /* 2e. moving k>0 packet: |coh| < 1 informational */
   weyl_init(D,D,D,12345);weyl_setmu(0.2);
-  seed_gauss(D/2,D/2,D/2,2.5,2*M_PI/16,1);
+  seed_gauss(0,D/2,D/2,D/2,2.5,2*M_PI/16,1);
   {double c0=coh_frac();
    double cx,cy,cz;centroid(D/2,D/2,D/2,&cx,&cy,&cz);
    for(int t=0;t<10;t++)weyl_tick();
@@ -521,7 +544,7 @@ int main(int argc,char**argv){
       if(x>=8&&x<20)ay=sgn*(int64_t)BZ0*(x-8);
       else if(x>=20&&x<28)ay=sgn*(int64_t)BZ0*12*(28-x)/8;
       if(ay)weyl_ae_set(x,y,z,0,1,ay);}
-    seed_gauss(12,16,16,2.5,M_PI/8,1);   /* k_x = pi/8, +x mover */
+    seed_gauss(0,12,16,16,2.5,M_PI/8,1);   /* k_x = pi/8, +x mover */
     if(arm==2)for(int z=0;z<D;z++)for(int y=0;y<D;y++)
       for(int x=0;x<D;x++)weyl_charge_conj(x,y,z);
     double tr[16][3];int T=14;
@@ -558,7 +581,7 @@ int main(int argc,char**argv){
        if(x>=8&&x<20)ay=(int64_t)BZ*(x-8);
        else if(x>=20&&x<28)ay=(int64_t)BZ*12*(28-x)/8;
        if(ay)weyl_ae_set(x,y,z,0,1,ay);}
-     seed_gauss(12,16,16,2.5,M_PI/8,1);
+     seed_gauss(0,12,16,16,2.5,M_PI/8,1);
      double num=0,den=0;int T=10;
      for(int t=1;t<=T;t++){weyl_tick();
        double cx,cy,cz;centroid(12,16,16,&cx,&cy,&cz);
@@ -573,7 +596,7 @@ int main(int argc,char**argv){
   /* ================= W5: electric boost + 1/gamma ================= */
   printf("\n-- W5: electric boost + live 1/gamma dilation --\n");
   weyl_init(D,D,D,31415);weyl_setmu(0.2);
-  seed_gauss(D/2,D/2,D/2,2.5,0,0);        /* rest tau_x eigenpacket */
+  seed_gauss(0,D/2,D/2,D/2,2.5,0,0);        /* rest tau_x eigenpacket */
   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
     weyl_ae_set(x,y,z,1,0,200);           /* uniform E_x = 200 */
   weyl_em_evolve(1);
@@ -635,6 +658,163 @@ int main(int argc,char**argv){
    chk(weyl_wave_mints()==0,"W5g: mints == 0 through adiabatic boost");
    chk(em_inv()==em0,"W5g: resid_EM == 0");
    chk(wave_inv()==iw0,"W5g: resid_wave == 0");
+   D=32;}
+
+  /* ================= W6: continuity, Gauss, self-force ========== */
+  printf("\n-- W6: exact continuity, Gauss law, self-force --\n");
+  /* W6a: random psi +/-WHI/4 + random A on 16^3, j_couple=1.
+   * After dress_gauss: gauss_err == 0 at EVERY site before and
+   * after 20 ticks; per-species booking identity
+   * Sum_s rhoDamp[0](s) == 2*WHEAT(post-dress) exactly. */
+  {int DN=16;D=DN;
+   weyl_init(DN,DN,DN,4242);weyl_setmu(0.3);
+   weyl_em_evolve(1);weyl_j_couple(1);weyl_qshift(27);
+   for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+     for(int u=0;u<8;u++)
+       weyl_psi_set(x,y,z,u,(int)(weyl_rand()%(WHI/2))-WHI/4);
+     for(int a=0;a<3;a++)
+       weyl_ae_set(x,y,z,0,a,(int64_t)(weyl_rand()%2401)-1200);}
+   weyl_dress_gauss();weyl_seal_reset();
+   {int bad=0;
+    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+      if(weyl_gauss_err(x,y,z)!=0)bad++;
+    chk(bad==0,"W6a: gauss_err == 0 at every site post-dress");}
+   int64_t em0=em_inv(),iw0=wave_inv();
+   for(int t=0;t<20;t++)weyl_tick();
+   {int bad=0;
+    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+      if(weyl_gauss_err(x,y,z)!=0)bad++;
+    chk(bad==0,"W6a: gauss_err == 0 at every site after 20t");}
+   {int64_t rd=0;
+    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+      rd+=weyl_rhodamp_get(0,x,y,z);
+    printf("    booking: Sum rhoDamp0=%lld  2*WHEAT=%lld\n",
+      (long long)rd,(long long)(2*weyl_wave_heat()));
+    chk(rd==(int64_t)(2*weyl_wave_heat()),
+        "W6a: Sum rhoDamp[0] == 2*WHEAT (exact booking identity)");}
+   chk(em_inv()==em0,"W6a: resid_EM == 0");
+   chk(wave_inv()==iw0,"W6a: resid_wave == 0");
+   chk(weyl_wave_mints()==0,"W6a: wave_mints == 0");
+   D=32;}
+  /* W6b: dressed moving packet — dress -> 40t field relax
+   * (dirac_evolve=0) -> release; vx measured in the pre-wrap
+   * window (sigma=2.5 packet disperses at ~c — past ~20t the
+   * 32^3 torus scrambles the centroid).  qshift=30 (~2k Maxwell
+   * units of charge) keeps the self-dressed A drift small so the
+   * packet retains its momentum; Gauss must still hold bit-exact. */
+  {int DN=32;D=DN;
+   weyl_init(DN,DN,DN,555);weyl_setmu(0.2);
+   weyl_openbox(4);weyl_em_evolve(1);weyl_j_couple(1);weyl_qshift(30);
+   seed_gauss(0,12,DN/2,DN/2,2.5,0.25,1);
+   weyl_dress_gauss();weyl_seal_reset();
+   weyl_dirac_evolve(0);
+   for(int t=0;t<40;t++)weyl_tick();
+   weyl_dirac_evolve(1);
+   int64_t em0=em_inv(),iw0=wave_inv();
+   double vx=0;
+   for(int t=1;t<=14;t++){weyl_tick();
+     double cy,cz;centroid(12,DN/2,DN/2,&vx,&cy,&cz);}
+   vx/=14;
+   for(int t=0;t<26;t++)weyl_tick();
+   int bad=0,scanned=0;
+   for(int z=4;z<DN-4;z++)for(int y=4;y<DN-4;y++)
+     for(int x=4;x<DN-4;x++){scanned++;
+       if(weyl_gauss_err(x,y,z)!=0)bad++;}
+   printf("    W6b: vx=%.3f (first 14t post-release), "
+          "gauss bad=%d/%d, work=%.3e\n",
+          vx,bad,scanned,weyl_work_total());
+   chk(bad==0,"W6b: gauss_err == 0 at all non-shell sites (80t)");
+   chk(vx>0.05&&vx<1.0,"W6b: bounded self-force (no runaway)");
+   chk(em_inv()==em0,"W6b: resid_EM == 0 (release window)");
+   chk(wave_inv()==iw0,"W6b: resid_wave == 0 (release window)");
+   chk(weyl_wave_mints()==0,"W6b: wave_mints == 0");
+   D=32;}
+
+  /* ================= W7: radiation from acceleration ============ */
+  printf("\n-- W7: radiation from acceleration --\n");
+  /* dressed charged packet on a periodic box driven by a uniform
+   * oscillating J_x (=> uniform oscillating E_x): the charge
+   * sloshes in place -> classical dipole radiation.  Probe the
+   * positive-definite radiated field Sigma|B|^2 on a shell around
+   * the packet over the last 2 drive periods.  qsign=0 control:
+   * uniform drive on a torus leaves B identically 0 -> shell
+   * signal is EXACTLY 0, isolating the charge's radiation. */
+  {int DN=64;D=DN;
+   double b2[2]={0,0};
+   int pr[12][3]={{42,32,32},{22,32,32},{32,42,32},{32,22,32},
+                  {32,32,42},{32,32,22},{39,39,32},{39,25,32},
+                  {25,39,32},{25,25,32},{39,32,39},{32,39,25}};
+   for(int arm=0;arm<2;arm++){
+     int qs=arm?0:1;
+     weyl_init(DN,DN,DN,99);weyl_setmu(0.2);
+     weyl_openbox(0);weyl_em_evolve(1);weyl_j_couple(1);
+     weyl_qshift(27);weyl_qsign(0,qs);
+     seed_gauss(0,32,32,32,2.5,0,0);
+     weyl_dress_gauss();weyl_seal_reset();
+     weyl_dirac_evolve(0);
+     for(int t=0;t<20;t++)weyl_tick();
+     weyl_dirac_evolve(1);
+     int64_t em0=em_inv();
+     int badg=0,badd=0;
+     for(int t=1;t<=48;t++){
+       int j=(int)lrint(400*sin(2*M_PI*t/8));
+       for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+         weyl_j_add(x,y,z,0,j);
+       weyl_tick();
+       if(t>32)for(int p=0;p<12;p++){
+         int x=pr[p][0],y=pr[p][1],z=pr[p][2];
+         double bx=weyl_B_get(x,y,z,0),by=weyl_B_get(x,y,z,1),
+                bz=weyl_B_get(x,y,z,2);
+         b2[arm]+=bx*bx+by*by+bz*bz;
+         if(weyl_divB(x,y,z)!=0)badd++;}}
+     for(int z=4;z<DN-4;z+=8)for(int y=4;y<DN-4;y+=8)
+       for(int x=4;x<DN-4;x+=8)
+         if(weyl_gauss_err(x,y,z)!=0)badg++;
+     printf("    arm q=%d: B2_shell=%.1f  gauss=%d divB=%d "
+            "resid_EM=%s\n",
+       qs,b2[arm],badg,badd,em_inv()==em0?"0":"NONZERO");
+     chk(badg==0,"W7: interior gauss_err == 0");
+     chk(badd==0,"W7: divB == 0 on probe shell");
+     chk(em_inv()==em0,"W7: resid_EM == 0");}
+   chk(b2[0]>1000.0&&b2[1]<b2[0]*0.05,
+       "W7: charged packet radiates (B2 >> neutral control)");
+   D=32;}
+
+  /* ================= W8: two-species Rutherford ================= */
+  printf("\n-- W8: two-species relativistic Rutherford --\n");
+  /* heavy charged target (sp1, mu1=0.8) parked at center; light
+   * projectile (sp0, mu0=0.2, k_x=pi/8) at impact b=+6 — qsign[0]
+   * +1 repels, -1 attracts, 0 flies straight */
+  {int DN=32;D=DN;
+   double dya[3]={0,0,0};
+   for(int arm=0;arm<3;arm++){
+     int qs0=arm==0?1:arm==1?-1:0;
+     weyl_init(DN,DN,DN,2024);weyl_spec2(1);
+     weyl_setmu_s(0,0.2);weyl_setmu_s(1,0.8);
+     weyl_qsign(0,qs0);weyl_qsign(1,1);
+     weyl_openbox(4);weyl_em_evolve(1);weyl_j_couple(1);
+     weyl_qshift(27);
+     seed_gauss(1,16,16,16,2.5,0,0);        /* heavy target */
+     seed_gauss(0,10,22,16,2.5,M_PI/8,1);   /* projectile, b=6 */
+     weyl_dress_gauss();weyl_seal_reset();
+     weyl_dirac_evolve(0);
+     for(int t=0;t<40;t++)weyl_tick();
+     weyl_dirac_evolve(1);
+     for(int t=0;t<28;t++)weyl_tick();
+     double cx,cy,cz;centroid(10,22,16,&cx,&cy,&cz);
+     dya[arm]=cy;
+     printf("    arm q0=%2d: dx=%.2f dy=%.3f\n",qs0,cx,cy);}
+   int badg=0;
+   for(int z=4;z<DN-4;z++)for(int y=4;y<DN-4;y++)
+     for(int x=4;x<DN-4;x++)
+       if(weyl_gauss_err(x,y,z)!=0)badg++;
+   printf("    dy_rep=%.3f dy_ctrl=%.3f dy_att=%.3f gauss_bad=%d\n",
+     dya[0],dya[2],dya[1],badg);
+   chk(dya[0]-dya[2]>0.15,"W8a: like-charge repels (dy_rep > ctrl)");
+   chk(dya[1]-dya[2]<-0.15,"W8b: unlike-charge attracts");
+   chk(fabs(dya[2])<0.35,"W8c: neutral control flies straight");
+   chk(badg==0,"W8d: interior gauss_err == 0");
+   chk(weyl_wave_mints()==0,"W8e: wave_mints == 0");
    D=32;}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
