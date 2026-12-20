@@ -1,6 +1,6 @@
 #!/bin/bash
 
-mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/belt/
+mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/belt/ ../docs/public/wasm/weyl/
 
 # Stamp engines with the revision that last touched planck.c — the
 # physics provenance. Stamping the deploy HEAD would churn the displayed
@@ -1077,5 +1077,72 @@ if emcc bravais3.c desc_clean.c   -DGIT_REV=\"$BRAVAIS3_REV\"   -O3   -s WASM=1 
     echo "bravais3 (Engine v3) compiled successfully."
 else
     echo "Error: bravais3 compilation failed!"
+    exit 1
+fi
+
+# --- weyl: Engine v4 — relativistic chiral bispinor + U(1) holonomy ---
+# M1: 112B NodeState (Q1.20 int32 bispinor [8] + int64 U(1) link A[3]
+# + int32 E[3]/J[3] + waveRem bank + uint64 localTime), Strang-split
+# Dirac with Peierls link phases, temporal-gauge Maxwell 2-substep,
+# exact H_EM ledger, C(psi) charge-conjugation involution.
+# NOTE: weyl_ae_set / weyl_gauge_cob take i64 args — pass BigInt from JS.
+WEYL_REV=$(git log -1 --format=%h -- weyl.c 2>/dev/null); [ -z "$WEYL_REV" ] && WEYL_REV=$GIT_REV
+if emcc weyl.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s WASM_BIGINT=1   -s EXPORT_NAME="'createWeyl'"   -s EXPORTED_FUNCTIONS="[
+    '_weyl_init',
+    '_weyl_tick',
+    '_weyl_setmu',
+    '_weyl_em_evolve',
+    '_weyl_em_coil',
+    '_weyl_openbox',
+    '_weyl_emcs',
+    '_weyl_chunk',
+    '_weyl_wave_axis',
+    '_weyl_em_get',
+    '_weyl_proc_count',
+    '_weyl_nchunks',
+    '_weyl_seal_reset',
+    '_weyl_psi_set',
+    '_weyl_psi_get',
+    '_weyl_clear_psi',
+    '_weyl_charge_conj',
+    '_weyl_ae_set',
+    '_weyl_ae_get',
+    '_weyl_j_add',
+    '_weyl_clear_ae',
+    '_weyl_B_get',
+    '_weyl_divB',
+    '_weyl_curlE',
+    '_weyl_gauge_cob',
+    '_weyl_gauge_psi',
+    '_weyl_wave_E',
+    '_weyl_wave_heat',
+    '_weyl_wave_mints',
+    '_weyl_wave_minde',
+    '_weyl_H_em',
+    '_weyl_rem_total',
+    '_weyl_heat_total',
+    '_weyl_bound_count',
+    '_weyl_cf',
+    '_weyl_sf',
+    '_weyl_coh_get',
+    '_weyl_localtime_get',
+    '_weyl_localtime_total',
+    '_weyl_E_sum',
+    '_weyl_setmass',
+    '_weyl_sitemass',
+    '_weyl_setheat',
+    '_weyl_siteheat',
+    '_weyl_setwall',
+    '_weyl_node_off',
+    '_weyl_node_size',
+    '_weyl_rand',
+    '_weyl_rf',
+    '_weyl_gitrev',
+    '_malloc',
+    '_free'
+  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/weyl/weyl.js; then
+    echo "weyl (Engine v4) compiled successfully."
+else
+    echo "Error: weyl compilation failed!"
     exit 1
 fi

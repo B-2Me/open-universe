@@ -1,0 +1,641 @@
+/* test_weyl — Milestone-1 gate for the weyl kernel.
+ *
+ *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
+ *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
+ *       invariance (quarter-turn bit-exact + random-chi bound),
+ *       c_EM = 1.00, dipole polar null, resid_EM == 0 over 200t
+ *   W2  Dirac wave: rest clock 2*mu, isotropic c_Dirac = 1.00,
+ *       wave_mints == 0 on +/-WHI noise, 3D packet coherence >24
+ *   W3  continuous AB sweep: plaquette flux Phi in
+ *       {0, pi/4, pi/2, pi, 3pi/2} rotates two-path interference
+ *   W4  emergent cyclotron orbit: k_x > 0 packet in a finite
+ *       uniform-B_z patch (em_evolve = 0) — R ~ p/B, -B mirror,
+ *       C(psi) bit-exact |psi|^2 parity vs -B
+ *   W5  electric boost + live 1/gamma: uniform E_x (em_evolve=1,
+ *       periodic) accelerates a rest packet, |coh| drops 1/gamma
+ *
+ * Usage: ./tw [D=32] [ticks]
+ */
+#include <stdio.h>
+#include <stdint.h>
+#include <stdlib.h>
+#include <math.h>
+#include <string.h>
+
+void weyl_init(int,int,int,uint32_t);
+void weyl_tick(void);
+void weyl_setmu(double);
+void weyl_em_evolve(int);
+void weyl_em_coil(int);
+void weyl_openbox(int);
+void weyl_emcs(int);
+void weyl_chunk(int);
+void weyl_wave_axis(int);
+int  weyl_em_get(int);
+int  weyl_proc_count(void);
+int  weyl_nchunks(void);
+void weyl_seal_reset(void);
+void weyl_psi_set(int,int,int,int,int);
+int  weyl_psi_get(int,int,int,int);
+void weyl_clear_psi(void);
+void weyl_charge_conj(int,int,int);
+void weyl_ae_set(int,int,int,int,int,int64_t);
+double weyl_ae_get(int,int,int,int,int);
+void weyl_j_add(int,int,int,int,int);
+void weyl_clear_ae(void);
+double weyl_B_get(int,int,int,int);
+double weyl_divB(int,int,int);
+double weyl_curlE(int,int,int,int);
+void weyl_gauge_cob(int,int,int,int64_t,int64_t,int64_t,int64_t);
+void weyl_gauge_psi(int,int,int,int64_t);
+double weyl_wave_E(void);
+double weyl_wave_heat(void);
+double weyl_wave_mints(void);
+double weyl_wave_minde(void);
+double weyl_H_em(void);
+double weyl_rem_total(void);
+double weyl_heat_total(void);
+double weyl_bound_count(void);
+double weyl_coh_get(int);
+double weyl_localtime_get(int,int,int);
+double weyl_localtime_total(void);
+double weyl_E_sum(int,int,int);
+void weyl_setmass(int,int,int,int);
+void weyl_setheat(int,int,int,int);
+void weyl_setwall(int,int,int,int);
+int  weyl_node_off(int);
+int  weyl_node_size(void);
+uint64_t weyl_rand(void);
+double weyl_rf(void);
+const char*weyl_gitrev(void);
+
+#define SWS (1<<20)
+#define WHI ((1<<21)-1)
+#define PP  (1<<16)
+#define WQ  (1LL<<20)
+static int D,TCK;
+static int FAILS=0;
+static void chk(int ok,const char*name){
+  if(ok)printf("  PASS  %s\n",name);
+  else{printf("  FAIL  %s\n",name);FAILS++;}}
+
+/* |psi|^2 at one site (int64) */
+static int64_t psi2_at(int x,int y,int z){
+  int64_t s=0;
+  for(int u=0;u<8;u++){int64_t v=weyl_psi_get(x,y,z,u);s+=v*v;}
+  return s;}
+
+/* combined EM ledger invariant */
+static int64_t em_inv(void){
+  return (int64_t)weyl_H_em()+(int64_t)weyl_rem_total()
+        +(int64_t)weyl_heat_total()*WQ;}
+
+/* wave ledger invariant */
+static int64_t wave_inv(void){
+  return (int64_t)weyl_wave_E()+(int64_t)weyl_wave_heat();}
+
+/* Hann-windowed DFT peak (dirac-minimal.mjs recipe) */
+static double fft_peak(const double*ser,int Tn){
+  double mean=0;for(int t=0;t<Tn;t++)mean+=ser[t];mean/=Tn;
+  double best=0;int bk=0;
+  for(int kk=1;kk<Tn/2;kk++){double re=0,im=0;
+    for(int t=0;t<Tn;t++){
+      double wnd=0.5-0.5*cos(2*M_PI*t/Tn);
+      re+=(ser[t]-mean)*wnd*cos(2*M_PI*kk*t/Tn);
+      im-=(ser[t]-mean)*wnd*sin(2*M_PI*kk*t/Tn);}
+    double p=re*re+im*im;if(p>best){best=p;bk=kk;}}
+  return 2*M_PI*bk/Tn;}
+
+/* coh fraction |<t>|/|psi|^2 (global sums) */
+static double coh_frac(void){
+  double xr=weyl_coh_get(0),xi=weyl_coh_get(1),n=weyl_coh_get(2);
+  return n>0?sqrt(xr*xr+xi*xi)/n:0;}
+
+/* |psi|^2 centroid over the whole box (torus-aware around c0) —
+ * antipodal plane (disp == D/2) is ambiguous, weight it 0 */
+static void centroid(int c0x,int c0y,int c0z,double*cx,double*cy,double*cz){
+  double sx=0,sy=0,sz=0,n=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    double p=(double)psi2_at(x,y,z);if(!p)continue;
+    int dx=(x-c0x+D)%D,dy=(y-c0y+D)%D,dz=(z-c0z+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    if(dx==D/2)dx=0;if(dy==D/2)dy=0;if(dz==D/2)dz=0;
+    sx+=p*dx;sy+=p*dy;sz+=p*dz;n+=p;}
+  *cx=n?sx/n:0;*cy=n?sy/n:0;*cz=n?sz/n:0;}
+
+/* centroid of a component sub-block (lo..hi inclusive) — L=0..3, R=4..7 */
+static void centroid_blk(int c0x,int c0y,int c0z,int lo,int hi,
+                         double*cx,double*cy,double*cz){
+  double sx=0,sy=0,sz=0,n=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    double p=0;
+    for(int u=lo;u<=hi;u++){double v=weyl_psi_get(x,y,z,u);p+=v*v;}
+    if(!p)continue;
+    int dx=(x-c0x+D)%D,dy=(y-c0y+D)%D,dz=(z-c0z+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    if(dx==D/2)dx=0;if(dy==D/2)dy=0;if(dz==D/2)dz=0;
+    sx+=p*dx;sy+=p*dy;sz+=p*dz;n+=p;}
+  *cx=n?sx/n:0;*cy=n?sy/n:0;*cz=n?sz/n:0;}
+
+/* 3D Gaussian packet: sigma, center, kx phase ramp, mode:
+ *   0 = tau_x rest eigen (L=R balanced, both spins)
+ *   1 = pure-L sigma_x +1 mover (u0=u1)                        */
+static void seed_gauss(int cx,int cy,int cz,double sg,double kx,int mode){
+  double nrm=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    double r2=dx*dx+dy*dy+dz*dz;
+    if(r2>9*sg*sg)continue;
+    nrm+=exp(-r2/(sg*sg));}
+  double A=SWS/sqrt(nrm*2);
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    double r2=dx*dx+dy*dy+dz*dz;
+    if(r2>9*sg*sg)continue;
+    double g=A*exp(-r2/(2*sg*sg));
+    double th=kx*x;
+    int re=(int)lrint(g*cos(th)),im=(int)lrint(g*sin(th));
+    if(mode==0){  /* tau_x eigen: L=R spin-balanced */
+      weyl_psi_set(x,y,z,0,re);weyl_psi_set(x,y,z,1,im);
+      weyl_psi_set(x,y,z,2,re);weyl_psi_set(x,y,z,3,im);
+      weyl_psi_set(x,y,z,4,re);weyl_psi_set(x,y,z,5,im);
+      weyl_psi_set(x,y,z,6,re);weyl_psi_set(x,y,z,7,im);}
+    else{         /* L only, u0 = u1 */
+      weyl_psi_set(x,y,z,0,re);weyl_psi_set(x,y,z,1,im);
+      weyl_psi_set(x,y,z,2,re);weyl_psi_set(x,y,z,3,im);}}}
+
+/* snapshot arrays for chunk A/B + C-parity compares */
+static int32_t *SN_psi,*SN_E;
+static int64_t *SN_A,*SN_p2;
+static int NSNAP;
+static void snap_all(void){
+  int n=0;NSNAP=D*D*D;
+  for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++)SN_psi[n*8+u]=weyl_psi_get(x,y,z,u);
+    for(int a=0;a<3;a++){SN_E[n*3+a]=(int32_t)weyl_ae_get(x,y,z,1,a);
+                         SN_A[n*3+a]=(int64_t)weyl_ae_get(x,y,z,0,a);}
+    SN_p2[n]=psi2_at(x,y,z);n++;}}
+
+int main(int argc,char**argv){
+  D=argc>1?atoi(argv[1]):32;
+  TCK=argc>2?atoi(argv[2]):200;
+  int NS=64*64*64;   /* W0/W1e run on 64^3 — size snapshots for the big box */
+  SN_psi=malloc((size_t)NS*8*sizeof(int32_t));
+  SN_E=malloc((size_t)NS*3*sizeof(int32_t));
+  SN_A=malloc((size_t)NS*3*sizeof(int64_t));
+  SN_p2=malloc((size_t)NS*sizeof(int64_t));
+  int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
+  int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
+  printf("weyl M1 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+    weyl_gitrev(),weyl_node_size(),D);
+  chk(weyl_node_size()==112,"NodeState == 112 bytes");
+
+  /* ================= W0: plumbing & chunk-skip ================= */
+  printf("\n-- W0: plumbing, chunk-skip parity, dual seal --\n");
+  D=64;
+  weyl_init(D,D,D,1111);
+  weyl_em_evolve(1);
+  weyl_psi_set(10,10,10,0,SWS/2);weyl_psi_set(10,10,10,4,SWS/2);
+  for(int x=4;x<20;x++)weyl_ae_set(x,12,12,1,0,300);
+  weyl_ae_set(14,14,14,0,1,5000);
+  int64_t iw0=wave_inv(),ie0=em_inv();
+  for(int t=0;t<20;t++)weyl_tick();
+  snap_all();
+  chk(weyl_proc_count()>0&&weyl_proc_count()<weyl_nchunks(),
+      "chunk-skip engaged (proc < nChunks on sparse box)");
+  chk(wave_inv()==iw0,"W0a: resid_wave == 0 through 20t (chunk on)");
+  chk(em_inv()==ie0,"W0a: resid_EM == 0 through 20t (chunk on)");
+  chk(weyl_wave_mints()==0,"W0a: wave_mints == 0");
+  /* off arm */
+  weyl_init(D,D,D,1111);
+  weyl_em_evolve(1);weyl_chunk(0);
+  weyl_psi_set(10,10,10,0,SWS/2);weyl_psi_set(10,10,10,4,SWS/2);
+  for(int x=4;x<20;x++)weyl_ae_set(x,12,12,1,0,300);
+  weyl_ae_set(14,14,14,0,1,5000);
+  iw0=wave_inv();ie0=em_inv();
+  for(int t=0;t<20;t++)weyl_tick();
+  {int bad=0;
+   for(int s=0;s<NSNAP;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+     for(int u=0;u<8;u++)
+       if(weyl_psi_get(x,y,z,u)!=SN_psi[s*8+u])bad++;
+     for(int a=0;a<3;a++){
+       if((int32_t)weyl_ae_get(x,y,z,1,a)!=SN_E[s*3+a])bad++;
+       if((int64_t)weyl_ae_get(x,y,z,0,a)!=SN_A[s*3+a])bad++;}}
+   chk(bad==0,"W0b: chunk-skip == full-grid bit-for-bit (psi+E+A)");}
+  chk(wave_inv()==iw0&&em_inv()==ie0,"W0b: dual resid == 0 (chunk off)");
+  /* (48,48,48): min wrap Chebyshev distance from any seed > 20 —
+   * unreachable inside the run: must stay phantom-sealed at 0 */
+  chk(psi2_at(48,48,48)==0,"W0c: unreachable corner stays zero (seal)");
+  D=32;
+
+  /* ================= W1: gauge & Maxwell algebra ================= */
+  printf("\n-- W1: gauge & Maxwell algebra --\n");
+  weyl_init(D,D,D,777);
+  weyl_em_evolve(1);
+  /* seed: hashed small A/E + a psi packet + a dipole */
+  for(int z=8;z<24;z++)for(int y=8;y<24;y++)for(int x=8;x<24;x++){
+    uint64_t r=x*1103515245u+y*2654435761u+z*2246822519u;r^=r>>13;
+    if(r&1)weyl_ae_set(x,y,z,0,(int)(r>>2)%3,
+        (int64_t)((r>>8)%1201)-600);
+    if(r&4)weyl_ae_set(x,y,z,1,(int)(r>>5)%3,
+        (int64_t)((r>>12)%801)-400);}
+  seed_gauss(D/2,D/2,D/2,2.5,0,0);
+  /* divB identically zero */
+  {int bad=0;
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+     if(weyl_divB(x,y,z)!=0)bad++;
+   chk(bad==0,"W1a: divB == 0 identically on seeded field");}
+  /* capture B + E maps */
+  double*bmap=malloc(NS*3*sizeof(double));
+  double*emap=malloc(NS*3*sizeof(double));
+  int64_t*p2map=malloc(NS*sizeof(int64_t));
+  for(int s=0;s<NS;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int a=0;a<3;a++){bmap[s*3+a]=weyl_B_get(x,y,z,a);
+                         emap[s*3+a]=weyl_ae_get(x,y,z,1,a);}
+    p2map[s]=psi2_at(x,y,z);}
+  /* quarter-turn coboundary: chi(s) = hash & 3 -> {0,P/4,P/2,3P/4} */
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int64_t c0=((x*3+y*5+z*7)&3)*(PP/4);
+    int64_t c1=((((x+1)&(D-1))*3+y*5+z*7)&3)*(PP/4);
+    int64_t c2=((x*3+((y+1)&(D-1))*5+z*7)&3)*(PP/4);
+    int64_t c3=((x*3+y*5+((z+1)&(D-1))*7)&3)*(PP/4);
+    weyl_gauge_cob(x,y,z,c0,c1,c2,c3);
+    weyl_gauge_psi(x,y,z,c0);}
+  {int badB=0,badE=0,badp=0;
+   for(int s=0;s<NS;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+     for(int a=0;a<3;a++){
+       if(weyl_B_get(x,y,z,a)!=bmap[s*3+a])badB++;
+       if(weyl_ae_get(x,y,z,1,a)!=emap[s*3+a])badE++;}
+     if(psi2_at(x,y,z)!=p2map[s])badp++;}
+   chk(badB==0,"W1b: coboundary leaves B bit-exact");
+   chk(badE==0,"W1b: coboundary leaves E bit-exact");
+   chk(badp==0,"W1b: |psi|^2 bit-exact under quarter-turn chi");}
+  /* random-chi arm: norm drop booked, not zero */
+  {double wh0=weyl_wave_heat(),e0=weyl_wave_E();
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+     int64_t c0=(int64_t)((x*2654435761u+y*40503u+z*68843u)>>8)%PP;
+     int64_t c1=(int64_t)((((x+1)&(D-1))*2654435761u+y*40503u+z*68843u)>>8)%PP;
+     int64_t c2=(int64_t)(((x*2654435761u+((y+1)&(D-1))*40503u+z*68843u))>>8)%PP;
+     int64_t c3=(int64_t)(((x*2654435761u+y*40503u+((z+1)&(D-1))*68843u))>>8)%PP;
+     weyl_gauge_cob(x,y,z,c0,c1,c2,c3);
+     weyl_gauge_psi(x,y,z,c0);}
+   double dW=weyl_wave_heat()-wh0,dE=weyl_wave_E()-e0;
+   int badB=0;
+   for(int s=0;s<NS;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+     for(int a=0;a<3;a++)
+       if(weyl_B_get(x,y,z,a)!=bmap[s*3+a])badB++;}
+   printf("    random-chi: dWHEAT=%.0f dE=%.0f mints=%.0f\n",
+     dW,dE,weyl_wave_mints());
+   chk(badB==0,"W1c: random-chi coboundary leaves B bit-exact");
+   chk(dW==-dE,"W1c: random-chi |psi|^2 drop booked to WHEAT exactly");}
+  free(bmap);free(emap);free(p2map);
+  /* W1d dynamical: evolve the quarter-turn-transformed (psi', A')
+   * vs the original state — |psi|^2, localTime, B and E must stay
+   * bit-exact through 10 ticks.  Quarter-turn LUT phases are exact
+   * (swap+sign) so trunc-to-0 inside shift commutes with the global
+   * site phase: |psi|^2 is genuinely gauge-invariant, dynamically. */
+  {int64_t*g_p2=malloc(NS*sizeof(int64_t));
+   int64_t*g_lt=malloc(NS*sizeof(int64_t));
+   int64_t*g_B=malloc(NS*3*sizeof(int64_t));
+   int32_t*g_E=malloc(NS*3*sizeof(int32_t));
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,777);weyl_em_evolve(1);
+     for(int z=8;z<24;z++)for(int y=8;y<24;y++)for(int x=8;x<24;x++){
+       uint64_t r=x*1103515245u+y*2654435761u+z*2246822519u;r^=r>>13;
+       if(r&1)weyl_ae_set(x,y,z,0,(int)(r>>2)%3,
+           (int64_t)((r>>8)%1201)-600);
+       if(r&4)weyl_ae_set(x,y,z,1,(int)(r>>5)%3,
+           (int64_t)((r>>12)%801)-400);}
+     seed_gauss(D/2,D/2,D/2,2.5,0,0);
+     if(arm==0)   /* apply the same quarter-turn transform as W1b */
+       for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+         int64_t c0=((x*3+y*5+z*7)&3)*(PP/4);
+         int64_t c1=((((x+1)&(D-1))*3+y*5+z*7)&3)*(PP/4);
+         int64_t c2=((x*3+((y+1)&(D-1))*5+z*7)&3)*(PP/4);
+         int64_t c3=((x*3+y*5+((z+1)&(D-1))*7)&3)*(PP/4);
+         weyl_gauge_cob(x,y,z,c0,c1,c2,c3);
+         weyl_gauge_psi(x,y,z,c0);}
+     for(int t=0;t<10;t++)weyl_tick();
+     if(arm==0)
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         g_p2[s]=psi2_at(x,y,z);
+         g_lt[s]=(int64_t)weyl_localtime_get(x,y,z);
+         for(int a=0;a<3;a++){
+           g_B[s*3+a]=(int64_t)weyl_B_get(x,y,z,a);
+           g_E[s*3+a]=(int32_t)weyl_ae_get(x,y,z,1,a);}}
+     else{
+       int badp=0,badlt=0,badB=0,badE=0;
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         if(psi2_at(x,y,z)!=g_p2[s])badp++;
+         if((int64_t)weyl_localtime_get(x,y,z)!=g_lt[s])badlt++;
+         for(int a=0;a<3;a++){
+           if((int64_t)weyl_B_get(x,y,z,a)!=g_B[s*3+a])badB++;
+           if((int32_t)weyl_ae_get(x,y,z,1,a)!=g_E[s*3+a])badE++;}}
+       printf("    dynamical gauge: bad |psi|^2=%d lt=%d B=%d E=%d\n",
+         badp,badlt,badB,badE);
+       chk(badp==0,"W1b-dyn: |psi|^2 bit-exact through 10 evolved ticks");
+       chk(badlt==0,"W1b-dyn: localTime bit-exact through 10 ticks");
+       chk(badB==0&&badE==0,"W1b-dyn: B and E bit-exact through 10 ticks");}}
+   free(g_p2);free(g_lt);free(g_B);free(g_E);}
+  /* c_EM: LOCALIZED E_x blob — an infinite plane is electrostatically
+   * inert (curl E = 0). Track BOTH wavefronts on the torus. */
+  weyl_init(D,D,D,999);
+  weyl_em_evolve(1);
+  for(int z=14;z<=18;z++)for(int y=14;y<=18;y++)for(int x=2;x<=6;x++)
+    weyl_ae_set(x,y,z,1,0,800);
+  {int64_t em0=em_inv();
+   int fwd=6,bwd=0;
+   for(int t=0;t<12;t++)weyl_tick();
+   for(int x=6;x<20;x++){int hit=0;
+     for(int z=0;z<D&&!hit;z++)for(int y=0;y<D&&!hit;y++)
+       for(int a=0;a<3;a++)if(weyl_ae_get(x,y,z,1,a)!=0)hit=1;
+     if(hit)fwd=x;}
+   for(int k=1;k<=13;k++){int x=(2-k+D)%D,hit=0; /* k>=14 lands on
+       the forward wave's sites (x=20,19,18) — exclude the overlap */
+     for(int z=0;z<D&&!hit;z++)for(int y=0;y<D&&!hit;y++)
+       for(int a=0;a<3;a++)if(weyl_ae_get(x,y,z,1,a)!=0)hit=1;
+     if(hit)bwd=k;}
+   double cf=(fwd-6)/12.0,cb=bwd/12.0;
+   printf("    E blob: fwd front x=%d, bwd reach=%d -> c=%.2f/%.2f\n",
+     fwd,bwd,cf,cb);
+   chk(fabs(cf-1.0)<0.10,"W1d: c_EM ~ 1.00 forward (2 substeps)");
+   chk(fabs(cb-1.0)<0.10,"W1d: c_EM ~ 1.00 backward (through wrap)");
+   chk(em_inv()==em0,"W1d: resid_EM == 0 through pulse run");}
+  /* z-dipole polar null — moore26 recipe: driven J_z antenna at
+   * center, 64^3 openbox sponge, TIME-AVERAGED Poynting flux S.r_hat
+   * over the last 2 drive periods (reactive near-field cancels,
+   * leaving the radiated sin^2(theta) pattern) */
+  {int DN=64,C=DN>>1,R=16,AMP=4000,PER=8,T=40,T0=T-2*PER;
+   double sr[7]={0,0,0,0,0,0,0},e2[7]={0,0,0,0,0,0,0},ez2[7]={0,0,0,0,0,0,0};
+   int pr[7][3]={{C,C,C+R},{C,C,C-R},{C+11,C,C+11},{C+R,C,C},
+                 {C-R,C,C},{C,C+R,C},{C,C-R,C}};
+   double rh[7][3]={{0,0,1},{0,0,-1},{0.7071,0,0.7071},{1,0,0},
+                    {-1,0,0},{0,1,0},{0,-1,0}};
+   weyl_init(DN,DN,DN,999);weyl_openbox(6);weyl_em_evolve(1);
+   int64_t em0=em_inv();
+   for(int t=1;t<=T;t++){
+     weyl_j_add(C,C,C,2,(int)lrint(AMP*sin(2*M_PI*t/PER)));
+     weyl_tick();
+     if(t>T0)for(int p=0;p<7;p++){
+       int x=pr[p][0],y=pr[p][1],z=pr[p][2];
+       double ex=weyl_ae_get(x,y,z,1,0),ey=weyl_ae_get(x,y,z,1,1),
+              ez=weyl_ae_get(x,y,z,1,2);
+       double bx=weyl_B_get(x,y,z,0),by=weyl_B_get(x,y,z,1),
+              bz=weyl_B_get(x,y,z,2);
+       double sx=ey*bz-ez*by,sy=ez*bx-ex*bz,sz=ex*by-ey*bx;
+       sr[p]+=sx*rh[p][0]+sy*rh[p][1]+sz*rh[p][2];
+       e2[p]+=ex*ex+ey*ey+ez*ez;ez2[p]+=ez*ez;}}
+   double poleSr=fabs(sr[0]+sr[1])/2,eqSr=(sr[3]+sr[4]+sr[5]+sr[6])/4,
+          midSr=sr[2],
+          eqEz=(ez2[3]+ez2[4]+ez2[5]+ez2[6])/(e2[3]+e2[4]+e2[5]+e2[6]);
+   printf("    dipole: S_eq=%.1f S_mid=%.1f |S_pole|=%.1f null=%.3f"
+          " sin2=%.3f Ez2/E2|eq=%.3f\n",
+     eqSr,midSr,poleSr,poleSr/eqSr,midSr/eqSr,eqEz);
+   chk(eqSr>0&&poleSr/eqSr<0.3,"W1e: dipole polar null (S_pole ~ 0)");
+   chk(midSr/eqSr>0.25&&midSr/eqSr<0.85,"W1e: sin^2(theta) mid lat");
+   chk(eqEz>0.5,"W1e: equatorial z-polarization");
+   chk(em_inv()==em0,"W1f: resid_EM == 0 through antenna run");
+   D=32;}
+
+  /* ================= W2: Dirac wave ================= */
+  printf("\n-- W2: Dirac wave, unified c = 1.00 --\n");
+  weyl_init(D,D,D,12345);
+  weyl_setmu(0.3);
+  /* 2a. rest clock: uniform pure-L */
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+    weyl_psi_set(x,y,z,0,(int)(0.7*SWS));
+  {double*ser=malloc(sizeof(double)*TCK);
+   int64_t iw=wave_inv();
+   double l=0,n=0;
+   for(int t=0;t<TCK;t++){weyl_tick();
+     l=n=0;
+     for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+       for(int u=0;u<8;u++){double v=weyl_psi_get(x,y,z,u);n+=v*v;
+         if(u<4)l+=v*v;}
+     ser[t]=n>0?l/n:0;}
+   double pk=fft_peak(ser,TCK);
+   printf("    rest clock FFT peak w=%.4f (2mu=0.6000)\n",pk);
+   chk(wave_inv()==iw,"W2a: resid == 0 over clock run");
+   chk(weyl_wave_mints()==0,"W2a: 0 minting ticks");
+   chk(fabs(pk-0.6)<0.08,"W2a: rest clock at 2mu");
+   free(ser);}
+  /* 2b. causal cone + isotropy: spin-balanced delta, 12t */
+  weyl_init(D,D,D,12345);weyl_setmu(0.3);
+  {int d0=(int)(0.9*SWS*0.70710678);
+   weyl_psi_set(D/2,D/2,D/2,0,d0);weyl_psi_set(D/2,D/2,D/2,2,d0);}
+  int64_t iw=wave_inv();
+  for(int t=0;t<12;t++)weyl_tick();
+  {int cone_fail=0,reach[3]={0,0,0};
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+     int64_t p=psi2_at(x,y,z);if(!p)continue;
+     int dx=(x-D/2+D)%D,dy=(y-D/2+D)%D,dz=(z-D/2+D)%D;
+     if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+     int adx=abs(dx),ady=abs(dy),adz=abs(dz);
+     if(adx>12||ady>12||adz>12)cone_fail++;
+     if(adx>reach[0])reach[0]=adx;
+     if(ady>reach[1])reach[1]=ady;
+     if(adz>reach[2])reach[2]=adz;}
+   printf("    reach=(%d,%d,%d) after 12t\n",
+     reach[0],reach[1],reach[2]);
+   chk(cone_fail==0,"W2b: causal cone L_inf <= 12 (1 site/axis/tick)");
+   chk(reach[0]==12&&reach[1]==12&&reach[2]==12,
+       "W2b: c_Dirac = 1.00 on all 3 axes (UNIFIED light cone)");
+   chk(wave_inv()==iw&&weyl_wave_mints()==0,"W2b: resid==0, mints==0");}
+  /* 2c. random +/-WHI noise */
+  weyl_init(D,D,D,777);weyl_setmu(0.3);
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+    for(int u=0;u<8;u++)
+      weyl_psi_set(x,y,z,u,(int)(weyl_rand()%(2*WHI))-WHI);
+  iw=wave_inv();
+  for(int t=0;t<20;t++)weyl_tick();
+  chk(wave_inv()==iw,"W2c: resid == 0 on random noise");
+  chk(weyl_wave_mints()==0,"W2c: mints == 0 on random noise");
+  /* 2d. Gaussian packet coherence past 24 sites (Q1.20 headroom) */
+  weyl_init(D,D,D,12345);weyl_setmu(0.2);
+  seed_gauss(D/2,D/2,D/2,3.0,0,0);
+  {double e0=weyl_wave_E();
+   for(int t=0;t<30;t++)weyl_tick();
+   int far=0;
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+     int dx=(x-D/2+D)%D,dy=(y-D/2+D)%D,dz=(z-D/2+D)%D;
+     if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+     int r=abs(dx)+abs(dy)+abs(dz);
+     if(r>=24&&psi2_at(x,y,z)>0)far++;}
+   printf("    packet: live sites at r>=24: %d, E retained %.3f\n",
+     far,weyl_wave_E()/e0);
+   chk(far>0,"W2d: 3D packet coherent past 24 sites (Q1.20 headroom)");
+   chk(weyl_wave_mints()==0,"W2d: 0 mints");}
+  /* 2e. moving k>0 packet: |coh| < 1 informational */
+  weyl_init(D,D,D,12345);weyl_setmu(0.2);
+  seed_gauss(D/2,D/2,D/2,2.5,2*M_PI/16,1);
+  {double c0=coh_frac();
+   double cx,cy,cz;centroid(D/2,D/2,D/2,&cx,&cy,&cz);
+   for(int t=0;t<10;t++)weyl_tick();
+   double c1=coh_frac(),vx;centroid(D/2,D/2,D/2,&vx,&cy,&cz);
+   printf("    k=2pi/16 mover: |coh| %.3f -> %.3f, dx=%.2f/10t\n",
+     c0,c1,vx-cx);
+   chk(c1<0.99&&vx-cx>0.5,"W2e: moving packet time-dilates + advances");}
+
+  /* ================= W3: continuous AB sweep ================= */
+  printf("\n-- W3: continuous Aharonov-Bohm sweep --\n");
+  weyl_init(16,16,16,555);
+  {int DD=16;weyl_setmu(0.0);
+   static const int FLUX[5]={0,PP/8,PP/4,PP/2,3*PP/4};
+   static const char*FN[5]={"0","pi/4","pi/2","pi","3pi/2"};
+   double fr[5];
+   for(int f=0;f<5;f++){
+     weyl_init(DD,DD,DD,555);weyl_setmu(0.0);
+     weyl_clear_psi();
+     weyl_psi_set(4,5,5,0,SWS);weyl_psi_set(4,7,5,0,SWS);
+     weyl_ae_set(5,5,5,0,1,FLUX[f]);   /* path-1 +y link carries Phi */
+     weyl_wave_axis(0);weyl_tick();
+     weyl_wave_axis(1);weyl_tick();
+     double re=0,im=0;
+     for(int u=0;u<4;u++){double vr=weyl_psi_get(5,6,5,2*u);
+                          double vi=weyl_psi_get(5,6,5,2*u+1);
+                          re+=vr*vr;im+=vi*vi;}
+     fr[f]=(re-im)/(re+im>0?re+im:1);
+     printf("    Phi=%-5s re=%.0f im=%.0f fringe=%.4f\n",
+       FN[f],re,im,fr[f]);}
+   weyl_wave_axis(-1);
+   /* fringe should track cos(Phi): 0->+a, pi/2->~0, pi->-a */
+   double a0=fr[0];
+   chk(fabs(fr[2]/a0)<0.25,"W3: fringe ~0 at pi/2 (cos zero)");
+   chk(fabs(fr[3]/a0+1.0)<0.25,"W3: fringe flips sign at pi");
+   chk(fabs(fr[1]/a0-0.7071)<0.20,"W3: fringe ~cos at pi/4");
+   chk(fabs(fr[4]/a0)<0.25,"W3: fringe ~0 at 3pi/2 (cos zero)");
+   chk(weyl_wave_mints()==0,"W3: mints == 0 across sweep");}
+
+  /* ================= W4: emergent cyclotron ================= */
+  printf("\n-- W4: emergent cyclotron orbit (zero v x B code) --\n");
+  /* finite uniform-B_z patch: A_y ramp up on [8,20), return on
+   * [20,28) (sum flux = 0 on the torus — Stokes) */
+  int BZ0=512;double dy0=0;
+  for(int arm=0;arm<3;arm++){           /* 0=+B 1=-B 2=C-parity */
+    weyl_init(D,D,D,42);weyl_setmu(0.2);
+    int sgn=arm==1?-1:1;
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+      int64_t ay=0;
+      if(x>=8&&x<20)ay=sgn*(int64_t)BZ0*(x-8);
+      else if(x>=20&&x<28)ay=sgn*(int64_t)BZ0*12*(28-x)/8;
+      if(ay)weyl_ae_set(x,y,z,0,1,ay);}
+    seed_gauss(12,16,16,2.5,M_PI/8,1);   /* k_x = pi/8, +x mover */
+    if(arm==2)for(int z=0;z<D;z++)for(int y=0;y<D;y++)
+      for(int x=0;x<D;x++)weyl_charge_conj(x,y,z);
+    double tr[16][3];int T=14;
+    for(int t=0;t<T;t++){weyl_tick();
+      centroid(12,16,16,&tr[t][0],&tr[t][1],&tr[t][2]);}
+    double vx=tr[T-1][0]/T,dy=tr[T-1][1];
+    double R=fabs(dy)>0.3?vx*T*T/(2*fabs(dy)):1e9;
+    printf("    arm %s: vx=%.3f  dy=%.3f  R~%.1f\n",
+      arm==0?"+B ":arm==1?"-B ":"+B,C",vx,dy,R);
+    if(arm==0){dy0=dy;
+      chk(fabs(dy)>0.3,"W4a: transverse deflection (no v x B code)");}
+    if(arm==1){
+      /* sigma_x y/z-mirror symmetry => dy(-B) == -dy(+B) bit-exact
+       * once the antipodal wrap is fixed */
+      chk(dy*dy0<0&&fabs(dy+dy0)<0.001&&fabs(dy)>0.3,
+          "W4b: -B mirrors the deflection (bit-exact |dy|)");
+      snap_all();for(int i=0;i<NSNAP;i++)p2b[i]=SN_p2[i];}
+    if(arm==2){
+      snap_all();
+      int64_t diff=0;for(int i=0;i<NSNAP;i++)
+        diff+=llabs(SN_p2[i]-p2b[i]);
+      printf("    C-parity: |psi^c|^2 vs -B arm L1 diff = %lld\n",
+        (long long)diff);
+      chk(diff==0,"W4c: C(psi) in +B == -B trajectory BIT-EXACT");}}
+  /* R ~ p/B scaling: transverse acceleration a_y = v^2/R ~ B.
+   * Fit dy(t) ~ a*t^2/2 over the in-patch window and compare the
+   * accelerations at B=512 vs B=256 — ratio should sit near 2. */
+  {double a512=0,a256=0;
+   for(int b=0;b<2;b++){
+     int BZ=b?256:512;
+     weyl_init(D,D,D,42);weyl_setmu(0.2);
+     for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+       int64_t ay=0;
+       if(x>=8&&x<20)ay=(int64_t)BZ*(x-8);
+       else if(x>=20&&x<28)ay=(int64_t)BZ*12*(28-x)/8;
+       if(ay)weyl_ae_set(x,y,z,0,1,ay);}
+     seed_gauss(12,16,16,2.5,M_PI/8,1);
+     double num=0,den=0;int T=10;
+     for(int t=1;t<=T;t++){weyl_tick();
+       double cx,cy,cz;centroid(12,16,16,&cx,&cy,&cz);
+       num+=cy*t*t;den+=t*t*t*t;}
+     double a=2*num/den;
+     if(b)a256=a;else a512=a;
+     printf("    B=%d: a_y=%.4f site/t^2\n",BZ,a);}
+   printf("    a(512)/a(256) = %.3f (expect ~2)\n",a512/a256);
+   chk(a512/a256>1.3&&a512/a256<3.0,"W4d: curvature ~ B (x2 at 2x B)");}
+  chk(weyl_wave_mints()==0,"W4e: mints == 0 across cyclotron arms");
+
+  /* ================= W5: electric boost + 1/gamma ================= */
+  printf("\n-- W5: electric boost + live 1/gamma dilation --\n");
+  weyl_init(D,D,D,31415);weyl_setmu(0.2);
+  seed_gauss(D/2,D/2,D/2,2.5,0,0);        /* rest tau_x eigenpacket */
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+    weyl_ae_set(x,y,z,1,0,200);           /* uniform E_x = 200 */
+  weyl_em_evolve(1);
+  {int64_t em0=em_inv(),iw0=wave_inv();
+   double c0=coh_frac();
+   double eearly=0,elate=0;
+   for(int t=0;t<40;t++){
+     weyl_tick();
+     double cf=coh_frac();
+     if(t<10)eearly+=cf/10;else if(t>=30)elate+=cf/10;
+     if(t%10==9){double xl,xr,cy,cz;
+       centroid_blk(D/2,D/2,D/2,0,3,&xl,&cy,&cz);
+       centroid_blk(D/2,D/2,D/2,4,7,&xr,&cy,&cz);
+       printf("    t=%d |coh|=%.3f disp_L=%.2f disp_R=%.2f\n",
+         t+1,cf,xl,xr);}}
+   double c1=coh_frac(),dL,dR,cy,cz;
+   centroid_blk(D/2,D/2,D/2,0,3,&dL,&cy,&cz);
+   centroid_blk(D/2,D/2,D/2,4,7,&dR,&cy,&cz);
+   chk(c1<c0-0.05,"W5a: |coh| drops under electric boost");
+   chk(elate<eearly-0.05,"W5b: |coh| envelope declines (1/gamma)");
+   chk(fabs(dL)>0.5||fabs(dR)>0.5,
+       "W5c: packet accelerates (Peierls-only chiral split)");
+   chk(weyl_wave_mints()==0,"W5d: mints == 0 through boost");
+   chk(em_inv()==em0,"W5e: resid_EM == 0 (uniform-E torus)");
+   chk(wave_inv()==iw0,"W5f: resid_wave == 0 through boost");
+   printf("    |coh| %.3f -> %.3f, disp_L=%.2f disp_R=%.2f\n",
+     c0,c1,dL,dR);
+   printf("    (slosh = near-Schwinger: dk/dt=200*2pi/65536=0.019 "
+          "~ 0.48*mu^2 — ZB + Landau-Zener mixing)\n");}
+  /* W5g — sub-Schwinger adiabatic arm: E_x=40, mu=0.35 ->
+   * E/E_Schwinger ~ 0.03.  UNIFORM k=0 tau_x plane wave on 64^3
+   * (translationally invariant under uniform A drift -> pure
+   * momentum-mode boost, no packet dispersion admixture).  |coh|(t)
+   * tracks the discrete Lorentz 1/gamma
+   *   sin(mu) / sqrt(1 - cos^2(mu) cos^2(k(t))),
+   *   k(t) = E*t * 2pi/65536  (A drifts -E per tick, 2 substeps) */
+  {int DN=64;D=DN;
+   double mu=0.35,Ex=40;
+   weyl_init(DN,DN,DN,31415);weyl_setmu(mu);
+   {int a=1<<15;
+    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+      weyl_psi_set(x,y,z,0,a);weyl_psi_set(x,y,z,2,a);
+      weyl_psi_set(x,y,z,4,a);weyl_psi_set(x,y,z,6,a);}
+    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+      weyl_ae_set(x,y,z,1,0,40);}
+   weyl_em_evolve(1);
+   int64_t em0=em_inv(),iw0=wave_inv();
+   double worst=0;
+   for(int t=0;t<100;t++){
+     weyl_tick();
+     if(t%20==19){
+       double cf=coh_frac();
+       double k=Ex*(t+1)*2.0*M_PI/65536.0;
+       double g=sin(mu)/sqrt(1.0-pow(cos(mu)*cos(k),2));
+       if(fabs(cf-g)>worst)worst=fabs(cf-g);
+       printf("    t=%d k=%.3f |coh|=%.4f 1/gamma=%.4f dev=%.4f\n",
+         t+1,k,cf,g,fabs(cf-g));}}
+   chk(worst<0.08,"W5g: |coh| tracks discrete 1/gamma (sub-Schwinger)");
+   chk(weyl_wave_mints()==0,"W5g: mints == 0 through adiabatic boost");
+   chk(em_inv()==em0,"W5g: resid_EM == 0");
+   chk(wave_inv()==iw0,"W5g: resid_wave == 0");
+   D=32;}
+
+  printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
+  return FAILS?1:0;}
