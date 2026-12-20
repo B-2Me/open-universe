@@ -94,4 +94,34 @@ uint32_t dc_wmul(uint32_t w1, uint32_t w2, int *ph);
 /* Insert/find a tag in a rec dict; returns slot or -1 (full). */
 int      dc_dict_slot(DCRec *r, uint16_t tag);
 
+/* ---- local two-record Clifford gates (W10 entanglement swap) ----
+ * Strictly local Deutsch-Hayden gates on MEETING records: remote
+ * wings are never touched. Descriptors from independent mints carry
+ * disjoint dicts; gates first align both records on the union dict
+ * (<=16 tags) so word products compose position-wise. */
+/* Hadamard on one record: X<->Z block swap, Y amps negate
+ * (H X H = Z, H Z H = X, H Y H = -Y). Zero multiply. */
+void     dc_hadamard(DCRec *r);
+/* Pauli-word product of A's blkA terms with B's blkB terms over the
+ * merged dictionary -> out->blkOut (out's dict = the union). Amps
+ * multiply Q1.14 x Q1.14 with one sshift14; anti-Hermitian
+ * (odd-phase) products drop — for real Hermitian products of
+ * commuting disjoint-tag words the dropped sector is empty. */
+void     dc_poly_mul(const DCRec *A, int blkA, const DCRec *B, int blkB,
+                     DCRec *out, int blkOut);
+/* Local CNOT on meeting records (ctrl,tgt):
+ *   X_c' = X_c.X_t   Z_c' = Z_c     X_t' = X_t    Z_t' = Z_c.Z_t
+ *   Y' = i X' Z' (su(2) closure rederived per record).
+ * Both records end on the union dict. */
+void     dc_cnot(DCRec *ctrl, DCRec *tgt);
+/* Conditioned 4-body correlator for the heralded swap:
+ *   E = <O_A . P(m1,m2) . O_D> / <P(m1,m2)>,
+ *   P(m1,m2) = (I + m1*M1)(I + m2*M2)/4  with the Bell observables
+ *   M1 = B's blk-2 terms (post-CNOT+H Z_B'' = X_B X_C) and
+ *   M2 = C's blk-2 terms (Z_B Z_C).  A and D are read-only.
+ * m1,m2 in {+1,-1}; returns E in Q1.14 (16384 = 1.0). */
+int32_t  dc_eval_4body(const DCRec *A, int blkA,
+                       const DCRec *B, const DCRec *C,
+                       const DCRec *D, int blkD, int m1, int m2);
+
 #endif

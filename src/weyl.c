@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestone 1): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-3): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -43,7 +43,7 @@
 //   No authored EM force laws: no q(E + v x B) pushes anywhere.
 //   Chunked vacuum-skip (8x8x8 macro-chunks + 1-chunk halo +
 //   phantom-resurrection seal, ported from moore26) keeps the
-//   112 B/site AoS fast on 32^3..128^3.  localTime accumulates the
+//   200 B/site AoS fast on 32^3..128^3.  localTime accumulates the
 //   |<t>| proper-time density in uint64_t (1/gamma, exact discrete).
 //
 //   Compiled: gcc -O2 weyl.c test_weyl.c -lm
@@ -53,6 +53,7 @@
 #include <string.h>
 #include <math.h>
 #include <stdio.h>
+#include "desc_clean.h"
 
 // ---------- lattice ----------
 static int NX,NY,NZ,NSITES;
@@ -117,6 +118,34 @@ static int32_t *LUT_C=NULL,*LUT_S=NULL; // deflate-guarded trig table
 /* M2 dials */
 static int J_COUPLE=0,DIRAC_EVOLVE=1,QSHIFT=27,SPEC2_ON=0;
 static int QSIGN[2]={1,1};
+/* M3 compact Wilson U(1): sin-B restoring force and 1-cos(B)
+ * plaquette energy on the wrapped flux ring. B_sin is EXACTLY odd
+ * and H_mag exactly even (H_mag ~ 2*B^2 in the weak-field Maxwell
+ * limit); wrap_phase folds any flux to (-P/2,+P/2] so integer-P
+ * Dirac strings are invisible to force, energy AND the Peierls LUT. */
+static int COMPACT_U1=0;
+static int32_t *BSIN_LUT=NULL;             /* B_sin(B) force LUT   */
+static int64_t *HMAG_LUT=NULL;             /* 1-cos energy LUT     */
+static void build_clut(void){
+  free(BSIN_LUT);free(HMAG_LUT);
+  BSIN_LUT=malloc(PHASE_P*sizeof(int32_t));
+  HMAG_LUT=malloc(PHASE_P*sizeof(int64_t));
+  if(!BSIN_LUT||!HMAG_LUT)die("alloc");
+  for(int i=0;i<=PHASE_P/2;i++){
+    double th=2.0*M_PI*i/PHASE_P;
+    BSIN_LUT[i]=(int32_t)lrint((PHASE_P/(2.0*M_PI))*sin(th));
+    HMAG_LUT[i]=(int64_t)lrint(4.0*(PHASE_P/(2.0*M_PI))
+                              *(PHASE_P/(2.0*M_PI))*(1.0-cos(th)));}
+  for(int i=1;i<PHASE_P/2;i++){
+    BSIN_LUT[PHASE_P-i]=-BSIN_LUT[i];
+    HMAG_LUT[PHASE_P-i]=HMAG_LUT[i];}
+  BSIN_LUT[PHASE_P/2]=0;}
+static inline int32_t Bsin(int64_t b){
+  return BSIN_LUT[(int)(b&(PHASE_P-1))];}
+static inline int64_t Hmag(int64_t b){
+  return HMAG_LUT[(int)(b&(PHASE_P-1))];}
+static inline int64_t wrapph(int64_t b){
+  int64_t r=b&(PHASE_P-1);if(r>PHASE_P/2)r-=PHASE_P;return r;}
 static int64_t WWORK=0;                 // J.E work diagnostic
 static int64_t jquant(void){return 1LL<<QSHIFT;}
 static int64_t WHEAT;                   // wave heat partition (psi^2 units)
@@ -397,9 +426,13 @@ static inline int64_t curlEt_(int x,int y,int z,int a,
          -sshift32(F[IDX(x,y,z)][0],1));}
 
 /* Ampere needs the backward curl of the PRE-SHIFTED plaquette
- * field sshift64(B1,1) — B1 evaluated from A on the fly. */
+ * field sshift64(B1,1) — B1 evaluated from A on the fly.
+ * compact_u1: sin-B restoring force (B_sin(b) == b to <1 for small
+ * |b|, saturates at ~10430 at |b| = P/4, vanishes at P/2 — Wilson). */
 static inline int64_t Bt(int x,int y,int z,int a){
-  return sshift64(curlA(x&NXM,y&NYM,z&NZM,a),1);}
+  int64_t b=curlA(x&NXM,y&NYM,z&NZM,a);
+  if(COMPACT_U1)b=Bsin(b);
+  return sshift64(b,1);}
 static inline int64_t curlBt(int x,int y,int z,int a){
   if(a==0)return Bt(x,y,z,2)-Bt(x,(y-1)&NYM,z,2)
                -(Bt(x,y,z,1)-Bt(x,y,(z-1)&NZM,1));
@@ -479,20 +512,27 @@ static void mx_substep(int sub){
       WWORK+=-(int64_t)js*((int64_t)E0[s][a]+grid[s].E[a]);}
   PROC_END
   /* ledger pass — exact for ANY dE (free + J + sponge folded):
-   *   dH = 2*dE*(E1+E0) - 2*Et*(curlB B1 + curlB B0)
-   *      + curlEt*curlE(E1) - curlB(B0)*dE
-   * against H_EM = 2 Sum E^2 + 2 Sum B^2 - Sum B.curlE(E) */
+   *   linear : dH = 2*dE*(E1+E0) - 2*Et*(curlB B1 + curlB B0)
+   *               + curlEt*curlE(E1) - curlB(B0)*dE
+   *           vs H_EM = 2 Sum E^2 + 2 Sum B^2 - Sum B.curlE(E)
+   *   compact: H = Sum 2E^2 + Hmag_plaq(curlA); each site owns its
+   *   3 outbound plaquettes so the per-site Hmag difference sums to
+   *   the exact global dH — resid_compact == 0 bit-exact. */
   PROC_SITES
     int64_t dH=0;
     for(int a=0;a<3;a++){
       int64_t e0=E0[s][a],e1=grid[s].E[a],dE=e1-e0;
-      int64_t Et=sshift32(E0[s][a],1);
-      int64_t cb1=curlB_raw(x,y,z,a,1);
-      int64_t cb0=curlB_raw(x,y,z,a,0);
-      dH+=2*dE*(e1+e0)
-         -2*Et*(cb1+cb0)
-         +curlEt_(x,y,z,a,(const int32_t(*)[3])E0)*curlE_raw(x,y,z,a)
-         -cb0*dE;}
+      if(COMPACT_U1){
+        dH+=2*dE*(e1+e0)
+           +Hmag(Bplaq(x,y,z,a,1))-Hmag(Bplaq(x,y,z,a,0));
+      }else{
+        int64_t Et=sshift32(E0[s][a],1);
+        int64_t cb1=curlB_raw(x,y,z,a,1);
+        int64_t cb0=curlB_raw(x,y,z,a,0);
+        dH+=2*dE*(e1+e0)
+           -2*Et*(cb1+cb0)
+           +curlEt_(x,y,z,a,(const int32_t(*)[3])E0)*curlE_raw(x,y,z,a)
+           -cb0*dE;}}
     book_wave_dh(s,dH);
   PROC_END}
 
@@ -504,8 +544,9 @@ static int64_t H_em(void){
     for(int a=0;a<3;a++){
       int64_t e=grid[s].E[a];
       int64_t b=curlA(x,y,z,a);
-      int64_t ce=curlE_raw(x,y,z,a);
-      h+=2*e*e+2*b*b-b*ce;}}
+      if(COMPACT_U1){h+=2*e*e+Hmag(b);}
+      else{int64_t ce=curlE_raw(x,y,z,a);
+           h+=2*e*e+2*b*b-b*ce;}}}
   return h;}
 
 // ---------- tick ----------
@@ -550,6 +591,59 @@ void weyl_tick(void){
   rescan_live();
   TICK++;TICKPAR^=1;}
 
+// ---------- M3: desc_clean bridge (W11) ----------
+/* Wavepacket-attached descriptor carriers: a small side-table of
+ * packed desc_clean records bound to lattice sites. decoh_clock=0
+ * fires one bath kick per call (lab-encounter rate); decoh_clock=1
+ * accrues the site's local |coh| proper-time density and fires one
+ * kick per full 1<<20 accrued — a boosted carrier decoheres at the
+ * 1/gamma proper-time rate, not the lab rate. */
+#define WDC_MAX 16
+static uint8_t WDC[WDC_MAX][DC_BYTES];
+static int64_t WDC_ACC[WDC_MAX];
+static int     WDC_SITE[WDC_MAX];
+static int     DECOH_CLOCK=0;
+int64_t weyl_coh_site(int x,int y,int z){
+  /* local proper-time density |coh| = |2<L†R>| / |psi|^2 at one
+   * site, normalized to Q1.20 (rest coherent wave -> 1<<20,
+   * boosted wave -> ~(1/gamma)<<20; the 1/gamma track of W5g). */
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  const int32_t*p=grid[s].psi;
+  int64_t xr2=2*((int64_t)p[0]*p[4]+(int64_t)p[1]*p[5]
+                +(int64_t)p[2]*p[6]+(int64_t)p[3]*p[7]);
+  int64_t xi2=2*((int64_t)p[0]*p[5]-(int64_t)p[1]*p[4]
+                +(int64_t)p[2]*p[7]-(int64_t)p[3]*p[6]);
+  int64_t n2=0;for(int u=0;u<8;u++)n2+=(int64_t)p[u]*p[u];
+  if(!n2)return 0;
+  int64_t ar=ss64(xr2,20),ai=ss64(xi2,20);
+  int64_t mag=(int64_t)isqrt64((uint64_t)(ar*ar)+(uint64_t)(ai*ai));
+  int64_t nq=ss64(n2,20);
+  if(!nq)return 0;
+  return (mag*(1<<20))/nq;}
+int weyl_desc_attach(int slot,int x,int y,int z){
+  if(slot<0||slot>=WDC_MAX)return -1;
+  WDC_SITE[slot]=IDX(x&NXM,y&NYM,z&NZM);WDC_ACC[slot]=0;
+  memset(WDC[slot],0,DC_BYTES);return 0;}
+uint8_t *weyl_desc_ptr(int slot){
+  return slot<0||slot>=WDC_MAX?NULL:WDC[slot];}
+int64_t weyl_desc_tick(int slot,uint32_t ni,int mode,int ang,
+                       int frame,int wmax){
+  if(slot<0||slot>=WDC_MAX||WDC_SITE[slot]<0)return 0;
+  if(!DECOH_CLOCK)
+    return (int64_t)dc_kick_nbr(WDC[slot],ni,mode,ang,frame,wmax);
+  int s=WDC_SITE[slot];
+  WDC_ACC[slot]+=weyl_coh_site(s%NX,(s/NX)%NY,s/(NX*NY));
+  int64_t ev=0;
+  while(WDC_ACC[slot]>=(1<<20)){
+    WDC_ACC[slot]-=1<<20;
+    ev+=(int64_t)dc_kick_nbr(WDC[slot],ni,mode,ang,frame,wmax);}
+  return ev;}
+int64_t weyl_desc_norm2(int slot){
+  return slot<0||slot>=WDC_MAX?0:dc_norm2(WDC[slot]);}
+int weyl_desc_contract(int sA,int fA,int sB,int fB){
+  if(sA<0||sA>=WDC_MAX||sB<0||sB>=WDC_MAX)return 0;
+  return dc_contract(WDC[sA],fA,WDC[sB],fB);}
+
 // ---------- init ----------
 void weyl_init(int nx,int ny,int nz,uint32_t seed){
   if(nx<8||ny<8||nz<8||(nx&(nx-1))||(ny&(ny-1))||(nz&(nz-1)))
@@ -577,6 +671,10 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   WREMHOLD=0;BBOUND=0;CHUNK_ON=1;
   J_COUPLE=0;DIRAC_EVOLVE=1;QSHIFT=27;SPEC2_ON=0;WWORK=0;
   QSIGN[0]=1;QSIGN[1]=1;
+  COMPACT_U1=0;DECOH_CLOCK=0;
+  build_clut();
+  memset(WDC,0,sizeof WDC);memset(WDC_ACC,0,sizeof WDC_ACC);
+  for(int i=0;i<WDC_MAX;i++)WDC_SITE[i]=-1;
   weyl_setmu(0.3);weyl_setmu_s(1,0.3);}
 
 // ---------- scalar / dial API ----------
@@ -592,6 +690,8 @@ void weyl_qshift(int sh){QSHIFT=sh<20?20:sh>36?36:sh;}
 void weyl_spec2(int on){SPEC2_ON=on?1:0;}
 void weyl_qsign(int sp,int sgn){
   if(sp>=0&&sp<2)QSIGN[sp]=sgn<0?-1:sgn>0?1:0;}
+void weyl_compact_u1(int on){COMPACT_U1=on?1:0;}
+void weyl_decoh_clock(int v){DECOH_CLOCK=v?1:0;}
 int  weyl_em_get(int what){
   return what==0?EM_EVOLVE:what==1?EM_COIL:what==2?OPENBOX:
          what==3?EMCS:what==4?CHUNK_ON:what==5?J_COUPLE:
@@ -666,6 +766,19 @@ void weyl_clear_ae(void){
 double weyl_B_get(int x,int y,int z,int a){
   if(a<0||a>2)return 0.0;
   return (double)curlA(x&NXM,y&NYM,z&NZM,a);}
+/* forward divergence of wrap_phase(curlA) in PHASE_P units:
+ * 0 on any smooth field AND on a pure +-PHASE_P Dirac string
+ * (invisible — its +/-P plaquettes pair-balance on every cube);
+ * +-1 quantized monopole charge where oriented wrap-counts are
+ * imbalanced (e.g. a plaquette carrying >P/2 of raw flux). */
+double weyl_divB_compact(int x,int y,int z){
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;int64_t d=0;
+  for(int a=0;a<3;a++){
+    int Xp=X,Yp=Y,Zp=Z;
+    if(a==0)Xp=(X+1)&NXM;else if(a==1)Yp=(Y+1)&NYM;else Zp=(Z+1)&NZM;
+    d+=wrapph(curlA(Xp,Yp,Zp,a))-wrapph(curlA(X,Y,Z,a));}
+  return (double)d/(double)PHASE_P;}
+
 double weyl_divB(int x,int y,int z){
   /* FORWARD divergence — the 3-cell boundary at (x..x+1) is the only
    * stencil under which div.curlE(A) telescopes to 0 identically
@@ -686,23 +799,29 @@ void weyl_gauge_cob(int x,int y,int z,
   int s=IDX(x&NXM,y&NYM,z&NZM);
   grid[s].A[0]+=ch1-ch0;grid[s].A[1]+=ch2-ch0;grid[s].A[2]+=ch3-ch0;
   mark_chunk(x,y,z);}
-void weyl_gauge_psi(int x,int y,int z,int64_t chi){
-  /* psi(s) *= exp(+i chi) — the sign matching A'_a = A_a + chi(s+e_a)
-   * - chi(s) against shift's forward factor e^{+i A_a(s-e_a)}:
-   * e^{i(A+chi(s)-chi(s-e))} . e^{i chi(s-e)} psi = e^{i chi(s)} U psi.
-   * LUT multiply, trunc-to-0 drop -> WHEAT */
+void weyl_gauge_psi_s(int sp,int x,int y,int z,int64_t chi){
+  /* psi_sp(s) *= exp(+i qsign[sp]*chi) — the sign matching
+   * A'_a = A_a + chi(s+e_a) - chi(s) against shift's forward factor
+   * e^{+i qsign*A_a(s-e_a)}:
+   * e^{i q(A+chi(s)-chi(s-e))} . e^{i q chi(s-e)} psi
+   *   = e^{i q chi(s)} U psi.
+   * LUT multiply, trunc-to-0 drop -> WHEAT + rhoDamp[sp] (the Gauss
+   * bookkeeping stays closed under j_couple). */
   int s=IDX(x&NXM,y&NYM,z&NZM);
-  int idx=(int)((uint64_t)ss64(chi,EMCS)&(PHASE_P-1));
+  int idx=(int)((uint64_t)ss64(QSIGN[sp]*chi,EMCS)&(PHASE_P-1));
   int64_t c=LUT_C[idx],si=LUT_S[idx];
   int64_t dE=0;
-  int32_t*p=grid[s].psi;
+  int32_t*p=PSIP(sp,s);
   for(int u=0;u<8;u+=2){
     int64_t pr=p[u],pi_=p[u+1];
     int64_t nr=p1(c*pr-si*pi_),ni=p1(c*pi_+si*pr);
     dE+=pr*pr+pi_*pi_-nr*nr-ni*ni;
     p[u]=(int32_t)nr;p[u+1]=(int32_t)ni;}
   WHEAT+=dE;
+  grid[s].rhoDamp[sp]+=2*dE;
   mark_chunk(x,y,z);}
+void weyl_gauge_psi(int x,int y,int z,int64_t chi){
+  weyl_gauge_psi_s(0,x,y,z,chi);}
 
 // ---------- readouts ----------
 double weyl_wave_E(void){return (double)wave_E();}

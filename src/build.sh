@@ -1081,13 +1081,15 @@ else
 fi
 
 # --- weyl: Engine v4 — relativistic chiral bispinor + U(1) holonomy ---
-# M1: 112B NodeState (Q1.20 int32 bispinor [8] + int64 U(1) link A[3]
-# + int32 E[3]/J[3] + waveRem bank + uint64 localTime), Strang-split
-# Dirac with Peierls link phases, temporal-gauge Maxwell 2-substep,
-# exact H_EM ledger, C(psi) charge-conjugation involution.
+# M1-M3: 200B NodeState (Q1.20 int32 bispinor [8] + int64 U(1) link A[3]
+# + int32 E[3]/J[3] + waveRem bank + uint64 localTime + species-1 psi1[8]
+# + rhoDamp/jRem/rhoRem0/rhoExt Gauss bookkeeping), Strang-split Dirac
+# with Peierls link phases, temporal-gauge Maxwell 2-substep (compact
+# Wilson B_sin option), exact H_EM ledger, C(psi) charge-conjugation
+# involution, J_Dirac -> E backreaction, desc_clean bridge.
 # NOTE: weyl_ae_set / weyl_gauge_cob take i64 args — pass BigInt from JS.
 WEYL_REV=$(git log -1 --format=%h -- weyl.c 2>/dev/null); [ -z "$WEYL_REV" ] && WEYL_REV=$GIT_REV
-if emcc weyl.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s WASM_BIGINT=1   -s EXPORT_NAME="'createWeyl'"   -s EXPORTED_FUNCTIONS="[
+if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s WASM_BIGINT=1   -s EXPORT_NAME="'createWeyl'"   -s EXPORTED_FUNCTIONS="[
     '_weyl_init',
     '_weyl_tick',
     '_weyl_setmu',
@@ -1117,6 +1119,16 @@ if emcc weyl.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -
     '_weyl_curlE',
     '_weyl_gauge_cob',
     '_weyl_gauge_psi',
+    '_weyl_gauge_psi_s',
+    '_weyl_compact_u1',
+    '_weyl_divB_compact',
+    '_weyl_coh_site',
+    '_weyl_decoh_clock',
+    '_weyl_desc_attach',
+    '_weyl_desc_ptr',
+    '_weyl_desc_tick',
+    '_weyl_desc_norm2',
+    '_weyl_desc_contract',
     '_weyl_j_couple',
     '_weyl_dirac_evolve',
     '_weyl_qshift',

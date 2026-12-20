@@ -57,6 +57,7 @@ double weyl_divB(int,int,int);
 double weyl_curlE(int,int,int,int);
 void weyl_gauge_cob(int,int,int,int64_t,int64_t,int64_t,int64_t);
 void weyl_gauge_psi(int,int,int,int64_t);
+void weyl_gauge_psi_s(int,int,int,int,int64_t);
 double weyl_wave_E(void);
 double weyl_wave_heat(void);
 double weyl_wave_mints(void);
@@ -90,6 +91,17 @@ int64_t weyl_rhodamp_get(int,int,int,int);
 uint64_t weyl_rand(void);
 double weyl_rf(void);
 const char*weyl_gitrev(void);
+/* M3 */
+void weyl_compact_u1(int);
+double weyl_divB_compact(int,int,int);
+void weyl_decoh_clock(int);
+int64_t weyl_coh_site(int,int,int);
+int weyl_desc_attach(int,int,int,int);
+uint8_t *weyl_desc_ptr(int);
+int64_t weyl_desc_tick(int,uint32_t,int,int,int,int);
+int64_t weyl_desc_norm2(int);
+int weyl_desc_contract(int,int,int,int);
+#include "desc_clean.h"
 
 #define SWS (1<<20)
 #define WHI ((1<<21)-1)
@@ -190,9 +202,61 @@ static void seed_gauss(int sp,int cx,int cy,int cz,
       weyl_psi_set_s(sp,x,y,z,2,re);weyl_psi_set_s(sp,x,y,z,3,im);}}}
 
 /* snapshot arrays for chunk A/B + C-parity compares */
-static int32_t *SN_psi,*SN_E;
+static int32_t *SN_psi,*SN_E,*SNP;
 static int64_t *SN_A,*SN_p2;
 static int NSNAP;
+
+/* ---------- W10 helpers (desc_clean, world-frame mints) -------- */
+static void dc_radd(DCRec*r,int blk,int32_t amp,uint32_t w){
+  for(int j=0;j<r->n;j++)
+    if(r->t[j].blk==blk&&r->t[j].w==w){r->t[j].amp+=amp;return;}
+  if(r->n<2*DC_NSLOTS){r->t[r->n].blk=(int8_t)blk;r->t[r->n].amp=amp;
+    r->t[r->n].w=w;r->n++;}}
+static void dc_mkYt(DCRec *r){          /* Y = i X Z (su(2) closure) */
+  DCTerm xt[DC_NSLOTS],zb[DC_NSLOTS];int nx=0,nz=0;
+  for(int i=0;i<r->n;i++)if(r->t[i].blk==0)xt[nx++]=r->t[i];
+  for(int i=0;i<r->n;i++)if(r->t[i].blk==2)zb[nz++]=r->t[i];
+  for(int i=0;i<nx;i++)for(int j=0;j<nz;j++){
+    int ph;uint32_t w=dc_wmul(xt[i].w,zb[j].w,&ph);
+    int sgn=(ph==3)?1:(ph==1)?-1:0;if(!sgn)continue;
+    int64_t a=((int64_t)xt[i].amp*zb[j].amp)/DC_Q14;
+    dc_radd(r,1,(int32_t)(sgn*a),w);}}
+static uint32_t W10BN;
+static void w10_mint(DCRec*A,DCRec*B,uint32_t site){
+  memset(A,0,sizeof*A);memset(B,0,sizeof*B);
+  A->flags=B->flags=1;
+  uint16_t l1=dc_birth_tag(site,W10BN++),l2=dc_birth_tag(site,W10BN++);
+  while(l2==l1)l2=dc_birth_tag(site,W10BN++);
+  int s1=dc_dict_slot(A,l1),s2=dc_dict_slot(A,l2);
+  dc_radd(A,2,DC_Q14,(uint32_t)1<<(2*s1));
+  dc_radd(A,0,DC_Q14,((uint32_t)3<<(2*s1))|((uint32_t)1<<(2*s2)));
+  int t1=dc_dict_slot(B,l1),t2=dc_dict_slot(B,l2);
+  dc_radd(B,2,-DC_Q14,((uint32_t)1<<(2*t1))|((uint32_t)3<<(2*t2)));
+  dc_radd(B,0,-DC_Q14,(uint32_t)1<<(2*t2));
+  dc_mkYt(A);dc_mkYt(B);}
+/* heralded conditioned CHSH: post-gate meeting records B,C are
+ * globals. Single-Pauli settings cap at S=2 — reaching Tsirelson
+ * needs rotated (superposed) settings, so we evaluate the full 3x3
+ * conditioned correlator matrix T_ij = <P_i P_j | m1,m2> and use
+ * the Horodecki bound S_max = 2*sqrt(u1+u2) over the two largest
+ * column norms (exact for Bell-diagonal T; off-diagonals ~0). */
+static DCRec *WBC,*WCC;
+static int WM1,WM2;
+static double S4hor(DCRec*a,DCRec*d){
+  double u[3]={0,0,0};
+  for(int i=0;i<3;i++)for(int j=0;j<3;j++){
+    double t=dc_eval_4body(a,i,WBC,WCC,d,j,WM1,WM2)/16384.0;
+    u[j]+=t*t;}
+  for(int k=0;k<2;k++)for(int j=k+1;j<3;j++)
+    if(u[j]>u[k]){double w=u[k];u[k]=u[j];u[j]=w;}
+  return 2*sqrt(u[0]+u[1]);}
+static double Suncond(DCRec*a,DCRec*d){
+  double u[3]={0,0,0};
+  for(int i=0;i<3;i++)for(int j=0;j<3;j++){
+    double t=dc_corr_blk(a,i,d,j)/16384.0;u[j]+=t*t;}
+  for(int k=0;k<2;k++)for(int j=k+1;j<3;j++)
+    if(u[j]>u[k]){double w=u[k];u[k]=u[j];u[j]=w;}
+  return 2*sqrt(u[0]+u[1]);}
 static void snap_all(void){
   int n=0;NSNAP=D*D*D;
   for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
@@ -740,12 +804,16 @@ int main(int argc,char**argv){
    * uniform drive on a torus leaves B identically 0 -> shell
    * signal is EXACTLY 0, isolating the charge's radiation. */
   {int DN=64;D=DN;
-   double b2[2]={0,0};
+   double b2[3]={0,0,0};
    int pr[12][3]={{42,32,32},{22,32,32},{32,42,32},{32,22,32},
                   {32,32,42},{32,32,22},{39,39,32},{39,25,32},
                   {25,39,32},{25,25,32},{39,32,39},{32,39,25}};
-   for(int arm=0;arm<2;arm++){
-     int qs=arm?0:1;
+   /* arm 0: q=+1 driven (amp 400); arm 1: q=0 driven (neutral);
+    * arm 2: q=+1 UNDRIVEN — traps the Dirac-string relax ringdown on
+    * the torus: the driven-minus-undriven difference isolates genuine
+    * dipole radiation from dressing transient. */
+   for(int arm=0;arm<3;arm++){
+     int qs=arm==1?0:1,drive=arm==2?0:400;
      weyl_init(DN,DN,DN,99);weyl_setmu(0.2);
      weyl_openbox(0);weyl_em_evolve(1);weyl_j_couple(1);
      weyl_qshift(27);weyl_qsign(0,qs);
@@ -757,7 +825,7 @@ int main(int argc,char**argv){
      int64_t em0=em_inv();
      int badg=0,badd=0;
      for(int t=1;t<=48;t++){
-       int j=(int)lrint(400*sin(2*M_PI*t/8));
+       int j=(int)lrint(drive*sin(2*M_PI*t/8));
        for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
          weyl_j_add(x,y,z,0,j);
        weyl_tick();
@@ -770,14 +838,16 @@ int main(int argc,char**argv){
      for(int z=4;z<DN-4;z+=8)for(int y=4;y<DN-4;y+=8)
        for(int x=4;x<DN-4;x+=8)
          if(weyl_gauss_err(x,y,z)!=0)badg++;
-     printf("    arm q=%d: B2_shell=%.1f  gauss=%d divB=%d "
+     printf("    arm q=%d drive=%d: B2_shell=%.1f  gauss=%d divB=%d "
             "resid_EM=%s\n",
-       qs,b2[arm],badg,badd,em_inv()==em0?"0":"NONZERO");
+       qs,drive,b2[arm],badg,badd,em_inv()==em0?"0":"NONZERO");
      chk(badg==0,"W7: interior gauss_err == 0");
      chk(badd==0,"W7: divB == 0 on probe shell");
      chk(em_inv()==em0,"W7: resid_EM == 0");}
    chk(b2[0]>1000.0&&b2[1]<b2[0]*0.05,
        "W7: charged packet radiates (B2 >> neutral control)");
+   chk(b2[0]>b2[2]+1000.0,
+       "W7: driven >> undriven ringdown (radiation, not transient)");
    D=32;}
 
   /* ================= W8: two-species Rutherford ================= */
@@ -786,7 +856,7 @@ int main(int argc,char**argv){
    * projectile (sp0, mu0=0.2, k_x=pi/8) at impact b=+6 — qsign[0]
    * +1 repels, -1 attracts, 0 flies straight */
   {int DN=32;D=DN;
-   double dya[3]={0,0,0};
+   double dya[3]={0,0,0};int badg=0,badem=0;
    for(int arm=0;arm<3;arm++){
      int qs0=arm==0?1:arm==1?-1:0;
      weyl_init(DN,DN,DN,2024);weyl_spec2(1);
@@ -797,24 +867,271 @@ int main(int argc,char**argv){
      seed_gauss(1,16,16,16,2.5,0,0);        /* heavy target */
      seed_gauss(0,10,22,16,2.5,M_PI/8,1);   /* projectile, b=6 */
      weyl_dress_gauss();weyl_seal_reset();
+     int64_t em0=em_inv(),iw0=wave_inv();
      weyl_dirac_evolve(0);
      for(int t=0;t<40;t++)weyl_tick();
      weyl_dirac_evolve(1);
      for(int t=0;t<28;t++)weyl_tick();
      double cx,cy,cz;centroid(10,22,16,&cx,&cy,&cz);
      dya[arm]=cy;
-     printf("    arm q0=%2d: dx=%.2f dy=%.3f\n",qs0,cx,cy);}
-   int badg=0;
-   for(int z=4;z<DN-4;z++)for(int y=4;y<DN-4;y++)
-     for(int x=4;x<DN-4;x++)
-       if(weyl_gauss_err(x,y,z)!=0)badg++;
+     int b=0;
+     for(int z=4;z<DN-4;z++)for(int y=4;y<DN-4;y++)
+       for(int x=4;x<DN-4;x++)
+         if(weyl_gauss_err(x,y,z)!=0)b++;
+     badg+=b;
+     if(em_inv()!=em0||wave_inv()!=iw0)badem++;
+     printf("    arm q0=%2d: dx=%.2f dy=%.3f gauss_bad=%d "
+            "resid=%s\n",qs0,cx,cy,b,
+            (em_inv()==em0&&wave_inv()==iw0)?"0":"NONZERO");}
    printf("    dy_rep=%.3f dy_ctrl=%.3f dy_att=%.3f gauss_bad=%d\n",
      dya[0],dya[2],dya[1],badg);
    chk(dya[0]-dya[2]>0.15,"W8a: like-charge repels (dy_rep > ctrl)");
    chk(dya[1]-dya[2]<-0.15,"W8b: unlike-charge attracts");
    chk(fabs(dya[2])<0.35,"W8c: neutral control flies straight");
-   chk(badg==0,"W8d: interior gauss_err == 0");
-   chk(weyl_wave_mints()==0,"W8e: wave_mints == 0");
+   chk(badg==0,"W8d: interior gauss_err == 0 (all 3 arms)");
+   chk(badem==0,"W8e: resid_EM + resid_wave == 0 (all 3 arms)");
+   chk(weyl_wave_mints()==0,"W8f: wave_mints == 0");
+   D=32;}
+
+  /* ================= W9: compact Wilson U(1) =================== */
+  printf("\n-- W9: compact Wilson U(1) + monopoles --\n");
+  /* W9a: weak-field Maxwell limit — W1d's E blob under compact_u1
+   * must propagate at c ~ 1.00, hold resid_compact == 0, and match
+   * the linear arm's total B^2 to <2% (B_sin(b) = b - O(b^3)). */
+  {double sb2[2]={0,0};int fw[2]={0,0};
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,999);weyl_em_evolve(1);
+     if(arm)weyl_compact_u1(1);
+     for(int z=14;z<=18;z++)for(int y=14;y<=18;y++)
+       for(int x=2;x<=6;x++)weyl_ae_set(x,y,z,1,0,800);
+     int64_t em0=em_inv();
+     for(int t=0;t<12;t++)weyl_tick();
+     chk(em_inv()==em0,arm?"W9a: resid_compact == 0"
+                          :"W9a: resid_EM == 0 (linear arm)");
+     for(int x=6;x<20;x++){int hit=0;
+       for(int z=0;z<D&&!hit;z++)for(int y=0;y<D&&!hit;y++)
+         for(int a=0;a<3;a++)if(weyl_ae_get(x,y,z,1,a)!=0)hit=1;
+       if(hit)fw[arm]=x;}
+     for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+       for(int a=0;a<3;a++){double b=weyl_B_get(x,y,z,a);
+                            sb2[arm]+=b*b;}}
+   printf("    fronts lin=%d comp=%d  B2 lin=%.0f comp=%.0f\n",
+     fw[0],fw[1],sb2[0],sb2[1]);
+   chk(fw[0]>=17&&fw[0]<=19,"W9a: linear front sanity");
+   chk(fw[1]==fw[0],"W9a: compact front == linear front");
+   chk(fabs(sb2[1]-sb2[0])<0.02*sb2[0],
+       "W9a: weak-field B^2 matches linear (<2%)");}
+  /* W9b: strong-field softening — a flux wall carrying B ~ P/3
+   * (21845) sees sin(2pi*B/P) = 0.87*B_lin of restoring force; the
+   * induced Ampere E is soft ~0.41x linear, E^2 ~ 0.17x. */
+  {double se2[2]={0,0};
+   int F=21845;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,999);weyl_em_evolve(1);
+     if(arm)weyl_compact_u1(1);
+     for(int x=6;x<=26;x++)weyl_ae_set(x,16,16,0,2,F);
+     int64_t em0=em_inv();
+     for(int t=0;t<8;t++)weyl_tick();
+     chk(em_inv()==em0,arm?"W9b: resid_compact == 0 (strong)"
+                          :"W9b: resid_EM == 0 (linear arm)");
+     for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+       for(int a=0;a<3;a++){double e=weyl_ae_get(x,y,z,1,a);
+                            se2[arm]+=e*e;}}
+   printf("    strong-wall: E2 lin=%.0f comp=%.0f ratio=%.3f\n",
+     se2[0],se2[1],se2[1]/se2[0]);
+   chk(se2[1]<0.6*se2[0]&&se2[1]>0.01*se2[0],
+       "W9b: strong-field Ampere response softens (nonlinear)");}
+  /* W9c: Dirac monopole readout.
+   * (i) pure +-PP string: divB_compact == 0 EVERYWHERE (its
+   * +-P plaquettes pair-balance on every incident cube — verified
+   * analytically), B_sin == 0 on all plaquettes so the string is
+   * FROZEN under compact dynamics, and psi crosses it bit-exact.
+   * (ii) a plaquette carrying 1.2P of raw flux (two +/-0.6P edges)
+   * produces a quantized monopole-antimonopole PAIR:
+   * divB_compact = -1 at (4,4,4), +1 at (3,4,4), 0 elsewhere.
+   * (iii) relaxing the pair under compact dynamics spreads the flux
+   * outward while resid_compact stays 0. */
+  {int DN=32;D=DN;
+   /* (i) string invisibility */
+   weyl_init(DN,DN,DN,7);weyl_em_evolve(1);weyl_compact_u1(1);
+   for(int z=8;z<24;z++)weyl_ae_set(16,16,z,0,2,PP);
+   int nbad=0;double dmx=0;
+   for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+     double d=fabs(weyl_divB_compact(x,y,z));
+     if(d>1e-9){nbad++;if(d>dmx)dmx=d;}}
+   printf("    +-P string: nonzero divB sites=%d (max %.3f)\n",
+     nbad,dmx);
+   chk(nbad==0,"W9c-i: divB_compact == 0 on pure +-P string");
+   int64_t em0=em_inv();
+   double e0tot=0;for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+     for(int x=0;x<DN;x++)e0tot+=weyl_ae_get(x,y,z,1,0)
+                               +weyl_ae_get(x,y,z,1,1)
+                               +weyl_ae_get(x,y,z,1,2);
+   for(int t=0;t<20;t++)weyl_tick();
+   double e1tot=0;for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+     for(int x=0;x<DN;x++)e1tot+=weyl_ae_get(x,y,z,1,0)
+                               +weyl_ae_get(x,y,z,1,1)
+                               +weyl_ae_get(x,y,z,1,2);
+   chk(e0tot==0&&e1tot==0,
+       "W9c-i: string drives zero E (B_sin == 0 on +-P plaquettes)");
+   chk(em_inv()==em0,"W9c-i: resid_compact == 0");
+   /* psi crossing: packet seeded THROUGH the column is bit-exact
+    * vs the zero-string control (Peierls LUT sees A mod P) */
+   {double diff=0;
+    for(int arm=0;arm<2;arm++){
+      weyl_init(DN,DN,DN,7);weyl_setmu(0.2);
+      if(arm)for(int z=8;z<24;z++)weyl_ae_set(16,16,z,0,2,PP);
+      seed_gauss(0,16,16,8,2.5,0,1);
+      for(int t=0;t<8;t++)weyl_tick();
+      if(arm==0){SNP=realloc(SNP,(size_t)DN*DN*DN*sizeof(int32_t)*8);
+        for(int s=0;s<DN*DN*DN;s++)
+          for(int u=0;u<8;u++)SNP[s*8+u]=(int32_t)
+            weyl_psi_get(s%DN,(s/DN)%DN,s/(DN*DN),u);}
+      else for(int s=0;s<DN*DN*DN;s++)
+        for(int u=0;u<8;u++)diff+=fabs((double)
+          weyl_psi_get(s%DN,(s/DN)%DN,s/(DN*DN),u)
+          -(double)SNP[s*8+u]);}
+    chk(diff==0,"W9c-i: psi crosses +-P string bit-exact");}
+   /* (ii) over-fluxed plaquette -> quantized monopole pair */
+   weyl_init(DN,DN,DN,7);
+   weyl_ae_set(4,5,4,0,2,(int64_t)(0.6*PP));
+   weyl_ae_set(4,4,4,0,2,-(int64_t)(0.6*PP));
+   double dm=weyl_divB_compact(4,4,4),dp=weyl_divB_compact(3,4,4);
+   int nx=0;double tot=0;
+   for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+     double d=weyl_divB_compact(x,y,z);tot+=d;
+     if(fabs(d)>1e-9)nx++;}
+   printf("    1.2P plaquette: div(m)=%.3f div(p)=%.3f "
+          "nonzero=%d total=%.3f\n",dm,dp,nx,tot);
+   chk(fabs(dm+1.0)<1e-9,"W9c-ii: divB_compact == -1 at monopole");
+   chk(fabs(dp-1.0)<1e-9,"W9c-ii: divB_compact == +1 at antimonopole");
+   chk(nx==2&&fabs(tot)<1e-9,
+       "W9c-ii: exactly one +-1 pair, total charge == 0");
+   /* (iii) relax the pair under compact dynamics */
+   weyl_em_evolve(1);weyl_compact_u1(1);
+   int64_t em1=em_inv();
+   for(int t=0;t<20;t++)weyl_tick();
+   double shell=0;
+   for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+     int dx=x-4,dy=y-4,dz=z-4,r2=dx*dx+dy*dy+dz*dz;
+     if(r2>=16&&r2<=100)
+       for(int a=0;a<3;a++){double b=weyl_B_get(x,y,z,a);
+                            shell+=b*b;}}
+   printf("    post-relax: B2 shell r in [4,10] = %.0f resid=%s\n",
+     shell,em_inv()==em1?"0":"NONZERO");
+   chk(shell>0,"W9c-iii: monopole flux spreads radially");
+   chk(em_inv()==em1,"W9c-iii: resid_compact == 0 through relax");
+   D=32;}
+
+  /* ================= W10: true local desc_clean swap =========== */
+  printf("\n-- W10: true local desc_clean entanglement swap --\n");
+  {DCRec A,B,C,D;W10BN=0;
+   w10_mint(&A,&B,9100);w10_mint(&C,&D,9200);
+   uint8_t dA[DC_BYTES],dB[DC_BYTES],dC[DC_BYTES],dD[DC_BYTES],
+           sA[DC_BYTES],sD[DC_BYTES];
+   dc_pack(dA,&A);dc_pack(dB,&B);dc_pack(dC,&C);dc_pack(dD,&D);
+   memcpy(sA,dA,DC_BYTES);memcpy(sD,dD,DC_BYTES);
+   /* strictly local Bell rotation on the MEETING records (B,C) */
+   DCRec rB,rC;dc_unpack(dB,&rB);dc_unpack(dC,&rC);
+   dc_cnot(&rB,&rC);dc_hadamard(&rB);
+   dc_pack(dB,&rB);dc_pack(dC,&rC);
+   chk(memcmp(dA,sA,DC_BYTES)==0,"W10a: wing A bytes untouched");
+   chk(memcmp(dD,sD,DC_BYTES)==0,"W10a: wing D bytes untouched");
+   dc_unpack(dB,&rB);dc_unpack(dC,&rC);
+   DCRec rA,rD;dc_unpack(dA,&rA);dc_unpack(dD,&rD);
+   WBC=&rB;WCC=&rC;
+   int nhi=0;
+   for(WM1=-1;WM1<=1;WM1+=2)for(WM2=-1;WM2<=1;WM2+=2){
+     double s=S4hor(&rA,&rD);
+     printf("    herald (m1=%+d,m2=%+d): S_cond=%.4f\n",
+       WM1,WM2,s);
+     if(s>2.80)nhi++;}
+   chk(nhi==4,"W10b: all 4 herald sectors violate CHSH > 2.80");
+   /* herald-blind unconditional correlator: A,D dicts are disjoint
+    * — every term pair reads 0 on |0..0> */
+   {double su=Suncond(&rA,&rD);
+    printf("    S_uncond=%.4f\n",su);
+    chk(su<0.05,"W10c: unconditional S < 0.05");}
+   /* anti-counterfeit i: separable product-state inputs */
+   {uint8_t pA[DC_BYTES],pB[DC_BYTES],pC[DC_BYTES],pD[DC_BYTES];
+    dc_commit_z(pA,+1,dc_birth_tag(9300,0));
+    dc_commit_z(pB,+1,dc_birth_tag(9300,1));
+    dc_commit_z(pC,-1,dc_birth_tag(9300,2));
+    dc_commit_z(pD,-1,dc_birth_tag(9300,3));
+    DCRec sA,sB,sC,sD;
+    dc_unpack(pA,&sA);dc_unpack(pB,&sB);
+    dc_unpack(pC,&sC);dc_unpack(pD,&sD);
+    dc_cnot(&sB,&sC);dc_hadamard(&sB);
+    WBC=&sB;WCC=&sC;int bad=0;
+    for(WM1=-1;WM1<=1;WM1+=2)for(WM2=-1;WM2<=1;WM2+=2){
+      double s=S4hor(&sA,&sD);
+      printf("    sep herald (%+d,%+d): S_cond=%.4f\n",
+        WM1,WM2,s);
+      if(s>2.001)bad++;}
+    chk(bad==0,"W10d: separable input -> S_cond <= 2.001 x4");}
+   /* anti-counterfeit ii: pre-decohered carrier B */
+   {w10_mint(&A,&B,9100);w10_mint(&C,&D,9200);
+    uint8_t qB[DC_BYTES],qC[DC_BYTES];
+    dc_pack(qB,&B);dc_pack(qC,&C);
+    for(int k=0;k<40;k++)dc_kick_nbr(qB,424242+k,2,32,0,8);
+    DCRec dB2,dC2;dc_unpack(qB,&dB2);dc_unpack(qC,&dC2);
+    dc_cnot(&dB2,&dC2);dc_hadamard(&dB2);
+    DCRec qA,qD;dc_unpack(dA,&qA);dc_unpack(dD,&qD);
+    WBC=&dB2;WCC=&dC2;int bad=0;
+    for(WM1=-1;WM1<=1;WM1+=2)for(WM2=-1;WM2<=1;WM2+=2){
+      double s=S4hor(&qA,&qD);
+      printf("    decoh herald (%+d,%+d): S_cond=%.4f\n",
+        WM1,WM2,s);
+      if(s>2.0)bad++;}
+    chk(bad==0,"W10e: decohered B -> S_cond < 2.00 x4");}}
+
+  /* ================= W11: 1/gamma decoherence bridge =========== */
+  printf("\n-- W11: unified 1/gamma relativistic decoherence --\n");
+  {int DN=32;D=DN;
+   double mu=0.35;
+   int64_t evt[2][2]={{0,0},{0,0}};
+   int ctr[2][2]={{0,0}};
+   for(int clock=0;clock<2;clock++)
+    for(int arm=0;arm<2;arm++){
+      weyl_init(DN,DN,DN,31415);weyl_setmu(mu);
+      weyl_decoh_clock(clock);
+      int a=1<<15;
+      for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+        weyl_psi_set(x,y,z,0,a);weyl_psi_set(x,y,z,2,a);
+        weyl_psi_set(x,y,z,4,a);weyl_psi_set(x,y,z,6,a);}
+      if(arm==1)for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+        for(int x=0;x<DN;x++)weyl_ae_set(x,y,z,1,0,40);
+      weyl_em_evolve(1);
+      DCRec A,B;W10BN=0;w10_mint(&A,&B,9600);
+      uint8_t dA[DC_BYTES];dc_pack(dA,&A);
+      weyl_desc_attach(0,16,16,16);
+      dc_pack(weyl_desc_ptr(0),&B);
+      int64_t n20=dc_norm2(weyl_desc_ptr(0));
+      for(int t=0;t<100;t++){
+        weyl_tick();
+        /* fresh bath identity per tick — a fixed ni toggles the
+         * same X_bath on/off (finite-bath recurrence, not
+         * decoherence) */
+        evt[clock][arm]+=weyl_desc_tick(0,17+t,2,3,0,8);}
+      ctr[clock][arm]=(int)dc_norm2(weyl_desc_ptr(0));
+      evt[clock][arm]=(int64_t)lrint(
+        16384.0*evt[clock][arm]/n20);/* evF in Q1.14 */}
+   printf("    lab-clock:    evF rest=%.3f boost=%.3f "
+          "n2 rest=%d boost=%d\n",
+     evt[0][0]/16384.0,evt[0][1]/16384.0,
+     ctr[0][0],ctr[0][1]);
+   printf("    proper-clock: evF rest=%.3f boost=%.3f "
+          "n2 rest=%d boost=%d\n",
+     evt[1][0]/16384.0,evt[1][1]/16384.0,
+     ctr[1][0],ctr[1][1]);
+   chk(evt[0][0]>8192&&evt[0][0]<16384,
+       "W11a: lab-clock rest arm mid-decay (evF in (0.5,1))");
+   chk(evt[0][0]==evt[0][1]&&ctr[0][0]==ctr[0][1],
+       "W11a: lab-clock twins decohere identically");
+   chk(evt[1][1]<evt[1][0],
+       "W11b: proper-clock boost evicts less (1/gamma)");
+   chk(ctr[1][1]>ctr[1][0],
+       "W11c: boosted carrier retains more norm (S_rev proxy)");
    D=32;}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");

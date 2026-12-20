@@ -503,3 +503,194 @@ uint32_t dc_wmul(uint32_t w1, uint32_t w2, int *ph) {
     *ph = p & 3;
     return w;
 }
+
+/* ---------- local two-record Clifford gates (W10) ----------
+ * Descriptors from INDEPENDENT mints carry disjoint dicts; a local
+ * two-record gate must first align them on the union dict so Pauli
+ * word products compose position-wise. */
+static void dc_dict_union_into(const DCRec *r, uint16_t *md, int *mnt) {
+    for (int k = 0; k < r->nt; k++) {
+        uint16_t t = r->dict[k]; if (!t) continue;
+        int f = 0;
+        for (int m = 0; m < *mnt; m++) if (md[m] == t) { f = 1; break; }
+        if (!f && *mnt < DC_NDICT) md[(*mnt)++] = t;
+    }
+}
+/* copy r's terms onto the merged dict positions (tags preserved) */
+static void dc_remap_rec(const DCRec *r, const uint16_t *md, int mnt,
+                         DCRec *out) {
+    memset(out, 0, sizeof *out);
+    memcpy(out->dict, md, DC_NDICT*sizeof(uint16_t));
+    out->nt = mnt; out->flags = r->flags; out->n = r->n;
+    int pos[DC_NDICT];
+    for (int k = 0; k < DC_NDICT; k++) pos[k] = -1;
+    for (int k = 0; k < r->nt; k++) {
+        if (!r->dict[k]) continue;
+        for (int m = 0; m < mnt; m++)
+            if (md[m] == r->dict[k]) { pos[k] = m; break; }
+    }
+    for (int i = 0; i < r->n; i++) {
+        uint32_t w = 0;
+        for (int k = 0; k < r->nt; k++) {
+            int p = (r->t[i].w >> (2*k)) & 3;
+            if (p && pos[k] >= 0) w |= (uint32_t)p << (2*pos[k]);
+        }
+        out->t[i] = r->t[i]; out->t[i].w = w;
+    }
+}
+/* word-product convolution of two blocks on a SHARED dict.
+ * kind 0: Hermitian-real products — keep ph in {0,2},
+ *   sgn = (ph==2) ? -1 : +1.
+ * kind 1: i*(product) — keep ph in {1,3}, sgn = (ph==1) ? -1 : +1
+ *   (the su(2) closure Y = iXZ: i*i^ph is real exactly when ph odd).
+ * The other phase sector is unrepresentable (would be an
+ * anti-Hermitian word) and drops. */
+static void dc_xpoly(const DCRec *A, int blkA, const DCRec *B, int blkB,
+                     DCRec *out, int blkOut, int kind) {
+    int na = A->n, nb = B->n;
+    for (int i = 0; i < na; i++) {
+        if (A->t[i].blk != blkA) continue;
+        for (int j = 0; j < nb; j++) {
+            if (B->t[j].blk != blkB) continue;
+            int ph; uint32_t w = dc_wmul(A->t[i].w, B->t[j].w, &ph);
+            int sgn;
+            if (!kind) { if (ph & 1) continue; sgn = (ph == 2) ? -1 : 1; }
+            else       { if (!(ph & 1)) continue; sgn = (ph == 1) ? -1 : 1; }
+            rec_add(out, blkOut,
+                    sshift64((int64_t)sgn * A->t[i].amp * B->t[j].amp, 14), w);
+        }
+    }
+}
+void dc_poly_mul(const DCRec *A, int blkA, const DCRec *B, int blkB,
+                 DCRec *out, int blkOut) {
+    uint16_t md[DC_NDICT]; int mnt = 0; memset(md, 0, sizeof md);
+    dc_dict_union_into(A, md, &mnt); dc_dict_union_into(B, md, &mnt);
+    DCRec ra, rb;
+    dc_remap_rec(A, md, mnt, &ra); dc_remap_rec(B, md, mnt, &rb);
+    memset(out, 0, sizeof *out); memcpy(out->dict, md, sizeof md);
+    out->nt = mnt; out->flags = 1;
+    dc_xpoly(&ra, blkA, &rb, blkB, out, blkOut, 0);
+}
+void dc_hadamard(DCRec *r) {
+    for (int i = 0; i < r->n; i++) {
+        if (r->t[i].blk == 0) r->t[i].blk = 2;
+        else if (r->t[i].blk == 2) r->t[i].blk = 0;
+        else r->t[i].amp = -r->t[i].amp;
+    }
+}
+void dc_cnot(DCRec *ctrl, DCRec *tgt) {
+    DCRec nx, nz;
+    dc_poly_mul(ctrl, 0, tgt, 0, &nx, 0);   /* X_c X_t -> ctrl.X'   */
+    dc_poly_mul(ctrl, 2, tgt, 2, &nz, 2);   /* Z_c Z_t -> tgt.Z'    */
+    uint16_t md[DC_NDICT]; int mnt = nx.nt;
+    memcpy(md, nx.dict, sizeof md);
+    DCRec rc, rt;
+    dc_remap_rec(ctrl, md, mnt, &rc); dc_remap_rec(tgt, md, mnt, &rt);
+    DCRec nC, nT;
+    memset(&nC, 0, sizeof nC); memcpy(nC.dict, md, sizeof md);
+    nC.nt = mnt; nC.flags = 1;
+    memset(&nT, 0, sizeof nT); memcpy(nT.dict, md, sizeof md);
+    nT.nt = mnt; nT.flags = 1;
+    for (int i = 0; i < nx.n; i++)
+        rec_add(&nC, nx.t[i].blk, nx.t[i].amp, nx.t[i].w);
+    for (int i = 0; i < rc.n; i++) if (rc.t[i].blk == 2)
+        rec_add(&nC, 2, rc.t[i].amp, rc.t[i].w);
+    for (int i = 0; i < rt.n; i++) if (rt.t[i].blk == 0)
+        rec_add(&nT, 0, rt.t[i].amp, rt.t[i].w);
+    for (int i = 0; i < nz.n; i++)
+        rec_add(&nT, nz.t[i].blk, nz.t[i].amp, nz.t[i].w);
+    /* Y' = i X' Z' on each record (phase sector 1) */
+    dc_xpoly(&nC, 0, &nC, 2, &nC, 1, 1);
+    dc_xpoly(&nT, 0, &nT, 2, &nT, 1, 1);
+    *ctrl = nC; *tgt = nT;
+}
+
+/* expectation of a product of Pauli words on |0..0>: nonzero iff
+ * the product word is entirely I/Z AND the accumulated i-phase is
+ * even; returns +-1 or 0. Zero word args are identity. */
+static int dc_wexp_words(uint32_t a, uint32_t b,
+                         uint32_t c, uint32_t d) {
+    uint32_t w = 0; int ph = 0, p;
+    w = dc_wmul(w, a, &p); ph += p;
+    w = dc_wmul(w, b, &p); ph += p;
+    w = dc_wmul(w, c, &p); ph += p;
+    w = dc_wmul(w, d, &p); ph += p;
+    for (int k = 0; k < DC_NDICT; k++) {
+        int pk = (w >> (2*k)) & 3;
+        if (pk == 1 || pk == 2) return 0;
+    }
+    return (ph & 1) ? 0 : ((ph & 2) ? -1 : 1);
+}
+int32_t dc_eval_4body(const DCRec *A, int blkA,
+                      const DCRec *B, const DCRec *C,
+                      const DCRec *D, int blkD, int m1, int m2) {
+    uint16_t md[DC_NDICT]; int mnt = 0; memset(md, 0, sizeof md);
+    dc_dict_union_into(A, md, &mnt); dc_dict_union_into(B, md, &mnt);
+    dc_dict_union_into(C, md, &mnt); dc_dict_union_into(D, md, &mnt);
+    DCRec ra, rb, rc, rd;
+    dc_remap_rec(A, md, mnt, &ra); dc_remap_rec(B, md, mnt, &rb);
+    dc_remap_rec(C, md, mnt, &rc); dc_remap_rec(D, md, mnt, &rd);
+    /* Bell observables on the post-gate records: M1 = B.blk2
+     * (= Z_B'' = X_B X_C), M2 = C.blk2 (= Z_C' = Z_B Z_C). */
+    /* denominator: <P> = (1/4)[1 + m1<L M1> + m2<L M2> + m1m2<L M1 M2>]
+     * in Q2.28 units (D4 = <P>*4*Q14^2): */
+    int64_t l1 = 0, l2 = 0, l12 = 0;
+    for (int i = 0; i < rb.n; i++) if (rb.t[i].blk == 2)
+        l1 += (int64_t)rb.t[i].amp * dc_wexp_words(rb.t[i].w, 0, 0, 0);
+    for (int j = 0; j < rc.n; j++) if (rc.t[j].blk == 2)
+        l2 += (int64_t)rc.t[j].amp * dc_wexp_words(rc.t[j].w, 0, 0, 0);
+    for (int i = 0; i < rb.n; i++) if (rb.t[i].blk == 2)
+      for (int j = 0; j < rc.n; j++) if (rc.t[j].blk == 2)
+        l12 += (int64_t)rb.t[i].amp * rc.t[j].amp
+             * dc_wexp_words(rb.t[i].w, rc.t[j].w, 0, 0);
+    int64_t d4 = (int64_t)DC_Q14 * DC_Q14
+               + m1 * DC_Q14 * l1 + m2 * DC_Q14 * l2 + m1 * m2 * l12;
+    if (!d4) return 0;
+    /* numerator in Q3.42 units:
+     *   num342 = Q14*K0 + m1*K1 + m2*K2 + m1m2*K3'
+     *   K0 = Sum a_a*a_d*e0            (Q2.28 -> *Q14)
+     *   K1,K2 = Sum a_a*a_mj*a_d*e_j   (Q3.42, no shift)
+     *   K3' = Sum a_a*a_t1*a_t2*a_d*e3 shifted /Q14 per term —
+     *   the Q4.56 quadruple product fits i64 per term (a^4 ~ 7e16)
+     *   and shifting before accumulation keeps the sum in range. */
+    int64_t k0 = 0, k1 = 0, k2 = 0, k3 = 0;
+    for (int ia = 0; ia < ra.n; ia++) {
+        if (ra.t[ia].blk != blkA) continue;
+        int64_t aa = ra.t[ia].amp; uint32_t wa = ra.t[ia].w;
+        for (int id = 0; id < rd.n; id++) {
+            if (rd.t[id].blk != blkD) continue;
+            int64_t ad = rd.t[id].amp; uint32_t wd = rd.t[id].w;
+            int e0 = dc_wexp_words(wa, wd, 0, 0);
+            if (e0) k0 += aa * ad * e0;
+            int64_t s1 = 0, s2 = 0;
+            for (int i1 = 0; i1 < rb.n; i1++) {
+                if (rb.t[i1].blk != 2) continue;
+                int e1 = dc_wexp_words(wa, rb.t[i1].w, wd, 0);
+                if (e1) s1 += rb.t[i1].amp * e1;
+            }
+            for (int i2 = 0; i2 < rc.n; i2++) {
+                if (rc.t[i2].blk != 2) continue;
+                int e2 = dc_wexp_words(wa, rc.t[i2].w, wd, 0);
+                if (e2) s2 += rc.t[i2].amp * e2;
+            }
+            for (int i1 = 0; i1 < rb.n; i1++) {
+                if (rb.t[i1].blk != 2) continue;
+                for (int i2 = 0; i2 < rc.n; i2++) {
+                    if (rc.t[i2].blk != 2) continue;
+                    int e3 = dc_wexp_words(wa, rb.t[i1].w,
+                                           rc.t[i2].w, wd);
+                    if (e3) k3 += sshiftL(aa * rb.t[i1].amp
+                              * (int64_t)rc.t[i2].amp * ad * e3, 14);
+                }
+            }
+            if (s1) k1 += aa * ad * s1;
+            if (s2) k2 += aa * ad * s2;
+        }
+    }
+    int64_t num = k0 * DC_Q14 + (int64_t)m1 * k1
+                + (int64_t)m2 * k2 + (int64_t)m1 * m2 * k3;
+    /* E = <O_A P O_D>/<P>; E_q14 = num342 / d4
+     *   (num342 carries the *4*Q14^3 factor, d4 the *4*Q14^2 —
+     *    both 1/4 projector factors cancel, one Q14 remains). */
+    return (int32_t)(num / d4);
+}
