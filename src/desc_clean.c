@@ -508,20 +508,30 @@ uint32_t dc_wmul(uint32_t w1, uint32_t w2, int *ph) {
  * Descriptors from INDEPENDENT mints carry disjoint dicts; a local
  * two-record gate must first align them on the union dict so Pauli
  * word products compose position-wise. */
-static void dc_dict_union_into(const DCRec *r, uint16_t *md, int *mnt) {
+/* dict union in two passes: birth tags (< DC_BATH) across all input
+ * records are admitted BEFORE bath tags, so a decohered record's bath
+ * entanglement can never crowd out the birth-tag correlations that
+ * carry the physics. bath=0 admits only birth tags, bath=1 only bath
+ * tags — call sites run both passes in order. */
+static void dc_dict_union_into(const DCRec *r, uint16_t *md, int *mnt,
+                               int bath) {
     for (int k = 0; k < r->nt; k++) {
         uint16_t t = r->dict[k]; if (!t) continue;
+        if (((t & DC_BATH) != 0) != bath) continue;
         int f = 0;
         for (int m = 0; m < *mnt; m++) if (md[m] == t) { f = 1; break; }
         if (!f && *mnt < DC_NDICT) md[(*mnt)++] = t;
     }
 }
-/* copy r's terms onto the merged dict positions (tags preserved) */
+/* copy r's terms onto the merged dict positions (tags preserved).
+ * A term whose non-identity Pauli factor lands on a tag absent from
+ * the merged dict (pos[k] < 0) is DROPPED — silently mapping it to I
+ * would fabricate correlation. Overflow stays strictly contractive. */
 static void dc_remap_rec(const DCRec *r, const uint16_t *md, int mnt,
                          DCRec *out) {
     memset(out, 0, sizeof *out);
     memcpy(out->dict, md, DC_NDICT*sizeof(uint16_t));
-    out->nt = mnt; out->flags = r->flags; out->n = r->n;
+    out->nt = mnt; out->flags = r->flags;
     int pos[DC_NDICT];
     for (int k = 0; k < DC_NDICT; k++) pos[k] = -1;
     for (int k = 0; k < r->nt; k++) {
@@ -530,12 +540,15 @@ static void dc_remap_rec(const DCRec *r, const uint16_t *md, int mnt,
             if (md[m] == r->dict[k]) { pos[k] = m; break; }
     }
     for (int i = 0; i < r->n; i++) {
-        uint32_t w = 0;
+        uint32_t w = 0; int drop = 0;
         for (int k = 0; k < r->nt; k++) {
             int p = (r->t[i].w >> (2*k)) & 3;
-            if (p && pos[k] >= 0) w |= (uint32_t)p << (2*pos[k]);
+            if (!p) continue;
+            if (pos[k] < 0) { drop = 1; break; }
+            w |= (uint32_t)p << (2*pos[k]);
         }
-        out->t[i] = r->t[i]; out->t[i].w = w;
+        if (drop) continue;
+        out->t[out->n] = r->t[i]; out->t[out->n].w = w; out->n++;
     }
 }
 /* word-product convolution of two blocks on a SHARED dict.
@@ -564,7 +577,8 @@ static void dc_xpoly(const DCRec *A, int blkA, const DCRec *B, int blkB,
 void dc_poly_mul(const DCRec *A, int blkA, const DCRec *B, int blkB,
                  DCRec *out, int blkOut) {
     uint16_t md[DC_NDICT]; int mnt = 0; memset(md, 0, sizeof md);
-    dc_dict_union_into(A, md, &mnt); dc_dict_union_into(B, md, &mnt);
+    dc_dict_union_into(A, md, &mnt, 0); dc_dict_union_into(B, md, &mnt, 0);
+    dc_dict_union_into(A, md, &mnt, 1); dc_dict_union_into(B, md, &mnt, 1);
     DCRec ra, rb;
     dc_remap_rec(A, md, mnt, &ra); dc_remap_rec(B, md, mnt, &rb);
     memset(out, 0, sizeof *out); memcpy(out->dict, md, sizeof md);
@@ -625,8 +639,10 @@ int32_t dc_eval_4body(const DCRec *A, int blkA,
                       const DCRec *B, const DCRec *C,
                       const DCRec *D, int blkD, int m1, int m2) {
     uint16_t md[DC_NDICT]; int mnt = 0; memset(md, 0, sizeof md);
-    dc_dict_union_into(A, md, &mnt); dc_dict_union_into(B, md, &mnt);
-    dc_dict_union_into(C, md, &mnt); dc_dict_union_into(D, md, &mnt);
+    dc_dict_union_into(A, md, &mnt, 0); dc_dict_union_into(B, md, &mnt, 0);
+    dc_dict_union_into(C, md, &mnt, 0); dc_dict_union_into(D, md, &mnt, 0);
+    dc_dict_union_into(A, md, &mnt, 1); dc_dict_union_into(B, md, &mnt, 1);
+    dc_dict_union_into(C, md, &mnt, 1); dc_dict_union_into(D, md, &mnt, 1);
     DCRec ra, rb, rc, rd;
     dc_remap_rec(A, md, mnt, &ra); dc_remap_rec(B, md, mnt, &rb);
     dc_remap_rec(C, md, mnt, &rc); dc_remap_rec(D, md, mnt, &rd);

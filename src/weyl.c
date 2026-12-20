@@ -696,7 +696,8 @@ int  weyl_em_get(int what){
   return what==0?EM_EVOLVE:what==1?EM_COIL:what==2?OPENBOX:
          what==3?EMCS:what==4?CHUNK_ON:what==5?J_COUPLE:
          what==6?DIRAC_EVOLVE:what==7?QSHIFT:what==8?SPEC2_ON:
-         what==9?QSIGN[0]:what==10?QSIGN[1]:-1;}
+         what==9?QSIGN[0]:what==10?QSIGN[1]:
+         what==11?COMPACT_U1:what==12?DECOH_CLOCK:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;}

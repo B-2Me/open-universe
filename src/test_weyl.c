@@ -1,4 +1,4 @@
-/* test_weyl — M1+M2 gate for the weyl kernel.
+/* test_weyl — M1-M3 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -275,7 +275,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1+M2 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M3 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==200,"NodeState == 200 bytes");
 
@@ -942,10 +942,14 @@ int main(int argc,char**argv){
    chk(se2[1]<0.6*se2[0]&&se2[1]>0.01*se2[0],
        "W9b: strong-field Ampere response softens (nonlinear)");}
   /* W9c: Dirac monopole readout.
-   * (i) pure +-PP string: divB_compact == 0 EVERYWHERE (its
-   * +-P plaquettes pair-balance on every incident cube — verified
-   * analytically), B_sin == 0 on all plaquettes so the string is
-   * FROZEN under compact dynamics, and psi crosses it bit-exact.
+   * (i) pure 2pi link-gauge invisibility: a column of A_z=+-PP links
+   * is a large gauge shift mod P — it wraps a CLOSED ring of
+   * +-P plaquettes around each link (zero endpoints), so
+   * divB_compact == 0 EVERYWHERE is mathematically guaranteed
+   * (+-P plaquettes pair-balance on every incident cube), B_sin == 0
+   * on all plaquettes freezes it under compact dynamics, and psi
+   * crosses bit-exact. This is NOT a monopole string — a true Dirac
+   * string is a column of -P plaquettes plus a 1/r^2 return flux.
    * (ii) a plaquette carrying 1.2P of raw flux (two +/-0.6P edges)
    * produces a quantized monopole-antimonopole PAIR:
    * divB_compact = -1 at (4,4,4), +1 at (3,4,4), 0 elsewhere.
@@ -959,9 +963,9 @@ int main(int argc,char**argv){
    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
      double d=fabs(weyl_divB_compact(x,y,z));
      if(d>1e-9){nbad++;if(d>dmx)dmx=d;}}
-   printf("    +-P string: nonzero divB sites=%d (max %.3f)\n",
+   printf("    2pi link-gauge: nonzero divB sites=%d (max %.3f)\n",
      nbad,dmx);
-   chk(nbad==0,"W9c-i: divB_compact == 0 on pure +-P string");
+   chk(nbad==0,"W9c-i: divB_compact == 0 on +-P link ring (closed, no endpoints)");
    int64_t em0=em_inv();
    double e0tot=0;for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
      for(int x=0;x<DN;x++)e0tot+=weyl_ae_get(x,y,z,1,0)
@@ -973,7 +977,7 @@ int main(int argc,char**argv){
                                +weyl_ae_get(x,y,z,1,1)
                                +weyl_ae_get(x,y,z,1,2);
    chk(e0tot==0&&e1tot==0,
-       "W9c-i: string drives zero E (B_sin == 0 on +-P plaquettes)");
+       "W9c-i: +-P ring drives zero E (B_sin == 0 mod P)");
    chk(em_inv()==em0,"W9c-i: resid_compact == 0");
    /* psi crossing: packet seeded THROUGH the column is bit-exact
     * vs the zero-string control (Peierls LUT sees A mod P) */
@@ -991,7 +995,7 @@ int main(int argc,char**argv){
         for(int u=0;u<8;u++)diff+=fabs((double)
           weyl_psi_get(s%DN,(s/DN)%DN,s/(DN*DN),u)
           -(double)SNP[s*8+u]);}
-    chk(diff==0,"W9c-i: psi crosses +-P string bit-exact");}
+    chk(diff==0,"W9c-i: psi crosses 2pi link-gauge bit-exact");}
    /* (ii) over-fluxed plaquette -> quantized monopole pair */
    weyl_init(DN,DN,DN,7);
    weyl_ae_set(4,5,4,0,2,(int64_t)(0.6*PP));
@@ -1069,17 +1073,25 @@ int main(int argc,char**argv){
         WM1,WM2,s);
       if(s>2.001)bad++;}
     chk(bad==0,"W10d: separable input -> S_cond <= 2.001 x4");}
-   /* anti-counterfeit ii: pre-decohered carrier B */
+   /* anti-counterfeit ii: pre-decohered carrier B. Fresh wings —
+    * reusing W10a's stale dA/dD would leave qA/qD tag-disjoint from
+    * the re-minted (B,C) and pass S<2 vacuously. 0-kick arm is the
+    * non-vacuous control: undisrupted carrier must still reach 2.8284 */
    {w10_mint(&A,&B,9100);w10_mint(&C,&D,9200);
     uint8_t qB[DC_BYTES],qC[DC_BYTES];
     dc_pack(qB,&B);dc_pack(qC,&C);
+    {DCRec zB,zC;dc_unpack(qB,&zB);dc_unpack(qC,&zC);
+     dc_cnot(&zB,&zC);dc_hadamard(&zB);
+     WBC=&zB;WCC=&zC;WM1=WM2=1;
+     double s0=S4hor(&A,&D);
+     printf("    decoh sanity (0 kicks): S_cond=%.4f\n",s0);
+     chk(s0>2.80,"W10e-sanity: 0 kicks -> S_cond = 2.8284 (non-vacuous)");}
     for(int k=0;k<40;k++)dc_kick_nbr(qB,424242+k,2,32,0,8);
     DCRec dB2,dC2;dc_unpack(qB,&dB2);dc_unpack(qC,&dC2);
     dc_cnot(&dB2,&dC2);dc_hadamard(&dB2);
-    DCRec qA,qD;dc_unpack(dA,&qA);dc_unpack(dD,&qD);
     WBC=&dB2;WCC=&dC2;int bad=0;
     for(WM1=-1;WM1<=1;WM1+=2)for(WM2=-1;WM2<=1;WM2+=2){
-      double s=S4hor(&qA,&qD);
+      double s=S4hor(&A,&D);
       printf("    decoh herald (%+d,%+d): S_cond=%.4f\n",
         WM1,WM2,s);
       if(s>2.0)bad++;}
@@ -1107,31 +1119,36 @@ int main(int argc,char**argv){
       weyl_desc_attach(0,16,16,16);
       dc_pack(weyl_desc_ptr(0),&B);
       int64_t n20=dc_norm2(weyl_desc_ptr(0));
-      for(int t=0;t<100;t++){
+      for(int t=0;t<150;t++){
         weyl_tick();
         /* fresh bath identity per tick — a fixed ni toggles the
          * same X_bath on/off (finite-bath recurrence, not
          * decoherence) */
-        evt[clock][arm]+=weyl_desc_tick(0,17+t,2,3,0,8);}
-      ctr[clock][arm]=(int)dc_norm2(weyl_desc_ptr(0));
+        evt[clock][arm]+=weyl_desc_tick(0,17+t,2,2,0,8);}
+      /* real Bell readout on the surviving (A, carrier) pair */
+      DCRec rB2;dc_unpack(weyl_desc_ptr(0),&rB2);
+      DCRec rA2;dc_unpack(dA,&rA2);
+      ctr[clock][arm]=(int)lrint(Suncond(&rA2,&rB2)*16384);
       evt[clock][arm]=(int64_t)lrint(
         16384.0*evt[clock][arm]/n20);/* evF in Q1.14 */}
    printf("    lab-clock:    evF rest=%.3f boost=%.3f "
-          "n2 rest=%d boost=%d\n",
+          "S(A,B) rest=%.3f boost=%.3f\n",
      evt[0][0]/16384.0,evt[0][1]/16384.0,
-     ctr[0][0],ctr[0][1]);
+     ctr[0][0]/16384.0,ctr[0][1]/16384.0);
    printf("    proper-clock: evF rest=%.3f boost=%.3f "
-          "n2 rest=%d boost=%d\n",
+          "S(A,B) rest=%.3f boost=%.3f\n",
      evt[1][0]/16384.0,evt[1][1]/16384.0,
-     ctr[1][0],ctr[1][1]);
-   chk(evt[0][0]>8192&&evt[0][0]<16384,
-       "W11a: lab-clock rest arm mid-decay (evF in (0.5,1))");
+     ctr[1][0]/16384.0,ctr[1][1]/16384.0);
+   chk(evt[0][0]>4915&&evt[0][0]<16384,
+       "W11a: lab-clock rest arm mid-decay (evF in (0.3,1))");
    chk(evt[0][0]==evt[0][1]&&ctr[0][0]==ctr[0][1],
        "W11a: lab-clock twins decohere identically");
    chk(evt[1][1]<evt[1][0],
        "W11b: proper-clock boost evicts less (1/gamma)");
-   chk(ctr[1][1]>ctr[1][0],
-       "W11c: boosted carrier retains more norm (S_rev proxy)");
+   chk(ctr[1][0]<32768,
+       "W11c: resting twin crossed below the classical bound (S<2)");
+   chk(ctr[1][1]>32768,
+       "W11d: boosted twin still violates Bell (S>2, 1/gamma lag)");
    D=32;}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
