@@ -1,4 +1,4 @@
-/* test_weyl — M1-M5 gate for the weyl kernel.
+/* test_weyl — M1-M6 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -43,6 +43,12 @@
  *       ln(sh0/sh_k) log-ratio slope = 2*m_W mass gap
  *   W19 non-Abelian Gauss seal: D^-.EW bounded by O(1) truncation
  *       drift on continuous + Q8 arms (pure YM, kappa=0)
+ *   W24 electroweak closure: fermion weak current j_W -> EW
+ *       backreaction — moving weak doublet excites matching-color
+ *       EW (su2=0 control bit-exact 0), extended Gauss residual
+ *       with the site weak charge included drifts LESS than the
+ *       charge-blind one, Q8 bit-exact covariance with live j_W,
+ *       and idle bit-identity (YM_OFF/SU2_OFF -> JW,EW == 0)
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -145,6 +151,8 @@ int  weyl_PiH_get(int,int,int,int);
 int  weyl_ym_gauss(int,int,int,int);
 int64_t weyl_ym_charge(int,int,int,int);
 double weyl_ym_energy(void);
+/* M6 */
+int  weyl_jw_get(int,int,int,int,int);
 #include "desc_clean.h"
 
 #define SWS (1<<20)
@@ -188,6 +196,26 @@ static double fft_peak(const double*ser,int Tn){
 static double coh_frac(void){
   double xr=weyl_coh_get(0),xi=weyl_coh_get(1),n=weyl_coh_get(2);
   return n>0?sqrt(xr*xr+xi*xi)/n:0;}
+
+/* W24b site weak isospin charge rho_W(x,k): Im(psi^dag i sigma_k
+ * psi) summed over the L doublet's two spin comps — S^2 units.
+ * (psi_L0, psi_L1) = the SU(2)_L flavor doublet; R singlets carry
+ * no weak charge. */
+static int64_t weak_rho(int x,int y,int z,int k){
+  int64_t r=0;
+  for(int t=0;t<2;t++){
+    int64_t a0r=weyl_psi_get_s(0,x,y,z,2*t),
+            a0i=weyl_psi_get_s(0,x,y,z,2*t+1),
+            a1r=weyl_psi_get_s(1,x,y,z,2*t),
+            a1i=weyl_psi_get_s(1,x,y,z,2*t+1);
+    if(k==0)r+=2*(a0r*a1r+a0i*a1i);
+    else if(k==1)r+=2*(a0r*a1i-a0i*a1r);
+    else r+=(a0r*a0r+a0i*a0i)-(a1r*a1r+a1i*a1i);}
+  return r;}
+/* S^2 isospin -> EW angle units (the j_W register is flux/SWS,
+ * the kick scales it ANGRAD/SWS -> rho*ANGRAD/SWS^2) */
+static int64_t rho2ew(int64_t r){
+  int64_t v=r*10430;v/=SWS;v/=SWS;return v;}
 
 /* |psi|^2 centroid over the whole box (torus-aware around c0) —
  * antipodal plane (disp == D/2) is ambiguous, weight it 0 */
@@ -337,7 +365,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M5 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M6 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==320,"NodeState == 320 bytes");
 
@@ -1774,6 +1802,187 @@ int main(int argc,char**argv){
        arm,arm?"Q8":"continuous",gm);
      chk(gm<64,"W19: D^-.EW drift bounded by O(1) truncation");}
    chk(weyl_wave_mints()==0,"W19: mints == 0");}
+
+  /* ============ W24: electroweak closure — j_W -> EW ========= */
+  printf("\n-- W24: fermion weak current j_W backreaction --\n");
+  /* W24a: a localized moving L0-only doublet sources the t3 weak
+   * current -> EW must grow with nonzero t3 projection.  Control
+   * arm with su2_on=0 (abelian shift, j_W never accumulated)
+   * keeps EW bit-exact 0. */
+  {int DN=32;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(DN,DN,DN,7);
+     weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+     weyl_ym_on(1);weyl_ym_couple(0.0,0.0,0.0);
+     if(arm==0)weyl_su2_on(1);
+     seed_gauss(0,10,16,16,2.5,M_PI/8,1);   /* L0-only +x mover */
+     for(int t=0;t<10;t++)weyl_tick();
+     int64_t et=0,e3=0;
+     for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+       for(int a=0;a<3;a++)for(int k=0;k<3;k++){
+         int64_t v=weyl_EW_get(x,y,z,a,k);et+=v*v;
+         if(k==2)e3+=v*v;}
+     printf("    W24a arm%d (su2=%d): |EW|^2=%lld |EW_t3|^2=%lld\n",
+       arm,arm==0,(long long)et,(long long)e3);
+     if(arm==0){
+       chk(et>0,"W24a: j_W excites EW on a moving weak doublet");
+       chk(e3>0,"W24a: EW carries the doublet's t3 Lie color");}
+     else chk(et==0,
+       "W24a: su2_on=0 control keeps EW bit-exact 0");}
+   chk(weyl_wave_mints()==0,"W24a: mints == 0");}
+  /* W24b: extended Gauss — resid' = D^-.EW - rhoH - rhoW (both
+   * matter charges scaled S^2 -> EW units).  If the link current
+   * j_W tracks the site weak charge, the charge-inclusive
+   * residual must drift LESS than the charge-blind one. */
+  {int DN=16,N3=DN*DN*DN;
+   weyl_init(DN,DN,DN,99);
+   weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+   weyl_ym_on(1);weyl_ym_couple(0.0,0.0,0.0);
+   for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     double q[4],n=0;
+     for(int k=0;k<4;k++){
+       q[k]=((int)(weyl_rand()%2001)-1000)/1000.0;n+=q[k]*q[k];}
+     n=sqrt(n);if(n<1e-9){q[0]=1;n=1;}
+     for(int a=0;a<3;a++)weyl_W_set(x,y,z,a,
+       (int)lrint(SWS*q[0]/n),(int)lrint(SWS*q[1]/n),
+       (int)lrint(SWS*q[2]/n),(int)lrint(SWS*q[3]/n));
+     for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+       weyl_EW_set(x,y,z,a,k,(int)(weyl_rand()%401)-200);
+     /* random L-doublet content — nonzero weak charge + j_W */
+     if(weyl_rand()&1)
+       weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%4),
+                      (int)(weyl_rand()%WHI)-WHI/2);
+     if(weyl_rand()&1)
+       weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%4),
+                      (int)(weyl_rand()%WHI)-WHI/2);}
+   weyl_su2_on(1);
+   int64_t*b0=malloc((size_t)N3*3*sizeof(int64_t)),
+          *i0=malloc((size_t)N3*3*sizeof(int64_t)),
+          *p0=malloc((size_t)N3*3*sizeof(int64_t));
+   for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     for(int k=0;k<3;k++){
+       b0[s*3+k]=weyl_ym_gauss(x,y,z,k);
+       i0[s*3+k]=b0[s*3+k]-rho2ew(weyl_ym_charge(x,y,z,k))
+                 -rho2ew(weak_rho(x,y,z,k));
+       p0[s*3+k]=b0[s*3+k]+rho2ew(weyl_ym_charge(x,y,z,k))
+                 +rho2ew(weak_rho(x,y,z,k));}}
+   for(int t=0;t<4;t++)weyl_tick();
+   int64_t db=0,di=0,dp=0,dw=0,dh=0;
+   for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     for(int k=0;k<3;k++){
+       int64_t g=weyl_ym_gauss(x,y,z,k);
+       int64_t rw=rho2ew(weak_rho(x,y,z,k)),
+               rh=rho2ew(weyl_ym_charge(x,y,z,k));
+       int64_t gi=g-rh-rw,gp=g+rh+rw;
+       int64_t d1=llabs(g-b0[s*3+k]),d2=llabs(gi-i0[s*3+k]),
+               d3=llabs(gp-p0[s*3+k]);
+       int64_t d4=llabs(rw)+llabs(rh),d5=llabs(rh);
+       if(d1>db)db=d1;if(d2>di)di=d2;if(d3>dp)dp=d3;
+       if(d4>dw)dw=d4;if(d5>dh)dh=d5;}}
+   printf("    W24b: max|dG| charge-blind=%lld  incl(-)=%lld"
+          "  incl(+)=%lld  |rho_t|=%lld |rhoH_t|=%lld\n",
+     (long long)db,(long long)di,(long long)dp,
+     (long long)dw,(long long)dh);
+   chk(di<db,
+     "W24b: weak-charge-inclusive Gauss residual drifts LESS");
+   free(b0);free(i0);free(p0);}
+  /* W24c: Q8 covariance with j_W live — W17's arm pattern plus a
+   * moving weak doublet so the fermion current is exercised */
+  {int DN=16,N3=DN*DN*DN;
+   int64_t*gA=malloc((size_t)N3*11*sizeof(int64_t));
+   int64_t jwsum=0;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(DN,DN,DN,4242);
+     weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+     for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+       if(weyl_rand()&1)
+         weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                        (int)(weyl_rand()%WHI)-WHI/2);
+       if(weyl_rand()&1)
+         weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                        (int)(weyl_rand()%WHI)-WHI/2);
+       for(int a=0;a<3;a++){int w[4]={0,0,0,0};
+         int wk=(int)(weyl_rand()%8);
+         if(wk<2)w[0]=wk?-SWS:SWS;
+         else w[1+(wk-2)/2]=(wk&1)?-SWS:SWS;
+         weyl_W_set(x,y,z,a,w[0],w[1],w[2],w[3]);}
+       for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+         weyl_EW_set(x,y,z,a,k,(int)(weyl_rand()%801)-400);
+       {int h[4]={0,0,0,0};int hk=(int)(weyl_rand()%8);
+        if(hk<2)h[0]=hk?-SWS:SWS;
+        else h[1+(hk-2)/2]=(hk&1)?-SWS:SWS;
+        weyl_H_set(x,y,z,h[0],h[1],h[2],h[3]);}
+       {int p4[4];for(int k=0;k<4;k++)
+          p4[k]=(int)(weyl_rand()%801)-400;
+        weyl_PiH_set(x,y,z,p4[0],p4[1],p4[2],p4[3]);}}
+     seed_gauss(0,4,8,8,2.0,M_PI/6,1);   /* moving doublet: j_W != 0 */
+     weyl_su2_on(1);weyl_higgs_on(1);
+     weyl_ym_on(1);weyl_ym_couple(0.3,0.2,0.8);
+     if(arm){
+       for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+         for(int x=0;x<DN;x++){
+           int gk=(int)(weyl_rand()%8),g[4]={0,0,0,0};
+           if(gk<2)g[0]=gk?-SWS:SWS;
+           else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+           weyl_su2_gauge_site(x,y,z,g[0],g[1],g[2],g[3]);}}
+     for(int t=0;t<8;t++)weyl_tick();
+     if(arm==0)
+       for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+         for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+           jwsum+=llabs((int64_t)weyl_jw_get(x,y,z,a,k));}
+     int bad=0;
+     for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+       int64_t cur[11];
+       int64_t l=0,r0=0,r1=0;
+       for(int u=0;u<4;u++){
+         int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                  v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;
+                  v=weyl_psi_get_s(0,x,y,z,u+4);r0+=v*v;
+                  v=weyl_psi_get_s(1,x,y,z,u+4);r1+=v*v;}
+       cur[0]=l;cur[1]=r0;cur[2]=r1;
+       for(int a=0;a<3;a++){int64_t e2=0;
+         for(int k=0;k<3;k++){int64_t v=weyl_EW_get(x,y,z,a,k);e2+=v*v;}
+         cur[3+a]=e2;}
+       for(int a=0;a<3;a++)cur[6+a]=weyl_su2_plaq(x,y,z,a,0);
+       {int64_t h2=0,p2=0;
+        for(int k=0;k<4;k++){int64_t v=weyl_H_get(x,y,z,k);h2+=v*v;
+                             v=weyl_PiH_get(x,y,z,k);p2+=v*v;}
+        cur[9]=h2;cur[10]=p2;}
+       if(arm){for(int j=0;j<11;j++)
+         if(cur[j]!=gA[s*11+j])bad++;}
+       else memcpy(gA+s*11,cur,sizeof cur);}
+     if(arm){
+       printf("    W24c: %d mismatched fields (of %d)\n",bad,N3*11);
+       chk(bad==0,
+         "W24c: Q8 covariance BIT-EXACT with j_W live");}}
+   printf("    W24c: sum|j_W|=%lld (live-current arm)\n",
+     (long long)jwsum);
+   chk(jwsum>0,"W24c: j_W was nonzero during the run");
+   chk(weyl_wave_mints()==0,"W24c: mints == 0 (Q8 arm)");
+   free(gA);}
+  /* W24d: idle bit-identity — j_W inert without YM_ON, and EW
+   * unsourced without SU2_ON */
+  {int64_t jw=0,ew=0;
+   weyl_init(16,16,16,9);
+   weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+   weyl_su2_on(1);                        /* transport, NO YM */
+   seed_gauss(0,8,8,8,2.0,M_PI/8,1);
+   for(int t=0;t<6;t++)weyl_tick();
+   for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++)
+     for(int a=0;a<3;a++)for(int k=0;k<3;k++){
+       jw+=llabs((int64_t)weyl_jw_get(x,y,z,a,k));
+       ew+=llabs((int64_t)weyl_EW_get(x,y,z,a,k));}
+   chk(jw==0&&ew==0,"W24d: ym_on=0 -> JW/EW stay bit-exact 0");
+   weyl_init(16,16,16,9);
+   weyl_setmu(0.0);weyl_ym_on(1);weyl_ym_couple(0.0,0.0,0.0);
+   seed_gauss(0,8,8,8,2.0,M_PI/8,1);      /* abelian shift only */
+   for(int t=0;t<6;t++)weyl_tick();
+   jw=0;ew=0;
+   for(int x=0;x<16;x++)for(int y=0;y<16;y++)for(int z=0;z<16;z++)
+     for(int a=0;a<3;a++)for(int k=0;k<3;k++){
+       jw+=llabs((int64_t)weyl_jw_get(x,y,z,a,k));
+       ew+=llabs((int64_t)weyl_EW_get(x,y,z,a,k));}
+   chk(jw==0&&ew==0,"W24d: su2_on=0 -> JW/EW stay bit-exact 0");}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}

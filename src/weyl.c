@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-5): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-6): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -101,6 +101,10 @@ static int32_t (*E0)[3]=NULL;           // per-substep E snapshot
 static int32_t (*EW0)[3][3]=NULL;       // per-substep EW snapshot
 static int32_t (*PH0)[4]=NULL;          // per-substep PiH snapshot
 static int64_t *HY0=NULL;               // per-substep H_YM snapshot
+static int32_t (*JW)[3][3]=NULL;        // M6 per-tick weak isospin
+                                        // link current (Q1.20, adjoint
+                                        // at source — scratch, not
+                                        // NodeState)
 
 static void die(const char*m){fprintf(stderr,"weyl init assert: %s\n",m);abort();}
 
@@ -582,9 +586,9 @@ static void wave_shift_su2(int a){
     /* W(mi,a) on forward doublet, W^dag(s,a) on backward — Q2.40
      * numerators; the p2/p1 combine below carries the ONE /S */
     int64_t wpr[2],wpi[2],wqr[2],wqi[2];
+    int32_t wcc[4]={grid[s].W[a][0],-grid[s].W[a][1],
+                    -grid[s].W[a][2],-grid[s].W[a][3]};
     {const int32_t*wm=grid[mi].W[a];
-     int32_t wcc[4]={grid[s].W[a][0],-grid[s].W[a][1],
-                     -grid[s].W[a][2],-grid[s].W[a][3]};
      su2_mv64(wm ,pr_[0],pj_[0],pr_[1],pj_[1],
               &wpr[0],&wpi[0],&wpr[1],&wpi[1]);
      su2_mv64(wcc,qr_[0],qj_[0],qr_[1],qj_[1],
@@ -605,6 +609,64 @@ static void wave_shift_su2(int a){
     grid[s].rhoDamp[0]+=fp_[0]+fp_[1]+fq_[0]+fq_[1]-2*stL;
     grid[mi].jRem[a]+=QSIGN[0]*fp_[0]+QSIGN[1]*fp_[1];
     grid[s ].jRem[a]-=QSIGN[0]*fq_[0]+QSIGN[1]*fq_[1];
+    /* ---- M6: link-resident weak isospin current j_W ----
+     * The isospin flux carried across outbound link (s,a) by this
+     * tick's transport — the non-Abelian analog of jRem's
+     * q*(fp-fq) channel-density difference.  Per shift channel the
+     * transported doublet carries isospin
+     *   iso_k(b) = Im[b^dag (i sigma_{k+1}) b]  (alpha == beta):
+     *     k=0: 2 Re(b0* b1)   k=1: 2 Im(b0* b1)
+     *     k=2: |b0|^2 - |b1|^2
+     * measured in the RECEIVING site's gauge frame (the canonical
+     * Im[(W_a.psi)^dag tau_k . transported] pairing — the hop's own
+     * deposited amplitude).  The +a flux through (s,a) is the
+     * forward channel's departure isospin iso_k(p(s)) — identical
+     * to the pull-back of the transported amplitude's isospin
+     * W^dag . iso_k(W.p(s)) . W — while the -a flux is the
+     * transported backward hop's arrival isospin iso_k(W^dag.U*.q(ni))
+     * (= wqr/wqi, already in registers, adjoint at s):
+     *   j_k(s,a) = iso_k(p(s)) - iso_k(W^dag.U*.q(ni))
+     * — source-adjoint throughout, matching the staples and EW.
+     * Every term is an int32xint32 product — under Q8 each is a
+     * signed permutation of the same products, and both the p1
+     * transport reduction and the /SWS store truncate toward 0
+     * sign-symmetrically -> the accumulator adjoint-rotates
+     * BIT-EXACTLY like EW.  (Continuous-gauge seam: bilinear
+     * components transform under Ad_{G^dag} while EW/staples use
+     * Ad_G — indistinguishable on Q8 where every adjoint action is
+     * an order-2 signed permutation; |j_W| is rep-independent.)
+     * Stored /SWS into the staple's Q1.20 register so the standard
+     * ss64(f*ANGRAD/SWS,1) Ampere line applies HALF the
+     * tick-integrated kick per substep — the EW0 half-drift
+     * convention.  Scratch only: zeroed at tick top when YM_ON,
+     * accumulated only in wave_shift_su2 while YM_ON && SU2_ON
+     * (which is the only caller), consumed by the ym_substep pair,
+     * probed via weyl_jw_get.  Pure register reuse — no extra
+     * su2_mv64 — gated on YM_ON so the wave path is bit-identical
+     * when off. */
+    if(YM_ON){
+      int64_t pl[2][2];
+      for(int f=0;f<2;f++){
+        const int32_t*lp=PSIP(f,s);
+        int64_t l0r=lp[0],l0i=lp[1],l1r=lp[2],l1i=lp[3];
+        if(a==2){pl[f][0]=l0r;pl[f][1]=l0i;}
+        else if(a==0){pl[f][0]=l0r+l1r;pl[f][1]=l0i+l1i;}
+        else{pl[f][0]=l0r+l1i;pl[f][1]=l0i-l1r;}}
+      /* forward (+a) flux: departure isospin of the p channel */
+      int64_t j0=2*(pl[0][0]*pl[1][0]+pl[0][1]*pl[1][1]);
+      int64_t j1=2*(pl[0][0]*pl[1][1]-pl[0][1]*pl[1][0]);
+      int64_t j2=pl[0][0]*pl[0][0]+pl[0][1]*pl[0][1]
+                -pl[1][0]*pl[1][0]-pl[1][1]*pl[1][1];
+      /* backward (-a) flux: arrival isospin of the transported
+       * q channel (wqr/wqi Q2.40 -> Q1.20 first) */
+      {int64_t c0r=p1(wqr[0]),c0i=p1(wqi[0]),
+               c1r=p1(wqr[1]),c1i=p1(wqi[1]);
+       j0-=2*(c0r*c1r+c0i*c1i);
+       j1-=2*(c0r*c1i-c0i*c1r);
+       j2-=(c0r*c0r+c0i*c0i)-(c1r*c1r+c1i*c1i);}
+      JW[s][a][0]+=sshift64(j0,20);
+      JW[s][a][1]+=sshift64(j1,20);
+      JW[s][a][2]+=sshift64(j2,20);}
     /* ---- R singlets: verbatim wave_shift_f blk==1 per species */
     for(int f=0;f<2;f++){
       const int64_t q=QSIGN[f];
@@ -920,6 +982,10 @@ static int64_t hym_site(int x,int y,int z){
  *   Ampere  : EW_a(x) -= sshift64(F_a,1)
  *       F_a(x) = Sum_{b!=a} Im(P_{a,+b} + P_{a,-b})  [Q1.20 -> ang]
  *              + KAPPA * Im(W_a(x) . H(x+a)^dag . H(x))
+ *              + JW[s][a]   (M6 fermion weak current, same Q1.20
+ *                register — accumulated by wave_shift_su2 this
+ *                tick; the half-kick line applies j_W/2 per
+ *                substep)
  *     — every staple begins with W_a(x) on the LEFT, so all four
  *     transform G(x)^dag . P . G(x): Im lands adjoint at x, the
  *     same rep as EW.  At uniform H = v*I the link term reduces to
@@ -972,6 +1038,13 @@ static void ym_substep(int sub){
         qmul(t1,grid[s].H,t2);
         for(int k=0;k<3;k++)
           f[k]+=KAPPA_YM*t2[k+1]/SWS;}
+      /* M6 fermion weak current: JW[s][a][k] is already in the
+       * staple's Q1.20 register, so the common scale+halve line
+       * applies half the tick-integrated kick per substep.  NOT
+       * kappa-gated (gauge-sector coupling) — applies whenever
+       * YM_ON; JW is identically 0 unless the shift ran under
+       * SU2_ON this tick. */
+      for(int k=0;k<3;k++)f[k]+=JW[s][a][k];
       for(int k=0;k<3;k++){
         int64_t e=(int64_t)EW0[s][a][k]
                  -ss64(f[k]*ANGRAD/SWS,1);
@@ -1020,6 +1093,9 @@ static void ym_substep(int sub){
 // ---------- tick ----------
 void weyl_tick(void){
   build_proc();
+  /* M6: per-tick j_W scratch — zeroed before the shifts refill it
+   * (this tick's residue stays probed until the next YM_ON tick) */
+  if(YM_ON)memset(JW,0,(size_t)NSITES*9*sizeof(int32_t));
   /* Dirac sector — measure E around the whole phase (all drops
    * book to WHEAT at once, the bravais3 convention) */
   int64_t Ea=wave_E_proc();
@@ -1146,7 +1222,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   NX=nx;NY=ny;NZ=nz;NXM=NX-1;NYM=NY-1;NZM=NZ-1;NSITES=NX*NY*NZ;
   CW=NX/CHUNK;CH=NY/CHUNK;CD=NZ/CHUNK;nChunks=CW*CH*CD;
   free(grid);free(PSI2);free(PSI2B);free(E0);
-  free(EW0);free(PH0);free(HY0);
+  free(EW0);free(PH0);free(HY0);free(JW);
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
@@ -1156,9 +1232,10 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   EW0=calloc((size_t)NSITES*9,sizeof(int32_t));
   PH0=calloc((size_t)NSITES*4,sizeof(int32_t));
   HY0=calloc((size_t)NSITES,sizeof(int64_t));
+  JW=calloc((size_t)NSITES*9,sizeof(int32_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
-  if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||
+  if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!JW||
      !chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
@@ -1203,7 +1280,8 @@ void weyl_higgs_on(int on){HIGGS_ON=on?1:0;}
  * 0).  weyl_ym_couple sets the gauge-Higgs link coupling kappa, the
  * Mexican-hat quartic lambda, and the VEV |H|=v (all doubles,
  * stored Q1.20 / Q2.40). */
-void weyl_ym_on(int on){YM_ON=on?1:0;}
+void weyl_ym_on(int on){YM_ON=on?1:0;
+  if(JW)memset(JW,0,(size_t)NSITES*9*sizeof(int32_t));}
 void weyl_ym_couple(double kappa,double lambda,double vev){
   KAPPA_YM=(int64_t)lrint(kappa*SWS);
   LAMBDA_H=(int64_t)lrint(lambda*SWS);
@@ -1378,6 +1456,14 @@ void weyl_EW_set(int x,int y,int z,int a,int k,int v){
 int weyl_EW_get(int x,int y,int z,int a,int k){
   if(a<0||a>2||k<0||k>2)return 0;
   return grid[IDX(x&NXM,y&NYM,z&NZM)].EW[a][k];}
+/* M6 probe: last completed tick's accumulated weak isospin link
+ * current JW(x,a,k) in the staple's Q1.20 register (adjoint at
+ * source x — see wave_shift_su2's M6 block).  Scratch semantics:
+ * refreshed by wave_shift_su2 each tick while YM_ON && SU2_ON,
+ * identically 0 while YM_ON==0. */
+int weyl_jw_get(int x,int y,int z,int a,int k){
+  if(a<0||a>2||k<0||k>2)return 0;
+  return JW[IDX(x&NXM,y&NYM,z&NZM)][a][k];}
 void weyl_PiH_set(int x,int y,int z,int h0,int h1,int h2,int h3){
   int s=IDX(x&NXM,y&NYM,z&NZM);
   grid[s].PiH[0]=h0;grid[s].PiH[1]=h1;
