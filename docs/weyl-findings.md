@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — frozen at `v4.0.0` (`4a240e3`).** The measured record
+**Status: LIVE — frozen at `v4.0.1` (`945ff14`).** The measured record
 of `src/weyl.c`: a float-free `200 B` `NodeState` carrying two
 `8 × int32` (Q1.20) chiral bispinors, a canonical `int64` U(1) link
 holonomy with conjugate `int32` electric field and current, and a

@@ -998,10 +998,6 @@ double weyl_rf(void){return rf();}
  *   G = species-1 |psi1|^2 (mode 0) or |coh| proper-time (mode 1)
  *   B = electric energy |E|^2
  *   A = magnetic plaquette energy |curlA|^2 */
-static inline uint8_t packlog(uint64_t v){
-  if(!v)return 0;
-  int lg=63-__builtin_clzll(v);
-  int r=lg*8;return r>255?255:r;}
 /* Adaptive log pack: byte = clamp(85*(lg-(m-3))) — a ~3-octave
  * window (factor ~8 in density) below the channel max. A dispersing
  * wave's haze sits only ~2 octaves under the peak; absolute log
@@ -1058,7 +1054,6 @@ void weyl_rg_refresh(int mode){
       if(ab>(1u<<30))ab=1u<<30;
       b2+=ab*ab;}
     RG[4*s+0]=packrel(d0,m0);
-    RG[4*s+0]=packlog(d0);
     if(mode==1){
       /* proper-time channel: |coh|=|2<L†R>|/|psi|^2 ∈ [0,1] inline
        * (coh_site's fixed >>20 underflows thin tails; WDC_ACC

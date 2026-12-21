@@ -697,7 +697,7 @@ onUnmounted(() => {
   font-size: 13px;
 }
 .cascade-field select[data-preset]   { width: 124px; }  /* "Full lattice" fits */
-.cascade-field select[data-colormode] { width: 104px; }  /* "composite" fits */
+.cascade-field select[data-view] { width: 104px; }  /* "composite" fits */
 .cascade-field select[data-scenario]  { width: 116px; } /* "wound ball" fits */
 
 /* ? help chips — small neon-green button seated beside each control */
