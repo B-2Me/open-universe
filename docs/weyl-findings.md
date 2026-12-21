@@ -18,12 +18,12 @@ Ampère branch, an exact integer Gauss law via `rhoDamp`/`jRem`
 remainder banks, and a `desc_clean` bridge carrying contractive
 descriptor records on lattice sites under a proper-time decoherence
 clock. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W15 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W19 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
-## What fits in 264 bytes
+## What fits in 320 bytes
 
-`NodeState[N]` (264 B, static-asserted): `8 × int32` bispinor
+`NodeState[N]` (320 B, static-asserted): `8 × int32` bispinor
 (L0 L1 R0 R1 × re/im, `S = 2^20` unit norm, clamp `WHI = 2^21−1`) +
 `int64 A[3]` U(1) link phases + `int32 E[3]`/`J[3]` on the same edges
 + `waveRem` sub-quantum EM bank + `mass`, `heat`,
@@ -31,18 +31,23 @@ numeric gates on the headline numbers).
 1/γ exact) + species-1 `psi1[8]` + `rhoDamp[2]` per-species
 doubled-norm ledger + `jRem[3]`/`rhoRem0`/`rhoExt` Gauss bookkeeping +
 **M4 sector**: `int32 W[3][4]` outbound `SU(2)_L` link quaternions
-(`{S,0,0,0}` = identity) + `int32 H[4]` site Higgs quaternion.
+(`{S,0,0,0}` = identity) + `int32 H[4]` site Higgs quaternion +
+**M5 sector**: `int32 EW[3][3]` pure-imaginary `su(2)` chromoelectric
+field (source-site adjoint, `PHASE_P` angle units) + `int32 PiH[4]`
+Higgs conjugate momentum (`|H|` free up to `WHI` — a genuine radial
+Higgs mode around the `V = λ(|H|²−v²)²` Mexican hat).
 Chunked vacuum-skip (8³ macro-chunks + 1-chunk halo +
-phantom-resurrection seal, ported from moore26) keeps the 264 B/site
+phantom-resurrection seal, ported from moore26) keeps the 320 B/site
 AoS fast on 32³..128³. The claim, measured: continuum-looking
 relativistic QED + chiral weak sector — cyclotron orbits, dipole
 radiation, Rutherford scattering, compact monopoles, local Bell
 swapping, 1/γ decoherence, maximal parity violation, `e_L ↔ ν_L`
-flavor transitions, and Higgs-restored gauge invariance — runs inside
+flavor transitions, Higgs-restored gauge invariance, and dynamical
+`SU(2)_L` Yang–Mills with an emergent `m_W` mass gap — runs inside
 strictly local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 16 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 20 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -62,6 +67,10 @@ strictly local integer arithmetic with **zero authored force laws**
 | W13 | Emergent maximal parity violation | uniform `τ₃` weak-B patch: `L₀` bends `dy = −2.450`, `L₁` mirrors `+2.450` (bit-exact `\|dy\|`), `R` singlet flies **dead straight `dy = 0.000`** — 100% left-handed coupling with zero authored bias |
 | W14 | Flavor transitions + hypercharge Gauss | `e_L → ν_L` via off-diagonal `W^±` links: `E₁/(E₀+E₁) = 0.482` (species-1 rises past 40% from a pure-`e_L` seed), R control stays `0.000` bit-exact; `qsign[0] == qsign[1]` keeps `gauss_err == 0` at every site through live flavor rotation |
 | W15 | Bare mass breaks `SU(2)_L`; Higgs restores it | `μ₀ = 0, μ₁ = 0.3` bare coin diverges at **4096/4096** sites under `Q8` gauge; `higgs_on` with same unequal masses + nontrivial `H(s)` restores **0-mismatch bit-exact** invariance; species-1 oscillates at its `2μ₁` Dirac clock while massless species-0 stays chiral |
+| W16 | Dynamical `SU(2)_L` Yang–Mills | `EW` pulse front `reach = 11` after 8t (causal `≤ 2/tick`); **`τ₁ × τ₂` seeds self-generate `EW_{τ₃}`** (`\|EW_{τ₃}\|² = 2223`) while a same-color control stays bit-exact `0` — non-Abelian self-charge, impossible in `U(1)`; `em_inv + H_ym` ledger invariant exact through 16t |
+| W17 | Dynamical `Q8` gauge invariance, live YM+Higgs | **0 / 45,056 mismatched fields** (ψ norms, `\|EW_a\|²`, `Re P_a`, `\|H\|²`, `\|PiH\|²`) through 8 evolved ticks at `κ = 0.3, λ = 0.2, v = 0.8` — the `EW` adjoint + `PiH` right-action covariances hold bit-exact |
+| W18 | Higgs VEV screening `1/r² → e^{−m_W r}` | `EW²` shell log-slope steepens with `κ`: `−0.739` (κ=0) → `−1.144` (0.25) → `−1.654` (1.0); the `ln(sh₀/sh_κ)` log-ratio is linear in `r` with slope **`2·m_W = 1.218`/site** — an emergent Proca mass gap, no authored mass term |
+| W19 | Non-Abelian Gauss seal (pure YM, `κ=0`) | `D⁻·EW` drift bounded by O(1) truncation: `max\|dG\| = 17` (continuous links), `= 19` (`Q8`) over 4t — the LUT-`exp` truncation class, not a conservation break |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -138,7 +147,13 @@ the surviving wing pair.
   17014624337146270622`, `heat2 = −20371644`** sealing the M4 surface
   (`wave_shift_su2`, `wave_coin_higgs`, `W_set`/`set_angle`,
   `su2_gauge_site` Q8 + continuous, `H` field) under the same
-  bit-exact native↔WASM seal.
+  bit-exact native↔WASM seal. A third leg adds **`hash3 =
+  2384395769006590448`, `heat3 = −3205394`** sealing the M5 surface
+  (`ym_on`/`ym_couple`, `EW`/`PiH` seeds, `EW`-adjoint gauge
+  transforms, live `ym_substep` ticks).
+- **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
+  (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
+  same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
 
 ## Honest seams
 
@@ -179,6 +194,32 @@ the surviving wing pair.
   any bare mass diverges (W15a's 4096/4096). `wave_coin_higgs` wraps
   the coin in `H†·(·)`/`H·(·)` so the coin sees the gauge-invariant
   `Φ`-rotated basis — the only mass path that is `SU(2)_L`-safe.
+- **`q_deflate` must break ties symmetrically.** The bulk-step
+  deflater (M5 perf fix: `PiH` kicks can push `|H|` past `S` toward
+  `WHI`, and a 1-LSB-per-iteration crawl hangs for millions of
+  steps) originally resolved `|q_i| = |q_j|` ties to the lowest
+  index — under a `Q8` component permutation that picks a *different
+  physical component*, and W17's 40-field mismatch was exactly this.
+  Decrementing all tied maxima together restores bit-exact
+  permutation covariance (verified: 0/45056 fields, `λ = 0` and
+  `λ = 0.2` alike).
+- **The bare `PiH` link force needed its `−6H(x)` counterterm.**
+  `κΣ_a(H(x+a)·W_a† + H(x−a)·W_{x−a,a})` alone is not a covariant
+  Laplacian — uniform `H = v, W = I` saw a nonzero `+6κv` kick and
+  `|H|` ran away (E_ym → 3×10¹⁷). The hopping-parameter form adds
+  `−2H` per axis (with the matching `+κ|H|²` completion in
+  `hym_site`): positive-definite, zero at coherent transport.
+- **Fermion `j_W` backreaction is deferred.** Unlike Abelian `U(1)`,
+  non-Abelian transport rotates flavor mid-hop, so a site-exact
+  integer remainder bank does not factor across links — `EW` does
+  not yet feel the doublet current.
+- **W19 measures `D⁻·EW`, not the full coupled constraint.** The
+  Higgs Noether charge `ρ_k = Re(PiH†·H·e_k)` does not close
+  `D⁻·EW = ρ` on this leapfrog (`resid/sgg ≈ 0.97`) — the
+  link-coupled scalar's conserved lattice generator needs the
+  transported-current form. `weyl_ym_charge` stays exported as the
+  diagnostic; W19 certifies the pure-YM operator's bounded drift.
+  Same documented-seam status as `j_W`.
 
 ## Milestones
 
@@ -200,3 +241,9 @@ the surviving wing pair.
   dynamical gauge, maximal parity violation, `e_L ↔ ν_L` flavor
   rotation + exact hypercharge Gauss, bare-mass obstruction and
   Higgs restoration — `3c05714`.
+- **M5** — dynamical Yang–Mills + Higgs screening: `EW[3][3]`
+  adjoint chromoelectric field + `PiH[4]` Higgs momentum on a
+  Kogut–Susskind leapfrog (`W' = exp(EW)·W`, `EW −= Σ Im(staples)`,
+  `PiH −= κ·D_aH + V'`), W16–W19: `c = 1` YM propagation, non-Abelian
+  self-charge, `Q8` bit-exact *live* gauge invariance, emergent
+  `m_W` mass gap — (this commit).

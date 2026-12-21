@@ -2,14 +2,17 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W15 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W19 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
 //            W11 Bell-bound crossing, W12b Q8 bit-exact gauge,
 //            W12c commutator curvature, W13 mirror/straight arms,
 //            W14 flavor fraction + hypercharge Gauss, W15 mass
-//            obstruction + Higgs restoration + 2*mu clock)
+//            obstruction + Higgs restoration + 2*mu clock,
+//            W16 YM propagation + self-charge + ledger, W17
+//            dynamical Q8 bit-exact through live YM+Higgs,
+//            W18 VEV screening mass gap, W19 bounded Gauss drift)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -56,12 +59,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W15) ----------
+// ---------- Gate 1: native cert suite (W0-W19) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M4 certs/.test(out)) return 'wrong banner (expected M1-M4)';
+    if (!/weyl M1-M5 certs/.test(out)) return 'wrong banner (expected M1-M5)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -131,17 +134,43 @@ if (!SKIP_NATIVE) {
     const w15c = out.match(/W15b-ii: species-1 clock w=([\d.]+)/);
     if (!w15c || Math.abs(+w15c[1] - 0.6) > 0.05)
       return `W15b clock ${w15c ? w15c[1] : 'missing'} != 2*mu1`;
+    // W16: causal YM front + non-Abelian self-charge + exact ledger
+    const w16a = out.match(/W16a: EW front reach=(\d+) after (\d+)t/);
+    if (!w16a || +w16a[1] <= 0 || +w16a[1] > 2 * +w16a[2])
+      return `W16a front reach ${w16a ? w16a[1] : 'missing'} acausal`;
+    const w16b = out.match(/W16b: cross-color \|EW_t3\|\^2=(\d+) +same-color \|EW_t2,t3\|\^2=(\d+)/);
+    if (!w16b || +w16b[1] === 0) return 'W16b self-charge gone';
+    if (w16b[2] !== '0') return `W16b abelian control leaked: ${w16b[2]}`;
+    const w16c = out.match(/W16c: H_ym (\d+) -> (\d+) +invariant (\w+)/);
+    if (!w16c || w16c[1] !== w16c[2] || w16c[3] !== 'EXACT')
+      return 'W16c ledger invariant broken';
+    // W17: dynamical Q8 gauge invariance bit-exact through live YM
+    const w17 = out.match(/W17: (\d+) mismatched fields \(of (\d+)\)/);
+    if (!w17) return 'no W17 mismatch line';
+    if (w17[1] !== '0') return `W17 ${w17[1]} mismatched fields`;
+    // W18: VEV screening — monotonic tail steepening + real mass gap
+    const slp = [...out.matchAll(/arm(\d) k=([\d.]+): shell log-slope=([-\d.]+)/g)];
+    if (slp.length < 3) return 'no W18 slope lines';
+    if (!(+slp[1][3] < +slp[0][3] && +slp[2][3] < +slp[1][3]))
+      return `W18 monotonicity broken: ${slp.map(m => m[3]).join(',')}`;
+    const mw = out.match(/2\*m_W = ([\d.]+) \/site/);
+    if (!mw || +mw[1] <= 0.5) return `W18 mass gap gone: ${mw ? mw[1] : 'missing'}`;
+    // W19: bounded D^-.EW drift on both arms
+    const g0 = out.match(/W19 arm0 \(continuous\): max\|dG\|=(\d+)/);
+    const g1 = out.match(/W19 arm1 \(Q8\): max\|dG\|=(\d+)/);
+    if (!g0 || !g1 || +g0[1] > 64 || +g1[1] > 64)
+      return `W19 drift too large: ${g0 ? g0[1] : '?'}/${g1 ? g1[1] : '?'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W15 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W19 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W15 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W19 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W15 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W19 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

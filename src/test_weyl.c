@@ -1,4 +1,4 @@
-/* test_weyl — M1-M4 gate for the weyl kernel.
+/* test_weyl — M1-M5 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -34,6 +34,15 @@
  *       control bit-exact zero, hypercharge U(1)_Y Gauss seal
  *   W15 bare mass breaks SU(2)_L; site-Higgs Phi-dag coin Phi
  *       restores bit-exact invariance + unequal doublet masses
+ *   W16 dynamical SU(2)_L Yang-Mills: EW front at c, tau1 x tau2
+ *       seeds self-generate EW_t3 (non-Abelian self-charge), exact
+ *       em_inv + H_ym ledger invariant
+ *   W17 dynamical Q8 gauge invariance BIT-EXACT through live
+ *       YM+Higgs ticks (psi/EW/plaq/H/PiH, 45k fields)
+ *   W18 Higgs VEV screening: EW tail steepens with kappa;
+ *       ln(sh0/sh_k) log-ratio slope = 2*m_W mass gap
+ *   W19 non-Abelian Gauss seal: D^-.EW bounded by O(1) truncation
+ *       drift on continuous + Q8 arms (pure YM, kappa=0)
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -126,6 +135,16 @@ void weyl_H_set(int,int,int,int,int,int,int);
 int  weyl_H_get(int,int,int,int);
 int  weyl_su2_plaq(int,int,int,int,int);
 void weyl_su2_gauge_site(int,int,int,int,int,int,int);
+/* M5 */
+void weyl_ym_on(int);
+void weyl_ym_couple(double,double,double);
+void weyl_EW_set(int,int,int,int,int,int);
+int  weyl_EW_get(int,int,int,int,int);
+void weyl_PiH_set(int,int,int,int,int,int,int);
+int  weyl_PiH_get(int,int,int,int);
+int  weyl_ym_gauss(int,int,int,int);
+int64_t weyl_ym_charge(int,int,int,int);
+double weyl_ym_energy(void);
 #include "desc_clean.h"
 
 #define SWS (1<<20)
@@ -318,9 +337,9 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M4 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M5 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
-  chk(weyl_node_size()==264,"NodeState == 264 bytes");
+  chk(weyl_node_size()==320,"NodeState == 320 bytes");
 
   /* ================= W0: plumbing & chunk-skip ================= */
   printf("\n-- W0: plumbing, chunk-skip parity, dual seal --\n");
@@ -1539,6 +1558,222 @@ int main(int argc,char**argv){
         for(int u=4;u<8;u++){
           int64_t v=weyl_psi_get_s(0,x,y,z,u);rsum+=v*v;}
     chk(rsum==0,"W15b: massless species-0 stays chiral (R==0)");}}
+
+  /* ================= W16: dynamical Yang-Mills ================ */
+  printf("\n-- W16: dynamical SU(2)_L Yang-Mills: c=1, self-charge --\n");
+  /* W16a: EW blob propagates — front reach after 8t */
+  {int DN=32;
+   weyl_init(DN,DN,DN,7);
+   weyl_ym_on(1);weyl_ym_couple(0.0,0.0,0.0);
+   for(int x=15;x<=16;x++)for(int y=15;y<=16;y++)for(int z=15;z<=16;z++)
+     weyl_EW_set(x,y,z,0,0,2000);
+   for(int t=0;t<8;t++)weyl_tick();
+   int reach=0;
+   for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+     int64_t e2=0;
+     for(int a=0;a<3;a++)for(int k=0;k<3;k++){
+       int64_t v=weyl_EW_get(x,y,z,a,k);e2+=v*v;}
+     if(e2>1){int r=abs(x-16);if(abs(y-16)>r)r=abs(y-16);
+       if(abs(z-16)>r)r=abs(z-16);if(r>reach)reach=r;}}
+   printf("    W16a: EW front reach=%d after 8t (blob r=1)\n",reach);
+   chk(reach>=8&&reach<=17,
+       "W16a: Yang-Mills pulse propagates (front ~ c per tick)");
+   chk(reach<=1+2*8+1,"W16a: causal L_inf bound (<= 2 sites/tick)");}
+  /* W16b: cross-color seeds generate the THIRD Lie component —
+   * non-Abelian self-charge [W,W]!=0; same-color control stays in
+   * the abelian subgroup bit-exactly. */
+  {int DN=32;int64_t c3t=0,c23c=0;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(DN,DN,DN,7);
+     weyl_ym_on(1);weyl_ym_couple(0.0,0.0,0.0);
+     weyl_EW_set(13,16,16,0,0,3000);
+     weyl_EW_set(19,16,16,1,arm?1:0,3000);
+     for(int t=0;t<8;t++)weyl_tick();
+     int64_t c3=0;
+     for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++)
+       for(int a=0;a<3;a++)for(int k=0;k<3;k++){
+         if(arm&&k!=2)continue;
+         if(!arm&&k==0)continue;
+         int64_t v=weyl_EW_get(x,y,z,a,k);c3+=v*v;}
+     if(arm)c3t=c3;else c23c=c3;}
+   printf("    W16b: cross-color |EW_t3|^2=%lld  same-color |EW_t2,t3|^2=%lld\n",
+     (long long)c3t,(long long)c23c);
+   chk(c3t>0,"W16b: t1 x t2 seeds self-generate EW_t3 (non-Abelian)");
+   chk(c23c==0,
+       "W16b: same-color control stays abelian BIT-EXACT (t2,t3 == 0)");
+   chk(weyl_wave_mints()==0,"W16b: mints == 0");}
+  /* W16c: exact combined invariant em_inv + H_ym through live ticks */
+  {int DN=16;
+   weyl_init(DN,DN,DN,42);
+   weyl_ym_on(1);weyl_ym_couple(0.5,0.25,0.8);
+   for(int a=0;a<3;a++)weyl_EW_set(8,8,8,a,a,2000);
+   int64_t inv0=em_inv()+(int64_t)weyl_ym_energy();
+   for(int t=0;t<12;t++)weyl_tick();
+   int64_t inv1=em_inv()+(int64_t)weyl_ym_energy();
+   printf("    W16c: H_ym %.0f -> %.0f  invariant %s\n",
+     weyl_ym_energy(),weyl_ym_energy(),inv0==inv1?"EXACT":"DRIFTED");
+   chk(inv0==inv1,"W16c: em_inv + H_ym ledger invariant EXACT");
+   chk(weyl_wave_mints()==0,"W16c: mints == 0");}
+
+  /* ============ W17: dynamical Q8 gauge invariance ============ */
+  printf("\n-- W17: dynamical Q8 gauge invariance (EW+PiH+H live) --\n");
+  {int DN=16,N3=DN*DN*DN;
+   int64_t*gA=malloc((size_t)N3*11*sizeof(int64_t));
+   for(int arm=0;arm<2;arm++){
+     weyl_init(DN,DN,DN,4242);
+     weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+     for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+       if(weyl_rand()&1)
+         weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                        (int)(weyl_rand()%WHI)-WHI/2);
+       if(weyl_rand()&1)
+         weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                        (int)(weyl_rand()%WHI)-WHI/2);
+       /* random Q8 links + random EW/PiH + Q8 Higgs */
+       for(int a=0;a<3;a++){int w[4]={0,0,0,0};
+         int wk=(int)(weyl_rand()%8);
+         if(wk<2)w[0]=wk?-SWS:SWS;
+         else w[1+(wk-2)/2]=(wk&1)?-SWS:SWS;
+         weyl_W_set(x,y,z,a,w[0],w[1],w[2],w[3]);}
+       for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+         weyl_EW_set(x,y,z,a,k,(int)(weyl_rand()%801)-400);
+       {int h[4]={0,0,0,0};int hk=(int)(weyl_rand()%8);
+        if(hk<2)h[0]=hk?-SWS:SWS;
+        else h[1+(hk-2)/2]=(hk&1)?-SWS:SWS;
+        weyl_H_set(x,y,z,h[0],h[1],h[2],h[3]);}
+       {int p4[4];for(int k=0;k<4;k++)
+          p4[k]=(int)(weyl_rand()%801)-400;
+        weyl_PiH_set(x,y,z,p4[0],p4[1],p4[2],p4[3]);}}
+     /* flags BEFORE the transform — su2_gauge_site gates the PiH
+      * transform on HIGGS_ON and the EW transform on YM_ON */
+     weyl_su2_on(1);weyl_higgs_on(1);
+     weyl_ym_on(1);weyl_ym_couple(0.3,0.2,0.8);
+     if(arm){
+       for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+         for(int x=0;x<DN;x++){
+           int gk=(int)(weyl_rand()%8),g[4]={0,0,0,0};
+           if(gk<2)g[0]=gk?-SWS:SWS;
+           else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+           weyl_su2_gauge_site(x,y,z,g[0],g[1],g[2],g[3]);}}
+     for(int t=0;t<8;t++)weyl_tick();
+     /* 11 gauge-invariant fields/site: |psi|^2 x3 groups,
+      * |EW_a|^2 x3, Re P_a x3, |H|^2, |PiH|^2 */
+     int bad=0;
+     for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+       int64_t cur[11];
+       int64_t l=0,r0=0,r1=0;
+       for(int u=0;u<4;u++){
+         int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                  v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;
+                  v=weyl_psi_get_s(0,x,y,z,u+4);r0+=v*v;
+                  v=weyl_psi_get_s(1,x,y,z,u+4);r1+=v*v;}
+       cur[0]=l;cur[1]=r0;cur[2]=r1;
+       for(int a=0;a<3;a++){int64_t e2=0;
+         for(int k=0;k<3;k++){int64_t v=weyl_EW_get(x,y,z,a,k);e2+=v*v;}
+         cur[3+a]=e2;}
+       for(int a=0;a<3;a++)cur[6+a]=weyl_su2_plaq(x,y,z,a,0);
+       {int64_t h2=0,p2=0;
+        for(int k=0;k<4;k++){int64_t v=weyl_H_get(x,y,z,k);h2+=v*v;
+                             v=weyl_PiH_get(x,y,z,k);p2+=v*v;}
+        cur[9]=h2;cur[10]=p2;}
+       if(arm){for(int j=0;j<11;j++)
+         if(cur[j]!=gA[s*11+j])bad++;}
+       else memcpy(gA+s*11,cur,sizeof cur);}
+     if(arm){
+       printf("    W17: %d mismatched fields (of %d)\n",bad,N3*11);
+       chk(bad==0,
+         "W17: Q8 gauge invariance BIT-EXACT through live YM+Higgs ticks");}}
+   chk(weyl_wave_mints()==0,"W17: mints == 0 (Q8 arm)");
+   free(gA);}
+
+  /* ============ W18: Higgs VEV screening of the weak force ===== */
+  printf("\n-- W18: VEV screening 1/r^2 -> exp(-m_W r) --\n");
+  {int DN=32;double slope[3],shA[3][16];
+   for(int arm=0;arm<3;arm++){
+     double kap=arm==0?0.0:(arm==1?0.25:1.0);
+     weyl_init(DN,DN,DN,7);
+     weyl_ym_on(1);weyl_ym_couple(kap,0.0,1.0);
+     for(int s=0;s<DN*DN*DN;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+       weyl_H_set(x,y,z,SWS,0,0,0);}
+     for(int x=15;x<=16;x++)for(int y=15;y<=16;y++)
+       for(int z=15;z<=16;z++)
+         weyl_EW_set(x,y,z,0,0,1500);
+     for(int t=0;t<7;t++)weyl_tick();
+     for(int r=0;r<16;r++)shA[arm][r]=0;
+     for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)for(int x=0;x<DN;x++){
+       double e2=0;
+       for(int a=0;a<3;a++)for(int k=0;k<3;k++){
+         double v=weyl_EW_get(x,y,z,a,k);e2+=v*v;}
+       int dx=abs(x-15),dy=abs(y-15),dz=abs(z-15);
+       int r=dx;if(dy>r)r=dy;if(dz>r)r=dz;
+       if(r<16)shA[arm][r]+=e2;}
+     /* log-slope of the EW^2 shell profile over r in [4,8] */
+     double sx=0,sy2=0,sxy=0,sxx=0,nn=0;
+     for(int r=4;r<=8;r++)if(shA[arm][r]>0){
+       double ly=log(shA[arm][r]);sx+=r;sy2+=ly;sxy+=r*ly;
+       sxx+=(double)r*r;nn++;}
+     slope[arm]=(nn*sxy-sx*sy2)/(nn*sxx-sx*sx);
+     printf("    arm%d k=%.2f: shell log-slope=%.3f\n",arm,kap,slope[arm]);}
+   chk(slope[1]<slope[0],
+       "W18a: kappa>0 steepens the EW tail (screening on)");
+   chk(slope[2]<slope[1],
+       "W18b: larger kappa screens harder (m_W ~ sqrt(k)*v)");
+   /* mass gap read directly: for E^2 ~ e^{-2 m_W r} the log-ratio
+    * ln(sh0[r]/sh_k[r]) grows linearly with slope 2*m_W.  Fit over
+    * r in [6,9] (the screened regime — near-shell is nonlinear). */
+   {double sx=0,sy2=0,sxy=0,sxx=0,nn=0;
+    for(int r=6;r<=9;r++)if(shA[0][r]>0&&shA[2][r]>0){
+      double ly=log(shA[0][r]/shA[2][r]);
+      sx+=r;sy2+=ly;sxy+=r*ly;sxx+=(double)r*r;nn++;}
+    double m2slope=(nn*sxy-sx*sy2)/(nn*sxx-sx*sx);
+    printf("    2*m_W = %.3f /site (log-ratio slope)\n",m2slope);
+    chk(m2slope>0.5,
+        "W18c: strong arm's log-ratio slope = real mass gap");}
+   chk(weyl_wave_mints()==0,"W18d: mints == 0");}
+
+  /* ============ W19: pure-YM covariant Gauss seal ============= */
+  printf("\n-- W19: non-Abelian Gauss seal (pure YM, kappa=0) --\n");
+  {int DN=16,N3=DN*DN*DN;
+   static int64_t G0[16*16*16*3];
+   for(int arm=0;arm<2;arm++){
+     /* arm0: continuous random unit-quaternion links
+      * arm1: Q8 links — same truncation-bounded drift class */
+     weyl_init(DN,DN,DN,arm?5150:99);
+     weyl_ym_on(1);weyl_ym_couple(0.0,0.0,0.0);
+     if(arm==0){
+       for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+         double q[4],n=0;
+         for(int k=0;k<4;k++){
+           q[k]=((int)(weyl_rand()%2001)-1000)/1000.0;n+=q[k]*q[k];}
+         n=sqrt(n);if(n<1e-9){q[0]=1;n=1;}
+         for(int a=0;a<3;a++)weyl_W_set(x,y,z,a,
+           (int)lrint(SWS*q[0]/n),(int)lrint(SWS*q[1]/n),
+           (int)lrint(SWS*q[2]/n),(int)lrint(SWS*q[3]/n));
+         for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+           weyl_EW_set(x,y,z,a,k,(int)(weyl_rand()%801)-400);}}
+     else{
+       for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+         for(int a=0;a<3;a++){int g[4]={0,0,0,0};
+           int gk=(int)(weyl_rand()%8);
+           if(gk<2)g[0]=gk?-SWS:SWS;
+           else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+           weyl_W_set(x,y,z,a,g[0],g[1],g[2],g[3]);}
+         for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+           weyl_EW_set(x,y,z,a,k,(int)(weyl_rand()%801)-400);}}
+     for(int x=0;x<DN;x++)for(int y=0;y<DN;y++)for(int z=0;z<DN;z++)
+       for(int k=0;k<3;k++)
+         G0[(x+y*DN+z*DN*DN)*3+k]=weyl_ym_gauss(x,y,z,k);
+     for(int t=0;t<4;t++)weyl_tick();
+     int gm=0;
+     for(int x=0;x<DN;x++)for(int y=0;y<DN;y++)for(int z=0;z<DN;z++)
+       for(int k=0;k<3;k++){
+         int g=weyl_ym_gauss(x,y,z,k);
+         int dd=(int)llabs(g-G0[(x+y*DN+z*DN*DN)*3+k]);
+         if(dd>gm)gm=dd;}
+     printf("    W19 arm%d (%s): max|dG|=%d over 4t\n",
+       arm,arm?"Q8":"continuous",gm);
+     chk(gm<64,"W19: D^-.EW drift bounded by O(1) truncation");}
+   chk(weyl_wave_mints()==0,"W19: mints == 0");}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}

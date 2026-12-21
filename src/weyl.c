@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-4): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-5): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -43,7 +43,7 @@
 //   No authored EM force laws: no q(E + v x B) pushes anywhere.
 //   Chunked vacuum-skip (8x8x8 macro-chunks + 1-chunk halo +
 //   phantom-resurrection seal, ported from moore26) keeps the
-//   264 B/site AoS fast on 32^3..128^3.  localTime accumulates the
+//   320 B/site AoS fast on 32^3..128^3.  localTime accumulates the
 //   |<t>| proper-time density in uint64_t (1/gamma, exact discrete).
 //
 //   Compiled: gcc -O2 weyl.c test_weyl.c -lm
@@ -84,13 +84,23 @@ typedef struct {
                         //       {S,0,0,0} = vacuum, NOT zero)
   int32_t  H[4];        // 16 B: site Higgs quaternion (Q1.20,
                         //       deflate-guarded; identity {S,0,0,0})
+  int32_t  EW[3][3];    // 36 B: su(2) chromoelectric field on the
+                        //       outbound links — pure-imaginary Lie
+                        //       components in PHASE_P angle units
+                        //       (adjoint rep at the SOURCE site)
+  int32_t  PiH[4];      // 16 B: Higgs conjugate momentum quaternion
+                        //       (site field, transforms like H)
+  int32_t  pad3;        //  4 B: pad to 320 B (8-byte alignment)
 } NodeState;
-_Static_assert(sizeof(NodeState) == 264, "NodeState must stay 264 bytes");
+_Static_assert(sizeof(NodeState) == 320, "NodeState must stay 320 bytes");
 static NodeState*grid=NULL;
 static uint8_t *RG=NULL;             /* RGBA8 volume pack (rg_refresh) */
 static int32_t*PSI2=NULL;               // shift scratch sp-0 (8/site)
 static int32_t*PSI2B=NULL;              // shift scratch sp-1
 static int32_t (*E0)[3]=NULL;           // per-substep E snapshot
+static int32_t (*EW0)[3][3]=NULL;       // per-substep EW snapshot
+static int32_t (*PH0)[4]=NULL;          // per-substep PiH snapshot
+static int64_t *HY0=NULL;               // per-substep H_YM snapshot
 
 static void die(const char*m){fprintf(stderr,"weyl init assert: %s\n",m);abort();}
 
@@ -128,6 +138,17 @@ static int QSIGN[2]={1,1};
 /* M4 dials: chiral SU(2)_L transport on the (psi_L, psi1_L) flavor
  * doublet + site-resident Higgs bidoublet mass coin */
 static int SU2_ON=0,HIGGS_ON=0;
+/* M5 dials: dynamical Yang-Mills + Higgs sector.  YM_ON gates the
+ * ym_substep pair (2/tick, c_YM = 1.0); KAPPA_YM is the W<->H link
+ * coupling (Q1.20), LAMBDA_H the Mexican-hat quartic, HVEV_SQ the
+ * VEV squared in Q2.40 (v in Q1.20 units).  EW/PiH registers:
+ * EW components are PHASE_P angle units like A/E; PiH shares H's
+ * Q1.20 register. */
+static int YM_ON=0;
+static int64_t KAPPA_YM=0,LAMBDA_H=0,HVEV_SQ=0;
+#define ANGRAD 10430  /* PHASE_P/(2*pi) = 10430.378 -> int conv:
+                       * Q1.20 sin/Im -> PHASE_P angle units, same
+                       * convention as BSIN_LUT (sin ~ angle small) */
 /* M3 compact Wilson U(1): sin-B restoring force and 1-cos(B)
  * plaquette energy on the wrapped flux ring. B_sin is EXACTLY odd
  * and H_mag exactly even (H_mag ~ 2*B^2 in the weak-field Maxwell
@@ -221,6 +242,9 @@ static int node_live(const NodeState*n){
   for(int a=0;a<3;a++)
     if(n->W[a][0]!=SWS||n->W[a][1]||n->W[a][2]||n->W[a][3])return 1;
   if(n->H[0]!=SWS||n->H[1]||n->H[2]||n->H[3])return 1;
+  for(int a=0;a<3;a++)
+    if(n->EW[a][0]||n->EW[a][1]||n->EW[a][2])return 1;
+  if(n->PiH[0]||n->PiH[1]||n->PiH[2]||n->PiH[3])return 1;
   return 0;}
 
 /* phantom-resurrection seal: zero dynamics in dead chunks before
@@ -254,6 +278,7 @@ static void rescan_live(void){
       for(int a=0;a<3;a++){n->W[a][0]=SWS;n->W[a][1]=n->W[a][2]=
         n->W[a][3]=0;}
       n->H[0]=SWS;n->H[1]=n->H[2]=n->H[3]=0;
+      memset(n->EW,0,sizeof n->EW);memset(n->PiH,0,sizeof n->PiH);
       n->waveRem=0;n->mass=0;n->heat=0;n->localTime=0;}}}
 
 static void mark_chunk(int x,int y,int z){
@@ -394,10 +419,25 @@ static void wave_shift_f(int a,int sp){
  * truncation error — the non-Abelian twin of W1's quarter-turn
  * bit-exact gauge invariance. */
 static void q_deflate(int32_t q[4]){
-  while((int64_t)q[0]*q[0]+(int64_t)q[1]*q[1]+(int64_t)q[2]*q[2]
-       +(int64_t)q[3]*q[3]>(int64_t)SWS*SWS){
-    int k=0;for(int j=1;j<4;j++)if(labs(q[j])>labs(q[k]))k=j;
-    q[k]-=(q[k]>0?1:-1);}}
+  /* bulk-step the largest-magnitude component(s) toward zero — same
+   * bound and direction as the original 1-LSB loop, but O(1)
+   * iterations even when |q| overshoots by ~WHI (M5 free-amplitude
+   * Higgs feeds non-unit inputs).  Tied maxima all decrement
+   * together — REQUIRED for Q8 covariance: a component permutation
+   * (gauge transform) would otherwise resolve the tie-break to a
+   * different physical component and break bit-exact invariance. */
+  for(;;){
+    int64_t s2=(int64_t)q[0]*q[0]+(int64_t)q[1]*q[1]
+              +(int64_t)q[2]*q[2]+(int64_t)q[3]*q[3];
+    if(s2<=(int64_t)SWS*SWS)return;
+    int64_t qa=0;
+    for(int j=0;j<4;j++){int64_t a=labs(q[j]);if(a>qa)qa=a;}
+    int m=0;for(int j=0;j<4;j++)if(labs(q[j])==qa)m++;
+    int64_t step=(s2-(int64_t)SWS*SWS)/(2*qa*m);
+    if(step<1)step=1;
+    if(step>qa)step=qa;
+    for(int j=0;j<4;j++)if(labs(q[j])==qa)
+      q[j]-=(q[j]>0?(int32_t)step:-(int32_t)step);}}
 /* Hamilton product o = a*b with single trunc-to-0 /S, deflate-
  * guarded.  Exact on Q8 x anything (every component is a signed
  * permutation of a single term). */
@@ -435,6 +475,56 @@ static inline void su2_mv64(const int32_t w[4],
   *o0i=ar*v0i+ai*v0r+br*v1i+bi*v1r;
   *o1r=-br*v0r-bi*v0i+ar*v1r+ai*v1i;
   *o1i=-br*v0i+bi*v0r+ar*v1i-ai*v1r;}
+
+static uint32_t isqrt64(uint64_t v);   /* defined with the M2 bank */
+/* ---------- M5 helpers: plaquettes, staples, Lie exponential ---- */
+/* Forward plaquette holonomy in plane (d1,d2) cornered at s:
+ *   P = W_{s,d1} . W_{s+d1,d2} . W_{s+d2,d1}^dag . W_{s,d2}^dag
+ * (Hamilton order — the M4 anti-homomorphic convention; the matrix
+ * is the standard counterclockwise loop and Re P = P[0] is
+ * bit-exact gauge invariant). */
+static void su2_plaq12(int x,int y,int z,int d1,int d2,int32_t P[4]){
+  int Xb=x,Yb=y,Zb=z,Xc=x,Yc=y,Zc=z;
+  if(d1==0)Xb=(x+1)&NXM;else if(d1==1)Yb=(y+1)&NYM;else Zb=(z+1)&NZM;
+  if(d2==0)Xc=(x+1)&NXM;else if(d2==1)Yc=(y+1)&NYM;else Zc=(z+1)&NZM;
+  const int32_t*w;int32_t q1[4],q2[4],t1[4],t2[4];
+  w=grid[IDX(Xc,Yc,Zc)].W[d1];q1[0]=w[0];q1[1]=-w[1];q1[2]=-w[2];q1[3]=-w[3];
+  w=grid[IDX(x,y,z)].W[d2];   q2[0]=w[0];q2[1]=-w[1];q2[2]=-w[2];q2[3]=-w[3];
+  qmul(grid[IDX(x,y,z)].W[d1],grid[IDX(Xb,Yb,Zb)].W[d2],t1);
+  qmul(t1,q1,t2);qmul(t2,q2,P);}
+/* Backward staple on link (x,a) across transverse dir b — the
+ * plaquette on the -b side, traversed starting with W_a(x) so it
+ * transforms identically to the forward plaquette at site x:
+ *   P_{a,-b} = W_a(x) . W_b(x+a-b)^dag . W_a(x-b)^dag . W_b(x-b) */
+static void su2_staple_bk(int x,int y,int z,int a,int b,int32_t P[4]){
+  int xa=x,ya=y,za=z;
+  if(a==0)xa=(x+1)&NXM;else if(a==1)ya=(y+1)&NYM;else za=(z+1)&NZM;
+  int xb=x,yb=y,zb=z;
+  if(b==0)xb=(x+NX-1)&NXM;else if(b==1)yb=(y+NY-1)&NYM;
+  else zb=(z+NZ-1)&NZM;
+  int xab=xa,yab=ya,zab=za;
+  if(b==0)xab=(xab+NX-1)&NXM;else if(b==1)yab=(yab+NY-1)&NYM;
+  else zab=(zab+NZ-1)&NZM;
+  const int32_t*w;int32_t wb[4],wa[4],t1[4],t2[4];
+  w=grid[IDX(xab,yab,zab)].W[b];wb[0]=w[0];wb[1]=-w[1];wb[2]=-w[2];wb[3]=-w[3];
+  w=grid[IDX(xb,yb,zb)].W[a];  wa[0]=w[0];wa[1]=-w[1];wa[2]=-w[2];wa[3]=-w[3];
+  qmul(grid[IDX(x,y,z)].W[a],wb,t1);
+  qmul(t1,wa,t2);
+  qmul(t2,grid[IDX(xb,yb,zb)].W[b],P);}
+/* qexp of a pure-imaginary Lie element e = (e1,e2,e3) in PHASE_P
+ * angle units -> unit quaternion (LUT).  Exact quarter-turns on
+ * multiples of P/4 like weyl_W_set_angle. */
+static void qexp_pi(const int32_t e[3],int32_t q[4]){
+  int64_t r2=0;
+  for(int k=0;k<3;k++)r2+=(int64_t)e[k]*e[k];
+  if(!r2){q[0]=SWS;q[1]=q[2]=q[3]=0;return;}
+  int64_t r=(int64_t)isqrt64((uint64_t)r2);
+  int idx=(int)(r&(PHASE_P-1));
+  int32_t sn=LUT_S[idx];
+  q[0]=LUT_C[idx];
+  for(int k=0;k<3;k++)
+    q[k+1]=(int32_t)(((int64_t)sn*e[k])/r);
+  q_deflate(q);}
 
 /* Chiral doublet shift along axis a (SU2_ON path):
  *   L doublet (psi[0..3], psi1[0..3]): projected flavor combos
@@ -778,6 +868,155 @@ static int64_t H_em(void){
            h+=2*e*e+2*b*b-b*ce;}}}
   return h;}
 
+// ---------- M5: dynamical SU(2)_L Yang-Mills + Higgs ----------
+/* Per-site owned YM+Higgs energy terms (mirror of the per-site
+ * compact-u1 ownership: 3 outbound links' kinetic + 3 outbound
+ * plaquettes + Higgs site terms + outbound link coupling):
+ *   hym(s) = Sum_a,k 2*EW^2                          [angle^2]
+ *          + Sum_a 4*ANGRAD^2*(SWS - Re P_a)/SWS     [angle^2]
+ *          + Sum_k 2*PiH^2 + LAMBDA*(|H|^2/S - v^2)^2/S^2
+ *          - KAPPA*Sum_a Re(H(x+a)^dag . H(x) . W_a)/SWS
+ * Mixed registers are fine — the ledger only needs a FIXED formula;
+ * per-site before/after differences sum to the exact global dH. */
+static int64_t hym_site(int x,int y,int z){
+  int s=IDX(x,y,z);const NodeState*n=&grid[s];
+  int64_t h=0;
+  for(int a=0;a<3;a++)for(int k=0;k<3;k++)
+    h+=2*(int64_t)n->EW[a][k]*n->EW[a][k];
+  for(int a=0;a<3;a++){
+    int32_t P[4];
+    su2_plaq12(x,y,z,(a+1)%3,(a+2)%3,P);
+    h+=(int64_t)4*ANGRAD*ANGRAD*(SWS-P[0])/SWS;}
+  for(int k=0;k<4;k++)
+    h+=2*(int64_t)n->PiH[k]*n->PiH[k];
+  if(LAMBDA_H){
+    int64_t r2=0;
+    for(int k=0;k<4;k++)r2+=(int64_t)n->H[k]*n->H[k];
+    int64_t dr=(r2-HVEV_SQ)/SWS;
+    h+=(LAMBDA_H*dr/SWS)*dr/SWS;}
+  if(KAPPA_YM){
+    /* hopping completion: -k*Re(H+^dag.H.W)/S + k|H|^2/S^2 per link =
+     * (k/2S)|D_a H|^2 — positive-definite, zero at coherent transport.
+     * Without the +k|H|^2 the bare linear-in-H term drives |H| up
+     * unbounded at lambda=0 (verified: E_ym ran to 3e17). */
+    int64_t hh=0;
+    for(int k=0;k<4;k++)hh+=(int64_t)grid[s].H[k]*grid[s].H[k];
+    for(int a=0;a<3;a++){
+      int xn=x,yn=y,zn=z;
+      if(a==0)xn=(x+1)&NXM;else if(a==1)yn=(y+1)&NYM;
+      else zn=(z+1)&NZM;
+      const int32_t*hn=grid[IDX(xn,yn,zn)].H;
+      int32_t hd[4]={hn[0],-hn[1],-hn[2],-hn[3]};
+      int32_t t1[4],t2[4];
+      qmul(hd,grid[s].H,t1);
+      qmul(t1,grid[s].W[a],t2);
+      h+=KAPPA_YM*(hh/SWS-t2[0])/SWS;}}
+  return h;}
+
+/* One temporal-gauge YM substep (2/tick => c_YM = 1.0), mirroring
+ * mx_substep's leapfrog:
+ *   Faraday : W_a(x) <- exp(EW0/2) . W_a(x)   [Hamilton left-mult]
+ *             H(x)   <- H(x) + PiH0/2         (|H| <= WHI clamp)
+ *   Ampere  : EW_a(x) -= sshift64(F_a,1)
+ *       F_a(x) = Sum_{b!=a} Im(P_{a,+b} + P_{a,-b})  [Q1.20 -> ang]
+ *              + KAPPA * Im(W_a(x) . H(x+a)^dag . H(x))
+ *     — every staple begins with W_a(x) on the LEFT, so all four
+ *     transform G(x)^dag . P . G(x): Im lands adjoint at x, the
+ *     same rep as EW.  At uniform H = v*I the link term reduces to
+ *     kappa*v^2*Im(W) ~ kappa*v^2*theta — the emergent Proca
+ *     restoring force (m_W^2 = kappa*v^2, no authored mass).
+ *   Higgs kick: PiH(x) += sshift64(KAPPA*DH(x) - dV/dH, 1)
+ *       DH(x) = Sum_a [ H(x+a).W_a(x)^dag + H(x-a).W_a(x-a) ]
+ *     — each transport transforms (…) . G(x), same as H.
+ *   Ledger: hym_site before/after per site -> book_wave_dh. */
+static void ym_substep(int sub){
+  (void)sub;
+  for(int s=0;s<NSITES;s++){
+    memcpy(EW0[s],grid[s].EW,sizeof grid[s].EW);
+    memcpy(PH0[s],grid[s].PiH,sizeof grid[s].PiH);
+    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+    HY0[s]=hym_site(x,y,z);}
+  /* Faraday drift */
+  PROC_SITES
+    for(int a=0;a<3;a++){
+      int32_t eh[3]={sshift32(EW0[s][a][0],1),
+                     sshift32(EW0[s][a][1],1),
+                     sshift32(EW0[s][a][2],1)};
+      if(eh[0]||eh[1]||eh[2]){
+        int32_t e[4],t[4];
+        qexp_pi(eh,e);
+        qmul(e,grid[s].W[a],t);
+        memcpy(grid[s].W[a],t,sizeof t);}}
+    for(int k=0;k<4;k++){
+      int64_t h=(int64_t)grid[s].H[k]+sshift32(PH0[s][k],1);
+      grid[s].H[k]=(int32_t)(h>WHI?WHI:h<WLO?WLO:h);}
+  PROC_END
+  /* Ampere kick + Higgs force */
+  PROC_SITES
+    for(int a=0;a<3;a++){
+      int64_t f[3]={0,0,0};
+      for(int b=0;b<3;b++)if(b!=a){
+        int32_t P[4];
+        su2_plaq12(x,y,z,a,b,P);
+        f[0]+=P[1];f[1]+=P[2];f[2]+=P[3];
+        su2_staple_bk(x,y,z,a,b,P);
+        f[0]+=P[1];f[1]+=P[2];f[2]+=P[3];}
+      if(KAPPA_YM){
+        int xn=x,yn=y,zn=z;
+        if(a==0)xn=(x+1)&NXM;else if(a==1)yn=(y+1)&NYM;
+        else zn=(z+1)&NZM;
+        const int32_t*hn=grid[IDX(xn,yn,zn)].H;
+        int32_t hd[4]={hn[0],-hn[1],-hn[2],-hn[3]};
+        int32_t t1[4],t2[4];
+        qmul(grid[s].W[a],hd,t1);
+        qmul(t1,grid[s].H,t2);
+        for(int k=0;k<3;k++)
+          f[k]+=KAPPA_YM*t2[k+1]/SWS;}
+      for(int k=0;k<3;k++){
+        int64_t e=(int64_t)EW0[s][a][k]
+                 -ss64(f[k]*ANGRAD/SWS,1);
+        grid[s].EW[a][k]=(int32_t)
+          (e>INT32_MAX?INT32_MAX:e<INT32_MIN?INT32_MIN:e);}}
+    /* Higgs: covariant link transport (off-diagonal part of the
+     * covariant Laplacian — the eaten-Goldstone coupling) + V' */
+    int64_t fh[4]={0,0,0,0};
+    if(KAPPA_YM){
+      for(int a=0;a<3;a++){
+        int xn=x,yn=y,zn=z,xm=x,ym=y,zm=z;
+        if(a==0){xn=(x+1)&NXM;xm=(x+NX-1)&NXM;}
+        else if(a==1){yn=(y+1)&NYM;ym=(y+NY-1)&NYM;}
+        else{zn=(z+1)&NZM;zm=(z+NZ-1)&NZM;}
+        /* outbound: d/dH(x) -k Re(H+^dag . H . W) gives component
+         * gradient (W.H+^dag)^dag = H+.W^dag — under right-action
+         * H'=H.G it transforms H+.G+ . G+^dag.W^dag.G = (H+.W^dag).G
+         * i.e. right-transforms at site x, matching PiH' = PiH.G. */
+        int32_t wd[4]={grid[s].W[a][0],-grid[s].W[a][1],
+                       -grid[s].W[a][2],-grid[s].W[a][3]};
+        int32_t t[4];
+        qmul(grid[IDX(xn,yn,zn)].H,wd,t);
+        for(int k=0;k<4;k++)fh[k]+=t[k];
+        qmul(grid[IDX(xm,ym,zm)].H,grid[IDX(xm,ym,zm)].W[a],t);
+        for(int k=0;k<4;k++)fh[k]+=t[k];
+        /* -2H per axis completes the covariant Laplacian so the
+         * uniform-VEV vacuum sees zero net force */
+        for(int k=0;k<4;k++)fh[k]-=2*grid[s].H[k];}
+      for(int k=0;k<4;k++)fh[k]=KAPPA_YM*fh[k]/SWS;}
+    if(LAMBDA_H){
+      int64_t r2=0;
+      for(int k=0;k<4;k++)r2+=(int64_t)grid[s].H[k]*grid[s].H[k];
+      int64_t dr=(r2-HVEV_SQ)/SWS;
+      for(int k=0;k<4;k++)
+        fh[k]-=(4*LAMBDA_H*dr/SWS)*grid[s].H[k]/SWS;}
+    for(int k=0;k<4;k++){
+      int64_t p=(int64_t)PH0[s][k]+ss64(fh[k],1);
+      grid[s].PiH[k]=(int32_t)
+        (p>INT32_MAX?INT32_MAX:p<INT32_MIN?INT32_MIN:p);}
+  PROC_END
+  /* ledger — measured per-site dH, exact by construction */
+  PROC_SITES
+    book_wave_dh(s,hym_site(x,y,z)-HY0[s]);
+  PROC_END}
+
 // ---------- tick ----------
 void weyl_tick(void){
   build_proc();
@@ -840,6 +1079,8 @@ void weyl_tick(void){
   WHEAT+=dE;if(dE<0)MINTS++;if(dE<MINDE)MINDE=dE;
   /* Maxwell sector */
   if(EM_EVOLVE){mx_substep(0);mx_substep(1);}
+  /* Yang-Mills + Higgs sector (M5) */
+  if(YM_ON){ym_substep(0);ym_substep(1);}
   if(!EM_COIL)
     for(int s=0;s<NSITES;s++){grid[s].J[0]=grid[s].J[1]=grid[s].J[2]=0;}
   rescan_live();
@@ -905,15 +1146,20 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   NX=nx;NY=ny;NZ=nz;NXM=NX-1;NYM=NY-1;NZM=NZ-1;NSITES=NX*NY*NZ;
   CW=NX/CHUNK;CH=NY/CHUNK;CD=NZ/CHUNK;nChunks=CW*CH*CD;
   free(grid);free(PSI2);free(PSI2B);free(E0);
+  free(EW0);free(PH0);free(HY0);
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
   PSI2=calloc((size_t)NSITES*8,sizeof(int32_t));
   PSI2B=calloc((size_t)NSITES*8,sizeof(int32_t));
   E0=calloc((size_t)NSITES*3,sizeof(int32_t));
+  EW0=calloc((size_t)NSITES*9,sizeof(int32_t));
+  PH0=calloc((size_t)NSITES*4,sizeof(int32_t));
+  HY0=calloc((size_t)NSITES,sizeof(int64_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
-  if(!grid||!PSI2||!PSI2B||!E0||!chunkLive||!chunkProc||!procList)
+  if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||
+     !chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
   build_lut();
@@ -927,6 +1173,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   J_COUPLE=0;DIRAC_EVOLVE=1;QSHIFT=27;SPEC2_ON=0;WWORK=0;
   QSIGN[0]=1;QSIGN[1]=1;
   COMPACT_U1=0;DECOH_CLOCK=0;SU2_ON=0;HIGGS_ON=0;
+  YM_ON=0;KAPPA_YM=0;LAMBDA_H=0;HVEV_SQ=0;
   for(int s=0;s<NSITES;s++){
     for(int a=0;a<3;a++){grid[s].W[a][0]=SWS;}
     grid[s].H[0]=SWS;}
@@ -952,13 +1199,22 @@ void weyl_compact_u1(int on){COMPACT_U1=on?1:0;}
 void weyl_decoh_clock(int v){DECOH_CLOCK=v?1:0;}
 void weyl_su2_on(int on){SU2_ON=on?1:0;}
 void weyl_higgs_on(int on){HIGGS_ON=on?1:0;}
+/* M5: ym_evolve gates the ym_substep pair (bit-identical M1-M4 at
+ * 0).  weyl_ym_couple sets the gauge-Higgs link coupling kappa, the
+ * Mexican-hat quartic lambda, and the VEV |H|=v (all doubles,
+ * stored Q1.20 / Q2.40). */
+void weyl_ym_on(int on){YM_ON=on?1:0;}
+void weyl_ym_couple(double kappa,double lambda,double vev){
+  KAPPA_YM=(int64_t)lrint(kappa*SWS);
+  LAMBDA_H=(int64_t)lrint(lambda*SWS);
+  int64_t vv=(int64_t)lrint(vev*SWS);HVEV_SQ=vv*vv;}
 int  weyl_em_get(int what){
   return what==0?EM_EVOLVE:what==1?EM_COIL:what==2?OPENBOX:
          what==3?EMCS:what==4?CHUNK_ON:what==5?J_COUPLE:
          what==6?DIRAC_EVOLVE:what==7?QSHIFT:what==8?SPEC2_ON:
          what==9?QSIGN[0]:what==10?QSIGN[1]:
          what==11?COMPACT_U1:what==12?DECOH_CLOCK:
-         what==13?SU2_ON:what==14?HIGGS_ON:-1;}
+         what==13?SU2_ON:what==14?HIGGS_ON:what==15?YM_ON:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;}
@@ -1113,6 +1369,72 @@ void weyl_H_set(int x,int y,int z,int h0,int h1,int h2,int h3){
 int weyl_H_get(int x,int y,int z,int k){
   if(k<0||k>3)return 0;
   return grid[IDX(x&NXM,y&NYM,z&NZM)].H[k];}
+/* M5 field access: chromoelectric EW (int32, PHASE_P angle units),
+ * Higgs momentum PiH (Q1.20), covariant Gauss readout D^- . EW. */
+void weyl_EW_set(int x,int y,int z,int a,int k,int v){
+  if(a<0||a>2||k<0||k>2)return;
+  grid[IDX(x&NXM,y&NYM,z&NZM)].EW[a][k]=v;
+  mark_chunk(x,y,z);}
+int weyl_EW_get(int x,int y,int z,int a,int k){
+  if(a<0||a>2||k<0||k>2)return 0;
+  return grid[IDX(x&NXM,y&NYM,z&NZM)].EW[a][k];}
+void weyl_PiH_set(int x,int y,int z,int h0,int h1,int h2,int h3){
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  grid[s].PiH[0]=h0;grid[s].PiH[1]=h1;
+  grid[s].PiH[2]=h2;grid[s].PiH[3]=h3;
+  mark_chunk(x,y,z);}
+int weyl_PiH_get(int x,int y,int z,int k){
+  if(k<0||k>3)return 0;
+  return grid[IDX(x&NXM,y&NYM,z&NZM)].PiH[k];}
+/* Covariant Gauss readout component k in 0..2:
+ *   (D^- . EW)_k(x) = Sum_a [ EW_k(x,a)
+ *     - ( W_a(x-a)^dag . EW(x-a,a) . W_a(x-a) )_k ]
+ * — the inbound term is the adjoint parallel transport of the
+ * upstream Lie field along its own link (stored Hamilton order
+ * W^dag . E . W gives matrix U E U^dag). */
+int weyl_ym_gauss(int x,int y,int z,int k){
+  if(k<0||k>2)return 0;
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;
+  int64_t g=0;
+  for(int a=0;a<3;a++){
+    g+=grid[IDX(X,Y,Z)].EW[a][k];
+    int xm=X,ym=Y,zm=Z;
+    if(a==0)xm=(X+NX-1)&NXM;else if(a==1)ym=(Y+NY-1)&NYM;
+    else zm=(Z+NZ-1)&NZM;
+    int mi=IDX(xm,ym,zm);
+    const int32_t*w=grid[mi].W[a];
+    int32_t wc[4]={w[0],-w[1],-w[2],-w[3]};
+    int32_t e[4]={0,grid[mi].EW[a][0],grid[mi].EW[a][1],
+                  grid[mi].EW[a][2]};
+    int32_t t1[4],t2[4];
+    qmul(wc,e,t1);qmul(t1,grid[mi].W[a],t2);
+    g-=t2[k+1];}
+  return (int)(g>INT32_MAX?INT32_MAX:g<INT32_MIN?INT32_MIN:g);}
+/* Higgs Noether charge diagnostic at site x (S^2 raw pairing):
+ *   rho_k(x) = Im_k(H^dag . PiH)
+ * — the matter charge of the right-action H' = H.G.  NOTE: on the
+ * discrete leapfrog the full coupled Gauss generator needs the
+ * transported link-current form, not just this site charge — the
+ * pairing closes the constraint only partially (documented seam;
+ * W19 certifies the pure-YM D^- . EW operator at kappa = 0). */
+int64_t weyl_ym_charge(int x,int y,int z,int k){
+  if(k<0||k>2)return 0;
+  int X=x&NXM,Y=y&NYM,Z=z&NZM,s=IDX(X,Y,Z);
+  const int32_t*h=grid[s].H,*p=grid[s].PiH;
+  /* Im_k(H^dag . PiH) = h0*p_k - h_k*p_0 - (h x p)_k */
+  int64_t r;
+  if(k==0)r=(int64_t)h[0]*p[1]-(int64_t)h[1]*p[0]
+            -(int64_t)h[2]*p[3]+(int64_t)h[3]*p[2];
+  else if(k==1)r=(int64_t)h[0]*p[2]-(int64_t)h[2]*p[0]
+                 -(int64_t)h[3]*p[1]+(int64_t)h[1]*p[3];
+  else r=(int64_t)h[0]*p[3]-(int64_t)h[3]*p[0]
+            -(int64_t)h[1]*p[2]+(int64_t)h[2]*p[1];
+  return r;}
+double weyl_ym_energy(void){
+  int64_t h=0;
+  for(int s=0;s<NSITES;s++)
+    h+=hym_site(s%NX,(s/NX)%NY,s/(NX*NY));
+  return (double)h;}
 /* Plaquette holonomy P_a(s), cyclic (a,b,c) = (0,1,2),(1,2,0),
  * (2,0,1).  IMPORTANT: the stored-quaternion map
  *   M(q)=[[q0+iq3, q2+iq1],[-q2+iq1, q0-iq3]]
@@ -1125,19 +1447,8 @@ int weyl_H_get(int x,int y,int z,int k){
 int weyl_su2_plaq(int x,int y,int z,int a,int k){
   if(a<0||a>2||k<0||k>3)return 0;
   int b=(a+1)%3,c=(a+2)%3;
-  int X=x&NXM,Y=y&NYM,Z=z&NZM;
-  int Xb=X,Yb=Y,Zb=Z,Xc=X,Yc=Y,Zc=Z;
-  if(b==0)Xb=(X+1)&NXM;else if(b==1)Yb=(Y+1)&NYM;else Zb=(Z+1)&NZM;
-  if(c==0)Xc=(X+1)&NXM;else if(c==1)Yc=(Y+1)&NYM;else Zc=(Z+1)&NZM;
-  const int32_t*w;
-  int32_t qc[4],qb[4],t1[4],t2[4],P[4];
-  w=grid[IDX(Xc,Yc,Zc)].W[b];
-  qc[0]=w[0];qc[1]=-w[1];qc[2]=-w[2];qc[3]=-w[3];
-  w=grid[IDX(X,Y,Z)].W[c];
-  qb[0]=w[0];qb[1]=-w[1];qb[2]=-w[2];qb[3]=-w[3];
-  qmul(grid[IDX(X,Y,Z)].W[b],grid[IDX(Xb,Yb,Zb)].W[c],t1);
-  qmul(t1,qc,t2);
-  qmul(t2,qb,P);
+  int32_t P[4];
+  su2_plaq12(x&NXM,y&NYM,z&NZM,b,c,P);
   return P[k];}
 /* Local SU(2) gauge transform G at one site:
  *   Psi_L' = G Psi_L (both spin comps; R singlets untouched),
@@ -1166,7 +1477,19 @@ void weyl_su2_gauge_site(int x,int y,int z,
   WHEAT+=dE;grid[s].rhoDamp[0]+=2*dE;
   if(HIGGS_ON){
     int32_t h2[4];qmul(grid[s].H,g,h2);
-    memcpy(grid[s].H,h2,sizeof h2);}
+    memcpy(grid[s].H,h2,sizeof h2);
+    qmul(grid[s].PiH,g,h2);
+    memcpy(grid[s].PiH,h2,sizeof h2);}
+  if(YM_ON){
+    /* EW adjoint at the source site: EW' = G^dag . EW . G
+     * (pure-imaginary quaternion conjugation; q0 stays ~0 and is
+     * dropped — components 1..3 are the Lie-vector transform) */
+    for(int a=0;a<3;a++){
+      int32_t e[4]={0,grid[s].EW[a][0],grid[s].EW[a][1],
+                    grid[s].EW[a][2]};
+      int32_t t1[4],t2[4];
+      qmul(gc,e,t1);qmul(t1,g,t2);
+      for(int k=0;k<3;k++)grid[s].EW[a][k]=t2[k+1];}}
   for(int a=0;a<3;a++){
     int32_t t[4];
     qmul(gc,grid[s].W[a],t);
@@ -1336,7 +1659,9 @@ int weyl_node_off(int fid){
     case 12:return (int)offsetof(NodeState,rhoRem0);
     case 13:return (int)offsetof(NodeState,rhoExt);
     case 14:return (int)offsetof(NodeState,W);
-    case 15:return (int)offsetof(NodeState,H);}
+    case 15:return (int)offsetof(NodeState,H);
+    case 16:return (int)offsetof(NodeState,EW);
+    case 17:return (int)offsetof(NodeState,PiH);}
   return -1;}
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}

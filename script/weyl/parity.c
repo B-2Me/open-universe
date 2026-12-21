@@ -33,6 +33,12 @@ void weyl_H_set(int,int,int,int,int,int,int);
 int weyl_H_get(int,int,int,int);
 int weyl_su2_plaq(int,int,int,int,int);
 void weyl_su2_gauge_site(int,int,int,int,int,int,int);
+void weyl_ym_on(int);
+void weyl_ym_couple(double,double,double);
+void weyl_EW_set(int,int,int,int,int,int);
+int weyl_EW_get(int,int,int,int,int);
+void weyl_PiH_set(int,int,int,int,int,int,int);
+int weyl_PiH_get(int,int,int,int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -109,7 +115,39 @@ int main(void){
       h2=(h2^(uint32_t)weyl_su2_plaq(x,y,z,a,0))*1099511628211ULL;}
     for(int k=0;k<4;k++)
       h2=(h2^(uint32_t)weyl_H_get(x,y,z,k))*1099511628211ULL;}
-  printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n",
+  double heat2=weyl_wave_heat();   /* leg-2 heat BEFORE leg-3 ticks */
+  /* leg 3: ym+higgs dynamics — seals ym_substep, qexp_pi, the
+   * staples, the k-coupled D_aH force and the EW/PiH gauge
+   * adjoints (gauge_site with YM_ON live). */
+  weyl_ym_on(1);weyl_ym_couple(0.3,0.2,0.8);
+  for(int i=0;i<64;i++)
+    weyl_EW_set(2+i%7,3+(i*5)%7,4+(i*3)%7,i%3,i%3,
+      (i*449)%801-400);
+  for(int i=0;i<64;i++)
+    weyl_PiH_set(3+i%6,4+(i*7)%6,5+(i*5)%6,
+      (i*383)%801-400,(i*257)%801-400,
+      (i*191)%801-400,(i*113)%801-400);
+  for(int i=0;i<12;i++){
+    int g[4]={0,0,0,0};
+    g[i%4]=((i>>2)&1)?-1048576:1048576;
+    weyl_su2_gauge_site(5+i%5,6+(i*3)%5,7+(i*4)%5,
+      g[0],g[1],g[2],g[3]);}
+  uint64_t h3=1469598103934665603ULL;
+  for(int t=0;t<10;t++)weyl_tick();
+  for(int s=0;s<D*D*D;s+=11){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int a=0;a<3;a++){
+      for(int k=0;k<3;k++)
+        h3=(h3^(uint32_t)weyl_EW_get(x,y,z,a,k))*1099511628211ULL;
+      for(int k=0;k<4;k++)
+        h3=(h3^(uint32_t)weyl_W_get(x,y,z,a,k))*1099511628211ULL;
+      h3=(h3^(uint32_t)weyl_su2_plaq(x,y,z,a,0))*1099511628211ULL;}
+    for(int k=0;k<4;k++){
+      h3=(h3^(uint32_t)weyl_H_get(x,y,z,k))*1099511628211ULL;
+      h3=(h3^(uint32_t)weyl_PiH_get(x,y,z,k))*1099511628211ULL;}}
+  printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
+         "hash3=%llu heat3=%.0f\n",
     (unsigned long long)h,heat1,
-    (unsigned long long)h2,weyl_wave_heat());
+    (unsigned long long)h2,heat2,
+    (unsigned long long)h3,weyl_wave_heat());
   return 0;}
