@@ -1,4 +1,4 @@
-/* test_weyl — M1-M3 gate for the weyl kernel.
+/* test_weyl — M1-M4 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -19,6 +19,21 @@
  *       neutral control — outgoing Poynting excess
  *   W8  two-species Rutherford: qsign +1/-1/0 projectile arms vs a
  *       dressed heavy target — repel/attract/neutral
+ *   W9  compact Wilson U(1): nonlinear strong-field Ampere, 2pi
+ *       link-gauge bit-exact, quantized DT monopole pair
+ *   W10 true local desc entanglement swap: 4 heralds at Tsirelson,
+ *       separable controls, non-vacuous decoherence arm
+ *   W11 unified 1/gamma decoherence: proper-clock twins split the
+ *       Bell bound (rest S<2 < boost S), lab-clock twins identical
+ *   W12 chiral SU(2)_L transport: contractivity on random links,
+ *       Q8 dynamical gauge BIT-EXACT, [W_x,W_y] commutator
+ *       curvature on a uniform potential
+ *   W13 maximal parity violation: tau_3 weak-B patch bends L0,
+ *       L1 mirrors bit-exact, R singlet dead straight
+ *   W14 flavor-changing W^pm transitions: E1/(E0+E1) > 0.40, R
+ *       control bit-exact zero, hypercharge U(1)_Y Gauss seal
+ *   W15 bare mass breaks SU(2)_L; site-Higgs Phi-dag coin Phi
+ *       restores bit-exact invariance + unequal doublet masses
  *
  * Usage: ./tw [D=32] [ticks]
  */

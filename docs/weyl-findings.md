@@ -134,7 +134,11 @@ the surviving wing pair.
 - **Parity hash `15891703299408377090`, heat `−43593395`** — native
   and WASM agree bit-for-bit through `compact_u1` + `spec2` +
   `gauge_psi_s` + `dress_gauss` + the proper-time desc bridge
-  (`script/weyl/parity.mjs`).
+  (`script/weyl/parity.mjs`). A second leg adds **`hash2 =
+  17014624337146270622`, `heat2 = −20371644`** sealing the M4 surface
+  (`wave_shift_su2`, `wave_coin_higgs`, `W_set`/`set_angle`,
+  `su2_gauge_site` Q8 + continuous, `H` field) under the same
+  bit-exact native↔WASM seal.
 
 ## Honest seams
 
