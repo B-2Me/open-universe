@@ -79,8 +79,13 @@ typedef struct {
   int64_t  rhoRem0;     //  8 B: t=0 sub-quantum charge remainder
   int32_t  rhoExt;      //  4 B: rim image / external static charge
   int32_t  pad2;        //  4 B: pad to 200 B
+  int32_t  W[3][4];     // 48 B: SU(2)_L link quaternions +x,+y,+z
+                        //       (Q1.20 unit, deflate-guarded; identity
+                        //       {S,0,0,0} = vacuum, NOT zero)
+  int32_t  H[4];        // 16 B: site Higgs quaternion (Q1.20,
+                        //       deflate-guarded; identity {S,0,0,0})
 } NodeState;
-_Static_assert(sizeof(NodeState) == 200, "NodeState must stay 200 bytes");
+_Static_assert(sizeof(NodeState) == 264, "NodeState must stay 264 bytes");
 static NodeState*grid=NULL;
 static uint8_t *RG=NULL;             /* RGBA8 volume pack (rg_refresh) */
 static int32_t*PSI2=NULL;               // shift scratch sp-0 (8/site)
@@ -120,6 +125,9 @@ static int32_t *LUT_C=NULL,*LUT_S=NULL; // deflate-guarded trig table
 /* M2 dials */
 static int J_COUPLE=0,DIRAC_EVOLVE=1,QSHIFT=27,SPEC2_ON=0;
 static int QSIGN[2]={1,1};
+/* M4 dials: chiral SU(2)_L transport on the (psi_L, psi1_L) flavor
+ * doublet + site-resident Higgs bidoublet mass coin */
+static int SU2_ON=0,HIGGS_ON=0;
 /* M3 compact Wilson U(1): sin-B restoring force and 1-cos(B)
  * plaquette energy on the wrapped flux ring. B_sin is EXACTLY odd
  * and H_mag exactly even (H_mag ~ 2*B^2 in the weak-field Maxwell
@@ -210,6 +218,9 @@ static int node_live(const NodeState*n){
     return 1;
   for(int u=0;u<8;u++)if(n->psi[u]||n->psi1[u])return 1;
   for(int a=0;a<3;a++)if(n->A[a]||n->E[a]||n->J[a]||n->jRem[a])return 1;
+  for(int a=0;a<3;a++)
+    if(n->W[a][0]!=SWS||n->W[a][1]||n->W[a][2]||n->W[a][3])return 1;
+  if(n->H[0]!=SWS||n->H[1]||n->H[2]||n->H[3])return 1;
   return 0;}
 
 /* phantom-resurrection seal: zero dynamics in dead chunks before
@@ -240,6 +251,9 @@ static void rescan_live(void){
       memset(n->J,0,sizeof n->J);
       memset(n->jRem,0,sizeof n->jRem);
       n->rhoDamp[0]=n->rhoDamp[1]=0;n->rhoRem0=0;n->rhoExt=0;
+      for(int a=0;a<3;a++){n->W[a][0]=SWS;n->W[a][1]=n->W[a][2]=
+        n->W[a][3]=0;}
+      n->H[0]=SWS;n->H[1]=n->H[2]=n->H[3]=0;
       n->waveRem=0;n->mass=0;n->heat=0;n->localTime=0;}}}
 
 static void mark_chunk(int x,int y,int z){
@@ -365,6 +379,219 @@ static void wave_shift_f(int a,int sp){
   PROC_END
   PROC_SITES memcpy(PSIP(sp,s),scratch+8*s,32); PROC_END
 }
+
+// ---------- M4: chiral SU(2)_L flavor doublet ----------
+/* Link variables W[3][4] are unit quaternions q = (q0,q1,q2,q3) in
+ * Q1.20 standing for the 2x2 SU(2) matrix
+ *   W(q) = [[q0 + i q3, q2 + i q1], [-q2 + i q1, q0 - i q3]] / S
+ * — (S,0,0,0)=I, (0,S,0,0)=i*tau_1, (0,0,S,0)=i*tau_2,
+ * (0,0,0,S)=i*tau_3; Hermitian conjugate q* = (q0,-q1,-q2,-q3).
+ * W acts strictly on the (psi_L, psi1_L) flavor doublet, identically
+ * across both spatial spin indices, so it commutes through the
+ * chiral projectors P_{+-a} bit-for-bit: contractivity (mints == 0)
+ * is unconditional on ANY (W,A) configuration.  The Q8 subgroup
+ * {+-1,+-i,+-j,+-k} (entries {+-S,0,0,0}) multiplies with zero
+ * truncation error — the non-Abelian twin of W1's quarter-turn
+ * bit-exact gauge invariance. */
+static void q_deflate(int32_t q[4]){
+  while((int64_t)q[0]*q[0]+(int64_t)q[1]*q[1]+(int64_t)q[2]*q[2]
+       +(int64_t)q[3]*q[3]>(int64_t)SWS*SWS){
+    int k=0;for(int j=1;j<4;j++)if(labs(q[j])>labs(q[k]))k=j;
+    q[k]-=(q[k]>0?1:-1);}}
+/* Hamilton product o = a*b with single trunc-to-0 /S, deflate-
+ * guarded.  Exact on Q8 x anything (every component is a signed
+ * permutation of a single term). */
+static void qmul(const int32_t a[4],const int32_t b[4],int32_t o[4]){
+  o[0]=p1((int64_t)a[0]*b[0]-(int64_t)a[1]*b[1]
+         -(int64_t)a[2]*b[2]-(int64_t)a[3]*b[3]);
+  o[1]=p1((int64_t)a[0]*b[1]+(int64_t)a[1]*b[0]
+         +(int64_t)a[2]*b[3]-(int64_t)a[3]*b[2]);
+  o[2]=p1((int64_t)a[0]*b[2]-(int64_t)a[1]*b[3]
+         +(int64_t)a[2]*b[0]+(int64_t)a[3]*b[1]);
+  o[3]=p1((int64_t)a[0]*b[3]+(int64_t)a[1]*b[2]
+         -(int64_t)a[2]*b[1]+(int64_t)a[3]*b[0]);
+  q_deflate(o);}
+/* W(q) . v on a complex flavor 2-vector v = (v0, v1):
+ *   out0 = alpha*v0 + beta*v1,  out1 = -beta* . v0 + alpha* . v1
+ * with alpha = q0 + i q3, beta = q2 + i q1.  int64 products, single
+ * p1 trunc per component (exact on Q8/identity links). */
+static inline void su2_mv(const int32_t w[4],
+    int64_t v0r,int64_t v0i,int64_t v1r,int64_t v1i,
+    int32_t*o0r,int32_t*o0i,int32_t*o1r,int32_t*o1i){
+  int64_t ar=w[0],ai=w[3],br=w[2],bi=w[1];
+  *o0r=p1(ar*v0r-ai*v0i+br*v1r-bi*v1i);
+  *o0i=p1(ar*v0i+ai*v0r+br*v1i+bi*v1r);
+  *o1r=p1(-br*v0r-bi*v0i+ar*v1r+ai*v1i);
+  *o1i=p1(-br*v0i+bi*v0r+ar*v1i-ai*v1r);}
+/* UNSCALED variant (Q2.40 numerator out, no /S) for wave_shift_su2:
+ * the shift's p2 combine performs the single division — matching
+ * wave_shift_f's upr/uqr -> p2 structure exactly.  Division INSIDE
+ * the W multiply would double-truncate the sum to zero. */
+static inline void su2_mv64(const int32_t w[4],
+    int64_t v0r,int64_t v0i,int64_t v1r,int64_t v1i,
+    int64_t*o0r,int64_t*o0i,int64_t*o1r,int64_t*o1i){
+  int64_t ar=w[0],ai=w[3],br=w[2],bi=w[1];
+  *o0r=ar*v0r-ai*v0i+br*v1r-bi*v1i;
+  *o0i=ar*v0i+ai*v0r+br*v1i+bi*v1r;
+  *o1r=-br*v0r-bi*v0i+ar*v1r+ai*v1i;
+  *o1i=-br*v0i+bi*v0r+ar*v1i-ai*v1r;}
+
+/* Chiral doublet shift along axis a (SU2_ON path):
+ *   L doublet (psi[0..3], psi1[0..3]): projected flavor combos
+ *     (p0,p1) from mi ride W(mi,a); (q0,q1) from ni ride
+ *     W^dag(s,a).  U(1) Peierls applies per flavor via p1 BEFORE
+ *     the W multiply (skipped when A == 0 or qsign == 0 so
+ *     U(1)-free shifts keep the single-truncation structure).
+ *   R singlets (blk == 1): verbatim wave_shift_f per species —
+ *     SU(2)_L never touches them (100% parity violation).
+ *   Loss: L-doublet lump fp0+fp1+fq0+fq1-2*st_L -> rhoDamp[0];
+ *   R loss per species -> rhoDamp[f].  jRem uses qsign-weighted
+ *   pre-link norms per flavor, so QSIGN[0]==QSIGN[1] (hypercharge
+ *   doublet) keeps gauss_err == 0 bit-exact through live flavor
+ *   rotation. */
+static void wave_shift_su2(int a){
+  const int8_t*e=EDGES6[2*a];
+  PROC_SITES
+    int mx=(x-e[0]+NX)&NXM,my=(y-e[1]+NY)&NYM,mz=(z-e[2]+NZ)&NZM;
+    int px=(x+e[0]+NX)&NXM,py=(y+e[1]+NY)&NYM,pz=(z+e[2]+NZ)&NZM;
+    int mi=IDX(mx,my,mz),ni=IDX(px,py,pz);
+    /* ---- L doublet ---- */
+    int64_t pr_[2],pj_[2],qr_[2],qj_[2];
+    int64_t fp_[2]={0,0},fq_[2]={0,0};
+    for(int f=0;f<2;f++){
+      const int32_t*um=PSIP(f,mi),*wp=PSIP(f,ni);
+      int64_t u0r=um[0],u0i=um[1],u1r=um[2],u1i=um[3];
+      int64_t w0r=wp[0],w0i=wp[1],w1r=wp[2],w1i=wp[3];
+      if(a==2){pr_[f]=u0r;pj_[f]=u0i;qr_[f]=w1r;qj_[f]=w1i;
+               fp_[f]=2*(u0r*u0r+u0i*u0i);fq_[f]=2*(w1r*w1r+w1i*w1i);}
+      else if(a==0){pr_[f]=u0r+u1r;pj_[f]=u0i+u1i;
+                    qr_[f]=w0r-w1r;qj_[f]=w0i-w1i;
+                    fp_[f]=pr_[f]*pr_[f]+pj_[f]*pj_[f];
+                    fq_[f]=qr_[f]*qr_[f]+qj_[f]*qj_[f];}
+      else{pr_[f]=u0r+u1i;pj_[f]=u0i-u1r;
+           qr_[f]=w0r-w1i;qj_[f]=w0i+w1r;
+           fp_[f]=pr_[f]*pr_[f]+pj_[f]*pj_[f];
+           fq_[f]=qr_[f]*qr_[f]+qj_[f]*qj_[f];}
+      /* per-flavor U(1) Peierls (pre-W, p1 trunc) */
+      int64_t q=QSIGN[f];
+      int64_t am=grid[mi].A[a],ap=grid[s].A[a];
+      if(q&&am){
+        int idx=(int)((uint64_t)
+          ss64(q>=0?am:-am,EMCS)&(PHASE_P-1));
+        int64_t c=LUT_C[idx],sn=LUT_S[idx];
+        int64_t tr=pr_[f],ti=pj_[f];
+        pr_[f]=p1(c*tr-sn*ti);pj_[f]=p1(c*ti+sn*tr);}
+      if(q&&ap){
+        /* backward leg crosses {s,s+e_a} BACKWARD -> U* (conjugate
+         * phase), matching wave_shift_f's cp/sp_ usage */
+        int idx=(int)((uint64_t)
+          ss64(q>=0?ap:-ap,EMCS)&(PHASE_P-1));
+        int64_t c=LUT_C[idx],sn=LUT_S[idx];
+        int64_t tr=qr_[f],ti=qj_[f];
+        qr_[f]=p1(c*tr+sn*ti);qj_[f]=p1(c*ti-sn*tr);}}
+    /* W(mi,a) on forward doublet, W^dag(s,a) on backward — Q2.40
+     * numerators; the p2/p1 combine below carries the ONE /S */
+    int64_t wpr[2],wpi[2],wqr[2],wqi[2];
+    {const int32_t*wm=grid[mi].W[a];
+     int32_t wcc[4]={grid[s].W[a][0],-grid[s].W[a][1],
+                     -grid[s].W[a][2],-grid[s].W[a][3]};
+     su2_mv64(wm ,pr_[0],pj_[0],pr_[1],pj_[1],
+              &wpr[0],&wpi[0],&wpr[1],&wpi[1]);
+     su2_mv64(wcc,qr_[0],qj_[0],qr_[1],qj_[1],
+              &wqr[0],&wqi[0],&wqr[1],&wqi[1]);}
+    int64_t stL=0;
+    for(int f=0;f<2;f++){
+      int32_t*o=(f?PSI2B:PSI2)+8*s;
+      if(a==2){o[0]=p1(wpr[f]);o[1]=p1(wpi[f]);
+               o[2]=p1(wqr[f]);o[3]=p1(wqi[f]);}
+      else{
+        o[0]=p2((int64_t)wpr[f]+wqr[f]);
+        o[1]=p2((int64_t)wpi[f]+wqi[f]);
+        int64_t n1r=(int64_t)wpr[f]-wqr[f],
+                n1i=(int64_t)wpi[f]-wqi[f];
+        if(a==1){int64_t t=n1r;n1r=-n1i;n1i=t;}
+        o[2]=p2(n1r);o[3]=p2(n1i);}
+      for(int u=0;u<4;u++){int64_t v=o[u];stL+=v*v;}}
+    grid[s].rhoDamp[0]+=fp_[0]+fp_[1]+fq_[0]+fq_[1]-2*stL;
+    grid[mi].jRem[a]+=QSIGN[0]*fp_[0]+QSIGN[1]*fp_[1];
+    grid[s ].jRem[a]-=QSIGN[0]*fq_[0]+QSIGN[1]*fq_[1];
+    /* ---- R singlets: verbatim wave_shift_f blk==1 per species */
+    for(int f=0;f<2;f++){
+      const int64_t q=QSIGN[f];
+      int64_t am=q>=0?grid[mi].A[a]:-grid[mi].A[a];
+      int64_t ap=q>=0?grid[s ].A[a]:-grid[s ].A[a];
+      int64_t cm=SWS,sm=0,cp=SWS,sp_=0;
+      if(q){
+        cm=LUT_C[(int)((uint64_t)ss64(am,EMCS)&(PHASE_P-1))];
+        sm=LUT_S[(int)((uint64_t)ss64(am,EMCS)&(PHASE_P-1))];
+        cp=LUT_C[(int)((uint64_t)ss64(ap,EMCS)&(PHASE_P-1))];
+        sp_=LUT_S[(int)((uint64_t)ss64(ap,EMCS)&(PHASE_P-1))];}
+      const int32_t*um=PSIP(f,mi),*wp=PSIP(f,ni);
+      int32_t*o=(f?PSI2B:PSI2)+8*s;
+      int64_t fp=0,fq=0;
+      int64_t u0r=um[4],u0i=um[5],u1r=um[6],u1i=um[7];
+      int64_t w0r=wp[4],w0i=wp[5],w1r=wp[6],w1i=wp[7];
+      if(a==2){
+        fp+=2*(u1r*u1r+u1i*u1i);fq+=2*(w0r*w0r+w0i*w0i);
+        o[4]=p1(cp*w0r+sp_*w0i);o[5]=p1(cp*w0i-sp_*w0r);
+        o[6]=p1(cm*u1r-sm*u1i);o[7]=p1(cm*u1i+sm*u1r);}
+      else{
+        int64_t pr,pj,qr,qj;int rot=0;
+        if(a==0){pr=u0r-u1r;pj=u0i-u1i;qr=w0r+w1r;qj=w0i+w1i;}
+        else{pr=u0r-u1i;pj=u0i+u1r;qr=w0r+w1i;qj=w0i-w1r;rot=1;}
+        fp+=pr*pr+pj*pj;fq+=qr*qr+qj*qj;
+        int64_t upr=cm*pr-sm*pj,upi=cm*pj+sm*pr;
+        int64_t uqr=cp*qr+sp_*qj,uqi=cp*qj-sp_*qr;
+        o[4]=p2(upr+uqr);o[5]=p2(upi+uqi);
+        int64_t n1r=-upr+uqr,n1i=-upi+uqi;
+        if(rot){int64_t t=n1r;n1r=-n1i;n1i=t;}
+        o[6]=p2(n1r);o[7]=p2(n1i);}
+      int64_t st=0;for(int u=4;u<8;u++){int64_t v=o[u];st+=v*v;}
+      grid[s].rhoDamp[f]+=fp+fq-2*st;
+      if(q){grid[mi].jRem[a]+=q*fp;grid[s].jRem[a]-=q*fq;}}
+  PROC_END
+  PROC_SITES
+    memcpy(grid[s].psi ,PSI2 +8*s,32);
+    memcpy(grid[s].psi1,PSI2B+8*s,32);
+  PROC_END}
+
+/* Higgs-mediated mass coin (HIGGS_ON path):
+ *   tilde_L = H^dag(s) . Psi_L   (strictly gauge-invariant basis)
+ *   per-species coins (CF,SF) on (tilde_L0, psi_R0),
+ *                            (CF1,SF1) on (tilde_L1, psi1_R1)
+ *   Psi_L' = H(s) . tilde_L'
+ * Because tilde is gauge-invariant, UNEQUAL doublet masses
+ * (mu0 = 0 neutrino + mu1 > 0 electron) stay exact SU(2)_L-
+ * invariant — the bare-mass obstruction of W15a is lifted by the
+ * site Higgs, all steps unitary/trunc-to-0 -> mints == 0.
+ * Total doublet norm loss books to rhoDamp[0] (doubled units). */
+static void wave_coin_higgs(void){
+  PROC_SITES
+    const int32_t*h=grid[s].H;
+    int32_t hc[4]={h[0],-h[1],-h[2],-h[3]};
+    int64_t eb=0,ea=0;
+    for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];eb+=v*v;
+                           v=grid[s].psi1[u];eb+=v*v;}
+    for(int t=0;t<4;t+=2){
+      int32_t t0r,t0i,t1r,t1i;
+      su2_mv(hc,grid[s].psi[t],grid[s].psi[t+1],
+                grid[s].psi1[t],grid[s].psi1[t+1],
+                &t0r,&t0i,&t1r,&t1i);
+      int64_t lr=t0r,li=t0i,rr=grid[s].psi[4+t],ri=grid[s].psi[4+t+1];
+      int32_t n0r=p1(CF*lr+SF*ri),n0i=p1(CF*li-SF*rr);
+      grid[s].psi[4+t]  =p1(CF*rr+SF*li);
+      grid[s].psi[4+t+1]=p1(CF*ri-SF*lr);
+      lr=t1r;li=t1i;rr=grid[s].psi1[4+t];ri=grid[s].psi1[4+t+1];
+      int32_t n1r=p1(CF1*lr+SF1*ri),n1i=p1(CF1*li-SF1*rr);
+      grid[s].psi1[4+t]  =p1(CF1*rr+SF1*li);
+      grid[s].psi1[4+t+1]=p1(CF1*ri-SF1*lr);
+      su2_mv(h,n0r,n0i,n1r,n1i,
+             &grid[s].psi[t],&grid[s].psi[t+1],
+             &grid[s].psi1[t],&grid[s].psi1[t+1]);}
+    for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];ea+=v*v;
+                           v=grid[s].psi1[u];ea+=v*v;}
+    grid[s].rhoDamp[0]+=2*(eb-ea);
+  PROC_END}
 
 // integer isqrt (localTime accumulator)
 static uint32_t isqrt64(uint64_t v){
@@ -558,16 +785,41 @@ void weyl_tick(void){
    * book to WHEAT at once, the bravais3 convention) */
   int64_t Ea=wave_E_proc();
   if(DIRAC_EVOLVE){
-    int nsp=SPEC2_ON?2:1;
-    for(int sp=0;sp<nsp;sp++){
+    if(SU2_ON){
+      /* chiral doublet: both species always */
       if(AXC_FORCED<0){
-        wave_coin_f(sp);
-        if(TICKPAR){wave_shift_f(2,sp);wave_shift_f(1,sp);
-                    wave_shift_f(0,sp);}
-        else       {wave_shift_f(0,sp);wave_shift_f(1,sp);
-                    wave_shift_f(2,sp);}
-        wave_coin_f(sp);}
-      else wave_shift_f(AXC_FORCED,sp);}
+        if(HIGGS_ON)wave_coin_higgs();
+        else{wave_coin_f(0);wave_coin_f(1);}
+        if(TICKPAR){wave_shift_su2(2);wave_shift_su2(1);
+                    wave_shift_su2(0);}
+        else       {wave_shift_su2(0);wave_shift_su2(1);
+                    wave_shift_su2(2);}
+        if(HIGGS_ON)wave_coin_higgs();
+        else{wave_coin_f(0);wave_coin_f(1);}}
+      else wave_shift_su2(AXC_FORCED);}
+    else if(HIGGS_ON){
+      /* higgs coin wraps the (psi,psi1) doublet; shifts stay
+       * abelian per species */
+      if(AXC_FORCED<0){
+        wave_coin_higgs();
+        for(int sp=0;sp<2;sp++){
+          if(TICKPAR){wave_shift_f(2,sp);wave_shift_f(1,sp);
+                      wave_shift_f(0,sp);}
+          else       {wave_shift_f(0,sp);wave_shift_f(1,sp);
+                      wave_shift_f(2,sp);}}
+        wave_coin_higgs();}
+      else for(int sp=0;sp<2;sp++)wave_shift_f(AXC_FORCED,sp);}
+    else{
+      int nsp=SPEC2_ON?2:1;
+      for(int sp=0;sp<nsp;sp++){
+        if(AXC_FORCED<0){
+          wave_coin_f(sp);
+          if(TICKPAR){wave_shift_f(2,sp);wave_shift_f(1,sp);
+                      wave_shift_f(0,sp);}
+          else       {wave_shift_f(0,sp);wave_shift_f(1,sp);
+                      wave_shift_f(2,sp);}
+          wave_coin_f(sp);}
+        else wave_shift_f(AXC_FORCED,sp);}}
     lt_accum();
     /* quantize link-current remainders -> integer J_Dirac
      * (j_couple: deposit into grid J consumed by mx_substep;
@@ -674,7 +926,10 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   WREMHOLD=0;BBOUND=0;CHUNK_ON=1;
   J_COUPLE=0;DIRAC_EVOLVE=1;QSHIFT=27;SPEC2_ON=0;WWORK=0;
   QSIGN[0]=1;QSIGN[1]=1;
-  COMPACT_U1=0;DECOH_CLOCK=0;
+  COMPACT_U1=0;DECOH_CLOCK=0;SU2_ON=0;HIGGS_ON=0;
+  for(int s=0;s<NSITES;s++){
+    for(int a=0;a<3;a++){grid[s].W[a][0]=SWS;}
+    grid[s].H[0]=SWS;}
   build_clut();
   memset(WDC,0,sizeof WDC);memset(WDC_ACC,0,sizeof WDC_ACC);
   for(int i=0;i<WDC_MAX;i++)WDC_SITE[i]=-1;
@@ -695,12 +950,15 @@ void weyl_qsign(int sp,int sgn){
   if(sp>=0&&sp<2)QSIGN[sp]=sgn<0?-1:sgn>0?1:0;}
 void weyl_compact_u1(int on){COMPACT_U1=on?1:0;}
 void weyl_decoh_clock(int v){DECOH_CLOCK=v?1:0;}
+void weyl_su2_on(int on){SU2_ON=on?1:0;}
+void weyl_higgs_on(int on){HIGGS_ON=on?1:0;}
 int  weyl_em_get(int what){
   return what==0?EM_EVOLVE:what==1?EM_COIL:what==2?OPENBOX:
          what==3?EMCS:what==4?CHUNK_ON:what==5?J_COUPLE:
          what==6?DIRAC_EVOLVE:what==7?QSHIFT:what==8?SPEC2_ON:
          what==9?QSIGN[0]:what==10?QSIGN[1]:
-         what==11?COMPACT_U1:what==12?DECOH_CLOCK:-1;}
+         what==11?COMPACT_U1:what==12?DECOH_CLOCK:
+         what==13?SU2_ON:what==14?HIGGS_ON:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;}
@@ -826,6 +1084,100 @@ void weyl_gauge_psi_s(int sp,int x,int y,int z,int64_t chi){
   mark_chunk(x,y,z);}
 void weyl_gauge_psi(int x,int y,int z,int64_t chi){
   weyl_gauge_psi_s(0,x,y,z,chi);}
+
+// ---------- M4: SU(2)_L link / Higgs accessors + gauge transform ---
+void weyl_W_set(int x,int y,int z,int a,
+                int q0,int q1,int q2,int q3){
+  if(a<0||a>2)return;
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  int32_t q[4]={q0,q1,q2,q3};q_deflate(q);
+  memcpy(grid[s].W[a],q,sizeof q);
+  mark_chunk(x,y,z);}
+int weyl_W_get(int x,int y,int z,int a,int k){
+  if(a<0||a>2||k<0||k>3)return 0;
+  return grid[IDX(x&NXM,y&NYM,z&NZM)].W[a][k];}
+/* exp(i * ang * tau_axis): q = (LUT_C[ang], axis . LUT_S[ang]) —
+ * exact quarter-turns (Q8) at ang = k*P/4 */
+void weyl_W_set_angle(int x,int y,int z,int a,int axis,int64_t ang){
+  if(a<0||a>2||axis<1||axis>3)return;
+  int idx=(int)((uint64_t)ang&(PHASE_P-1));
+  int32_t q[4]={LUT_C[idx],0,0,0};q[axis]=LUT_S[idx];
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  memcpy(grid[s].W[a],q,sizeof q);
+  mark_chunk(x,y,z);}
+void weyl_H_set(int x,int y,int z,int h0,int h1,int h2,int h3){
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  int32_t h[4]={h0,h1,h2,h3};q_deflate(h);
+  memcpy(grid[s].H,h,sizeof h);
+  mark_chunk(x,y,z);}
+int weyl_H_get(int x,int y,int z,int k){
+  if(k<0||k>3)return 0;
+  return grid[IDX(x&NXM,y&NYM,z&NZM)].H[k];}
+/* Plaquette holonomy P_a(s), cyclic (a,b,c) = (0,1,2),(1,2,0),
+ * (2,0,1).  IMPORTANT: the stored-quaternion map
+ *   M(q)=[[q0+iq3, q2+iq1],[-q2+iq1, q0-iq3]]
+ * is ANTI-homomorphic under Hamilton product (M(x.y)=M(y).M(x)),
+ * so the covariant forward loop is written as the Hamilton
+ * product  P = W_b(s) . W_c(s+b) . W_b(s+c)^dag . W_c(s)^dag.
+ * Under gauge (stored W' = G(src)^dag . W . G(dst)) the G's
+ * telescope: P' = G(s)^dag . P . G(s) — Re P = P[0] = Tr M(P)/2
+ * is bit-exact gauge-invariant on Q8. */
+int weyl_su2_plaq(int x,int y,int z,int a,int k){
+  if(a<0||a>2||k<0||k>3)return 0;
+  int b=(a+1)%3,c=(a+2)%3;
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;
+  int Xb=X,Yb=Y,Zb=Z,Xc=X,Yc=Y,Zc=Z;
+  if(b==0)Xb=(X+1)&NXM;else if(b==1)Yb=(Y+1)&NYM;else Zb=(Z+1)&NZM;
+  if(c==0)Xc=(X+1)&NXM;else if(c==1)Yc=(Y+1)&NYM;else Zc=(Z+1)&NZM;
+  const int32_t*w;
+  int32_t qc[4],qb[4],t1[4],t2[4],P[4];
+  w=grid[IDX(Xc,Yc,Zc)].W[b];
+  qc[0]=w[0];qc[1]=-w[1];qc[2]=-w[2];qc[3]=-w[3];
+  w=grid[IDX(X,Y,Z)].W[c];
+  qb[0]=w[0];qb[1]=-w[1];qb[2]=-w[2];qb[3]=-w[3];
+  qmul(grid[IDX(X,Y,Z)].W[b],grid[IDX(Xb,Yb,Zb)].W[c],t1);
+  qmul(t1,qc,t2);
+  qmul(t2,qb,P);
+  return P[k];}
+/* Local SU(2) gauge transform G at one site:
+ *   Psi_L' = G Psi_L (both spin comps; R singlets untouched),
+ *   H' = G H (when HIGGS_ON), and the 6 incident links.
+ * CONVENTION (anti-homomorphic M): the stored quaternion chain
+ *   W'_{x,a} = G(x)^dag . W_{x,a} . G(x+e_a)
+ * has matrix  M(W') = G(x+e_a) . W . G(x)^dag  — the standard
+ * link rule at matrix level.  Outbound therefore LEFT-multiplies
+ * by G^dag, inbound RIGHT-multiplies by G. */
+void weyl_su2_gauge_site(int x,int y,int z,
+                         int g0,int g1,int g2,int g3){
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;int s=IDX(X,Y,Z);
+  int32_t g[4]={g0,g1,g2,g3};q_deflate(g);
+  int32_t gc[4]={g[0],-g[1],-g[2],-g[3]};
+  int64_t dE=0;
+  for(int t=0;t<4;t+=2){
+    int64_t o0r=grid[s].psi[t],o0i=grid[s].psi[t+1];
+    int64_t o1r=grid[s].psi1[t],o1i=grid[s].psi1[t+1];
+    int32_t n0r,n0i,n1r,n1i;
+    su2_mv(g,o0r,o0i,o1r,o1i,&n0r,&n0i,&n1r,&n1i);
+    dE+=o0r*o0r+o0i*o0i+o1r*o1r+o1i*o1i
+       -(int64_t)n0r*n0r-(int64_t)n0i*n0i
+       -(int64_t)n1r*n1r-(int64_t)n1i*n1i;
+    grid[s].psi[t]=n0r;grid[s].psi[t+1]=n0i;
+    grid[s].psi1[t]=n1r;grid[s].psi1[t+1]=n1i;}
+  WHEAT+=dE;grid[s].rhoDamp[0]+=2*dE;
+  if(HIGGS_ON){
+    int32_t h2[4];qmul(grid[s].H,g,h2);
+    memcpy(grid[s].H,h2,sizeof h2);}
+  for(int a=0;a<3;a++){
+    int32_t t[4];
+    qmul(gc,grid[s].W[a],t);
+    memcpy(grid[s].W[a],t,sizeof t);
+    int xm=(X-(a==0)+NX)&NXM,ym=(Y-(a==1)+NY)&NYM,
+        zm=(Z-(a==2)+NZ)&NZM;
+    int mi=IDX(xm,ym,zm);
+    qmul(grid[mi].W[a],g,t);
+    memcpy(grid[mi].W[a],t,sizeof t);
+    mark_chunk(xm,ym,zm);}
+  mark_chunk(X,Y,Z);}
 
 // ---------- readouts ----------
 double weyl_wave_E(void){return (double)wave_E();}
@@ -982,7 +1334,9 @@ int weyl_node_off(int fid){
     case 10:return (int)offsetof(NodeState,rhoDamp);
     case 11:return (int)offsetof(NodeState,jRem);
     case 12:return (int)offsetof(NodeState,rhoRem0);
-    case 13:return (int)offsetof(NodeState,rhoExt);}
+    case 13:return (int)offsetof(NodeState,rhoExt);
+    case 14:return (int)offsetof(NodeState,W);
+    case 15:return (int)offsetof(NodeState,H);}
   return -1;}
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}

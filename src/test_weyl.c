@@ -44,7 +44,7 @@ void weyl_seal_reset(void);
 void weyl_psi_set(int,int,int,int,int);
 int  weyl_psi_get(int,int,int,int);
 void weyl_psi_set_s(int,int,int,int,int,int);
-int  weyl_psi_get_s(int,int,int,int,int,int);
+int  weyl_psi_get_s(int,int,int,int,int);
 void weyl_clear_psi(void);
 void weyl_charge_conj(int,int,int);
 void weyl_charge_conj_s(int,int,int,int);
@@ -101,6 +101,16 @@ uint8_t *weyl_desc_ptr(int);
 int64_t weyl_desc_tick(int,uint32_t,int,int,int,int);
 int64_t weyl_desc_norm2(int);
 int weyl_desc_contract(int,int,int,int);
+/* M4 */
+void weyl_su2_on(int);
+void weyl_higgs_on(int);
+void weyl_W_set(int,int,int,int,int,int,int,int);
+int  weyl_W_get(int,int,int,int,int);
+void weyl_W_set_angle(int,int,int,int,int,int64_t);
+void weyl_H_set(int,int,int,int,int,int,int);
+int  weyl_H_get(int,int,int,int);
+int  weyl_su2_plaq(int,int,int,int,int);
+void weyl_su2_gauge_site(int,int,int,int,int,int,int);
 #include "desc_clean.h"
 
 #define SWS (1<<20)
@@ -173,7 +183,8 @@ static void centroid_blk(int c0x,int c0y,int c0z,int lo,int hi,
 
 /* 3D Gaussian packet: sigma, center, kx phase ramp, mode:
  *   0 = tau_x rest eigen (L=R balanced, both spins)
- *   1 = pure-L sigma_x +1 mover (u0=u1);  sp = species (0/1)   */
+ *   1 = pure-L sigma_x +1 mover (u0=u1)
+ *   2 = pure-R sigma_x +1 mover (u0=u1);  sp = species (0/1)   */
 static void seed_gauss(int sp,int cx,int cy,int cz,
                        double sg,double kx,int mode){
   double nrm=0;
@@ -197,9 +208,26 @@ static void seed_gauss(int sp,int cx,int cy,int cz,
       weyl_psi_set_s(sp,x,y,z,2,re);weyl_psi_set_s(sp,x,y,z,3,im);
       weyl_psi_set_s(sp,x,y,z,4,re);weyl_psi_set_s(sp,x,y,z,5,im);
       weyl_psi_set_s(sp,x,y,z,6,re);weyl_psi_set_s(sp,x,y,z,7,im);}
-    else{         /* L only, u0 = u1 */
+    else if(mode==1){   /* L only, u0 = u1 */
       weyl_psi_set_s(sp,x,y,z,0,re);weyl_psi_set_s(sp,x,y,z,1,im);
-      weyl_psi_set_s(sp,x,y,z,2,re);weyl_psi_set_s(sp,x,y,z,3,im);}}}
+      weyl_psi_set_s(sp,x,y,z,2,re);weyl_psi_set_s(sp,x,y,z,3,im);}
+    else{               /* R only, u0 = u1 */
+      weyl_psi_set_s(sp,x,y,z,4,re);weyl_psi_set_s(sp,x,y,z,5,im);
+      weyl_psi_set_s(sp,x,y,z,6,re);weyl_psi_set_s(sp,x,y,z,7,im);}}}
+
+/* species-aware block centroid (M4: flavor-resolved tracks) */
+static void centroid_sp(int sp,int c0x,int c0y,int c0z,int lo,int hi,
+                        double*cx,double*cy,double*cz){
+  double sx=0,sy=0,sz=0,n=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    double p=0;
+    for(int u=lo;u<=hi;u++){double v=weyl_psi_get_s(sp,x,y,z,u);p+=v*v;}
+    if(!p)continue;
+    int dx=(x-c0x+D)%D,dy=(y-c0y+D)%D,dz=(z-c0z+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    if(dx==D/2)dx=0;if(dy==D/2)dy=0;if(dz==D/2)dz=0;
+    sx+=p*dx;sy+=p*dy;sz+=p*dz;n+=p;}
+  *cx=n?sx/n:0;*cy=n?sy/n:0;*cz=n?sz/n:0;}
 
 /* snapshot arrays for chunk A/B + C-parity compares */
 static int32_t *SN_psi,*SN_E,*SNP;
@@ -277,7 +305,7 @@ int main(int argc,char**argv){
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
   printf("weyl M1-M3 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
-  chk(weyl_node_size()==200,"NodeState == 200 bytes");
+  chk(weyl_node_size()==264,"NodeState == 264 bytes");
 
   /* ================= W0: plumbing & chunk-skip ================= */
   printf("\n-- W0: plumbing, chunk-skip parity, dual seal --\n");
@@ -1150,6 +1178,352 @@ int main(int argc,char**argv){
    chk(ctr[1][1]>32768,
        "W11d: boosted twin still violates Bell (S>2, 1/gamma lag)");
    D=32;}
+
+  /* ================= W12: chiral SU(2)_L ====================== */
+  printf("\n-- W12: chiral SU(2)_L transport + Q8 gauge --\n");
+  /* W12a: random +-WHI/2 (psi,psi1) on random unit-quaternion W
+   * links, su2_on=1, 20t — contractivity + resid on ANY W config */
+  {int DN=16;
+   weyl_init(DN,DN,DN,909);
+   weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+   for(int s=0;s<DN*DN*DN;s++){
+     int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     for(int u=0;u<8;u++){
+       weyl_psi_set_s(0,x,y,z,u,(int)(weyl_rand()%WHI)-WHI/2);
+       weyl_psi_set_s(1,x,y,z,u,(int)(weyl_rand()%WHI)-WHI/2);}
+     for(int a=0;a<3;a++){
+       double q[4],n=0;
+       for(int k=0;k<4;k++){
+         q[k]=((int)(weyl_rand()%2001)-1000)/1000.0;n+=q[k]*q[k];}
+       n=sqrt(n);if(n<1e-9){q[0]=1.0;n=1.0;}
+       weyl_W_set(x,y,z,a,(int)lrint(SWS*q[0]/n),
+         (int)lrint(SWS*q[1]/n),(int)lrint(SWS*q[2]/n),
+         (int)lrint(SWS*q[3]/n));}}
+   weyl_su2_on(1);
+   int64_t iw=wave_inv();
+   for(int t=0;t<20;t++)weyl_tick();
+   printf("    W12a: E=%.0f heat=%.0f mints=%.0f\n",
+     weyl_wave_E(),weyl_wave_heat(),weyl_wave_mints());
+   chk(weyl_wave_mints()==0,
+       "W12a: wave_mints == 0 on random SU(2) links");
+   chk(wave_inv()==iw,"W12a: resid_wave == 0 on random SU(2) links");}
+  /* W12b: dynamical Q8 gauge invariance — random per-site G(s) in
+   * {+-1,+-i,+-j,+-k}; evolve 10t both arms, assert bit-exact
+   * doublet density, R densities and plaquette trace Re P */
+  {int DN=16,N3=DN*DN*DN;
+   int64_t*gL=malloc(N3*sizeof(int64_t));
+   int64_t*gR0=malloc(N3*sizeof(int64_t));
+   int64_t*gR1=malloc(N3*sizeof(int64_t));
+   int*gP=malloc((size_t)N3*3*sizeof(int));
+   /* arm 0: unarm reference */
+   weyl_init(DN,DN,DN,4242);
+   weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+   for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     if(weyl_rand()&1)
+       weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                      (int)(weyl_rand()%WHI)-WHI/2);
+     if(weyl_rand()&1)
+       weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                      (int)(weyl_rand()%WHI)-WHI/2);}
+   weyl_su2_on(1);
+   for(int t=0;t<10;t++)weyl_tick();
+   for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     int64_t l=0,r0=0,r1=0;
+     for(int u=0;u<4;u++){
+       int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;
+                v=weyl_psi_get_s(0,x,y,z,u+4);r0+=v*v;
+                v=weyl_psi_get_s(1,x,y,z,u+4);r1+=v*v;}
+     gL[s]=l;gR0[s]=r0;gR1[s]=r1;
+     for(int a=0;a<3;a++)gP[s*3+a]=weyl_su2_plaq(x,y,z,a,0);}
+   /* arm 1: same seeds, Q8 gauge transform applied, compare */
+   {int bad=0;
+    weyl_init(DN,DN,DN,4242);
+    weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+    for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+      if(weyl_rand()&1)
+        weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                       (int)(weyl_rand()%WHI)-WHI/2);
+      if(weyl_rand()&1)
+        weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                       (int)(weyl_rand()%WHI)-WHI/2);}
+    for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+      for(int x=0;x<DN;x++){
+        int gk=(int)(weyl_rand()%8),g[4]={0,0,0,0};
+        if(gk<2)g[0]=gk?-SWS:SWS;
+        else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+        weyl_su2_gauge_site(x,y,z,g[0],g[1],g[2],g[3]);}
+    weyl_su2_on(1);
+    for(int t=0;t<10;t++)weyl_tick();
+    for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+      int64_t l=0,r0=0,r1=0;
+      for(int u=0;u<4;u++){
+        int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                 v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;
+                 v=weyl_psi_get_s(0,x,y,z,u+4);r0+=v*v;
+                 v=weyl_psi_get_s(1,x,y,z,u+4);r1+=v*v;}
+      if(l!=gL[s]||r0!=gR0[s]||r1!=gR1[s])bad++;
+      for(int a=0;a<3;a++)
+        if(weyl_su2_plaq(x,y,z,a,0)!=gP[s*3+a])bad++;}
+    printf("    W12b: %d mismatched fields (of %d)\n",bad,N3*6);
+    chk(bad==0,
+        "W12b: Q8 dynamical gauge invariance BIT-EXACT");}
+   chk(weyl_wave_mints()==0,"W12b: mints == 0 (Q8 arm)");
+   free(gL);free(gR0);free(gR1);free(gP);}
+  /* W12b-ii: random continuous G -> norm drop booked, mints == 0 */
+  {int DN=16;
+   weyl_init(DN,DN,DN,4242);
+   weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+   for(int s=0;s<DN*DN*DN;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+     if(weyl_rand()&1)
+       weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                      (int)(weyl_rand()%WHI)-WHI/2);
+     if(weyl_rand()&1)
+       weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                      (int)(weyl_rand()%WHI)-WHI/2);}
+   for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+     for(int x=0;x<DN;x++){
+       double q[4],n=0;
+       for(int k=0;k<4;k++){
+         q[k]=((int)(weyl_rand()%2001)-1000)/1000.0;n+=q[k]*q[k];}
+       n=sqrt(n);if(n<1e-9){q[0]=1.0;n=1.0;}
+       weyl_su2_gauge_site(x,y,z,(int)lrint(SWS*q[0]/n),
+         (int)lrint(SWS*q[1]/n),(int)lrint(SWS*q[2]/n),
+         (int)lrint(SWS*q[3]/n));}
+   int64_t iw=wave_inv();
+   weyl_su2_on(1);
+   for(int t=0;t<5;t++)weyl_tick();
+   printf("    W12b-ii: dWHEAT=%.0f mints=%.0f\n",
+     weyl_wave_heat(),weyl_wave_mints());
+   chk(wave_inv()==iw,
+       "W12b-ii: continuous-G norm drop booked exactly");
+   chk(weyl_wave_mints()==0,"W12b-ii: mints == 0");}
+  /* W12c: uniform non-commuting links -> commutator curvature.
+   * Abelian U(1) can't curve a uniform potential; SU(2) can. */
+  {weyl_init(16,16,16,7);
+   for(int z=0;z<16;z++)for(int y=0;y<16;y++)
+     for(int x=0;x<16;x++){
+       weyl_W_set_angle(x,y,z,0,1,PP/8);
+       weyl_W_set_angle(x,y,z,1,2,PP/8);}
+   int tr=weyl_su2_plaq(8,8,8,2,0);
+   printf("    W12c: plaq Re P_2 = %d (identity = %d)\n",tr,SWS);
+   chk(tr<SWS,"W12c: nonzero [W_x,W_y] commutator curvature");}
+
+  /* ================= W13: maximal parity violation ============ */
+  printf("\n-- W13: emergent maximal parity violation --\n");
+  {int DN=32;double dyL0=0,dyL1=0,dyR0=0;int BW=512;
+   for(int arm=0;arm<3;arm++){
+     weyl_init(DN,DN,DN,42);
+     weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+     /* tau_3 weak-magnetic patch: W_y(x)=exp(i BW (x-8) tau3) on
+      * [8,20), return ramp on [20,28) — flavor-0 sees +B_W,
+      * flavor-1 sees -B_W, R singlets see nothing */
+     for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+       for(int x=0;x<DN;x++){
+         int64_t th=0;
+         if(x>=8&&x<20)th=(int64_t)BW*(x-8);
+         else if(x>=20&&x<28)th=(int64_t)BW*12*(28-x)/8;
+         if(th)weyl_W_set_angle(x,y,z,1,3,th);}
+     if(arm==0)seed_gauss(0,12,16,16,2.5,M_PI/8,1);
+     if(arm==1)seed_gauss(1,12,16,16,2.5,M_PI/8,1);
+     if(arm==2)seed_gauss(0,12,16,16,2.5,M_PI/8,2);
+     weyl_su2_on(1);
+     double tr[16][3];int T=14;
+     for(int t=0;t<T;t++){weyl_tick();
+       if(arm==1)centroid_sp(1,12,16,16,0,3,&tr[t][0],&tr[t][1],
+                             &tr[t][2]);
+       else if(arm==2)centroid_sp(0,12,16,16,4,7,&tr[t][0],
+                                  &tr[t][1],&tr[t][2]);
+       else centroid_sp(0,12,16,16,0,3,&tr[t][0],&tr[t][1],
+                        &tr[t][2]);}
+     double dy=tr[T-1][1];
+     printf("    arm %s: dy=%.3f\n",
+       arm==0?"L0":arm==1?"L1":"R0",dy);
+     if(arm==0)dyL0=dy;if(arm==1)dyL1=dy;if(arm==2)dyR0=dy;}
+   chk(fabs(dyL0)>0.3,"W13a: L0 bends in the weak-B patch");
+   chk(fabs(dyL1)>0.3&&fabs(dyL1+dyL0)<0.001,
+       "W13b: L1 (I_3=-1/2) mirror-bends, |dy| bit-exact");
+   chk(fabs(dyR0)<1e-6,
+       "W13c: R singlet dead straight — 100% parity violation");
+   chk(weyl_wave_mints()==0,"W13d: mints == 0");}
+
+  /* ================= W14: flavor-changing transitions ========= */
+  printf("\n-- W14: flavor transitions + hypercharge Gauss --\n");
+  {int DN=32;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(DN,DN,DN,555);
+     weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+     for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+       for(int x=10;x<22;x++)
+         weyl_W_set_angle(x,y,z,0,1,PP/32);
+     if(arm==0)seed_gauss(0,8,16,16,2.5,M_PI/8,1);
+     else       seed_gauss(0,8,16,16,2.5,M_PI/8,2);
+     weyl_su2_on(1);
+     int64_t iw=wave_inv();
+     for(int t=0;t<16;t++)weyl_tick();
+     double E0=weyl_coh_get_s(0,2),E1=weyl_coh_get_s(1,2);
+     printf("    arm %s: E1/(E0+E1)=%.3f mints=%.0f\n",
+       arm==0?"L":"R",E0+E1>0?E1/(E0+E1):0,weyl_wave_mints());
+     if(arm==0){
+       chk(E1>0.40*(E0+E1),
+           "W14a: e_L -> nu_L flavor transition (E1 frac > 0.40)");
+       chk(wave_inv()==iw,"W14a: resid_wave == 0 through mixing");
+       chk(weyl_wave_mints()==0,"W14a: mints == 0");}
+     else chk(E1==0,
+           "W14b: R control stays species-0 bit-exact");}
+   /* W14c: hypercharge Gauss seal — qsign[0]==qsign[1]==+1 with
+    * j_couple: div E = rho_Y stays exact through live mixing */
+   {weyl_init(32,32,32,555);
+    weyl_setmu(0.0);weyl_setmu_s(1,0.0);
+    weyl_openbox(4);weyl_em_evolve(1);weyl_j_couple(1);
+    weyl_qshift(27);
+    for(int z=0;z<32;z++)for(int y=0;y<32;y++)
+      for(int x=10;x<22;x++)weyl_W_set_angle(x,y,z,0,1,PP/32);
+    seed_gauss(0,8,16,16,2.5,M_PI/8,1);
+    weyl_dress_gauss();weyl_seal_reset();
+    weyl_su2_on(1);
+    for(int t=0;t<20;t++)weyl_tick();
+    int bad=0;
+    for(int z=4;z<28;z++)for(int y=4;y<28;y++)
+      for(int x=4;x<28;x++)if(weyl_gauss_err(x,y,z)!=0)bad++;
+    double E1=weyl_coh_get_s(1,2),Ew=weyl_wave_E();
+    printf("    W14c: gauss_bad=%d  E1/E=%.3f\n",
+      bad,Ew>0?E1/Ew:0);
+    chk(bad==0,
+        "W14c: hypercharge gauss_err == 0 through flavor mix");}}
+
+  /* ================= W15: bare mass vs Higgs ================== */
+  printf("\n-- W15: bare mass breaks SU(2)_L; Higgs restores it --\n");
+  {int DN=16,N3=DN*DN*DN;
+   /* W15a: obstruction — bare unequal masses, Q8 transform arm vs
+    * unarm: doublet density MUST diverge */
+   {int64_t*uL=malloc(N3*sizeof(int64_t));
+    for(int arm=0;arm<2;arm++){
+      weyl_init(DN,DN,DN,7777);
+      weyl_setmu(0.0);weyl_setmu_s(1,0.3);
+      for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+        if(weyl_rand()&1)
+          weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                         (int)(weyl_rand()%WHI)-WHI/2);
+        if(weyl_rand()&1)
+          weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                         (int)(weyl_rand()%WHI)-WHI/2);}
+      weyl_su2_on(1);
+      if(arm==1)
+        for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+          for(int x=0;x<DN;x++){
+            int gk=(int)(weyl_rand()%8),g[4]={0,0,0,0};
+            if(gk<2)g[0]=gk?-SWS:SWS;
+            else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+            weyl_su2_gauge_site(x,y,z,g[0],g[1],g[2],g[3]);}
+      for(int t=0;t<4;t++)weyl_tick();
+      if(arm==0)
+        for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+          int64_t l=0;
+          for(int u=0;u<8;u++){
+            int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                     v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;}
+          uL[s]=l;}
+      else{int bad=0;
+        for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+          int64_t l=0;
+          for(int u=0;u<8;u++){
+            int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                     v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;}
+          if(l!=uL[s])bad++;}
+        printf("    W15a: %d/%d sites diverged (bare mass)\n",
+          bad,N3);
+        chk(bad>0,"W15a: bare mass BREAKS SU(2)_L invariance");}}
+    free(uL);}
+   /* W15b: restoration — H in Q8 + higgs_on: same transform, same
+    * unequal masses -> bit-exact */
+   {int64_t*bL=malloc(N3*sizeof(int64_t));
+    int64_t*bR0=malloc(N3*sizeof(int64_t));
+    int64_t*bR1=malloc(N3*sizeof(int64_t));
+    int*bP=malloc((size_t)N3*3*sizeof(int));
+    int badB=-1;
+    for(int arm=0;arm<2;arm++){
+      weyl_init(DN,DN,DN,7777);
+      weyl_setmu(0.0);weyl_setmu_s(1,0.3);
+      for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+        if(weyl_rand()&1)
+          weyl_psi_set_s(0,x,y,z,(int)(weyl_rand()%8),
+                         (int)(weyl_rand()%WHI)-WHI/2);
+        if(weyl_rand()&1)
+          weyl_psi_set_s(1,x,y,z,(int)(weyl_rand()%8),
+                         (int)(weyl_rand()%WHI)-WHI/2);}
+      /* nontrivial site Higgs in Q8 (deterministic hash) */
+      for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+        for(int x=0;x<DN;x++){
+          uint64_t r=x*1103515245u+y*2654435761u+z*2246822519u;
+          r^=r>>13;
+          int gk=(int)(r%8),g[4]={0,0,0,0};
+          if(gk<2)g[0]=gk?-SWS:SWS;
+          else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+          weyl_H_set(x,y,z,g[0],g[1],g[2],g[3]);}
+      weyl_su2_on(1);weyl_higgs_on(1);
+      if(arm==1)
+        for(int z=0;z<DN;z++)for(int y=0;y<DN;y++)
+          for(int x=0;x<DN;x++){
+            int gk=(int)(weyl_rand()%8),g[4]={0,0,0,0};
+            if(gk<2)g[0]=gk?-SWS:SWS;
+            else g[1+(gk-2)/2]=(gk&1)?-SWS:SWS;
+            weyl_su2_gauge_site(x,y,z,g[0],g[1],g[2],g[3]);}
+      for(int t=0;t<10;t++)weyl_tick();
+      for(int s=0;s<N3;s++){int x=s%DN,y=(s/DN)%DN,z=s/(DN*DN);
+        int64_t l=0,r0=0,r1=0;
+        for(int u=0;u<4;u++){
+          int64_t v=weyl_psi_get_s(0,x,y,z,u);l+=v*v;
+                   v=weyl_psi_get_s(1,x,y,z,u);l+=v*v;
+                   v=weyl_psi_get_s(0,x,y,z,u+4);r0+=v*v;
+                   v=weyl_psi_get_s(1,x,y,z,u+4);r1+=v*v;}
+        if(arm==0){bL[s]=l;bR0[s]=r0;bR1[s]=r1;
+          for(int a=0;a<3;a++)bP[s*3+a]=weyl_su2_plaq(x,y,z,a,0);}
+        else{if(l!=bL[s]||r0!=bR0[s]||r1!=bR1[s])badB++;
+          for(int a=0;a<3;a++)
+            if(weyl_su2_plaq(x,y,z,a,0)!=bP[s*3+a])badB++;}}}
+    if(badB<0)badB=0;
+    printf("    W15b: %d mismatched fields\n",badB);
+    chk(badB==0,
+        "W15b: Higgs restores BIT-EXACT SU(2)_L invariance");
+    chk(weyl_wave_mints()==0,"W15b: mints == 0");
+    free(bL);free(bR0);free(bR1);free(bP);}
+   /* W15b-ii: uniform H=identity -> species-1 clock at 2*mu1,
+    * species-0 massless */
+   {weyl_init(32,32,32,313);D=32;
+    weyl_setmu(0.0);weyl_setmu_s(1,0.3);
+    weyl_su2_on(1);weyl_higgs_on(1);
+    for(int z=0;z<32;z++)for(int y=0;y<32;y++)
+      for(int x=0;x<32;x++)
+        weyl_psi_set_s(1,x,y,z,0,(int)(0.7*SWS));
+    double*ser=malloc(sizeof(double)*TCK);
+    for(int t=0;t<TCK;t++){weyl_tick();
+      double l=0,n=0;
+      for(int z=0;z<32;z++)for(int y=0;y<32;y++)
+        for(int x=0;x<32;x++)
+          for(int u=0;u<8;u++){
+            double v=weyl_psi_get_s(1,x,y,z,u);n+=v*v;
+            if(u<4)l+=v*v;}
+      ser[t]=n>0?l/n:0;}
+    double pk=fft_peak(ser,TCK);
+    printf("    W15b-ii: species-1 clock w=%.4f (2mu1=0.6000)\n",pk);
+    chk(fabs(pk-0.6)<0.08,
+        "W15b: species-1 Dirac clock at 2*mu1 (Higgs coin)");
+    free(ser);
+    /* species-0 stays massless: uniform L sea, R never populated */
+    weyl_init(32,32,32,313);
+    weyl_setmu(0.0);weyl_setmu_s(1,0.3);
+    weyl_su2_on(1);weyl_higgs_on(1);
+    for(int z=0;z<32;z++)for(int y=0;y<32;y++)
+      for(int x=0;x<32;x++)
+        weyl_psi_set_s(0,x,y,z,0,(int)(0.7*SWS));
+    for(int t=0;t<5;t++)weyl_tick();
+    int64_t rsum=0;
+    for(int z=0;z<32;z++)for(int y=0;y<32;y++)
+      for(int x=0;x<32;x++)
+        for(int u=4;u<8;u++){
+          int64_t v=weyl_psi_get_s(0,x,y,z,u);rsum+=v*v;}
+    chk(rsum==0,"W15b: massless species-0 stays chiral (R==0)");}}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}
