@@ -2,11 +2,14 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W11 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W15 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
-//            W11 Bell-bound crossing)
+//            W11 Bell-bound crossing, W12b Q8 bit-exact gauge,
+//            W12c commutator curvature, W13 mirror/straight arms,
+//            W14 flavor fraction + hypercharge Gauss, W15 mass
+//            obstruction + Higgs restoration + 2*mu clock)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -53,12 +56,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W11) ----------
+// ---------- Gate 1: native cert suite (W0-W15) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M3 certs/.test(out)) return 'wrong banner (expected M1-M3)';
+    if (!/weyl M1-M4 certs/.test(out)) return 'wrong banner (expected M1-M4)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -92,17 +95,53 @@ if (!SKIP_NATIVE) {
     if (!(+pc[4] > 2.0)) return `boost S=${pc[4]} not above classical bound`;
     const lc = out.match(/lab-clock: +evF rest=([\d.]+) boost=([\d.]+)/);
     if (!lc || lc[1] !== lc[2]) return 'lab-clock twins diverged';
+    // W12b: Q8 dynamical gauge invariance must be bit-exact
+    const w12b = out.match(/W12b: (\d+) mismatched fields \(of (\d+)\)/);
+    if (!w12b) return 'no W12b mismatch line';
+    if (w12b[1] !== '0') return `W12b ${w12b[1]} mismatched fields`;
+    // W12c: [W_x,W_y] commutator curvature — exact continuum target
+    // Re P = SWS/2 = 524288; deflate truncation must land within 100
+    const w12c = out.match(/W12c: plaq Re P_2 = (\d+) \(identity = (\d+)\)/);
+    if (!w12c) return 'no W12c plaq line';
+    if (!(+w12c[1] < +w12c[2] && +w12c[1] > +w12c[2] / 2 - 100))
+      return `W12c curvature off: ${w12c[1]} vs ${+w12c[2] / 2}`;
+    // W13: L0 bends, L1 mirror-bends bit-exact, R dead straight
+    const dy0 = out.match(/arm L0: dy=([-\d.]+)/);
+    const dy1 = out.match(/arm L1: dy=([-\d.]+)/);
+    const dyR = out.match(/arm R0: dy=([-\d.]+)/);
+    if (!dy0 || !dy1 || !dyR) return 'no W13 arm lines';
+    if (Math.abs(+dy0[1]) < 0.3) return `W13 L0 bend gone: ${dy0[1]}`;
+    if (Math.abs(+dy1[1] + +dy0[1]) > 0.001)
+      return `W13 mirror broken: L1=${dy1[1]} vs -L0=${-dy0[1]}`;
+    if (Math.abs(+dyR[1]) > 1e-6) return `W13 R deflected: ${dyR[1]}`;
+    // W14: >40% flavor rotation on L, zero on R, exact hypercharge Gauss
+    const fl = out.match(/arm L: E1\/\(E0\+E1\)=([\d.]+)/);
+    const fr = out.match(/arm R: E1\/\(E0\+E1\)=([\d.]+)/);
+    if (!fl || !fr) return 'no W14 arm lines';
+    if (!(+fl[1] > 0.40)) return `W14 flavor frac ${fl[1]} <= 0.40`;
+    if (+fr[1] !== 0) return `W14 R control rotated: ${fr[1]}`;
+    const hg = out.match(/W14c: gauss_bad=(\d+)/);
+    if (!hg || hg[1] !== '0') return `W14c gauss_bad=${hg ? hg[1] : 'missing'}`;
+    // W15: bare mass diverges, Higgs restores bit-exact, 2*mu1 clock
+    const w15a = out.match(/W15a: (\d+)\/(\d+) sites diverged/);
+    if (!w15a || +w15a[1] === 0) return 'W15a: bare mass did not diverge';
+    const w15b = out.match(/W15b: (\d+) mismatched fields/);
+    if (!w15b || w15b[1] !== '0')
+      return `W15b ${w15b ? w15b[1] : 'missing'} mismatched fields`;
+    const w15c = out.match(/W15b-ii: species-1 clock w=([\d.]+)/);
+    if (!w15c || Math.abs(+w15c[1] - 0.6) > 0.05)
+      return `W15b clock ${w15c ? w15c[1] : 'missing'} != 2*mu1`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W11 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W15 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W11 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W15 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W11 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W15 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

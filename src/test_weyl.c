@@ -303,7 +303,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M3 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M4 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==264,"NodeState == 264 bytes");
 

@@ -2,8 +2,13 @@
 // Runs the same fixed op sequence through both backends (compact_u1
 // Wilson U(1) + spec2 + gauge_psi_s + dress_gauss + proper-time desc
 // bridge) and demands the 64-bit FNV state hash and heat match
-// bit-for-bit.  Reference hash for rev 4a240e3:
+// bit-for-bit.  Leg 2 (hash2) replays the M4 surface: W_set /
+// W_set_angle links, Q8 + continuous su2_gauge_site transforms,
+// H_set, su2_on + higgs_on ticks — so wave_shift_su2,
+// wave_coin_higgs and the anti-homomorphism-fixed link storage are
+// under the parity seal too.  Reference hashes:
 //   hash=15891703299408377090  heat=-43593395
+//   hash2=17014624337146270622 heat2=-20371644
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -76,8 +81,55 @@ for (let s = 0; s < D * D * D; s += 13)
 const wasmLine = `hash=${h.toString()} heat=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm:   ${wasmLine}`);
 
+// ---------- leg 2: su2+higgs (hash2) ----------
+// Same sequence as parity.c leg 2 — W links, gauge transforms, H
+// field, 12 su2+higgs ticks, then the M4 state hash.
+W._weyl_su2_on(1); W._weyl_higgs_on(1);
+for (let i = 0; i < 96; i++)
+  W._weyl_W_set(2 + i % 7, 3 + (i * 5) % 7, 4 + (i * 3) % 7, i % 3,
+    (i * 3571) % 1048577 - 524288, (i * 1999) % 1048577 - 524288,
+    (i * 733) % 1048577 - 524288, (i * 401) % 1048577 - 524288);
+for (let i = 0; i < 48; i++)
+  W._weyl_W_set_angle(3 + i % 6, 4 + (i * 7) % 6, 5 + (i * 5) % 6,
+    i % 3, 1 + i % 3, BigInt((i * 2909) % 65536));
+for (let i = 0; i < 24; i++) {
+  const g = [0, 0, 0, 0];
+  g[i % 4] = ((i >> 2) & 1) ? -1048576 : 1048576;
+  W._weyl_su2_gauge_site(2 + i % 6, 3 + (i * 3) % 6, 4 + (i * 5) % 6,
+    g[0], g[1], g[2], g[3]);
+}
+for (let i = 0; i < 16; i++)
+  W._weyl_su2_gauge_site(6 + i % 5, 7 + (i * 3) % 5, 8 + (i * 7) % 5,
+    (i * 977) % 1048577 - 524288, (i * 613) % 1048577 - 524288,
+    (i * 331) % 1048577 - 524288, (i * 197) % 1048577 - 524288);
+for (let i = 0; i < 32; i++)
+  W._weyl_H_set(4 + i % 5, 5 + (i * 7) % 5, 6 + (i * 3) % 5,
+    (i * 911) % 1048577 - 524288, (i * 577) % 1048577 - 524288,
+    (i * 271) % 1048577 - 524288, (i * 131) % 1048577 - 524288);
+let h2 = 1469598103934665603n;
+for (let t = 0; t < 12; t++) W._weyl_tick();
+for (let s = 0; s < D * D * D; s += 7) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let u = 0; u < 8; u++) {
+    h2 = ((h2 ^ BigInt(W._weyl_psi_get(x, y, z, u) >>> 0)) * M) & MASK;
+    h2 = ((h2 ^ BigInt(W._weyl_psi_get_s(1, x, y, z, u) >>> 0)) * M) & MASK;
+  }
+}
+for (let s = 0; s < D * D * D; s += 11) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let a = 0; a < 3; a++) {
+    for (let k = 0; k < 4; k++)
+      h2 = ((h2 ^ BigInt(W._weyl_W_get(x, y, z, a, k) >>> 0)) * M) & MASK;
+    h2 = ((h2 ^ BigInt(W._weyl_su2_plaq(x, y, z, a, 0) >>> 0)) * M) & MASK;
+  }
+  for (let k = 0; k < 4; k++)
+    h2 = ((h2 ^ BigInt(W._weyl_H_get(x, y, z, k) >>> 0)) * M) & MASK;
+}
+const wasmLine2 = `hash2=${h2.toString()} heat2=${W._weyl_wave_heat().toFixed(0)}`;
+console.log(`wasm2:  ${wasmLine2}`);
+
 // ---------- native leg ----------
-let nativeLine = null;
+let nativeLine = null, nativeLine2 = null;
 if (!NO_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c ../script/weyl/parity.c -o /tmp/parity -lm && /tmp/parity';
   let r;
@@ -90,12 +142,15 @@ if (!NO_NATIVE) {
   }
   const out = (r.stdout || '') + (r.stderr || '');
   const m = out.match(/hash=\d+ heat=-?\d+/);
-  if (!m) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
+  const m2 = out.match(/hash2=\d+ heat2=-?\d+/);
+  if (!m || !m2) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
   nativeLine = m[0];
+  nativeLine2 = m2[0];
   console.log(`native: ${nativeLine}`);
+  console.log(`native2: ${nativeLine2}`);
 }
 
-const ok = NO_NATIVE ? wasmLine.startsWith('hash=')
-                     : nativeLine === wasmLine;
+const ok = NO_NATIVE ? (wasmLine.startsWith('hash=') && wasmLine2.startsWith('hash2='))
+                     : (nativeLine === wasmLine && nativeLine2 === wasmLine2);
 console.log(`WEYL PARITY: ${ok ? 'PASS' : 'FAIL'}`);
 process.exit(ok ? 0 : 1);

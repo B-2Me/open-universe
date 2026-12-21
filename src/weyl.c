@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-3): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-4): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -43,7 +43,7 @@
 //   No authored EM force laws: no q(E + v x B) pushes anywhere.
 //   Chunked vacuum-skip (8x8x8 macro-chunks + 1-chunk halo +
 //   phantom-resurrection seal, ported from moore26) keeps the
-//   200 B/site AoS fast on 32^3..128^3.  localTime accumulates the
+//   264 B/site AoS fast on 32^3..128^3.  localTime accumulates the
 //   |<t>| proper-time density in uint64_t (1/gamma, exact discrete).
 //
 //   Compiled: gcc -O2 weyl.c test_weyl.c -lm
@@ -1351,7 +1351,8 @@ double weyl_rf(void){return rf();}
  *   R = species-0 matter density |psi|^2
  *   G = species-1 |psi1|^2 (mode 0) or |coh| proper-time (mode 1)
  *   B = electric energy |E|^2
- *   A = magnetic plaquette energy |curlA|^2 */
+ *   A = magnetic plaquette energy |curlA|^2 (+ SU(2) plaquette
+ *       curvature (SWS - Re P)^2 summed in when SU2_ON) */
 /* Adaptive log pack: byte = clamp(85*(lg-(m-3))) — a ~3-octave
  * window (factor ~8 in density) below the channel max. A dispersing
  * wave's haze sits only ~2 octaves under the peak; absolute log
@@ -1385,6 +1386,11 @@ void weyl_rg_refresh(int mode){
       uint64_t ab=(uint64_t)(b<0?-b:b);
       if(ab>(1u<<30))ab=1u<<30;
       b2+=ab*ab;}
+    if(SU2_ON){/* non-Abelian plaquette curvature (SWS - Re P >= 0) */
+      for(int a=0;a<3;a++){
+        int64_t pc=(int64_t)SWS-weyl_su2_plaq(x,y,z,a,0);
+        if(pc<0)pc=0;
+        b2+=(uint64_t)(pc*pc);}}
     if(d0){int l=63-__builtin_clzll(d0);if(l>m0)m0=l;}
     if(d1){int l=63-__builtin_clzll(d1);if(l>m1)m1=l;}
     if(e2){int l=63-__builtin_clzll(e2);if(l>mE)mE=l;}
@@ -1407,6 +1413,11 @@ void weyl_rg_refresh(int mode){
       uint64_t ab=(uint64_t)(b<0?-b:b);
       if(ab>(1u<<30))ab=1u<<30;
       b2+=ab*ab;}
+    if(SU2_ON){
+      for(int a=0;a<3;a++){
+        int64_t pc=(int64_t)SWS-weyl_su2_plaq(x,y,z,a,0);
+        if(pc<0)pc=0;
+        b2+=(uint64_t)(pc*pc);}}
     RG[4*s+0]=packrel(d0,m0);
     if(mode==1){
       /* proper-time channel: |coh|=|2<L†R>|/|psi|^2 ∈ [0,1] inline

@@ -25,6 +25,14 @@ int weyl_psi_get(int,int,int,int),weyl_psi_get_s(int,int,int,int,int);
 double weyl_ae_get(int,int,int,int,int);
 int64_t weyl_rhodamp_get(int,int,int,int);
 double weyl_wave_heat(void);
+void weyl_su2_on(int),weyl_higgs_on(int);
+void weyl_W_set(int,int,int,int,int,int,int,int);
+int weyl_W_get(int,int,int,int,int);
+void weyl_W_set_angle(int,int,int,int,int,int64_t);
+void weyl_H_set(int,int,int,int,int,int,int);
+int weyl_H_get(int,int,int,int);
+int weyl_su2_plaq(int,int,int,int,int);
+void weyl_su2_gauge_site(int,int,int,int,int,int,int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -61,5 +69,47 @@ int main(void){
   for(int i=0;i<32;i++)h=(h^d[i])*1099511628211ULL;
   for(int s=0;s<D*D*D;s+=13)
     h=(h^(uint64_t)weyl_rhodamp_get(0,s%D,(s/D)%D,s/(D*D)))*1099511628211ULL;
-  printf("hash=%llu heat=%.0f\n",(unsigned long long)h,weyl_wave_heat());
+  double heat1=weyl_wave_heat();   /* leg-1 heat BEFORE leg-2 ticks */
+  /* leg 2: su2+higgs — the leg-1 hash above is untouched; hash2
+   * covers wave_shift_su2, wave_coin_higgs, weyl_W_set/set_angle,
+   * weyl_su2_gauge_site (Q8 + continuous) and the W/H/plaq fields. */
+  weyl_su2_on(1);weyl_higgs_on(1);
+  for(int i=0;i<96;i++)
+    weyl_W_set(2+i%7,3+(i*5)%7,4+(i*3)%7,i%3,
+      (i*3571)%1048577-524288,(i*1999)%1048577-524288,
+      (i*733)%1048577-524288,(i*401)%1048577-524288);
+  for(int i=0;i<48;i++)
+    weyl_W_set_angle(3+i%6,4+(i*7)%6,5+(i*5)%6,i%3,1+i%3,
+      (int64_t)(i*2909)%65536);
+  for(int i=0;i<24;i++){
+    int g[4]={0,0,0,0};
+    g[i%4]=((i>>2)&1)?-1048576:1048576;         /* SWS = 1<<20 */
+    weyl_su2_gauge_site(2+i%6,3+(i*3)%6,4+(i*5)%6,
+      g[0],g[1],g[2],g[3]);}
+  for(int i=0;i<16;i++)
+    weyl_su2_gauge_site(6+i%5,7+(i*3)%5,8+(i*7)%5,
+      (i*977)%1048577-524288,(i*613)%1048577-524288,
+      (i*331)%1048577-524288,(i*197)%1048577-524288);
+  for(int i=0;i<32;i++)
+    weyl_H_set(4+i%5,5+(i*7)%5,6+(i*3)%5,
+      (i*911)%1048577-524288,(i*577)%1048577-524288,
+      (i*271)%1048577-524288,(i*131)%1048577-524288);
+  uint64_t h2=1469598103934665603ULL;
+  for(int t=0;t<12;t++)weyl_tick();
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++){
+      h2=(h2^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;
+      h2=(h2^(uint32_t)weyl_psi_get_s(1,x,y,z,u))*1099511628211ULL;}}
+  for(int s=0;s<D*D*D;s+=11){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int a=0;a<3;a++){
+      for(int k=0;k<4;k++)
+        h2=(h2^(uint32_t)weyl_W_get(x,y,z,a,k))*1099511628211ULL;
+      h2=(h2^(uint32_t)weyl_su2_plaq(x,y,z,a,0))*1099511628211ULL;}
+    for(int k=0;k<4;k++)
+      h2=(h2^(uint32_t)weyl_H_get(x,y,z,k))*1099511628211ULL;}
+  printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n",
+    (unsigned long long)h,heat1,
+    (unsigned long long)h2,weyl_wave_heat());
   return 0;}
