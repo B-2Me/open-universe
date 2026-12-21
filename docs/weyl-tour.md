@@ -136,13 +136,19 @@ never violate CHSH** (they cap at exactly `S = 2`; the certified
 - **Decoherence is a dial, not a bath.** `weyl_decoh_clock` is an
   authored coupling to a `desc_clean` record; a true vacuum of
   fluctuating neighbors is richer physics still ahead.
-- **M4 is already aimed.** The natural next milestone is chiral
-  `SU(2)_L` on the `(psi_L, psi1_L)` **flavor** doublet — flavor
-  rotations commute bit-for-bit with the shift projectors (putting
-  it on the spin `[L0,L1]` indices would break them), giving parity
-  violation and `e_L ↔ ν_L` transitions for free, with `μ > 0`
-  already breaking the symmetry exactly as the Standard Model
-  requires.
+- **M4 landed.** Chiral `SU(2)_L` runs on the `(psi_L, psi1_L)`
+  **flavor** doublet — flavor rotations commute bit-for-bit with the
+  shift projectors (putting it on the spin `[L0,L1]` indices would
+  break them), giving parity violation and `e_L ↔ ν_L` transitions
+  for free. Certs W12–W15: `Q8` bit-exact dynamical gauge, maximal
+  parity violation (`L` bends, `R` dead straight), flavor rotation
+  with exact hypercharge Gauss, and the two-act Higgs story — a bare
+  mass explicitly breaks `SU(2)_L` (all 4096 sites diverge under
+  `Q8`), while the site Higgs `Φ` wrapping the coin restores
+  bit-exact invariance at *unequal* masses (massless `ν` + massive
+  `e`). Try it in Wilson's Flux — the `weak SU(2)` preset shows a
+  cyan `e_L` packet turning amber `ν_L` inside a `W^±` slab while
+  the `e_R` control beside it stays cyan.
 
 ## The one-line version
 

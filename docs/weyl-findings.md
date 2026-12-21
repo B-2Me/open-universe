@@ -4,38 +4,45 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — frozen at `v4.0.1` (`945ff14`).** The measured record
-of `src/weyl.c`: a float-free `200 B` `NodeState` carrying two
-`8 × int32` (Q1.20) chiral bispinors, a canonical `int64` U(1) link
-holonomy with conjugate `int32` electric field and current, and a
-sealed EM↔matter bookkeeping sector. A symmetric Strang-split Dirac
-evolution with Peierls link phases, temporal-gauge Yee Maxwell at a
-unified `c = 1.00` (2 substeps/tick), an optional compact-Wilson
-`B_sin` Ampère branch, an exact integer Gauss law via `rhoDamp`/`jRem`
+**Status: LIVE — frozen at `v4.1.0` (`3c05714`, Milestone 4).** The
+measured record of `src/weyl.c`: a float-free `264 B` `NodeState`
+carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
+U(1) link holonomy with conjugate `int32` electric field and current,
+a chiral `SU(2)_L` quaternion-link sector `W[3][4]` (Q1.20) acting on
+the left-handed `(psi, psi1)` flavor doublet, a site Higgs quaternion
+`H[4]` mediating gauge-covariant mass, and a sealed EM↔matter
+bookkeeping sector. A symmetric Strang-split Dirac evolution with
+Peierls link phases, temporal-gauge Yee Maxwell at a unified
+`c = 1.00` (2 substeps/tick), an optional compact-Wilson `B_sin`
+Ampère branch, an exact integer Gauss law via `rhoDamp`/`jRem`
 remainder banks, and a `desc_clean` bridge carrying contractive
 descriptor records on lattice sites under a proper-time decoherence
 clock. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W11 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W15 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
-## What fits in 200 bytes
+## What fits in 264 bytes
 
-`NodeState[N]` (200 B, static-asserted): `8 × int32` bispinor
+`NodeState[N]` (264 B, static-asserted): `8 × int32` bispinor
 (L0 L1 R0 R1 × re/im, `S = 2^20` unit norm, clamp `WHI = 2^21−1`) +
 `int64 A[3]` U(1) link phases + `int32 E[3]`/`J[3]` on the same edges
 + `waveRem` sub-quantum EM bank + `mass`, `heat`,
 `uint64 localTime` (the `|<t>|` proper-time density accumulator,
 1/γ exact) + species-1 `psi1[8]` + `rhoDamp[2]` per-species
-doubled-norm ledger + `jRem[3]`/`rhoRem0`/`rhoExt` Gauss bookkeeping.
+doubled-norm ledger + `jRem[3]`/`rhoRem0`/`rhoExt` Gauss bookkeeping +
+**M4 sector**: `int32 W[3][4]` outbound `SU(2)_L` link quaternions
+(`{S,0,0,0}` = identity) + `int32 H[4]` site Higgs quaternion.
 Chunked vacuum-skip (8³ macro-chunks + 1-chunk halo +
-phantom-resurrection seal, ported from moore26) keeps the 200 B/site
+phantom-resurrection seal, ported from moore26) keeps the 264 B/site
 AoS fast on 32³..128³. The claim, measured: continuum-looking
-relativistic QED — cyclotron orbits, dipole radiation, Rutherford
-scattering, compact monopoles, local Bell swapping, and 1/γ
-decoherence — runs inside strictly local integer arithmetic with
-**zero authored force laws** (no `q(E + v×B)` push anywhere).
+relativistic QED + chiral weak sector — cyclotron orbits, dipole
+radiation, Rutherford scattering, compact monopoles, local Bell
+swapping, 1/γ decoherence, maximal parity violation, `e_L ↔ ν_L`
+flavor transitions, and Higgs-restored gauge invariance — runs inside
+strictly local integer arithmetic with **zero authored force laws**
+(no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 12 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 16 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -51,6 +58,26 @@ decoherence — runs inside strictly local integer arithmetic with
 | W9 | Compact Wilson U(1) + monopoles | `B_sin`/`H_mag` integer LUTs: weak-field front and `ΣB²` match linear exactly; strong-field Ampère softens (`E²` ratio 0.502); **W9c-i** pure 2π link-gauge invisibility — a `±P` plaquette ring has `divB_compact == 0` everywhere and `ψ` crosses it bit-exact; **W9c-ii/iii** 1.2P fractional-flux plaquette → quantized DeGrand–Toussaint `−1/+1` monopole pair (total charge 0), flux spreads radially under relaxation, `resid_compact == 0` throughout |
 | W10 | True local `desc_clean` entanglement swap | `dc_cnot(B,C); dc_hadamard(B)` touches only the meeting records — A, D `memcmp`-verified byte-identical; all 4 herald sectors hit **`S_cond = 2.8284` exactly** (Horodecki T-matrix bound `2√(u₁+u₂)`); `S_uncond < 0.05`; separable input → `≤ 2.001 ×4`; decohered-B control: `0` kicks → `2.8284` (non-vacuous sanity), `40` kicks → `0.0000` |
 | W11 | Unified 1/γ relativistic decoherence | proper-time clock from the live bispinor `\|coh\|` density: `evF rest = 0.494 > boost = 0.400`; **real Bell crossing** `S(A,B) rest = 1.940 < 2 < boost = 2.129` — the boosted twin still violates CHSH while the rested twin has crossed below the classical bound; lab-clock twins bit-identical |
+| W12 | Chiral `SU(2)_L` transport + `Q8` gauge | `mints == 0`, `resid == 0` on random unit-quaternion links; **Q8 dynamical gauge invariance bit-exact** (0/24576 fields: L doublet norm, R densities, plaquette `Re P`); continuous-G norm drop booked to `WHEAT` exactly; `[W_x,W_y] ≠ 0` commutator curvature `Re P₂ = 524286` (uniform potential — impossible in Abelian `U(1)`) |
+| W13 | Emergent maximal parity violation | uniform `τ₃` weak-B patch: `L₀` bends `dy = −2.450`, `L₁` mirrors `+2.450` (bit-exact `\|dy\|`), `R` singlet flies **dead straight `dy = 0.000`** — 100% left-handed coupling with zero authored bias |
+| W14 | Flavor transitions + hypercharge Gauss | `e_L → ν_L` via off-diagonal `W^±` links: `E₁/(E₀+E₁) = 0.482` (species-1 rises past 40% from a pure-`e_L` seed), R control stays `0.000` bit-exact; `qsign[0] == qsign[1]` keeps `gauss_err == 0` at every site through live flavor rotation |
+| W15 | Bare mass breaks `SU(2)_L`; Higgs restores it | `μ₀ = 0, μ₁ = 0.3` bare coin diverges at **4096/4096** sites under `Q8` gauge; `higgs_on` with same unequal masses + nontrivial `H(s)` restores **0-mismatch bit-exact** invariance; species-1 oscillates at its `2μ₁` Dirac clock while massless species-0 stays chiral |
+
+### The `SU(2)_L` quaternion convention (M4)
+
+Links store a quaternion `q = (q₀,q₁,q₂,q₃)` mapping to the matrix
+`M(q) = [[q₀+iq₃, q₂+iq₁], [−q₂+iq₁, q₀−iq₃]]/S` — which is
+**anti-homomorphic** under Hamilton product (`M(x·y) = M(y)·M(x)`).
+The transport `su2_mv` applies `M(W)` directly, so gauge covariance
+requires the *stored* chain `W'_{x,a} = G(x)†·W·G(x+a)` (Hamilton) —
+its matrix is the standard `G(x+a)·W·G(x)†`. The plaquette is the
+forward-loop Hamilton product `W_b W_c W_b† W_c†`, where `G`'s
+telescope and `Re P = Tr M(P)/2` stays invariant. `Q8 = {±1,±i,±j,±k}`
+multiplies with zero truncation through `/S`, making the W12b/W15b
+dynamical gauge certs bit-exact rather than approximate. Single-link
+probes cannot detect a wrong convention — `G†·I·G'` degenerates on
+identity links — the break only appears with ≥2 non-commuting `G`'s
+on the same link.
 
 ### Descriptor sector notes (`desc_clean`, W10/W11)
 
@@ -97,6 +124,13 @@ the surviving wing pair.
   unconditional `0.000`.
 - **`S: 1.940 ↔ 2.129`** — the proper-time Bell crossing at `ang = 2`,
   `T = 150` ticks (S crosses 2 at `K ≈ 135` rest kicks).
+- **100% parity violation** — `τ₃` weak-B patch bends `L` doublets
+  `∓2.450` (I₃ = ±½ mirror pair, bit-exact) while `R` singlets fly
+  `dy = 0.000` dead straight.
+- **`e_L ↔ ν_L` at 48%** — off-diagonal `W^±` links rotate a pure
+  `e_L` packet to `E₁/(E₀+E₁) = 0.482`; R control is `0.000` bit-exact.
+- **`Re P₂ = 524286`** — nonzero `SU(2)` commutator curvature on a
+  spatially *uniform* potential (`identity = 1048576`).
 - **Parity hash `15891703299408377090`, heat `−43593395`** — native
   and WASM agree bit-for-bit through `compact_u1` + `spec2` +
   `gauge_psi_s` + `dress_gauss` + the proper-time desc bridge
@@ -126,7 +160,21 @@ the surviving wing pair.
   through `weyl_desc_ptr` raw memory + `weyl_desc_tick`, and the
   parity probe hashes record bytes, not decoded correlators.
 - **`weyl_em_get` cases 11/12** (`COMPACT_U1`, `DECOH_CLOCK`) were
-  added in M3.1; earlier revs silently report 0 for those dials.
+  added in M3.1; cases 13/14 (`SU2_ON`, `HIGGS_ON`) in M4 — earlier
+  revs silently report 0 for those dials.
+- **The anti-homomorphic quaternion map was a real bug-class.** An
+  earlier draft stored links as the literal Hamilton product
+  `G(ni)·W·G(s)†`; on matrices that is `G(s)†·W·G(ni)` — gauge factors
+  on the wrong ends. Single-`G` probes passed (identity links hide the
+  swap); the failure scaled with seed density and showed as arm-1
+  density fields being flavor+spin *site permutations* of arm-0. The
+  fix stores `G(s)†·W·G(ni)` (Hamilton) = the correct matrix rule.
+- **`wave_coin_f` is not `SU(2)_L`-covariant** — it mixes `L ↔ R` per
+  species while `L` transforms under `G(s)` and `R` does not. It is
+  exact at `μ = 0` (CF = SWS identity), which is why W12b passes, but
+  any bare mass diverges (W15a's 4096/4096). `wave_coin_higgs` wraps
+  the coin in `H†·(·)`/`H·(·)` so the coin sees the gauge-invariant
+  `Φ`-rotated basis — the only mass path that is `SU(2)_L`-safe.
 
 ## Milestones
 
@@ -140,9 +188,11 @@ the surviving wing pair.
   (W10), proper-time decoherence (W11) — `d6eb394`.
 - **M3.1** — birth-first dict union + contractive drop, non-vacuous
   W10e, real Bell `S(A,B)` in W11, `weyl_em_get` 11/12 — `4a240e3`.
-
-*Next frontier (M4): chiral `SU(2)_L` on the `(psi_L, psi1_L)` flavor
-doublet — flavor rotations commute bit-for-bit with the shift
-projectors `P_{±a}`, giving parity violation and `e_L ↔ ν_L`
-flavor-changing transitions for free; `mu > 0` mixes L↔R and breaks
-`SU(2)_L`, the Higgs bridge.*
+- **v4.0.1** — live-descriptor parity hash (`15891703299408377090`),
+  `packrel` adaptive-window viz, `weyl-tour.md`, Wilson's Flux
+  browser demo — `945ff14` + `4a65eb9`.
+- **M4** — chiral `SU(2)_L` quaternion links + site Higgs bidoublet,
+  anti-homomorphic storage convention, W12–W15: `Q8` bit-exact
+  dynamical gauge, maximal parity violation, `e_L ↔ ν_L` flavor
+  rotation + exact hypercharge Gauss, bare-mass obstruction and
+  Higgs restoration — `3c05714`.

@@ -20,6 +20,8 @@
  *   antenna  (W1e) — driven J_z dipole, sin^2(theta) doughnut
  *   boost    (W5)  — uniform E_x, live |coh| = 1/gamma dilation
  *   monopole (W9c) — compact Wilson U(1), quantized -1/+1 pair
+ *   weak  (W13/14) — chiral SU(2)_L: e_L packet flips to nu_L amber
+ *                    in a W+ slab; e_R singlet control stays cyan
  */
 
 // ---------- minimal mat4 (column-major, OpenGL order) ----------
@@ -204,8 +206,9 @@ export async function initFluxSimulator(root, opts = {}) {
       const g = A * Math.exp(-r2 / (2 * sg * sg));
       const th = kx * x;
       const re = Math.round(g * Math.cos(th)), im = Math.round(g * Math.sin(th));
-      const last = mode === 0 ? 8 : 4;
-      for (let u = 0; u < last; u += 2) {
+      /* mode 0: L+R (u 0..7) · 1: L only (u 0..3) · 2: R only (u 4..7) */
+      const u0 = mode === 2 ? 4 : 0, uEnd = mode === 1 ? 4 : 8;
+      for (let u = u0; u < uEnd; u += 2) {
         G('psi_set_s')(sp, x, y, z, u, re);
         G('psi_set_s')(sp, x, y, z, u + 1, im);
       }
@@ -231,7 +234,7 @@ export async function initFluxSimulator(root, opts = {}) {
   };
 
   // ---------- scenarios ----------
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, vacuum: 0 };
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false;
@@ -282,6 +285,23 @@ export async function initFluxSimulator(root, opts = {}) {
       ae(C, C + 1, C, 0, 2, P6);
       ae(C, C, C, 0, 2, -P6);
       say('monopole pair — 1.2P fractional flux, compact Wilson U(1)');
+    } else if (s === 'weak') {
+      /* W14 cert port: a slab of off-diagonal W^+ links
+       * (W_x = exp(i·theta·tau_1), theta = P/32) on x in [10,22).
+       * An L-only species-0 packet (cyan) traverses it and rotates
+       * into species 1 (amber) — a real e_L -> nu_L transition.
+       * The R-only control beside it is an SU(2)_L singlet: it
+       * crosses the same patch untouched, staying cyan — maximal
+       * parity violation made visible. */
+      G('setmu')(0.0); G('setmu_s')(1, 0.0);
+      const PP32 = Math.round(65536 / 32);
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++)
+        for (let x = 10; x < 22; x++)
+          G('W_set_angle')(x, y, z, 0, 1, BigInt(PP32));
+      seedGauss(0, 8, C - 6, C, 2.5, Math.PI / 8, 1);   // e_L packet
+      seedGauss(0, 8, C + 6, C, 2.5, Math.PI / 8, 2);   // e_R control
+      G('su2_on')(1);
+      say('weak SU(2)_L — e_L (top) turns amber as nu_L grows; e_R (bottom) sails straight');
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -590,7 +610,7 @@ export async function initFluxSimulator(root, opts = {}) {
     'grp-phys': ['physics toggles', 'live instruments — no reseed needed: C(ψ) — charge-conjugates every site (the packet turns antimatter mid-flight; |ψ|² untouched) · ±B — flips the static B_z patch, the arc mirrors bit-exact (W4) · ↻ — replay loop: reseeds the packet once it thermalizes (the arc is a first-30-tick phenomenon) · compact — switches the Ampère update to Wilson B_sin plaquettes (W9).'],
     charge: ['Charge', 'projectile charge sign (rutherford) — +q repels the +q target, −q attracts, 0 flies straight through (W8). Re-seeds the scenario.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -605,6 +625,7 @@ export async function initFluxSimulator(root, opts = {}) {
     antenna: 'a driven J_z oscillator radiating into the open-box sponge (W1e) — the sin²θ doughnut with the polar null.\n· view: electric for the E lobes, magnetic for the B torus.',
     boost: 'a resting packet inside uniform E_x = 200 (W5) — it accelerates purely through Peierls phases and its internal clock dilates.\n· view: proper time — |coh| = 1/γ dims as it speeds up\n· HUD |coh| readout tracks the dilation live.',
     monopole: 'compact Wilson U(1) with a 1.2P fractional-flux seed — a quantized DeGrand–Toussaint −1/+1 monopole pair whose flux spreads radially (W9c).\n· view: magnetic\n· compact toggle compares linear vs Wilson dynamics.',
+    weak: 'chiral SU(2)_L — a slab of off-diagonal W^+ links rotates the LEFT-handed doublet (W14).\n· the e_L packet (top) crosses and flips flavor: cyan → amber ν_L\n· the e_R control (bottom) is a weak singlet — it traverses the same slab untouched, dead straight and still cyan.\n· parity violation is structural, not tuned: W links act only on L. View: matter.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
   const card = root.querySelector('[data-card]');
@@ -919,7 +940,12 @@ export async function initFluxSimulator(root, opts = {}) {
       const dW = G('wave_E')() + G('wave_heat')() - iw0;
       const dEM = G('H_em')() + G('rem_total')() + G('heat_total')() * WQ - em0;
       const gs = gaussBad < 0 ? 'gauss —' : `gauss=${gaussBad}`;
-      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
+      let flavor = '';
+      if (ui.scenario === 'weak') {
+        const e0 = G('coh_get_s')(0, 2), e1 = G('coh_get_s')(1, 2);
+        flavor = e0 + e1 > 0 ? ` · E₁/E=${(e1 / (e0 + e1)).toFixed(3)}` : '';
+      }
+      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }
   };
   raf = requestAnimationFrame(frame);
