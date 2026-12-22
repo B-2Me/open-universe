@@ -2,7 +2,7 @@
  * Wilson's Flux — live weyl Engine v4 lattice QED in the browser.
  *
  * Pipeline (parity with Cartan's Cascade): weyl.wasm ticks the
- * 336B-NodeState chiral-bispinor + U(1)-holonomy lattice;
+ * 360B-NodeState chiral-bispinor + U(1)-holonomy lattice;
  * weyl_rg_refresh(mode) packs the four flux channels into an RGBA8
  * buffer inside the wasm heap -> gl.texSubImage3D uploads it straight
  * to the GPU -> one drawArraysInstanced call renders every site.

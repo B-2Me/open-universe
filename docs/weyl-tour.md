@@ -188,6 +188,55 @@ instead of decaying), and **single-Pauli measurement settings can
 never violate CHSH** (they cap at exactly `S = 2`; the certified
 `2.8284` uses the full 3×3 correlator matrix).
 
+## Act VI — The lattice measures itself (W25–W28)
+
+Every claim so far was read by *us*, from outside — FFTs,
+centroids, flux sweeps. M7 removes that crutch: the instruments
+now live *inside* the lattice, made of the same `NodeState`
+bytes, and every recorded bit is paid for in local heat.
+
+- **Nothing runs on credit.** With `strict_thermo` on, a `J_z`
+  antenna in cold vacuum simply refuses — `refused_j` counts the
+  declined writes, and zero field is radiated. A warm site pays
+  for the same broadcast out of its own `heat`. The thermodynamic
+  bookkeeping that was post-hoc settlement is now a gate in front
+  of the dynamics.
+- **Entropy is a ledger, not a slogan.** Jacobi heat conduction
+  is exactly antisymmetric — `Σ heat` is bit-exact conserved —
+  and every conducted quantum adds a non-negative amount to
+  `ENT_COND`, every damped lapse tick to `ENT_GRAV`, every
+  detector click to `ENT_DET`. Five channels, all provably `≥ 0`,
+  summed by `weyl_entropy_get(5)`.
+- **The AB fringe, read by the lattice itself.** A `WALL_DET`
+  site — a bath-funded resonant absorber — sits at the W3 output
+  port. The fringe is invisible in total `|ψ|²` (it lives in the
+  re↔im split), so the detector's resonance is a per-component
+  mask: one detector reads the re port, a twin reads the im port.
+  `Φ = 0` clicks only the first, `Φ = π` only the second,
+  `Φ = π/2` fires both — and the whole transaction closes
+  `resid_total == 0` bit-exact. Cold vacuum starves: `0` clicks.
+- **Clocks comparing clocks.** W27a replaces the external
+  FFT-based redshift measurement with three embedded counters: a
+  pure-L Dirac clock deep in an `α = 0.60` well broadcasts its
+  beat through `WALL_TX_DIRAC` (`J_z` driven by the clock's own
+  `xi2` — no authored oscillator), an EM receiver counts
+  `E_z` crossings mid-flight, and a reference clock counts in
+  flat space. Integer beats only: `tx/ref = 0.651`,
+  `rx/tx = 1.000` — cadence invariant in flight, ratio equal to
+  the α-depth. The 4000-unit antenna is *literally* the clock's
+  own heartbeat.
+- **Galileo, timed by the floor.** W27b drops two masses onto a
+  `WALL_DET` floor plane and reads only `detFirstTick` registers:
+  `t = 15` vs `t = 14` → `η = 0.069`. No centroids, no fitting —
+  the arrival *is* a recorded event, paid for in heat.
+- **The price of a fact.** W28 is the milestone's point: a Bell
+  pair stays alive (`S = 2.828`) as long as the detector bath is
+  cold — no payment, no click, no record. Ten funded pulses give
+  a partial measurement (`S = 2.591`); eighty pulses push `S`
+  below 2 (`1.201`) while `evF`, the evicted-norm fraction the
+  lattice had to absorb, climbs to `0.77`. Collapse is not a
+  mystery here — it is a *purchase*, and the receipt is in heat.
+
 ## The open walls
 
 - **`alpha` is a clock field, not a metric.** It slows local rates
@@ -203,8 +252,9 @@ never violate CHSH** (they cap at exactly `S = 2`; the certified
   production still needs the nonlinear self-interaction channel —
   untackled through M6.
 - **Decoherence is a dial, not a bath.** `weyl_decoh_clock` is an
-  authored coupling to a `desc_clean` record; a true vacuum of
-  fluctuating neighbors is richer physics still ahead.
+  authored coupling to a `desc_clean` record — M7's `WALL_DET`
+  clicks now feed real `dc_kick_nbr` bath kicks (W28), but a true
+  vacuum of fluctuating neighbors is richer physics still ahead.
 - **M4 landed.** Chiral `SU(2)_L` runs on the `(psi_L, psi1_L)`
   **flavor** doublet — flavor rotations commute bit-for-bit with the
   shift projectors (putting it on the spin `[L0,L1]` indices would
@@ -228,4 +278,7 @@ never violate CHSH** (they cap at exactly `S = 2`; the certified
 > even the decay of entanglement) follows with no force law written
 > anywhere. Add a per-site clock rate `alpha` that matter digs
 > itself, and the same integer lattice falls together, delays
-> light, and attracts — no force law there either.
+> light, and attracts — no force law there either. And now the
+> lattice carries its own instruments: detectors, clocks and
+> antennas made of the same bytes as the physics they read, where
+> every recorded bit is paid for in heat — collapse included.

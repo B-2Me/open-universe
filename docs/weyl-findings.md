@@ -4,9 +4,9 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.2.0` (main @ `a891008`, Milestones 5.1–6 +
-M6a electroweak closure).** The
-measured record of `src/weyl.c`: a float-free `336 B` `NodeState`
+**Status: LIVE — `v4.3.0` (main @ `f88c4ac`, Milestones 5.1–7 —
+strict thermodynamic closure + embedded instruments).** The
+measured record of `src/weyl.c`: a float-free `360 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
 U(1) link holonomy with conjugate `int32` electric field and current,
 a chiral `SU(2)_L` quaternion-link sector `W[3][4]` (Q1.20) acting on
@@ -23,13 +23,16 @@ unified `c = 1.00` (2 substeps/tick), an optional compact-Wilson
 `B_sin` Ampère branch, an exact integer Gauss law via
 `rhoDamp`/`jRem` remainder banks, and a `desc_clean` bridge carrying
 contractive descriptor records on lattice sites under a proper-time
-decoherence clock. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W24 certs + WASM bit-parity +
+decoherence clock, and a **measurement sector**: site-local click
+detectors, beat counters and a Dirac clock transmitter on the
+`wall` bitmask, every recorded bit paid for in local `heat` under
+`strict_thermo`. Everything below is commit-anchored and gated by
+`node script/verify-weyl.mjs` (native W0–W28 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
-## What fits in 336 bytes
+## What fits in 360 bytes
 
-`NodeState[N]` (336 B, static-asserted): `8 × int32` bispinor
+`NodeState[N]` (360 B, static-asserted): `8 × int32` bispinor
 (L0 L1 R0 R1 × re/im, `S = 2^20` unit norm, clamp `WHI = 2^21−1`) +
 `int64 A[3]` U(1) link phases + `int32 E[3]`/`J[3]` on the same edges
 + `waveRem` sub-quantum EM bank + `mass`, `heat`,
@@ -45,9 +48,15 @@ Higgs mode around the `V = λ(|H|²−v²)²` Mexican hat) +
 **M6 sector**: `int32 alpha` Q1.20 lapse (`S` = flat spacetime) +
 `int32 alphaC`/`int32 alphaS` deflate-guarded half-angle coin
 coefficients for `θ = acos(α)` + `int32 phiVel` relaxation velocity
-for the `grav_couple` Poisson substep.
+for the `grav_couple` Poisson substep +
+**M7 instrument sector**: `uint32 detClicks`/`detFirstTick` click
+record, `uint16 detDead` refractory countdown, `uint16 clkBeats`
+beat counter, `int32 clkPrev`/`txPrev` sample+FIR state, and the
+repurposed `uint8 wall` bitmask (`0x01` `WALL_DET` bath-funded
+click detector, `0x02` `WALL_CLK_DIRAC`/`0x04` `WALL_CLK_EM` beat
+counters, `0x08` `WALL_TX_DIRAC` clock transmitter).
 Chunked vacuum-skip (8³ macro-chunks + 1-chunk halo +
-phantom-resurrection seal, ported from moore26) keeps the 336 B/site
+phantom-resurrection seal, ported from moore26) keeps the 360 B/site
 AoS fast on 32³..128³. The claim, measured: continuum-looking
 relativistic QED + chiral weak sector — cyclotron orbits, dipole
 radiation, Rutherford scattering, compact monopoles, local Bell
@@ -60,7 +69,7 @@ two-body attraction, secular clock drift) — runs inside strictly
 local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 25 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 29 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -90,6 +99,10 @@ local integer arithmetic with **zero authored force laws**
 | W22 | Weak equivalence principle | linear ramp `α = 0.55→0.95` over `x ∈ [8,24]`: both mass sectors free-fall to smaller α — `dx₀ = −3.465` (`μ = 0.25`), `dx₁ = −3.220` (`μ = 0.50`), Galileo ratio `0.071 < 0.15`; flat control `dx = 0.000`, `mints == 0` |
 | W23 | Self-sourced gravity + secular clock drift | **W23a** two resting packets at `x = 12, 20` dig `α_min = 0.650` wells under `grav_couple(3200, 0.4)` (250t matter-frozen relax, Poisson `φ'' = G·ρ_E`); released, the lump **peaks merge `8 → 2.25`** while the `G = 0` control disperses to `15.25`; **W23b** under a slow global ramp `α = 1.0 → 0.74`, per-window `w/k = 0.934, 0.872, 0.801, 0.724` — tracks `α(t)·k` live |
 | W24 | Electroweak closure — fermion `j_W → EW` backreaction | **W24a** a moving `L0`-only doublet sources `|EW|² = 5,736,394`, all in the τ3 Lie component; `su2_on=0` control bit-exact `0`; **W24b** the site weak charge `ρ_W` tightened the Gauss residual `65,587 → 49,165` over 4t while the wrong-sign control `82,009` drifts *worse* — real tracking, not noise (site-exact closure impossible in principle, see seams); **W24c** Q8 covariance **0/45,056** with `j_W` live; **W24d** `JW`/`EW` bit-exact `0` at `ym_on=0` or `su2_on=0` |
+| W25 | Strict local funding + closed damping + monotone entropy | **W25a** exact antisymmetric Jacobi conduction: `Σ heat` bit-exact constant, thermal variance falls, `ENT_COND > 0` every tick with zero clamps; **W25b** a `J_z` antenna in cold vacuum is refused (`refused_j > 0`, radiated `Σ\|E\| = 0`) while a warm site funds it (`refused_j = 0`, `heat` drops to pay); **W25c** `grav_substep` damping books through `waveRem` — `em_inv + H_ym + H_grav + DET_LATCHED + wave_inv` stays `resid_total == 0`, `ENT_GRAV > 0` |
+| W26 | Embedded bath-funded click detectors — operational Aharonov–Bohm | a `WALL_DET` site at the W3 fringe output with per-component resonant masks (`0x55` = re port, `0xAA` = im port): **W26a** cold vacuum starves (`clicks = 0`, `det_starved > 0`); **W26b** `Φ = 0` clicks only the re port, `Φ = π` only the im port, `Φ = π/2` fires **both** — a two-port XOR readout with `gauss_err == 0` (under `j_couple`) and `resid_total == 0` bit-exact across the sweep |
+| W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.651`, `rx/tx = 1.000`, `rx/ref = 0.651` — the α-ratio measured entirely in-situ; **W27b** floor-plane `WALL_DET` click times (no centroid calls): `t₀ = 15`, `t₁ = 14` → operational Eötvös `η = 0.069 < 0.15`, cold floor clicks `0`, flat-α control arrives *earlier* (`t = 9` — the well retards wave spreading) |
+| W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair: cold arm `0` clicks, `S = 2.828`; 10-pulse arm `S = 2.591` (partial weak measurement); 80-pulse arm `evF = 0.77`, **`S = 1.201 < 2`** — the Bell violation is irreversibly destroyed only where the lattice paid for the record, `resid == 0` all arms |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -343,6 +356,36 @@ the surviving wing pair.
   LUT-indexed coin sites and the `lt_accum` α-scaling see the
   *committed* coefficients, so `w(t) = α(t)·k` is measured, not
   assumed.
+- **A seeded flux link cannot survive a live Maxwell sector.**
+  `weyl_ae_set` plants a *static* holonomy, but under
+  `em_evolve = 1` that link's curl sources `E`, which drains `A`
+  (`A −= E/2` per substep) — the flux radiates into the lattice
+  within a tick and the AB fringe is *correctly* erased. W26b
+  therefore runs `j_couple = 1` (live Gauss bookkeeping) with
+  `em_evolve = 0` (quasi-static holonomy, same regime as W3).
+- **The total `\|ψ\|²` at the AB output is flux-invariant.** The
+  W3 fringe lives in the even/odd component split (a re↔im
+  rotation), not in total norm — a total-energy latch sees the
+  same `ew` at every Φ. `weyl_det_mask(m)` is therefore a
+  per-component bitmask (physically, the resonant absorption
+  channel is a projector), and W26b reads the two ports with
+  masks `0x55`/`0xAA` as a genuine two-channel instrument.
+- **The Dirac clock broadcast is band-limited by construction.**
+  `J_z ∝ xi2` is derivative-coupled: raw, it amplifies tick-scale
+  integer jitter into a dominant ω ≈ π mode at the receiver (FFT
+  diagnosis). Both the `WALL_TX_DIRAC` antenna and `WALL_CLK_EM`
+  receiver use a 2-tap FIR `(x(t) + x(t−1))/2` — a notch exactly
+  at ω = π — sharing `txPrev`/`clkPrev` state. Brighter TX
+  amplitude buys receiver SNR at the price of radiative
+  back-action on the TX's own beat; the `σ = 4` packet at `2.5×`
+  norm is the measured sweet spot (`tx/ref = 0.651`, `rx/tx = 1.000`).
+- **W27b's flat control arrives *earlier*, not later.** The
+  operational "fall" here is packet *spreading* across the floor
+  trigger, and `α < 1` retards spreading — the well *delays*
+  first-click (`t = 9` flat vs `14–15` in-well). What the cert
+  gates is mass-universality (`η = 0.069`) plus the cold-floor
+  refusal; the well-vs-flat sign is reported as the measured
+  direction, not the GR intuition.
 
 ## Milestones
 
@@ -423,3 +466,25 @@ the surviving wing pair.
   parity leg 4 now seals `lapse_ppn(2)`; `rg_refresh` folds the
   lapse depth `(SWS − α)²` into the violet channel when
   `LAPSE_ON && !SU2_ON` so the `gravity` preset's well is visible.
+
+- **M7** — strict thermodynamic closure + embedded instruments
+  (`W25–W28`, NodeState 336 → 360 B): the reserved `wall` byte
+  becomes a site-local instrument bitmask (`WALL_DET` bath-funded
+  click detector, `WALL_CLK_DIRAC`/`WALL_CLK_EM` beat counters,
+  `WALL_TX_DIRAC` clock transmitter); `strict_thermo` enforces
+  local funding refusal inside `mx_substep` (cold vacuum cannot
+  drive `J` on credit — `weyl_refused_j` counts); `heat_cond`
+  runs exact antisymmetric Jacobi conduction with a bit-exact
+  `Σ heat` and a per-tick `ENT_COND ≥ 0` ledger; `grav_substep`'s
+  damping books through `H_grav`/`waveRem` (`ENT_GRAV ≥ 0`);
+  `det_phase` settles each click as `ew + need·W_QUANT = rem_credit
+  + E_res` identically (books absorbed norm into `rhoDamp`, latch
+  into `DET_LATCHED`, starvation into `DET_STARVED`); `clk_phase`
+  counts upward zero-crossings on embedded `xi2`/`E_z` signals
+  through 2-tap FIR band-limited antennas. W26's two-port
+  detector reads the W3 AB fringe *operationally* (re/im masks
+  XOR across Φ), W27 measures redshift + WEP with integer
+  counters only (no external FFT/centroid), and W28 shows the
+  Bell bound survives only where the record went unpaid. Parity
+  leg 5 seals the whole instrument surface; all W0–W28 stay
+  bit-identical with every M7 dial at `0`.

@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W24 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W28 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -12,7 +12,11 @@
 //            obstruction + Higgs restoration + 2*mu clock,
 //            W16 YM propagation + self-charge + ledger, W17
 //            dynamical Q8 bit-exact through live YM+Higgs,
-//            W18 VEV screening mass gap, W19 bounded Gauss drift)
+//            W18 VEV screening mass gap, W19 bounded Gauss drift, W25 strict
+//            thermo closure + monotone entropy, W26 two-port
+//            embedded-detector AB readout, W27a operational
+//            redshift triangle + W27b Eotvos, W28 heat-paid
+//            collapse below the Bell bound)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -59,7 +63,7 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W24) ----------
+// ---------- Gate 1: native cert suite (W0-W28) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
@@ -240,17 +244,59 @@ if (!SKIP_NATIVE) {
       return `W24b inclusive bound gone: ${w24b ? w24b.slice(1).join('/') : 'missing'}`;
     const w24c = out.match(/W24c: (\d+) mismatched fields/);
     if (!w24c || +w24c[1] !== 0) return `W24c covariance broken: ${w24c ? w24c[1] : 'missing'}`;
+    // ---- M7: strict thermodynamic closure + embedded instruments ----
+    // W25a: conserving Jacobi conduction + monotone entropy
+    const w25a = out.match(/W25a: Sum heat (-?\d+) \(const\), var ([\d.e+-]+) -> ([\d.e+-]+), +ENT_COND=(-?\d+)/);
+    if (!w25a) return 'no W25a line';
+    if (!(+w25a[3] < +w25a[2] && +w25a[4] > 0))
+      return `W25a conduction/entropy gone: ${w25a.slice(1).join('/')}`;
+    // W25b: cold vacuum refuses J work; warm bath funds it
+    const w25bc = out.match(/W25b cold: refused_j=(\d+) sum\|E\|=(-?\d+)/);
+    if (!w25bc || !(+w25bc[1] > 0 && +w25bc[2] === 0))
+      return `W25b cold refusal gone: ${w25bc ? w25bc.slice(1).join('/') : 'missing'}`;
+    const w25bw = out.match(/W25b warm: refused_j=(\d+) sum\|E\|=(-?\d+) heat (\d+)->(-?\d+)/);
+    if (!w25bw || !(+w25bw[1] === 0 && +w25bw[2] > 0 && +w25bw[4] < +w25bw[3]))
+      return `W25b warm funding gone: ${w25bw ? w25bw.slice(1).join('/') : 'missing'}`;
+    // W25c: closed gravitational damping ledger
+    const w25c = out.match(/W25c: resid_total drift=(-?\d+), ENT_GRAV=(-?\d+), waveRem (-?\d+) -> (-?\d+)/);
+    if (!w25c || !(+w25c[1] === 0 && +w25c[2] > 0 && +w25c[4] !== +w25c[3]))
+      return `W25c grav ledger broken: ${w25c ? w25c.slice(1).join('/') : 'missing'}`;
+    // W26: two-port operational AB readout (re vs im comp masks)
+    const w26a = out.match(/W26a: clicks=(\d+) starved=(\d+)/);
+    if (!w26a || !(+w26a[1] === 0 && +w26a[2] > 0))
+      return `W26a starvation gone: ${w26a ? w26a.slice(1).join('/') : 'missing'}`;
+    const w26b = [...out.matchAll(/W26b Phi=([\w/]+) +port(\d) clicks=(\d+)/g)];
+    if (w26b.length !== 6) return `W26b sweep incomplete: ${w26b.length} rows`;
+    const cl = Object.fromEntries(w26b.map(m => [`${m[1]}|${m[2]}`, +m[3]]));
+    if (!(cl['0|0'] > 0 && cl['0|1'] === 0 && cl['pi|0'] === 0 && cl['pi|1'] > 0
+          && cl['pi/2|0'] > 0 && cl['pi/2|1'] > 0))
+      return `W26b port discrimination gone: ${JSON.stringify(cl)}`;
+    // W27a: operational redshift triangle on integer beat counters
+    const w27a = out.match(/W27a: beats tx=(\d+) ref=(\d+) rx=(\d+) -> +tx\/ref=([\d.]+) rx\/tx=([\d.]+) rx\/ref=([\d.]+)/);
+    if (!w27a || !(Math.abs(+w27a[4] - 0.60) < 0.08 && Math.abs(+w27a[5] - 1.0) < 0.10
+                   && Math.abs(+w27a[6] - 0.60) < 0.10))
+      return `W27a redshift triangle broken: ${w27a ? w27a.slice(1).join('/') : 'missing'}`;
+    // W27b: operational Eotvos on floor first-tick registers
+    const w27b = out.match(/W27b: t0=([\d.]+) t1=([\d.]+) flat=([\d.]+) eta=([\d.]+)/);
+    if (!w27b || !(+w27b[4] < 0.15))
+      return `W27b eta bound gone: ${w27b ? w27b.slice(1).join('/') : 'missing'}`;
+    // W28: thermodynamic cost of a stable fact — S crosses below 2
+    const w28 = [...out.matchAll(/W28 arm(\d) \(\d+ pulses\): clicks=(\d+) latched=(-?\d+) +evF=([\d.]+) S=([\d.]+) resid=(-?\d+)/g)];
+    if (w28.length !== 3) return `W28 arms incomplete: ${w28.length} rows`;
+    if (!(+w28[0][2] === 0 && +w28[0][5] > 2.80 && +w28[2][2] > 0
+          && +w28[2][5] < 2.0 && +w28[2][6] === 0))
+      return `W28 collapse curve gone: ${w28.map(m => m.slice(1).join('/')).join(' ')}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W24 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W28 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W24 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W28 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W24 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W28 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

@@ -46,6 +46,17 @@ void weyl_grav_couple(double,double);
 void weyl_alpha_set(int,int,int,int);
 int  weyl_alpha_get(int,int,int);
 void weyl_lapse_ppn(int);
+/* M7 */
+void weyl_strict_thermo(int);
+void weyl_heat_cond(int);
+void weyl_det_cfg(long long,long long,int,int);
+void weyl_tx_shift(int);
+void weyl_setwall(int,int,int,int);
+void weyl_setheat(int,int,int,int);
+int  weyl_det_clicks(int,int,int);
+int  weyl_clk_beats(int,int,int);
+long long weyl_det_latched(void);
+long long weyl_entropy_get(int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -176,10 +187,36 @@ int main(void){
     for(int a=0;a<3;a++)
       h4=(h4^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))*1099511628211ULL;
     h4=(h4^(uint32_t)weyl_alpha_get(x,y,z))*1099511628211ULL;}
+  double heat4=weyl_wave_heat();  /* leg-4 heat BEFORE leg-5 ticks */
+  /* leg 5: M7 measurement engine — strict local funding, Jacobi
+   * heat conduction, embedded click detectors, beat counters and
+   * the Dirac clock transmitter on the live accumulated state:
+   * seals det_phase, clk_phase, heat_cond_phase and the strict
+   * mx_substep J-funding gate. */
+  weyl_strict_thermo(1);weyl_heat_cond(4);
+  weyl_det_cfg(40,4,3,0);weyl_tx_shift(27);
+  for(int i=0;i<24;i++){
+    int x=2+(i*5)%12,y=2+(i*7)%12,z=2+(i*3)%12;
+    weyl_setwall(x,y,z,(i%3)+1);         /* 0x01/0x02/0x04 mix  */
+    weyl_setheat(x,y,z,2000+i*97);}
+  weyl_setwall(8,8,8,0x0A);              /* TX_DIRAC|CLK_DIRAC  */
+  weyl_setheat(8,8,8,40000);
+  uint64_t h5=1469598103934665603ULL;
+  for(int t=0;t<16;t++)weyl_tick();
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++)
+      h5=(h5^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;
+    h5=(h5^(uint32_t)weyl_det_clicks(x,y,z))*1099511628211ULL;
+    h5=(h5^(uint32_t)weyl_clk_beats(x,y,z))*1099511628211ULL;}
+  h5=(h5^(uint64_t)weyl_det_latched())*1099511628211ULL;
+  h5=(h5^(uint64_t)weyl_entropy_get(5))*1099511628211ULL;
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
-         "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n",
+         "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
+         "hash5=%llu heat5=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
-    (unsigned long long)h4,weyl_wave_heat());
+    (unsigned long long)h4,heat4,
+    (unsigned long long)h5,weyl_wave_heat());
   return 0;}

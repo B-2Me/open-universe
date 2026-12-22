@@ -202,8 +202,35 @@ for (let s = 0; s < D * D * D; s += 7) {
 const wasmLine4 = `hash4=${h4.toString()} heat4=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm4:  ${wasmLine4}`);
 
+// ---------- leg 5: M7 measurement engine (hash5) ----------
+// Same sequence as parity.c leg 5 — strict_thermo + heat_cond,
+// WALL_DET/CLK_DIRAC/CLK_EM/TX_DIRAC instrument sites on the live
+// accumulated state, 16 ticks, then the psi + clicks/beats hash.
+W._weyl_strict_thermo(1); W._weyl_heat_cond(4);
+W._weyl_det_cfg(40n, 4n, 3, 0); W._weyl_tx_shift(27);
+for (let i = 0; i < 24; i++) {
+  const x = 2 + (i * 5) % 12, y = 2 + (i * 7) % 12, z = 2 + (i * 3) % 12;
+  W._weyl_setwall(x, y, z, (i % 3) + 1);
+  W._weyl_setheat(x, y, z, 2000 + i * 97);
+}
+W._weyl_setwall(8, 8, 8, 0x0A);
+W._weyl_setheat(8, 8, 8, 40000);
+let h5 = 1469598103934665603n;
+for (let t = 0; t < 16; t++) W._weyl_tick();
+for (let s = 0; s < D * D * D; s += 7) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let u = 0; u < 8; u++)
+    h5 = ((h5 ^ BigInt(W._weyl_psi_get(x, y, z, u) >>> 0)) * M) & MASK;
+  h5 = ((h5 ^ BigInt(W._weyl_det_clicks(x, y, z) >>> 0)) * M) & MASK;
+  h5 = ((h5 ^ BigInt(W._weyl_clk_beats(x, y, z) >>> 0)) * M) & MASK;
+}
+h5 = ((h5 ^ h64(W._weyl_det_latched())) * M) & MASK;
+h5 = ((h5 ^ h64(W._weyl_entropy_get(5))) * M) & MASK;
+const wasmLine5 = `hash5=${h5.toString()} heat5=${W._weyl_wave_heat().toFixed(0)}`;
+console.log(`wasm5:  ${wasmLine5}`);
+
 // ---------- native leg ----------
-let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null;
+let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null, nativeLine5 = null;
 if (!NO_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c ../script/weyl/parity.c -o /tmp/parity -lm && /tmp/parity';
   let r;
@@ -219,20 +246,25 @@ if (!NO_NATIVE) {
   const m2 = out.match(/hash2=\d+ heat2=-?\d+/);
   const m3 = out.match(/hash3=\d+ heat3=-?\d+/);
   const m4 = out.match(/hash4=\d+ heat4=-?\d+/);
-  if (!m || !m2 || !m3 || !m4) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
+  const m5 = out.match(/hash5=\d+ heat5=-?\d+/);
+  if (!m || !m2 || !m3 || !m4 || !m5) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
   nativeLine = m[0];
   nativeLine2 = m2[0];
   nativeLine3 = m3[0];
   nativeLine4 = m4[0];
+  nativeLine5 = m5[0];
   console.log(`native: ${nativeLine}`);
   console.log(`native2: ${nativeLine2}`);
   console.log(`native3: ${nativeLine3}`);
   console.log(`native4: ${nativeLine4}`);
+  console.log(`native5: ${nativeLine5}`);
 }
 
 const ok = NO_NATIVE ? (wasmLine.startsWith('hash=') && wasmLine2.startsWith('hash2=')
-                        && wasmLine3.startsWith('hash3=') && wasmLine4.startsWith('hash4='))
+                        && wasmLine3.startsWith('hash3=') && wasmLine4.startsWith('hash4=')
+                        && wasmLine5.startsWith('hash5='))
                      : (nativeLine === wasmLine && nativeLine2 === wasmLine2
-                        && nativeLine3 === wasmLine3 && nativeLine4 === wasmLine4);
+                        && nativeLine3 === wasmLine3 && nativeLine4 === wasmLine4
+                        && nativeLine5 === wasmLine5);
 console.log(`WEYL PARITY: ${ok ? 'PASS' : 'FAIL'}`);
 process.exit(ok ? 0 : 1);

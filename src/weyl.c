@@ -100,8 +100,21 @@ typedef struct {
                         //       (alphaC^2 + alphaS^2 <= SWS^2)
   int32_t  phiVel;      //  4 B: conjugate velocity of phi = SWS-alpha
                         //       (W23 self-sourced relaxation)
+  /* M7 embedded-instrument sector (W25-W28): site-local registers
+   * an internal observer can actually read — clicks, beats, latch
+   * records.  wall bitmask selects the instrument role:
+   *   0x01 WALL_DET       bath-funded resonant click detector
+   *   0x02 WALL_CLK_DIRAC beat counter on local xi2 = Im(2 L^dag R)
+   *   0x04 WALL_CLK_EM    beat counter on local E_z
+   *   0x08 WALL_TX_DIRAC  clock transmitter: J_z += xi2 >> TX_SHIFT */
+  uint32_t detClicks;   //  4 B: irreversible click count at this site
+  uint32_t detFirstTick;//  4 B: TICK+1 of first click (0 = never)
+  uint16_t detDead;     //  2 B: refractory dead-time countdown
+  uint16_t clkBeats;    //  2 B: embedded upward zero-cross count
+  int32_t  clkPrev;     //  4 B: previous tick's local signal sample
+  int32_t  txPrev;      //  4 B: last tick's xi2 (TX antenna FIR state)
 } NodeState;
-_Static_assert(sizeof(NodeState) == 336, "NodeState must stay 336 bytes");
+_Static_assert(sizeof(NodeState) == 360, "NodeState must stay 360 bytes");
 static NodeState*grid=NULL;
 static uint8_t *RG=NULL;             /* RGBA8 volume pack (rg_refresh) */
 static int32_t*PSI2=NULL;               // shift scratch sp-0 (8/site)
@@ -117,6 +130,8 @@ static int32_t (*JW)[3][3]=NULL;        // M6 per-tick weak isospin
 static int64_t *HEM0=NULL;              // per-substep h_em snapshot
 static int32_t *ALP0=NULL;              // per-substep alpha snapshot (grav)
                                         // (lapse ledger only)
+static int32_t *H0=NULL;                // per-tick heat snapshot (M7 cond)
+static int64_t *HG0=NULL;               // per-substep h_grav snapshot
 
 static void die(const char*m){fprintf(stderr,"weyl init assert: %s\n",m);abort();}
 
@@ -179,6 +194,36 @@ static int LAPSE_ON=0;
  *   to the M6 baseline. */
 static int LAPSE_PPN=1;
 static int64_t G_GRAV=0,DAMP_G=0;
+/* ---------- M7 measurement-engine dials & ledgers --------------
+ * STRICT_THERMO: refuse local work that the site's heat+waveRem
+ * cannot fund (no negative vacuum credit — the moore26 rule that
+ * a register which cannot pay refuses the write).
+ * HEAT_COND: shift for exact antisymmetric Jacobi heat conduction
+ * (0 = off, clamped 3..8 — at >=3 the 6-neighbor sum can never
+ * drive a site negative, so Sum heat is bit-exact conserved with
+ * zero clamping).
+ * Detector config: E_res/E_trig resonance & trigger in W_QUANT
+ * units, DET_DEAD refractory ticks, DET_KICK_ANG the desc_clean
+ * bath-kick angle per click (0 = no descriptor coupling).
+ * TX_SHIFT scales the local Dirac beat xi2 into J_z on
+ * WALL_TX_DIRAC sites. */
+static int STRICT_THERMO=0,HEAT_COND=0,DET_ON=0,DET_DEAD=4,
+           DET_KICK_ANG=0,TX_SHIFT=27,DET_MASK=0xFF;
+/* desc_clean carrier table (fwd-hoisted for det_phase's W28 kick
+ * coupling — defined here instead of the M3 section below) */
+#define WDC_MAX 16
+static uint8_t WDC[WDC_MAX][DC_BYTES];
+static int64_t WDC_ACC[WDC_MAX];
+static int     WDC_SITE[WDC_MAX];
+static int     DECOH_CLOCK=0;
+static int64_t DET_QRES=0,DET_QTRIG=0;   /* in W_QUANT units */
+static int64_t DET_LATCHED=0,DET_STARVED=0,REFUSED_J=0;
+static int64_t ENT_COND=0,ENT_GRAV=0,ENT_DET=0,ENT_DESC=0;
+static int     INST_N=0;          /* sites with wall & 0x0E */
+#define WALL_DET      0x01
+#define WALL_CLK_DIRAC 0x02
+#define WALL_CLK_EM   0x04
+#define WALL_TX_DIRAC 0x08
 /* powered hop factor for the lapse channels that see c_hop
  * (Maxwell edge/plaquette means).  The mean is taken over raw alpha
  * first, then the power is applied — identical to SWS at alpha=SWS. */
@@ -290,6 +335,47 @@ void weyl_grav_couple(double G_grav,double damp){
   G_GRAV=(int64_t)lrint(G_grav*SWS);
   DAMP_G=(int64_t)lrint(damp*SWS);}
 
+/* ---------- M7 dials & instrument readouts ------------------- */
+void weyl_strict_thermo(int on){STRICT_THERMO=on?1:0;}
+void weyl_heat_cond(int sh){
+  HEAT_COND=sh<=0?0:sh<3?3:sh>8?8:sh;}
+void weyl_det_cfg(int64_t q_res,int64_t q_trig,int dead,
+                  int kick_ang){
+  DET_QRES=q_res<0?0:q_res;DET_QTRIG=q_trig<0?0:q_trig;
+  DET_DEAD=dead<0?0:dead>65535?65535:dead;
+  DET_KICK_ANG=kick_ang;DET_ON=1;}
+/* resonant-channel mask: the click latch absorbs only the
+ * masked spinor components of each species' 8-comp field — a
+ * real detector couples to a specific polarization channel
+ * (a projector, not a band), and comp-selective absorption is
+ * what lets an embedded cell read an interference pattern
+ * whose fringe lives in the re/im comp split (W26).
+ * m<0 restores the full 0xFF channel. */
+void weyl_det_mask(int m){
+  DET_MASK=m<0||m>0xFF?0xFF:(m&0xFF);}
+void weyl_tx_shift(int sh){TX_SHIFT=sh<20?20:sh>36?36:sh;}
+int weyl_det_clicks(int x,int y,int z){
+  return (int)grid[IDX(x&NXM,y&NYM,z&NZM)].detClicks;}
+int weyl_det_first_tick(int x,int y,int z){
+  return (int)grid[IDX(x&NXM,y&NYM,z&NZM)].detFirstTick;}
+int weyl_clk_beats(int x,int y,int z){
+  return (int)grid[IDX(x&NXM,y&NYM,z&NZM)].clkBeats;}
+int64_t weyl_det_latched(void){return DET_LATCHED;}
+int64_t weyl_det_starved(void){return DET_STARVED;}
+int64_t weyl_refused_j(void){return REFUSED_J;}
+/* entropy channels: 0 WHEAT (wave loss), 1 conduction, 2 grav
+ * damping, 3 detector latch, 4 descriptor kicks, 5 total — every
+ * channel >= 0 by construction (second law as a tick invariant). */
+int64_t weyl_entropy_get(int which){
+  switch(which){
+    case 0:return WHEAT;
+    case 1:return ENT_COND;
+    case 2:return ENT_GRAV;
+    case 3:return ENT_DET;
+    case 4:return ENT_DESC;
+    case 5:return WHEAT+ENT_COND+ENT_GRAV+ENT_DET+ENT_DESC;
+    default:return -1;}}
+
 static void build_lut(void){
   LUT_C=malloc(PHASE_P*sizeof(int32_t));
   LUT_S=malloc(PHASE_P*sizeof(int32_t));
@@ -329,6 +415,10 @@ static void build_proc(void){
 
 static int node_live(const NodeState*n){
   if(n->alpha!=SWS||n->phiVel)return 1;   /* M6: non-flat lapse */
+  /* M7: recorded measurements + live clock transmitters are never
+   * phantom-erased (detClicks/detDead/clkBeats are latched data) */
+  if(n->detClicks||n->detDead||n->clkBeats)return 1;
+  if(n->wall&0x08)return 1;
   if(n->mass||n->heat||n->rhoDamp[0]||n->rhoDamp[1]||n->rhoRem0||n->rhoExt)
     return 1;
   for(int u=0;u<8;u++)if(n->psi[u]||n->psi1[u])return 1;
@@ -374,6 +464,8 @@ static void rescan_live(void){
       n->H[0]=SWS;n->H[1]=n->H[2]=n->H[3]=0;
       memset(n->EW,0,sizeof n->EW);memset(n->PiH,0,sizeof n->PiH);
       n->alpha=SWS;n->alphaC=SWS;n->alphaS=0;n->phiVel=0;
+      n->detClicks=0;n->detFirstTick=0;n->detDead=0;
+      n->clkBeats=0;n->clkPrev=0;n->txPrev=0;
       n->waveRem=0;n->mass=0;n->heat=0;n->localTime=0;}}}
 
 static void mark_chunk(int x,int y,int z){
@@ -1126,6 +1218,15 @@ static void mx_substep(int sub){
       int64_t ef=(int64_t)E0[s][a]+curlBt(x,y,z,a);
       int32_t js=sub?(grid[s].J[a]-sshift32(grid[s].J[a],1))
                    :sshift32(grid[s].J[a],1);
+      if(js&&STRICT_THERMO){
+        /* strict local funding: when the J write would deposit
+         * energy into the field (dH_J > 0), the site must be able
+         * to pay from heat + waveRem — cold vacuum refuses the
+         * write outright (moore26 back-pressure rule). */
+        int64_t dH_J=2*(int64_t)(-js)*(2*ef-js);
+        int64_t avail=(int64_t)grid[s].heat*W_QUANT
+                     +(grid[s].waveRem>0?grid[s].waveRem:0);
+        if(dH_J>0&&avail<dH_J){js=0;REFUSED_J++;}}
       if(js)ef-=js;
       if(shell_&&on_shell(x+(a==0),y+(a==1),z+(a==2))){
         int64_t c=ef>INT32_MAX?INT32_MAX:ef<INT32_MIN?INT32_MIN:ef;
@@ -1346,14 +1447,19 @@ static int64_t rho_e_site(int s){
   for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];r+=v*v;
                          v=grid[s].psi1[u];r+=v*v;}
   return sshift64(r,20);}
+static int64_t h_grav_site(int x,int y,int z);/* fwd — M7 ledger */
 static void grav_substep(void){
   /* screened-Poisson relaxation: phi diffuses spatially so a
    * localized source grows a smooth long-range well (1/r-ish tail
    * with screening length ell^2 = GRAV_LAP2 in link units), not
    * just a Gaussian image of the packet.  Jacobi update: alpha is
    * snapshotted into ALP0 first so neighbor reads see the old
-   * field (reflection-symmetric, order-independent). */
-  for(int s=0;s<NSITES;s++)ALP0[s]=grid[s].alpha;
+   * field (reflection-symmetric, order-independent).  M7: the
+   * site's lapse energy is snapshotted into HG0 and the post-
+   * update delta is booked through waveRem, so the DAMP_G bleed
+   * pays its energy into heat instead of vanishing. */
+  for(int s=0;s<NSITES;s++){ALP0[s]=grid[s].alpha;
+    HG0[s]=h_grav_site(s%NX,(s/NX)%NY,s/(NX*NY));}
   PROC_SITES
     int64_t rhoE=rho_e_site(s);
     int64_t peq=sshift64(G_GRAV*rhoE,20);
@@ -1377,7 +1483,9 @@ static void grav_substep(void){
      * w ~ 1.53 < 2 (leapfrog CFL). */
     int64_t pv=grid[s].phiVel;
     pv+=sshift64(GRAV_LAP2*lap+peq-phi,7);
+    int64_t pv_pre=pv;
     pv-=sshift64(DAMP_G*pv,20);
+    ENT_GRAV+=pv_pre*pv_pre-pv*pv;
     if(pv>INT32_MAX)pv=INT32_MAX;
     if(pv<INT32_MIN)pv=INT32_MIN;
     phi+=pv;
@@ -1386,6 +1494,136 @@ static void grav_substep(void){
     int32_t na=(int32_t)(SWS-phi);
     if(na!=grid[s].alpha)alpha_commit(s,na);
     grid[s].phiVel=(int32_t)pv;
+  PROC_END
+  /* book each site's lapse-energy delta into waveRem — in a
+   * second pass so the gradient terms read the fully-relaxed
+   * neighbor alphas (the update loop writes in place). */
+  PROC_SITES
+    book_wave_dh(s,h_grav_site(x,y,z)-HG0[s]);
+  PROC_END}
+
+/* ---------- M7: measurement engine — closure & instruments ------
+ * h_grav_site: per-site lapse-field energy in overflow-safe Q1.10
+ * units (p10 = phi>>10, v10 = phiVel>>10): kinetic + potential +
+ * link-gradient terms — booked through waveRem by grav_substep so
+ * damping a well pays its energy into the heat ledger. */
+static int64_t h_grav_site(int x,int y,int z){
+  int s=IDX(x,y,z);
+  int64_t p10=((int64_t)SWS-grid[s].alpha)>>10;
+  int64_t v10=sshift64(grid[s].phiVel,10);
+  int64_t h=64*v10*v10+p10*p10;
+  for(int a=0;a<3;a++){
+    int xp=x,yp=y,zp=z;
+    if(a==0)xp=(x+1)&NXM;else if(a==1)yp=(y+1)&NYM;else zp=(z+1)&NZM;
+    int64_t q10=((int64_t)SWS-grid[IDX(xp,yp,zp)].alpha)>>10;
+    int64_t d=p10-q10;h+=GRAV_LAP2*d*d;}
+  return h;}
+double weyl_H_grav(void){
+  int64_t h=0;
+  for(int s=0;s<NSITES;s++)
+    h+=h_grav_site(s%NX,(s/NX)%NY,s/(NX*NY));
+  return (double)h;}
+/* conserving Jacobi heat conduction: antisymmetric per-link
+ * exchange off the H0 snapshot.  HEAT_COND >= 3 caps each link's
+ * outflow at h/8 so a site's total outflow < h — heat >= 0 with
+ * zero clamping, Sum heat bit-exact conserved.  ENT_COND accrues
+ * the exact non-negative equilibration increment. */
+static void heat_cond_phase(void){
+  for(int s=0;s<NSITES;s++)H0[s]=grid[s].heat;
+  PROC_SITES
+    for(int a=0;a<3;a++){
+      int xp=x,yp=y,zp=z;
+      if(a==0)xp=(x+1)&NXM;else if(a==1)yp=(y+1)&NYM;else zp=(z+1)&NZM;
+      int ni=IDX(xp,yp,zp);
+      int64_t dh=sshift64((int64_t)H0[s]-H0[ni],HEAT_COND);
+      if(!dh)continue;
+      grid[s].heat-=(int32_t)dh;
+      grid[ni].heat+=(int32_t)dh;
+      ENT_COND+=2*dh*((int64_t)H0[s]-H0[ni]-dh);}
+  PROC_END}
+/* embedded bath-funded click detector: a wall-flagged site absorbs
+ * a discrete quantum of local wave energy only when the ambient
+ * heat bath can pay the settlement deficit — cold vacuum refuses
+ * (DET_STARVED), exactly the moore26 register rule.  Closure:
+ * ew leaves wave_E, need*W_QUANT leaves heat, rem_credit enters
+ * waveRem (-> heat), E_res enters DET_LATCHED — the identity
+ * ew + need*W_QUANT == rem_credit + E_res holds in int64. */
+static void det_phase(void){
+  int64_t E_res=DET_QRES*W_QUANT,E_trig=DET_QTRIG*W_QUANT;
+  PROC_SITES
+    if(!(grid[s].wall&WALL_DET))continue;
+    if(grid[s].detDead){grid[s].detDead--;continue;}
+    int64_t e0=0,e1=0;
+    for(int u=0;u<8;u++)if(DET_MASK>>u&1){
+      int64_t v=grid[s].psi[u];e0+=v*v;
+               v=grid[s].psi1[u];e1+=v*v;}
+    int64_t ew=e0+e1;
+    if(ew<E_trig)continue;
+    int64_t def=ew<E_res?E_res-ew:0;
+    int64_t need=(def+W_QUANT-1)/W_QUANT;
+    if(STRICT_THERMO&&need>0&&grid[s].heat<need){
+      DET_STARVED++;continue;}
+    /* fire: book the absorbed norm into the Gauss loss ledger,
+     * then pay the settlement and latch the record. */
+    grid[s].rhoDamp[0]+=2*e0;grid[s].rhoDamp[1]+=2*e1;
+    for(int u=0;u<8;u++)if(DET_MASK>>u&1){
+      grid[s].psi[u]=0;grid[s].psi1[u]=0;}
+    grid[s].heat-=(int32_t)need;
+    int64_t remc=need*W_QUANT-def+(ew>E_res?ew-E_res:0);
+    book_wave_dh(s,-remc);
+    DET_LATCHED+=E_res;ENT_DET+=E_res;
+    if(!grid[s].detClicks)
+      grid[s].detFirstTick=(uint32_t)(TICK+1);
+    grid[s].detClicks++;grid[s].detDead=(uint16_t)DET_DEAD;
+    if(DET_KICK_ANG>0)
+      for(int slot=0;slot<WDC_MAX;slot++)
+        if(WDC_SITE[slot]==s)
+          ENT_DESC+=(int64_t)dc_kick_nbr(WDC[slot],
+            (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
+            2,DET_KICK_ANG,0,8);
+  PROC_END}
+/* embedded beat counters + Dirac clock transmitter (post-Maxwell).
+ * xi2 = Im(2 L^dag R) is the packet's internal beat: at rest on a
+ * pure-L seed it swings +-sin(2 mu alpha t) with zero DC — the
+ * local clock signal a WALL_TX_DIRAC site broadcasts into J_z. */
+static void clk_phase(void){
+  PROC_SITES
+    int w=grid[s].wall;
+    if(!(w&0x0E))continue;
+    if(w&(WALL_TX_DIRAC|WALL_CLK_DIRAC)){
+      const int32_t*p=grid[s].psi;
+      int has=0;for(int u=0;u<8;u++)has|=p[u];
+      if(!has){p=grid[s].psi1;
+        for(int u=0;u<8;u++)has|=p[u];}
+      int64_t xi2=0;
+      if(has)
+        xi2=2*((int64_t)p[0]*p[5]-(int64_t)p[1]*p[4]
+              +(int64_t)p[2]*p[7]-(int64_t)p[3]*p[6]);
+      if(w&WALL_TX_DIRAC){
+        /* SET (not +=): the site rewrites its drive current from
+         * the tick's xi2 sample; the J-clear skips TX sites so the
+         * deposit survives until the next Maxwell pass consumes
+         * it exactly once.  The 2-tap FIR (xi2 + xi2_prev)/2 is a
+         * band-limited antenna — its notch at w=pi kills the
+         * tick-scale integer-jitter mode that derivative-coupled
+         * radiation would otherwise amplify over the slow beat. */
+        int64_t j=sshift64(xi2+grid[s].txPrev,TX_SHIFT+1);
+        grid[s].txPrev=xi2;
+        grid[s].J[2]=(int32_t)
+          (j>INT32_MAX?INT32_MAX:j<INT32_MIN?INT32_MIN:j);}
+      if(w&WALL_CLK_DIRAC){
+        int32_t sig=(int32_t)sshift64(xi2,20);
+        if(TICK>0&&grid[s].clkPrev<=0&&sig>0)grid[s].clkBeats++;
+        grid[s].clkPrev=sig;}}
+    if(w&WALL_CLK_EM){
+      /* receiving antenna, same 2-tap FIR as the transmitter —
+       * finite-bandwidth readout; otherwise the lattice's
+       * w=pi parasitic propagation mode dominates the count.
+       * txPrev doubles as the raw-E FIR state on rx sites. */
+      int32_t sig=(grid[s].E[2]+grid[s].txPrev)>>1;
+      grid[s].txPrev=grid[s].E[2];
+      if(TICK>0&&grid[s].clkPrev<=0&&sig>0)grid[s].clkBeats++;
+      grid[s].clkPrev=sig;}
   PROC_END}
 
 // ---------- tick ----------
@@ -1451,14 +1689,26 @@ void weyl_tick(void){
       PROC_END}}
   int64_t dE=Ea-wave_E_proc();
   WHEAT+=dE;if(dE<0)MINTS++;if(dE<MINDE)MINDE=dE;
+  /* M7: bath-funded click detectors settle after the wave booking
+   * so each click's absorbed energy is claimed by DET_LATCHED +
+   * the rem/heat settlement, not by WHEAT. */
+  if(DET_ON)det_phase();
   /* Maxwell sector */
   if(EM_EVOLVE){mx_substep(0);mx_substep(1);}
   /* Yang-Mills + Higgs sector (M5) */
   if(YM_ON){ym_substep(0);ym_substep(1);}
   /* M6 dynamical lapse (W23): matter density relaxes alpha */
   if(LAPSE_ON&&G_GRAV)grav_substep();
+  /* M7: exact heat conduction + instrument passes (post-Maxwell:
+   * CLK_EM reads the tick's E_z, TX's J_z lands next tick). */
+  if(HEAT_COND)heat_cond_phase();
+  if(INST_N)clk_phase();
   if(!EM_COIL)
-    for(int s=0;s<NSITES;s++){grid[s].J[0]=grid[s].J[1]=grid[s].J[2]=0;}
+    for(int s=0;s<NSITES;s++){
+      if(grid[s].wall&WALL_TX_DIRAC)continue; /* M7: clock
+        transmitters hold a persistent driven current — clearing
+        it would mute the broadcast before Maxwell sees it */
+      grid[s].J[0]=grid[s].J[1]=grid[s].J[2]=0;}
   rescan_live();
   TICK++;TICKPAR^=1;}
 
@@ -1468,12 +1718,9 @@ void weyl_tick(void){
  * fires one bath kick per call (lab-encounter rate); decoh_clock=1
  * accrues the site's local |coh| proper-time density and fires one
  * kick per full 1<<20 accrued — a boosted carrier decoheres at the
- * 1/gamma proper-time rate, not the lab rate. */
-#define WDC_MAX 16
-static uint8_t WDC[WDC_MAX][DC_BYTES];
-static int64_t WDC_ACC[WDC_MAX];
-static int     WDC_SITE[WDC_MAX];
-static int     DECOH_CLOCK=0;
+ * 1/gamma proper-time rate, not the lab rate.  The WDC_* tables
+ * are declared near the statics (the M7 detector pass reads
+ * WDC_SITE for bath-kick coupling). */
 int64_t weyl_coh_site(int x,int y,int z){
   /* local proper-time density |coh| = |2<L†R>| / |psi|^2 at one
    * site, normalized to Q1.20 (rest coherent wave -> 1<<20,
@@ -1524,6 +1771,8 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   free(grid);free(PSI2);free(PSI2B);free(E0);
   free(EW0);free(PH0);free(HY0);free(JW);free(HEM0);HEM0=NULL;
   free(ALP0);ALP0=NULL;
+  free(H0);H0=NULL;
+  free(HG0);HG0=NULL;
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
@@ -1536,10 +1785,12 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   JW=calloc((size_t)NSITES*9,sizeof(int32_t));
   HEM0=calloc((size_t)NSITES,sizeof(int64_t));
   ALP0=calloc((size_t)NSITES,sizeof(int32_t));
+  H0=calloc((size_t)NSITES,sizeof(int32_t));
+  HG0=calloc((size_t)NSITES,sizeof(int64_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
   if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!JW||!HEM0||
-     !ALP0||!chunkLive||!chunkProc||!procList)
+     !ALP0||!H0||!HG0||!chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
   build_lut();
@@ -1555,13 +1806,20 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   COMPACT_U1=0;DECOH_CLOCK=0;SU2_ON=0;HIGGS_ON=0;
   YM_ON=0;KAPPA_YM=0;LAMBDA_H=0;HVEV_SQ=0;
   LAPSE_ON=0;LAPSE_PPN=1;G_GRAV=0;DAMP_G=0;
+  STRICT_THERMO=0;HEAT_COND=0;DET_ON=0;DET_DEAD=4;
+  DET_KICK_ANG=0;TX_SHIFT=27;DET_QRES=0;DET_QTRIG=0;
+  DET_MASK=0xFF;
+  DET_LATCHED=0;DET_STARVED=0;REFUSED_J=0;INST_N=0;
+  ENT_COND=0;ENT_GRAV=0;ENT_DET=0;ENT_DESC=0;
   for(int s=0;s<NSITES;s++){
     for(int a=0;a<3;a++){grid[s].W[a][0]=SWS;}
     grid[s].H[0]=SWS;
     /* M6: flat-space defaults — alpha == SWS identity, (alphaC,
      * alphaS) = (SWS,0) is the identity spin rotation. */
     grid[s].alpha=SWS;grid[s].alphaC=SWS;
-    grid[s].alphaS=0;grid[s].phiVel=0;}
+    grid[s].alphaS=0;grid[s].phiVel=0;
+    grid[s].detClicks=0;grid[s].detFirstTick=0;grid[s].detDead=0;
+    grid[s].clkBeats=0;grid[s].clkPrev=0;grid[s].txPrev=0;}
   build_clut();
   memset(WDC,0,sizeof WDC);memset(WDC_ACC,0,sizeof WDC_ACC);
   for(int i=0;i<WDC_MAX;i++)WDC_SITE[i]=-1;
@@ -1601,10 +1859,13 @@ int  weyl_em_get(int what){
          what==9?QSIGN[0]:what==10?QSIGN[1]:
          what==11?COMPACT_U1:what==12?DECOH_CLOCK:
          what==13?SU2_ON:what==14?HIGGS_ON:what==15?YM_ON:
-         what==16?LAPSE_ON:what==17?LAPSE_PPN:-1;}
+         what==16?LAPSE_ON:what==17?LAPSE_PPN:
+         what==18?STRICT_THERMO:what==19?HEAT_COND:
+         what==20?DET_ON:what==21?TX_SHIFT:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
-void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;}
+void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;
+  ENT_COND=0;ENT_GRAV=0;ENT_DET=0;ENT_DESC=0;}
 
 // ---------- field access ----------
 /* BOOKING SPLIT (documented asymmetry): psi writes book o^2-n^2 into
@@ -2033,7 +2294,12 @@ void weyl_setheat(int x,int y,int z,int T){
 int weyl_siteheat(int x,int y,int z){
   return grid[IDX(x&NXM,y&NYM,z&NZM)].heat;}
 void weyl_setwall(int x,int y,int z,int t){
-  grid[IDX(x&NXM,y&NYM,z&NZM)].wall=(uint8_t)t;}
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  /* track instrument-flagged sites so clk_phase can skip the
+   * whole grid when no beat counters / transmitters exist */
+  if(grid[s].wall&0x0E)INST_N--;
+  grid[s].wall=(uint8_t)t;
+  if(grid[s].wall&0x0E)INST_N++;}
 
 /* offsetof resolver — harnesses must NEVER hardcode struct offsets
  * (moore26 lesson: the struct grows; stale tables read garbage) */
@@ -2060,7 +2326,12 @@ int weyl_node_off(int fid){
     case 18:return (int)offsetof(NodeState,alpha);
     case 19:return (int)offsetof(NodeState,alphaC);
     case 20:return (int)offsetof(NodeState,alphaS);
-    case 21:return (int)offsetof(NodeState,phiVel);}
+    case 21:return (int)offsetof(NodeState,phiVel);
+    case 22:return (int)offsetof(NodeState,detClicks);
+    case 23:return (int)offsetof(NodeState,detFirstTick);
+    case 24:return (int)offsetof(NodeState,detDead);
+    case 25:return (int)offsetof(NodeState,clkBeats);
+    case 26:return (int)offsetof(NodeState,clkPrev);}
   return -1;}
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}
