@@ -937,3 +937,32 @@ This is likely the moore26 engine's expiration date: a successor
 engine with a bipartite NodeState (two node types or parity-indexed
 SoA) would enforce the split in hardware, not via IS_EVEN gates.
 moore26 remains the prototype that measured the split was real.
+
+## Session transcript tooling
+
+`script/transcript.mjs` — extracts verbatim assistant messages from the
+Devin session store (`~/AppData/Roaming/devin/cli/sessions.db`) into a
+single `logs/transcript-<a>-<b>.md`, plus a repo file inventory. Uses
+`node:sqlite` (Node ≥22). The DB is large — content-substring lookups
+take ~30 s; prefer `--anchor` when the node id is known.
+
+```bash
+# from a prompt substring (LAST user match; add --first if a later
+# prompt re-pastes the same text), through the next user prompt:
+node script/transcript.mjs \
+  --prompt="lattice deviations" --first \
+  --until-prompt="transcribe all assistant"
+
+# explicit node range + inventory cutoff (recommended):
+node script/transcript.mjs --anchor=178255 --until=178311 \
+  --since="2026-12-22T10:13:10-08:00"
+```
+
+- Output: `** i **` heading + verbatim content + `---` per message,
+  deduped by `message_id` (streamed rows collapse to latest content).
+- `--since` (ISO or epoch s) sets the file-inventory cutoff; default is
+  the anchor prompt's `created_at`. Inventory = every file under cwd
+  with mtime ≥ cutoff, skipping `.git`/`node_modules`/`dist`.
+- To find anchor node ids: query `message_nodes` filtered
+  `json_extract(chat_message,'$.role')='user'`; `created_at` is epoch
+  seconds (UTC). UI display times are local — convert before matching.
