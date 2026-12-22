@@ -1,4 +1,4 @@
-/* test_weyl — M1-M6 gate for the weyl kernel.
+/* test_weyl — M1-M7 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge

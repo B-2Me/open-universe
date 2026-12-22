@@ -221,14 +221,19 @@ bytes, and every recorded bit is paid for in local heat.
   beat through `WALL_TX_DIRAC` (`J_z` driven by the clock's own
   `xi2` — no authored oscillator), an EM receiver counts
   `E_z` crossings mid-flight, and a reference clock counts in
-  flat space. Integer beats only: `tx/ref = 0.651`,
-  `rx/tx = 1.000` — cadence invariant in flight, ratio equal to
-  the α-depth. The 4000-unit antenna is *literally* the clock's
+  flat space. Integer beats only: `tx/ref = 0.659`,
+  `rx/tx = 0.966` — cadence nearly invariant in flight (the
+  receiver sits inside the dipole lobe), ratio equal to the
+  α-depth. The 4000-unit antenna is *literally* the clock's
   own heartbeat.
-- **Galileo, timed by the floor.** W27b drops two masses onto a
-  `WALL_DET` floor plane and reads only `detFirstTick` registers:
-  `t = 15` vs `t = 14` → `η = 0.069`. No centroids, no fitting —
-  the arrival *is* a recorded event, paid for in heat.
+- **Galileo, aimed downhill.** W27b drops two masses toward two
+  symmetric `WALL_DET` planes — one downhill at `x = 12`, one
+  uphill at `x = 20`. On flat `α` the planes read identical
+  (`30/30` clicks, `t₁₀ = 3` both ways); on the `α` ramp the
+  downhill plane wins decisively (`34/15` and `38/11`), and the
+  downhill click-clock ticks `t₁₀ = 3` for both masses —
+  `η = 0`, universal free fall read off click registers, no
+  centroids, no fitting.
 - **The price of a fact.** W28 is the milestone's point: a Bell
   pair stays alive (`S = 2.828`) as long as the detector bath is
   cold — no payment, no click, no record. Ten funded pulses give

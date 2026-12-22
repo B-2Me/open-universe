@@ -663,7 +663,7 @@ export async function initFluxSimulator(root, opts = {}) {
     charge: ['Charge', 'projectile charge sign (rutherford) — +q repels the +q target, −q attracts, 0 flies straight through (W8). Re-seeds the scenario.'],
     ppn: ['PPN fork', 'the falsifiable light-bending fork (W21c): γ=1 pays a hop cost of α² — one factor of slow local clock plus one of reduced link bandwidth, the GR reading g_xx = 1/α² · γ=0 pays α — pure clock slowdown, the pre-1919 Newtonian bend Eddington and Cassini ruled out. Live dial — rewrites every site\'s hop coefficients mid-flight, no reseed.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity well (W22) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity well (W22) · instruments (W27a) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -1000,8 +1000,9 @@ export async function initFluxSimulator(root, opts = {}) {
         const e0 = G('coh_get_s')(0, 2), e1 = G('coh_get_s')(1, 2);
         flavor = e0 + e1 > 0 ? ` · E₁/E=${(e1 / (e0 + e1)).toFixed(3)}` : '';
       }
+      const CX = cenX | 0;
       const beats = ui.scenario === 'instruments'
-        ? ` · tx=${G('clk_beats')(C - 6, C, C)} rx=${G('clk_beats')(C + 4, C, C)}` : '';
+        ? ` · tx=${G('clk_beats')(CX - 6, CX, CX)} rx=${G('clk_beats')(CX + 4, CX, CX)}` : '';
       hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${beats} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }
   };

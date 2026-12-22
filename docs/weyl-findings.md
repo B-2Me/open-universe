@@ -4,8 +4,8 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.3.0` (main @ `f88c4ac`, Milestones 5.1–7 —
-strict thermodynamic closure + embedded instruments).** The
+**Status: LIVE — `v4.3.1` (main @ `9aa4fff`, Milestones 5.1–7.1 —
+strict thermodynamic closure + embedded instruments, audit-polished).** The
 measured record of `src/weyl.c`: a float-free `360 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
 U(1) link holonomy with conjugate `int32` electric field and current,
@@ -383,7 +383,8 @@ the surviving wing pair.
   at ω = π — sharing `txPrev`/`clkPrev` state. Brighter TX
   amplitude buys receiver SNR at the price of radiative
   back-action on the TX's own beat; the `σ = 4` packet at `2.5×`
-  norm is the measured sweet spot (`tx/ref = 0.651`, `rx/tx = 1.000`).
+  norm is the measured sweet spot (`tx/ref = 0.659`, `rx/tx = 0.966`
+  — M7.1, reference clock moved out of the TX dipole lobe).
 - **W27b (M7.1) is now a *directional* fall, not a spreading
   delay.** The original floor-plane cert read the ballistic
   spread edge (`α < 1` retards spreading, so flat actually
@@ -500,3 +501,18 @@ the surviving wing pair.
   Bell bound survives only where the record went unpaid. Parity
   leg 5 seals the whole instrument surface; all W0–W28 stay
   bit-identical with every M7 dial at `0`.
+
+- **M7.1** (`9aa4fff`) — audit polish: `txPrev` 64→32-bit
+  truncation fixed (the FIR now stores the post-shift tap — genuine
+  2-tap band-limit on both antennas, no `>>1` negative-floor bias);
+  `weyl_setwall` marks instrument chunks + `node_off` gains case
+  27; W28 arm-0 is non-vacuous (the same 80 `SWS/64` pulses at
+  `ew < E_res` starve against `heat = 0` — `0` clicks, `S = 2.828`
+  intact, `starved` sampled per-arm); W27b became a *directional*
+  fall (two `WALL_DET` planes at `x = 12`/`x = 20`, `r² ≤ 15`
+  truncated seed — flat exactly `30/30`, ramp `34/15` + `38/11`
+  downhill, click-clock `η = 0`); W25c adds a positive-damping
+  ringdown phase (`H_grav` falls `131072000 → 71165` while
+  `em_inv` gains the exact same integer); W27a's reference clock
+  moved out of the TX dipole lobe (`0.659/0.966/0.636`);
+  `weyl_phivel_set` exported; `M1-M7`/`360 B` banners synced.
