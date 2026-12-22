@@ -16,7 +16,8 @@
 //   hash=15891703299408377090  heat=-43593395
 //   hash2=3515208864582994043  heat2=-20584089
 //   hash3=6996295082516666452  heat3=-7298835
-//   hash4=13775067273424695276  heat4=-34003
+//   hash4=15412955476320581074  heat4=-32988
+//   hash5=4735136661523872818  heat5=0
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -184,9 +185,9 @@ for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) for (let z = 0; z < D; z
   const dx = x - 8, dy = y - 8, dz = z - 8, r2 = dx * dx + dy * dy + dz * dz;
   W._weyl_alpha_set(x, y, z, Math.round((1.0 - 0.35 * Math.exp(-r2 / 18.0)) * 1048576));
 }
-// M6.2: p=2 hop cost on the painted well — seals lapse_ppn's
-// recompute path; leg 4 ticks with c_hop = alpha^2.
-W._weyl_lapse_ppn(2);
+// M8: no p dial — bilateral handshake already pays
+// alpha_src*alpha_dst/SWS; leg 4 seals the neighbor-consent
+// refresh on the painted well.
 let h4 = 1469598103934665603n;
 for (let t = 0; t < 10; t++) W._weyl_tick();
 for (let s = 0; s < D * D * D; s += 7) {
@@ -207,7 +208,7 @@ console.log(`wasm4:  ${wasmLine4}`);
 // WALL_DET/CLK_DIRAC/CLK_EM/TX_DIRAC instrument sites on the live
 // accumulated state, 16 ticks, then the psi + clicks/beats hash.
 W._weyl_strict_thermo(1); W._weyl_heat_cond(4);
-W._weyl_det_cfg(40n, 4n, 3, 0); W._weyl_tx_shift(27);
+W._weyl_det_cfg(40n, 4n, 3); W._weyl_tx_shift(27);
 for (let i = 0; i < 24; i++) {
   const x = 2 + (i * 5) % 12, y = 2 + (i * 7) % 12, z = 2 + (i * 3) % 12;
   W._weyl_setwall(x, y, z, (i % 3) + 1);

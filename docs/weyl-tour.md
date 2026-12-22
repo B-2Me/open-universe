@@ -160,24 +160,25 @@ it is the simplest thing on the lattice that could act like one.
 - **Mass digs its own well.** With `grav_couple` on, the lapse
   relaxes by the Poisson form `φ'' = G·ρ_E` — two resting packets
   dig `α_min = 0.65` wells, then **coalesce**: peak separation
-  `8 → 2.25` while the gravity-off control disperses to `15.25`.
+  `3.50` while the gravity-off control disperses to `15.25`.
 - **Time itself drifts.** Under a slow global `α` ramp, the
-  measured clock `w` tracks `α(t)·k` window by window —
-  `0.934 → 0.724` — a secular drift in the rate of time.
-- **The 1919 fork is falsifiable.** `weyl_lapse_ppn(p)` splits the
-  lapse: the site clock always pays `α`, but the link-hop cost is
-  `α` (`γ_PPN = 0`, the pre-1919 scalar theory — half the GR
-  bending) or `α²` (`γ_PPN = 1`, `g_xx = 1/α²`, full GR). In a
-  shallow transmissive well the diffraction-subtracted bend
-  residual **doubles** — `2.41×`/`2.14×` at `t = 42`/`50` — and
-  the two-mass drop still falls together (`0.087`) under the GR
-  arm. Same lattice, one dial, a real prediction.
+  measured clock `w` tracks `α(t)²·k` window by window —
+  `0.902 → 0.552` — a secular drift in the rate of time.
+- **γ_PPN = 1 with no dial (M8).** `weyl_lapse_ppn` is deleted —
+  every link transfer is now a *bilateral handshake*: the sender
+  throttles by `α_src` and the receiver accepts at `α_dst`, so
+  the hop cost is `α_src·α_dst ≈ α²` out of pure two-ended
+  locality. In the deep well the diffraction-subtracted bend
+  residual reads `−3.93`/`−3.01` at `t = 42`/`50` — decisively
+  past the `γ = 0` half-strength reading — and the two-mass drop
+  still falls together (`0.087`). No fork, no dial: the GR
+  factor is what locality produces.
 
 ## Emergent vs authored — the honesty table
 
 | kind | examples | status |
 |---|---|---|
-| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; mass-blind free fall; self-sourced well digging | **real results** |
+| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging | **real results** |
 | **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; `desc_clean` side-table; `weyl_decoh_clock` dial; `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
 | **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W19b partial-closure seam (99%, not `<64`); W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` at p=2 *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
@@ -207,49 +208,57 @@ bytes, and every recorded bit is paid for in local heat.
   `ENT_COND`, every damped lapse tick to `ENT_GRAV`, every
   detector click to `ENT_DET`. Five channels, all provably `≥ 0`,
   summed by `weyl_entropy_get(5)`.
-- **The AB fringe, read by the lattice itself.** A `WALL_DET`
-  site — a bath-funded resonant absorber — sits at the W3 output
-  port. The fringe is invisible in total `|ψ|²` (it lives in the
-  re↔im split), so the detector's resonance is a per-component
-  mask: one detector reads the re port, a twin reads the im port.
-  `Φ = 0` clicks only the first, `Φ = π` only the second,
-  `Φ = π/2` fires both — and the whole transaction closes
-  `resid_total == 0` bit-exact. Cold vacuum starves: `0` clicks.
+- **The AB fringe, read by the lattice itself.** `DET_MASK` is
+  deleted (M8) — a `WALL_DET` bath-funded absorber sees only
+  local `|ψ|²`, all 8 components. The fringe is still read
+  bit-exact, but *spatially*: the two W3 paths land in different
+  spinor components, and ~12 ticks of free propagation rotate
+  them together into a real intensity fringe on the `z = 13`
+  plane — an XOR port pair, `(9,6,13)` bright at `Φ = 0` and
+  `(1,6,13)` bright at `Φ = π`. `Φ = 0` clicks only the first,
+  `Φ = π` only the second, `Φ = π/2` fires both — and the whole
+  transaction closes `resid_total == 0` and `gauss_err == 0`
+  site-by-site. Cold vacuum starves: `0` clicks.
 - **Clocks comparing clocks.** W27a replaces the external
   FFT-based redshift measurement with three embedded counters: a
   pure-L Dirac clock deep in an `α = 0.60` well broadcasts its
   beat through `WALL_TX_DIRAC` (`J_z` driven by the clock's own
   `xi2` — no authored oscillator), an EM receiver counts
   `E_z` crossings mid-flight, and a reference clock counts in
-  flat space. Integer beats only: `tx/ref = 0.659`,
-  `rx/tx = 0.966` — cadence nearly invariant in flight (the
-  receiver sits inside the dipole lobe), ratio equal to the
-  α-depth. The 4000-unit antenna is *literally* the clock's
+  flat space. Integer beats only: `tx/ref = 0.557`,
+  `rx/tx = 1.051` over a `300t` window — cadence invariant in
+  flight within the documented ±15% jitter band (the slower `α²`
+  ramp transit lengthens the arrival transient), ratio equal to
+  the α-depth. The 4000-unit antenna is *literally* the clock's
   own heartbeat.
 - **Galileo, aimed downhill.** W27b drops two masses toward two
   symmetric `WALL_DET` planes — one downhill at `x = 12`, one
   uphill at `x = 20`. On flat `α` the planes read identical
-  (`30/30` clicks, `t₁₀ = 3` both ways); on the `α` ramp the
-  downhill plane wins decisively (`34/15` and `38/11`), and the
-  downhill click-clock ticks `t₁₀ = 3` for both masses —
+  (`30/30` clicks, `t₁₀ = 4` both ways); on the `α` ramp the
+  downhill plane wins decisively (`45/8` and `27/11`), and the
+  downhill click-clock ticks `t₁₀ = 4` for both masses —
   `η = 0`, universal free fall read off click registers, no
   centroids, no fitting.
 - **The price of a fact.** W28 is the milestone's point: a Bell
   pair stays alive (`S = 2.828`) as long as the detector bath is
   cold — no payment, no click, no record. Ten funded pulses give
-  a partial measurement (`S = 2.591`); eighty pulses push `S`
-  below 2 (`1.201`) while `evF`, the evicted-norm fraction the
-  lattice had to absorb, climbs to `0.77`. Collapse is not a
-  mystery here — it is a *purchase*, and the receipt is in heat.
+  a partial measurement (`S = 2.584`); eighty pulses push `S`
+  below 2 (`1.185`) while `evF`, the evicted-norm fraction the
+  lattice had to absorb, climbs to `0.78`. `kick_ang` is gone —
+  each click's descriptor kick is derived from the heat actually
+  settled, so collapse is governed by the ledger alone. Collapse
+  is not a mystery here — it is a *purchase*, and the receipt is
+  in heat.
 
 ## The open walls
 
 - **`alpha` is a clock field, not a metric.** It slows local rates
   and bends beams, but the lattice's causal stencil never deforms —
-  there is no frame dragging and no horizon. The `lapse_ppn = 2`
-  hop cost `α²` supplies the *isotropic-coordinate* spatial
-  curvature `g_xx = 1/α²` — the GR bending factor — but it is still
-  a scalar dial on a fixed stencil, not a dynamical metric.
+  there is no frame dragging and no horizon. The bilateral
+  `α_src·α_dst` handshake supplies the *isotropic-coordinate*
+  spatial curvature `g_xx = 1/α²` — the GR bending factor — but
+  it is still a scalar field on a fixed stencil, not a dynamical
+  metric.
   Gravitational waves in `phi` are the next natural question.
 - **No pair creation.** `psi` and `psi1` are single-particle
   waves — `C(ψ)` mirrors the *trajectory* but nothing yet tears a

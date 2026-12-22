@@ -45,11 +45,10 @@ void weyl_lapse_on(int);
 void weyl_grav_couple(double,double);
 void weyl_alpha_set(int,int,int,int);
 int  weyl_alpha_get(int,int,int);
-void weyl_lapse_ppn(int);
 /* M7 */
 void weyl_strict_thermo(int);
 void weyl_heat_cond(int);
-void weyl_det_cfg(long long,long long,int,int);
+void weyl_det_cfg(long long,long long,int);
 void weyl_tx_shift(int);
 void weyl_setwall(int,int,int,int);
 void weyl_setheat(int,int,int,int);
@@ -173,10 +172,9 @@ int main(void){
     double dx=x-8,dy=y-8,dz=z-8,r2=dx*dx+dy*dy+dz*dz;
     weyl_alpha_set(x,y,z,
       (int)lrint((1.0-0.35*exp(-r2/18.0))*1048576.0));}
-  /* M6.2: flip to the p=2 (gamma_PPN=1) hop cost on the painted
-   * well — seals the lapse_ppn recompute path and leaves leg 4
-   * ticking with c_hop = alpha^2. */
-  weyl_lapse_ppn(2);
+  /* M8: no p dial — the bilateral handshake already pays
+   * alpha_src*alpha_dst/SWS on every link; leg 4 seals the
+   * neighbor-consent refresh path on the painted well. */
   uint64_t h4=1469598103934665603ULL;
   for(int t=0;t<10;t++)weyl_tick();
   for(int s=0;s<D*D*D;s+=7){
@@ -194,7 +192,7 @@ int main(void){
    * seals det_phase, clk_phase, heat_cond_phase and the strict
    * mx_substep J-funding gate. */
   weyl_strict_thermo(1);weyl_heat_cond(4);
-  weyl_det_cfg(40,4,3,0);weyl_tx_shift(27);
+  weyl_det_cfg(40,4,3);weyl_tx_shift(27);
   for(int i=0;i<24;i++){
     int x=2+(i*5)%12,y=2+(i*7)%12,z=2+(i*3)%12;
     weyl_setwall(x,y,z,(i%3)+1);         /* 0x01/0x02/0x04 mix  */

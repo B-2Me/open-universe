@@ -147,10 +147,7 @@ onUnmounted(() => {
               <option value="-1">−q attract</option>
               <option value="0">0 neutral</option>
             </select></label>
-            <label class="cascade-field" data-only="gravity"><button class="cascade-flab" type="button" data-help="ppn" aria-label="About the PPN fork" title="About the PPN fork"><i>γ</i></button><select data-ppn aria-label="PPN fork" title="PPN fork — link-hop cost α² (GR) vs α (pre-1919), live">
-              <option value="2" selected>γ=1 · GR</option>
-              <option value="1">γ=0 · pre-1919</option>
-            </select></label>
+            <label class="cascade-field" data-only="gravity"><button class="cascade-flab" type="button" data-help="ppn" aria-label="About the PPN constraint" title="About the PPN constraint"><i>γ</i></button><span class="cascade-static" title="PPN — link-hop cost is the bilateral handshake α_src·α_dst: γ=1 is forced, no dial">γ=1 forced</span></label>
             <label class="cascade-field"><button class="cascade-flab" type="button" data-help="grid" aria-label="About Grid size" title="About Grid size"><i>▦</i></button><select data-grid aria-label="Grid size" title="Grid size — reloads the field at the new resolution">
               <option value="32">grid 32³</option>
               <option value="64">grid 64³</option>
