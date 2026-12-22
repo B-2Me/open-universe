@@ -139,6 +139,7 @@ onUnmounted(() => {
               <option value="monopole">monopole</option>
               <option value="weak">weak SU(2)</option>
               <option value="gravity">gravity well</option>
+              <option value="instruments">instruments</option>
               <option value="vacuum">vacuum</option>
             </select></label>
             <label class="cascade-field" data-only="rutherford"><button class="cascade-flab" type="button" data-help="charge" aria-label="About Charge" title="About Charge"><i>±</i></button><select data-charge aria-label="Projectile charge" title="Projectile charge — reseeds the scenario">

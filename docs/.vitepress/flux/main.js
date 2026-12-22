@@ -189,7 +189,7 @@ export async function initFluxSimulator(root, opts = {}) {
   const ae = (x, y, z, which, a, v) => G('ae_set')(x, y, z, which, a, BigInt(Math.round(v)));
 
   // ---------- seeds (ported from test_weyl.c) ----------
-  const seedGauss = (sp, cx, cy, cz, sg, kx, mode) => {
+  const seedGauss = (sp, cx, cy, cz, sg, kx, mode, amp = 1) => {
     let nrm = 0;
     for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
       let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
@@ -197,7 +197,7 @@ export async function initFluxSimulator(root, opts = {}) {
       const r2 = dx * dx + dy * dy + dz * dz;
       if (r2 <= 9 * sg * sg) nrm += Math.exp(-r2 / (sg * sg));
     }
-    const A = SWS / Math.sqrt(nrm * 2);
+    const A = amp * SWS / Math.sqrt(nrm * 2);
     for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
       let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
       if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
@@ -234,7 +234,7 @@ export async function initFluxSimulator(root, opts = {}) {
   };
 
   // ---------- scenarios ----------
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, vacuum: 0 };
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false;
@@ -327,6 +327,23 @@ export async function initFluxSimulator(root, opts = {}) {
       seedGauss(0, C - 8, C - 3, C, 2.0, 0, 0);   // light packet, rim
       seedGauss(1, C - 8, C + 3, C, 2.0, 0, 0);   // heavy packet beside it
       say(`gravity well — two masses free-fall into the α(r) well together · γ_PPN=${ui.ppn === 2 ? '1 (GR)' : '0 (pre-1919)'}`);
+    } else if (s === 'instruments') {
+      /* W27a port: a broad sigma=4 pure-L Dirac clock (mu=0.45)
+       * whose own xi2 heartbeat drives J_z through a WALL_TX_DIRAC
+       * wall bit — unlike the antenna preset's authored sin(wt)
+       * drive, this broadcast IS the lattice's own clock. Under
+       * strict_thermo the TX site pays for every radiated quantum
+       * from its local heat bath; a WALL_CLK_EM receiver 10 sites
+       * out counts the arriving E_z beats in-situ (view: electric
+       * shows the FIR band-limited dipole lobes). */
+      G('setmu')(0.45);
+      G('openbox')(4); G('em_evolve')(1);
+      G('strict_thermo')(1); G('tx_shift')(20);
+      seedGauss(0, C - 6, C, C, 4.0, 0, 1, 2.5);   // TX clock, 2.5x norm
+      G('setwall')(C - 6, C, C, 0x0A);              // TX_DIRAC|CLK_DIRAC
+      G('setheat')(C - 6, C, C, 60000000);          // the TX's wallet
+      G('setwall')(C + 4, C, C, 0x04);              // CLK_EM receiver
+      say('instruments — a Dirac clock broadcasting its own heartbeat via WALL_TX_DIRAC (strict thermo, W27a)');
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -663,6 +680,7 @@ export async function initFluxSimulator(root, opts = {}) {
     monopole: 'compact Wilson U(1) with a 1.2P fractional-flux seed — a quantized DeGrand–Toussaint −1/+1 monopole pair whose flux spreads radially (W9c).\n· view: magnetic\n· compact toggle compares linear vs Wilson dynamics.',
     weak: 'chiral SU(2)_L — a slab of off-diagonal W^+ links rotates the LEFT-handed doublet (W14).\n· the e_L packet (top) crosses and flips flavor: cyan → amber ν_L\n· the e_R control (bottom) is a weak singlet — it traverses the same slab untouched, dead straight and still cyan.\n· parity violation is structural, not tuned: W links act only on L. View: matter.',
     gravity: 'a static lapse well α(r) — every site\'s local clock runs slower near the center; nothing else in the engine changed (W22).\n· two resting packets at the rim — cyan μ=0.25, amber μ=0.50 — free-fall inward side by side: mass cancels in ẍ=−∇α, so the drop is Galileo-universal\n· no force, no puller — the substrate\'s update cadence is tilted underneath them\n· γ dial flips the link-hop cost α vs α² live (the W21c PPN fork). View: matter.',
+    instruments: 'a Dirac clock broadcasting its OWN heartbeat (W27a) — unlike the antenna preset\'s authored sin(ωt) drive, the wall bit WALL_TX_DIRAC turns the clock\'s xi2 zitter into J_z directly, through a 2-tap FIR antenna.\n· strict_thermo: every radiated quantum is paid from the TX site\'s local heat bath — cold vacuum refuses outright\n· a WALL_CLK_EM receiver 10 sites out counts the arriving beats in-situ — the lattice measuring itself\n· view: electric for the dipole lobes.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
   const card = root.querySelector('[data-card]');
