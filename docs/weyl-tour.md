@@ -200,12 +200,8 @@ never violate CHSH** (they cap at exactly `S = 2`; the certified
 - **No pair creation.** `psi` and `psi1` are single-particle
   waves — `C(ψ)` mirrors the *trajectory* but nothing yet tears a
   real particle–antiparticle pair out of a strong field. Schwinger
-  production needs the nonlinear self-interaction channel deferred
-  to M5.
-- **`j_W` backreaction is deferred.** The `EW` field doesn't yet
-  feel the fermion current — unlike `U(1)`'s site-exact remainder
-  bank, non-Abelian transport rotates flavor mid-hop and the
-  bookkeeping doesn't factor. The W19b seam lives here too.
+  production still needs the nonlinear self-interaction channel —
+  untackled through M6.
 - **Decoherence is a dial, not a bath.** `weyl_decoh_clock` is an
   authored coupling to a `desc_clean` record; a true vacuum of
   fluctuating neighbors is richer physics still ahead.

@@ -1834,7 +1834,7 @@ int main(int argc,char**argv){
        for(int k=0;k<3;k++){
          int64_t gg=weyl_ym_gauss(x,y,z,k);
          int64_t q=weyl_ym_charge(x,y,z,k);
-         if(arm==2)gg-=sshift64(q*ANGRAD,20);
+         if(arm==2)gg-=rho2ew(q);
          G0[(x+y*DN+z*DN*DN)*3+k]=gg;
          GQ[(x+y*DN+z*DN*DN)*3+k]=q;}
      for(int t=0;t<4;t++)weyl_tick();
@@ -1845,7 +1845,7 @@ int main(int argc,char**argv){
          int64_t g=weyl_ym_gauss(x,y,z,k);
          int64_t q=weyl_ym_charge(x,y,z,k);
          if(arm==2){
-           g-=sshift64(q*ANGRAD,20);
+           g-=rho2ew(q);
            int64_t d2=llabs(q-GQ[i]);if(d2>dq)dq=d2;}
          int64_t dd=llabs(g-G0[i]);
          if(dd>gm)gm=dd;}
@@ -1856,14 +1856,11 @@ int main(int argc,char**argv){
        (long long)dq,dq?100.0*(1.0-(double)gm/(double)dq):100.0);
      printf("\n");
      if(arm==2)
-       /* Spec asks max|dG_coupled| < 64 (O(1) truncation class).
-        * Reality: the Higgs charge rho_H = Im(H^dag PiH) is NOT a
-        * slow variable under live kappa dynamics — it swings ~1e9
-        * and the coupled residual cancels ~99% of that swing.
-        * Gate: literal <64 when the charge is quiet (dq < 1e4);
-        * otherwise require the residual to cancel >= 98% of the
-        * charge excursion. */
-       chk((dq<10000&&gm<64)||(dq>=10000&&gm*64<dq),
+       /* M6.2: with the correct >>40 rho2ew conversion (charge is
+        * Q2.40, EW is Q1.20-angle) the coupled residual lands in
+        * the O(1) truncation class — the earlier "99% closure" was
+        * a >>20 scaling typo (1 - ANGRAD/SWS = 99.005% exactly). */
+       chk(gm<64,
          "W19b: coupled D^-.EW - rho_H closes to truncation class");
      else chk(gm<64,
        "W19: D^-.EW drift bounded by O(1) truncation");}
@@ -1948,6 +1945,49 @@ int main(int argc,char**argv){
    chk(wave_inv()==iw0,"W20c: resid_wave == 0 (C_perp books losses)");
    chk(weyl_wave_mints()==0,"W20c: wave_mints == 0");
    D=32;}
+  /* W20d: Pound-Rebka cadence invariance — drive a J_z antenna at
+   * the DEEP clock's beat (w_well = 0.60*2mu = 0.36) inside an
+   * alpha = 0.60 slab; the wave read at an alpha = 1.00 outer probe
+   * must keep the SAME coordinate cadence — nothing is stretched
+   * in flight, so w_arrive/w_obs = 0.60 is 100% clock ratio. */
+  {int DN=32;D=DN;
+   weyl_init(DN,DN,DN,777);weyl_setmu(0.3);
+   weyl_lapse_on(1);weyl_em_evolve(1);weyl_openbox(4);
+   for(int x=0;x<DN;x++)for(int y=0;y<DN;y++)for(int z=0;z<DN;z++){
+     double a=x<16?0.60:x<20?0.60+0.40*(x-16)/4.0:1.00;
+     weyl_alpha_set(x,y,z,(int)lrint(a*SWS));}
+   const double ww=0.36;const int TT=160;
+   double*ser=malloc(sizeof(double)*TT);
+   for(int t=0;t<TT;t++){
+     weyl_j_add(10,16,16,2,(int)lrint(4000*sin(ww*t)));
+     weyl_tick();
+     ser[t]=weyl_ae_get(24,16,16,1,2);}
+   double pk=fft_peak(ser,TT);free(ser);
+   printf("    W20d: antenna driven at w_well=%.2f inside alpha=0.60 "
+          "slab; outer probe reads w_arrive=%.4f\n",ww,pk);
+   chk(fabs(pk-ww)<0.05,
+       "W20d: constant coordinate cadence in flight "
+       "(redshift is 100% clock ratio)");
+   chk(weyl_wave_mints()==0,"W20d: mints == 0");}
+  /* W20e: horizon freeze — a packet inside an alpha == 0 slab
+   * (theta = pi/2 -> c_local = 0, U_sym == I for every k) stays
+   * pinned: <0.01 sites of 2-tick centroid drift, mints == 0. */
+  {int DN=32;D=DN;
+   weyl_init(DN,DN,DN,55);weyl_setmu(0.3);weyl_lapse_on(1);
+   /* slab [8,24): the packet's tails at the alpha=1 boundary are
+    * exp(-64/12.5) ~ 0.006 amplitude — deep enough that their drift
+    * stays under the 0.01-site freeze gate */
+   for(int x=8;x<24;x++)for(int y=0;y<DN;y++)for(int z=0;z<DN;z++)
+     weyl_alpha_set(x,y,z,0);
+   seed_gauss(0,16,16,16,2.5,0,0);
+   double cx0,cy0,cz0;centroid(16,16,16,&cx0,&cy0,&cz0);
+   weyl_tick();weyl_tick();
+   double cx1,cy1,cz1;centroid(16,16,16,&cx1,&cy1,&cz1);
+   double dd=sqrt((cx1-cx0)*(cx1-cx0)+(cy1-cy0)*(cy1-cy0)
+                 +(cz1-cz0)*(cz1-cz0));
+   printf("    W20e: alpha=0 slab 2t centroid drift = %.4f\n",dd);
+   chk(dd<0.01,"W20e: alpha=0 freeze pins the packet");
+   chk(weyl_wave_mints()==0,"W20e: mints == 0");}
 
   /* ============ W21: Shapiro delay + light bending ============= */
   printf("\n-- W21: Shapiro delay + inward light bending --\n");

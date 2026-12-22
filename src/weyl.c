@@ -115,6 +115,7 @@ static int32_t (*JW)[3][3]=NULL;        // M6 per-tick weak isospin
                                         // at source — scratch, not
                                         // NodeState)
 static int64_t *HEM0=NULL;              // per-substep h_em snapshot
+static int32_t *ALP0=NULL;              // per-substep alpha snapshot (grav)
                                         // (lapse ledger only)
 
 static void die(const char*m){fprintf(stderr,"weyl init assert: %s\n",m);abort();}
@@ -1349,13 +1350,16 @@ static void grav_substep(void){
   /* screened-Poisson relaxation: phi diffuses spatially so a
    * localized source grows a smooth long-range well (1/r-ish tail
    * with screening length ell^2 = GRAV_LAP2 in link units), not
-   * just a Gaussian image of the packet. */
+   * just a Gaussian image of the packet.  Jacobi update: alpha is
+   * snapshotted into ALP0 first so neighbor reads see the old
+   * field (reflection-symmetric, order-independent). */
+  for(int s=0;s<NSITES;s++)ALP0[s]=grid[s].alpha;
   PROC_SITES
     int64_t rhoE=rho_e_site(s);
     int64_t peq=sshift64(G_GRAV*rhoE,20);
     if(peq>SWS-1)peq=SWS-1;
     if(peq<0)peq=0;
-    int64_t phi=(int64_t)SWS-grid[s].alpha;
+    int64_t phi=(int64_t)SWS-ALP0[s];
     /* discrete Laplacian of phi = -(Laplacian of alpha) */
     int64_t lap=0;
     for(int a=0;a<3;a++){
@@ -1363,8 +1367,8 @@ static void grav_substep(void){
       if(a==0){xp=(x+1)&NXM;xm=(x+NX-1)&NXM;}
       else if(a==1){yp=(y+1)&NYM;ym=(y+NY-1)&NYM;}
       else{zp=(z+1)&NZM;zm=(z+NZ-1)&NZM;}
-      lap+=(int64_t)grid[IDX(xm,ym,zm)].alpha
-          +grid[IDX(xp,yp,zp)].alpha-2*grid[s].alpha;}
+      lap+=(int64_t)ALP0[IDX(xm,ym,zm)]
+          +ALP0[IDX(xp,yp,zp)]-2*ALP0[s];}
     lap=-lap;
     /* damped inertial drive toward (1 - ell^2 Lap)phi = G*rhoE:
      *   pv += (ell^2*lap + peq - phi)/128 - damp*pv.
@@ -1519,6 +1523,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   CW=NX/CHUNK;CH=NY/CHUNK;CD=NZ/CHUNK;nChunks=CW*CH*CD;
   free(grid);free(PSI2);free(PSI2B);free(E0);
   free(EW0);free(PH0);free(HY0);free(JW);free(HEM0);HEM0=NULL;
+  free(ALP0);ALP0=NULL;
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
@@ -1530,10 +1535,11 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   HY0=calloc((size_t)NSITES,sizeof(int64_t));
   JW=calloc((size_t)NSITES*9,sizeof(int32_t));
   HEM0=calloc((size_t)NSITES,sizeof(int64_t));
+  ALP0=calloc((size_t)NSITES,sizeof(int32_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
   if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!JW||!HEM0||
-     !chunkLive||!chunkProc||!procList)
+     !ALP0||!chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
   build_lut();
@@ -2109,6 +2115,10 @@ void weyl_rg_refresh(int mode){
         int64_t pc=(int64_t)SWS-weyl_su2_plaq(x,y,z,a,0);
         if(pc<0)pc=0;
         b2+=(uint64_t)(pc*pc);}}
+    else if(LAPSE_ON){/* lapse depth: the alpha(r) well glows violet */
+      int64_t pc=(int64_t)SWS-n->alpha;
+      if(pc<0)pc=0;
+      b2+=(uint64_t)(pc*pc);}
     if(d0){int l=63-__builtin_clzll(d0);if(l>m0)m0=l;}
     if(d1){int l=63-__builtin_clzll(d1);if(l>m1)m1=l;}
     if(e2){int l=63-__builtin_clzll(e2);if(l>mE)mE=l;}
@@ -2136,6 +2146,10 @@ void weyl_rg_refresh(int mode){
         int64_t pc=(int64_t)SWS-weyl_su2_plaq(x,y,z,a,0);
         if(pc<0)pc=0;
         b2+=(uint64_t)(pc*pc);}}
+    else if(LAPSE_ON){
+      int64_t pc=(int64_t)SWS-n->alpha;
+      if(pc<0)pc=0;
+      b2+=(uint64_t)(pc*pc);}
     RG[4*s+0]=packrel(d0,m0);
     if(mode==1){
       /* proper-time channel: |coh|=|2<L†R>|/|psi|^2 ∈ [0,1] inline

@@ -35,6 +35,8 @@ The scenarios are the certified presets straight out of `test_weyl.c` — every 
 - **antenna** (W1e) — a driven `J_z` oscillator inside the open-box sponge, radiating the `sin²θ` doughnut with its polar null.
 - **boost** (W5) — a resting packet in uniform `E_x = 200`, accelerating purely through Peierls phases. Switch to **proper time** and watch `|coh|` fall — that dimming *is* relativistic time dilation, measured not authored. The HUD tracks it.
 - **monopole** (W9c) — compact Wilson `U(1)` with a `1.2P` fractional-flux seed: a quantized DeGrand–Toussaint `−1/+1` monopole pair whose flux spreads radially. The **compact** toggle compares linear vs Wilson dynamics live.
+- **weak SU(2)** (W14) — a slab of off-diagonal `W⁺` links rotates the *left-handed* doublet: the `e_L` packet (top) crosses and flips flavor cyan → amber `ν_L`; the `e_R` control (bottom) is a weak singlet and sails straight through the same slab. Parity violation is structural — `W` links act only on `L`.
+- **gravity well** (W22) — a static radial lapse well `α(r)`: every site's local clock runs slower near the center, nothing else changed. Two resting packets at the rim — cyan `μ = 0.25`, amber `μ = 0.50` — free-fall inward *side by side* (mass cancels in `ẍ = −∇α`, Galileo's WEP with zero authored force). The **γ dial** flips the link-hop cost `α²` (γ_PPN = 1, GR) vs `α` (γ_PPN = 0, pre-1919) live mid-flight — the W21c fork. The well itself glows violet in the magnetic channel.
 - **vacuum** — an empty lattice, for your own experiments.
 
 ## Play with it

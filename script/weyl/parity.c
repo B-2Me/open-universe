@@ -45,6 +45,7 @@ void weyl_lapse_on(int);
 void weyl_grav_couple(double,double);
 void weyl_alpha_set(int,int,int,int);
 int  weyl_alpha_get(int,int,int);
+void weyl_lapse_ppn(int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -161,6 +162,10 @@ int main(void){
     double dx=x-8,dy=y-8,dz=z-8,r2=dx*dx+dy*dy+dz*dz;
     weyl_alpha_set(x,y,z,
       (int)lrint((1.0-0.35*exp(-r2/18.0))*1048576.0));}
+  /* M6.2: flip to the p=2 (gamma_PPN=1) hop cost on the painted
+   * well — seals the lapse_ppn recompute path and leaves leg 4
+   * ticking with c_hop = alpha^2. */
+  weyl_lapse_ppn(2);
   uint64_t h4=1469598103934665603ULL;
   for(int t=0;t<10;t++)weyl_tick();
   for(int s=0;s<D*D*D;s+=7){

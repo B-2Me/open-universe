@@ -24,7 +24,7 @@ unified `c = 1.00` (2 substeps/tick), an optional compact-Wilson
 `rhoDamp`/`jRem` remainder banks, and a `desc_clean` bridge carrying
 contractive descriptor records on lattice sites under a proper-time
 decoherence clock. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W23 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W24 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
 ## What fits in 336 bytes
@@ -60,7 +60,7 @@ two-body attraction, secular clock drift) — runs inside strictly
 local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 24 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 25 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -84,11 +84,12 @@ local integer arithmetic with **zero authored force laws**
 | W17 | Dynamical `Q8` gauge invariance, live YM+Higgs | **0 / 45,056 mismatched fields** (ψ norms, `\|EW_a\|²`, `Re P_a`, `\|H\|²`, `\|PiH\|²`) through 8 evolved ticks at `κ = 0.3, λ = 0.2, v = 0.8` — the `EW` adjoint + `PiH` right-action covariances hold bit-exact |
 | W18 | Higgs VEV screening `1/r² → e^{−m_W r}` | `EW²` shell log-slope steepens with `κ`: `−0.739` (κ=0) → `−1.144` (0.25) → `−1.654` (1.0); the `ln(sh₀/sh_κ)` log-ratio is linear in `r` with slope **`2·m_W = 1.218`/site** — an emergent Proca mass gap, no authored mass term |
 | W19 | Non-Abelian Gauss seal (pure YM, `κ=0`) | `D⁻·EW` drift bounded by O(1) truncation: `max\|dG\| = 17` (continuous links), `= 19` (`Q8`) over 4t — the LUT-`exp` truncation class, not a conservation break |
-| W19b | Coupled Gauss `G = D⁻·EW − ρ_H` | site-charge generator cancels **99.0%** of the Higgs-charge excursion: `max\|dG_coupled\| = 2.20×10⁷` vs `max\|dQ\| = 2.21×10⁹` over 4t at `κ = 0.3, λ = 0.2, v = 0.8` — genuine partial closure; the spec's literal `< 64` truncation bound needs the transported link-current generator (documented seam) |
-| W20 | Lapse mechanics | **W20a** α-coin rest clock `w = α·2μ`: `0.5969` flat → `0.3142` at `α = 0.5`; **W20b** uniform-α lethargy: mover `dx = 3.647` flat vs `2.054` in `α = 0.5` (ratio 0.56 — the coin rescale lowers the whole local Hamiltonian, `v_g → ≈α·v_g`); **W20c** the full seal set survives `lapse_on` — `gauss_err == 0` site-by-site, `resid_EM == resid_wave == 0`, `mints == 0` through a nonuniform well + random `psi`/`A` under `j_couple` |
+| W19b | Coupled Gauss `G = D⁻·EW − ρ_H` | **closes to the literal O(1) truncation bound** once the `Q2.40 → Q1.20` conversion (`rho2ew`, `>>40`) replaces the `>>20` typo: `max\|dG_coupled\| = 12 < 64` vs `max\|dQ\| = 2.21×10⁹` over 4t at `κ = 0.3, λ = 0.2, v = 0.8` — the earlier "99.0% partial closure" *was* `1 − ANGRAD/SWS` exactly (M6.2 audit) |
+| W20 | Lapse mechanics | **W20a** α-coin rest clock `w = α·2μ`: `0.5969` flat → `0.3142` at `α = 0.5`; **W20b** uniform-α lethargy: mover `dx = 3.647` flat vs `2.054` in `α = 0.5` (ratio 0.56 — the coin rescale lowers the whole local Hamiltonian, `v_g → ≈α·v_g`); **W20c** the full seal set survives `lapse_on` — `gauss_err == 0` site-by-site, `resid_EM == resid_wave == 0`, `mints == 0` through a nonuniform well + random `psi`/`A` under `j_couple` ; **W20d** Pound–Rebka cadence — a `J_z` antenna driven at `w_well = 0.36` inside `α = 0.60` is read at `w_arrive = 0.3534` by an `α = 1.00` probe (< 0.05: zero coordinate stretching in flight, the redshift is 100% clock ratio); **W20e** `α = 0` horizon freeze — a packet inside a `θ = π/2` slab (`x ∈ [8,24)`) drifts **0.0000** sites in 2 ticks (`mints == 0`) |
 | W21 | Shapiro delay + inward light bending + **the falsifiable PPN fork** | **W21a** unidirectional EM pulse through `α(r) = 1 − 0.35·e^{−r²/18}`: post-well detector first-arrival `t = 30` flat vs `t = 35` in the well — **a 5-tick Shapiro delay**, `resid_EM == 0`, `divB == 0`; **W21b** beam grazing at `b = ±4` bends *toward* the well: `dy = −3.19` / `+2.37` (mirror residual `0.82` — the forward-difference curl is not y-reflection exact, documented ~30% seam); **W21c** `weyl_lapse_ppn(p)`: hop cost `α` (`γ_PPN = 0`, pre-1919) vs `α²` (`γ_PPN = 1`, GR `g_xx = 1/α²`) — in the transmissive shallow well `α = 1 − 0.25·e^{−r²/72}` the diffraction-subtracted bend residual **doubles**: `−1.65/−1.35` (p=1) vs `−3.98/−2.88` (p=2) at `t = 42/50` → **ratio `2.41`/`2.14` ∈ (1.5, 2.5) — the GR factor of 2**, arm0 bit-identical to W21b `dy(+4)`; **W21d** the W22 two-mass drop at `p = 2`: quasi-steady drift `v₀ = −0.076`, `v₁ = −0.069`, universality `0.087 < 0.15` — WEP survives `γ_PPN = 1` |
 | W22 | Weak equivalence principle | linear ramp `α = 0.55→0.95` over `x ∈ [8,24]`: both mass sectors free-fall to smaller α — `dx₀ = −3.465` (`μ = 0.25`), `dx₁ = −3.220` (`μ = 0.50`), Galileo ratio `0.071 < 0.15`; flat control `dx = 0.000`, `mints == 0` |
 | W23 | Self-sourced gravity + secular clock drift | **W23a** two resting packets at `x = 12, 20` dig `α_min = 0.650` wells under `grav_couple(3200, 0.4)` (250t matter-frozen relax, Poisson `φ'' = G·ρ_E`); released, the lump **peaks merge `8 → 2.25`** while the `G = 0` control disperses to `15.25`; **W23b** under a slow global ramp `α = 1.0 → 0.74`, per-window `w/k = 0.934, 0.872, 0.801, 0.724` — tracks `α(t)·k` live |
+| W24 | Electroweak closure — fermion `j_W → EW` backreaction | **W24a** a moving `L0`-only doublet sources `|EW|² = 5,736,394`, all in the τ3 Lie component; `su2_on=0` control bit-exact `0`; **W24b** the site weak charge `ρ_W` tightened the Gauss residual `65,587 → 49,165` over 4t while the wrong-sign control `82,009` drifts *worse* — real tracking, not noise (site-exact closure impossible in principle, see seams); **W24c** Q8 covariance **0/45,056** with `j_W` live; **W24d** `JW`/`EW` bit-exact `0` at `ym_on=0` or `su2_on=0` |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -169,7 +170,7 @@ the surviving wing pair.
   6996295082516666452`, `heat3 = −7298835`** sealing the M5 surface
   (`ym_on`/`ym_couple`, `EW`/`PiH` seeds, `EW`-adjoint gauge
   transforms, live `ym_substep` ticks). A fourth leg adds **`hash4 =
-  4455502573601802414`, `heat4 = −188858`** sealing the M6 surface
+  13775067273424695276`, `heat4 = −34003`** sealing the M6 surface
   (`lapse_on` + `grav_couple` + a nonuniform `alpha` well on the
   live su2+em+ym state — the C_perp sandwich, α-Maxwell, coin LUTs,
   α-scaled `lt_accum` and `grav_substep` all in the hash).
@@ -248,23 +249,14 @@ the surviving wing pair.
   `|H|` ran away (E_ym → 3×10¹⁷). The hopping-parameter form adds
   `−2H` per axis (with the matching `+κ|H|²` completion in
   `hym_site`): positive-definite, zero at coherent transport.
-- **Fermion `j_W` backreaction is deferred.** Unlike Abelian `U(1)`,
-  non-Abelian transport rotates flavor mid-hop, so a site-exact
-  integer remainder bank does not factor across links — `EW` does
-  not yet feel the doublet current.
-- **W19 measures `D⁻·EW`, not the full coupled constraint.** The
-  Higgs Noether charge `ρ_k = Re(PiH†·H·e_k)` does not close
-  `D⁻·EW = ρ` on this leapfrog (`resid/sgg ≈ 0.97`) — the
-  link-coupled scalar's conserved lattice generator needs the
-  transported-current form. `weyl_ym_charge` stays exported as the
-  diagnostic; W19 certifies the pure-YM operator's bounded drift.
-  Same documented-seam status as `j_W`. **W19b** (added in M6)
-  measures the combined `G = D⁻·EW − ρ_H` drift directly: under
-  live κ dynamics `ρ_H` swings `~10⁹` in 4 ticks and the coupled
-  operator cancels 99.0% of that excursion — real partial closure,
-  but far from the spec's literal `< 64` truncation bound. The cert
-  gates on the *cancellation fraction* (`|dG| < |dQ|/64`) when the
-  charge is excited and on the literal bound when it is quiet.
+- **W19 certifies the pure-YM `D⁻·EW` drift; W19b covers the
+  coupled `G = D⁻·EW − ρ_H`.** M6.2 found the "99.0% closure"
+  reported through M6 was a `>>20` scaling typo — `weyl_ym_charge`
+  returns `Q2.40` while `EW` is `Q1.20`-angle, and the correct
+  conversion (`rho2ew`, `>>40`, the helper W24b already used) drops
+  `max|dG_coupled|` from `2.20×10⁷` to the O(1) truncation class.
+  `1 − ANGRAD/SWS = 99.005%` was the entire "99.0%" — the coupled
+  Gauss law genuinely closes.
 - **`alpha` rescales the local Hamiltonian, not the geometry.**
   The lapse enters through the Dirac coin (`θ_coin → acos(α)`) and
   the EM leapfrog amplitudes — there is no spatial metric, and the
@@ -274,8 +266,11 @@ the surviving wing pair.
   to ≈ α·v_g (W20b), and the α-Maxwell `E/B` source terms give
   `c_EM(x) = α(x)` (W21a); but a massless front's *leading edge*
   is still stencil-limited, so Shapiro appears as a bulk-pulse
-  delay, not a front lag, and wave packets do not blue/red-shift —
-  the phase accrual is uniform, only the mixing rate changes.
+  delay, not a front lag. In a *static* lapse well the coordinate
+  cadence of a wave in flight is invariant (W20d — nothing is
+  stretched); the gravitational redshift `w_arrive/w_obs =
+  α_well/α_obs` is entirely a clock-*ratio* reading — phase accrual
+  is uniform, only the local mixing rate changes.
 - **W21b's mirror arm is ~30%-accurate, not bit-exact.** The
   plaquette forward-difference curl breaks y-reflection symmetry
   (the same seam noted under W9c): `dy(+4) = −3.19` vs `dy(−4) =
@@ -374,7 +369,7 @@ the surviving wing pair.
   Kogut–Susskind leapfrog (`W' = exp(EW)·W`, `EW −= Σ Im(staples)`,
   `PiH −= κ·D_aH + V'`), W16–W19: `c = 1` YM propagation, non-Abelian
   self-charge, `Q8` bit-exact *live* gauge invariance, emergent
-  `m_W` mass gap — (this commit).
+  `m_W` mass gap — `3d05ac4`.
 - **M5.1** — numeric hardening for the lapse sector: `qmul_raw`
   (deflate-free quaternion product) for the non-unit `H`/`PiH`/`EW`
   chains at `hym_site`/`ym_substep`/`su2_gauge_site`/`ym_gauss`,
@@ -394,7 +389,7 @@ the surviving wing pair.
   self-sourced Poisson wells (`φ'' = G·ρ_E`, damped `phiVel`
   relaxation) driving two-body coalescence, and secular clock
   drift `w(t) = α(t)·k` under a live ramp; parity leg 4 seals the
-  whole surface (`hash4 = 4455502573601802414`). Worktree
+  whole surface (`hash4 = 13775067273424695276`, M6.2: ALP0 Jacobi + `lapse_ppn(2)` in seal). Worktree
   `m6-clocklapse`.
 - **M6.1** — the falsifiable PPN fork (`W21c`/`W21d`): dial
   `weyl_lapse_ppn(p)` + `em_get(17)`; hop cost `c_hop = α`
@@ -416,3 +411,15 @@ the surviving wing pair.
   idle bit-identity. The fermion side of the Yang–Mills loop is
   closed; site-exact conjugacy deferred to the transported
   link-current generator (seam shared with W19b).
+
+- **M6.2** — audit polish: the W19b `>>20` scaling typo fixed to
+  `rho2ew` (`>>40`) — the coupled YM+Higgs Gauss law *genuinely
+  closes* (`max|dG_coupled| = 12`, the "99.0%" was
+  `1 − ANGRAD/SWS`); `grav_substep` double-buffered (`ALP0`
+  snapshot — Jacobi relaxation, reflection-symmetric); new cert
+  arms **W20d** (Pound–Rebka cadence: `J_z` driven at `w = 0.36`
+  in `α = 0.60` arrives at `0.3534` at an `α = 1.0` probe — zero
+  in-flight stretching) and **W20e** (`α = 0` horizon freeze);
+  parity leg 4 now seals `lapse_ppn(2)`; `rg_refresh` folds the
+  lapse depth `(SWS − α)²` into the violet channel when
+  `LAPSE_ON && !SU2_ON` so the `gravity` preset's well is visible.

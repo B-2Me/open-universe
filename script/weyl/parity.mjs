@@ -16,7 +16,7 @@
 //   hash=15891703299408377090  heat=-43593395
 //   hash2=3515208864582994043  heat2=-20584089
 //   hash3=6996295082516666452  heat3=-7298835
-//   hash4=4455502573601802414  heat4=-188858
+//   hash4=13775067273424695276  heat4=-34003
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -184,6 +184,9 @@ for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) for (let z = 0; z < D; z
   const dx = x - 8, dy = y - 8, dz = z - 8, r2 = dx * dx + dy * dy + dz * dz;
   W._weyl_alpha_set(x, y, z, Math.round((1.0 - 0.35 * Math.exp(-r2 / 18.0)) * 1048576));
 }
+// M6.2: p=2 hop cost on the painted well — seals lapse_ppn's
+// recompute path; leg 4 ticks with c_hop = alpha^2.
+W._weyl_lapse_ppn(2);
 let h4 = 1469598103934665603n;
 for (let t = 0; t < 10; t++) W._weyl_tick();
 for (let s = 0; s < D * D * D; s += 7) {

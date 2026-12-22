@@ -160,13 +160,13 @@ if (!SKIP_NATIVE) {
     const g1 = out.match(/W19 arm1 \(Q8\): max\|dG\|=(\d+)/);
     if (!g0 || !g1 || +g0[1] > 64 || +g1[1] > 64)
       return `W19 drift too large: ${g0 ? g0[1] : '?'}/${g1 ? g1[1] : '?'}`;
-    // W19b: coupled-Gauss arm — residual must cancel >=98% of the
-    // Higgs charge excursion (partial-closure class; literal <64
-    // when the charge is quiet)
+    // W19b: coupled-Gauss arm — M6.2's >>40 rho2ew conversion drops
+    // the residual into the literal O(1) truncation class (<64);
+    // the old 98%-cancellation gate was masking a >>20 scaling typo
     const g2 = out.match(/W19 arm2 \(coupled\): max\|dG_coupled\|=(\d+) over 4t +\(max\|dQ\|=(\d+), closure ([\d.]+)%\)/);
     if (!g2) return 'no W19b coupled line';
-    if (!(+g2[2] < 10000 ? +g2[1] < 64 : +g2[1] * 64 < +g2[2]))
-      return `W19b closure broken: dG=${g2[1]} dQ=${g2[2]}`;
+    if (+g2[1] >= 64)
+      return `W19b closure broken: dG=${g2[1]} >= 64`;
     // W20a: alpha-coin rescales the rest clock (w = alpha*2mu)
     const w20a = out.match(/W20a: clock w=([\d.]+) \(flat\), w=([\d.]+) \(alpha=0\.5/);
     if (!w20a) return 'no W20a line';
@@ -176,6 +176,16 @@ if (!SKIP_NATIVE) {
     const w20b = out.match(/W20b: dx=([\d.-]+) flat vs ([\d.-]+) in uniform alpha=0\.5/);
     if (!w20b || !(+w20b[1] > 3.0 && +w20b[2] < 0.65 * +w20b[1]))
       return `W20b lethargy gone: ${w20b ? w20b[1] + '/' + w20b[2] : 'missing'}`;
+    // W20d: Pound-Rebka cadence — a J_z antenna driven at the deep
+    // clock's beat (w_well = 0.36) inside alpha=0.60 must arrive at
+    // the alpha=1.0 probe at the SAME coordinate frequency
+    const w20d = out.match(/outer probe reads w_arrive=([\d.]+)/);
+    if (!w20d || Math.abs(+w20d[1] - 0.36) > 0.05)
+      return `W20d cadence stretched in flight: ${w20d ? w20d[1] : 'missing'}`;
+    // W20e: alpha=0 horizon freeze — <0.01 sites of 2t drift
+    const w20e = out.match(/W20e: alpha=0 slab 2t centroid drift = ([\d.]+)/);
+    if (!w20e || +w20e[1] >= 0.01)
+      return `W20e freeze broken: ${w20e ? w20e[1] : 'missing'}`;
     // W21a: Shapiro delay — detector first-arrival lags > 1.5 ticks
     const w21a = out.match(/W21a: detector first-arrival t=([\d.]+) flat vs ([\d.]+) in well \(lag=([\d.-]+)\)/);
     if (!w21a || +w21a[3] <= 1.5) return `W21a Shapiro lag ${w21a ? w21a[3] : 'missing'} <= 1.5`;
