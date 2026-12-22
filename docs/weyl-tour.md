@@ -228,10 +228,11 @@ bytes, and every recorded bit is paid for in local heat.
   beat through `WALL_TX_DIRAC` (`J_z` driven by the clock's own
   `xi2` — no authored oscillator), an EM receiver counts
   `E_z` crossings mid-flight, and a reference clock counts in
-  flat space. Integer beats only: `tx/ref = 0.557`,
-  `rx/tx = 1.051` over a `300t` window — cadence invariant in
+  flat space. Integer beats only: `tx/ref = 0.622`,
+  `rx/tx = 1.016` over a `400t` window — cadence invariant in
   flight within the documented ±15% jitter band (the slower `α²`
-  ramp transit lengthens the arrival transient), ratio equal to
+  ramp transit lengthens the arrival transient; M8.1 moved the
+  receiver to `x = 24` past the settled front), ratio equal to
   the α-depth. The 4000-unit antenna is *literally* the clock's
   own heartbeat.
 - **Galileo, aimed downhill.** W27b drops two masses toward two
