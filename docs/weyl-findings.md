@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.4.0` (Milestones 5.1–8 — the dial-deletion
+**Status: LIVE — `v4.4.0` (main @ `fb51154`, Milestones 5.1–8 — the dial-deletion
 campaign: every remaining per-phenomenon belief hack removed, all
 certs re-derived from local mechanics).** The
 measured record of `src/weyl.c`: a float-free `360 B` `NodeState`
@@ -548,7 +548,7 @@ the surviving wing pair.
   moved out of the TX dipole lobe (`0.659/0.966/0.636`);
   `weyl_phivel_set` exported; `M1-M7`/`360 B` banners synced.
 
-- **M8** — the dial-deletion campaign: four per-phenomenon belief
+- **M8** (`fb51154`) — the dial-deletion campaign: four per-phenomenon belief
   hacks removed so certified measurements emerge from local
   mechanics alone (a constructive counterexample to the
   requirement of infinitely divisible empty space — the lattice
