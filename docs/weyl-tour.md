@@ -259,14 +259,45 @@ bytes, and every recorded bit is paid for in local heat.
 
 ## The open walls
 
-- **`alpha` is a clock field, not a metric.** It slows local rates
-  and bends beams, but the lattice's causal stencil never deforms —
-  there is no frame dragging and no horizon. The bilateral
-  `α_src·α_dst` handshake supplies the *isotropic-coordinate*
-  spatial curvature `g_xx = 1/α²` — the GR bending factor — but
-  it is still a scalar field on a fixed stencil, not a dynamical
-  metric.
+What remains below are not errors against a continuum baseline —
+no observation in physics ever measures empty space directly, so
+"infinitely divisible" was never data. These are **causal
+requirements of discrete locality** that must survive direct
+comparison against published measurements (LHAASO arrival ratios,
+cryogenic cavity isotropy, Cassini, MICROSCOPE, LAGEOS/LARES,
+trapped-ion Landauer calorimetry) — and the two cells nature
+demands that `weyl` has not yet built.
+
+- **`alpha` is a clock field, not a metric — and the handshake
+  is still symmetric.** It slows local rates and bends beams, but
+  the lattice's causal stencil never deforms — there is no frame
+  dragging and no horizon. The bilateral `α_src·α_dst` handshake
+  supplies the *isotropic-coordinate* spatial curvature
+  `g_xx = 1/α²` — the GR bending factor — but it is still a
+  scalar field on a fixed stencil, not a dynamical metric.
   Gravitational waves in `phi` are the next natural question.
+- **The link handshake is a 2×2 — one cell is still empty.**
+  Everything measured in both electromagnetism and gravity
+  reduces to two local rules of a link — *how fast it fires*
+  (cadence, universal: everything pays it) and *how it twists
+  phase* (charge-signed: antimatter reads the opposite sign,
+  neutrals ignore it) — each of which can be symmetric or
+  one-way directional:
+
+  | | **two-way symmetric** | **one-way directional** |
+  |---|---|---|
+  | **cadence** (universal) | gravity well — clocks slow near mass, everything falls together, light bends (γ_PPN = 1 forced, W21c) | **frame dragging — spinning flow makes links cheaper with the spin than against (LAGEOS/LARES; not yet built)** |
+  | **phase** (charge-signed) | electric field — `E = −dA/dt` drift accelerates ± charges oppositely (W5) | magnetism — closed loops of directional phase steer moving charges into cyclotron orbits (W4) |
+
+  A purely multiplicative consent (`α_src·α_dst =
+  α_dst·α_src`) cannot drag anything — filling the empty cell
+  needs a small signed cadence bias (`±β`) sourced by local
+  energy-momentum flux, the cadence-channel twin of what the
+  Peierls phase already does for magnetism. The full
+  Maxwell↔gravitoelectromagnet mirror is worked through in
+  [Maxwell's Equations — substrate mappings](/refs/maxwell-equations);
+  the ledger of every retired belief that got us here lives in
+  [Redactions & Retired Beliefs](/interference/archive/redactions).
 - **No pair creation.** `psi` and `psi1` are single-particle
   waves — `C(ψ)` mirrors the *trajectory* but nothing yet tears a
   real particle–antiparticle pair out of a strong field. Schwinger

@@ -53,6 +53,7 @@ const readingOrder = [
   { text: 'Methodology', link: '/interference/archive/methodology' },
   { text: 'Frontier', link: '/interference/archive/frontier' },
   { text: 'Audits', link: '/interference/archive/audits' },
+  { text: 'Redactions', link: '/interference/archive/redactions' },
   { text: 'Collider Matrix', link: '/interference/archive/collider' },
   { text: 'Why Simulate', link: '/interference/usefulness' },
 

@@ -12,6 +12,8 @@ The Planck Field is a single physical claim with five levels of depth: a discret
 
 This section builds that claim in order. Each level stands alone; together they trace the full arc from "the legacy map contradicts itself" to "here is the machine that doesn't."
 
+One measured preview of where it lands: on the engine's lattice, every push, pull, orbit, and twist observed in electromagnetism *and* gravity reduces to two local rules of a link handshake — **how fast it fires** (cadence; universal — clocks slow near mass, everything falls together, spinning flow drags) and **how it twists phase** (charge-signed — electric drift and magnetic loops mirror matter and antimatter). Maxwell's four equations and their gravitoelectromagnetic twin are the same bookkeeping on both channels — see the [Maxwell↔GEM substrate mapping](/refs/maxwell-equations) and the [ledger of retired beliefs](/interference/archive/redactions) it cost to get there.
+
 ---
 
 ## 1. [The Paradoxes](/paradox): the anomalies

@@ -12,7 +12,7 @@ audio: /audio/audits.mp3
 
 If interference is the mechanism of human agency, it is also the mechanism of absolute physical proof. A philosophical architecture is only as valid as its physical constraints. Because the Planck Field is a physical, thermodynamic substrate, *every* paradox in legacy physics can be translated into a testable, localized relational friction problem. 
 
-By running these five theoretical audits, we can physically test the fundamental limits of the substrate.
+By running these five theoretical audits, we can physically test the fundamental limits of the substrate. For the authored shortcuts these audits already caught — each retired belief, what exposed it, and the strictly local mechanism that replaced it — see the companion ledger: [Redactions & Retired Beliefs](/interference/archive/redactions).
 
 ## 1. Auditing Redshift (Cumulative Propagation Friction)
 **The Legacy View:** Standard cosmology insists that light arriving from distant galaxies is redshifted because "space itself is stretching" like an inflating balloon, pulling the light waves apart. 

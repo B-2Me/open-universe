@@ -105,3 +105,50 @@ curl sector now holds it to the exact continuum coefficient.
   and `maxE`/`maxB` vector fields are still two uncoupled
   layers, and committed winding is not an EM dielectric
   (prism null, `bare` ≡ `wedge`).
+
+## Substrate mappings (weyl) — the 2×2 link handshake and the GEM mirror
+
+Engine v4 sharpens the mapping to two local rules per link —
+**how fast it fires** (cadence; universal — every packet and
+photon pays) and **how it twists phase** (charge-signed;
+antimatter reads the opposite sign, neutrals ignore it). Each
+rule can be symmetric or one-way directional:
+
+| | **two-way symmetric** | **one-way directional** |
+|---|---|---|
+| **cadence** (universal) | gravity well — bilateral `α_src·α_dst/SWS` consent slows hops near mass; γ_PPN = 1 forced, WEP exact (W21c/W22) | **frame dragging — `±β` cadence bias sourced by spinning energy-momentum flux (LAGEOS/LARES; open)** |
+| **phase** (charge-signed) | electric field — link-phase drift `E` accelerates ± charges oppositely (W5) | magnetism — plaquette phase loops `B = curl A` steer charges into cyclotron arcs (W4) |
+
+Magnetism and gravitational frame dragging are the *same
+structural move on different channels*: a moving flow deposits
+a one-way directional bias on surrounding links. The difference
+is which channel gets tilted — phase (charge-signed, mirrors
+matter/antimatter) or cadence (universal, drags everything
+alike). Physicists call the cadence-channel version
+**gravitoelectromagnetism**; on a lattice it is literal.
+
+All four Maxwell laws survive as plain link bookkeeping on
+*both* channels:
+
+| law | lattice mechanic | phase channel (EM) | cadence channel (GEM) |
+|---|---|---|---|
+| Gauss | outflow = local source | `gauss_err == 0` site-by-site through transport and clicks | energy density slows surrounding clocks into a smooth `α` well, funded under `strict_thermo` |
+| ∇·B = 0 | face loop cancels edge-for-edge | plaquette phase loop is bit-exact closed by construction | `curl β` over a face is closed by construction |
+| Faraday | uneven edge drift winds the face loop | `B -= curl E` winds phase loops | shifting wells/flows wind cadence loops |
+| Ampère–Maxwell | moving flux winds loops; loops push back | `J` winds `B` → cyclotron arcs + radiation at `c = 1` | spinning energy-momentum winds `β` loops → dragged orbits + ripples at the same `c = 1` |
+
+Where measurement forces the copy to differ:
+
+- **sign:** like charges repel, like energies attract — the
+  charge-signed phase channel mirrors ±q; the universal cadence
+  channel pulls all energy downhill toward slower clocks.
+- **coupling:** EM is charge-signed (light ignores magnets);
+  cadence is universal (light, matter, antimatter all fall).
+- **strong field:** gravitational ripples themselves carry
+  energy and source more cadence twist — the linear Maxwell
+  copy breaks where EM stays linear.
+
+This is not a metaphysical claim about substance — it is the
+minimal local bookkeeping the published measurements (Cassini,
+MICROSCOPE, LAGEOS/LARES) demand. The retired alternatives live
+in [Redactions & Retired Beliefs](/interference/archive/redactions).
