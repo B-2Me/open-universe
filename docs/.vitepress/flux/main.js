@@ -234,7 +234,7 @@ export async function initFluxSimulator(root, opts = {}) {
   };
 
   // ---------- scenarios ----------
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, vacuum: 0 };
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false;
@@ -302,6 +302,31 @@ export async function initFluxSimulator(root, opts = {}) {
       seedGauss(0, 8, C + 6, C, 2.5, Math.PI / 8, 2);   // e_R control
       G('su2_on')(1);
       say('weak SU(2)_L — e_L (top) turns amber as nu_L grows; e_R (bottom) sails straight');
+    } else if (s === 'gravity') {
+      /* W22 port: a static radial lapse well — every site's local
+       * clock runs slower near the center, nothing else changed.
+       * Two resting packets of DIFFERENT masses sit at the rim where
+       * the alpha gradient is steepest; since x'' = -grad(alpha) with
+       * mu cancelling exactly (dk/dt = -mu*d(alpha), v = k/mu), they
+       * free-fall side by side — Galileo's WEP with zero authored
+       * force. The ppn dial picks the link-hop cost: alpha (gamma=0,
+       * the pre-1919 Newtonian bend) vs alpha^2 (gamma=1, GR's
+       * g_xx = 1/alpha^2); lapse_ppn rewrites every site's hop
+       * coefficients, so it flips live mid-flight. */
+      G('spec2')(1);
+      G('setmu_s')(0, 0.25); G('setmu_s')(1, 0.5);
+      G('lapse_on')(1);
+      G('lapse_ppn')(ui.ppn);
+      const depth = 0.45, sig2 = 32;
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+        let dx = (x - C + W3) % W3, dy = (y - C + H3) % H3, dz = (z - C + D3) % D3;
+        if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
+        const a = Math.round(SWS * (1 - depth * Math.exp(-(dx * dx + dy * dy + dz * dz) / sig2)));
+        G('alpha_set')(x, y, z, Math.max(0, Math.min(SWS, a)));
+      }
+      seedGauss(0, C - 8, C - 3, C, 2.0, 0, 0);   // light packet, rim
+      seedGauss(1, C - 8, C + 3, C, 2.0, 0, 0);   // heavy packet beside it
+      say(`gravity well — two masses free-fall into the α(r) well together · γ_PPN=${ui.ppn === 2 ? '1 (GR)' : '0 (pre-1919)'}`);
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -448,7 +473,7 @@ export async function initFluxSimulator(root, opts = {}) {
     zCenter: D3 >> 1, zThick: D3, ghostAlpha: 0.06, depthSlice: false,
     qmin: 24, size: 0.55, colorMode: 0, tps: 20, tickDebt: 0,
     turntable: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-    scenario: 'cyclotron', charge: 1, antimatter: false, bFlip: false,
+    scenario: 'cyclotron', charge: 1, antimatter: false, bFlip: false, ppn: 2,
     antennaOn: false, replay: true,
   };
   for (const [sel, max, val] of [['[data-zcenter]', D3 - 1, D3 >> 1], ['[data-zthick]', D3, D3]]) {
@@ -526,6 +551,16 @@ export async function initFluxSimulator(root, opts = {}) {
     seedScenario(ui.scenario);
     captureBaselines();
     upload(); dirty = true;
+  });
+  /* the PPN fork is a LIVE dial — weyl_lapse_ppn rewrites every
+   * site's alphaC/alphaS hop coefficients in place, so mid-flight
+   * flips change the link cost without reseeding (the W21c arm). */
+  bind('[data-ppn]', 'change', e => {
+    ui.ppn = +e.target.value;
+    G('lapse_ppn')(ui.ppn);
+    say(ui.ppn === 2
+      ? 'hop cost α² — γ_PPN = 1 (GR: one factor of slow clock + one of reduced link bandwidth)'
+      : 'hop cost α — γ_PPN = 0 (pre-1919: pure clock slowdown, half the GR bend)');
   });
   /* live physics toggles — no reseed: C(psi) is a global involution
    * and the B flip rewrites the static link ramp mid-flight, so the
@@ -609,8 +644,9 @@ export async function initFluxSimulator(root, opts = {}) {
     'grp-ops': ['session ops', '🪐 orbit — turntable camera; double-click the gizmo to reset the view.'],
     'grp-phys': ['physics toggles', 'live instruments — no reseed needed: C(ψ) — charge-conjugates every site (the packet turns antimatter mid-flight; |ψ|² untouched) · ±B — flips the static B_z patch, the arc mirrors bit-exact (W4) · ↻ — replay loop: reseeds the packet once it thermalizes (the arc is a first-30-tick phenomenon) · compact — switches the Ampère update to Wilson B_sin plaquettes (W9).'],
     charge: ['Charge', 'projectile charge sign (rutherford) — +q repels the +q target, −q attracts, 0 flies straight through (W8). Re-seeds the scenario.'],
+    ppn: ['PPN fork', 'the falsifiable light-bending fork (W21c): γ=1 pays a hop cost of α² — one factor of slow local clock plus one of reduced link bandwidth, the GR reading g_xx = 1/α² · γ=0 pays α — pure clock slowdown, the pre-1919 Newtonian bend Eddington and Cassini ruled out. Live dial — rewrites every site\'s hop coefficients mid-flight, no reseed.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity well (W22) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -626,6 +662,7 @@ export async function initFluxSimulator(root, opts = {}) {
     boost: 'a resting packet inside uniform E_x = 200 (W5) — it accelerates purely through Peierls phases and its internal clock dilates.\n· view: proper time — |coh| = 1/γ dims as it speeds up\n· HUD |coh| readout tracks the dilation live.',
     monopole: 'compact Wilson U(1) with a 1.2P fractional-flux seed — a quantized DeGrand–Toussaint −1/+1 monopole pair whose flux spreads radially (W9c).\n· view: magnetic\n· compact toggle compares linear vs Wilson dynamics.',
     weak: 'chiral SU(2)_L — a slab of off-diagonal W^+ links rotates the LEFT-handed doublet (W14).\n· the e_L packet (top) crosses and flips flavor: cyan → amber ν_L\n· the e_R control (bottom) is a weak singlet — it traverses the same slab untouched, dead straight and still cyan.\n· parity violation is structural, not tuned: W links act only on L. View: matter.',
+    gravity: 'a static lapse well α(r) — every site\'s local clock runs slower near the center; nothing else in the engine changed (W22).\n· two resting packets at the rim — cyan μ=0.25, amber μ=0.50 — free-fall inward side by side: mass cancels in ẍ=−∇α, so the drop is Galileo-universal\n· no force, no puller — the substrate\'s update cadence is tilted underneath them\n· γ dial flips the link-hop cost α vs α² live (the W21c PPN fork). View: matter.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
   const card = root.querySelector('[data-card]');

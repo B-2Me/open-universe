@@ -723,18 +723,23 @@ run inside a Linux container.
 
 ## weyl (Engine v4 — relativistic chiral bispinor + U(1) holonomy)
 
-- `src/weyl.c` + `src/desc_clean.[ch]` — 200B `NodeState`: Q1.20 int32
-  chiral bispinor `psi[8]` + int64 `A[3]` U(1) link phases + int32
-  `E[3]`/`J[3]` + `waveRem`/`rhoDamp[2]`/`jRem[3]`/`rhoRem0`/`rhoExt`
-  Gauss bookkeeping + `uint64 localTime` (|<t>| proper-time density)
-  + species-1 `psi1[8]`. Strang-split Dirac w/ Peierls phases,
-  temporal-gauge Yee Maxwell (2 substeps, unified c=1), optional
-  compact-Wilson `B_sin` LUT branch (`weyl_compact_u1`), exact int
-  Gauss law, `desc_clean` bridge on lattice sites
-  (`weyl_desc_attach/ptr/tick`, `weyl_decoh_clock`,
-  `weyl_coh_site`, `weyl_divB_compact`). Frozen at v4.0.0 / `4a240e3`.
+- `src/weyl.c` + `src/desc_clean.[ch]` — 336B `NodeState` (v4.2.0,
+  `a891008`): Q1.20 int32 chiral bispinor `psi[8]` + int64 `A[3]`
+  U(1) link phases + int32 `E[3]`/`J[3]` + `waveRem`/`rhoDamp[2]`/
+  `jRem[3]`/`rhoRem0`/`rhoExt` Gauss bookkeeping + `uint64
+  localTime` + species-1 `psi1[8]` + `W[3][4]` SU(2)_L links +
+  `H[4]`/`PiH[4]` site Higgs + `EW[3][3]` chromoelectric field +
+  `alpha`/`alphaC`/`alphaS`/`phiVel` lapse sector. Strang-split
+  Dirac w/ Peierls phases, temporal-gauge Yee Maxwell (2 substeps,
+  unified c=1), optional compact-Wilson `B_sin` LUT branch
+  (`weyl_compact_u1`), exact int Gauss law, dynamical YM+Higgs
+  `ym_substep` pair, fermion weak-current `j_W` backreaction,
+  contractive C_perp alpha-shift + per-site alpha coin +
+  alpha-Maxwell + self-sourced `grav_substep`, `desc_clean` bridge
+  on lattice sites (`weyl_desc_attach/ptr/tick`,
+  `weyl_decoh_clock`, `weyl_coh_site`, `weyl_divB_compact`).
 - Native gate: `gcc -O2 weyl.c desc_clean.c test_weyl.c -lm && ./tw`
-  — certs W0-W11 (`weyl M1-M3 certs` banner, `ALL CERTS PASS`).
+  — certs W0-W24 (`weyl M1-M6 certs` banner, `ALL CERTS PASS`).
   Full bundle: `node script/verify-weyl.mjs` (native certs + numeric
   gates + `script/weyl/parity.mjs` bit-parity + `weyl_gitrev`).
   Wasm: `docs/public/wasm/weyl/weyl.js`, factory `createWeyl`,

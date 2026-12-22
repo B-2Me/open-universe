@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W23 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W24 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -59,7 +59,7 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W23) ----------
+// ---------- Gate 1: native cert suite (W0-W24) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
@@ -219,17 +219,28 @@ if (!SKIP_NATIVE) {
     if (!(Math.abs(+w23b[1] - 1.0) < 0.15 && Math.abs(+w23b[4] - 0.74) < 0.15
           && +w23b[1] - +w23b[4] > 0.15))
       return `W23b drift gone: ${w23b.slice(1).join('/')}`;
+    // W24: j_W fermion-current backreaction
+    const w24a = out.match(/W24a arm0 \(su2=1\): \|EW\|\^2=(\d+) \|EW_t3\|\^2=(\d+)/);
+    if (!w24a || !(+w24a[1] > 0 && +w24a[2] > 0))
+      return `W24a j_W excitation gone: ${w24a ? w24a[1] + '/' + w24a[2] : 'missing'}`;
+    const w24ac = out.match(/W24a arm1 \(su2=0\): \|EW\|\^2=(\d+)/);
+    if (!w24ac || +w24ac[1] !== 0) return 'W24a control not bit-exact 0';
+    const w24b = out.match(/W24b: max\|dG\| charge-blind=(\d+) +incl\(-\)=(\d+) +incl\(\+\)=(\d+)/);
+    if (!w24b || !(+w24b[2] < +w24b[1] && +w24b[3] > +w24b[1]))
+      return `W24b inclusive bound gone: ${w24b ? w24b.slice(1).join('/') : 'missing'}`;
+    const w24c = out.match(/W24c: (\d+) mismatched fields/);
+    if (!w24c || +w24c[1] !== 0) return `W24c covariance broken: ${w24c ? w24c[1] : 'missing'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W23 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W24 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W23 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W24 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W23 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W24 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

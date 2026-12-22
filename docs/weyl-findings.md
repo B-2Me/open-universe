@@ -4,8 +4,8 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.2.0` (`3d05ac4` + worktree `m6-clocklapse`,
-Milestones 5.1–6).** The
+**Status: LIVE — `v4.2.0` (main @ `a891008`, Milestones 5.1–6 +
+M6a electroweak closure).** The
 measured record of `src/weyl.c`: a float-free `336 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
 U(1) link holonomy with conjugate `int32` electric field and current,
@@ -324,6 +324,25 @@ the surviving wing pair.
   matter distribution, not sourced instantaneously. Stability
   needs the `GRAV_LAP2` coefficient at ≥ shift-6 scaling; the
   under-damped `(1+6·25)/2⁴ ≈ 9.4` overshoots and never digs.
+- **`j_W` is a transported-flux current, not the point-split
+  Noether form.** The literal pairing
+  `Im[c(s)†·τ_k·(W†U*c(ni))]` *worsened* the Gauss residual (its
+  divergence is `cos(k)`-weighted; this engine's transport is
+  ballistic). The shipped form `j_k(s,a) = iso_k(p(s)) −
+  iso_k(W†·U*·q(ni))` — an isospin bilinear of the hop endpoints,
+  the non-Abelian twin of `jRem`'s `q(fp−fq)` — closes ~25% of the
+  residual (W24b) and is Q8 signed-permutation exact.
+- **Site-exact fermion-Gauss conjugacy stays impossible in
+  principle.** Non-Abelian link transport rotates isospin mid-hop
+  between site frames — the same obstruction that leaves the last
+  ~1% of W19b's coupled residual open. Both wait on the
+  transported link-current generator; `weyl_jw_get` and
+  `weyl_ym_charge` are the exported diagnostics.
+- **Bilinear rep seam (invisible on Q8):** `iso_k` components
+  transform under `Ad_G†` while `EW` uses `Ad_G` — identical for
+  the order-2 signed permutations of Q8 (all W24c covers), a real
+  difference only under continuous gauge. Same class noted at
+  `weyl_ym_charge`.
 - **W23b drives the ramp through `weyl_alpha_set`,** exercising
   the same `alpha_coeffs` half-angle path as `alpha_commit` — the
   LUT-indexed coin sites and the `lt_accum` α-scaling see the
@@ -385,3 +404,15 @@ the surviving wing pair.
   2 in `θ ∝ ∫∇ ln c dx/c`); WEP drift universality `0.087` at
   `p = 2`. p = 1 is bit-identical to the M6 baseline, so parity
   leg 4 is untouched.
+
+- **M6a** — electroweak closure (`W24`, merge `a891008`):
+  link-resident weak isospin current
+  `j_k(s,a) = iso_k(p) − iso_k(W†·U*·q)` accumulated inside
+  `wave_shift_su2` (zero extra `su2_mv` — endpoints already in
+  registers) and applied in `ym_substep`'s Ampère kick; scratch
+  `JW` bank (not `NodeState`), `weyl_jw_get` export. Certs:
+  τ3-colored `EW` excitation on a moving weak doublet, strict
+  charge-inclusive Gauss improvement, Q8 bit-exact `0/45,056`,
+  idle bit-identity. The fermion side of the Yang–Mills loop is
+  closed; site-exact conjugacy deferred to the transported
+  link-current generator (seam shared with W19b).
