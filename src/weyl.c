@@ -91,8 +91,17 @@ typedef struct {
   int32_t  PiH[4];      // 16 B: Higgs conjugate momentum quaternion
                         //       (site field, transforms like H)
   int32_t  pad3;        //  4 B: pad to 320 B (8-byte alignment)
+  /* M6 clock/lapse gravity sector (W20-W23): */
+  int32_t  alpha;       //  4 B: local lapse, Q1.20 (SWS = flat space;
+                        //       0 = horizon freeze)
+  int32_t  alphaC;      //  4 B: cos(theta/2)*SWS for the shift sandwich,
+                        //       theta = acos(alpha/SWS)
+  int32_t  alphaS;      //  4 B: sin(theta/2)*SWS — deflate-guarded pair
+                        //       (alphaC^2 + alphaS^2 <= SWS^2)
+  int32_t  phiVel;      //  4 B: conjugate velocity of phi = SWS-alpha
+                        //       (W23 self-sourced relaxation)
 } NodeState;
-_Static_assert(sizeof(NodeState) == 320, "NodeState must stay 320 bytes");
+_Static_assert(sizeof(NodeState) == 336, "NodeState must stay 336 bytes");
 static NodeState*grid=NULL;
 static uint8_t *RG=NULL;             /* RGBA8 volume pack (rg_refresh) */
 static int32_t*PSI2=NULL;               // shift scratch sp-0 (8/site)
@@ -101,6 +110,8 @@ static int32_t (*E0)[3]=NULL;           // per-substep E snapshot
 static int32_t (*EW0)[3][3]=NULL;       // per-substep EW snapshot
 static int32_t (*PH0)[4]=NULL;          // per-substep PiH snapshot
 static int64_t *HY0=NULL;               // per-substep H_YM snapshot
+static int64_t *HEM0=NULL;              // per-substep h_em snapshot
+                                        // (lapse ledger only)
 
 static void die(const char*m){fprintf(stderr,"weyl init assert: %s\n",m);abort();}
 
@@ -146,6 +157,36 @@ static int SU2_ON=0,HIGGS_ON=0;
  * Q1.20 register. */
 static int YM_ON=0;
 static int64_t KAPPA_YM=0,LAMBDA_H=0,HVEV_SQ=0;
+/* M6 dials: clock/lapse gravity.  LAPSE_ON enables the universal
+ * lapse scaling (Dirac coin, shift sandwich, lt_accum, alpha-
+ * Maxwell).  G_GRAV (Q1.20) + DAMP_G (Q1.20) drive the self-sourced
+ * phi = SWS-alpha relaxation (W23); rho_E(s) is the local wave
+ * energy density |psi|^2/SWS + |psi1|^2/SWS in Q1.20. */
+static int LAPSE_ON=0;
+/* LAPSE_PPN: the falsifiable PPN fork on the link-hop cost c_hop.
+ * p=1 (gamma_PPN=0, "pre-1919"): c_hop = alpha — one factor of local
+ *   clock slowdown; light bends at half the GR value.
+ * p=2 (gamma_PPN=1, GR reading g_xx = 1/alpha^2): c_hop = alpha^2/SWS
+ *   — clock factor + reduced link bandwidth.  The site clock (coin
+ *   LUT index alpha>>10, lt_accum factor) pays raw alpha in BOTH
+ *   arms; only the C_perp shift rotation (alphaC/alphaS) and the
+ *   Maxwell edge/plaquette factors see c_hop.  p=1 is bit-identical
+ *   to the M6 baseline. */
+static int LAPSE_PPN=1;
+static int64_t G_GRAV=0,DAMP_G=0;
+/* powered hop factor for the lapse channels that see c_hop
+ * (Maxwell edge/plaquette means).  The mean is taken over raw alpha
+ * first, then the power is applied — identical to SWS at alpha=SWS. */
+static inline int64_t lapse_pow(int64_t a){
+  return LAPSE_PPN==2?(a*a)/SWS:a;}
+#define GRAV_LAP2 25   /* screening length^2 (links^2) of the phi
+                        * field: (1 - 25 Lap)phi = G*rho — the well
+                        * gets a ~ell=5 link range instead of the
+                        * packet's Gaussian profile */
+/* per-species lapse coin LUTs: index alpha>>10 (0..1024), entry i =
+ * coin of effective angle (i/1024)*mu_sp/2 — exact (CF,SF) at i =
+ * 1024 (alpha == SWS), exact (SWS,0) at i = 0 (alpha == 0). */
+static int32_t *MCF[2]={NULL,NULL},*MSF[2]={NULL,NULL};
 #define ANGRAD 10430  /* PHASE_P/(2*pi) = 10430.378 -> int conv:
                        * Q1.20 sin/Im -> PHASE_P angle units, same
                        * convention as BSIN_LUT (sin ~ angle small) */
@@ -193,9 +234,56 @@ static void coin_coeff(double mu,int32_t*cf,int32_t*sf){
   *cf=(int32_t)lrint(cos(mu*0.5)*SWS);*sf=(int32_t)lrint(sin(mu*0.5)*SWS);
   while((int64_t)*cf**cf+(int64_t)*sf**sf>(int64_t)SWS*SWS){
     if(labs(*cf)>=labs(*sf))*cf-=(*cf>0?1:-1);else *sf-=(*sf>0?1:-1);}}
-void weyl_setmu(double mu){coin_coeff(mu,&CF,&SF);}
+static void build_coin_lut(int sp,double mu){
+  if(!MCF[sp]){
+    MCF[sp]=malloc(1025*sizeof(int32_t));
+    MSF[sp]=malloc(1025*sizeof(int32_t));
+    if(!MCF[sp]||!MSF[sp])die("alloc");}
+  for(int i=0;i<=1024;i++)
+    coin_coeff(mu*i/1024.0,&MCF[sp][i],&MSF[sp][i]);}
+void weyl_setmu(double mu){coin_coeff(mu,&CF,&SF);build_coin_lut(0,mu);}
 void weyl_setmu_s(int sp,double mu){
-  if(sp==0)weyl_setmu(mu);else coin_coeff(mu,&CF1,&SF1);}
+  if(sp==0){weyl_setmu(mu);return;}
+  coin_coeff(mu,&CF1,&SF1);build_coin_lut(1,mu);}
+
+/* M6: deflate-guarded half-angle pair for the lapse spin rotation.
+ * theta = acos(c_hop/SWS) with c_hop = alpha (LAPSE_PPN=1) or
+ * alpha^2/SWS (PPN=2); (alphaC,alphaS) = (cos,sin)(theta/2)*SWS
+ * with alphaC^2+alphaS^2 <= SWS^2 guaranteed.  Exact {SWS,0} at
+ * alpha == SWS; at c_hop == 0 the raw pair is
+ * {lrint(SWS/sqrt(2)), lrint(SWS/sqrt(2))} then deflated. */
+static void alpha_coeffs(int32_t a,int32_t*cc,int32_t*ss){
+  if(a>=SWS){*cc=SWS;*ss=0;return;}
+  double ch=LAPSE_PPN==2?(double)a*(double)a/SWS:a;
+  double th=acos(ch/(double)SWS)*0.5;
+  int32_t c=(int32_t)lrint(cos(th)*SWS),
+          sn=(int32_t)lrint(sin(th)*SWS);
+  while((int64_t)c*c+(int64_t)sn*sn>(int64_t)SWS*SWS){
+    if(labs(c)>=labs(sn))c-=(c>0?1:-1);else sn-=(sn>0?1:-1);}
+  *cc=c;*ss=sn;}
+static void alpha_commit(int s,int a){
+  grid[s].alpha=a;alpha_coeffs(a,&grid[s].alphaC,&grid[s].alphaS);}
+static void mark_chunk(int x,int y,int z);   /* fwd: defined below */
+void weyl_alpha_set(int x,int y,int z,int a_q20){
+  if(a_q20<0)a_q20=0;
+  if(a_q20>SWS)a_q20=SWS;
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;
+  alpha_commit(IDX(X,Y,Z),a_q20);
+  mark_chunk(X,Y,Z);}
+int weyl_alpha_get(int x,int y,int z){
+  return grid[IDX(x&NXM,y&NYM,z&NZM)].alpha;}
+void weyl_lapse_on(int on){LAPSE_ON=on?1:0;}
+void weyl_lapse_ppn(int p){
+  p=p<1?1:p>2?2:p;
+  if(p==LAPSE_PPN)return;
+  LAPSE_PPN=p;
+  /* alphaC/alphaS are stored per site — refresh them from the
+   * stored alpha so the dial can flip after wells are seeded. */
+  for(int s=0;s<NSITES;s++)
+    alpha_coeffs(grid[s].alpha,&grid[s].alphaC,&grid[s].alphaS);}
+void weyl_grav_couple(double G_grav,double damp){
+  G_GRAV=(int64_t)lrint(G_grav*SWS);
+  DAMP_G=(int64_t)lrint(damp*SWS);}
 
 static void build_lut(void){
   LUT_C=malloc(PHASE_P*sizeof(int32_t));
@@ -235,6 +323,7 @@ static void build_proc(void){
       if(!chunkProc[nj]){chunkProc[nj]=1;procList[nProc++]=nj;}}}}
 
 static int node_live(const NodeState*n){
+  if(n->alpha!=SWS||n->phiVel)return 1;   /* M6: non-flat lapse */
   if(n->mass||n->heat||n->rhoDamp[0]||n->rhoDamp[1]||n->rhoRem0||n->rhoExt)
     return 1;
   for(int u=0;u<8;u++)if(n->psi[u]||n->psi1[u])return 1;
@@ -279,6 +368,7 @@ static void rescan_live(void){
         n->W[a][3]=0;}
       n->H[0]=SWS;n->H[1]=n->H[2]=n->H[3]=0;
       memset(n->EW,0,sizeof n->EW);memset(n->PiH,0,sizeof n->PiH);
+      n->alpha=SWS;n->alphaC=SWS;n->alphaS=0;n->phiVel=0;
       n->waveRem=0;n->mass=0;n->heat=0;n->localTime=0;}}}
 
 static void mark_chunk(int x,int y,int z){
@@ -312,15 +402,21 @@ static int64_t wave_E_proc(void){
 static void wave_coin_f(int sp){
   const int32_t cf_=sp?CF1:CF,sf_=sp?SF1:SF;
   PROC_SITES
+    /* M6 coin_lapse: local effective mass angle alpha*mu_sp/2 from
+     * the 1025-entry LUT (exact (CF,SF) at alpha == SWS — bit-
+     * identical to the flat coin wherever the field is flat). */
+    int32_t c2=cf_,s2=sf_;
+    if(LAPSE_ON){int i=grid[s].alpha>>10;
+                 c2=MCF[sp][i];s2=MSF[sp][i];}
     int32_t*p=PSIP(sp,s);
     int64_t eb=0,ea=0;
     for(int u=0;u<8;u++){int64_t v=p[u];eb+=v*v;}
     for(int t=0;t<4;t+=2){
       int64_t lr=p[t],li=p[t+1],rr=p[4+t],ri=p[4+t+1];
-      p[t]  =p1(cf_*lr+sf_*ri);
-      p[t+1]=p1(cf_*li-sf_*rr);
-      p[4+t]=p1(cf_*rr+sf_*li);
-      p[4+t+1]=p1(cf_*ri-sf_*lr);}
+      p[t]  =p1(c2*lr+s2*ri);
+      p[t+1]=p1(c2*li-s2*rr);
+      p[4+t]=p1(c2*rr+s2*li);
+      p[4+t+1]=p1(c2*ri-s2*lr);}
     for(int u=0;u<8;u++){int64_t v=p[u];ea+=v*v;}
     grid[s].rhoDamp[sp]+=2*(eb-ea);
   PROC_END}
@@ -451,6 +547,22 @@ static void qmul(const int32_t a[4],const int32_t b[4],int32_t o[4]){
   o[3]=p1((int64_t)a[0]*b[3]+(int64_t)a[1]*b[2]
          -(int64_t)a[2]*b[1]+(int64_t)a[3]*b[0]);
   q_deflate(o);}
+/* RAW Hamilton product — identical arithmetic to qmul but WITHOUT
+ * q_deflate (M5.1): for products involving non-unit operands (H,
+ * PiH, EW) whose norm is physical state rather than a gauge phase.
+ * Deflating a non-unit quaternion injects a spurious normalization
+ * force into the YM+Higgs sector; unit link products (W.W, the
+ * exp(EW).W Faraday step, G transforms on links) keep qmul so
+ * stored links stay deflate-guarded. */
+static void qmul_raw(const int32_t a[4],const int32_t b[4],int32_t o[4]){
+  o[0]=p1((int64_t)a[0]*b[0]-(int64_t)a[1]*b[1]
+         -(int64_t)a[2]*b[2]-(int64_t)a[3]*b[3]);
+  o[1]=p1((int64_t)a[0]*b[1]+(int64_t)a[1]*b[0]
+         +(int64_t)a[2]*b[3]-(int64_t)a[3]*b[2]);
+  o[2]=p1((int64_t)a[0]*b[2]-(int64_t)a[1]*b[3]
+         +(int64_t)a[2]*b[0]+(int64_t)a[3]*b[1]);
+  o[3]=p1((int64_t)a[0]*b[3]+(int64_t)a[1]*b[2]
+         -(int64_t)a[2]*b[1]+(int64_t)a[3]*b[0]);}
 /* W(q) . v on a complex flavor 2-vector v = (v0, v1):
  *   out0 = alpha*v0 + beta*v1,  out1 = -beta* . v0 + alpha* . v1
  * with alpha = q0 + i q3, beta = q2 + i q1.  int64 products, single
@@ -645,6 +757,66 @@ static void wave_shift_su2(int a){
     memcpy(grid[s].psi1,PSI2B+8*s,32);
   PROC_END}
 
+/* ---------- M6: contractive alpha-shift (the C_perp sandwich) ----
+ * The local lapse alpha(s) scales propagation through a site-local
+ * spin rotation wrapped around each shift, with the half-angle pair
+ * (alphaC,alphaS) precomputed from theta = acos(alpha/SWS).  The
+ * generator is the transverse Pauli block for the hop axis:
+ *   a == 0 -> sigma_y: real 2x2 rotation
+ *             (u0,u1) -> (c*u0 + s*u1, -s*u0 + c*u1)
+ *   a == 1 -> sigma_z: diagonal phase
+ *             (u0,u1) -> ((c+is)*u0, (c-is)*u1)
+ *   a == 2 -> sigma_y (same real rotation)
+ * applied to BOTH the L and R spin doublets, with sgn = TICKPAR
+ * alternating each tick: pre-rotation C(a, -sgn*theta/2), the
+ * ordinary shift, post-rotation C(a, +sgn*theta/2).  The forward
+ * cone weight becomes (c+s) ~ (1+cos(theta/2)+sin(theta/2)) and the
+ * backward (c-s); parity alternation swaps them so the 2-tick
+ * group velocity is alpha(x) — at alpha == 0 the hop ping-pongs
+ * in place (horizon freeze).  Truncation loss >= 0 per block is
+ * booked into rhoDamp (2*(eb-ea), doubled-norm units) so mints == 0
+ * and the Gauss identity stay unconditional. */
+static int64_t cperp_blk(int a,int64_t cc,int64_t ss,int32_t*p){
+  int64_t u0r=p[0],u0i=p[1],u1r=p[2],u1i=p[3];
+  int64_t eb=u0r*u0r+u0i*u0i+u1r*u1r+u1i*u1i;
+  if(a==1){                        /* sigma_z diagonal phase */
+    p[0]=p1(cc*u0r-ss*u0i);p[1]=p1(cc*u0i+ss*u0r);
+    p[2]=p1(cc*u1r+ss*u1i);p[3]=p1(cc*u1i-ss*u1r);
+  }else{                           /* sigma_y real rotation */
+    p[0]=p1(cc*u0r+ss*u1r);p[1]=p1(cc*u0i+ss*u1i);
+    p[2]=p1(cc*u1r-ss*u0r);p[3]=p1(cc*u1i-ss*u0i);}
+  int64_t ea=0;
+  for(int u=0;u<4;u++){int64_t v=p[u];ea+=v*v;}
+  return 2*(eb-ea);}
+static void cperp_site(int a,int sgn_,int sp,int s){
+  if(!grid[s].alphaS)return;           /* alpha == SWS: identity */
+  int64_t ss=(int64_t)grid[s].alphaS*sgn_;
+  int32_t*p=PSIP(sp,s);
+  grid[s].rhoDamp[sp]+=cperp_blk(a,grid[s].alphaC,ss,p)
+                      +cperp_blk(a,grid[s].alphaC,ss,p+4);}
+static void cperp_site2(int a,int sgn_,int s){
+  /* su2 path: L doublet loss lumps to rhoDamp[0] (the wave_shift_su2
+   * convention), R singlets book per species. */
+  if(!grid[s].alphaS)return;
+  int64_t ss=(int64_t)grid[s].alphaS*sgn_;
+  int64_t cc=grid[s].alphaC;
+  grid[s].rhoDamp[0]+=cperp_blk(a,cc,ss,grid[s].psi)
+                    +cperp_blk(a,cc,ss,grid[s].psi1)
+                    +cperp_blk(a,cc,ss,grid[s].psi+4);
+  grid[s].rhoDamp[1]+=cperp_blk(a,cc,ss,grid[s].psi1+4);}
+static void shift_dispatch(int a,int sp){
+  if(!LAPSE_ON){wave_shift_f(a,sp);return;}
+  int sgn=TICKPAR?1:-1;
+  PROC_SITES cperp_site(a,-sgn,sp,s); PROC_END
+  wave_shift_f(a,sp);
+  PROC_SITES cperp_site(a,+sgn,sp,s); PROC_END}
+static void shift_dispatch_su2(int a){
+  if(!LAPSE_ON){wave_shift_su2(a);return;}
+  int sgn=TICKPAR?1:-1;
+  PROC_SITES cperp_site2(a,-sgn,s); PROC_END
+  wave_shift_su2(a);
+  PROC_SITES cperp_site2(a,+sgn,s); PROC_END}
+
 /* Higgs-mediated mass coin (HIGGS_ON path):
  *   tilde_L = H^dag(s) . Psi_L   (strictly gauge-invariant basis)
  *   per-species coins (CF,SF) on (tilde_L0, psi_R0),
@@ -657,8 +829,24 @@ static void wave_shift_su2(int a){
  * Total doublet norm loss books to rhoDamp[0] (doubled units). */
 static void wave_coin_higgs(void){
   PROC_SITES
+    /* M5.1: normalize H to a deflate-guarded UNIT quaternion h_hat
+     * before the su2_mv wraps.  The raw H is a free radial field —
+     * |H| > SWS would make the "coin" expansive and break
+     * wave_mints == 0 during legitimate radial oscillations;
+     * |H| = 0 falls back to identity. */
     const int32_t*h=grid[s].H;
-    int32_t hc[4]={h[0],-h[1],-h[2],-h[3]};
+    int32_t hh[4]={SWS,0,0,0},hc[4]={SWS,0,0,0};
+    {int64_t h2=0;
+     for(int k=0;k<4;k++)h2+=(int64_t)h[k]*h[k];
+     if(h2){
+       int64_t n=(int64_t)isqrt64((uint64_t)h2);
+       for(int k=0;k<4;k++)
+         hh[k]=(int32_t)(((int64_t)h[k]*SWS)/n);
+       q_deflate(hh);
+       hc[0]=hh[0];hc[1]=-hh[1];hc[2]=-hh[2];hc[3]=-hh[3];}}
+    int32_t cf0=CF,sf0=SF,cf1=CF1,sf1=SF1;   /* M6 coin_lapse */
+    if(LAPSE_ON){int i=grid[s].alpha>>10;
+      cf0=MCF[0][i];sf0=MSF[0][i];cf1=MCF[1][i];sf1=MSF[1][i];}
     int64_t eb=0,ea=0;
     for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];eb+=v*v;
                            v=grid[s].psi1[u];eb+=v*v;}
@@ -668,14 +856,14 @@ static void wave_coin_higgs(void){
                 grid[s].psi1[t],grid[s].psi1[t+1],
                 &t0r,&t0i,&t1r,&t1i);
       int64_t lr=t0r,li=t0i,rr=grid[s].psi[4+t],ri=grid[s].psi[4+t+1];
-      int32_t n0r=p1(CF*lr+SF*ri),n0i=p1(CF*li-SF*rr);
-      grid[s].psi[4+t]  =p1(CF*rr+SF*li);
-      grid[s].psi[4+t+1]=p1(CF*ri-SF*lr);
+      int32_t n0r=p1(cf0*lr+sf0*ri),n0i=p1(cf0*li-sf0*rr);
+      grid[s].psi[4+t]  =p1(cf0*rr+sf0*li);
+      grid[s].psi[4+t+1]=p1(cf0*ri-sf0*lr);
       lr=t1r;li=t1i;rr=grid[s].psi1[4+t];ri=grid[s].psi1[4+t+1];
-      int32_t n1r=p1(CF1*lr+SF1*ri),n1i=p1(CF1*li-SF1*rr);
-      grid[s].psi1[4+t]  =p1(CF1*rr+SF1*li);
-      grid[s].psi1[4+t+1]=p1(CF1*ri-SF1*lr);
-      su2_mv(h,n0r,n0i,n1r,n1i,
+      int32_t n1r=p1(cf1*lr+sf1*ri),n1i=p1(cf1*li-sf1*rr);
+      grid[s].psi1[4+t]  =p1(cf1*rr+sf1*li);
+      grid[s].psi1[4+t+1]=p1(cf1*ri-sf1*lr);
+      su2_mv(hh,n0r,n0i,n1r,n1i,
              &grid[s].psi[t],&grid[s].psi[t+1],
              &grid[s].psi1[t],&grid[s].psi1[t+1]);}
     for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];ea+=v*v;
@@ -700,8 +888,12 @@ static void lt_accum(void){
     int64_t xi2=2*((int64_t)p[0]*p[5]-(int64_t)p[1]*p[4]
                   +(int64_t)p[2]*p[7]-(int64_t)p[3]*p[6]);
     int64_t ar=ss64(xr2,20),ai=ss64(xi2,20);
-    grid[s].localTime+=(uint64_t)isqrt64((uint64_t)(ar*ar)
-                                         +(uint64_t)(ai*ai));
+    uint64_t inc=(uint64_t)isqrt64((uint64_t)(ar*ar)
+                                   +(uint64_t)(ai*ai));
+    /* M6: proper-time increment d_tau = alpha(s)*|coh|*dt —
+     * localTime directly tracks the redshifted clock rate. */
+    if(LAPSE_ON)inc=(inc*(uint64_t)grid[s].alpha)>>20;
+    grid[s].localTime+=inc;
   PROC_END}
 
 // ---------- gauge sector ----------
@@ -744,13 +936,33 @@ static inline int64_t curlEt_(int x,int y,int z,int a,
         -(sshift32(F[IDX(x,(y+1)&NYM,z)][0],1)
          -sshift32(F[IDX(x,y,z)][0],1));}
 
+/* M6 plaquette lapse: mean alpha over the 4 corners of the forward
+ * plaquette normal to axis a (spanned by axes (a+1)%3, (a+2)%3). */
+static inline int64_t plaq_alpha(int x,int y,int z,int a){
+  int b=(a+1)%3,c=(a+2)%3;
+  int xb=x,yb=y,zb=z,xc=x,yc=y,zc=z,xbc,ybc,zbc;
+  if(b==0)xb=(x+1)&NXM;else if(b==1)yb=(y+1)&NYM;else zb=(z+1)&NZM;
+  if(c==0)xc=(x+1)&NXM;else if(c==1)yc=(y+1)&NYM;else zc=(z+1)&NZM;
+  xbc=xb;ybc=yb;zbc=zb;
+  if(c==0)xbc=(xbc+1)&NXM;else if(c==1)ybc=(ybc+1)&NYM;
+  else zbc=(zbc+1)&NZM;
+  return ((int64_t)grid[IDX(x,y,z)].alpha
+         +grid[IDX(xb,yb,zb)].alpha
+         +grid[IDX(xc,yc,zc)].alpha
+         +grid[IDX(xbc,ybc,zbc)].alpha)/4;}
 /* Ampere needs the backward curl of the PRE-SHIFTED plaquette
  * field sshift64(B1,1) — B1 evaluated from A on the fly.
  * compact_u1: sin-B restoring force (B_sin(b) == b to <1 for small
- * |b|, saturates at ~10430 at |b| = P/4, vanishes at P/2 — Wilson). */
+ * |b|, saturates at ~10430 at |b| = P/4, vanishes at P/2 — Wilson).
+ * lapse: sshift64(B*ap,21) with the 4-corner plaquette lapse —
+ * impedance-matched so c_EM(plaquette) = local alpha; identical to
+ * sshift64(B,1) at alpha == SWS.  lapse_pow applies the PPN fork:
+ * c_EM(plaquette) = c_hop = alpha (p=1) or alpha^2 (p=2). */
 static inline int64_t Bt(int x,int y,int z,int a){
   int64_t b=curlA(x&NXM,y&NYM,z&NZM,a);
   if(COMPACT_U1)b=Bsin(b);
+  if(LAPSE_ON)
+    return sshift64(b*lapse_pow(plaq_alpha(x,y,z,a)),21);
   return sshift64(b,1);}
 static inline int64_t curlBt(int x,int y,int z,int a){
   if(a==0)return Bt(x,y,z,2)-Bt(x,(y-1)&NYM,z,2)
@@ -786,6 +998,22 @@ static inline int64_t curlE_raw(int x,int y,int z,int a){
         -grid[IDX(x,y,z)].E[1]
         -((int64_t)grid[IDX(x,(y+1)&NYM,z)].E[0]
          -grid[IDX(x,y,z)].E[0]);}
+/* per-site owned EM energy terms — the same formula the H_em getter
+ * sums, so a before/after difference books the exact global dH
+ * (hym_site idiom).  Under lapse_on the linear arm books the clean
+ * Sum(2E^2 + 2*B^2) — the alpha-scaled leapfrog no longer carries
+ * the -B.curlE cross term's conservation role; compact keeps
+ * Hmag(B) either way. */
+static int64_t h_em_site(int x,int y,int z){
+  int s=IDX(x,y,z);int64_t h=0;
+  for(int a=0;a<3;a++){
+    int64_t e=grid[s].E[a];
+    int64_t b=curlA(x,y,z,a);
+    if(COMPACT_U1){h+=2*e*e+Hmag(b);}
+    else if(LAPSE_ON){h+=2*e*e+2*b*b;}
+    else{int64_t ce=curlE_raw(x,y,z,a);
+         h+=2*e*e+2*b*b-b*ce;}}
+  return h;}
 
 /* settle the sub-quantum wave ledger at one site: rem -= dH, whole
  * W_QUANT units flow rem<->heat; unpayable debit stays negative
@@ -806,14 +1034,27 @@ static inline void book_wave_dh(int si,int64_t dH){
   }
 }
 
-// one temporal-gauge Yee substep (c_EM = 1/2 per substep, x2 = 1)
+// one temporal-gauge Yee substep (c_EM = 1/2 per substep, x2 = 1;
+// under lapse_on the edge/plaquette lapse rescales it to alpha/2,
+// i.e. c_EM(x) = alpha(x) — reduces identically at alpha == SWS)
 static void mx_substep(int sub){
   for(int s=0;s<NSITES;s++){E0[s][0]=grid[s].E[0];
-    E0[s][1]=grid[s].E[1];E0[s][2]=grid[s].E[2];}
-  /* Faraday: A1 = A0 - sshift32(E0,1)  =>  B1 = B0 - curlE(Et) */
+    E0[s][1]=grid[s].E[1];E0[s][2]=grid[s].E[2];
+    if(LAPSE_ON)HEM0[s]=h_em_site(s%NX,(s/NX)%NY,s/(NX*NY));}
+  /* Faraday: A1 = A0 - sshift32(E0,1)  =>  B1 = B0 - curlE(Et)
+   * lapse: A1 = A0 - E0*ae(s,a)/2^21 with the edge-average lapse
+   * ae = (alpha(s)+alpha(s+e_a))/2 — identical at alpha == SWS. */
   PROC_SITES
-    for(int a=0;a<3;a++)
-      grid[s].A[a]-=sshift32(E0[s][a],1);
+    for(int a=0;a<3;a++){
+      if(LAPSE_ON){
+        int xn=x,yn=y,zn=z;
+        if(a==0)xn=(x+1)&NXM;else if(a==1)yn=(y+1)&NYM;
+        else zn=(z+1)&NZM;
+        int64_t ae=((int64_t)grid[s].alpha
+                   +grid[IDX(xn,yn,zn)].alpha)/2;
+        ae=lapse_pow(ae);
+        grid[s].A[a]-=sshift64((int64_t)E0[s][a]*ae,21);
+      }else grid[s].A[a]-=sshift32(E0[s][a],1);}
   PROC_END
   /* Ampere-Maxwell: E1 = E0 + curlB(sshift(B1,1)) - js + sponge */
   PROC_SITES
@@ -836,10 +1077,14 @@ static void mx_substep(int sub){
    *           vs H_EM = 2 Sum E^2 + 2 Sum B^2 - Sum B.curlE(E)
    *   compact: H = Sum 2E^2 + Hmag_plaq(curlA); each site owns its
    *   3 outbound plaquettes so the per-site Hmag difference sums to
-   *   the exact global dH — resid_compact == 0 bit-exact. */
+   *   the exact global dH — resid_compact == 0 bit-exact.
+   *   lapse  : per-site h_em_site before/after difference — exact
+   *     by construction for the alpha-scaled update (the analytic
+   *     leapfrog identity only holds at uniform alpha). */
   PROC_SITES
     int64_t dH=0;
-    for(int a=0;a<3;a++){
+    if(LAPSE_ON)dH=h_em_site(x,y,z)-HEM0[s];
+    else for(int a=0;a<3;a++){
       int64_t e0=E0[s][a],e1=grid[s].E[a],dE=e1-e0;
       if(COMPACT_U1){
         dH+=2*dE*(e1+e0)
@@ -858,14 +1103,8 @@ static void mx_substep(int sub){
 // ---------- H_EM getter (on demand, O(N)) ----------
 static int64_t H_em(void){
   int64_t h=0;
-  for(int s=0;s<NSITES;s++){
-    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
-    for(int a=0;a<3;a++){
-      int64_t e=grid[s].E[a];
-      int64_t b=curlA(x,y,z,a);
-      if(COMPACT_U1){h+=2*e*e+Hmag(b);}
-      else{int64_t ce=curlE_raw(x,y,z,a);
-           h+=2*e*e+2*b*b-b*ce;}}}
+  for(int s=0;s<NSITES;s++)
+    h+=h_em_site(s%NX,(s/NX)%NY,s/(NX*NY));
   return h;}
 
 // ---------- M5: dynamical SU(2)_L Yang-Mills + Higgs ----------
@@ -908,8 +1147,8 @@ static int64_t hym_site(int x,int y,int z){
       const int32_t*hn=grid[IDX(xn,yn,zn)].H;
       int32_t hd[4]={hn[0],-hn[1],-hn[2],-hn[3]};
       int32_t t1[4],t2[4];
-      qmul(hd,grid[s].H,t1);
-      qmul(t1,grid[s].W[a],t2);
+      qmul_raw(hd,grid[s].H,t1);
+      qmul_raw(t1,grid[s].W[a],t2);
       h+=KAPPA_YM*(hh/SWS-t2[0])/SWS;}}
   return h;}
 
@@ -968,8 +1207,8 @@ static void ym_substep(int sub){
         const int32_t*hn=grid[IDX(xn,yn,zn)].H;
         int32_t hd[4]={hn[0],-hn[1],-hn[2],-hn[3]};
         int32_t t1[4],t2[4];
-        qmul(grid[s].W[a],hd,t1);
-        qmul(t1,grid[s].H,t2);
+        qmul_raw(grid[s].W[a],hd,t1);
+        qmul_raw(t1,grid[s].H,t2);
         for(int k=0;k<3;k++)
           f[k]+=KAPPA_YM*t2[k+1]/SWS;}
       for(int k=0;k<3;k++){
@@ -993,9 +1232,9 @@ static void ym_substep(int sub){
         int32_t wd[4]={grid[s].W[a][0],-grid[s].W[a][1],
                        -grid[s].W[a][2],-grid[s].W[a][3]};
         int32_t t[4];
-        qmul(grid[IDX(xn,yn,zn)].H,wd,t);
+        qmul_raw(grid[IDX(xn,yn,zn)].H,wd,t);
         for(int k=0;k<4;k++)fh[k]+=t[k];
-        qmul(grid[IDX(xm,ym,zm)].H,grid[IDX(xm,ym,zm)].W[a],t);
+        qmul_raw(grid[IDX(xm,ym,zm)].H,grid[IDX(xm,ym,zm)].W[a],t);
         for(int k=0;k<4;k++)fh[k]+=t[k];
         /* -2H per axis completes the covariant Laplacian so the
          * uniform-VEV vacuum sees zero net force */
@@ -1017,6 +1256,61 @@ static void ym_substep(int sub){
     book_wave_dh(s,hym_site(x,y,z)-HY0[s]);
   PROC_END}
 
+/* ---------- M6: grav substep — self-sourced dynamical lapse ------
+ * phi = SWS - alpha (>= 0 is the potential well depth, Q1.20);
+ * phiVel is its conjugate velocity.  The local wave energy density
+ *   rhoE = (|psi|^2 + |psi1|^2)/SWS   [Q1.20]
+ * sources a relaxation toward the mass-equilibrium well
+ *   phi_eq = G_GRAV*rhoE/SWS   (clamped < SWS)
+ * through a damped inertial update (fixed spring rate 1/16, the
+ * dial DAMP_G bleeds velocity).  Fixed-point, int64 throughout;
+ * alpha_commit rebuilds the deflate-guarded (alphaC,alphaS) pair
+ * wherever alpha moves.  Local: only the site's own phi/phiVel are
+ * read-written, so the whole pass is order-free. */
+static int64_t rho_e_site(int s){
+  int64_t r=0;
+  for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];r+=v*v;
+                         v=grid[s].psi1[u];r+=v*v;}
+  return sshift64(r,20);}
+static void grav_substep(void){
+  /* screened-Poisson relaxation: phi diffuses spatially so a
+   * localized source grows a smooth long-range well (1/r-ish tail
+   * with screening length ell^2 = GRAV_LAP2 in link units), not
+   * just a Gaussian image of the packet. */
+  PROC_SITES
+    int64_t rhoE=rho_e_site(s);
+    int64_t peq=sshift64(G_GRAV*rhoE,20);
+    if(peq>SWS-1)peq=SWS-1;
+    if(peq<0)peq=0;
+    int64_t phi=(int64_t)SWS-grid[s].alpha;
+    /* discrete Laplacian of phi = -(Laplacian of alpha) */
+    int64_t lap=0;
+    for(int a=0;a<3;a++){
+      int xp=x,yp=y,zp=z,xm=x,ym=y,zm=z;
+      if(a==0){xp=(x+1)&NXM;xm=(x+NX-1)&NXM;}
+      else if(a==1){yp=(y+1)&NYM;ym=(y+NY-1)&NYM;}
+      else{zp=(z+1)&NZM;zm=(z+NZ-1)&NZM;}
+      lap+=(int64_t)grid[IDX(xm,ym,zm)].alpha
+          +grid[IDX(xp,yp,zp)].alpha-2*grid[s].alpha;}
+    lap=-lap;
+    /* damped inertial drive toward (1 - ell^2 Lap)phi = G*rhoE:
+     *   pv += (ell^2*lap + peq - phi)/128 - damp*pv.
+     * The >>7 keeps the discrete wave dynamics stable: the
+     * stiffest mode sees -(1+12*GRAV_LAP2)*phi/128 -> w^2 ~ 2.35,
+     * w ~ 1.53 < 2 (leapfrog CFL). */
+    int64_t pv=grid[s].phiVel;
+    pv+=sshift64(GRAV_LAP2*lap+peq-phi,7);
+    pv-=sshift64(DAMP_G*pv,20);
+    if(pv>INT32_MAX)pv=INT32_MAX;
+    if(pv<INT32_MIN)pv=INT32_MIN;
+    phi+=pv;
+    if(phi<0)phi=0;
+    if(phi>SWS-1)phi=SWS-1;
+    int32_t na=(int32_t)(SWS-phi);
+    if(na!=grid[s].alpha)alpha_commit(s,na);
+    grid[s].phiVel=(int32_t)pv;
+  PROC_END}
+
 // ---------- tick ----------
 void weyl_tick(void){
   build_proc();
@@ -1029,36 +1323,36 @@ void weyl_tick(void){
       if(AXC_FORCED<0){
         if(HIGGS_ON)wave_coin_higgs();
         else{wave_coin_f(0);wave_coin_f(1);}
-        if(TICKPAR){wave_shift_su2(2);wave_shift_su2(1);
-                    wave_shift_su2(0);}
-        else       {wave_shift_su2(0);wave_shift_su2(1);
-                    wave_shift_su2(2);}
+        if(TICKPAR){shift_dispatch_su2(2);shift_dispatch_su2(1);
+                    shift_dispatch_su2(0);}
+        else       {shift_dispatch_su2(0);shift_dispatch_su2(1);
+                    shift_dispatch_su2(2);}
         if(HIGGS_ON)wave_coin_higgs();
         else{wave_coin_f(0);wave_coin_f(1);}}
-      else wave_shift_su2(AXC_FORCED);}
+      else shift_dispatch_su2(AXC_FORCED);}
     else if(HIGGS_ON){
       /* higgs coin wraps the (psi,psi1) doublet; shifts stay
        * abelian per species */
       if(AXC_FORCED<0){
         wave_coin_higgs();
         for(int sp=0;sp<2;sp++){
-          if(TICKPAR){wave_shift_f(2,sp);wave_shift_f(1,sp);
-                      wave_shift_f(0,sp);}
-          else       {wave_shift_f(0,sp);wave_shift_f(1,sp);
-                      wave_shift_f(2,sp);}}
+          if(TICKPAR){shift_dispatch(2,sp);shift_dispatch(1,sp);
+                      shift_dispatch(0,sp);}
+          else       {shift_dispatch(0,sp);shift_dispatch(1,sp);
+                      shift_dispatch(2,sp);}}
         wave_coin_higgs();}
-      else for(int sp=0;sp<2;sp++)wave_shift_f(AXC_FORCED,sp);}
+      else for(int sp=0;sp<2;sp++)shift_dispatch(AXC_FORCED,sp);}
     else{
       int nsp=SPEC2_ON?2:1;
       for(int sp=0;sp<nsp;sp++){
         if(AXC_FORCED<0){
           wave_coin_f(sp);
-          if(TICKPAR){wave_shift_f(2,sp);wave_shift_f(1,sp);
-                      wave_shift_f(0,sp);}
-          else       {wave_shift_f(0,sp);wave_shift_f(1,sp);
-                      wave_shift_f(2,sp);}
+          if(TICKPAR){shift_dispatch(2,sp);shift_dispatch(1,sp);
+                      shift_dispatch(0,sp);}
+          else       {shift_dispatch(0,sp);shift_dispatch(1,sp);
+                      shift_dispatch(2,sp);}
           wave_coin_f(sp);}
-        else wave_shift_f(AXC_FORCED,sp);}}
+        else shift_dispatch(AXC_FORCED,sp);}}
     lt_accum();
     /* quantize link-current remainders -> integer J_Dirac
      * (j_couple: deposit into grid J consumed by mx_substep;
@@ -1081,6 +1375,8 @@ void weyl_tick(void){
   if(EM_EVOLVE){mx_substep(0);mx_substep(1);}
   /* Yang-Mills + Higgs sector (M5) */
   if(YM_ON){ym_substep(0);ym_substep(1);}
+  /* M6 dynamical lapse (W23): matter density relaxes alpha */
+  if(LAPSE_ON&&G_GRAV)grav_substep();
   if(!EM_COIL)
     for(int s=0;s<NSITES;s++){grid[s].J[0]=grid[s].J[1]=grid[s].J[2]=0;}
   rescan_live();
@@ -1146,7 +1442,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   NX=nx;NY=ny;NZ=nz;NXM=NX-1;NYM=NY-1;NZM=NZ-1;NSITES=NX*NY*NZ;
   CW=NX/CHUNK;CH=NY/CHUNK;CD=NZ/CHUNK;nChunks=CW*CH*CD;
   free(grid);free(PSI2);free(PSI2B);free(E0);
-  free(EW0);free(PH0);free(HY0);
+  free(EW0);free(PH0);free(HY0);free(HEM0);HEM0=NULL;
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
@@ -1156,9 +1452,10 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   EW0=calloc((size_t)NSITES*9,sizeof(int32_t));
   PH0=calloc((size_t)NSITES*4,sizeof(int32_t));
   HY0=calloc((size_t)NSITES,sizeof(int64_t));
+  HEM0=calloc((size_t)NSITES,sizeof(int64_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
-  if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||
+  if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!HEM0||
      !chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
@@ -1174,9 +1471,14 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   QSIGN[0]=1;QSIGN[1]=1;
   COMPACT_U1=0;DECOH_CLOCK=0;SU2_ON=0;HIGGS_ON=0;
   YM_ON=0;KAPPA_YM=0;LAMBDA_H=0;HVEV_SQ=0;
+  LAPSE_ON=0;LAPSE_PPN=1;G_GRAV=0;DAMP_G=0;
   for(int s=0;s<NSITES;s++){
     for(int a=0;a<3;a++){grid[s].W[a][0]=SWS;}
-    grid[s].H[0]=SWS;}
+    grid[s].H[0]=SWS;
+    /* M6: flat-space defaults — alpha == SWS identity, (alphaC,
+     * alphaS) = (SWS,0) is the identity spin rotation. */
+    grid[s].alpha=SWS;grid[s].alphaC=SWS;
+    grid[s].alphaS=0;grid[s].phiVel=0;}
   build_clut();
   memset(WDC,0,sizeof WDC);memset(WDC_ACC,0,sizeof WDC_ACC);
   for(int i=0;i<WDC_MAX;i++)WDC_SITE[i]=-1;
@@ -1214,7 +1516,8 @@ int  weyl_em_get(int what){
          what==6?DIRAC_EVOLVE:what==7?QSHIFT:what==8?SPEC2_ON:
          what==9?QSIGN[0]:what==10?QSIGN[1]:
          what==11?COMPACT_U1:what==12?DECOH_CLOCK:
-         what==13?SU2_ON:what==14?HIGGS_ON:what==15?YM_ON:-1;}
+         what==13?SU2_ON:what==14?HIGGS_ON:what==15?YM_ON:
+         what==16?LAPSE_ON:what==17?LAPSE_PPN:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;}
@@ -1407,7 +1710,7 @@ int weyl_ym_gauss(int x,int y,int z,int k){
     int32_t e[4]={0,grid[mi].EW[a][0],grid[mi].EW[a][1],
                   grid[mi].EW[a][2]};
     int32_t t1[4],t2[4];
-    qmul(wc,e,t1);qmul(t1,grid[mi].W[a],t2);
+    qmul_raw(wc,e,t1);qmul_raw(t1,grid[mi].W[a],t2);
     g-=t2[k+1];}
   return (int)(g>INT32_MAX?INT32_MAX:g<INT32_MIN?INT32_MIN:g);}
 /* Higgs Noether charge diagnostic at site x (S^2 raw pairing):
@@ -1476,9 +1779,9 @@ void weyl_su2_gauge_site(int x,int y,int z,
     grid[s].psi1[t]=n1r;grid[s].psi1[t+1]=n1i;}
   WHEAT+=dE;grid[s].rhoDamp[0]+=2*dE;
   if(HIGGS_ON){
-    int32_t h2[4];qmul(grid[s].H,g,h2);
+    int32_t h2[4];qmul_raw(grid[s].H,g,h2);
     memcpy(grid[s].H,h2,sizeof h2);
-    qmul(grid[s].PiH,g,h2);
+    qmul_raw(grid[s].PiH,g,h2);
     memcpy(grid[s].PiH,h2,sizeof h2);}
   if(YM_ON){
     /* EW adjoint at the source site: EW' = G^dag . EW . G
@@ -1488,7 +1791,7 @@ void weyl_su2_gauge_site(int x,int y,int z,
       int32_t e[4]={0,grid[s].EW[a][0],grid[s].EW[a][1],
                     grid[s].EW[a][2]};
       int32_t t1[4],t2[4];
-      qmul(gc,e,t1);qmul(t1,g,t2);
+      qmul_raw(gc,e,t1);qmul_raw(t1,g,t2);
       for(int k=0;k<3;k++)grid[s].EW[a][k]=t2[k+1];}}
   for(int a=0;a<3;a++){
     int32_t t[4];
@@ -1661,7 +1964,11 @@ int weyl_node_off(int fid){
     case 14:return (int)offsetof(NodeState,W);
     case 15:return (int)offsetof(NodeState,H);
     case 16:return (int)offsetof(NodeState,EW);
-    case 17:return (int)offsetof(NodeState,PiH);}
+    case 17:return (int)offsetof(NodeState,PiH);
+    case 18:return (int)offsetof(NodeState,alpha);
+    case 19:return (int)offsetof(NodeState,alphaC);
+    case 20:return (int)offsetof(NodeState,alphaS);
+    case 21:return (int)offsetof(NodeState,phiVel);}
   return -1;}
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}

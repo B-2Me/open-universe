@@ -108,13 +108,78 @@ digit, `gauss_err == 0` at every site).
   still violates it (`S = 2.129`): entanglement literally decays
   slower for the moving clock, by `1/γ`.
 
+## Act IV — The weak force goes dynamical (W12–W19)
+
+The M4 `SU(2)_L` links were a fixed stage — matter rode them, but
+the links themselves never moved. M5 makes them dynamical: each
+link carries a chromoelectric field `EW` (three pure-imaginary
+`sᴜ(2)` vectors, exact integers) that evolves the link by
+`W' = exp(EW)·W`, and the link pushes `EW` back through its
+plaquette staples. On top sits a live Higgs with its own momentum
+`PiH` and a real `V = λ(|H|²−v²)²` Mexican-hat radial mode.
+
+- **The field carries charge.** Two orthogonal color seeds
+  (`τ₁ × τ₂`) self-generate the third (`EW_{τ₃} = 2223` from zero)
+  — non-Abelian self-interaction, impossible in any `U(1)` theory.
+  A same-color control stays bit-exact zero.
+- **Gauge invariance survives live dynamics.** Rotate every site
+  by a different `Q8` element and evolve 8 ticks of full
+  Yang–Mills + Higgs: **45,056 audited fields, zero mismatched** —
+  bit-exact, through `EW` adjoint + `PiH` right-action covariance.
+- **Screening needs no mass term.** The `EW` tail steepens
+  `1/r² → e^{−m_W r}` as the VEV couples (`κ`), and the log-ratio
+  slope measures an emergent `2·m_W = 1.218`/site — a real Proca
+  gap, lattice-renormalized but the right order.
+- **An honest partial closure.** The coupled Gauss constraint
+  `D⁻·EW = ρ_H` is certified to cancel **99%** of the Higgs-charge
+  excursion — real, but the last percent needs a transported
+  link-current generator that hasn't been built. The docs say so.
+
+## Act V — A clock field that is gravity (W20–W23)
+
+M6 adds one `int32` per site: `alpha`, the *local rate of time*.
+`α = 1` is flat spacetime; smaller means the site's whole update —
+its Dirac coin, its Maxwell source terms, its bookkeeping tick —
+runs slower. It is not a metric and there is no geometry engine;
+it is the simplest thing on the lattice that could act like one.
+
+- **Clocks obey it exactly.** A resting packet's handshake
+  frequency reads `w = α·2μ`: at `α = 0.5` the clock runs at
+  `0.314` — half of `0.597` — to the FFT's precision.
+- **Matter lethargy.** A moving packet in a uniform `α = 0.5`
+  world travels at `0.56×` the flat-arm group velocity.
+- **Light delays.** The α-scaled Maxwell substeps give
+  `c_EM(x) = α(x)` — a pulse through an `α_min = 0.65` well arrives
+  **5 ticks** behind the flat control. Shapiro delay, measured.
+- **Beams bend inward.** A ray grazing the well at `b = ±4`
+  deflects `∓3` sites *toward* the mass — gravitational lensing
+  with no curvature code.
+- **Galileo was right.** Two mass sectors (`μ = 0.25` and `0.50`)
+  fall down an α ramp within **7%** of each other — universality,
+  because the "force" lives in the shared coin geometry.
+- **Mass digs its own well.** With `grav_couple` on, the lapse
+  relaxes by the Poisson form `φ'' = G·ρ_E` — two resting packets
+  dig `α_min = 0.65` wells, then **coalesce**: peak separation
+  `8 → 2.25` while the gravity-off control disperses to `15.25`.
+- **Time itself drifts.** Under a slow global `α` ramp, the
+  measured clock `w` tracks `α(t)·k` window by window —
+  `0.934 → 0.724` — a secular drift in the rate of time.
+- **The 1919 fork is falsifiable.** `weyl_lapse_ppn(p)` splits the
+  lapse: the site clock always pays `α`, but the link-hop cost is
+  `α` (`γ_PPN = 0`, the pre-1919 scalar theory — half the GR
+  bending) or `α²` (`γ_PPN = 1`, `g_xx = 1/α²`, full GR). In a
+  shallow transmissive well the diffraction-subtracted bend
+  residual **doubles** — `2.41×`/`2.14×` at `t = 42`/`50` — and
+  the two-mass drop still falls together (`0.087`) under the GR
+  arm. Same lattice, one dial, a real prediction.
+
 ## Emergent vs authored — the honesty table
 
 | kind | examples | status |
 |---|---|---|
-| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing | **real results** |
-| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; `desc_clean` side-table; `weyl_decoh_clock` dial; `C(ψ)` involution | declared, gated by certs |
-| **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S` | kept honest |
+| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; mass-blind free fall; self-sourced well digging | **real results** |
+| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; `desc_clean` side-table; `weyl_decoh_clock` dial; `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
+| **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W19b partial-closure seam (99%, not `<64`); W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` at p=2 *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
 Two traps earned permanent residency in the ledger: a **fixed
 bath index is not decoherence** (reusing `ni` toggles the same
@@ -125,14 +190,22 @@ never violate CHSH** (they cap at exactly `S = 2`; the certified
 
 ## The open walls
 
-- **No gravity.** The link phases know nothing about mass-energy
-  sourcing curvature; nothing in v4 bends the clock for a heavy
-  neighbor.
+- **`alpha` is a clock field, not a metric.** It slows local rates
+  and bends beams, but the lattice's causal stencil never deforms —
+  there is no frame dragging and no horizon. The `lapse_ppn = 2`
+  hop cost `α²` supplies the *isotropic-coordinate* spatial
+  curvature `g_xx = 1/α²` — the GR bending factor — but it is still
+  a scalar dial on a fixed stencil, not a dynamical metric.
+  Gravitational waves in `phi` are the next natural question.
 - **No pair creation.** `psi` and `psi1` are single-particle
   waves — `C(ψ)` mirrors the *trajectory* but nothing yet tears a
   real particle–antiparticle pair out of a strong field. Schwinger
   production needs the nonlinear self-interaction channel deferred
   to M5.
+- **`j_W` backreaction is deferred.** The `EW` field doesn't yet
+  feel the fermion current — unlike `U(1)`'s site-exact remainder
+  bank, non-Abelian transport rotates flavor mid-hop and the
+  bookkeeping doesn't factor. The W19b seam lives here too.
 - **Decoherence is a dial, not a bath.** `weyl_decoh_clock` is an
   authored coupling to a `desc_clean` record; a true vacuum of
   fluctuating neighbors is richer physics still ahead.
@@ -157,4 +230,6 @@ never violate CHSH** (they cap at exactly `S = 2`; the certified
 > once matter writes phases back, the whole of QED's kinematic
 > skeleton (orbits, radiation, scattering, antimatter, proper time,
 > even the decay of entanglement) follows with no force law written
-> anywhere.
+> anywhere. Add a per-site clock rate `alpha` that matter digs
+> itself, and the same integer lattice falls together, delays
+> light, and attracts — no force law there either.
