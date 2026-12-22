@@ -68,7 +68,7 @@ if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M7 certs/.test(out)) return 'wrong banner (expected M1-M7)';
+    if (!/weyl M1-M8 certs/.test(out)) return 'wrong banner (expected M1-M8)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -299,12 +299,17 @@ if (!SKIP_NATIVE) {
     if (!w27b || !(+w27b[5] === +w27b[6] && +w27b[1] >= 2 * +w27b[2]
                    && +w27b[3] >= 2 * +w27b[4] && +w27b[9] < 0.15))
       return `W27b two-plane fall gone: ${w27b ? w27b.slice(1).join('/') : 'missing'}`;
-    // W28: thermodynamic cost of a stable fact — S crosses below 2
-    const w28 = [...out.matchAll(/W28 arm(\d) \(\d+ pulses\): clicks=(\d+) latched=(-?\d+) +evF=([\d.]+) S=([\d.]+) resid=(-?\d+)/g)];
-    if (w28.length !== 3) return `W28 arms incomplete: ${w28.length} rows`;
-    if (!(+w28[0][2] === 0 && +w28[0][5] > 2.80 && +w28[2][2] > 0
-          && +w28[2][5] < 2.0 && +w28[2][6] === 0))
-      return `W28 collapse curve gone: ${w28.map(m => m.slice(1).join('/')).join(' ')}`;
+    // W28 (M8.1): the funding fraction -> collapse law is
+    // monotone: cold starves, a self-funded click (def=0) makes a
+    // record with zero kick, partial funding partially collapses,
+    // high bath funding collapses S < 2 — maximal, not zero.
+    const w28 = [...out.matchAll(/W28 arm(\d) \(80 pulses, qres=(\d+)\): clicks=(\d+) latched=(-?\d+) +evF=([\d.]+) S=([\d.]+) resid=(-?\d+)/g)];
+    if (w28.length !== 4) return `W28 arms incomplete: ${w28.length} rows`;
+    if (!(+w28[0][3] === 0 && +w28[0][6] > 2.80
+          && +w28[1][3] > 0 && +w28[1][5] === 0 && +w28[1][6] > 2.80
+          && +w28[2][6] > 2.0 && +w28[2][6] < +w28[1][6]
+          && +w28[3][6] < 2.0 && +w28[3][5] > +w28[2][5]))
+      return `W28 funding->collapse law gone: ${w28.map(m => m.slice(1).join('/')).join(' ')}`;
     return null;
   };
   let ok;

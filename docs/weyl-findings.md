@@ -4,9 +4,10 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.4.0` (main @ `fb51154`, Milestones 5.1–8 — the dial-deletion
+**Status: LIVE — `v4.4.1` (main @ `—`, Milestones 5.1–8.1 — the dial-deletion
 campaign: every remaining per-phenomenon belief hack removed, all
-certs re-derived from local mechanics).** The
+certs re-derived from local mechanics; M8.1 fixed the inverted
+kick angle and the flat-boundary handshake the audit caught).** The
 measured record of `src/weyl.c`: a float-free `360 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
 U(1) link holonomy with conjugate `int32` electric field and current,
@@ -96,14 +97,14 @@ local integer arithmetic with **zero authored force laws**
 | W19 | Non-Abelian Gauss seal (pure YM, `κ=0`) | `D⁻·EW` drift bounded by O(1) truncation: `max\|dG\| = 17` (continuous links), `= 19` (`Q8`) over 4t — the LUT-`exp` truncation class, not a conservation break |
 | W19b | Coupled Gauss `G = D⁻·EW − ρ_H` | **closes to the literal O(1) truncation bound** once the `Q2.40 → Q1.20` conversion (`rho2ew`, `>>40`) replaces the `>>20` typo: `max\|dG_coupled\| = 12 < 64` vs `max\|dQ\| = 2.21×10⁹` over 4t at `κ = 0.3, λ = 0.2, v = 0.8` — the earlier "99.0% partial closure" *was* `1 − ANGRAD/SWS` exactly (M6.2 audit) |
 | W20 | Lapse mechanics | **W20a** α-coin rest clock `w = α·2μ`: `0.5969` flat → `0.3142` at `α = 0.5`; **W20b** uniform-α lethargy: mover `dx = 3.647` flat vs `2.054` in `α = 0.5` (ratio 0.56 — the coin rescale lowers the whole local Hamiltonian, `v_g → ≈α·v_g`); **W20c** the full seal set survives `lapse_on` — `gauss_err == 0` site-by-site, `resid_EM == resid_wave == 0`, `mints == 0` through a nonuniform well + random `psi`/`A` under `j_couple` ; **W20d** Pound–Rebka cadence — a `J_z` antenna driven at `w_well = 0.36` inside `α = 0.60` is read at `w_arrive = 0.3534` by an `α = 1.00` probe (< 0.05: zero coordinate stretching in flight, the redshift is 100% clock ratio); **W20e** `α = 0` horizon freeze — a packet inside a `θ = π/2` slab (`x ∈ [8,24)`) drifts **0.0000** sites in 2 ticks (`mints == 0`) |
-| W21 | Shapiro delay + inward light bending + **dial-free γ_PPN = 1** | **W21a** unidirectional EM pulse through `α(r) = 1 − 0.35·e^{−r²/18}`: post-well detector first-arrival `t = 30` flat vs `t = 35` in the well — **a 5-tick Shapiro delay**, `resid_EM == 0`, `divB == 0`; **W21b** beam grazing at `b = ±4` bends *toward* the well: `dy = −3.19` / `+2.37` (mirror residual `0.82` — the forward-difference curl is not y-reflection exact, documented ~30% seam); **W21c** (M8) `weyl_lapse_ppn` **deleted** — every link transfer is a bilateral handshake (`α_src·α_dst/SWS`), so the hop cost is `α²` with **no dial**: in the deep W21b well the diffraction-subtracted bend residual reads `−3.930/−3.013` at `t = 42/50`, decisively in the GR band (`rB₅₀ < −0.9` rules out the `γ = 0` half-strength reading); arm0 is bit-identical to W21b `dy(+4)` (one law); **W21d** the W22 two-mass drop under the handshake: quasi-steady drift `v₀ = −0.076`, `v₁ = −0.069`, universality `0.087 < 0.15` — WEP survives `γ_PPN = 1` |
+| W21 | Shapiro delay + inward light bending + **dial-free γ_PPN = 1** | **W21a** unidirectional EM pulse through `α(r) = 1 − 0.35·e^{−r²/18}`: post-well detector first-arrival `t = 30` flat vs `t = 35` in the well — **a 5-tick Shapiro delay**, `resid_EM == 0`, `divB == 0`; **W21b** beam grazing at `b = ±4` bends *toward* the well: `dy = −3.19` / `+2.37` (mirror residual `0.82` — the forward-difference curl is not y-reflection exact, documented ~30% seam); **W21c** (M8) `weyl_lapse_ppn` **deleted** — every link transfer is a bilateral handshake (`α_src·α_dst/SWS`), so the hop cost is `α²` with **no dial**: in the shallow transmissive well `α = 1 − 0.25·e^{−r²/72}` the diffraction-subtracted bend residual reads `−3.930/−3.013` at `t = 42/50`, decisively in the GR band (`rB₅₀ < −0.9` rules out the `γ = 0` half-strength reading); arm0's deep-well run is bit-identical to W21b `dy(+4)` (one law); **W21d** the W22 two-mass drop under the handshake: quasi-steady drift `v₀ = −0.076`, `v₁ = −0.069`, universality `0.087 < 0.15` — WEP survives `γ_PPN = 1` |
 | W22 | Weak equivalence principle | linear ramp `α = 0.55→0.95` over `x ∈ [8,24]`: both mass sectors free-fall to smaller α — `dx₀ = −2.464` (`μ = 0.25`), `dx₁ = −1.613` (`μ = 0.50`), quasi-steady drift `v₀ = −0.0757`, `v₁ = −0.0691`, Galileo `|dv|/|v₀| = 0.087 < 0.15` (drift velocity, not displacement ratio — the heavier packet samples a different ramp section); flat control `dx = 0.000`, `mints == 0` |
 | W23 | Self-sourced gravity + secular clock drift | **W23a** two resting packets at `x = 12, 20` dig `α_min = 0.652` wells under `grav_couple(3200, 0.4)` (250t matter-frozen relax, Poisson `φ'' = G·ρ_E`); released, the lump **peak separation `3.50`** vs the `G = 0` control's `15.25` (lobe-sep `8.21` vs `15.99`); **W23b** (M8) under a slow global ramp `α = 1.0 → 0.74`, per-window `w/k = 0.902, 0.772, 0.654, 0.552` — tracks `α(t)²·k` live (the handshake squares the link cost: measured vs `α²` `0.926/0.788/0.660/0.544`) |
 | W24 | Electroweak closure — fermion `j_W → EW` backreaction | **W24a** a moving `L0`-only doublet sources `|EW|² = 5,736,394`, all in the τ3 Lie component; `su2_on=0` control bit-exact `0`; **W24b** the site weak charge `ρ_W` tightened the Gauss residual `65,587 → 49,165` over 4t while the wrong-sign control `82,009` drifts *worse* — real tracking, not noise (site-exact closure impossible in principle, see seams); **W24c** Q8 covariance **0/45,056** with `j_W` live; **W24d** `JW`/`EW` bit-exact `0` at `ym_on=0` or `su2_on=0` |
 | W25 | Strict local funding + closed damping + monotone entropy | **W25a** exact antisymmetric Jacobi conduction: `Σ heat` bit-exact constant, thermal variance falls, `ENT_COND > 0` every tick with zero clamps; **W25b** a `J_z` antenna in cold vacuum is refused (`refused_j > 0`, radiated `Σ\|E\| = 0`) while a warm site funds it (`refused_j = 0`, `heat` drops to pay); **W25c** `grav_substep` damping books through `waveRem` — `em_inv + H_ym + H_grav + DET_LATCHED + wave_inv` stays `resid_total == 0`, `ENT_GRAV > 0`; **W25d** (M8) lapse-field **solvency** — the ordering-causal booking charges each committed `alpha`/`phiVel` move against the *live* neighbor field, and under `strict_thermo` an unfunded site freezes its whole update instead of overdrafting: cold arm `H_grav = 0`, `α = SWS`, `starved > 0`; funded arm `waveRem` minimum **`remmin = 0`** (never overdrawn) |
 | W26 | Embedded bath-funded click detectors — operational Aharonov–Bohm | (M8) `DET_MASK` **deleted** — detectors see only local `\|ψ\|²`. The W3 two-source geometry recombines 12 ticks downstream into a genuine spatial fringe on the `z = 13` plane: an **XOR port pair** — `(9,6,13)` is `Φ = 0`-bright (`14112→7200→288` per flash) and `(1,6,13)` is `π`-bright (`288→7200→14112`), `π/4`/`3π/4` click exactly one port each, `π/2` both. **W26a** cold vacuum starves (`clicks = 0`, `det_starved > 0`); **W26b** the 5-flux sweep gives the textbook XOR table with `gauss_err == 0` site-by-site and `resid_total == 0` across the sweep |
-| W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** (M8) two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.557`, `rx/tx = 1.051`, `rx/ref = 0.586` over a `300t` window — the α-ratio measured entirely in-situ (the slower `α²` ramp transit lengthens the arrival transient; the rx counter's jitter accrual carries a documented ±15% band); **W27b** (M7.1) two-plane `WALL_DET` directional fall — downhill `x = 12` vs uphill `x = 20` straddling the drop: flat control `30 / 30` exactly symmetric, ramp `45/8` and `27/11` decisively downhill, downhill click-clock `t₁₀ = 4` both masses (`η = 0`), cold baths `0` clicks |
-| W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair — (M8) `DET_KICK_ANG` **deleted**: the kick angle is derived per-click as `def/E_res` of a half-turn, no dial. Cold arm `0` clicks, `S = 2.828`; 10-pulse arm `evF = 0.010`, `S = 2.584` (partial weak measurement); 80-pulse arm `evF = 0.777`, **`S = 1.185 < 2`** — the Bell violation is irreversibly destroyed only where the lattice paid for the record, `resid == 0` all arms |
+| W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** (M8) two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.622`, `rx/tx = 1.016`, `rx/ref = 0.633` over a `400t` window — the α-ratio measured entirely in-situ (the slower `α²` ramp transit lengthens the arrival transient; the CLK_EM receiver sits at `x = 24` past the settled front and the rx counter's jitter accrual carries a documented ±15% band); **W27b** (M7.1) two-plane `WALL_DET` directional fall — downhill `x = 12` vs uphill `x = 20` straddling the drop: flat control `30 / 30` exactly symmetric, ramp `45/8` and `27/11` decisively downhill, downhill click-clock `t₁₀ = 4` both masses (`η = 0`), cold baths `0` clicks |
+| W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair — (M8.1) `DET_KICK_ANG` **deleted**: the kick angle is `def·64/E_res`, the funded fraction mapped onto the monotone `[0,π/2]` leg (the M8 half-turn map was inverted: `ang = 128` is π where `sin = 0`, so full funding erased *nothing*). Four arms sweep the funding ratio on the same pulse train: cold `0` clicks `S = 2.828`; **self-funded** (`def = 0`, `ew ≥ E_res`) `39` clicks `evF = 0`, `S = 2.828` — a click the bath didn't pay for cannot touch the record; partial funding `evF = 0.103`, `S = 2.067`; bath-funded `evF → 1`, **`S ≈ 0 < 2`** — `S` monotone-decreasing and `evF` monotone-increasing in `def/E_res`, `resid == 0` all arms |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -184,12 +185,13 @@ the surviving wing pair.
   6996295082516666452`, `heat3 = −7298835`** sealing the M5 surface
   (`ym_on`/`ym_couple`, `EW`/`PiH` seeds, `EW`-adjoint gauge
   transforms, live `ym_substep` ticks). A fourth leg adds **`hash4 =
-  13775067273424695276`, `heat4 = −34003`** sealing the M6 surface
+  15412955476320581074`, `heat4 = −32988`** sealing the M6/M8 surface
   (`lapse_on` + `grav_couple` + a nonuniform `alpha` well on the
   live su2+em+ym state — the C_perp sandwich, α-Maxwell, coin LUTs,
-  α-scaled `lt_accum` and `grav_substep` all in the hash). A fifth
-  leg adds **`hash5 = 13199382715866596904`, `heat5 = 0`** sealing
-  the M7 surface (`strict_thermo` + `heat_cond`, `WALL_DET` /
+  α-scaled `lt_accum`, the bilateral `α_src·α_dst` handshake and
+  `grav_substep` all in the hash). A fifth
+  leg adds **`hash5 = 4735136661523872818`, `heat5 = 0`** sealing
+  the M7/M8 surface (`strict_thermo` + `heat_cond`, `WALL_DET` /
   `CLK_DIRAC` / `CLK_EM` / `TX_DIRAC` instrument sites on the live
   accumulated state — psi + `detClicks` + `clkBeats` +
   `det_latched` + `ENT_*` in the hash).
@@ -302,7 +304,12 @@ the surviving wing pair.
   the 4 edge handshakes; the Faraday edge pays `α_s·α_d/SWS`).
   Two-ended locality yields `≈α²` automatically — `γ_PPN = 1` is
   forced, not selected. `alpha_commit` refreshes the neighbor
-  coins because their link consents changed.
+  coins because their link consents changed. (M8.1) the flat-site
+  early return in `alpha_coeffs` skipped the neighbor sum, so
+  `α = 1` sites bordering a well ran at full `c_hop = SWS` —
+  silently one-ended at every boundary. The shortcut now only
+  fires when the whole neighborhood is flat (`na ≥ 6·SWS`), and
+  `node_live` counts `alphaS ≠ 0` as live.
 - **W21c's bend metric needed geometric optics.** In the deep
   W21b well the `α²` impedance step *reflects* the beam and the
   transmitted flux skirts the high-α periphery, and ~90% of the
@@ -349,12 +356,18 @@ the surviving wing pair.
   the `z = 13` plane as an XOR port pair `(9,6,13)`/`(1,6,13)`.
   `DET_MASK`/`weyl_det_mask` are deleted; `WALL_DET` reads all 8
   components.
-- **`kick_ang` is derived, not dialed (M8).** Each click's
-  descriptor kick angle is `def·128/E_res` — the funded fraction
-  of a half-turn — so correlation eviction is governed by the
-  heat actually settled, not a per-experiment knob. W28's collapse
-  curve (`S = 2.828 → 2.584 → 1.185`) survived the derivation
-  unretuned.
+- **`kick_ang` is derived, not dialed (M8.1).** Each click's
+  descriptor kick angle is `def·64/E_res` — the funded fraction
+  of a *quarter*-turn, the monotone leg of `sin θ`. The M8
+  half-turn mapping was inverted: `ang = 128` is π where
+  `sin = 0`, so W28's `def/E_res ≈ 0.95` landed at `≈122` — the
+  back slope coincidentally mimicking `kick_ang = 6`, while a
+  fully bath-funded click would have kicked by a whole π and
+  erased *nothing* (the thermodynamic arrow reversed above 50%
+  funding). W28 now gates the funding→collapse law directly:
+  `S` falls and `evF` rises strictly with `def/E_res`, including
+  the self-funded endpoint (`def = 0` → `evF = 0`, `S = 2.828`)
+  that pins `0` funding to zero record cost.
 - **W23a's separation metric is peak-based.** The released lumps
   disperse *and* coalesce — a global centroid is polluted by the
   outward tails (it oscillates ~8–10 while the peaks actually
@@ -397,15 +410,19 @@ the surviving wing pair.
   `em_evolve = 1` that link's curl sources `E`, which drains `A`
   (`A −= E/2` per substep) — the flux radiates into the lattice
   within a tick and the AB fringe is *correctly* erased. W26b
-  therefore runs `j_couple = 1` (live Gauss bookkeeping) with
-  `em_evolve = 0` (quasi-static holonomy, same regime as W3).
-- **The total `\|ψ\|²` at the AB output is flux-invariant.** The
-  W3 fringe lives in the even/odd component split (a re↔im
-  rotation), not in total norm — a total-energy latch sees the
-  same `ew` at every Φ. `weyl_det_mask(m)` is therefore a
-  per-component bitmask (physically, the resonant absorption
-  channel is a projector), and W26b reads the two ports with
-  masks `0x55`/`0xAA` as a genuine two-channel instrument.
+  therefore runs `em_evolve = 0` (quasi-static holonomy, same
+  regime as W3) — and (M8.1) `j_couple = 0`, because the
+  `jRem → J` quantization feeds a J register wiped every tick
+  when Maxwell is off, destroying tracked charge (see the M8
+  audit catch seam above).
+- **The W3 fringe is component-split at recombination, spatial
+  downstream (M8).** At the output site the two paths land in
+  different spinor components, so single-site `\|ψ\|²` is
+  flux-invariant — the deleted `weyl_det_mask(m)` used to peek at
+  the re/im split directly. ~12 ticks of free propagation rotate
+  the components together and the fringe surfaces in raw
+  `\|ψ\|²` on the `z = 13` plane as the `(9,6,13)`/`(1,6,13)`
+  XOR port pair — a real two-channel readout, no projector.
 - **The Dirac clock broadcast is band-limited by construction.**
   `J_z ∝ xi2` is derivative-coupled: raw, it amplifies tick-scale
   integer jitter into a dominant ω ≈ π mode at the receiver (FFT
@@ -572,3 +589,24 @@ the surviving wing pair.
   shifted under the handshake (`hash4 = 15412955476320581074`);
   the flux demo loses its PPN dial — the label is now static
   "γ = 1 forced".
+
+- **M8.1** (`—`) — the audit polish: three real bugs found by
+  reviewing the merged M8 code, plus doc sync. **Inverted kick
+  angle**: `def·128/E_res` mapped funding onto the half-turn, but
+  `ang = 128` is π where `sin = 0` — W28's `≈0.95` funding landed
+  at `≈122`, the back side of `sin θ` accidentally mimicking the
+  old `kick_ang = 6`, and 100% bath funding would have erased
+  *nothing*. Now `def·64/E_res` — the monotone `[0,π/2]` leg —
+  and W28 re-armed as the funding→collapse law with a new
+  certifiable endpoint: the **self-funded click** (`def = 0`,
+  `evF = 0`, `S = 2.828`), proving a click the bath didn't pay
+  for cannot touch the record. **Boundary handshake**:
+  `alpha_coeffs` short-circuited `a ≥ SWS` sites before summing
+  neighbors, so a flat site bordering a well kept `c_hop = SWS`,
+  silently breaking two-ended locality at every well edge; now
+  `na` is summed first and the shortcut only fires when the
+  neighborhood is uniformly flat, and `node_live` treats
+  `alphaS ≠ 0` as live. **CI banner gate**: `verify-weyl.mjs`
+  still demanded `M1-M7`. W27a's receiver moved deeper into flat
+  space (`x = 24`, `400t`) where the post-boundary-fix transient
+  has settled.

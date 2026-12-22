@@ -50,11 +50,12 @@
  *       conservation seal set under lapse_on
  *   W21 Shapiro delay + inward light bending through a static
  *       alpha well (zero authored force — c_EM(x) = alpha(x));
- *       W21c forks the hop cost: p=1 alpha (gamma_PPN=0) vs p=2
- *       alpha^2 (gamma_PPN=1) — the GR factor-of-2 in the
- *       diffraction-subtracted bend residual through a shallow
- *       well; W21d reruns the W22 two-mass drop at p=2
- *       (drift-velocity universality)
+ *       W21c (M8): the p dial is deleted — every link transfer
+ *       pays the bilateral handshake a_src*a_dst/SWS, forcing the
+ *       alpha^2 hop cost (gamma_PPN=1) by two-ended locality;
+ *       the diffraction-subtracted bend residual lands in the GR
+ *       band past the gamma=0 half-strength reading; W21d reruns
+ *       the W22 two-mass drop (drift-velocity universality)
  *   W22 weak equivalence: two mass sectors free-fall identically
  *       down a linear alpha ramp (Galileo universality < 15%)
  *   W23 self-sourced gravity: two-body attraction from
@@ -2183,7 +2184,7 @@ int main(int argc,char**argv){
            if(e2<1)continue;
            sy+=e2*(y-(C+4));n+=e2;}
        dyc=n?sy/n:0;
-       printf("    W21c arm0 deep p=1: dy=%.4f (W21b check)\n",dyc);}}
+       printf("    W21c arm0 deep well: dy=%.4f (W21b check)\n",dyc);}}
    double rB_42=yc42[1]-yc42[2],rB_50=yc50[1]-yc50[2];
    printf("    W21c: bilateral bend residual %.3f/%.3f (t=42/50) "
           "— no dial, gamma=1 forced\n",rB_42,rB_50);
@@ -2834,17 +2835,18 @@ int main(int argc,char**argv){
    seed_gauss(0,24,28,16,4.0,0.0,1);   /* reference clock, a=1  */
    weyl_setwall(10,16,16,0x0A);         /* TX_DIRAC|CLK_DIRAC  */
    weyl_setwall(24,28,16,0x02);         /* CLK_DIRAC           */
-   weyl_setwall(22,16,16,0x04);         /* CLK_EM receiver     */
+   weyl_setwall(24,16,16,0x04);         /* CLK_EM receiver     */
    weyl_setheat(10,16,16,60000000);     /* bath funds the tx   */
-   /* M8: under the bilateral handshake the front crosses the
-    * alpha ramp at ~alpha^2, so the arrival transient is longer —
-    * the triangle needs ~300t to close; the rx counter accrues
-    * lattice-jitter crossings on top of signal beats, so the
-    * rx/tx arm carries a documented +-15% overhead band. */
-   for(int t=0;t<300;t++)weyl_tick();
+   /* M8.1: under the bilateral handshake (now consenting at flat
+    * boundary sites too) the front crosses the alpha ramp at
+    * ~alpha^2 and the arrival transient extends past 300t — the
+    * triangle needs ~400t at rx=24 to close; the rx counter
+    * still accrues lattice-jitter crossings on top of signal
+    * beats, so the rx/tx arm carries a documented +-15% band. */
+   for(int t=0;t<400;t++)weyl_tick();
    int btx=weyl_clk_beats(10,16,16),
        brf=weyl_clk_beats(24,28,16),
-       brx=weyl_clk_beats(22,16,16);
+       brx=weyl_clk_beats(24,16,16);
    double r1=brf?(double)btx/brf:0,
           r2=btx?(double)brx/btx:0,
           r3=brf?(double)brx/brf:0;
@@ -2945,30 +2947,40 @@ int main(int argc,char**argv){
   /* ============ W28: thermodynamic cost of a stable fact ======= */
   printf("\n-- W28: heat-paid clicks vs surviving Bell bound --\n");
   {int DN=32;D=DN;
-   /* M7.1: arm0 sends the SAME 80 pulses at heat==0 — a vacuous
-    * 0-pulse arm could never prove the bath funds the clicks; the
-    * identical pulse train must leave S intact ONLY when unfunded */
-   static const int PULSES[3]={80,10,80};
-   double Sav[3],evF[3];int64_t lat[3],stv[3];int clks[3];
-   for(int arm=0;arm<3;arm++){
+   /* M8.1: the kick angle is def*64/E_res — the funded fraction of
+    * the click's latch energy mapped onto the monotone [0,pi/2]
+    * leg of the bath coin.  The cert sweeps the funding ratio
+    * itself (same 80-pulse train, same bath):
+    *   arm0 cold vacuum: 80 weak pulses, heat=0 -> the bath
+    *     refuses, zero clicks, S intact.
+    *   arm1 SELF-FUNDED: strong pulses (ew_det >= E_res -> def=0)
+    *     click at zero bath cost -> record made, NO kick, S=2.828.
+    *     "A click the bath didn't pay for cannot touch the pair."
+    *   arm2 partial funding (q_res=512, SWS/54 -> def/E_res ~ low):
+    *     weak kicks accumulate -> S in (2.0, 2.8) weak measurement.
+    *   arm3 bath-funded (q_res=8192, SWS/64 -> def/E_res ~ 0.94):
+    *     near-maximal kicks -> S < 2, evF -> 1.
+    * S must be monotone non-increasing in the funding fraction
+    * and evF monotone non-decreasing — the thermodynamic law. */
+   static const long long QR[4]={8192,8192,512,8192};
+   static const int AMP[4]={SWS/64,SWS/8,SWS/54,SWS/64};
+   static const int HEAT[4]={0,2000000,2000000,2000000};
+   double Sav[4],evF[4];int64_t lat[4],stv[4];int clks[4];
+   for(int arm=0;arm<4;arm++){
      weyl_init(DN,DN,DN,9600);weyl_setmu(0.0);
-     /* M7.1: SWS/64 pulses put ew (5.4e8) BELOW E_res (8.6e9), so
-      * each click must settle ~7700 heat out of the bath — the
-      * cold arm physically cannot click (a self-funded click
-      * would be vacuous). */
-     weyl_strict_thermo(1);weyl_det_cfg(8192,1,1);
+     weyl_strict_thermo(1);weyl_det_cfg(QR[arm],1,1);
      weyl_setwall(16,16,16,0x01);
-     if(arm)weyl_setheat(16,16,16,200000);
+     if(HEAT[arm])weyl_setheat(16,16,16,HEAT[arm]);
      DCRec A,B;W10BN=0;w10_mint(&A,&B,9600);
      uint8_t dA[DC_BYTES];dc_pack(dA,&A);
      weyl_desc_attach(0,16,16,16);
      dc_pack(weyl_desc_ptr(0),&B);
      int64_t n20=dc_norm2(weyl_desc_ptr(0));
      int64_t rt0=resid_total();
-     for(int p=0;p<PULSES[arm];p++){
-       /* weak probe pulse lands on the instrumented site */
-       weyl_psi_set(16,16,16,0,SWS/64);
-       weyl_psi_set(16,16,16,2,SWS/64);
+     for(int p=0;p<80;p++){
+       /* probe pulse lands on the instrumented site */
+       weyl_psi_set(16,16,16,0,AMP[arm]);
+       weyl_psi_set(16,16,16,2,AMP[arm]);
        weyl_tick();}
      DCRec rB;dc_unpack(weyl_desc_ptr(0),&rB);
      DCRec rA;dc_unpack(dA,&rA);
@@ -2977,19 +2989,19 @@ int main(int argc,char**argv){
      lat[arm]=weyl_det_latched();
      stv[arm]=weyl_det_starved();
      clks[arm]=weyl_det_clicks(16,16,16);
-     printf("    W28 arm%d (%d pulses): clicks=%d latched=%lld "
-          "evF=%.4f S=%.3f resid=%lld\n",
-       arm,PULSES[arm],clks[arm],(long long)lat[arm],evF[arm],
-       Sav[arm],(long long)(resid_total()-rt0));}
+     printf("    W28 arm%d (80 pulses, qres=%lld): clicks=%d "
+          "latched=%lld evF=%.4f S=%.3f resid=%lld\n",
+       arm,(long long)QR[arm],clks[arm],(long long)lat[arm],
+       evF[arm],Sav[arm],(long long)(resid_total()-rt0));}
    chk(clks[0]==0&&lat[0]==0&&evF[0]==0&&stv[0]>0,
        "W28: cold vacuum starved all 80 pulses — no record");
    chk(Sav[0]>2.80,"W28: unfunded arm keeps S > 2.80");
-   chk(clks[1]>0&&Sav[1]>2.0,
-       "W28: low-exposure partial measurement (S > 2)");
-   chk(clks[2]>clks[1]&&lat[2]>lat[1]&&evF[2]>evF[1],
-       "W28: heat paid -> latch -> evicted norm grows");
-   chk(Sav[2]<2.0,
-       "W28: full exposure collapses S < 2.0 (stable fact)");
+   chk(clks[1]>0&&lat[1]>0&&evF[1]==0&&Sav[1]>2.80,
+       "W28: self-funded click makes a record, zero kick (S > 2.80)");
+   chk(clks[2]>0&&evF[2]>evF[1]&&Sav[2]>2.0&&Sav[2]<Sav[1],
+       "W28: partial funding -> partial collapse (2.0 < S < S_self)");
+   chk(evF[3]>evF[2]&&Sav[3]<2.0&&Sav[3]<Sav[2],
+       "W28: high bath funding collapses S < 2 — maximal, not zero");
    chk(weyl_wave_mints()==0,"W28: mints == 0");}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");

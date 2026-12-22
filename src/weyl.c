@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-7): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-8): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -306,7 +306,6 @@ void weyl_setmu_s(int sp,double mu){
  * coin depends on neighbor lapses, alpha_commit refreshes the 6
  * neighbors' coefficients too. */
 static void alpha_coeffs(int s,int32_t a,int32_t*cc,int32_t*ss){
-  if(a>=SWS){*cc=SWS;*ss=0;return;}
   int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
   int64_t na=grid[IDX((x+1)&NXM,y,z)].alpha
           +grid[IDX((x+NX-1)&NXM,y,z)].alpha
@@ -314,6 +313,11 @@ static void alpha_coeffs(int s,int32_t a,int32_t*cc,int32_t*ss){
           +grid[IDX(x,(y+NY-1)&NYM,z)].alpha
           +grid[IDX(x,y,(z+1)&NZM)].alpha
           +grid[IDX(x,y,(z+NZ-1)&NZM)].alpha;
+  /* M8.1: the flat shortcut may only skip the coin when BOTH
+   * ends are flat — an alpha==SWS site bordering a well must
+   * still throttle by the neighbor's consent (two-ended
+   * locality at the boundary), or the handshake is one-sided. */
+  if(a>=SWS&&na>=6LL*SWS){*cc=SWS;*ss=0;return;}
   double ch=(double)a*((double)na/6.0)/SWS;
   double th=acos(ch/(double)SWS)*0.5;
   int32_t c=(int32_t)lrint(cos(th)*SWS),
@@ -434,7 +438,9 @@ static void build_proc(void){
       if(!chunkProc[nj]){chunkProc[nj]=1;procList[nProc++]=nj;}}}}
 
 static int node_live(const NodeState*n){
-  if(n->alpha!=SWS||n->phiVel)return 1;   /* M6: non-flat lapse */
+  if(n->alpha!=SWS||n->alphaS||n->phiVel)
+    return 1;   /* M6/M8.1: non-flat lapse (or a flat site whose
+     * coin was bent by a neighboring well — alphaS marks it) */
   /* M7: recorded measurements + live clock transmitters are never
    * phantom-erased (detClicks/detDead/clkBeats are latched data) */
   if(n->detClicks||n->detDead||n->clkBeats)return 1;
@@ -1631,11 +1637,15 @@ static void det_phase(void){
     if(!grid[s].detClicks)
       grid[s].detFirstTick=(uint32_t)(TICK+1);
     grid[s].detClicks++;grid[s].detDead=(uint16_t)DET_DEAD;
-    /* M8: kick angle derived from the settled ledger — the funded
-     * fraction def/E_res times a half turn (<=128 keeps mode-2 in
-     * the forward leg).  A click the bath didn't pay for (def=0)
-     * cannot touch the descriptor record. */
-    int ang=E_res>0?(int)(def*128/E_res):0;
+    /* M8.1: kick angle derived from the settled ledger — the
+     * funded fraction def/E_res times a QUARTER turn.  dc_coin
+     * counts 1/256 turns, so ang=64 is the sin peak (maximal
+     * bath emission) and the [0,64] leg is strictly monotone in
+     * funding: a click the bath didn't pay for (def=0) cannot
+     * touch the record, a fully bath-funded click (def=E_res)
+     * erases maximally.  (def*128/E_res was inverted — ang=128 is
+     * pi where sin=0, so 100% funding produced zero collapse.) */
+    int ang=E_res>0?(int)(def*64/E_res):0;
     if(ang>0)
       for(int slot=0;slot<WDC_MAX;slot++)
         if(WDC_SITE[slot]==s)

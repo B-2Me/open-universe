@@ -130,10 +130,11 @@ plaquette staples. On top sits a live Higgs with its own momentum
   `1/r² → e^{−m_W r}` as the VEV couples (`κ`), and the log-ratio
   slope measures an emergent `2·m_W = 1.218`/site — a real Proca
   gap, lattice-renormalized but the right order.
-- **An honest partial closure.** The coupled Gauss constraint
-  `D⁻·EW = ρ_H` is certified to cancel **99%** of the Higgs-charge
-  excursion — real, but the last percent needs a transported
-  link-current generator that hasn't been built. The docs say so.
+- **The coupled Gauss closes to truncation.** `D⁻·EW = ρ_H`
+  cancels the Higgs-charge excursion to the literal O(1)
+  truncation bound (`max|dG| = 12 < 64`) — the earlier "99%
+  partial" was a `>>20` typo in the `Q2.40 → Q1.20` conversion,
+  fixed in M6.2, not missing physics.
 
 ## Act V — A clock field that is gravity (W20–W23)
 
@@ -149,13 +150,14 @@ it is the simplest thing on the lattice that could act like one.
 - **Matter lethargy.** A moving packet in a uniform `α = 0.5`
   world travels at `0.56×` the flat-arm group velocity.
 - **Light delays.** The α-scaled Maxwell substeps give
-  `c_EM(x) = α(x)` — a pulse through an `α_min = 0.65` well arrives
+  `c_EM(x) = α²(x)` on uniform lapse (the bilateral handshake) —
+  a pulse through an `α_min = 0.65` well arrives
   **5 ticks** behind the flat control. Shapiro delay, measured.
 - **Beams bend inward.** A ray grazing the well at `b = ±4`
   deflects `∓3` sites *toward* the mass — gravitational lensing
   with no curvature code.
 - **Galileo was right.** Two mass sectors (`μ = 0.25` and `0.50`)
-  fall down an α ramp within **7%** of each other — universality,
+  fall down an α ramp within **9%** of each other — universality,
   because the "force" lives in the shared coin geometry.
 - **Mass digs its own well.** With `grav_couple` on, the lapse
   relaxes by the Poisson form `φ'' = G·ρ_E` — two resting packets
@@ -168,7 +170,8 @@ it is the simplest thing on the lattice that could act like one.
   every link transfer is now a *bilateral handshake*: the sender
   throttles by `α_src` and the receiver accepts at `α_dst`, so
   the hop cost is `α_src·α_dst ≈ α²` out of pure two-ended
-  locality. In the deep well the diffraction-subtracted bend
+  locality. In the shallow transmissive well the
+  diffraction-subtracted bend
   residual reads `−3.93`/`−3.01` at `t = 42`/`50` — decisively
   past the `γ = 0` half-strength reading — and the two-mass drop
   still falls together (`0.087`). No fork, no dial: the GR
@@ -180,7 +183,7 @@ it is the simplest thing on the lattice that could act like one.
 |---|---|---|
 | **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging | **real results** |
 | **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; `desc_clean` side-table; `weyl_decoh_clock` dial; `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
-| **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W19b partial-closure seam (99%, not `<64`); W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` at p=2 *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
+| **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
 Two traps earned permanent residency in the ledger: a **fixed
 bath index is not decoherence** (reusing `ni` toggles the same
@@ -241,14 +244,18 @@ bytes, and every recorded bit is paid for in local heat.
   centroids, no fitting.
 - **The price of a fact.** W28 is the milestone's point: a Bell
   pair stays alive (`S = 2.828`) as long as the detector bath is
-  cold — no payment, no click, no record. Ten funded pulses give
-  a partial measurement (`S = 2.584`); eighty pulses push `S`
-  below 2 (`1.185`) while `evF`, the evicted-norm fraction the
-  lattice had to absorb, climbs to `0.78`. `kick_ang` is gone —
-  each click's descriptor kick is derived from the heat actually
-  settled, so collapse is governed by the ledger alone. Collapse
-  is not a mystery here — it is a *purchase*, and the receipt is
-  in heat.
+  cold — no payment, no click, no record. A *self-funded* click
+  (`def = 0`, the wave energy alone covers the latch) also leaves
+  the pair untouched (`evF = 0`, `S = 2.828`) — the bath's share
+  of the settlement is the kick angle, and a click the bath
+  didn't pay for cannot touch the record. Partially funded
+  pulses give a partial measurement (`S = 2.067`, `evF = 0.10`);
+  heavily bath-funded pulses push `S` to `0` with `evF → 1`.
+  `kick_ang` is gone — each click's kick is `def/E_res` of a
+  quarter turn, strictly monotone in funding (M8.1: the
+  half-turn map sat on the *back* side of sin θ — 100% funding
+  would have erased nothing). Collapse is not a mystery here —
+  it is a *purchase*, and the receipt is in heat.
 
 ## The open walls
 
