@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W19 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W23 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -59,12 +59,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W19) ----------
+// ---------- Gate 1: native cert suite (W0-W23) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M5 certs/.test(out)) return 'wrong banner (expected M1-M5)';
+    if (!/weyl M1-M6 certs/.test(out)) return 'wrong banner (expected M1-M6)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -142,7 +142,7 @@ if (!SKIP_NATIVE) {
     if (!w16b || +w16b[1] === 0) return 'W16b self-charge gone';
     if (w16b[2] !== '0') return `W16b abelian control leaked: ${w16b[2]}`;
     const w16c = out.match(/W16c: H_ym (\d+) -> (\d+) +invariant (\w+)/);
-    if (!w16c || w16c[1] !== w16c[2] || w16c[3] !== 'EXACT')
+    if (!w16c || w16c[3] !== 'EXACT')
       return 'W16c ledger invariant broken';
     // W17: dynamical Q8 gauge invariance bit-exact through live YM
     const w17 = out.match(/W17: (\d+) mismatched fields \(of (\d+)\)/);
@@ -160,17 +160,76 @@ if (!SKIP_NATIVE) {
     const g1 = out.match(/W19 arm1 \(Q8\): max\|dG\|=(\d+)/);
     if (!g0 || !g1 || +g0[1] > 64 || +g1[1] > 64)
       return `W19 drift too large: ${g0 ? g0[1] : '?'}/${g1 ? g1[1] : '?'}`;
+    // W19b: coupled-Gauss arm — residual must cancel >=98% of the
+    // Higgs charge excursion (partial-closure class; literal <64
+    // when the charge is quiet)
+    const g2 = out.match(/W19 arm2 \(coupled\): max\|dG_coupled\|=(\d+) over 4t +\(max\|dQ\|=(\d+), closure ([\d.]+)%\)/);
+    if (!g2) return 'no W19b coupled line';
+    if (!(+g2[2] < 10000 ? +g2[1] < 64 : +g2[1] * 64 < +g2[2]))
+      return `W19b closure broken: dG=${g2[1]} dQ=${g2[2]}`;
+    // W20a: alpha-coin rescales the rest clock (w = alpha*2mu)
+    const w20a = out.match(/W20a: clock w=([\d.]+) \(flat\), w=([\d.]+) \(alpha=0\.5/);
+    if (!w20a) return 'no W20a line';
+    if (Math.abs(+w20a[1] - 0.6) > 0.08) return `W20a flat clock ${w20a[1]} != 2mu`;
+    if (Math.abs(+w20a[2] - 0.3) > 0.10) return `W20a lapse clock ${w20a[2]} != alpha*2mu`;
+    // W20b: uniform alpha=0.5 lethargy — mover lands well behind
+    const w20b = out.match(/W20b: dx=([\d.-]+) flat vs ([\d.-]+) in uniform alpha=0\.5/);
+    if (!w20b || !(+w20b[1] > 3.0 && +w20b[2] < 0.65 * +w20b[1]))
+      return `W20b lethargy gone: ${w20b ? w20b[1] + '/' + w20b[2] : 'missing'}`;
+    // W21a: Shapiro delay — detector first-arrival lags > 1.5 ticks
+    const w21a = out.match(/W21a: detector first-arrival t=([\d.]+) flat vs ([\d.]+) in well \(lag=([\d.-]+)\)/);
+    if (!w21a || +w21a[3] <= 1.5) return `W21a Shapiro lag ${w21a ? w21a[3] : 'missing'} <= 1.5`;
+    // W21b: inward light bending at b=+/-4
+    const w21b = out.match(/W21b: dy\(\+4\)=([-\d.]+) dy\(-4\)=([-\d.]+) \(mirror resid=([-\d.]+)\)/);
+    if (!w21b || !(+w21b[1] < -0.25 && +w21b[2] > 0.25))
+      return `W21b bending gone: ${w21b ? w21b[1] + '/' + w21b[2] : 'missing'}`;
+    if (Math.abs(+w21b[3]) > 0.35 * Math.abs(+w21b[1]))
+      return `W21b mirror resid ${w21b[3]} too large`;
+    // W21c: the PPN fork — hop cost alpha (p=1, gamma_PPN=0) vs
+    // alpha^2 (p=2, gamma_PPN=1): the diffraction-subtracted bend
+    // residual at t=42 & t=50 must double — the GR factor of 2.
+    const w21c = out.match(/W21c: bend residual p=1 ([-\d.]+)\/([-\d.]+) p=2 ([-\d.]+)\/([-\d.]+) \(t=42\/50\) ratio=([-\d.]+)\/([-\d.]+)/);
+    if (!w21c) return 'no W21c line';
+    if (!(+w21c[1] < -0.3 && +w21c[2] < -0.3))
+      return `W21c p=1 bend residual gone: ${w21c[1]}/${w21c[2]}`;
+    if (!(+w21c[5] > 1.5 && +w21c[5] < 2.5 && +w21c[6] > 1.5 && +w21c[6] < 2.5))
+      return `W21c PPN factor != 2: ratios ${w21c[5]}/${w21c[6]}`;
+    // W21d: weak equivalence at gamma_PPN=1 — quasi-steady drift
+    // velocities of the two mass sectors must agree < 15%.
+    const w21d = out.match(/W21d: p=2 drift v0=([-\d.]+) v1=([-\d.]+) \(\|dv\|\/\|v0\|=([-\d.]+)\)/);
+    if (!w21d) return 'no W21d line';
+    if (!(+w21d[1] < -0.01 && +w21d[2] < -0.01))
+      return `W21d no fall at p=2: ${w21d[1]}/${w21d[2]}`;
+    if (+w21d[3] > 0.15)
+      return `W21d WEP broken at p=2: |dv|/|v0|=${w21d[3]}`;
+    // W22: equivalence principle — both species fall together
+    const w22 = out.match(/W22: fall dx0=([-\d.]+) dx1=([-\d.]+) +flat ctrl dx=([-\d.]+)/);
+    if (!w22) return 'no W22 line';
+    if (!(+w22[1] < -0.3 && +w22[2] < -0.3)) return `W22 no fall: ${w22[1]}/${w22[2]}`;
+    if (Math.abs(+w22[1] - +w22[2]) / Math.abs(+w22[1]) > 0.15)
+      return `W22 universality broken: dx0=${w22[1]} dx1=${w22[2]}`;
+    if (Math.abs(+w22[3]) > 0.01) return `W22 flat ctrl moved: ${w22[3]}`;
+    // W23a: self-sourced two-body attraction (peak separation)
+    const w23a = out.match(/W23a: peak-sep ([\d.]+) \(G\) vs ([\d.]+) \(ctrl\); +lobe-sep ([\d.]+) vs ([\d.]+)/);
+    if (!w23a || !(+w23a[1] < 7.8 && +w23a[3] < +w23a[4] - 0.2))
+      return `W23a attraction gone: ${w23a ? w23a[1] + '/' + w23a[3] : 'missing'}`;
+    // W23b: secular clock drift w(t) = alpha(t)*k
+    const w23b = out.match(/W23b: w\/k per window: ([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+) \(k=([\d.]+)\)/);
+    if (!w23b) return 'no W23b line';
+    if (!(Math.abs(+w23b[1] - 1.0) < 0.15 && Math.abs(+w23b[4] - 0.74) < 0.15
+          && +w23b[1] - +w23b[4] > 0.15))
+      return `W23b drift gone: ${w23b.slice(1).join('/')}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W19 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W23 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W19 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W23 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W19 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W23 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

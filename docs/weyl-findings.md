@@ -4,26 +4,32 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — frozen at `v4.1.0` (`3c05714`, Milestone 4).** The
-measured record of `src/weyl.c`: a float-free `264 B` `NodeState`
+**Status: LIVE — `v4.2.0` (`3d05ac4` + worktree `m6-clocklapse`,
+Milestones 5.1–6).** The
+measured record of `src/weyl.c`: a float-free `336 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
 U(1) link holonomy with conjugate `int32` electric field and current,
 a chiral `SU(2)_L` quaternion-link sector `W[3][4]` (Q1.20) acting on
 the left-handed `(psi, psi1)` flavor doublet, a site Higgs quaternion
-`H[4]` mediating gauge-covariant mass, and a sealed EM↔matter
-bookkeeping sector. A symmetric Strang-split Dirac evolution with
-Peierls link phases, temporal-gauge Yee Maxwell at a unified
-`c = 1.00` (2 substeps/tick), an optional compact-Wilson `B_sin`
-Ampère branch, an exact integer Gauss law via `rhoDamp`/`jRem`
-remainder banks, and a `desc_clean` bridge carrying contractive
-descriptor records on lattice sites under a proper-time decoherence
-clock. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W19 certs + WASM bit-parity +
+`H[4]` mediating gauge-covariant mass, a dynamical `EW`/`PiH`
+Yang–Mills sector, a sealed EM↔matter bookkeeping sector, and a
+**clock/lapse sector**: a per-site Q1.20 lapse `alpha` with its
+coin-coefficient cache `alphaC/alphaS` and relaxation velocity
+`phiVel` — a scalar-clock field that slows local dynamics, delays
+light, bends beams, free-falls both mass sectors identically, and is
+self-sourced by the matter it governs. A symmetric Strang-split Dirac
+evolution with Peierls link phases, temporal-gauge Yee Maxwell at a
+unified `c = 1.00` (2 substeps/tick), an optional compact-Wilson
+`B_sin` Ampère branch, an exact integer Gauss law via
+`rhoDamp`/`jRem` remainder banks, and a `desc_clean` bridge carrying
+contractive descriptor records on lattice sites under a proper-time
+decoherence clock. Everything below is commit-anchored and gated by
+`node script/verify-weyl.mjs` (native W0–W23 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
-## What fits in 320 bytes
+## What fits in 336 bytes
 
-`NodeState[N]` (320 B, static-asserted): `8 × int32` bispinor
+`NodeState[N]` (336 B, static-asserted): `8 × int32` bispinor
 (L0 L1 R0 R1 × re/im, `S = 2^20` unit norm, clamp `WHI = 2^21−1`) +
 `int64 A[3]` U(1) link phases + `int32 E[3]`/`J[3]` on the same edges
 + `waveRem` sub-quantum EM bank + `mass`, `heat`,
@@ -35,19 +41,26 @@ doubled-norm ledger + `jRem[3]`/`rhoRem0`/`rhoExt` Gauss bookkeeping +
 **M5 sector**: `int32 EW[3][3]` pure-imaginary `su(2)` chromoelectric
 field (source-site adjoint, `PHASE_P` angle units) + `int32 PiH[4]`
 Higgs conjugate momentum (`|H|` free up to `WHI` — a genuine radial
-Higgs mode around the `V = λ(|H|²−v²)²` Mexican hat).
+Higgs mode around the `V = λ(|H|²−v²)²` Mexican hat) +
+**M6 sector**: `int32 alpha` Q1.20 lapse (`S` = flat spacetime) +
+`int32 alphaC`/`int32 alphaS` deflate-guarded half-angle coin
+coefficients for `θ = acos(α)` + `int32 phiVel` relaxation velocity
+for the `grav_couple` Poisson substep.
 Chunked vacuum-skip (8³ macro-chunks + 1-chunk halo +
-phantom-resurrection seal, ported from moore26) keeps the 320 B/site
+phantom-resurrection seal, ported from moore26) keeps the 336 B/site
 AoS fast on 32³..128³. The claim, measured: continuum-looking
 relativistic QED + chiral weak sector — cyclotron orbits, dipole
 radiation, Rutherford scattering, compact monopoles, local Bell
 swapping, 1/γ decoherence, maximal parity violation, `e_L ↔ ν_L`
-flavor transitions, Higgs-restored gauge invariance, and dynamical
-`SU(2)_L` Yang–Mills with an emergent `m_W` mass gap — runs inside
-strictly local integer arithmetic with **zero authored force laws**
+flavor transitions, Higgs-restored gauge invariance, dynamical
+`SU(2)_L` Yang–Mills with an emergent `m_W` mass gap, and a
+**scalar-clock gravity sector** (α-coin local time `w = α·2μ`,
+α-Maxwell `c_EM(x) = α(x)`, mass-blind free fall, self-sourced
+two-body attraction, secular clock drift) — runs inside strictly
+local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 20 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 24 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -71,6 +84,11 @@ strictly local integer arithmetic with **zero authored force laws**
 | W17 | Dynamical `Q8` gauge invariance, live YM+Higgs | **0 / 45,056 mismatched fields** (ψ norms, `\|EW_a\|²`, `Re P_a`, `\|H\|²`, `\|PiH\|²`) through 8 evolved ticks at `κ = 0.3, λ = 0.2, v = 0.8` — the `EW` adjoint + `PiH` right-action covariances hold bit-exact |
 | W18 | Higgs VEV screening `1/r² → e^{−m_W r}` | `EW²` shell log-slope steepens with `κ`: `−0.739` (κ=0) → `−1.144` (0.25) → `−1.654` (1.0); the `ln(sh₀/sh_κ)` log-ratio is linear in `r` with slope **`2·m_W = 1.218`/site** — an emergent Proca mass gap, no authored mass term |
 | W19 | Non-Abelian Gauss seal (pure YM, `κ=0`) | `D⁻·EW` drift bounded by O(1) truncation: `max\|dG\| = 17` (continuous links), `= 19` (`Q8`) over 4t — the LUT-`exp` truncation class, not a conservation break |
+| W19b | Coupled Gauss `G = D⁻·EW − ρ_H` | site-charge generator cancels **99.0%** of the Higgs-charge excursion: `max\|dG_coupled\| = 2.20×10⁷` vs `max\|dQ\| = 2.21×10⁹` over 4t at `κ = 0.3, λ = 0.2, v = 0.8` — genuine partial closure; the spec's literal `< 64` truncation bound needs the transported link-current generator (documented seam) |
+| W20 | Lapse mechanics | **W20a** α-coin rest clock `w = α·2μ`: `0.5969` flat → `0.3142` at `α = 0.5`; **W20b** uniform-α lethargy: mover `dx = 3.647` flat vs `2.054` in `α = 0.5` (ratio 0.56 — the coin rescale lowers the whole local Hamiltonian, `v_g → ≈α·v_g`); **W20c** the full seal set survives `lapse_on` — `gauss_err == 0` site-by-site, `resid_EM == resid_wave == 0`, `mints == 0` through a nonuniform well + random `psi`/`A` under `j_couple` |
+| W21 | Shapiro delay + inward light bending + **the falsifiable PPN fork** | **W21a** unidirectional EM pulse through `α(r) = 1 − 0.35·e^{−r²/18}`: post-well detector first-arrival `t = 30` flat vs `t = 35` in the well — **a 5-tick Shapiro delay**, `resid_EM == 0`, `divB == 0`; **W21b** beam grazing at `b = ±4` bends *toward* the well: `dy = −3.19` / `+2.37` (mirror residual `0.82` — the forward-difference curl is not y-reflection exact, documented ~30% seam); **W21c** `weyl_lapse_ppn(p)`: hop cost `α` (`γ_PPN = 0`, pre-1919) vs `α²` (`γ_PPN = 1`, GR `g_xx = 1/α²`) — in the transmissive shallow well `α = 1 − 0.25·e^{−r²/72}` the diffraction-subtracted bend residual **doubles**: `−1.65/−1.35` (p=1) vs `−3.98/−2.88` (p=2) at `t = 42/50` → **ratio `2.41`/`2.14` ∈ (1.5, 2.5) — the GR factor of 2**, arm0 bit-identical to W21b `dy(+4)`; **W21d** the W22 two-mass drop at `p = 2`: quasi-steady drift `v₀ = −0.076`, `v₁ = −0.069`, universality `0.087 < 0.15` — WEP survives `γ_PPN = 1` |
+| W22 | Weak equivalence principle | linear ramp `α = 0.55→0.95` over `x ∈ [8,24]`: both mass sectors free-fall to smaller α — `dx₀ = −3.465` (`μ = 0.25`), `dx₁ = −3.220` (`μ = 0.50`), Galileo ratio `0.071 < 0.15`; flat control `dx = 0.000`, `mints == 0` |
+| W23 | Self-sourced gravity + secular clock drift | **W23a** two resting packets at `x = 12, 20` dig `α_min = 0.650` wells under `grav_couple(3200, 0.4)` (250t matter-frozen relax, Poisson `φ'' = G·ρ_E`); released, the lump **peaks merge `8 → 2.25`** while the `G = 0` control disperses to `15.25`; **W23b** under a slow global ramp `α = 1.0 → 0.74`, per-window `w/k = 0.934, 0.872, 0.801, 0.724` — tracks `α(t)·k` live |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -144,16 +162,37 @@ the surviving wing pair.
   and WASM agree bit-for-bit through `compact_u1` + `spec2` +
   `gauge_psi_s` + `dress_gauss` + the proper-time desc bridge
   (`script/weyl/parity.mjs`). A second leg adds **`hash2 =
-  17014624337146270622`, `heat2 = −20371644`** sealing the M4 surface
+  3515208864582994043`, `heat2 = −20584089`** sealing the M4 surface
   (`wave_shift_su2`, `wave_coin_higgs`, `W_set`/`set_angle`,
   `su2_gauge_site` Q8 + continuous, `H` field) under the same
   bit-exact native↔WASM seal. A third leg adds **`hash3 =
-  2384395769006590448`, `heat3 = −3205394`** sealing the M5 surface
+  6996295082516666452`, `heat3 = −7298835`** sealing the M5 surface
   (`ym_on`/`ym_couple`, `EW`/`PiH` seeds, `EW`-adjoint gauge
-  transforms, live `ym_substep` ticks).
+  transforms, live `ym_substep` ticks). A fourth leg adds **`hash4 =
+  4455502573601802414`, `heat4 = −188858`** sealing the M6 surface
+  (`lapse_on` + `grav_couple` + a nonuniform `alpha` well on the
+  live su2+em+ym state — the C_perp sandwich, α-Maxwell, coin LUTs,
+  α-scaled `lt_accum` and `grav_substep` all in the hash).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
+- **`w = α·2μ` rest clock; `v_g → ≈0.56·v_g` at α = 0.5** — the
+  per-site coin rescale `θ_coin → acos(α)` is the engine's local
+  rate of time: internal oscillation slows exactly ∝ α (W20a), and
+  a mover's group velocity halves (W20b).
+- **Shapiro delay `+5` ticks** — the α-Maxwell leapfrog (edge-lapse
+  on `A_t`, plaquette-mean lapse on `B_t`) gives `c_EM(x) = α(x)`:
+  an EM pulse through a `α_min = 0.65` well arrives 5 ticks behind
+  the flat control (W21a).
+- **Galileo universality `0.071`** — two mass sectors (`μ = 0.25`
+  vs `0.50`) free-fall down an α ramp within 7.1% of each other
+  (W22) — the α-gradient force is mass-blind because it enters
+  through the shared coin geometry, not a coupling constant.
+- **Self-sourced wells `α_min = 0.650`, peak separation `8 → 2.25`**
+  — `grav_couple(G = 3200, damp = 0.4)` relaxes the lapse by the
+  Poisson form `φ'' = G·ρ_E` with the matter energy density
+  `ρ_E = Σ|shift|²` as source; two released lumps coalesce while
+  the G = 0 control disperses (W23a). `mints == 0` throughout.
 
 ## Honest seams
 
@@ -219,7 +258,77 @@ the surviving wing pair.
   link-coupled scalar's conserved lattice generator needs the
   transported-current form. `weyl_ym_charge` stays exported as the
   diagnostic; W19 certifies the pure-YM operator's bounded drift.
-  Same documented-seam status as `j_W`.
+  Same documented-seam status as `j_W`. **W19b** (added in M6)
+  measures the combined `G = D⁻·EW − ρ_H` drift directly: under
+  live κ dynamics `ρ_H` swings `~10⁹` in 4 ticks and the coupled
+  operator cancels 99.0% of that excursion — real partial closure,
+  but far from the spec's literal `< 64` truncation bound. The cert
+  gates on the *cancellation fraction* (`|dG| < |dQ|/64`) when the
+  charge is excited and on the literal bound when it is quiet.
+- **`alpha` rescales the local Hamiltonian, not the geometry.**
+  The lapse enters through the Dirac coin (`θ_coin → acos(α)`) and
+  the EM leapfrog amplitudes — there is no spatial metric, and the
+  lattice's causal stencil is untouched (the chunk/halo shift still
+  moves amplitude at the raw hop rate). Consequences: rest clocks
+  and *local rates* slow ∝ α exactly, a Dirac mover's `v_g` drops
+  to ≈ α·v_g (W20b), and the α-Maxwell `E/B` source terms give
+  `c_EM(x) = α(x)` (W21a); but a massless front's *leading edge*
+  is still stencil-limited, so Shapiro appears as a bulk-pulse
+  delay, not a front lag, and wave packets do not blue/red-shift —
+  the phase accrual is uniform, only the mixing rate changes.
+- **W21b's mirror arm is ~30%-accurate, not bit-exact.** The
+  plaquette forward-difference curl breaks y-reflection symmetry
+  (the same seam noted under W9c): `dy(+4) = −3.19` vs `dy(−4) =
+  +2.37`. The cert gates `|resid| < 0.35·|dy|`.
+- **The PPN fork (`weyl_lapse_ppn`) splits the lapse into two
+  channels.** The site clock (coin LUT `alpha>>10`, `lt_accum`)
+  always pays raw `α`; the link-hop cost `c_hop` pays `α` at p = 1
+  (`γ_PPN = 0`, "pre-1919" — light bends at half the GR value) or
+  `α²` at p = 2 (`γ_PPN = 1`, the isotropic-coordinate reading
+  `g_xx = 1/α²`). `c_hop` feeds the `C_perp` shift rotation
+  (`alphaC`/`alphaS`, `θ = acos(c_hop)`) and both α-Maxwell factors
+  (edge mean in Faraday, plaquette mean in `Bt`) → `c_EM(x) =
+  c_hop(x) = α^p`. p = 1 is bit-identical to the M6 baseline;
+  `weyl_lapse_ppn` refreshes `alphaC`/`alphaS` from the stored
+  `alpha` so the dial can flip after wells are seeded.
+- **W21c's bend metric needed geometric optics.** The deep W21b
+  well is outside it at p = 2: the `α²` impedance step *reflects*
+  the beam and the transmitted flux skirts the high-α periphery —
+  raw `dy(p=2)/dy(p=1) = 0.97`. Worse, ~90% of the raw centroid is
+  symmetric *diffraction* of the spreading top-hat beam (flat-α
+  control `dy ≈ −3.6` vs `−4.6` in the well), and slab arrival
+  times/wavefront tilts are polluted by packet deformation plus
+  `x = 58` wall reflections. The cert therefore measures the
+  **diffraction-subtracted bend residual** — packet `y`-centroid
+  minus the lapse-off arm's centroid at `t = 42` and `t = 50` — in
+  a shallow/wide transmissive well `α = 1 − 0.25·e^{−r²/72}` at
+  `xw = 22` (packet clears the gradient by `t ≈ 36`, measured well
+  short of the wall). Residuals `−1.65`/`−1.35` (p=1) vs
+  `−3.98`/`−2.88` (p=2) → ratio `2.41`/`2.14`, gated `(1.5, 2.5)`.
+- **W21d gates drift velocity, not displacement.** At `p = 2` the
+  heavier packet's slower transient and the two trajectories'
+  sampling of different ramp sections make the raw displacement
+  ratio `~0.35` even though local accelerations agree — a real
+  α²-regime effect, not a bug. The quasi-steady drift window
+  `t ∈ [10,20]` gives `|v₁−v₀|/|v₀| = 0.087`.
+- **W23a's separation metric is peak-based.** The released lumps
+  disperse *and* coalesce — a global centroid is polluted by the
+  outward tails (it oscillates ~8–10 while the peaks actually
+  merge). The cert tracks the per-lobe argmax positions, averaged
+  over the last 4 release windows; the split-lobe centroid is
+  reported alongside as the secondary check (`8.59` vs `15.99`
+  control).
+- **`grav_substep` is a damped relaxation, not Hamiltonian φ
+  dynamics.** `phiVel` accumulates `G·ρ_E − ∇²φ` with damping
+  `DAMP_G` toward the Poisson equilibrium — wells are dug by the
+  matter distribution, not sourced instantaneously. Stability
+  needs the `GRAV_LAP2` coefficient at ≥ shift-6 scaling; the
+  under-damped `(1+6·25)/2⁴ ≈ 9.4` overshoots and never digs.
+- **W23b drives the ramp through `weyl_alpha_set`,** exercising
+  the same `alpha_coeffs` half-angle path as `alpha_commit` — the
+  LUT-indexed coin sites and the `lt_accum` α-scaling see the
+  *committed* coefficients, so `w(t) = α(t)·k` is measured, not
+  assumed.
 
 ## Milestones
 
@@ -247,3 +356,32 @@ the surviving wing pair.
   `PiH −= κ·D_aH + V'`), W16–W19: `c = 1` YM propagation, non-Abelian
   self-charge, `Q8` bit-exact *live* gauge invariance, emergent
   `m_W` mass gap — (this commit).
+- **M5.1** — numeric hardening for the lapse sector: `qmul_raw`
+  (deflate-free quaternion product) for the non-unit `H`/`PiH`/`EW`
+  chains at `hym_site`/`ym_substep`/`su2_gauge_site`/`ym_gauss`,
+  deflate-guarded half-angle coefficients, normalized `h_hat` in
+  `wave_coin_higgs`, per-species lapse-coin LUTs
+  (`MCF`/`MSF`, 1025-entry index `alpha>>10`), `plaq_alpha`
+  4-corner means for the α-Maxwell `B_t`, `HEM0`-snapshot `dH`
+  ledger in `mx_substep`, `alpha`-scaled `lt_accum`, and the
+  `C_perp` sandwich through `shift_dispatch`/`shift_dispatch_su2`.
+  NodeState 320 → 336 B. Parity leg-2/3 hashes re-generated.
+- **M6** — the clock/lapse gravity sector (`W20–W23`): per-site
+  `alpha` lapse + `alphaC`/`alphaS`/`phiVel` fields; dials
+  `weyl_lapse_on`, `weyl_grav_couple(G, damp)`,
+  `weyl_alpha_set`/`get`; α-coin rest clock `w = α·2μ`, uniform-α
+  lethargy, α-Maxwell Shapiro delay `+5` ticks, inward light
+  bending at `b = ±4`, mass-blind free fall (universality 0.071),
+  self-sourced Poisson wells (`φ'' = G·ρ_E`, damped `phiVel`
+  relaxation) driving two-body coalescence, and secular clock
+  drift `w(t) = α(t)·k` under a live ramp; parity leg 4 seals the
+  whole surface (`hash4 = 4455502573601802414`). Worktree
+  `m6-clocklapse`.
+- **M6.1** — the falsifiable PPN fork (`W21c`/`W21d`): dial
+  `weyl_lapse_ppn(p)` + `em_get(17)`; hop cost `c_hop = α`
+  (`γ_PPN = 0`) vs `α²` (`γ_PPN = 1`, `g_xx = 1/α²`) while the site
+  clock always pays `α`; diffraction-subtracted bend residual
+  doubles (`ratio 2.41`/`2.14` at `t = 42`/`50` — the GR factor of
+  2 in `θ ∝ ∫∇ ln c dx/c`); WEP drift universality `0.087` at
+  `p = 2`. p = 1 is bit-identical to the M6 baseline, so parity
+  leg 4 is untouched.

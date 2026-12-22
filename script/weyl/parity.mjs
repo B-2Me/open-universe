@@ -8,10 +8,15 @@
 // wave_coin_higgs and the anti-homomorphism-fixed link storage are
 // under the parity seal too.  Leg 3 (hash3) replays the M5 surface:
 // ym_on + ym_couple, EW/PiH seeds, Q8 gauge transforms with YM_ON
-// live (EW adjoint), and live ym_substep ticks.  Reference hashes:
+// live (EW adjoint), and live ym_substep ticks.  Leg 4 (hash4)
+// replays the M6 clock/lapse surface: lapse_on + grav_couple with a
+// nonuniform alpha well on the live su2+em+ym state — C_perp
+// sandwich, alpha-Maxwell, coin LUTs, alpha-scaled lt_accum and
+// grav_substep under the seal.  Reference hashes:
 //   hash=15891703299408377090  heat=-43593395
-//   hash2=17014624337146270622 heat2=-20371644
-//   hash3=2384395769006590448  heat3=-3205394
+//   hash2=3515208864582994043  heat2=-20584089
+//   hash3=6996295082516666452  heat3=-7298835
+//   hash4=4455502573601802414  heat4=-188858
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -169,8 +174,33 @@ for (let s = 0; s < D * D * D; s += 11) {
 const wasmLine3 = `hash3=${h3.toString()} heat3=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm3:  ${wasmLine3}`);
 
+// ---------- leg 4: clock/lapse gravity (hash4) ----------
+// Same sequence as parity.c leg 4 — lapse_on + grav_couple, a
+// nonuniform alpha well on the live su2+em+ym state, 10 ticks —
+// seals the C_perp sandwich, alpha-Maxwell, coin LUT, alpha-scaled
+// lt_accum and grav_substep.
+W._weyl_lapse_on(1); W._weyl_grav_couple(0.8, 0.3);
+for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) for (let z = 0; z < D; z++) {
+  const dx = x - 8, dy = y - 8, dz = z - 8, r2 = dx * dx + dy * dy + dz * dz;
+  W._weyl_alpha_set(x, y, z, Math.round((1.0 - 0.35 * Math.exp(-r2 / 18.0)) * 1048576));
+}
+let h4 = 1469598103934665603n;
+for (let t = 0; t < 10; t++) W._weyl_tick();
+for (let s = 0; s < D * D * D; s += 7) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let u = 0; u < 8; u++) {
+    h4 = ((h4 ^ BigInt(W._weyl_psi_get(x, y, z, u) >>> 0)) * M) & MASK;
+    h4 = ((h4 ^ BigInt(W._weyl_psi_get_s(1, x, y, z, u) >>> 0)) * M) & MASK;
+  }
+  for (let a = 0; a < 3; a++)
+    h4 = ((h4 ^ h64(BigInt(Math.round(W._weyl_ae_get(x, y, z, 1, a))))) * M) & MASK;
+  h4 = ((h4 ^ BigInt(W._weyl_alpha_get(x, y, z) >>> 0)) * M) & MASK;
+}
+const wasmLine4 = `hash4=${h4.toString()} heat4=${W._weyl_wave_heat().toFixed(0)}`;
+console.log(`wasm4:  ${wasmLine4}`);
+
 // ---------- native leg ----------
-let nativeLine = null, nativeLine2 = null, nativeLine3 = null;
+let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null;
 if (!NO_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c ../script/weyl/parity.c -o /tmp/parity -lm && /tmp/parity';
   let r;
@@ -185,18 +215,21 @@ if (!NO_NATIVE) {
   const m = out.match(/hash=\d+ heat=-?\d+/);
   const m2 = out.match(/hash2=\d+ heat2=-?\d+/);
   const m3 = out.match(/hash3=\d+ heat3=-?\d+/);
-  if (!m || !m2 || !m3) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
+  const m4 = out.match(/hash4=\d+ heat4=-?\d+/);
+  if (!m || !m2 || !m3 || !m4) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
   nativeLine = m[0];
   nativeLine2 = m2[0];
   nativeLine3 = m3[0];
+  nativeLine4 = m4[0];
   console.log(`native: ${nativeLine}`);
   console.log(`native2: ${nativeLine2}`);
   console.log(`native3: ${nativeLine3}`);
+  console.log(`native4: ${nativeLine4}`);
 }
 
 const ok = NO_NATIVE ? (wasmLine.startsWith('hash=') && wasmLine2.startsWith('hash2=')
-                        && wasmLine3.startsWith('hash3='))
+                        && wasmLine3.startsWith('hash3=') && wasmLine4.startsWith('hash4='))
                      : (nativeLine === wasmLine && nativeLine2 === wasmLine2
-                        && nativeLine3 === wasmLine3);
+                        && nativeLine3 === wasmLine3 && nativeLine4 === wasmLine4);
 console.log(`WEYL PARITY: ${ok ? 'PASS' : 'FAIL'}`);
 process.exit(ok ? 0 : 1);

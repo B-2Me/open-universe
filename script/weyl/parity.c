@@ -11,6 +11,7 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <math.h>
 int weyl_init(int,int,int,unsigned),weyl_tick(void),weyl_setmu(double),
     weyl_psi_set(int,int,int,int,int),weyl_em_evolve(int),
     weyl_compact_u1(int),weyl_spec2(int),weyl_j_couple(int),
@@ -39,6 +40,11 @@ void weyl_EW_set(int,int,int,int,int,int);
 int weyl_EW_get(int,int,int,int,int);
 void weyl_PiH_set(int,int,int,int,int,int,int);
 int weyl_PiH_get(int,int,int,int);
+/* M6 */
+void weyl_lapse_on(int);
+void weyl_grav_couple(double,double);
+void weyl_alpha_set(int,int,int,int);
+int  weyl_alpha_get(int,int,int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -145,9 +151,30 @@ int main(void){
     for(int k=0;k<4;k++){
       h3=(h3^(uint32_t)weyl_H_get(x,y,z,k))*1099511628211ULL;
       h3=(h3^(uint32_t)weyl_PiH_get(x,y,z,k))*1099511628211ULL;}}
+  double heat3=weyl_wave_heat();  /* leg-3 heat BEFORE leg-4 ticks */
+  /* leg 4: clock/lapse gravity — lapse_on with a nonuniform alpha
+   * well + grav_couple (self-sourced relaxation) on the live
+   * su2+em+ym state: seals the C_perp sandwich, alpha-Maxwell,
+   * coin LUT, lt_accum alpha scaling and grav_substep. */
+  weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+  for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++){
+    double dx=x-8,dy=y-8,dz=z-8,r2=dx*dx+dy*dy+dz*dz;
+    weyl_alpha_set(x,y,z,
+      (int)lrint((1.0-0.35*exp(-r2/18.0))*1048576.0));}
+  uint64_t h4=1469598103934665603ULL;
+  for(int t=0;t<10;t++)weyl_tick();
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++){
+      h4=(h4^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;
+      h4=(h4^(uint32_t)weyl_psi_get_s(1,x,y,z,u))*1099511628211ULL;}
+    for(int a=0;a<3;a++)
+      h4=(h4^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))*1099511628211ULL;
+    h4=(h4^(uint32_t)weyl_alpha_get(x,y,z))*1099511628211ULL;}
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
-         "hash3=%llu heat3=%.0f\n",
+         "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
-    (unsigned long long)h3,weyl_wave_heat());
+    (unsigned long long)h3,heat3,
+    (unsigned long long)h4,weyl_wave_heat());
   return 0;}
