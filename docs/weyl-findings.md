@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.4.1` (main @ `—`, Milestones 5.1–8.1 — the dial-deletion
+**Status: LIVE — `v4.4.1` (main @ `4b6079f`, Milestones 5.1–8.1 — the dial-deletion
 campaign: every remaining per-phenomenon belief hack removed, all
 certs re-derived from local mechanics; M8.1 fixed the inverted
 kick angle and the flat-boundary handshake the audit caught).** The
@@ -590,7 +590,7 @@ the surviving wing pair.
   the flux demo loses its PPN dial — the label is now static
   "γ = 1 forced".
 
-- **M8.1** (`—`) — the audit polish: three real bugs found by
+- **M8.1** (`4b6079f`) — the audit polish: three real bugs found by
   reviewing the merged M8 code, plus doc sync. **Inverted kick
   angle**: `def·128/E_res` mapped funding onto the half-turn, but
   `ang = 128` is π where `sin = 0` — W28's `≈0.95` funding landed
