@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-6): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-7): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -43,7 +43,7 @@
 //   No authored EM force laws: no q(E + v x B) pushes anywhere.
 //   Chunked vacuum-skip (8x8x8 macro-chunks + 1-chunk halo +
 //   phantom-resurrection seal, ported from moore26) keeps the
-//   320 B/site AoS fast on 32^3..128^3.  localTime accumulates the
+//   360 B/site AoS fast on 32^3..128^3.  localTime accumulates the
 //   |<t>| proper-time density in uint64_t (1/gamma, exact discrete).
 //
 //   Compiled: gcc -O2 weyl.c test_weyl.c -lm
@@ -334,6 +334,9 @@ void weyl_lapse_ppn(int p){
 void weyl_grav_couple(double G_grav,double damp){
   G_GRAV=(int64_t)lrint(G_grav*SWS);
   DAMP_G=(int64_t)lrint(damp*SWS);}
+void weyl_phivel_set(int x,int y,int z,int v){
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;
+  grid[IDX(X,Y,Z)].phiVel=v;mark_chunk(X,Y,Z);}
 
 /* ---------- M7 dials & instrument readouts ------------------- */
 void weyl_strict_thermo(int on){STRICT_THERMO=on?1:0;}
@@ -1607,8 +1610,11 @@ static void clk_phase(void){
          * band-limited antenna — its notch at w=pi kills the
          * tick-scale integer-jitter mode that derivative-coupled
          * radiation would otherwise amplify over the slow beat. */
-        int64_t j=sshift64(xi2+grid[s].txPrev,TX_SHIFT+1);
-        grid[s].txPrev=xi2;
+        /* M7.1: txPrev is int32 — store the POST-shift tap, not
+         * raw Q2.40 xi2 (~1e12 silently wrapped every tick). */
+        int32_t jcur=(int32_t)sshift64(xi2,TX_SHIFT);
+        int64_t j=sshift64((int64_t)jcur+grid[s].txPrev,1);
+        grid[s].txPrev=jcur;
         grid[s].J[2]=(int32_t)
           (j>INT32_MAX?INT32_MAX:j<INT32_MIN?INT32_MIN:j);}
       if(w&WALL_CLK_DIRAC){
@@ -1620,7 +1626,10 @@ static void clk_phase(void){
        * finite-bandwidth readout; otherwise the lattice's
        * w=pi parasitic propagation mode dominates the count.
        * txPrev doubles as the raw-E FIR state on rx sites. */
-      int32_t sig=(grid[s].E[2]+grid[s].txPrev)>>1;
+      /* M7.1: int64 sum + sshift64 — the raw int32 >>1 biased
+       * negative sums toward -inf and could overflow on |E| big */
+      int32_t sig=(int32_t)
+        sshift64((int64_t)grid[s].E[2]+grid[s].txPrev,1);
       grid[s].txPrev=grid[s].E[2];
       if(TICK>0&&grid[s].clkPrev<=0&&sig>0)grid[s].clkBeats++;
       grid[s].clkPrev=sig;}
@@ -2299,7 +2308,11 @@ void weyl_setwall(int x,int y,int z,int t){
    * whole grid when no beat counters / transmitters exist */
   if(grid[s].wall&0x0E)INST_N--;
   grid[s].wall=(uint8_t)t;
-  if(grid[s].wall&0x0E)INST_N++;}
+  if(grid[s].wall&0x0E)INST_N++;
+  /* M7.1: an instrument site must wake its chunk on its own — a
+   * TX/DET placed ahead of arriving fields would otherwise stay
+   * phantom-skipped until a neighbor write happened to mark it */
+  if(t&0x0F)mark_chunk(x,y,z);}
 
 /* offsetof resolver — harnesses must NEVER hardcode struct offsets
  * (moore26 lesson: the struct grows; stale tables read garbage) */
@@ -2331,7 +2344,8 @@ int weyl_node_off(int fid){
     case 23:return (int)offsetof(NodeState,detFirstTick);
     case 24:return (int)offsetof(NodeState,detDead);
     case 25:return (int)offsetof(NodeState,clkBeats);
-    case 26:return (int)offsetof(NodeState,clkPrev);}
+    case 26:return (int)offsetof(NodeState,clkPrev);
+    case 27:return (int)offsetof(NodeState,txPrev);}
   return -1;}
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}

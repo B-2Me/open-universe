@@ -101,7 +101,7 @@ local integer arithmetic with **zero authored force laws**
 | W24 | Electroweak closure — fermion `j_W → EW` backreaction | **W24a** a moving `L0`-only doublet sources `|EW|² = 5,736,394`, all in the τ3 Lie component; `su2_on=0` control bit-exact `0`; **W24b** the site weak charge `ρ_W` tightened the Gauss residual `65,587 → 49,165` over 4t while the wrong-sign control `82,009` drifts *worse* — real tracking, not noise (site-exact closure impossible in principle, see seams); **W24c** Q8 covariance **0/45,056** with `j_W` live; **W24d** `JW`/`EW` bit-exact `0` at `ym_on=0` or `su2_on=0` |
 | W25 | Strict local funding + closed damping + monotone entropy | **W25a** exact antisymmetric Jacobi conduction: `Σ heat` bit-exact constant, thermal variance falls, `ENT_COND > 0` every tick with zero clamps; **W25b** a `J_z` antenna in cold vacuum is refused (`refused_j > 0`, radiated `Σ\|E\| = 0`) while a warm site funds it (`refused_j = 0`, `heat` drops to pay); **W25c** `grav_substep` damping books through `waveRem` — `em_inv + H_ym + H_grav + DET_LATCHED + wave_inv` stays `resid_total == 0`, `ENT_GRAV > 0` |
 | W26 | Embedded bath-funded click detectors — operational Aharonov–Bohm | a `WALL_DET` site at the W3 fringe output with per-component resonant masks (`0x55` = re port, `0xAA` = im port): **W26a** cold vacuum starves (`clicks = 0`, `det_starved > 0`); **W26b** `Φ = 0` clicks only the re port, `Φ = π` only the im port, `Φ = π/2` fires **both** — a two-port XOR readout with `gauss_err == 0` (under `j_couple`) and `resid_total == 0` bit-exact across the sweep |
-| W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.651`, `rx/tx = 1.000`, `rx/ref = 0.651` — the α-ratio measured entirely in-situ; **W27b** floor-plane `WALL_DET` click times (no centroid calls): `t₀ = 15`, `t₁ = 14` → operational Eötvös `η = 0.069 < 0.15`, cold floor clicks `0`, flat-α control arrives *earlier* (`t = 9` — the well retards wave spreading) |
+| W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.659`, `rx/tx = 0.966`, `rx/ref = 0.636` — the α-ratio measured entirely in-situ; **W27b** (M7.1) two-plane `WALL_DET` directional fall — downhill `x = 12` vs uphill `x = 20` straddling the drop: flat control `30 / 30` exactly symmetric, ramp `34 / 15` and `38 / 11` decisively downhill, downhill click-clock `t₁₀ = 3` both masses (`η = 0`), cold baths `0` clicks |
 | W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair: cold arm `0` clicks, `S = 2.828`; 10-pulse arm `S = 2.591` (partial weak measurement); 80-pulse arm `evF = 0.77`, **`S = 1.201 < 2`** — the Bell violation is irreversibly destroyed only where the lattice paid for the record, `resid == 0` all arms |
 
 ### The `SU(2)_L` quaternion convention (M4)
@@ -186,7 +186,12 @@ the surviving wing pair.
   13775067273424695276`, `heat4 = −34003`** sealing the M6 surface
   (`lapse_on` + `grav_couple` + a nonuniform `alpha` well on the
   live su2+em+ym state — the C_perp sandwich, α-Maxwell, coin LUTs,
-  α-scaled `lt_accum` and `grav_substep` all in the hash).
+  α-scaled `lt_accum` and `grav_substep` all in the hash). A fifth
+  leg adds **`hash5 = 13199382715866596904`, `heat5 = 0`** sealing
+  the M7 surface (`strict_thermo` + `heat_cond`, `WALL_DET` /
+  `CLK_DIRAC` / `CLK_EM` / `TX_DIRAC` instrument sites on the live
+  accumulated state — psi + `detClicks` + `clkBeats` +
+  `det_latched` + `ENT_*` in the hash).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
@@ -379,13 +384,20 @@ the surviving wing pair.
   amplitude buys receiver SNR at the price of radiative
   back-action on the TX's own beat; the `σ = 4` packet at `2.5×`
   norm is the measured sweet spot (`tx/ref = 0.651`, `rx/tx = 1.000`).
-- **W27b's flat control arrives *earlier*, not later.** The
-  operational "fall" here is packet *spreading* across the floor
-  trigger, and `α < 1` retards spreading — the well *delays*
-  first-click (`t = 9` flat vs `14–15` in-well). What the cert
-  gates is mass-universality (`η = 0.069`) plus the cold-floor
-  refusal; the well-vs-flat sign is reported as the measured
-  direction, not the GR intuition.
+- **W27b (M7.1) is now a *directional* fall, not a spreading
+  delay.** The original floor-plane cert read the ballistic
+  spread edge (`α < 1` retards spreading, so flat actually
+  clicked *earlier* — `t = 9` vs `14–15`). M7.1 replaced it with
+  two symmetric `WALL_DET` planes straddling the drop — `x = 12`
+  downhill (`α = 0.65`) vs `x = 20` uphill (`α = 0.85`), a `σ = 2.5`
+  packet hard-truncated at `r² ≤ 15` so seed tails never pre-fire
+  the planes. Result: flat-α control clicks *exactly* symmetric
+  (`30 / 30`), ramp arms bias decisively downhill (`34 vs 15` and
+  `38 vs 11`), the downhill click-clock is mass-blind
+  (`t₁₀ = 3` for both masses → `η = 0`), and cold baths record
+  zero clicks. The old `t < t_well` observation is preserved here
+  as a historical seam note — the retarded-spreading tail is
+  real physics, just not directional fall.
 
 ## Milestones
 

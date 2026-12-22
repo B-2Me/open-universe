@@ -68,7 +68,7 @@ if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M6 certs/.test(out)) return 'wrong banner (expected M1-M6)';
+    if (!/weyl M1-M7 certs/.test(out)) return 'wrong banner (expected M1-M7)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -276,10 +276,12 @@ if (!SKIP_NATIVE) {
     if (!w27a || !(Math.abs(+w27a[4] - 0.60) < 0.08 && Math.abs(+w27a[5] - 1.0) < 0.10
                    && Math.abs(+w27a[6] - 0.60) < 0.10))
       return `W27a redshift triangle broken: ${w27a ? w27a.slice(1).join('/') : 'missing'}`;
-    // W27b: operational Eotvos on floor first-tick registers
-    const w27b = out.match(/W27b: t0=([\d.]+) t1=([\d.]+) flat=([\d.]+) eta=([\d.]+)/);
-    if (!w27b || !(+w27b[4] < 0.15))
-      return `W27b eta bound gone: ${w27b ? w27b.slice(1).join('/') : 'missing'}`;
+    // W27b: two-plane directional fall — flat symmetric, ramp
+    // downhill-biased, downhill click-clock mass-blind (WEP)
+    const w27b = out.match(/W27b: d0=(\d+) u0=(\d+) d1=(\d+) u1=(\d+) flat=(\d+)\/(\d+) t10d=(\d+)\/(\d+) eta=([\d.]+)/);
+    if (!w27b || !(+w27b[5] === +w27b[6] && +w27b[1] >= 2 * +w27b[2]
+                   && +w27b[3] >= 2 * +w27b[4] && +w27b[9] < 0.15))
+      return `W27b two-plane fall gone: ${w27b ? w27b.slice(1).join('/') : 'missing'}`;
     // W28: thermodynamic cost of a stable fact — S crosses below 2
     const w28 = [...out.matchAll(/W28 arm(\d) \(\d+ pulses\): clicks=(\d+) latched=(-?\d+) +evF=([\d.]+) S=([\d.]+) resid=(-?\d+)/g)];
     if (w28.length !== 3) return `W28 arms incomplete: ${w28.length} rows`;

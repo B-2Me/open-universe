@@ -1089,7 +1089,9 @@ fi
 # involution, J_Dirac -> E backreaction, desc_clean bridge.
 # M4-M5: +96B SU(2)_L sector (W[3] links, H/PiH site Higgs, EW
 # chromoelectric) -> 296B... M5.1/M6: +16B clock/lapse sector
-# (alpha, alphaC/alphaS half-angle coeffs, phiVel) -> 336B NodeState.
+# (alpha, alphaC/alphaS half-angle coeffs, phiVel) -> 336B ... M7: +24B
+# instrument sector (detClicks/detFirstTick/detDead/clkBeats/txPrev)
+# -> 360B NodeState (8-byte alignment rounds 356).
 # NOTE: weyl_ae_set / weyl_gauge_cob take i64 args — pass BigInt from JS.
 WEYL_REV=$(git log -1 --format=%h -- weyl.c 2>/dev/null); [ -z "$WEYL_REV" ] && WEYL_REV=$GIT_REV
 if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s WASM_BIGINT=1   -s EXPORT_NAME="'createWeyl'"   -s EXPORTED_FUNCTIONS="[
@@ -1192,6 +1194,7 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_lapse_ppn',
     '_weyl_grav_couple',
     '_weyl_alpha_set',
+    '_weyl_phivel_set',
     '_weyl_alpha_get',
     '_weyl_strict_thermo',
     '_weyl_heat_cond',

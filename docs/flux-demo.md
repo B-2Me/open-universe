@@ -18,7 +18,7 @@ pageClass: flux-page
 
 *Engine v4: relativistic quantum electrodynamics on a cubic lattice — live in your browser.*
 
-What you're looking at is **`weyl`** — the `c = 1` successor engine where every force is a *phase*, not a push. A `32³` cubic lattice (the **Grid** menu offers `64³` for more runway) where each of the `32,768` sites carries a `200`-byte record: an eight-component chiral bispinor `ψ` (two massless left/right halves trading handedness at rate `μ` to make mass), a second species `ψ₁`, six U(1) link holonomies `A`, their electric conjugates `E`, an exact Gauss-law ledger `rhoDamp`, and a proper-time clock `localTime`. There is no `F = qv×B` anywhere in the kernel — a charged packet curves because the *links it walks* carry Peierls phases, and a plaquette of those phases *is* the magnetic flux `B = curl A`. Wilson's gauge field, Wilson's flux.
+What you're looking at is **`weyl`** — the `c = 1` successor engine where every force is a *phase*, not a push. A `32³` cubic lattice (the **Grid** menu offers `64³` for more runway) where each of the `32,768` sites carries a `360`-byte record: an eight-component chiral bispinor `ψ` (two massless left/right halves trading handedness at rate `μ` to make mass), a second species `ψ₁`, six U(1) link holonomies `A`, their electric conjugates `E`, an exact Gauss-law ledger `rhoDamp`, and a proper-time clock `localTime`. There is no `F = qv×B` anywhere in the kernel — a charged packet curves because the *links it walks* carry Peierls phases, and a plaquette of those phases *is* the magnetic flux `B = curl A`. Wilson's gauge field, Wilson's flux.
 
 The five render layers, straight off the `rg` volume packer (the same zero-copy `texSubImage3D` pipeline as Cartan's Cascade):
 
@@ -50,6 +50,6 @@ Every `?` button in the dock explains its control; the scenario `?` describes wh
 
 ---
 
-*Full technical record: [weyl Findings (v4)](/weyl-findings) · Plain-language tour: [weyl Tour (v4)](/weyl-tour) · Engine source: `src/weyl.c` (`W0`–`W11` certified).*
+*Full technical record: [weyl Findings (v4)](/weyl-findings) · Plain-language tour: [weyl Tour (v4)](/weyl-tour) · Engine source: `src/weyl.c` (`W0`–`W28` certified).*
 
 </div>

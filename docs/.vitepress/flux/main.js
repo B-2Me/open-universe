@@ -1000,7 +1000,9 @@ export async function initFluxSimulator(root, opts = {}) {
         const e0 = G('coh_get_s')(0, 2), e1 = G('coh_get_s')(1, 2);
         flavor = e0 + e1 > 0 ? ` · E₁/E=${(e1 / (e0 + e1)).toFixed(3)}` : '';
       }
-      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
+      const beats = ui.scenario === 'instruments'
+        ? ` · tx=${G('clk_beats')(C - 6, C, C)} rx=${G('clk_beats')(C + 4, C, C)}` : '';
+      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${beats} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }
   };
   raf = requestAnimationFrame(frame);

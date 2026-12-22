@@ -193,6 +193,7 @@ void weyl_lapse_on(int);
 void weyl_lapse_ppn(int);
 void weyl_grav_couple(double,double);
 void weyl_alpha_set(int,int,int,int);
+void weyl_phivel_set(int,int,int,int);
 int  weyl_alpha_get(int,int,int);
 /* M7 */
 void weyl_strict_thermo(int);
@@ -314,21 +315,22 @@ static void centroid_blk(int c0x,int c0y,int c0z,int lo,int hi,
  *   1 = pure-L sigma_x +1 mover (u0=u1)
  *   2 = pure-R sigma_x +1 mover (u0=u1);  sp = species (0/1)   */
 static double SAMP=1.0;   /* seed amplitude multiplier (W27a TX) */
+static int    SR2MAX=0;   /* hard r^2 cutoff override (W27b) */
 static void seed_gauss(int sp,int cx,int cy,int cz,
                        double sg,double kx,int mode){
-  double nrm=0;
+  double nrm=0,r2max=SR2MAX?SR2MAX:9*sg*sg;
   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
     int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
     if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
     double r2=dx*dx+dy*dy+dz*dz;
-    if(r2>9*sg*sg)continue;
+    if(r2>r2max)continue;
     nrm+=exp(-r2/(sg*sg));}
   double A=SAMP*SWS/sqrt(nrm*2);
   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
     int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
     if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
     double r2=dx*dx+dy*dy+dz*dz;
-    if(r2>9*sg*sg)continue;
+    if(r2>r2max)continue;
     double g=A*exp(-r2/(2*sg*sg));
     double th=kx*x;
     int re=(int)lrint(g*cos(th)),im=(int)lrint(g*sin(th));
@@ -432,7 +434,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M6 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M7 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==360,"NodeState == 360 bytes");
 
@@ -2662,7 +2664,28 @@ int main(int argc,char**argv){
     * well's energy settled into the remainder bank instead of
     * vanishing (sub-quantum: spills to heat only per W_QUANT) */
    chk(wr1!=wr0,"W25c: damped energy booked through waveRem");
-   chk(weyl_wave_mints()==0,"W25c: mints == 0");}
+   chk(weyl_wave_mints()==0,"W25c: mints == 0");
+   /* ringdown phase: phiVel kicks on flat alpha with rhoE == 0 run
+    * a pure damped lapse wave — H_grav must strictly fall while
+    * em_inv gains the exact same integer (the ledger stays
+    * bit-exact closed, this time with positive damping->heat
+    * release rather than well-digging debit). */
+   {weyl_init(DN,DN,DN,77);weyl_setmu(0.35);
+    weyl_lapse_on(1);weyl_grav_couple(1.0,0.4);
+    for(int x=14;x<=18;x++)for(int y=14;y<=18;y++)
+      for(int z=14;z<=18;z++)
+        weyl_phivel_set(x,y,z,SWS/8);
+    int64_t h0=(int64_t)weyl_H_grav(),e0=em_inv(),r0=resid_total();
+    for(int t=0;t<60;t++)weyl_tick();
+    int64_t h1=(int64_t)weyl_H_grav(),e1=em_inv(),r1=resid_total();
+    printf("    W25c ringdown: H_grav %lld -> %lld, "
+           "em_inv %+lld (expect %lld), resid=%lld\n",
+           (long long)h0,(long long)h1,(long long)(e1-e0),
+           (long long)(h0-h1),(long long)(r1-r0));
+    chk(h1<h0&&h0>0,"W25c: ringdown H_grav strictly decreases");
+    chk(e1-e0==h0-h1,
+        "W25c: em_inv gains the exact damped integer");
+    chk(r1==r0,"W25c: ringdown resid_total == 0");}}
 
   /* ============ W26: embedded click detector (operational AB) == */
   printf("\n-- W26: bath-funded click detector on the AB port --\n");
@@ -2765,14 +2788,18 @@ int main(int argc,char**argv){
     * both antennas are 2-tap FIR band-limited (notch at w=pi)
     * against the derivative-coupled tick-scale parasitic. */
    SAMP=2.5;seed_gauss(0,10,16,16,4.0,0.0,1);SAMP=1.0;
-   seed_gauss(0,24,24,16,4.0,0.0,1);   /* reference clock, a=1  */
+   /* M7.1: reference clock moved +4 in y — at (24,24,16) it sat
+    * inside the TX dipole's equatorial lobe and the broadcast's
+    * arriving field perturbed its xi2 crossings (ref read 41);
+    * (24,28,16) is outside the lobe: clean flat cadence. */
+   seed_gauss(0,24,28,16,4.0,0.0,1);   /* reference clock, a=1  */
    weyl_setwall(10,16,16,0x0A);         /* TX_DIRAC|CLK_DIRAC  */
-   weyl_setwall(24,24,16,0x02);         /* CLK_DIRAC           */
+   weyl_setwall(24,28,16,0x02);         /* CLK_DIRAC           */
    weyl_setwall(20,16,16,0x04);         /* CLK_EM receiver     */
    weyl_setheat(10,16,16,60000000);     /* bath funds the tx   */
    for(int t=0;t<200;t++)weyl_tick();
    int btx=weyl_clk_beats(10,16,16),
-       brf=weyl_clk_beats(24,24,16),
+       brf=weyl_clk_beats(24,28,16),
        brx=weyl_clk_beats(20,16,16);
    double r1=brf?(double)btx/brf:0,
           r2=btx?(double)brx/btx:0,
@@ -2788,10 +2815,16 @@ int main(int argc,char**argv){
    chk(fabs(r3-0.60)<0.10,
        "W27a: rx/ref closes the triangle");
    chk(weyl_wave_mints()==0,"W27a: mints == 0");}
-  /* W27b: operational WEP — a WALL_DET floor at x=12 inside
-   * W22's alpha ramp times the two-mass drop with internal
-   * det_first_tick registers only (no centroid). */
-  {int DN=32;D=DN;double tarr[3]={0,0,0};int clk0=0;
+  /* W27b: operational WEP — symmetric WALL_DET planes straddling
+   * the drop: x=12 is DOWNHILL of W22's alpha ramp (alpha=0.65),
+   * x=20 is UPHILL (alpha=0.85), each 4 sites from the x=16 seed.
+   * A sigma=2.5 packet hard-truncated at r^2<=15 keeps the seed
+   * tail off both planes so every click is a true arrival event.
+   * The flat-alpha control must click exactly symmetric; on the
+   * ramp the core falls downhill, so clicks_down >> clicks_up
+   * while the downhill click-clock agrees across masses (WEP). */
+  {int DN=32;D=DN;int cD[3]={0,0,0},cU[3]={0,0,0},
+        t10D[3]={0,0,0},t10U[3]={0,0,0};
    for(int arm=0;arm<3;arm++){   /* 0=mu.25 1=mu.50 2=flat */
      weyl_init(DN,DN,DN,2024);
      weyl_setmu(0.25);weyl_setmu_s(1,0.50);weyl_spec2(1);
@@ -2806,27 +2839,28 @@ int main(int argc,char**argv){
            else if(x<28)a=0.95+0.05*(x-24)/4.0;
            else a=1.0;
            weyl_alpha_set(x,y,z,(int)lrint(SWS*a));}}
-     weyl_det_cfg(4000,1500,4,0);
+     weyl_det_cfg(5000,2000,4,0);
      for(int y=0;y<DN;y++)for(int z=0;z<DN;z++){
-       weyl_setwall(10,y,z,0x01);
-       weyl_setheat(10,y,z,50000);}
+       weyl_setwall(12,y,z,0x01);weyl_setwall(20,y,z,0x01);
+       weyl_setheat(12,y,z,50000);weyl_setheat(20,y,z,50000);}
      int64_t rt0=resid_total();
-     seed_gauss(arm<2?arm:0,16,DN/2,DN/2,1.5,0.0,0);
-     for(int t=0;t<200;t++){
+     SR2MAX=15;seed_gauss(arm<2?arm:0,16,DN/2,DN/2,2.5,0.0,0);SR2MAX=0;
+     for(int t=0;t<60;t++){
        weyl_tick();
-       /* scan whole floor for the earliest first-tick */
-       int fm=0;
+       int cd=0,cu=0;
        for(int y=0;y<DN;y++)for(int z=0;z<DN;z++){
-         int f=weyl_det_first_tick(10,y,z);
-         if(f&&(!fm||f<fm))fm=f;}
-       if(fm){tarr[arm]=fm;break;}}
-     if(arm==0)
-       for(int y=0;y<DN;y++)for(int z=0;z<DN;z++)
-         clk0+=weyl_det_clicks(10,y,z);
-     printf("    W27b arm%d: floor first-tick=%.0f clicks=%d "
-          "resid=%lld\n",arm,tarr[arm],clk0,
+         cd+=weyl_det_clicks(12,y,z);
+         cu+=weyl_det_clicks(20,y,z);}
+       if(cd>=10&&!t10D[arm])t10D[arm]=t+1;
+       if(cu>=10&&!t10U[arm])t10U[arm]=t+1;}
+     for(int y=0;y<DN;y++)for(int z=0;z<DN;z++){
+       cD[arm]+=weyl_det_clicks(12,y,z);
+       cU[arm]+=weyl_det_clicks(20,y,z);}
+     printf("    W27b arm%d: down(x12) clicks=%d t10=%d | "
+          "up(x20) clicks=%d t10=%d resid=%lld\n",
+          arm,cD[arm],t10D[arm],cU[arm],t10U[arm],
           (long long)(resid_total()-rt0));}
-   /* cold-floor control */
+   /* cold-bath control: same planes, no heat — zero clicks */
    {weyl_init(DN,DN,DN,2024);
     weyl_setmu(0.25);weyl_lapse_on(1);weyl_strict_thermo(1);
     for(int x=0;x<DN;x++)for(int y=0;y<DN;y++)
@@ -2838,37 +2872,47 @@ int main(int argc,char**argv){
         else if(x<28)a=0.95+0.05*(x-24)/4.0;
         else a=1.0;
         weyl_alpha_set(x,y,z,(int)lrint(SWS*a));}
-    weyl_det_cfg(4000,1500,4,0);
-    for(int y=0;y<DN;y++)for(int z=0;z<DN;z++)
-      weyl_setwall(10,y,z,0x01);
-    seed_gauss(0,16,DN/2,DN/2,1.5,0.0,0);
-    for(int t=0;t<200;t++)weyl_tick();
+    weyl_det_cfg(5000,2000,4,0);
+    for(int y=0;y<DN;y++)for(int z=0;z<DN;z++){
+      weyl_setwall(12,y,z,0x01);weyl_setwall(20,y,z,0x01);}
+    SR2MAX=15;seed_gauss(0,16,DN/2,DN/2,2.5,0.0,0);SR2MAX=0;
+    for(int t=0;t<60;t++)weyl_tick();
     int c0=0;
-    for(int y=0;y<DN;y++)for(int z=0;z<DN;z++)
-      c0+=weyl_det_clicks(10,y,z);
-    printf("    W27b cold floor: clicks=%d starved=%lld\n",
+    for(int y=0;y<DN;y++)for(int z=0;z<DN;z++){
+      c0+=weyl_det_clicks(12,y,z);
+      c0+=weyl_det_clicks(20,y,z);}
+    printf("    W27b cold planes: clicks=%d starved=%lld\n",
       c0,(long long)weyl_det_starved());
-    chk(c0==0,"W27b: cold floor records zero clicks");}
-   double eta=tarr[0]+tarr[1]>0?
-     2*fabs(tarr[0]-tarr[1])/(tarr[0]+tarr[1]):9;
-   printf("    W27b: t0=%.0f t1=%.0f flat=%.0f eta=%.3f\n",
-     tarr[0],tarr[1],tarr[2],eta);
-   chk(tarr[0]>0&&tarr[1]>0,"W27b: both masses click the floor");
-   chk(eta<0.15,"W27b: operational Eotvos eta < 0.15");
-   /* the lapse RETARDS propagation into the well: alpha<1 slows
-    * the local dynamics, so the floor click registers later than
-    * in flat space — the instrument's own Shapiro-style delay. */
-   chk(tarr[2]>0&&tarr[2]<tarr[0]&&tarr[2]<tarr[1],
-       "W27b: flat-alpha control arrives earlier (well delays)");}
+    chk(c0==0,"W27b: cold planes record zero clicks");}
+   double eta=t10D[0]+t10D[1]>0?
+     2*fabs((double)(t10D[0]-t10D[1]))/(t10D[0]+t10D[1]):9;
+   printf("    W27b: d0=%d u0=%d d1=%d u1=%d flat=%d/%d "
+        "t10d=%d/%d eta=%.3f\n",
+     cD[0],cU[0],cD[1],cU[1],cD[2],cU[2],t10D[0],t10D[1],eta);
+   chk(cD[2]==cU[2]&&cD[2]>0,
+       "W27b: flat control clicks exactly symmetric");
+   chk(t10D[2]==t10U[2]&&t10D[2]>0,
+       "W27b: flat control click-clock symmetric");
+   chk(cD[0]>=2*cU[0]&&cD[1]>=2*cU[1],
+       "W27b: ramp clicks decisively downhill-biased");
+   chk(t10D[0]>0&&t10D[1]>0&&eta<0.15,
+       "W27b: downhill click-clock mass-blind, eta < 0.15");}
 
   /* ============ W28: thermodynamic cost of a stable fact ======= */
   printf("\n-- W28: heat-paid clicks vs surviving Bell bound --\n");
   {int DN=32;D=DN;
-   static const int PULSES[3]={0,10,80};
-   double Sav[3],evF[3];int64_t lat[3];int clks[3];
+   /* M7.1: arm0 sends the SAME 80 pulses at heat==0 — a vacuous
+    * 0-pulse arm could never prove the bath funds the clicks; the
+    * identical pulse train must leave S intact ONLY when unfunded */
+   static const int PULSES[3]={80,10,80};
+   double Sav[3],evF[3];int64_t lat[3],stv[3];int clks[3];
    for(int arm=0;arm<3;arm++){
      weyl_init(DN,DN,DN,9600);weyl_setmu(0.0);
-     weyl_strict_thermo(1);weyl_det_cfg(2,1,1,6);
+     /* M7.1: SWS/64 pulses put ew (5.4e8) BELOW E_res (8.6e9), so
+      * each click must settle ~7700 heat out of the bath — the
+      * cold arm physically cannot click (a self-funded click
+      * would be vacuous). */
+     weyl_strict_thermo(1);weyl_det_cfg(8192,1,1,6);
      weyl_setwall(16,16,16,0x01);
      if(arm)weyl_setheat(16,16,16,200000);
      DCRec A,B;W10BN=0;w10_mint(&A,&B,9600);
@@ -2879,21 +2923,22 @@ int main(int argc,char**argv){
      int64_t rt0=resid_total();
      for(int p=0;p<PULSES[arm];p++){
        /* weak probe pulse lands on the instrumented site */
-       weyl_psi_set(16,16,16,0,SWS/4);
-       weyl_psi_set(16,16,16,2,SWS/4);
+       weyl_psi_set(16,16,16,0,SWS/64);
+       weyl_psi_set(16,16,16,2,SWS/64);
        weyl_tick();}
      DCRec rB;dc_unpack(weyl_desc_ptr(0),&rB);
      DCRec rA;dc_unpack(dA,&rA);
      Sav[arm]=Suncond(&rA,&rB);
      evF[arm]=(double)weyl_entropy_get(4)/(n20?n20:1);
      lat[arm]=weyl_det_latched();
+     stv[arm]=weyl_det_starved();
      clks[arm]=weyl_det_clicks(16,16,16);
      printf("    W28 arm%d (%d pulses): clicks=%d latched=%lld "
           "evF=%.4f S=%.3f resid=%lld\n",
        arm,PULSES[arm],clks[arm],(long long)lat[arm],evF[arm],
        Sav[arm],(long long)(resid_total()-rt0));}
-   chk(clks[0]==0&&lat[0]==0&&evF[0]==0,
-       "W28: cold vacuum — no payment, no record");
+   chk(clks[0]==0&&lat[0]==0&&evF[0]==0&&stv[0]>0,
+       "W28: cold vacuum starved all 80 pulses — no record");
    chk(Sav[0]>2.80,"W28: unfunded arm keeps S > 2.80");
    chk(clks[1]>0&&Sav[1]>2.0,
        "W28: low-exposure partial measurement (S > 2)");
