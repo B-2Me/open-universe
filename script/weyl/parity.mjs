@@ -18,7 +18,7 @@
 //   hash3=6996295082516666452  heat3=-7298835
 //   hash4=15412955476320581074  heat4=-32988
 //   hash5=4735136661523872818  heat5=0
-//   hash6=16688747328155047155  heat6=0
+//   hash6=997237147843249983  heat6=0
 //   hash7=10298456935335219537  heat7=0
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
@@ -182,7 +182,7 @@ console.log(`wasm3:  ${wasmLine3}`);
 // nonuniform alpha well on the live su2+em+ym state, 10 ticks —
 // seals the C_perp sandwich, alpha-Maxwell, coin LUT, alpha-scaled
 // lt_accum and grav_substep.
-W._weyl_lapse_on(1); W._weyl_grav_couple(0.8, 0.3);
+W._weyl_lapse_on(1); W._weyl_grav_couple(3200.0, 0.3);
 for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) for (let z = 0; z < D; z++) {
   const dx = x - 8, dy = y - 8, dz = z - 8, r2 = dx * dx + dy * dy + dz * dz;
   W._weyl_alpha_set(x, y, z, Math.round((1.0 - 0.35 * Math.exp(-r2 / 18.0)) * 1048576));
@@ -233,11 +233,13 @@ const wasmLine5 = `hash5=${h5.toString()} heat5=${W._weyl_wave_heat().toFixed(0)
 console.log(`wasm5:  ${wasmLine5}`);
 
 // ---------- leg 6: M9 gravitomagnetic sector (hash6) ----------
-// Same sequence as parity.c leg 6 — beta_couple sources the stored
+// Same sequence as parity.c leg 6 — strict_thermo off +
+// beta_couple sources the stored
 // link bias from the accumulated momentum flux plus an authored
 // swirl via beta_set; seals beta_substep, T0A accumulation, the
 // ADM shift fold in mx_substep and wave_advect_beta.
-W._weyl_beta_couple(0.5, 0.3);
+W._weyl_strict_thermo(0);
+W._weyl_beta_couple(12800.0, 0.3);
 for (let i = 0; i < 40; i++) {
   const b = ((i % 7) - 3) * 32768;   /* +-3*SWS/32 spiral */
   W._weyl_beta_set(3 + (i * 3) % 11, 3 + (i * 5) % 11,

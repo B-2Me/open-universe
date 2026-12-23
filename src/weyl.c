@@ -296,7 +296,7 @@ static void build_clut(void){
   for(int i=0;i<=PHASE_P/2;i++){
     double th=2.0*M_PI*i/PHASE_P;
     BSIN_LUT[i]=(int32_t)lrint((PHASE_P/(2.0*M_PI))*sin(th));
-    HMAG_LUT[i]=(int64_t)lrint(4.0*(PHASE_P/(2.0*M_PI))
+    HMAG_LUT[i]=(int64_t)llrint(4.0*(PHASE_P/(2.0*M_PI))
                               *(PHASE_P/(2.0*M_PI))*(1.0-cos(th)));}
   for(int i=1;i<PHASE_P/2;i++){
     BSIN_LUT[PHASE_P-i]=-BSIN_LUT[i];
@@ -389,8 +389,8 @@ int weyl_alpha_get(int x,int y,int z){
   return grid[IDX(x&NXM,y&NYM,z&NZM)].alpha;}
 void weyl_lapse_on(int on){LAPSE_ON=on?1:0;}
 void weyl_grav_couple(double G_grav,double damp){
-  G_GRAV=(int64_t)lrint(G_grav*SWS);
-  DAMP_G=(int64_t)lrint(damp*SWS);}
+  G_GRAV=(int64_t)llrint(G_grav*SWS);
+  DAMP_G=(int64_t)llrint(damp*SWS);}
 void weyl_phivel_set(int x,int y,int z,int v){
   int X=x&NXM,Y=y&NYM,Z=z&NZM;
   grid[IDX(X,Y,Z)].phiVel=v;mark_chunk(X,Y,Z);}
@@ -399,8 +399,8 @@ void weyl_phivel_set(int x,int y,int z,int v){
  * baseline post-seed.  Writing any nonzero beta raises BETA_LIVE
  * so the EM/Dirac drag passes engage; a zero write stays silent. */
 void weyl_beta_couple(double G_beta,double damp_b){
-  G_BETA=(int64_t)lrint(G_beta*SWS);
-  DAMP_B=(int64_t)lrint(damp_b*SWS);}
+  G_BETA=(int64_t)llrint(G_beta*SWS);
+  DAMP_B=(int64_t)llrint(damp_b*SWS);}
 void weyl_beta_set(int x,int y,int z,int a,int b_q20){
   if(a<0||a>2)return;
   if(b_q20>BETA_MAX)b_q20=BETA_MAX;
@@ -412,7 +412,6 @@ void weyl_beta_set(int x,int y,int z,int a,int b_q20){
 int weyl_beta_get(int x,int y,int z,int a){
   if(a<0||a>2)return 0;
   return grid[IDX(x&NXM,y&NYM,z&NZM)].beta[a];}
-
 /* ---------- M7 dials & instrument readouts ------------------- */
 void weyl_strict_thermo(int on){STRICT_THERMO=on?1:0;}
 void weyl_heat_cond(int sh){
@@ -2385,9 +2384,9 @@ void weyl_higgs_on(int on){HIGGS_ON=on?1:0;}
 void weyl_ym_on(int on){YM_ON=on?1:0;
   if(JW)memset(JW,0,(size_t)NSITES*9*sizeof(int32_t));}
 void weyl_ym_couple(double kappa,double lambda,double vev){
-  KAPPA_YM=(int64_t)lrint(kappa*SWS);
-  LAMBDA_H=(int64_t)lrint(lambda*SWS);
-  int64_t vv=(int64_t)lrint(vev*SWS);HVEV_SQ=vv*vv;}
+  KAPPA_YM=(int64_t)llrint(kappa*SWS);
+  LAMBDA_H=(int64_t)llrint(lambda*SWS);
+  int64_t vv=(int64_t)llrint(vev*SWS);HVEV_SQ=vv*vv;}
 int  weyl_em_get(int what){
   return what==0?EM_EVOLVE:what==1?EM_COIL:what==2?OPENBOX:
          what==3?EMCS:what==4?CHUNK_ON:what==5?J_COUPLE:

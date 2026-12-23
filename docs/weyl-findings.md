@@ -209,10 +209,12 @@ the hash). A seventh leg adds **`hash7 =
 10298456935335219537`** sealing the M10
 surface (`desc_mobile(1,10)` — per-species `T0A` rails,
 `WDC_REM` sub-hop hops, armed collision swap and warm-bath
-aging counters + positions in the hash). The M10 zero-purse
-freeze in `beta_substep` legitimately shifts `hash6` to
-`16688747328155047155` (legs 1–5 unchanged — the guard only
-alters strict-thermo commits under the leg-5/6 state).
+aging counters + positions in the hash). Leg 6 now drops
+`strict_thermo` and sources through `beta_couple(12800)` — the
+high-G regime past the `2^31/SWS` `lrint` range — shifting
+`hash6` to `997237147843249983` and sealing the wasm32
+`long`-overflow class that once sign-flipped sourced `β`
+(legs 1–5, 7 unchanged).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.

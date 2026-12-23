@@ -170,7 +170,7 @@ int main(void){
    * well + grav_couple (self-sourced relaxation) on the live
    * su2+em+ym state: seals the C_perp sandwich, alpha-Maxwell,
    * coin LUT, lt_accum alpha scaling and grav_substep. */
-  weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+  weyl_lapse_on(1);weyl_grav_couple(3200.0,0.3);
   for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++){
     double dx=x-8,dy=y-8,dz=z-8,r2=dx*dx+dy*dy+dz*dz;
     weyl_alpha_set(x,y,z,
@@ -215,8 +215,11 @@ int main(void){
   /* leg 6: M9 gravitomagnetic sector — beta_couple sources the
    * stored link bias from the accumulated momentum flux plus an
    * authored swirl; seals beta_substep, T0A accumulation, the
-   * ADM shift fold in mx_substep and wave_advect_beta. */
-  weyl_beta_couple(0.5,0.3);
+   * ADM shift fold in mx_substep and wave_advect_beta.
+   * strict_thermo off + G_beta=12800: sources commit through the
+   * >2047.99*SWS coupling regime (wasm32 long-overflow class). */
+  weyl_strict_thermo(0);
+  weyl_beta_couple(12800.0,0.3);
   for(int i=0;i<40;i++){
     int b=((i%7)-3)*32768;   /* +-3*SWS/32 spiral, all 3 axes */
     weyl_beta_set(3+(i*3)%11,3+(i*5)%11,3+(i*7)%11,i%3,b);}
