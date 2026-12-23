@@ -723,7 +723,9 @@ inert on legs 1–7 while `WDC_SIB` stays `−1`).
   bath-kicked ancilla is irreversible. New columns:
   `WDC_SIB`/`WDC_PHASE`/`WDC_PATH`/`WDC_PATH_EV`/`WDC_KICK`/
   `WDC_AGE`/`WDC_MERGED`; new API `weyl_desc_split`/`_path_ptr`/
-  `_overlap`/`_overlap_cond`/`_dist2`/`_merges`/`_vis`/`_port`;
+  `_overlap`/`_overlap_cond`/`_dist2`/`_merges`/`_vis`/`_port` plus
+  the thin `weyl_desc_path_gate` wrapper (`64d42c5`) exporting the
+  four local path-ancilla ops (mint/cnot/hadamard/bath kick) to WASM;
   `weyl_setwall` wake mask `0x0F → 0x1F`; `NodeState` still
   384 B, legs 1–7 bit-identical. W31a–c certified; parity leg
   8 seals the surface.

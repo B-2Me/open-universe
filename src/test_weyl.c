@@ -92,6 +92,11 @@
  *       grows a sign-flipping beta_t ring that drags EM lanes
  *       coherently, and a cold strict_thermo vortex starves beta
  *       commits (GRAV_STARVED, remmin==0)
+ *   W30 flux-guided mobile carriers (M10): WDC desc records ride the
+ *       per-species T_0a rails causally (L_inf <= 1/tick), painted
+ *       beta drags them differentially, a collision-gated local Bell
+ *       swap heralds all four m1,m2 CHSH sectors at 2.83, and a
+ *       funded WALL_DET plane clicks that kick the carrier record
  *   W31 branch-tag interferometry (M11): sibling WDC branches
  *       ride sp0/sp1 rails counter-propagating around the torus
  *       and recombine at first contact — the bookkeeping port
