@@ -45,6 +45,7 @@ const readingOrder = [
   { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
   { text: 'weyl Findings (v4)', link: '/weyl-findings' },
   { text: 'weyl Tour (v4)', link: '/weyl-tour' },
+  { text: 'weyl Bounds Audit', link: '/weyl-bounds' },
   { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
   { text: 'Engineering Patterns', link: '/engineering-patterns' },
   { text: 'Nature → Substrate', link: '/nature-translation' },
