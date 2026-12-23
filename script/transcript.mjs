@@ -94,9 +94,11 @@ for (const r of rows) {
   let m; try { m = JSON.parse(r.chat_message); } catch { continue; }
   if (m.role !== 'assistant') continue;
   const prev = byId.get(m.message_id);
+  // duplicate stream rows can carry empty content after the real one —
+  // prefer whichever copy actually has text
   byId.set(m.message_id, {
     node: prev ? prev.node : r.node_id,
-    content: m.content ?? '',
+    content: (m.content ?? '') || (prev ? prev.content : ''),
   });
 }
 const msgs = [...byId.values()].sort((a, b) => a.node - b.node);
