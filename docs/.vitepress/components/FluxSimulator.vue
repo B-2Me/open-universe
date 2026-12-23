@@ -140,12 +140,26 @@ onUnmounted(() => {
               <option value="weak">weak SU(2)</option>
               <option value="gravity">gravity well</option>
               <option value="instruments">instruments</option>
+              <option value="abports">ab ports</option>
+              <option value="framedrag">frame drag</option>
               <option value="vacuum">vacuum</option>
             </select></label>
             <label class="cascade-field" data-only="rutherford"><button class="cascade-flab" type="button" data-help="charge" aria-label="About Charge" title="About Charge"><i>±</i></button><select data-charge aria-label="Projectile charge" title="Projectile charge — reseeds the scenario">
               <option value="1" selected>+q repel</option>
               <option value="-1">−q attract</option>
               <option value="0">0 neutral</option>
+            </select></label>
+            <label class="cascade-field" data-only="abports"><button class="cascade-flab" type="button" data-help="flux" aria-label="About the enclosed flux" title="About the enclosed flux"><i>Φ</i></button><select data-flux aria-label="Enclosed flux" title="Enclosed flux Φ — reseeds the scenario">
+              <option value="0" selected>Φ=0</option>
+              <option value="1">Φ=π/4</option>
+              <option value="2">Φ=π/2</option>
+              <option value="3">Φ=3π/4</option>
+              <option value="4">Φ=π</option>
+            </select></label>
+            <label class="cascade-field" data-only="gravity"><button class="cascade-flab" type="button" data-help="gravmode" aria-label="About the gravity mode" title="About the gravity mode"><i>g</i></button><select data-gravmode aria-label="Gravity mode" title="Gravity mode — reseeds the scenario">
+              <option value="freefall" selected>free fall</option>
+              <option value="lensing">light lensing</option>
+              <option value="selfsourced">self-sourced</option>
             </select></label>
             <label class="cascade-field" data-only="gravity"><button class="cascade-flab" type="button" data-help="ppn" aria-label="About the PPN constraint" title="About the PPN constraint"><i>γ</i></button><span class="cascade-static" title="PPN — link-hop cost is the bilateral handshake α_src·α_dst: γ=1 is forced, no dial">γ=1 forced</span></label>
             <label class="cascade-field"><button class="cascade-flab" type="button" data-help="grid" aria-label="About Grid size" title="About Grid size"><i>▦</i></button><select data-grid aria-label="Grid size" title="Grid size — reloads the field at the new resolution">

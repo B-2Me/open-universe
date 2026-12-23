@@ -233,8 +233,60 @@ export async function initFluxSimulator(root, opts = {}) {
       G('charge_conj')(x, y, z);
   };
 
+  /* W29b's m-wound lump: azimuthal phase ramp e^{i m phi} — the
+   * T_0a swirl that sources the beta_t frame-drag ring. */
+  const seedVortex = (m) => {
+    const sg = 4.0; let nrm = 0;
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      const dx = x - (W3 >> 1), dy = y - (H3 >> 1), dz = z - (D3 >> 1);
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 <= 9 * sg * sg) nrm += Math.exp(-r2 / (sg * sg));
+    }
+    const A = SWS / Math.sqrt(nrm * 2);
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      const dx = x - (W3 >> 1), dy = y - (H3 >> 1), dz = z - (D3 >> 1);
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 > 9 * sg * sg) continue;
+      const g = A * Math.exp(-r2 / (2 * sg * sg)), ph = m * Math.atan2(dy, dx);
+      const re = Math.round(g * Math.cos(ph)), im = Math.round(g * Math.sin(ph));
+      for (let c = 0; c < 8; c += 2) {
+        G('psi_set_s')(0, x, y, z, c, re);
+        G('psi_set_s')(0, x, y, z, c + 1, im);
+      }
+    }
+  };
+
+  /* W29b's forward EM beam: E_y gaussian front on x in [4,7] inside
+   * a 3x3 lane cross-section at y=yc, z=D/2 — a +x mover. */
+  const seedBeam = (yc) => {
+    for (let x = 4; x <= 7; x++) {
+      const g = 800.0 * Math.exp(-(x - 5.5) * (x - 5.5) / 2.0);
+      const gp = 800.0 * (-(x - 5.5)) * Math.exp(-(x - 5.5) * (x - 5.5) / 2.0);
+      for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
+        ae(x, yc + dy, (D3 >> 1) + dz, 0, 1, g);
+        ae(x, yc + dy, (D3 >> 1) + dz, 1, 1, gp);
+      }
+    }
+  };
+
+  /* mean tangential beta on the radius-r ring, z=D/2 plane (the
+   * W29b frame-drag probe, in SWS units -> /SWS = fraction of c) */
+  const betaTRing = (r) => {
+    let s = 0, n = 0;
+    for (let a = 0; a < 2 * r; a++) {
+      const ph = Math.PI * a / r;
+      const x = Math.round(cenX + r * Math.cos(ph));
+      const y = Math.round(cenY + r * Math.sin(ph));
+      s += -G('beta_get')(x, y, D3 >> 1, 0) * Math.sin(ph)
+         +  G('beta_get')(x, y, D3 >> 1, 1) * Math.cos(ph);
+      n++;
+    }
+    return s / n;
+  };
+
   // ---------- scenarios ----------
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, vacuum: 0 };
+  let instrSites = null, abPorts = null;   // HUD readout coords, set per-seed
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, abports: 1, framedrag: 2, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false;
@@ -303,46 +355,121 @@ export async function initFluxSimulator(root, opts = {}) {
       G('su2_on')(1);
       say('weak SU(2)_L — e_L (top) turns amber as nu_L grows; e_R (bottom) sails straight');
     } else if (s === 'gravity') {
-      /* W22 port: a static radial lapse well — every site's local
-       * clock runs slower near the center, nothing else changed.
-       * Two resting packets of DIFFERENT masses sit at the rim where
-       * the alpha gradient is steepest; since x'' = -grad(alpha) with
-       * mu cancelling exactly (dk/dt = -mu*d(alpha), v = k/mu), they
-       * free-fall side by side — Galileo's WEP with zero authored
-       * force. M8: the ppn dial is DELETED — every link transfer is
-       * a bilateral handshake (sender throttles alpha_src, receiver
-       * accepts alpha_dst) so the hop cost is alpha^2 by structure;
-       * gamma_PPN = 1 is forced, not selectable. */
+      /* W22 family — three sub-modes on the lapse sector:
+       *  free fall   — static α(r) well; two masses at the rim drop
+       *                side by side (mass cancels in x''=-grad α)
+       *  lensing     — same well, an EM beam grazes it: light bends
+       *                twice the clock-only rate — γ_PPN=1 forced
+       *                by the bilateral link handshake (M8, no dial)
+       *  self-sourced— no painted well: grav_couple lets a resting
+       *                lump's mass-energy dig its own α(r) in
+       *                front of you (watch the violet well deepen) */
       G('spec2')(1);
       G('setmu_s')(0, 0.25); G('setmu_s')(1, 0.5);
       G('lapse_on')(1);
-      const depth = 0.45, sig2 = 32;
-      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
-        let dx = (x - C + W3) % W3, dy = (y - C + H3) % H3, dz = (z - C + D3) % D3;
-        if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
-        const a = Math.round(SWS * (1 - depth * Math.exp(-(dx * dx + dy * dy + dz * dz) / sig2)));
-        G('alpha_set')(x, y, z, Math.max(0, Math.min(SWS, a)));
+      if (ui.gravMode === 'selfsourced') {
+        G('grav_couple')(0.8, 0.3);
+        seedGauss(0, C, C, C, 3.0, 0, 0);
+        ui.colorMode = 3;
+        const v = root.querySelector('[data-view]'); if (v) v.value = '3';
+        say('self-sourced gravity — the lump digs its own α(r) well; view: magnetic for the deepening violet');
+      } else {
+        const depth = 0.45, sig2 = 32;
+        for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+          let dx = (x - C + W3) % W3, dy = (y - C + H3) % H3, dz = (z - C + D3) % D3;
+          if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
+          const a = Math.round(SWS * (1 - depth * Math.exp(-(dx * dx + dy * dy + dz * dz) / sig2)));
+          G('alpha_set')(x, y, z, Math.max(0, Math.min(SWS, a)));
+        }
+        if (ui.gravMode === 'lensing') {
+          G('em_evolve')(1);
+          seedBeam(C - 6); seedBeam(C + 6);   // grazing lanes, b=±6
+          ui.colorMode = 2;
+          const v = root.querySelector('[data-view]'); if (v) v.value = '2';
+          say('light lensing — EM beams graze the α(r) well and bend inward · γ_PPN=1 forced (M8)');
+        } else {
+          seedGauss(0, C - 8, C - 3, C, 2.0, 0, 0);   // light packet, rim
+          seedGauss(1, C - 8, C + 3, C, 2.0, 0, 0);   // heavy packet beside it
+          say('gravity well — two masses free-fall into the α(r) well together · γ_PPN=1 forced by bilateral link handshake (M8, no dial)');
+        }
       }
-      seedGauss(0, C - 8, C - 3, C, 2.0, 0, 0);   // light packet, rim
-      seedGauss(1, C - 8, C + 3, C, 2.0, 0, 0);   // heavy packet beside it
-      say('gravity well — two masses free-fall into the α(r) well together · γ_PPN=1 forced by bilateral link handshake (M8, no dial)');
     } else if (s === 'instruments') {
-      /* W27a port: a broad sigma=4 pure-L Dirac clock (mu=0.45)
-       * whose own xi2 heartbeat drives J_z through a WALL_TX_DIRAC
-       * wall bit — unlike the antenna preset's authored sin(wt)
-       * drive, this broadcast IS the lattice's own clock. Under
-       * strict_thermo the TX site pays for every radiated quantum
-       * from its local heat bath; a WALL_CLK_EM receiver 10 sites
-       * out counts the arriving E_z beats in-situ (view: electric
-       * shows the FIR band-limited dipole lobes). */
+      /* W27a port, upgraded to the full redshift triangle: an α ramp
+       * puts the TX clock (sigma=4 pure-L, mu=0.45, 2.5x norm) deep
+       * in an α=0.60 well; it broadcasts its OWN xi2 heartbeat into
+       * J_z via WALL_TX_DIRAC through a 2-tap FIR antenna — no
+       * authored sin(wt). A flat-α reference clock at α=1 counts its
+       * own zitter, and a WALL_CLK_EM receiver in flight counts the
+       * arriving carrier beats: tx/ref ~ 0.60, rx/tx ~ 1.00 — the
+       * operational redshift triangle, integer counters only.
+       * strict_thermo: the TX pays each radiated quantum out of its
+       * site's local heat. */
+      const SC = W3 / 32;
+      const TX = [Math.round(10 * SC), C, C],
+            RF = [Math.round(24 * SC), Math.round(C + 12 * SC), C],
+            RX = [Math.round(24 * SC), C, C];
       G('setmu')(0.45);
-      G('openbox')(4); G('em_evolve')(1);
+      G('openbox')(4); G('em_evolve')(1); G('lapse_on')(1);
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+        const a = x < 16 * SC ? 0.60 : x < 20 * SC
+          ? 0.60 + 0.40 * (x - 16 * SC) / (4 * SC) : 1.00;
+        G('alpha_set')(x, y, z, Math.round(a * SWS));
+      }
       G('strict_thermo')(1); G('tx_shift')(20);
-      seedGauss(0, C - 6, C, C, 4.0, 0, 1, 2.5);   // TX clock, 2.5x norm
-      G('setwall')(C - 6, C, C, 0x0A);              // TX_DIRAC|CLK_DIRAC
-      G('setheat')(C - 6, C, C, 60000000);          // the TX's wallet
-      G('setwall')(C + 4, C, C, 0x04);              // CLK_EM receiver
-      say('instruments — a Dirac clock broadcasting its own heartbeat via WALL_TX_DIRAC (strict thermo, W27a)');
+      seedGauss(0, TX[0], TX[1], TX[2], 4.0, 0, 1, 2.5);   // TX clock in the well
+      seedGauss(0, RF[0], RF[1], RF[2], 4.0, 0, 1);        // flat reference clock
+      G('setwall')(TX[0], TX[1], TX[2], 0x0A);             // TX_DIRAC|CLK_DIRAC
+      G('setwall')(RF[0], RF[1], RF[2], 0x02);             // CLK_DIRAC
+      G('setwall')(RX[0], RX[1], RX[2], 0x04);             // CLK_EM
+      G('setheat')(TX[0], TX[1], TX[2], 60000000);         // the TX's wallet
+      instrSites = { TX, RF, RX };
+      say('instruments — W27a redshift triangle: clock in an α=0.60 well → tx/ref ≈ 0.60, rx/tx ≈ 1.00');
+    } else if (s === 'abports') {
+      /* W26 port: two point sources at (C-4,C-3,C-3)/(C-4,C-1,C-3)
+       * take one forced x-hop + one forced y-hop — the two histories
+       * enclose the flux link at (C-3,C-3,C-3,axis0). ~12 ticks of
+       * free propagation recombine |psi|^2 on the z=C+5 plane into an
+       * XOR port pair — (C+1,...) bright at Phi=0, (C-7,...) bright
+       * at Phi=pi, both at Phi=pi/2. The fringe is read SPATIALLY by
+       * bath-funded WALL_DET absorbers (M8 deleted DET_MASK — a
+       * detector sees only its site's raw |psi|^2); strict_thermo
+       * funds each click out of the port's 400k-quantum wallet. */
+      const PP16 = 1 << 16;
+      const FLUX = [0, PP16 / 8, PP16 / 4, 3 * PP16 / 8, PP16 / 2];
+      const FNAM = ['0', 'π/4', 'π/2', '3π/4', 'π'];
+      G('setmu')(0.0);
+      G('strict_thermo')(1); G('j_couple')(0);
+      G('det_cfg')(150000n, 5000n, 4);
+      const P0 = [C + 1, C - 2, C + 5], P1 = [C - 7, C - 2, C + 5];
+      G('setwall')(P0[0], P0[1], P0[2], 0x01); G('setwall')(P1[0], P1[1], P1[2], 0x01);
+      G('setheat')(P0[0], P0[1], P0[2], 400000); G('setheat')(P1[0], P1[1], P1[2], 400000);
+      G('psi_set')(C - 4, C - 3, C - 3, 0, SWS);
+      G('psi_set')(C - 4, C - 1, C - 3, 0, SWS);
+      ae(C - 3, C - 3, C - 3, 0, 1, FLUX[ui.flux]);
+      G('wave_axis')(0); G('tick')();
+      G('wave_axis')(1); G('tick')();
+      G('wave_axis')(-1);
+      ui.tick = 2;
+      abPorts = { P0, P1 };
+      say(`ab ports — Φ=${FNAM[ui.flux]} enclosed; the fringe picks its port over the next ~12 ticks (W26)`);
+    } else if (s === 'framedrag') {
+      /* W29b port: an m=+1 vortex lump — the azimuthal e^{iφ} phase
+       * ramp is a T_0a swirl — sources the beta_t gravitomagnetic
+       * ring under lapse + grav + beta coupling (G_β = 4·G_GRAV,
+       * the linearized-GR factor). 80 ticks of well-dig spin the
+       * ring up, then two EM beams launch on the y=±4 lanes: the
+       * co-rotating lane rides the drag ahead of the counter-
+       * rotating one — frame dragging on a universal shift field,
+       * v_drag ≈ β for light and matter alike (W29). */
+      G('openbox')(4); G('em_evolve')(1);
+      G('setmu')(0.25); G('setmu_s')(1, 0.25); G('spec2')(1);
+      G('lapse_on')(1); G('grav_couple')(0.8, 0.3);
+      G('beta_couple')(12800.0, 0.3);
+      seedVortex(1);
+      for (let t = 0; t < 80; t++) G('tick')();   // beta_t ring dig
+      ui.tick = 80;
+      seedBeam(C - 4); seedBeam(C + 4);           // counter/co lanes
+      say('frame drag — m=+1 vortex dug a β_t ring (80t); watch the EM lanes split (W29b)');
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -489,7 +616,8 @@ export async function initFluxSimulator(root, opts = {}) {
     zCenter: D3 >> 1, zThick: D3, ghostAlpha: 0.06, depthSlice: false,
     qmin: 24, size: 0.55, colorMode: 0, tps: 20, tickDebt: 0,
     turntable: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-    scenario: 'cyclotron', charge: 1, antimatter: false, bFlip: false,
+    scenario: qs.get('sc') || 'cyclotron', charge: 1, antimatter: false, bFlip: false,
+    gravMode: 'freefall', flux: 0,
     antennaOn: false, replay: true,
   };
   for (const [sel, max, val] of [['[data-zcenter]', D3 - 1, D3 >> 1], ['[data-zthick]', D3, D3]]) {
@@ -514,6 +642,8 @@ export async function initFluxSimulator(root, opts = {}) {
     iw0 = G('wave_E')() + G('wave_heat')();
   };
   const syncToolButtons = () => {
+    const sc = root.querySelector('[data-scenario]');
+    if (sc) sc.value = ui.scenario;
     const q = root.querySelector('[data-charge]');
     if (q) q.value = String(ui.charge);
     const cb = root.querySelector('[data-antimatter]');
@@ -554,6 +684,12 @@ export async function initFluxSimulator(root, opts = {}) {
     upload(); dirty = true;
   });
   bind('[data-scenario]', 'change', e => {
+    /* W26's XOR ports were probe-calibrated on the 16^3 cert box —
+     * the fringe needs the symmetric winded paths of the small torus
+     * to recombine; on 32^3 they decohere. Reload at w=16. */
+    if (e.target.value === 'abports' && W3 !== 16) {
+      location.search = '?w=16&sc=abports'; return;
+    }
     G('init')(W3, H3, D3, 42); ui.tick = 0;
     ui.scenario = e.target.value;
     ui.antimatter = false; ui.bFlip = false;
@@ -563,6 +699,20 @@ export async function initFluxSimulator(root, opts = {}) {
   });
   bind('[data-charge]', 'change', e => {
     ui.charge = +e.target.value;
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    seedScenario(ui.scenario);
+    captureBaselines();
+    upload(); dirty = true;
+  });
+  bind('[data-flux]', 'change', e => {
+    ui.flux = +e.target.value;
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    seedScenario(ui.scenario);
+    captureBaselines();
+    upload(); dirty = true;
+  });
+  bind('[data-gravmode]', 'change', e => {
+    ui.gravMode = e.target.value;
     G('init')(W3, H3, D3, 42); ui.tick = 0;
     seedScenario(ui.scenario);
     captureBaselines();
@@ -655,9 +805,11 @@ export async function initFluxSimulator(root, opts = {}) {
     'grp-ops': ['session ops', '🪐 orbit — turntable camera; double-click the gizmo to reset the view.'],
     'grp-phys': ['physics toggles', 'live instruments — no reseed needed: C(ψ) — charge-conjugates every site (the packet turns antimatter mid-flight; |ψ|² untouched) · ±B — flips the static B_z patch, the arc mirrors bit-exact (W4) · ↻ — replay loop: reseeds the packet once it thermalizes (the arc is a first-30-tick phenomenon) · compact — switches the Ampère update to Wilson B_sin plaquettes (W9).'],
     charge: ['Charge', 'projectile charge sign (rutherford) — +q repels the +q target, −q attracts, 0 flies straight through (W8). Re-seeds the scenario.'],
+    flux: ['Enclosed flux Φ', 'the holonomy on the link the two AB histories enclose (ab ports) — Φ=0 clicks the Φ₀ port, Φ=π clicks the Φ_π port, Φ=π/2 splits both (W26). Re-seeds the scenario.'],
+    gravmode: ['Gravity mode', 'lapse-sector sub-scenario — free fall: two masses drop together into a painted α(r) well (W22/WEP) · light lensing: EM beams graze the same well and bend at γ_PPN=1 · self-sourced: no painted well — a resting lump digs its own α(r) via grav coupling. Re-seeds.'],
     ppn: ['PPN constraint', 'γ_PPN = 1 is FORCED (M8): every link transfer is a bilateral handshake — the sender throttles outbound flux by α_src and the receiver accepts at α_dst, so the link cost is α_src·α_dst = α² at uniform depth. One factor of slow local clock plus one of reduced link bandwidth, the GR reading g_xx = 1/α² — no dial, no gamma=0 code path exists.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity well (W22) · instruments (W27a) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -673,8 +825,10 @@ export async function initFluxSimulator(root, opts = {}) {
     boost: 'a resting packet inside uniform E_x = 200 (W5) — it accelerates purely through Peierls phases and its internal clock dilates.\n· view: proper time — |coh| = 1/γ dims as it speeds up\n· HUD |coh| readout tracks the dilation live.',
     monopole: 'compact Wilson U(1) with a 1.2P fractional-flux seed — a quantized DeGrand–Toussaint −1/+1 monopole pair whose flux spreads radially (W9c).\n· view: magnetic\n· compact toggle compares linear vs Wilson dynamics.',
     weak: 'chiral SU(2)_L — a slab of off-diagonal W^+ links rotates the LEFT-handed doublet (W14).\n· the e_L packet (top) crosses and flips flavor: cyan → amber ν_L\n· the e_R control (bottom) is a weak singlet — it traverses the same slab untouched, dead straight and still cyan.\n· parity violation is structural, not tuned: W links act only on L. View: matter.',
-    gravity: 'a static lapse well α(r) — every site\'s local clock runs slower near the center; nothing else in the engine changed (W22).\n· two resting packets at the rim — cyan μ=0.25, amber μ=0.50 — free-fall inward side by side: mass cancels in ẍ=−∇α, so the drop is Galileo-universal\n· no force, no puller — the substrate\'s update cadence is tilted underneath them\n· γ_PPN=1 is FORCED — every link is a bilateral handshake (α_src·α_dst), no dial (M8). View: matter.',
-    instruments: 'a Dirac clock broadcasting its OWN heartbeat (W27a) — unlike the antenna preset\'s authored sin(ωt) drive, the wall bit WALL_TX_DIRAC turns the clock\'s xi2 zitter into J_z directly, through a 2-tap FIR antenna.\n· strict_thermo: every radiated quantum is paid from the TX site\'s local heat bath — cold vacuum refuses outright\n· a WALL_CLK_EM receiver 10 sites out counts the arriving beats in-situ — the lattice measuring itself\n· view: electric for the dipole lobes.',
+    gravity: 'the lapse sector α(r), three ways (W22):\n· free fall — static well; cyan μ=0.25 + amber μ=0.50 packets at the rim drop inward side by side: mass cancels in ẍ=−∇α, Galileo-universal\n· light lensing — EM beams graze the well at b=±6 and bend inward; γ_PPN=1 is FORCED by the bilateral handshake (M8, no dial)\n· self-sourced — no painted well: a resting lump digs its own α(r) through grav coupling; the violet well deepens live (view: magnetic)\n· no force, no puller anywhere — the substrate\'s update cadence is tilted underneath.',
+    instruments: 'a Dirac clock broadcasting its OWN heartbeat through the full W27a redshift triangle (W27a):\n· the TX clock sits deep in an α=0.60 well — WALL_TX_DIRAC turns its xi2 zitter into J_z via a 2-tap FIR antenna (no authored sin ωt)\n· a flat-α reference clock counts its own beats; an EM receiver counts the arriving carrier\n· HUD triangle: tx/ref ≈ 0.60 (operational redshift), rx/tx ≈ 1.00 (cadence invariant in flight)\n· strict_thermo: the TX pays every radiated quantum from its site\'s heat — cold vacuum refuses. View: electric for the dipole lobes.',
+    abports: 'the Aharonov–Bohm fringe, read by the lattice itself (W26):\n· two point sources take a forced x-hop + y-hop — the histories enclose the flux link Φ (the Φ select sweeps it)\n· ~12 ticks of free propagation recombines |ψ|² on the z=C+5 plane into an XOR port pair: Φ=0 clicks the Φ₀ port, Φ=π the Φ_π port, Φ=π/2 splits both\n· WALL_DET absorbers are bath-funded (strict_thermo) — each click is paid in local heat; click counts live in the HUD\n· view: matter.',
+    framedrag: 'gravitomagnetic frame dragging (W29b):\n· an m=+1 vortex lump — an azimuthal e^{iφ} phase ramp — is a T_0a swirl that sources the β_t shift ring at G_β = 4·G_GRAV (the linearized-GR factor)\n· the preset digs 80 ticks up front, then launches EM beams on the y=±4 lanes: the co-rotating lane rides the drag ahead of the counter-rotating one\n· HUD reports β_t(r=4) live in units of c; v_drag ≈ β is universal — EM and both Dirac sectors, matter and C(ψ) alike (W29a)\n· view: electric for the lanes, magnetic for the well.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
   const card = root.querySelector('[data-card]');
@@ -994,10 +1148,18 @@ export async function initFluxSimulator(root, opts = {}) {
         const e0 = G('coh_get_s')(0, 2), e1 = G('coh_get_s')(1, 2);
         flavor = e0 + e1 > 0 ? ` · E₁/E=${(e1 / (e0 + e1)).toFixed(3)}` : '';
       }
-      const CX = cenX | 0;
-      const beats = ui.scenario === 'instruments'
-        ? ` · tx=${G('clk_beats')(CX - 6, CX, CX)} rx=${G('clk_beats')(CX + 4, CX, CX)}` : '';
-      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${beats} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
+      let extra = '';
+      if (ui.scenario === 'instruments' && instrSites) {
+        const btx = G('clk_beats')(...instrSites.TX),
+              brf = G('clk_beats')(...instrSites.RF),
+              brx = G('clk_beats')(...instrSites.RX);
+        extra = ` · tx=${btx} ref=${brf} rx=${brx} · tx/ref=${brf ? (btx / brf).toFixed(2) : '—'}`;
+      } else if (ui.scenario === 'abports' && abPorts) {
+        extra = ` · portΦ0=${G('det_clicks')(...abPorts.P0)} portΦπ=${G('det_clicks')(...abPorts.P1)}`;
+      } else if (ui.scenario === 'framedrag') {
+        extra = ` · β_t(r4)=${(betaTRing(4) / SWS).toFixed(4)}c`;
+      }
+      hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${extra} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }
   };
   raf = requestAnimationFrame(frame);
