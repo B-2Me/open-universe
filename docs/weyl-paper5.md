@@ -31,7 +31,8 @@ back on fitted force terms, borrowed energy, or bookkeeping cheat
 codes somewhere before it can reproduce even weak-field physics.
 
 This paper reports the constructive counterexample: a float-free
-`384 B`-per-site integer lattice (Engine v4) in which every
+integer lattice (Engine v4) holding a `384`-byte record per site,
+in which every
 interaction — Coulomb repulsion, cyclotron orbits, Shapiro delay,
 frame dragging, detector clicks, and collapse — emerges from local
 accounting rules and **zero authored force laws**. There is no
@@ -56,7 +57,7 @@ The code symbols behind each row are mapped in
 result, certified end-to-end on the frozen build: **32
 certification groups (W0–W31), all passing natively (gcc) and
 bit-identically on the WASM build** — `hash8 =
-9712397341367763785` — inside a `384 B` site record whose size is
+9712397341367763785` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -391,7 +392,7 @@ the left, the exact struct field, constant, or function in
 | physics (this paper) | code (`weyl.c` / `desc_clean.c`) |
 |---|---|
 | **site record and fields** | |
-| `384 B` integer site record | `struct NodeState`, pinned by `_Static_assert(sizeof(NodeState) == 384)` |
+| `384`-byte integer site record | `struct NodeState`, pinned by `_Static_assert(sizeof(NodeState) == 384)` |
 | `L`/`R` chiral halves; species doublet | `psi[8]`, `psi1[8]` — `8 × int32` Q1.20 bispinors per species |
 | mass dial `μ`; handshake frequency | `weyl_setmu`, `weyl_setmu_s`; chiral coin stride `∝ μ` |
 | proper-time clock `⟨L†R⟩` | `coh` / `xi2` registers |
