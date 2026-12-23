@@ -17,10 +17,13 @@ int weyl_init(int,int,int,unsigned),weyl_tick(void),weyl_setmu(double),
     weyl_compact_u1(int),weyl_spec2(int),weyl_j_couple(int),
     weyl_qsign(int,int),weyl_decoh_clock(int),
     weyl_desc_attach(int,int,int,int),weyl_dress_gauss(void),
+    weyl_desc_attach_s(int,int,int,int,int),weyl_desc_arm(int,int),
+    weyl_desc_mobile(int,int),weyl_desc_pos(int,int),
     weyl_gauge_psi_s(int,int,int,int,long long);
 void weyl_psi_set_s(int,int,int,int,int,int);
 void weyl_ae_set(int,int,int,int,int,int64_t);
 int64_t weyl_desc_tick(int,unsigned,int,int,int,int);
+int64_t weyl_desc_swaps(void),weyl_desc_hops(void);
 unsigned char*weyl_desc_ptr(int);
 int weyl_psi_get(int,int,int,int),weyl_psi_get_s(int,int,int,int,int);
 double weyl_ae_get(int,int,int,int,int);
@@ -227,13 +230,33 @@ int main(void){
       h6=(h6^(uint32_t)weyl_beta_get(x,y,z,a))*1099511628211ULL;
       h6=(h6^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))
           *1099511628211ULL;}}
+  /* leg 7: M10 flux-guided carriers — desc_mobile rides the T0a
+   * rail (per-species T0A_S), REM sub-hop accumulator, armed
+   * collision swap, internal warm-bath aging.  Seals
+   * desc_hop_phase — invisible to legs 1-6 when DESC_MOBILE==0. */
+  weyl_desc_mobile(1,10);
+  weyl_desc_attach_s(0,0,8,8,8);
+  weyl_desc_attach_s(1,1,16,8,8);
+  weyl_desc_arm(0,1);weyl_desc_arm(1,1);
+  for(int t=0;t<10;t++)weyl_tick();
+  uint64_t h7=1469598103934665603ULL;
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++)
+      h7=(h7^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;}
+  h7=(h7^(uint64_t)weyl_desc_swaps())*1099511628211ULL;
+  h7=(h7^(uint64_t)weyl_desc_hops())*1099511628211ULL;
+  for(int i=0;i<16;i++)for(int a=0;a<3;a++)
+    h7=(h7^(uint32_t)(int32_t)weyl_desc_pos(i,a))*1099511628211ULL;
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
-         "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n",
+         "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n"
+         "hash7=%llu heat7=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
     (unsigned long long)h4,heat4,
     (unsigned long long)h5,weyl_wave_heat(),
-    (unsigned long long)h6,weyl_wave_heat());
+    (unsigned long long)h6,weyl_wave_heat(),
+    (unsigned long long)h7,weyl_wave_heat());
   return 0;}

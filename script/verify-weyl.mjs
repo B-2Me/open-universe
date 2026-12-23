@@ -63,12 +63,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W29) ----------
+// ---------- Gate 1: native cert suite (W0-W30) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M8 certs/.test(out)) return 'wrong banner (expected M1-M8)';
+    if (!/weyl M1-M10 certs/.test(out)) return 'wrong banner (expected M1-M10)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -322,17 +322,44 @@ if (!SKIP_NATIVE) {
     const w29c = out.match(/W29c cold arm: GRAV_STARVED=(\d+) beta_t=([+-]?\d+)/);
     if (!w29c || !(+w29c[1] > 0 && Math.abs(+w29c[2]) < 500))
       return `W29c starve gone: ${w29c ? w29c.slice(1).join('/') : 'missing'}`;
+    // W30 (M10): flux-guided carriers — causal L_inf <= 1 flight
+    // tracking a packet centroid, painted-beta differential drag,
+    // internal warm-bath aging twins (flat < 2 < well/boost),
+    // exactly one collision-gated swap with 4/4 heralds, and a
+    // moving carrier collapsing on a funded WALL_DET plane.
+    const w30a = out.match(/W30a flight: pos=\((\d+),(\d+),(\d+)\) xc=([\d.]+) hops=(\d+) L_inf=(\d+) S=([\d.]+) evF=(\d+)/);
+    if (!w30a || !(+w30a[6] <= 1 && +w30a[1] > 12 && Math.abs(+w30a[1] - +w30a[4]) <= 2.5
+                   && +w30a[7] > 2.80 && +w30a[8] === 0))
+      return `W30a flight gone: ${w30a ? w30a.slice(1).join('/') : 'missing'}`;
+    const w30ab = out.match(/W30a beta rail: pos\(\+b\)=(\d+) pos\(0\)=(\d+) pos\(-b\)=(\d+)/);
+    if (!w30ab || !(+w30ab[1] > +w30ab[2] && +w30ab[1] - +w30ab[3] >= 2))
+      return `W30a beta rail gone: ${w30ab ? w30ab.slice(1).join('/') : 'missing'}`;
+    const w30b = out.match(/W30b: flat=([\d.]+) well=([\d.]+) boost=([\d.]+) cold=([\d.]+) evF_cold=(\d+)/);
+    if (!w30b || !(+w30b[1] < 2.0 && +w30b[2] > 2.0 && +w30b[3] > 2.0
+                   && +w30b[3] > +w30b[1] && +w30b[4] > 2.80 && +w30b[5] === 0))
+      return `W30b aging twins gone: ${w30b ? w30b.slice(1).join('/') : 'missing'}`;
+    const w30c = out.match(/W30c: swaps=(\d+)/);
+    const w30ch = [...out.matchAll(/herald \(m1=([+-]\d),m2=([+-]\d)\): S_cond=([\d.]+)/g)]
+      .slice(-4);   /* last 4 herald rows are W30c's (W10's appear earlier) */
+    if (!w30c || +w30c[1] !== 1
+        || w30ch.length !== 4 || w30ch.some(m => +m[3] <= 2.80))
+      return `W30c swap/herald gone: swaps=${w30c ? w30c[1] : 'missing'} heralds=${w30ch.length}`;
+    const w30dc = out.match(/W30d cold: clicks=(\d+) latched=(\d+) starved=(\d+) +S=([\d.]+)/);
+    const w30dw = out.match(/W30d warm: clicks=(\d+) pos=\(\d+,\d+,\d+\) S=([\d.]+) +evF=([\d.]+) resid=(-?\d+)/);
+    if (!w30dc || !w30dw || !(+w30dc[2] === 0 && +w30dc[3] > 0 && +w30dc[4] > 2.80
+                             && +w30dw[3] > 0 && +w30dw[2] < +w30dc[4] && +w30dw[4] === 0))
+      return `W30d det arms gone: ${[w30dc, w30dw].map(m => m ? m.slice(1).join('/') : 'missing').join(' ')}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W29 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W30 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W29 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W30 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W29 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W30 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

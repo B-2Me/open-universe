@@ -171,6 +171,12 @@ double weyl_divB_compact(int,int,int);
 void weyl_decoh_clock(int);
 int64_t weyl_coh_site(int,int,int);
 int weyl_desc_attach(int,int,int,int);
+int weyl_desc_attach_s(int,int,int,int,int);
+void weyl_desc_arm(int,int);
+int weyl_desc_pos(int,int);
+void weyl_desc_mobile(int,int);
+int64_t weyl_desc_swaps(void);
+int64_t weyl_desc_hops(void);
 uint8_t *weyl_desc_ptr(int);
 int64_t weyl_desc_tick(int,uint32_t,int,int,int,int);
 int64_t weyl_desc_norm2(int);
@@ -3224,7 +3230,7 @@ int main(int argc,char**argv){
      printf("    W29c cold arm: GRAV_STARVED=%lld beta_t=%+.0f\n",
        (long long)stv,bc);
      chk(stv>0,"W29c: cold vacuum starves beta commits (GRAV_STARVED>0)");
-     chk(bc<500&&bc>-500,"W29c: cold vacuum suppresses beta to ~2% of funded");
+     chk(bc==0,"W29c: cold vacuum holds beta == 0 (zero-purse freeze)");
      chk(weyl_wave_remmin()==0,"W29c: remmin == 0 under strict_thermo");}
     weyl_init(D,D,D,29501);weyl_openbox(4);weyl_em_evolve(1);
     weyl_setmu(0.25);
@@ -3233,6 +3239,245 @@ int main(int argc,char**argv){
     seed_vortex(1);
     for(int t=0;t<20;t++)weyl_tick();
     chk(beta_t_ring(4)>2000,"W29c: funded arm sources the beta_t ring");}
+
+  /* ================= W30: flux-guided mobile WDC carriers (M10) =======
+   * W30a — a minted pair's B wing rides a kx=pi/8 packet along the
+   *   species-0 T_0a rail (DESC_MOBILE=1, bath_sh=0): hops stay
+   *   L_inf <= 1 (causal), the carrier tracks the centroid within
+   *   2.5 sites for 30t with zero external weyl_desc_tick calls,
+   *   and cold vacuum preserves S > 2.80 / evF == 0.  Secondary:
+   *   a frozen painted beta_x rail (G_BETA=0) drags carrier and
+   *   packet together — pos(+b) > pos(0) > pos(-b).
+   * W30b — internal proper-time aging, no external driver: parked
+   *   carriers at warm sites accrue the site's own |coh| (scaled
+   *   alpha>>20 under LAPSE_ON).  heat=2048, bath_sh=10 -> ang=8:
+   *   flat twin falls S < 2.0 at 50t, the alpha=0.6 well twin and
+   *   the boosted (kx=pi/8) riding twin stay above; cold stays 2.83.
+   * W30c — two armed carriers on head-on movers (B on sp0 +x from
+   *   x=8, C on sp1 -x from x=24) meet at x=16: site coincidence
+   *   (or link exchange) fires exactly one local cnot+hadamard —
+   *   swapped (A,D) herald to 2.8284 on all 4 sectors; an offset
+   *   lane misses and swaps == 0.  Wings are memcmp-untouched.
+   * W30d — a riding carrier hops onto a funded WALL_DET plane with
+   *   its wavepacket: det_phase's existing WDC kick loop catches it.
+   *   Cold plane starves (0 clicks, S > 2.80); warm plane clicks
+   *   and collapses S below the cold arm. */
+  printf("\n-- W30: flux-guided mobile carriers (M10) --\n");
+  {
+    /* ---------- W30a: causal T_0a flight ---------- */
+    weyl_init(D,D,D,31000);weyl_setmu(0.2);
+    weyl_desc_mobile(1,0);
+    DCRec A,B;W10BN=0;w10_mint(&A,&B,31001);
+    uint8_t dA[DC_BYTES];dc_pack(dA,&A);
+    seed_gauss(0,6,16,16,2.0,M_PI/8,0);
+    weyl_desc_attach_s(0,0,6,16,16);
+    dc_pack(weyl_desc_ptr(0),&B);
+    int linf=0;
+    for(int t=0;t<30;t++){int px=weyl_desc_pos(0,0);
+      weyl_tick();
+      int dd=weyl_desc_pos(0,0)-px;
+      if(dd<-D/2)dd+=D;else if(dd>D/2)dd-=D;
+      if(dd<0)dd=-dd;if(dd>linf)linf=dd;}
+    double xc=psi_xc_sp(0);
+    int pxx=weyl_desc_pos(0,0);
+    {DCRec rB;dc_unpack(weyl_desc_ptr(0),&rB);
+     DCRec rA;dc_unpack(dA,&rA);
+     double S0=Suncond(&rA,&rB);
+     printf("    W30a flight: pos=(%d,%d,%d) xc=%.2f hops=%lld "
+       "L_inf=%d S=%.3f evF=%lld\n",pxx,weyl_desc_pos(0,1),
+       weyl_desc_pos(0,2),xc,(long long)weyl_desc_hops(),linf,S0,
+       (long long)weyl_entropy_get(4));
+     chk(linf<=1,"W30a: carrier hops causal (L_inf <= 1/tick)");
+     chk(pxx>12&&fabs(pxx-xc)<=2.5,
+         "W30a: carrier tracks packet centroid within 2.5 sites");
+     chk(S0>2.80,"W30a: cold flight preserves S > 2.80");
+     chk(weyl_entropy_get(4)==0,
+         "W30a: evF == 0 — zero kicks without bath");}
+    /* painted-beta rail arm (frozen: G_BETA=0) */
+    {int ppos[3];
+     static const int32_t BV2[3]={SWS/16,-SWS/16,0};
+     for(int a=0;a<3;a++){
+       weyl_init(D,D,D,31010+a);weyl_setmu(0.2);
+       weyl_lapse_on(1);weyl_desc_mobile(1,0);
+       seed_gauss(0,6,16,16,2.0,M_PI/8,0);
+       if(BV2[a])paint_beta_uniform(BV2[a]);
+       weyl_desc_attach_s(0,0,6,16,16);
+       for(int t=0;t<24;t++)weyl_tick();
+       ppos[a]=weyl_desc_pos(0,0);}
+     printf("    W30a beta rail: pos(+b)=%d pos(0)=%d pos(-b)=%d\n",
+       ppos[0],ppos[2],ppos[1]);
+     chk(ppos[0]>ppos[2]&&ppos[2]>=ppos[1]&&ppos[0]-ppos[1]>=2,
+         "W30a: painted beta drags carrier +/-x differentially");}
+
+    /* ---------- W30b: internal warm-bath aging twins ---------- */
+    {double Srf,Swl,Sbs,Scl,evFc;
+     /* resting flat twin */
+     weyl_init(D,D,D,31100);weyl_setmu(0.2);
+     weyl_desc_mobile(1,10);
+     seed_gauss(0,16,16,16,3.5,0,0);
+     weyl_setheat(16,16,16,2048);
+     weyl_desc_attach_s(0,0,16,16,16);
+     DCRec A1,B1;W10BN=0;w10_mint(&A1,&B1,31101);
+     uint8_t dA1[DC_BYTES];dc_pack(dA1,&A1);
+     dc_pack(weyl_desc_ptr(0),&B1);
+     for(int t=0;t<50;t++)weyl_tick();
+     {DCRec r1,r2;dc_unpack(weyl_desc_ptr(0),&r1);
+      dc_unpack(dA1,&r2);Srf=Suncond(&r2,&r1);}
+     /* alpha=0.6 well twin (lapse on, G_GRAV=0 -> frozen well) */
+     weyl_init(D,D,D,31110);weyl_setmu(0.2);
+     weyl_lapse_on(1);weyl_desc_mobile(1,10);
+     seed_gauss(0,16,16,16,3.5,0,0);
+     weyl_setheat(16,16,16,2048);
+     for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+       weyl_alpha_set(x,y,z,(int)lrint(0.6*SWS));
+     weyl_desc_attach_s(0,0,16,16,16);
+     DCRec A2,B2;W10BN=0;w10_mint(&A2,&B2,31111);
+     uint8_t dA2[DC_BYTES];dc_pack(dA2,&A2);
+     dc_pack(weyl_desc_ptr(0),&B2);
+     for(int t=0;t<50;t++)weyl_tick();
+     {DCRec r1,r2;dc_unpack(weyl_desc_ptr(0),&r1);
+      dc_unpack(dA2,&r2);Swl=Suncond(&r2,&r1);}
+     /* boosted twin riding a kx=pi/8 packet through warm x-line */
+     weyl_init(D,D,D,31120);weyl_setmu(0.2);
+     weyl_desc_mobile(1,10);
+     seed_gauss(0,6,16,16,2.0,M_PI/8,0);
+     for(int x=0;x<D;x++)for(int dy=-3;dy<=3;dy++)
+       weyl_setheat(x,16+dy,16,1536);
+     weyl_desc_attach_s(0,0,6,16,16);
+     DCRec A3,B3;W10BN=0;w10_mint(&A3,&B3,31121);
+     uint8_t dA3[DC_BYTES];dc_pack(dA3,&A3);
+     dc_pack(weyl_desc_ptr(0),&B3);
+     for(int t=0;t<50;t++)weyl_tick();
+     {DCRec r1,r2;dc_unpack(weyl_desc_ptr(0),&r1);
+      dc_unpack(dA3,&r2);Sbs=Suncond(&r2,&r1);}
+     /* cold control: parked, heat=0 -> zero kicks ever */
+     weyl_init(D,D,D,31130);weyl_setmu(0.2);
+     weyl_desc_mobile(1,10);
+     seed_gauss(0,16,16,16,3.5,0,0);
+     weyl_desc_attach_s(0,0,16,16,16);
+     DCRec A4,B4;W10BN=0;w10_mint(&A4,&B4,31131);
+     uint8_t dA4[DC_BYTES];dc_pack(dA4,&A4);
+     dc_pack(weyl_desc_ptr(0),&B4);
+     for(int t=0;t<50;t++)weyl_tick();
+     {DCRec r1,r2;dc_unpack(weyl_desc_ptr(0),&r1);
+      dc_unpack(dA4,&r2);Scl=Suncond(&r2,&r1);}
+     evFc=(double)weyl_entropy_get(4);
+     printf("    W30b: flat=%.3f well=%.3f boost=%.3f cold=%.3f "
+       "evF_cold=%lld\n",Srf,Swl,Sbs,Scl,(long long)evFc);
+     chk(Srf<2.0,"W30b: flat twin crosses below S < 2.0 at 50t");
+     chk(Swl>2.0,"W30b: alpha=0.6 well twin stays above S > 2.0");
+     chk(Sbs>2.0&&Sbs>Srf,
+         "W30b: boosted twin ages at reduced 1/gamma proper rate");
+     chk(Scl>2.80&&evFc==0,
+         "W30b: cold control preserves S > 2.80, evF == 0");}
+
+    /* ---------- W30c: collision-gated Bell swap on movers ---------- */
+    weyl_init(D,D,D,31200);weyl_setmu(0.2);weyl_spec2(1);
+    weyl_setmu_s(1,0.2);weyl_desc_mobile(1,0);
+    {DCRec Ac,Bc,Cc,Dc;W10BN=0;
+     w10_mint(&Ac,&Bc,31201);w10_mint(&Cc,&Dc,31202);
+     seed_gauss(0,8,16,16,2.0,M_PI/8,0);
+     seed_gauss(1,24,16,16,2.0,-M_PI/8,0);
+     weyl_desc_attach_s(0,0,8,16,16);
+     weyl_desc_attach_s(1,1,24,16,16);
+     weyl_desc_attach_s(2,0,8,16,16);
+     weyl_desc_attach_s(3,1,24,16,16);
+     dc_pack(weyl_desc_ptr(0),&Bc);dc_pack(weyl_desc_ptr(1),&Cc);
+     dc_pack(weyl_desc_ptr(2),&Ac);dc_pack(weyl_desc_ptr(3),&Dc);
+     uint8_t sA[DC_BYTES],sD[DC_BYTES];
+     memcpy(sA,weyl_desc_ptr(2),DC_BYTES);
+     memcpy(sD,weyl_desc_ptr(3),DC_BYTES);
+     weyl_desc_arm(0,1);weyl_desc_arm(1,1);
+     for(int t=0;t<24;t++)weyl_tick();
+     int sw=(int)weyl_desc_swaps();
+     printf("    W30c: swaps=%d B=(%d,%d,%d) C=(%d,%d,%d)\n",sw,
+       weyl_desc_pos(0,0),weyl_desc_pos(0,1),weyl_desc_pos(0,2),
+       weyl_desc_pos(1,0),weyl_desc_pos(1,1),weyl_desc_pos(1,2));
+     chk(sw==1,"W30c: exactly one collision-gated local swap");
+     chk(memcmp(weyl_desc_ptr(2),sA,DC_BYTES)==0&&
+         memcmp(weyl_desc_ptr(3),sD,DC_BYTES)==0,
+         "W30c: wings A,D memcmp-untouched");
+     DCRec rA,rD,rB,rC;
+     dc_unpack(weyl_desc_ptr(2),&rA);dc_unpack(weyl_desc_ptr(3),&rD);
+     dc_unpack(weyl_desc_ptr(0),&rB);dc_unpack(weyl_desc_ptr(1),&rC);
+     WBC=&rB;WCC=&rC;
+     int nhi=0;
+     for(WM1=-1;WM1<=1;WM1+=2)for(WM2=-1;WM2<=1;WM2+=2){
+       double s=S4hor(&rA,&rD);
+       printf("    herald (m1=%+d,m2=%+d): S_cond=%.4f\n",WM1,WM2,s);
+       if(s>2.80)nhi++;}
+     chk(nhi==4,"W30c: all 4 herald sectors violate CHSH > 2.80");
+     double su=Suncond(&rA,&rD);
+     printf("    S_uncond=%.4f\n",su);
+     chk(su<0.05,"W30c: unconditional S < 0.05");}
+    /* offset-lane miss control */
+    weyl_init(D,D,D,31210);weyl_setmu(0.2);weyl_spec2(1);
+    weyl_setmu_s(1,0.2);weyl_desc_mobile(1,0);
+    seed_gauss(0,8,16,16,2.0,M_PI/8,0);
+    seed_gauss(1,24,22,16,2.0,-M_PI/8,0);
+    weyl_desc_attach_s(0,0,8,16,16);
+    weyl_desc_attach_s(1,1,24,22,16);
+    weyl_desc_arm(0,1);weyl_desc_arm(1,1);
+    for(int t=0;t<24;t++)weyl_tick();
+    chk(weyl_desc_swaps()==0,
+        "W30c: offset-lane control — swaps == 0 on miss");
+
+    /* ---------- W30d: moving carrier into funded WALL_DET ---------- */
+    /* slow packet (kx=pi/16) so the carrier rides the leading edge
+     * and lands on the wall while the wavefront still streams;
+     * q_res=4000 keeps per-click need low (sustained firing) with
+     * def large enough for a strong kick. */
+    double SdC;
+    weyl_init(D,D,D,31300);weyl_setmu(0.2);
+    weyl_strict_thermo(1);weyl_det_cfg(4000,1,1);
+    weyl_desc_mobile(1,0);
+    for(int x=14;x<=15;x++)
+      for(int y=14;y<=18;y++)for(int z=14;z<=18;z++)
+        weyl_setwall(x,y,z,0x01);
+    seed_gauss(0,8,16,16,2.0,M_PI/16,0);
+    DCRec A5,B5;W10BN=0;w10_mint(&A5,&B5,31301);
+    uint8_t dA5[DC_BYTES];dc_pack(dA5,&A5);
+    weyl_desc_attach_s(0,0,9,16,16);
+    dc_pack(weyl_desc_ptr(0),&B5);
+    for(int t=0;t<34;t++)weyl_tick();
+    {DCRec rB,rA;dc_unpack(weyl_desc_ptr(0),&rB);
+     dc_unpack(dA5,&rA);SdC=Suncond(&rA,&rB);
+     printf("    W30d cold: clicks=%d latched=%lld starved=%lld "
+       "S=%.3f\n",weyl_det_clicks(14,16,16),
+       (long long)weyl_det_latched(),
+       (long long)weyl_det_starved(),SdC);
+     chk(weyl_det_latched()==0&&weyl_det_starved()>0,
+         "W30d: cold WALL_DET plane starved — zero clicks");
+     chk(SdC>2.80,"W30d: cold arm keeps S > 2.80");}
+    weyl_init(D,D,D,31301);weyl_setmu(0.2);
+    weyl_strict_thermo(1);weyl_det_cfg(4000,1,1);
+    weyl_desc_mobile(1,0);
+    for(int x=14;x<=15;x++)
+      for(int y=14;y<=18;y++)for(int z=14;z<=18;z++){
+        weyl_setwall(x,y,z,0x01);weyl_setheat(x,y,z,2000000);}
+    seed_gauss(0,8,16,16,2.0,M_PI/16,0);
+    DCRec A6,B6;W10BN=0;w10_mint(&A6,&B6,31302);
+    uint8_t dA6[DC_BYTES];dc_pack(dA6,&A6);
+    weyl_desc_attach_s(0,0,9,16,16);
+    dc_pack(weyl_desc_ptr(0),&B6);
+    int64_t n20d=dc_norm2(weyl_desc_ptr(0));
+    int64_t rt0d=resid_total();
+    for(int t=0;t<34;t++)weyl_tick();
+    {DCRec rB,rA;dc_unpack(weyl_desc_ptr(0),&rB);
+     dc_unpack(dA6,&rA);double SdW=Suncond(&rA,&rB);
+     double evFd=(double)weyl_entropy_get(4)/(n20d?n20d:1);
+     printf("    W30d warm: clicks=%d pos=(%d,%d,%d) S=%.3f "
+       "evF=%.3f resid=%lld mints=%lld\n",
+       weyl_det_clicks(14,16,16),
+       weyl_desc_pos(0,0),weyl_desc_pos(0,1),weyl_desc_pos(0,2),
+       SdW,evFd,(long long)(resid_total()-rt0d),
+       (long long)weyl_wave_mints());
+     chk(weyl_det_latched()>0&&weyl_entropy_get(4)>0,
+         "W30d: warm plane funds clicks that kick the carrier");
+     chk(SdW<SdC,"W30d: warm click drops S below the cold arm");
+     chk(resid_total()-rt0d==0&&weyl_wave_mints()==0,
+         "W30d: resid_total == 0, wave_mints == 0");}
+  }
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}

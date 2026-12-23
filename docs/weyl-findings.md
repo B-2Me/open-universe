@@ -109,7 +109,8 @@ local integer arithmetic with **zero authored force laws**
 | W26 | Embedded bath-funded click detectors — operational Aharonov–Bohm | (M8) `DET_MASK` **deleted** — detectors see only local `\|ψ\|²`. The W3 two-source geometry recombines 12 ticks downstream into a genuine spatial fringe on the `z = 13` plane: an **XOR port pair** — `(9,6,13)` is `Φ = 0`-bright (`14112→7200→288` per flash) and `(1,6,13)` is `π`-bright (`288→7200→14112`), `π/4`/`3π/4` click exactly one port each, `π/2` both. **W26a** cold vacuum starves (`clicks = 0`, `det_starved > 0`); **W26b** the 5-flux sweep gives the textbook XOR table with `gauss_err == 0` site-by-site and `resid_total == 0` across the sweep |
 | W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** (M8) two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.622`, `rx/tx = 1.016`, `rx/ref = 0.633` over a `400t` window — the α-ratio measured entirely in-situ (the slower `α²` ramp transit lengthens the arrival transient; the CLK_EM receiver sits at `x = 24` past the settled front and the rx counter's jitter accrual carries a documented ±15% band); **W27b** (M7.1) two-plane `WALL_DET` directional fall — downhill `x = 12` vs uphill `x = 20` straddling the drop: flat control `30 / 30` exactly symmetric, ramp `45/8` and `27/11` decisively downhill, downhill click-clock `t₁₀ = 4` both masses (`η = 0`), cold baths `0` clicks |
 | W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair — (M8.1) `DET_KICK_ANG` **deleted**: the kick angle is `def·64/E_res`, the funded fraction mapped onto the monotone `[0,π/2]` leg (the M8 half-turn map was inverted: `ang = 128` is π where `sin = 0`, so full funding erased *nothing*). Four arms sweep the funding ratio on the same pulse train: cold `0` clicks `S = 2.828`; **self-funded** (`def = 0`, `ew ≥ E_res`) `39` clicks `evF = 0`, `S = 2.828` — a click the bath didn't pay for cannot touch the record; partial funding `evF = 0.103`, `S = 2.067`; bath-funded `evF → 1`, **`S ≈ 0 < 2`** — `S` monotone-decreasing and `evF` monotone-increasing in `def/E_res`, `resid == 0` all arms |
-| W29 | ±β_a gravitomagnetic frame dragging | **W29a** painted uniform `β_x = ±SWS/16` on a 32³ torus, `α = 1`: a static packet drifts sign-symmetric (`±2×10¹¹` ρ units vs control), `C(ψ)` twin identical, moving `kx = ±0.4` packets both share the β-sign drift (`±0.39` links at `t = 8`), and an `M = 2` EM eigenmode's phase advances `±βk·t` (measured `±0.048` at `t = 2` vs `βk·2 = 0.049`) — **v_drag ≈ β for both Maxwell and Dirac, both signs**. **W29b** self-sourced `m = ±1` vortex at `G_BETA = 4·G_GRAV = 12800` (the linearized-GR factor of 4, locked — not a dial): `β_t(r = 4) = +4392/−3492` sign-flips with winding, `m = 0` quenched (`−59`); EM beam lanes `±4` off-axis show coherent drag `DD = +0.87` links; `C(ψ)` twin probe tracks the same field (`dc = +0.195` retard under counter-flow); `wave_mints == 0`. **W29c** cold `strict_thermo` vortex: `GRAV_STARVED = 319,099` refused commits, `β_t` suppressed to ~2% of the funded arm (`216` vs `9673`), `remmin == 0` |
+| W29 | ±β_a gravitomagnetic frame dragging | **W29a** painted uniform `β_x = ±SWS/16` on a 32³ torus, `α = 1`: a static packet drifts sign-symmetric (`±2×10¹¹` ρ units vs control), `C(ψ)` twin identical, moving `kx = ±0.4` packets both share the β-sign drift (`±0.39` links at `t = 8`), and an `M = 2` EM eigenmode's phase advances `±βk·t` (measured `±0.048` at `t = 2` vs `βk·2 = 0.049`) — **v_drag ≈ β for both Maxwell and Dirac, both signs**. **W29b** self-sourced `m = ±1` vortex at `G_BETA = 4·G_GRAV = 12800` (the linearized-GR factor of 4, locked — not a dial): `β_t(r = 4) = +4392/−3492` sign-flips with winding, `m = 0` quenched (`−59`); EM beam lanes `±4` off-axis show coherent drag `DD = +0.87` links; `C(ψ)` twin probe tracks the same field (`dc = +0.195` retard under counter-flow); `wave_mints == 0`. **W29c** cold `strict_thermo` vortex: `GRAV_STARVED = 455,913` refused commits and the M10 zero-purse freeze holds `β_t == 0` literally (pre-guard the `>>10` dead-zone leaked `216` ≈ 2% of the funded `9673`), `remmin == 0` |
+| W30 | Flux-guided mobile `WDC` carriers — the static side-table retires | (M10) `DESC_MOBILE` rides the per-species `T_0a` rail: a Q1.20 sub-hop accumulator (`WDC_REM`) moves each carrier `L∞ ≤ 1` site/tick along its species' centered link flux, plus stored `β` when live; `T0A` is now `T0A[sp·NSITES+s][a]` and `beta_substep` sums both rails. **W30a** a minted pair's `B` wing rides a `kx = π/8` packet for 30 ticks — causal `L_inf ≤ 1` every tick, tracks the centroid within `2.5` sites, `S = 2.828` and `evF = 0` with zero external `weyl_desc_tick` calls; a frozen painted `β_x = ±SWS/16` rail drags the carrier differentially (`pos(+β) − pos(−β) ≥ 2`). **W30b** internal proper-time aging: parked carriers accrue the site's own `\|coh\|` (`×α>>20` under lapse) and fire `dc_kick_nbr` per `SWS` accrued — `heat = 2048`, `bath_sh = 10` gives flat-twin `S = 1.738 < 2.0` at `t = 50` while the `α = 0.60` well twin (`2.112`) and boosted riding twin (`> 2.0`) stay above; cold control `S > 2.80`, `evF = 0`. **W30c** two armed carriers on head-on movers (`B` on sp0 `+x`, `C` on sp1 `−x`) meet at `x = 16`: exactly `swaps = 1` local `dc_cnot + dc_hadamard`, wings `memcmp`-untouched, all 4 herald sectors at `S_cond = 2.8284`, `S_uncond = 0`; offset-lane miss control `swaps = 0`. **W30d** a riding carrier lands on a funded `WALL_DET` slab inside the same-tick `det_phase` kick loop: cold plane `0` clicks/`DET_STARVED > 0`/`S = 2.828`, warm plane funds clicks that kick the carrier — `S` drops below the cold arm, `resid_total == 0`, `wave_mints == 0` |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -204,7 +205,14 @@ the surviving wing pair.
 (`beta_couple` + authored `beta_set` swirl on the live
 accumulated state — `T_0a` accumulation, `beta_substep`, the
 ADM shift folds in `mx_substep` and `wave_advect_beta` all in
-the hash).
+the hash). A seventh leg adds **`hash7 =
+10298456935335219537`** sealing the M10
+surface (`desc_mobile(1,10)` — per-species `T0A` rails,
+`WDC_REM` sub-hop hops, armed collision swap and warm-bath
+aging counters + positions in the hash). The M10 zero-purse
+freeze in `beta_substep` legitimately shifts `hash6` to
+`16688747328155047155` (legs 1–5 unchanged — the guard only
+alters strict-thermo commits under the leg-5/6 state).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
@@ -643,3 +651,30 @@ the hash).
   before circular/unwrapped centroids + wrap-free windows proved
   the transport symmetric. W29a/b/c certified; parity leg 6
   (`hash6 = 6701173074272133140`) seals the sector.
+
+- **M10** — flux-guided `WDC` mobilization: the **5th and final
+  belief hack retires** — the 16-slot `desc_clean` side-table
+  is no longer pinned at fixed coordinates with an external
+  `weyl_desc_tick` orchestrator. `T0A` becomes per-species
+  (`T0A[sp·NSITES+s][a]`, summed inside `beta_substep`); the new
+  `desc_hop_phase` runs inside `weyl_tick` after the Dirac
+  shifts + `wave_advect_beta` and before `det_phase`, so a
+  carrier hopping onto a `WALL_DET` site is present for the
+  same-tick funded click. Each carrier rides its species'
+  centered link flux via a Q1.20 sub-hop accumulator
+  (`WDC_REM`, strictly `L∞ ≤ 1` site/tick, +`grid.beta` when
+  lapse+live), stalls in empty vacuum (`ρ = 0`), executes
+  collision-gated `dc_cnot`/`dc_hadamard` only on site
+  coincidence or head-on link exchange (armed, one-shot via
+  `WDC_SWAPPED`), and ages internally: `WDC_ACC` accrues the
+  site's own `|coh|` (`×α>>20` under lapse — internal `1/γ`
+  *and* gravitational proper-time slowing) firing
+  `dc_kick_nbr` per `SWS` at `ang = min(64, heat>>(bath_sh-1))`
+  — zero kicks in cold vacuum, `resid_total == 0` bit-exact.
+  The `>>10` sub-quantum dead-zone in `beta_substep` is closed
+  by a zero-purse freeze (`purse == 0 && changed → GRAV_STARVED`)
+  so cold vacuum holds literal `β == 0`. New API:
+  `weyl_desc_mobile`/`_attach_s`/`_arm`/`_pos`/`_swaps`/`_hops`,
+  `weyl_em_get(23)`; `WDC_SP`/`WDC_REM`/`WDC_SWAPPED`/`WDC_ARM`
+ /`WDC_PREV` side-table columns; NodeState frozen at 384 B.
+  W30a–d certified; parity leg 7 seals the surface.

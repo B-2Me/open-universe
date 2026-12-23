@@ -32,20 +32,11 @@ the shortcut — or the continuum intuition that authored it.
 | `int gmax` in the Gauss cert | weyl | the residual was `2⁴¹` — `mod 2³² = 0` wrapped it to exactly zero; the check was silently vacuous | `int64_t` accumulators everywhere the ledger can carry super-32-bit magnitudes (weyl M8) |
 | `j_couple` without `em_evolve` | weyl | the `jRem→J` quantization ran every tick and J was wiped with no consumer — running the coupler without Maxwell *destroyed* tracked charge | `j_couple = 0` in the quasi-static regime; `div⁻(jRem)` then tracks all moved charge and `gauss_err == 0` is a real certification (weyl M8 audit catch) |
 | "99% partial Gauss closure" | moore26/weyl M6 | a `>>20` typo in the `Q2.40 → Q1.20` conversion — the missing percent was an arithmetic seam, not missing physics | `rho2ew` `>>40`: coupled `D⁻·EW = ρ_H` closes to the literal O(1) truncation bound `12 < 64` (M6.2, W19b) |
+| Purely symmetric link cadence | weyl | `α_src·α_dst` handshakes cannot drag — no gravitomagnetism, contradicting LAGEOS/LARES | stored signed cadence bias `β_a` (ADM shift, Q1.20 per link) sourced charge-blind by `T_0a` link flux at `G_BETA = 4·G_GRAV` (the linearized-GR factor of 4), relaxed by a screened-Poisson solvency substep; donor-cell upwind advection drags EM and Dirac packets at `v_drag ≈ β`, both signs, matter and `C(ψ)` alike (weyl M9, W29a–c) |
+| The static `desc_clean` side-table + `weyl_desc_tick` driver | weyl | 16 slots pinned at fixed coordinates, an external driver orchestrating kicks and swaps — bookkeeping that rode nothing physical | `WDC` carriers mobilized on the per-species `T_0a` rail: a Q1.20 sub-hop accumulator (`L∞ ≤ 1` site/tick) rides the local link flux (`+β` when live), collision-gated `dc_cnot`/`dc_hadamard` fires only on site coincidence or head-on link exchange, warm-bath kicks accrue from the site's own `\|coh\|` (`×α` under lapse — internal 1/γ *and* gravitational aging), and `det_phase` catches a carrier that lands on a funded `WALL_DET` cell the same tick (weyl M10, W30a–d) |
 
 ## Still on the ledger — open redactions
 
-- **The static `desc_clean` side-table** (16 slots pinned at
-  fixed coordinates). Entanglement records do not yet *ride*
-  moving wavepacket flux and collide locally at detector sites —
-  an external `weyl_desc_tick` driver still orchestrates them.
-  Closing this is M9: the last place non-local bookkeeping hides.
-- **Purely symmetric link cadence.** `α_src·α_dst =
-  α_dst·α_src` cannot drag anything — a spinning lump cannot
-  twist a passing orbit, contradicting LAGEOS/LARES. Filling the
-  empty cell needs a signed cadence bias `±β` sourced by local
-  energy-momentum flux (the cadence-channel twin of the Peierls
-  phase; see the [Maxwell↔GEM mirror](/refs/maxwell-equations)).
 - **Decoherence coupling.** `weyl_decoh_clock` remains an
   authored dial — detector kicks now carry real thermodynamic
   funding (M8.1), but ambient vacuum fluctuation is still a knob,

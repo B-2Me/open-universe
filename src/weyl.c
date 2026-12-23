@@ -142,8 +142,10 @@ static int32_t *ALP0=NULL;              // per-substep alpha snapshot (grav)
 static int64_t *DH1=NULL;               // per-site causal lapse-energy charge (M8)
                                         // (lapse ledger only)
 static int32_t *H0=NULL;                // per-tick heat snapshot (M7 cond)
-static int32_t (*T0A)[3]=NULL;          /* M9 per-tick charge-blind
-                                         * link flux (Q1.20) —
+static int32_t (*T0A)[3]=NULL;          /* M9/M10 per-species
+                                         * charge-blind link flux
+                                         * [2*NSITES][3], indexed
+                                         * T0A[sp*NSITES+s][a];
                                          * accumulated inside
                                          * wave_shift_f/_su2 */
 static int32_t (*BETA0)[3]=NULL;        /* per-substep beta Jacobi
@@ -248,7 +250,15 @@ static int STRICT_THERMO=0,HEAT_COND=0,DET_ON=0,DET_DEAD=4,
 static uint8_t WDC[WDC_MAX][DC_BYTES];
 static int64_t WDC_ACC[WDC_MAX];
 static int     WDC_SITE[WDC_MAX];
+static int     WDC_SP[WDC_MAX];       /* flux rail: which species */
+static int64_t WDC_REM[WDC_MAX][3];   /* sub-hop accumulator Q1.20 */
+static uint8_t WDC_SWAPPED[WDC_MAX];  /* post-collision latch */
+static uint8_t WDC_ARM[WDC_MAX];      /* armed for local swap */
+static int     WDC_PREV[WDC_MAX];     /* pre-hop site (link X-ing) */
 static int     DECOH_CLOCK=0;
+static int     DESC_MOBILE=0,DESC_BATH_SH=0;
+static int64_t DESC_SWAPS=0,DESC_HOPS=0;
+static void desc_hop_phase(void);
 static int64_t DET_QRES=0,DET_QTRIG=0;   /* in W_QUANT units */
 static int64_t DET_LATCHED=0,DET_STARVED=0,REFUSED_J=0,
                GRAV_STARVED=0,WRMIN=0;
@@ -671,12 +681,12 @@ static void wave_shift_f(int a,int sp){
      * Q1.20 units as rho_e_site, so |T_0a| <= rho_E.  NO QSIGN:
      * antimatter momentum drags identically (gravitomagnetism is
      * C-even). */
-    if(G_BETA){
-      int64_t ta=(int64_t)T0A[mi][a]+sshift64(fp,21);
-      T0A[mi][a]=(int32_t)
+    if(G_BETA||DESC_MOBILE){
+      int64_t ta=(int64_t)T0A[sp*NSITES+mi][a]+sshift64(fp,21);
+      T0A[sp*NSITES+mi][a]=(int32_t)
         (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
-      ta=(int64_t)T0A[s][a]-sshift64(fq,21);
-      T0A[s][a]=(int32_t)
+      ta=(int64_t)T0A[sp*NSITES+s][a]-sshift64(fq,21);
+      T0A[sp*NSITES+s][a]=(int32_t)
         (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);}
     if(q){
       /* link flux J_raw(s->s+e_a) = 2F+(s) - 2F-(s+e_a):
@@ -907,7 +917,7 @@ static void wave_shift_su2(int a){
     grid[s].rhoDamp[0]+=fp_[0]+fp_[1]+fq_[0]+fq_[1]-2*stL;
     /* M9: charge-blind link flux (fp_+/fp_- summed over both
      * flavor species WITHOUT QSIGN — see wave_shift_f) */
-    if(G_BETA){
+    if(G_BETA||DESC_MOBILE){
       int64_t ta=(int64_t)T0A[mi][a]+sshift64(fp_[0]+fp_[1],21);
       T0A[mi][a]=(int32_t)
         (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
@@ -1846,7 +1856,8 @@ static void beta_substep(void){
     int64_t chg=0,ent=0;
     int64_t nbv[3],nvv[3];
     for(int a=0;a<3;a++){
-      int64_t beq=sshift64(G_BETA*T0A[s][a],20);
+      int64_t beq=sshift64(G_BETA
+          *(T0A[s][a]+T0A[NSITES+s][a]),20);
       if(beq>BETA_MAX)beq=BETA_MAX;
       if(beq<-BETA_MAX)beq=-BETA_MAX;
       int64_t b0=BETA0[s][a];
@@ -1887,7 +1898,12 @@ static void beta_substep(void){
     if(STRICT_THERMO){
       int64_t purse=(int64_t)grid[s].heat*W_QUANT
                     +(grid[s].waveRem>0?grid[s].waveRem:0);
-      if(chg>purse){GRAV_STARVED++;DH1[s]=0;continue;}}
+      int changed=0;
+      for(int a=0;a<3;a++)
+        if(nbv[a]!=BETA0[s][a]||nvv[a]!=grid[s].betaVel[a])
+          changed=1;
+      if((purse==0&&changed)||chg>purse)
+        {GRAV_STARVED++;DH1[s]=0;continue;}}
     DH1[s]=chg;
     ENT_GRAV+=ent;
     for(int a=0;a<3;a++){
@@ -2024,7 +2040,8 @@ void weyl_tick(void){
   if(YM_ON)memset(JW,0,(size_t)NSITES*9*sizeof(int32_t));
   /* M9: per-tick charge-blind link-flux scratch — refilled by the
    * shifts, consumed by beta_substep */
-  if(G_BETA)memset(T0A,0,(size_t)NSITES*3*sizeof(int32_t));
+  if(G_BETA||DESC_MOBILE)
+    memset(T0A,0,(size_t)2*NSITES*3*sizeof(int32_t));
   /* Dirac sector — measure E around the whole phase (all drops
    * book to WHEAT at once, the bravais3 convention) */
   int64_t Ea=wave_E_proc();
@@ -2097,6 +2114,11 @@ void weyl_tick(void){
   /* M7: bath-funded click detectors settle after the wave booking
    * so each click's absorbed energy is claimed by DET_LATCHED +
    * the rem/heat settlement, not by WHEAT. */
+  /* M10: flux-guided carriers hop after the Dirac shifts + beta
+   * advection filled T0A, and before det_phase so a carrier that
+   * lands on a WALL_DET site this tick is present when the click
+   * fires its funded bath kick. */
+  if(DESC_MOBILE)desc_hop_phase();
   if(DET_ON)det_phase();
   /* Maxwell sector */
   if(EM_EVOLVE){mx_substep(0);mx_substep(1);}
@@ -2147,10 +2169,105 @@ int64_t weyl_coh_site(int x,int y,int z){
   int64_t nq=ss64(n2,20);
   if(!nq)return 0;
   return (mag*(1<<20))/nq;}
+/* species-aware |coh| at a raw site index (same formula as
+ * weyl_coh_site, scaled by alpha>>20 at the caller under LAPSE_ON). */
+static int64_t coh_site_sp(int sp,int s){
+  const int32_t*p=PSIP(sp,s);
+  int64_t xr2=2*((int64_t)p[0]*p[4]+(int64_t)p[1]*p[5]
+                +(int64_t)p[2]*p[6]+(int64_t)p[3]*p[7]);
+  int64_t xi2=2*((int64_t)p[0]*p[5]-(int64_t)p[1]*p[4]
+                +(int64_t)p[2]*p[7]-(int64_t)p[3]*p[6]);
+  int64_t n2=0;for(int u=0;u<8;u++)n2+=(int64_t)p[u]*p[u];
+  if(!n2)return 0;
+  int64_t ar=ss64(xr2,20),ai=ss64(xi2,20);
+  int64_t mag=(int64_t)isqrt64((uint64_t)(ar*ar)+(uint64_t)(ai*ai));
+  int64_t nq=ss64(n2,20);
+  if(!nq)return 0;
+  return (mag*(1<<20))/nq;}
+
+/* M10: flux-guided carrier transport — carriers hop at most one
+ * site per tick along the local T_0a streamline of their species
+ * (plus stored beta when LAPSE_ON), collide locally for armed
+ * Bell swaps, and age from the warm sites they actually cross. */
+static void desc_hop_phase(void){
+  for(int i=0;i<WDC_MAX;i++)WDC_PREV[i]=WDC_SITE[i];
+  for(int i=0;i<WDC_MAX;i++){
+    int s=WDC_SITE[i];if(s<0)continue;
+    int sp=WDC_SP[i];
+    const int32_t*p=PSIP(sp,s);
+    int64_t n2=0;for(int u=0;u<8;u++)n2+=(int64_t)p[u]*p[u];
+    int64_t rho=ss64(n2,20);
+    if(!rho)continue;                 /* stalls in empty vacuum */
+    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+    int c3[3]={x,y,z};
+    for(int a=0;a<3;a++){
+      int sm=a==0?IDX((x+NX-1)&NXM,y,z)
+          :a==1?IDX(x,(y+NY-1)&NYM,z):IDX(x,y,(z+NZ-1)&NZM);
+      int64_t fa=((int64_t)T0A[sp*NSITES+s][a]
+                 +T0A[sp*NSITES+sm][a])/2;
+      int64_t va=(fa*(1<<20))/rho;
+      if(LAPSE_ON&&BETA_LIVE)va+=grid[s].beta[a];
+      if(va>(1<<20))va=1<<20;
+      if(va<-(1<<20))va=-(1<<20);
+      WDC_REM[i][a]+=va;
+      if(WDC_REM[i][a]>=(1<<20)){WDC_REM[i][a]-=1<<20;
+        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;}
+      else if(WDC_REM[i][a]<=-(1<<20)){WDC_REM[i][a]+=1<<20;
+        c3[a]=(c3[a]-1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;}}
+    WDC_SITE[i]=IDX(c3[0],c3[1],c3[2]);}
+  /* collision-gated local Bell swap: site coincidence OR head-on
+   * link exchange in the same tick (the -x and +x movers cross) */
+  for(int i=0;i<WDC_MAX;i++)for(int j=i+1;j<WDC_MAX;j++){
+    if(WDC_SITE[i]<0||WDC_SITE[j]<0)continue;
+    if(!WDC_ARM[i]||!WDC_ARM[j])continue;
+    if(WDC_SWAPPED[i]||WDC_SWAPPED[j])continue;
+    if(WDC_SITE[i]!=WDC_SITE[j]&&
+       !(WDC_PREV[i]==WDC_SITE[j]&&WDC_PREV[j]==WDC_SITE[i]))
+      continue;
+    DCRec rI,rJ;dc_unpack(WDC[i],&rI);dc_unpack(WDC[j],&rJ);
+    dc_cnot(&rI,&rJ);dc_hadamard(&rI);
+    dc_pack(WDC[i],&rI);dc_pack(WDC[j],&rJ);
+    WDC_SWAPPED[i]=WDC_SWAPPED[j]=1;DESC_SWAPS++;}
+  /* internal warm-bath proper-time aging: the carrier picks up
+   * kicks only from actual warm sites it sits on — no external
+   * weyl_desc_tick driver needed; cold vacuum fires zero kicks */
+  if(DESC_BATH_SH>0){
+    for(int i=0;i<WDC_MAX;i++){
+      int s=WDC_SITE[i];if(s<0)continue;
+      int h=grid[s].heat;if(!h)continue;
+      int64_t coh=coh_site_sp(WDC_SP[i],s);
+      if(LAPSE_ON)coh=ss64(coh*grid[s].alpha,20);
+      WDC_ACC[i]+=coh;
+      while(WDC_ACC[i]>=(1<<20)){
+        WDC_ACC[i]-=1<<20;
+        int ang=h>>(DESC_BATH_SH-1);if(ang>64)ang=64;
+        if(ang>0)
+          ENT_DESC+=(int64_t)dc_kick_nbr(WDC[i],
+            (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
+            2,ang,0,8);}}}}
+
 int weyl_desc_attach(int slot,int x,int y,int z){
   if(slot<0||slot>=WDC_MAX)return -1;
   WDC_SITE[slot]=IDX(x&NXM,y&NYM,z&NZM);WDC_ACC[slot]=0;
+  WDC_SP[slot]=0;WDC_SWAPPED[slot]=0;WDC_ARM[slot]=0;
+  WDC_REM[slot][0]=WDC_REM[slot][1]=WDC_REM[slot][2]=0;
   memset(WDC[slot],0,DC_BYTES);return 0;}
+int weyl_desc_attach_s(int slot,int sp,int x,int y,int z){
+  int r=weyl_desc_attach(slot,x,y,z);
+  if(r)return r;
+  WDC_SP[slot]=sp?1:0;return 0;}
+void weyl_desc_arm(int slot,int on){
+  if(slot<0||slot>=WDC_MAX)return;
+  WDC_ARM[slot]=on?1:0;}
+int weyl_desc_pos(int slot,int axis){
+  if(slot<0||slot>=WDC_MAX||WDC_SITE[slot]<0)return -1;
+  int s=WDC_SITE[slot];
+  return axis==0?s%NX:axis==1?(s/NX)%NY:s/(NX*NY);}
+void weyl_desc_mobile(int on,int bath_sh){
+  DESC_MOBILE=on?1:0;DESC_BATH_SH=bath_sh;
+  memset(WDC_REM,0,sizeof WDC_REM);}
+int64_t weyl_desc_swaps(void){return DESC_SWAPS;}
+int64_t weyl_desc_hops(void){return DESC_HOPS;}
 uint8_t *weyl_desc_ptr(int slot){
   return slot<0||slot>=WDC_MAX?NULL:WDC[slot];}
 int64_t weyl_desc_tick(int slot,uint32_t ni,int mode,int ang,
@@ -2197,7 +2314,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   ALP0=calloc((size_t)NSITES,sizeof(int32_t));
   DH1=calloc((size_t)NSITES,sizeof(int64_t));
   H0=calloc((size_t)NSITES,sizeof(int32_t));
-  T0A=calloc((size_t)NSITES*3,sizeof(int32_t));
+  T0A=calloc((size_t)2*NSITES*3,sizeof(int32_t));
   BETA0=calloc((size_t)NSITES*3,sizeof(int32_t));
   B0S=calloc((size_t)NSITES*3,sizeof(int64_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
@@ -2237,6 +2354,10 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
     grid[s].clkBeats=0;grid[s].clkPrev=0;grid[s].txPrev=0;}
   build_clut();
   memset(WDC,0,sizeof WDC);memset(WDC_ACC,0,sizeof WDC_ACC);
+  memset(WDC_SP,0,sizeof WDC_SP);memset(WDC_REM,0,sizeof WDC_REM);
+  memset(WDC_SWAPPED,0,sizeof WDC_SWAPPED);
+  memset(WDC_ARM,0,sizeof WDC_ARM);
+  DESC_MOBILE=0;DESC_BATH_SH=0;DESC_SWAPS=0;DESC_HOPS=0;
   for(int i=0;i<WDC_MAX;i++)WDC_SITE[i]=-1;
   weyl_setmu(0.3);weyl_setmu_s(1,0.3);}
 
@@ -2277,7 +2398,7 @@ int  weyl_em_get(int what){
          what==16?LAPSE_ON:
          what==18?STRICT_THERMO:what==19?HEAT_COND:
          what==20?DET_ON:what==21?TX_SHIFT:
-         what==22?(G_BETA!=0?1:0):-1;}
+         what==22?(G_BETA!=0?1:0):what==23?DESC_MOBILE:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;

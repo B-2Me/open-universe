@@ -255,8 +255,30 @@ for (let s = 0; s < D * D * D; s += 7) {
 const wasmLine6 = `hash6=${h6.toString()} heat6=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm6:  ${wasmLine6}`);
 
+// ---------- leg 7: M10 flux-guided carriers (hash7) ----------
+// Same sequence as parity.c leg 7 — desc_mobile rides the
+// per-species T0a rail, REM sub-hop accumulator, armed collision
+// swap, internal warm-bath aging; seals desc_hop_phase.
+W._weyl_desc_mobile(1, 10);
+W._weyl_desc_attach_s(0, 0, 8, 8, 8);
+W._weyl_desc_attach_s(1, 1, 16, 8, 8);
+W._weyl_desc_arm(0, 1); W._weyl_desc_arm(1, 1);
+for (let t = 0; t < 10; t++) W._weyl_tick();
+let h7 = 1469598103934665603n;
+for (let s = 0; s < D * D * D; s += 7) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let u = 0; u < 8; u++)
+    h7 = ((h7 ^ BigInt(W._weyl_psi_get(x, y, z, u) >>> 0)) * M) & MASK;
+}
+h7 = ((h7 ^ BigInt(W._weyl_desc_swaps())) * M) & MASK;
+h7 = ((h7 ^ BigInt(W._weyl_desc_hops())) * M) & MASK;
+for (let i = 0; i < 16; i++) for (let a = 0; a < 3; a++)
+  h7 = ((h7 ^ BigInt(W._weyl_desc_pos(i, a) >>> 0)) * M) & MASK;
+const wasmLine7 = `hash7=${h7.toString()} heat7=${W._weyl_wave_heat().toFixed(0)}`;
+console.log(`wasm7:  ${wasmLine7}`);
+
 // ---------- native leg ----------
-let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null, nativeLine5 = null, nativeLine6 = null;
+let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null, nativeLine5 = null, nativeLine6 = null, nativeLine7 = null;
 if (!NO_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c ../script/weyl/parity.c -o /tmp/parity -lm && /tmp/parity';
   let r;
@@ -274,26 +296,31 @@ if (!NO_NATIVE) {
   const m4 = out.match(/hash4=\d+ heat4=-?\d+/);
   const m5 = out.match(/hash5=\d+ heat5=-?\d+/);
   const m6 = out.match(/hash6=\d+ heat6=-?\d+/);
-  if (!m || !m2 || !m3 || !m4 || !m5 || !m6) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
+  const m7 = out.match(/hash7=\d+ heat7=-?\d+/);
+  if (!m || !m2 || !m3 || !m4 || !m5 || !m6 || !m7) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
   nativeLine = m[0];
   nativeLine2 = m2[0];
   nativeLine3 = m3[0];
   nativeLine4 = m4[0];
   nativeLine5 = m5[0];
   nativeLine6 = m6[0];
+  nativeLine7 = m7[0];
   console.log(`native: ${nativeLine}`);
   console.log(`native2: ${nativeLine2}`);
   console.log(`native3: ${nativeLine3}`);
   console.log(`native4: ${nativeLine4}`);
   console.log(`native5: ${nativeLine5}`);
   console.log(`native6: ${nativeLine6}`);
+  console.log(`native7: ${nativeLine7}`);
 }
 
 const ok = NO_NATIVE ? (wasmLine.startsWith('hash=') && wasmLine2.startsWith('hash2=')
                         && wasmLine3.startsWith('hash3=') && wasmLine4.startsWith('hash4=')
-                        && wasmLine5.startsWith('hash5=') && wasmLine6.startsWith('hash6='))
+                        && wasmLine5.startsWith('hash5=') && wasmLine6.startsWith('hash6=')
+                        && wasmLine7.startsWith('hash7='))
                      : (nativeLine === wasmLine && nativeLine2 === wasmLine2
                         && nativeLine3 === wasmLine3 && nativeLine4 === wasmLine4
-                        && nativeLine5 === wasmLine5 && nativeLine6 === wasmLine6);
+                        && nativeLine5 === wasmLine5 && nativeLine6 === wasmLine6
+                        && nativeLine7 === wasmLine7);
 console.log(`WEYL PARITY: ${ok ? 'PASS' : 'FAIL'}`);
 process.exit(ok ? 0 : 1);

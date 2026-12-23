@@ -182,7 +182,7 @@ it is the simplest thing on the lattice that could act like one.
 | kind | examples | status |
 |---|---|---|
 | **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging | **real results** |
-| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; `desc_clean` side-table; `weyl_decoh_clock` dial; `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
+| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; mobile `desc_clean` carriers; `weyl_decoh_clock` dial; `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
 | **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
 Two traps earned permanent residency in the ledger: a **fixed
@@ -308,10 +308,13 @@ demands that `weyl` has not yet built.
   real particle–antiparticle pair out of a strong field. Schwinger
   production still needs the nonlinear self-interaction channel —
   untackled through M6.
-- **Decoherence is a dial, not a bath.** `weyl_decoh_clock` is an
-  authored coupling to a `desc_clean` record — M7's `WALL_DET`
-  clicks now feed real `dc_kick_nbr` bath kicks (W28), but a true
-  vacuum of fluctuating neighbors is richer physics still ahead.
+- **The `desc_clean` carriers are now flux-guided (M10).** The
+  last static side-table retired: entanglement records ride their
+  species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
+  genuine site/link collisions, and age internally from the warm
+  sites they cross — `weyl_desc_tick` is no longer the clock.
+  `weyl_decoh_clock` remains an authored coupling dial, and a
+  true vacuum of fluctuating neighbors is still ahead.
 - **M4 landed.** Chiral `SU(2)_L` runs on the `(psi_L, psi1_L)`
   **flavor** doublet — flavor rotations commute bit-for-bit with the
   shift projectors (putting it on the spin `[L0,L1]` indices would
