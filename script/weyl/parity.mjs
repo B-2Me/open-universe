@@ -18,6 +18,8 @@
 //   hash3=6996295082516666452  heat3=-7298835
 //   hash4=15412955476320581074  heat4=-32988
 //   hash5=4735136661523872818  heat5=0
+//   hash6=16688747328155047155  heat6=0
+//   hash7=10298456935335219537  heat7=0
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
