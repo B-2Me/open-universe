@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.6.0` (main @ `9734a44`, M11 — Milestone 11 lands
+**Status: LIVE — `v4.6.0` (main @ `b3538be`, M11 — Milestone 11 lands
 branch-tagged spatial splitting of `WDC` carriers: sibling branches
 ride the sp0/sp1 `T_0a` rails on disjoint arms, accrue causal Peierls
 phases `Σ q·A` per hop, and recombine at first contact into the
