@@ -650,8 +650,11 @@ export async function initFluxSimulator(root, opts = {}) {
     zCenter: D3 >> 1, zThick: D3, ghostAlpha: 0.06, depthSlice: false,
     qmin: 24, size: 0.55, colorMode: 0, tps: 20, tickDebt: 0,
     turntable: !matchMedia('(prefers-reduced-motion: reduce)').matches,
-    scenario: qs.get('sc') || 'cyclotron', charge: 1, antimatter: false, bFlip: false,
-    gravMode: 'freefall', flux: 0, eraser: 'cold',
+    scenario: qs.get('sc') || 'cyclotron',
+    charge: qs.get('charge') != null ? +qs.get('charge') : 1, antimatter: false, bFlip: false,
+    gravMode: qs.get('grav') || 'freefall',
+    flux: qs.get('flux') != null ? +qs.get('flux') : 0,
+    eraser: qs.get('eraser') || 'cold',
     antennaOn: false, replay: true,
   };
   for (const [sel, max, val] of [['[data-zcenter]', D3 - 1, D3 >> 1], ['[data-zthick]', D3, D3]]) {
@@ -675,11 +678,29 @@ export async function initFluxSimulator(root, opts = {}) {
     em0 = G('H_em')() + G('rem_total')() + G('heat_total')() * WQ;
     iw0 = G('wave_E')() + G('wave_heat')();
   };
+  /* deep-link overrides (?layer= etc.) — applied after each reseed so
+   * an explicit param beats the scenario's VIEW_HINT default. */
+  const QSLAYER = (() => {
+    const l = qs.get('layer'); if (l == null) return null;
+    const named = { composite: 0, matter: 1, electric: 2, magnetic: 3,
+                    propertime: 4, 'proper-time': 4, 'proper time': 4 }[l];
+    if (named != null) return named;
+    const n = +l; return Number.isFinite(n) && n >= 0 && n <= 4 ? n : null;
+  })();
   const syncToolButtons = () => {
+    if (QSLAYER != null) ui.colorMode = QSLAYER;
     const sc = root.querySelector('[data-scenario]');
     if (sc) sc.value = ui.scenario;
     const q = root.querySelector('[data-charge]');
     if (q) q.value = String(ui.charge);
+    const vw = root.querySelector('[data-view]');
+    if (vw) vw.value = String(ui.colorMode);
+    const gm = root.querySelector('[data-gravmode]');
+    if (gm) gm.value = ui.gravMode;
+    const er = root.querySelector('[data-eraser]');
+    if (er) er.value = ui.eraser;
+    const fx = root.querySelector('[data-flux]');
+    if (fx) fx.value = String(ui.flux);
     const cb = root.querySelector('[data-antimatter]');
     if (cb) { cb.classList.toggle('on', ui.antimatter); cb.setAttribute('aria-pressed', String(ui.antimatter)); }
     const bb = root.querySelector('[data-bflip]');
@@ -722,7 +743,9 @@ export async function initFluxSimulator(root, opts = {}) {
      * the fringe needs the symmetric winded paths of the small torus
      * to recombine; on 32^3 they decohere. Reload at w=16. */
     if (e.target.value === 'abports' && W3 !== 16) {
-      location.search = '?w=16&sc=abports'; return;
+      const p = new URLSearchParams(location.search);
+      p.set('w', '16'); p.set('sc', 'abports');
+      location.search = p.toString(); return;
     }
     G('init')(W3, H3, D3, 42); ui.tick = 0;
     ui.scenario = e.target.value;

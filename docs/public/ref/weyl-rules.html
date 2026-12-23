@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<!--
+  weyl Engine: Register Map & Tick Execution Rules
+  Copyright (c) 2026 Nathan / btwo.me
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>weyl Engine: Register Map &amp; Tick Rules</title>
+<style>
+  :root {
+    --bg: #0b1120; --panel: #131c2e; --edge: #25355a;
+    --ink: #e8eefc; --dim: #8fa2c4; --acc: #5aa7ff;
+    --good: #3ddc97; --warn: #ffb454; --bad: #ff6b6b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--ink); line-height: 1.65;
+         font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+         padding: 2.5rem 1rem; }
+  .wrap { max-width: 880px; margin: 0 auto; }
+  header { border-bottom: 1px solid var(--edge); padding-bottom: 1.4rem; margin-bottom: 2rem; }
+  h1 { font-size: 1.9rem; letter-spacing: -.02em; }
+  .sub { color: var(--acc); margin-top: .3rem; font-size: 1.05rem; }
+  .badges { margin-top: .8rem; display: flex; gap: .5rem; flex-wrap: wrap; }
+  .badge { font-family: var(--mono); font-size: .8rem; padding: .2rem .7rem;
+           border: 1px solid var(--acc); border-radius: 999px; color: var(--acc); }
+  .badge.g { border-color: var(--good); color: var(--good); }
+  h2 { font-size: 1.35rem; margin: 2.4rem 0 .9rem; padding-left: .7rem;
+       border-left: 4px solid var(--acc); }
+  h3 { font-size: 1.05rem; margin: 1.4rem 0 .5rem; color: var(--ink); }
+  h4 { font-size: .9rem; margin: 1.1rem 0 .4rem; color: var(--dim);
+       font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; }
+  p, li { color: var(--ink); }
+  p { margin-bottom: .9rem; }
+  ul { margin: 0 0 1.1rem 1.4rem; }
+  li { margin-bottom: .4rem; }
+  code { font-family: var(--mono); font-size: .88em; background: #0a0f1c;
+         border: 1px solid var(--edge); border-radius: 4px;
+         padding: .12rem .4rem; color: var(--acc); }
+  pre { font-family: var(--mono); font-size: .85rem; background: #0a0f1c;
+        border: 1px solid var(--edge); border-radius: 8px;
+        padding: 1.1rem 1.3rem; overflow-x: auto; margin-bottom: 1.4rem; color: #dbe6fa; }
+  table { width: 100%; border-collapse: collapse; margin: 1.1rem 0 1.5rem; font-size: .92rem; }
+  th { text-align: left; font-family: var(--mono); font-size: .8rem; color: var(--dim);
+       text-transform: uppercase; letter-spacing: .05em;
+       padding: .5rem .7rem; border-bottom: 2px solid var(--edge); }
+  td { padding: .55rem .7rem; border-bottom: 1px solid var(--edge); vertical-align: top; }
+  tr:nth-child(even) td { background: rgba(255,255,255,.02); }
+  .panel { background: var(--panel); border: 1px solid var(--edge);
+           border-radius: 10px; padding: 1.2rem 1.4rem; margin-bottom: 1.4rem; }
+  .phase { display: flex; gap: 1rem; margin-bottom: 1rem; }
+  .phase .num { flex: 0 0 2.2rem; height: 2.2rem; border-radius: 8px;
+                background: var(--edge); color: var(--acc); font-family: var(--mono);
+                font-weight: 700; display: flex; align-items: center; justify-content: center; }
+  .phase .body h3 { margin-top: 0; }
+  .tag { font-family: var(--mono); font-size: .72rem; padding: .1rem .45rem;
+         border-radius: 4px; margin-left: .4rem; vertical-align: middle; }
+  .tag.g { background: rgba(61,220,151,.12); color: var(--good); border: 1px solid var(--good); }
+  .tag.w { background: rgba(255,180,84,.12); color: var(--warn); border: 1px solid var(--warn); }
+  .dim { color: var(--dim); }
+  footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 1px solid var(--edge);
+           color: var(--dim); font-size: .85rem; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>weyl Engine</h1>
+  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v4.6.0)</div>
+  <div class="badges">
+    <span class="badge">6-link simple-cubic stencil</span>
+    <span class="badge">2 × 8-component chiral bispinors</span>
+    <span class="badge">8-phase tick</span>
+    <span class="badge">384 B/site</span>
+    <span class="badge g">resid_total == 0, bit-for-bit · gitrev b3538be</span>
+  </div>
+</header>
+
+<h2>1. Lattice &amp; Canonical Stagger</h2>
+<p>The grid is a simple-cubic lattice on the 6-neighbor face-hop stencil — power-of-2
+dimensions (<code>8..256</code> per axis) with wrap masks <code>NXM/NYM/NZM</code>, so
+coordinates are a periodic torus; an optional <code>openbox</code> sponge shell absorbs
+outgoing radiation at the rim instead. Sites live on the vertices; every interaction
+channel lives on the <strong>outbound +x/+y/+z links</strong> of each site — one canonical
+store per undirected link, so the two endpoints can never disagree:</p>
+<ul>
+  <li><code>A[3]</code> (i64) — U(1) link phases in <code>PHASE_P = 2<sup>16</sup></code>
+      angle units (<code>ANGRAD = 10430</code> per radian)</li>
+  <li><code>E[3]</code> (i32) — conjugate electric field on the same edges;
+      <code>J[3]</code> (i32) — link current accumulator (external drive + Dirac backreaction)</li>
+  <li><code>W[3][4]</code> (i32) — SU(2)<sub>L</sub> link quaternions, Q1.20 unit-norm</li>
+  <li><code>EW[3][3]</code> (i32) — su(2) chromoelectric field, adjoint at the source site</li>
+  <li><code>beta[3]</code> (i32) — Q1.20 gravitomagnetic link cadence bias (ADM shift)</li>
+</ul>
+<p><strong><code>B = curlA</code> is derived, never stored</strong> — the backward-curl
+stencil telescopes, so <code>divB == 0</code> holds identically (no monopole cleaning
+anywhere). An <code>8³</code>-chunk vacuum-skip (<code>CHUNK = 8</code>) with a 1-chunk
+halo and a phantom-resurrection seal (a chunk holding <em>any</em> live register —
+psi, links, instruments, lapse, beta, charge residue — can never be erased) keeps the
+384 B AoS fast; <code>CHUNK_ON = 0</code> is the A/B parity arm.</p>
+
+<h2>2. Node Registers — 384 B/site (static-asserted)</h2>
+<div class="panel">
+<h4>Wave sector</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>psi[8]</code></td><td>i32</td><td>species-0 chiral bispinor <code>[L0r,L0i,L1r,L1i, R0r,R0i,R1r,R1i]</code> — two massless L/R halves trading handedness at rate <code>μ</code> (mass = handshake frequency)</td></tr>
+  <tr><td><code>psi1[8]</code></td><td>i32</td><td>species-1 bispinor (<code>spec2_on</code>; inert at 0) — independent <code>qsign</code>, so +q/−q matter vs antimatter arms coexist</td></tr>
+  <tr><td><code>localTime</code></td><td>u64</td><td>proper-time density accumulator — banks <code>|⟨τ_x⟩+i⟨τ_y⟩|</code>, the coherent zig-zag overlap = exact discrete <code>1/γ</code></td></tr>
+  <tr><td><code>mass</code></td><td>i32</td><td>parked rest mass (M2 reserve)</td></tr>
+  <tr><td><code>heat</code></td><td>i32</td><td>local heat sink — the ledger's fuel register; <code>waveRem</code> settles whole <code>W_QUANT</code> units here</td></tr>
+</table>
+
+<h4>U(1) gauge + solvency banks</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>A[3]</code>, <code>E[3]</code>, <code>J[3]</code></td><td>i64/i32</td><td>canonical link triple (above) — Peierls phase, conjugate field, current</td></tr>
+  <tr><td><code>waveRem</code></td><td>i64</td><td>sub-quantum EM remainder bank — every dropped bit is booked, floor is exactly 0</td></tr>
+  <tr><td><code>rhoDamp[2]</code></td><td>i64</td><td>per-species doubled-norm loss ledger — <code>Σ rhoDamp == 2·WHEAT</code> identity</td></tr>
+  <tr><td><code>jRem[3]</code></td><td>i64</td><td>per-link sub-quantum current bank — quantizes into integer <code>J</code> under <code>j_couple</code></td></tr>
+  <tr><td><code>rhoRem0</code>, <code>rhoExt</code></td><td>i64/i32</td><td>t=0 sub-quantum charge remainder; rim-image / external static charge (Gauss dressing)</td></tr>
+</table>
+
+<h4>SU(2)<sub>L</sub> Yang–Mills + Higgs</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>W[3][4]</code></td><td>i32</td><td>link quaternions (Q1.20, deflate-guarded; vacuum = identity <code>{S,0,0,0}</code>)</td></tr>
+  <tr><td><code>EW[3][3]</code></td><td>i32</td><td>chromoelectric field, pure-imaginary Lie components in PHASE_P units</td></tr>
+  <tr><td><code>H[4]</code>, <code>PiH[4]</code></td><td>i32</td><td>site Higgs quaternion + conjugate momentum</td></tr>
+</table>
+
+<h4>Clock/lapse + ADM shift</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>alpha</code></td><td>i32</td><td>local lapse, Q1.20 (<code>SWS</code> = flat space; 0 = horizon freeze)</td></tr>
+  <tr><td><code>alphaC</code>, <code>alphaS</code></td><td>i32</td><td>deflate-guarded shift-sandwich pair, <code>alphaC² + alphaS² ≤ SWS²</code></td></tr>
+  <tr><td><code>phiVel</code></td><td>i32</td><td>conjugate velocity of <code>phi = SWS − alpha</code> (W23 self-sourced relaxation)</td></tr>
+  <tr><td><code>beta[3]</code>, <code>betaVel[3]</code></td><td>i32</td><td>Q1.20 link drag velocity + conjugate velocity, clamped <code>|beta| ≤ SWS/8</code></td></tr>
+</table>
+
+<h4>Embedded instruments</h4>
+<table>
+  <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
+  <tr><td><code>wall</code></td><td>u8</td><td>instrument role bitmask (table below)</td></tr>
+  <tr><td><code>detClicks</code></td><td>u32</td><td>irreversible click count at this site</td></tr>
+  <tr><td><code>detFirstTick</code></td><td>u32</td><td><code>TICK+1</code> of first click (0 = never)</td></tr>
+  <tr><td><code>detDead</code></td><td>u16</td><td>refractory dead-time countdown</td></tr>
+  <tr><td><code>clkBeats</code></td><td>u16</td><td>embedded upward zero-cross count</td></tr>
+  <tr><td><code>clkPrev</code>, <code>txPrev</code></td><td>i32</td><td>previous signal sample (beat detector) / last <code>xi2</code> (TX FIR state)</td></tr>
+</table>
+<p class="dim"><code>NodeState</code> is exactly 384 B (<code>_Static_assert</code>-guarded —
+380 B declared + 4 B alignment tail), plus <code>wall</code>/<code>pad[7]</code>/<code>pad2</code>/<code>pad3</code>
+alignment fields. Non-NodeState scratch planes: <code>PSI2</code>/<code>PSI2B</code> (per-species
+shift scratch), <code>E0</code>/<code>EW0</code>/<code>PH0</code>/<code>HY0</code>/<code>HEM0</code>
+(per-substep Jacobi snapshots), <code>ALP0</code>/<code>BETA0</code>/<code>B0S</code>,
+<code>DH1</code> (causal lapse charge), <code>H0</code> (conduction snapshot),
+<code>JW</code> (weak link current, 9/site), <code>T0A</code> (per-species link energy-momentum
+flux, 2×3/site), <code>WDC[16]</code> (sparse mobile/branched desc carrier table), and the
+<code>chunkLive</code>/<code>chunkProc</code>/<code>procList</code> vacuum-skip ledgers.</p>
+</div>
+
+<h4><code>wall</code> bitmask — instrument roles</h4>
+<table>
+  <tr><th>Bit</th><th>Name</th><th>Role</th></tr>
+  <tr><td><code>0x01</code></td><td><code>WALL_DET</code></td><td>bath-funded resonant click detector (absorbing; refractory dead time)</td></tr>
+  <tr><td><code>0x02</code></td><td><code>WALL_CLK_DIRAC</code></td><td>beat counter on local <code>xi2 = Im(2 L†R)</code> — the clock's own zitter</td></tr>
+  <tr><td><code>0x04</code></td><td><code>WALL_CLK_EM</code></td><td>beat counter on local <code>E_z</code> — receives transmitted carriers</td></tr>
+  <tr><td><code>0x08</code></td><td><code>WALL_TX_DIRAC</code></td><td>clock transmitter: <code>J_z += xi2 >> TX_SHIFT</code>, pays radiated quanta from <code>heat</code></td></tr>
+  <tr><td><code>0x10</code></td><td><code>WALL_WP</code></td><td>funded non-absorbing which-path sensor — kicks <code>WDC_PATH</code> records, leaves <code>ψ</code> intact</td></tr>
+</table>
+
+<h2>3. Tick Pipeline</h2>
+<p><code>weyl_tick()</code> runs eight phases, in order (every gated phase is inert when
+its dial is off — that is what keeps parity legs 1–8 bit-identical):</p>
+
+<div class="phase"><div class="num">0</div><div class="body">
+  <h3>Build process list &amp; zero scratch</h3>
+  <p><code>build_proc()</code> expands live chunks + 1-chunk halo into
+  <code>procList</code>; <code>JW</code> and <code>T0A</code> per-tick scratch are
+  zeroed so this tick's weak-current and link-flux residue stays probed.</p>
+</div></div>
+
+<div class="phase"><div class="num">1</div><div class="body">
+  <h3>Strang-split Dirac <span class="tag g">c = 1, contractive</span></h3>
+  <p><code>Ea = wave_E_proc()</code> opens the wave-energy window. Per species:
+  <code>wave_coin_f</code> (mass coin <code>(cf,sf)</code>, <code>cf²+sf² ≤ SWS²</code>,
+  lapse-bent via <code>MCF/MSF</code> LUTs) → <code>shift_dispatch ×3</code>
+  (Peierls-phase face hops with the <code>alphaC/alphaS</code> lapse sandwich; axis
+  order reversed on odd ticks by <code>TICKPAR</code>) → <code>wave_coin_f</code>
+  again. Then <code>wave_advect_beta</code> (real link-upwind ADM drag),
+  <code>lt_accum()</code> (proper-time banking), and the <code>jRem → J</code>
+  quantum-ization under <code>j_couple</code>. The window closes with
+  <code>WHEAT += Ea − wave_E_proc()</code> — <code>dE &lt; 0</code> counts a mint event
+  (<code>wave_mints</code> stays 0 always).</p>
+</div></div>
+
+<div class="phase"><div class="num">2</div><div class="body">
+  <h3>Carrier transport <span class="tag w">DESC_MOBILE</span></h3>
+  <p><code>desc_hop_phase()</code> — entanglement records ride the species link flux
+  <code>T_0a + beta</code> causally (<code>L∞ ≤ 1</code>/tick), accruing Peierls phase
+  into <code>WDC_PHASE</code>, running collision-gated Bell swaps (the W10/W30 heralds),
+  and first-contact branch merges (W31); warm-bath records age.</p>
+</div></div>
+
+<div class="phase"><div class="num">3</div><div class="body">
+  <h3>Funded detectors <span class="tag w">DET_ON</span></h3>
+  <p><code>det_phase()</code> — <code>WALL_DET</code> absorbing clicks and
+  <code>WALL_WP</code> non-absorbing which-path sensing settle under
+  <code>strict_thermo</code>: the site's own <code>heat</code> pays the latch
+  (<code>E_res</code> quantum), a passing wave may self-fund the difference
+  (<code>def = 0</code>), and unpaid sensing starves (<code>DET_STARVED++</code>).
+  Kicks land on the <code>WDC</code> record as <code>WDC_KICK += ev + ang</code> —
+  collapse tracks the funded fraction, never an authored angle.</p>
+</div></div>
+
+<div class="phase"><div class="num">4</div><div class="body">
+  <h3>Maxwell <span class="tag g">Yee, c = 1</span></h3>
+  <p><code>mx_substep(0)</code> + <code>mx_substep(1)</code> (<code>EM_EVOLVE</code>) —
+  temporal-gauge leapfrog at <code>c = 1/2</code> per substep: Faraday
+  <code>A₁ = A₀ − E₀/2</code>, then Ampère–Maxwell
+  <code>E₁ = E₀ + curlB(B₁/2) − J + sponge</code>. Under <code>lapse_on</code> the
+  link cost is the <strong>bilateral handshake <code>ae = α_s·α_d/SWS</code></strong>
+  (<code>c_EM(x) = α(x)²</code> — forces <code>γ_PPN = 1</code>, no dial exists);
+  <code>beta</code> folds <code>β×B₀</code> Faraday + <code>β×E₀</code> upwind Ampère
+  kicks off Jacobi snapshots. <code>strict_thermo</code> gates <code>J</code>-writes
+  (<code>REFUSED_J</code>) and a per-site analytic <code>dH</code> (E² + plaquette
+  <code>Hmag</code>/<code>B·curlE</code> terms) books through
+  <code>book_wave_dh</code> — <code>resid_EM == 0</code> bit-exact.</p>
+</div></div>
+
+<div class="phase"><div class="num">5</div><div class="body">
+  <h3>Yang–Mills + Higgs <span class="tag w">YM_ON</span></h3>
+  <p><code>ym_substep(0)</code> + <code>ym_substep(1)</code> — 2-substep
+  Kogut–Susskind SU(2)<sub>L</sub>: <code>EW</code> advances <code>W</code> links,
+  staples advance <code>EW</code> (self-interacting — the non-Abelian self-charge of
+  W16), radial Higgs <code>H/PiH</code> evolves with <code>κ</code> coupling and
+  <code>λ(|H|²−v²)²</code> potential, and the fermion weak current
+  <code>j_W</code> backreacts (W24).</p>
+</div></div>
+
+<div class="phase"><div class="num">6</div><div class="body">
+  <h3>Gravity relaxers <span class="tag w">LAPSE_ON</span></h3>
+  <p><code>grav_substep()</code> (<code>G_GRAV</code>) — matter density relaxes
+  <code>phi = SWS − alpha</code> via a damped screened-Poisson Jacobi pass
+  (<code>ell² = GRAV_LAP2 = 25</code>), with <strong>ordering-causal solvency</strong>:
+  a site that cannot pay the update's energy freezes it whole (bank floor = 0,
+  <code>GRAV_STARVED</code>), and the causal lapse-energy charge <code>DH1</code>
+  keeps <code>H_grav</code> exact. <code>beta_substep()</code> (<code>G_BETA</code>)
+  is the mirror relaxer for the ADM shift, sourced by the charge-blind link flux
+  <code>T_0a</code> — zero-purse freeze, same ledger discipline.</p>
+</div></div>
+
+<div class="phase"><div class="num">7</div><div class="body">
+  <h3>Conduction, instruments &amp; housekeeping</h3>
+  <p><code>heat_cond_phase()</code> (<code>HEAT_COND</code>) — antisymmetric exact
+  conduction on canonical links (<code>Σ heat</code> conserved bit-exact, entropy
+  <code>ENT_COND</code> accrues monotonically). <code>clk_phase()</code>
+  (<code>INST_N</code>) — <code>WALL_CLK_*</code> beat counters and the 2-tap FIR
+  <code>WALL_TX_DIRAC</code> broadcast (<code>J_z</code> lands next tick). Then
+  <code>J</code> clears (TX sites hold their persistent drive), <code>rescan_live()</code>,
+  <code>TICK++</code>, <code>TICKPAR ^= 1</code>.</p>
+</div></div>
+
+<h2>4. Core Handshakes &amp; Algebraic Seals</h2>
+<div class="panel">
+  <p><strong>Bilateral link consent:</strong> every link transfer — EM plaquette hop
+  or wave shift — pays <code>α_s·α_d/SWS</code> (<code>plaq_hs</code>): the sender
+  throttles, the receiver accepts. At uniform lapse this is <code>α²</code>, so light
+  slows twice as much as a resting clock (<code>α</code>) — the mechanism that makes
+  <code>γ_PPN = 1</code> <em>forced by locality</em>, not a fit.</p>
+  <p><strong>Charge conjugation:</strong> <code>ψ^c = [R1r,−R1i,−R0r,R0i, −L1r,L1i,L0r,−L0i]</code>
+  — a zero-multiply involution (iσ_y is real). <code>C·M·C⁻¹ = M</code> and
+  <code>C·S_a(A)·C⁻¹ = S_a(−A)</code> hold bit-exact through trunc-to-0: antimatter is
+  the same wave reading every link phase backwards.</p>
+  <p><strong>Detector settlement identity:</strong> a <code>WALL_DET</code> latch books
+  <code>ew + need·W_QUANT == rem_credit + E_res</code> in int64 — the wave's absorbed
+  energy plus drawn heat exactly covers the latched quantum; the remainder credit is
+  never negative. <code>WALL_WP</code> runs the same funding algebra but leaves
+  <code>ψ</code> intact and kicks <code>WDC_PATH</code> instead.</p>
+  <p><strong>Collapse as paid record:</strong> <code>WDC_KICK += ev + ang</code> where
+  <code>ang = def·64/E_res</code> — the record's rotation is the <em>deficit fraction</em>
+  the bath covered, so <code>def = 0</code> (self-funded) rotates nothing and
+  <code>S = 2√2</code> survives; <code>dc_overlap_cond</code> sorts the post-merge
+  fringes for the delayed-choice eraser.</p>
+  <p><strong>Gauss ledger:</strong> <code>weyl_gauss_err = J_QUANT·(div⁻E − rhoExt)
+  − Σ_sp qsign·(2|ψ_sp|² + rhoDamp_sp) − div⁻jRem + rhoRem0 == 0</code> site-by-site —
+  the doubled-norm convention makes every trunc-to-0 land in <code>rhoDamp</code>
+  instead of leaking charge.</p>
+</div>
+
+<h2>5. Runtime Knobs &amp; Retired Belief Hacks</h2>
+<p>All knobs are <code>weyl_*</code> exports. Apparatus pokes (<code>ae_set</code>,
+<code>j_add</code>, <code>psi_set[_s]</code>, <code>setheat</code>, <code>setmass</code>,
+<code>setwall</code>, <code>dress_gauss</code>, <code>gauge_cob</code>) are fixtures,
+not laws.</p>
+<table>
+  <tr><th>Knob</th><th>Default</th><th>Role</th></tr>
+  <tr><td><code>setmu(μ)</code> / <code>setmu_s(sp,μ)</code></td><td>0.3</td><td>mass-coin angle (radians) → guarded <code>(cf,sf)</code> + 1025-entry lapse LUTs — the Dirac mass dial</td></tr>
+  <tr><td><code>em_evolve(v)</code>, <code>em_coil(v)</code>, <code>openbox(v)</code></td><td>0</td><td>Maxwell substeps, coil drive, sponge shell</td></tr>
+  <tr><td><code>emcs(v)</code></td><td>0</td><td>Peierls index shift <code>EMCS</code> — link-phase quantum = <code>2π/(PHASE_P≪EMCS)</code></td></tr>
+  <tr><td><code>compact_u1(on)</code></td><td>0</td><td>Wilson compact U(1): <code>B_sin</code> plaquettes replace linear Maxwell</td></tr>
+  <tr><td><code>dirac_evolve(v)</code>, <code>spec2(on)</code>, <code>qsign(sp,±1)</code></td><td>1/0/+1</td><td>Dirac transport, second species, per-species charge sign</td></tr>
+  <tr><td><code>qshift(sh)</code>, <code>j_couple(v)</code></td><td>27/0</td><td>Gauss quantum <code>J_QUANT = 2^QSHIFT</code> (clamped 20..36); current backreaction</td></tr>
+  <tr><td><code>su2_on</code>, <code>higgs_on</code>, <code>ym_on</code>, <code>ym_couple(κ,λ,v)</code></td><td>0</td><td>weak-doublet transport, site Higgs coin, dynamical YM sector + couplings</td></tr>
+  <tr><td><code>lapse_on</code>, <code>grav_couple(G,damp)</code>, <code>beta_couple(G,damp)</code></td><td>0</td><td>clock/lapse gravity + screened relaxers (certs run <code>G_β = 4·G_GRAV</code>, the linearized-GR factor)</td></tr>
+  <tr><td><code>strict_thermo(on)</code>, <code>heat_cond(sh)</code></td><td>0</td><td>strict local funding (cold vacuum refuses) + Jacobi conduction shift</td></tr>
+  <tr><td><code>det_cfg(qres,qtrig,dead)</code>, <code>tx_shift(sh)</code></td><td>— /27</td><td>detector resonance+trigger (<code>W_QUANT</code> units) + refractory; TX FIR shift</td></tr>
+  <tr><td><code>desc_attach[_s]</code>, <code>desc_mobile(on,bath)</code>, <code>desc_split</code>, <code>decoh_clock(on)</code></td><td>0</td><td>carrier records: binding, flux-guided transport, sibling-path split, <code>|coh|</code>-gated decoherence</td></tr>
+  <tr><td><code>chunk(v)</code>, <code>wave_axis(a)</code></td><td>1/−1</td><td>vacuum-skip A/B arm; forced shift axis for certs</td></tr>
+  <tr><td><code>seal_reset()</code></td><td>—</td><td>zero the seal telemetry (<code>WHEAT</code>/<code>MINTS</code>/<code>MINDE</code>/ENT_*) for a fresh audit window</td></tr>
+</table>
+<div class="panel">
+  <p><strong>Retired belief hacks — deleted, not defaulted:</strong> the PPN fork
+  <code>weyl_lapse_ppn</code> (γ dial), the authored collapse angle
+  <code>det_kick_ang</code>, negative <code>waveRem</code> credit, the detector fringe
+  mask <code>DET_MASK</code>, and the pinned static <code>WDC</code> record table are
+  all <em>absent from the binary</em> — each was replaced by a measured mechanism
+  (Paper V §1). Searching <code>src/weyl.c</code> for them returns nothing.</p>
+</div>
+
+<h2>6. Locked Constants &amp; Parity Seals</h2>
+<table>
+  <tr><th>Constant</th><th>Value</th><th>Status</th></tr>
+  <tr><td>NodeState</td><td>384 B/site</td><td>_Static_assert-locked</td></tr>
+  <tr><td>fixed-point norm</td><td>SWS = 2²⁰ (Q1.20)</td><td>coin, lapse, beta, W/H, desc amplitudes</td></tr>
+  <tr><td>U(1) turn quantum</td><td>PHASE_P = 2¹⁶; ANGRAD = 10430/rad</td><td>link-phase &amp; trig-LUT modulus</td></tr>
+  <tr><td>ledger quantum</td><td>W_QUANT = 2²⁰</td><td>waveRem ↔ heat settlement unit</td></tr>
+  <tr><td>Gauss quantum</td><td>J_QUANT = 2^QSHIFT, QSHIFT ∈ 20..36 (default 27)</td><td>charge <code>2|ψ|²</code> unit</td></tr>
+  <tr><td>speed ceiling</td><td>c = 1 link/tick (½ per Yee substep)</td><td>EM + Dirac causal limit</td></tr>
+  <tr><td>vacuum chunk</td><td>CHUNK = 8 (8³ sites)</td><td>+1-chunk halo, phantom-resurrection seal</td></tr>
+  <tr><td>grav screening</td><td>GRAV_LAP2 = 25 (ℓ = 5 links)</td><td>screened-Poisson relaxer — honest LAGEOS limit</td></tr>
+  <tr><td>beta clamp</td><td>|beta| ≤ SWS/8</td><td>unconditional 3D CFL margin on upwind weights</td></tr>
+  <tr><td>charge conjugation</td><td>ψ^c involution, zero multiplies</td><td>bit-exact through trunc-to-0 (W4c)</td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W31 certs, all native + WASM</td></tr>
+  <tr><td>bit-parity</td><td>hash1–hash8 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>b3538be</code>, tag <code>v4.6.0</code></td></tr>
+</table>
+
+<footer>
+  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v4.6.0 @ b3538be). See also
+  <a href="/weyl-findings" style="color:var(--acc)">weyl Findings</a>,
+  <a href="/weyl-tour" style="color:var(--acc)">weyl Tour</a>,
+  <a href="/flux-demo" style="color:var(--acc)">Wilson's Flux · Engine v4</a>,
+  <a href="/preprints/paper5-weyl.pdf" style="color:var(--acc)">Paper V (PDF)</a>,
+  <a href="./bravais3-rules.html" style="color:var(--acc)">bravais3-rules.html</a>,
+  <a href="./moore26-rules.html" style="color:var(--acc)">moore26-rules.html</a> and
+  <a href="./meso3-rules.html" style="color:var(--acc)">meso3-rules.html</a> (archived).</p>
+</footer>
+
+</div>
+</body>
+</html>

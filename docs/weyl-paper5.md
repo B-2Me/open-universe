@@ -9,7 +9,9 @@ Measurement on a Float-Free Integer Lattice — One Bilateral Link
 Handshake Forces γ_PPN = 1, and Collapse Is a Purchase Settled in
 Local Heat*
 
-**[Download PDF](/preprints/paper5-weyl.pdf)**
+**[Download PDF](/preprints/paper5-weyl.pdf)** ·
+**New here?** [The Field Guide](/field-guide) teaches the models
+first — plain English, live demos, jargon last.
 
 **Status: published preprint** — `v4.6.0` (`b3538be`), three
 measured figures (`script/figs/paper5.py`), consistent with the
