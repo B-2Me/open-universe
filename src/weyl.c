@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-8): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-10): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -43,7 +43,7 @@
 //   No authored EM force laws: no q(E + v x B) pushes anywhere.
 //   Chunked vacuum-skip (8x8x8 macro-chunks + 1-chunk halo +
 //   phantom-resurrection seal, ported from moore26) keeps the
-//   360 B/site AoS fast on 32^3..128^3.  localTime accumulates the
+//   384 B/site AoS fast on 32^3..128^3.  localTime accumulates the
 //   |<t>| proper-time density in uint64_t (1/gamma, exact discrete).
 //
 //   Compiled: gcc -O2 weyl.c test_weyl.c -lm
@@ -914,15 +914,18 @@ static void wave_shift_su2(int a){
         o[2]=p2(n1r);o[3]=p2(n1i);}
       for(int u=0;u<4;u++){int64_t v=o[u];stL+=v*v;}}
     grid[s].rhoDamp[0]+=fp_[0]+fp_[1]+fq_[0]+fq_[1]-2*stL;
-    /* M9: charge-blind link flux (fp_+/fp_- summed over both
-     * flavor species WITHOUT QSIGN — see wave_shift_f) */
+    /* M9: charge-blind link flux, per flavor species (NO QSIGN —
+     * see wave_shift_f); fp_[f] rides the T0A[f*NSITES+s] rail so
+     * each doublet component sources beta and carries carriers on
+     * its own species channel. */
     if(G_BETA||DESC_MOBILE){
-      int64_t ta=(int64_t)T0A[mi][a]+sshift64(fp_[0]+fp_[1],21);
-      T0A[mi][a]=(int32_t)
-        (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
-      ta=(int64_t)T0A[s][a]-sshift64(fq_[0]+fq_[1],21);
-      T0A[s][a]=(int32_t)
-        (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);}
+      for(int f=0;f<2;f++){
+        int64_t ta=(int64_t)T0A[f*NSITES+mi][a]+sshift64(fp_[f],21);
+        T0A[f*NSITES+mi][a]=(int32_t)
+          (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
+        ta=(int64_t)T0A[f*NSITES+s][a]-sshift64(fq_[f],21);
+        T0A[f*NSITES+s][a]=(int32_t)
+          (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);}}
     grid[mi].jRem[a]+=QSIGN[0]*fp_[0]+QSIGN[1]*fp_[1];
     grid[s ].jRem[a]-=QSIGN[0]*fq_[0]+QSIGN[1]*fq_[1];
     /* ---- M6: link-resident weak isospin current j_W ----
@@ -1016,6 +1019,16 @@ static void wave_shift_su2(int a){
         o[6]=p2(n1r);o[7]=p2(n1i);}
       int64_t st=0;for(int u=4;u<8;u++){int64_t v=o[u];st+=v*v;}
       grid[s].rhoDamp[f]+=fp+fq-2*st;
+      /* M9/M10: R-singlet link flux deposits into the same
+       * per-species T0A rail the L doublet uses — an R packet
+       * sources beta and rides carriers identically. */
+      if(G_BETA||DESC_MOBILE){
+        int64_t ta=(int64_t)T0A[f*NSITES+mi][a]+sshift64(fp,21);
+        T0A[f*NSITES+mi][a]=(int32_t)
+          (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
+        ta=(int64_t)T0A[f*NSITES+s][a]-sshift64(fq,21);
+        T0A[f*NSITES+s][a]=(int32_t)
+          (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);}
       if(q){grid[mi].jRem[a]+=q*fp;grid[s].jRem[a]-=q*fq;}}
   PROC_END
   PROC_SITES

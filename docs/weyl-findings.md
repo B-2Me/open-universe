@@ -4,11 +4,14 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.4.1` (main @ `4b6079f`, Milestones 5.1–8.1 — the dial-deletion
-campaign: every remaining per-phenomenon belief hack removed, all
-certs re-derived from local mechanics; M8.1 fixed the inverted
-kick angle and the flat-boundary handshake the audit caught).** The
-measured record of `src/weyl.c`: a float-free `360 B` `NodeState`
+**Status: LIVE — `v4.5.0` (M10.1 — Milestones 9–10 landed the 2×2
+link-handshake mirror (α cadence + β transverse bias, both sectors on
+the same stored fields) and flux-guided mobile `WDC` carriers riding
+the per-species `T_0a` rail; M10.1 fixed the `wave_shift_su2`
+per-species `T0A` split, the wasm32 `lrint`→`llrint` int64 overflow
+that negated sourced β in the browser, and re-measured the
+experimental bounds on clean torus eigenmodes).** The
+measured record of `src/weyl.c`: a float-free `384 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
 U(1) link holonomy with conjugate `int32` electric field and current,
 a chiral `SU(2)_L` quaternion-link sector `W[3][4]` (Q1.20) acting on
@@ -29,7 +32,7 @@ decoherence clock, and a **measurement sector**: site-local click
 detectors, beat counters and a Dirac clock transmitter on the
 `wall` bitmask, every recorded bit paid for in local `heat` under
 `strict_thermo`. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W29 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W30 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
 ## What fits in 384 bytes
@@ -75,7 +78,7 @@ two-body attraction, secular clock drift) — runs inside strictly
 local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 29 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 31 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -641,8 +644,9 @@ high-G regime past the `2^31/SWS` `lrint` range — shifting
   `rhoDamp`/`jRem` bit-exact closure) ride the *same* stored
   field — `v_drag ≈ β` for both sectors, both signs, both packet
   directions, matter and `C(ψ)` alike. `β` is sourced
-  charge-blind by `T_0a` accumulated per tick at `mx_substep`
-  (`T0A` zeroed at tick top, summed over the E/A kicks), relaxed
+  charge-blind by `T_0a` accumulated per tick inside
+  `wave_shift_f`/`wave_shift_su2` (`T0A` zeroed at tick top, the
+  Dirac shift depositing each hop's signed link flux), relaxed
   by a screened-Poisson substep that mirrors `grav_substep`'s
   ordering-causal solvency (purse-frozen commits count
   `GRAV_STARVED`, never overdraw). `G_BETA = 4·G_GRAV = 12800` is

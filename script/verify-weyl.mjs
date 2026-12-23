@@ -320,7 +320,7 @@ if (!SKIP_NATIVE) {
     const w29l = out.match(/W29b lanes:.*DD=([+-]?[\d.]+)/);
     if (!w29l || !(+w29l[1] > 0.12)) return `W29b lane drag gone: ${w29l ? w29l[1] : 'missing'}`;
     const w29c = out.match(/W29c cold arm: GRAV_STARVED=(\d+) beta_t=([+-]?\d+)/);
-    if (!w29c || !(+w29c[1] > 0 && Math.abs(+w29c[2]) < 500))
+    if (!w29c || !(+w29c[1] > 0 && +w29c[2] === 0))
       return `W29c starve gone: ${w29c ? w29c.slice(1).join('/') : 'missing'}`;
     // W30 (M10): flux-guided carriers — causal L_inf <= 1 flight
     // tracking a packet centroid, painted-beta differential drag,

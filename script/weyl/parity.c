@@ -59,6 +59,10 @@ int  weyl_det_clicks(int,int,int);
 int  weyl_clk_beats(int,int,int);
 long long weyl_det_latched(void);
 long long weyl_entropy_get(int);
+/* M9 */
+void weyl_beta_couple(double,double);
+void weyl_beta_set(int,int,int,int,int);
+int  weyl_beta_get(int,int,int,int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
