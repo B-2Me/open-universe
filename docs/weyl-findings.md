@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.5.0` (M10.1 — Milestones 9–10 landed the 2×2
+**Status: LIVE — `v4.5.0` (main @ `7ccd1d9`, M10.1 — Milestones 9–10 landed the 2×2
 link-handshake mirror (α cadence + β transverse bias, both sectors on
 the same stored fields) and flux-guided mobile `WDC` carriers riding
 the per-species `T_0a` rail; M10.1 fixed the `wave_shift_su2`
