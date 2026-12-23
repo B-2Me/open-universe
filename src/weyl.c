@@ -100,6 +100,16 @@ typedef struct {
                         //       (alphaC^2 + alphaS^2 <= SWS^2)
   int32_t  phiVel;      //  4 B: conjugate velocity of phi = SWS-alpha
                         //       (W23 self-sourced relaxation)
+  /* M9 gravitomagnetic sector (W29): signed link cadence bias
+   * sourced by the charge-blind link energy-momentum flux T_0a.
+   * beta[a] lives on the site's outbound +a edge (same stagger as
+   * A[a]/E[a]): positive drags light AND matter in the +a
+   * direction, negative in -a (c_+ = alpha^2 + |beta|).  Clamped
+   * |beta[a]| <= SWS/8 for unconditional 3D CFL margin on the
+   * real upwind advection weights. */
+  int32_t  beta[3];     // 12 B: Q1.20 link drag velocity +x,+y,+z
+  int32_t  betaVel[3];  // 12 B: conjugate velocity (damped screened-
+                        //       Poisson relaxation, beta_substep)
   /* M7 embedded-instrument sector (W25-W28): site-local registers
    * an internal observer can actually read — clicks, beats, latch
    * records.  wall bitmask selects the instrument role:
@@ -114,7 +124,7 @@ typedef struct {
   int32_t  clkPrev;     //  4 B: previous tick's local signal sample
   int32_t  txPrev;      //  4 B: last tick's xi2 (TX antenna FIR state)
 } NodeState;
-_Static_assert(sizeof(NodeState) == 360, "NodeState must stay 360 bytes");
+_Static_assert(sizeof(NodeState) == 384, "NodeState must stay 384 bytes");
 static NodeState*grid=NULL;
 static uint8_t *RG=NULL;             /* RGBA8 volume pack (rg_refresh) */
 static int32_t*PSI2=NULL;               // shift scratch sp-0 (8/site)
@@ -132,6 +142,15 @@ static int32_t *ALP0=NULL;              // per-substep alpha snapshot (grav)
 static int64_t *DH1=NULL;               // per-site causal lapse-energy charge (M8)
                                         // (lapse ledger only)
 static int32_t *H0=NULL;                // per-tick heat snapshot (M7 cond)
+static int32_t (*T0A)[3]=NULL;          /* M9 per-tick charge-blind
+                                         * link flux (Q1.20) —
+                                         * accumulated inside
+                                         * wave_shift_f/_su2 */
+static int32_t (*BETA0)[3]=NULL;        /* per-substep beta Jacobi
+                                         * snapshot */
+static int64_t (*B0S)[3]=NULL;          /* M9 per-substep plaquette
+                                         * B snapshot for the
+                                         * beta x B0 Faraday kick */
 
 static void die(const char*m){fprintf(stderr,"weyl init assert: %s\n",m);abort();}
 
@@ -193,6 +212,18 @@ static int LAPSE_ON=0;
  * edge/plaquette factors all see the bilateral product, so the
  * light-bending factor of 2 is FORCED, not dialed. */
 static int64_t G_GRAV=0,DAMP_G=0;
+/* M9 dials: gravitomagnetic frame dragging.  G_BETA (Q1.20) couples
+ * the charge-blind link flux T_0a to the stored cadence-bias field
+ * beta[3] via the same screened-Poisson relaxer as phi; DAMP_B is
+ * its velocity bleed.  BETA_LIVE is the nonzero-field flag that
+ * keeps beta == 0 evolutions (and the whole M9 surface when
+ * G_BETA == 0 and no weyl_beta_set touched a site) bit-identical
+ * to the M8 kernel — zero overhead, zero seal drift. */
+static int64_t G_BETA=0,DAMP_B=0;
+static int BETA_LIVE=0;
+#define BETA_MAX (SWS/8)   /* unconditional CFL margin on the real
+                            * upwind advection weights (3D worst
+                            * case: stay >= SWS - 3*2*BETA_MAX > 0) */
 /* ---------- M7 measurement-engine dials & ledgers --------------
  * STRICT_THERMO: refuse local work that the site's heat+waveRem
  * cannot fund (no negative vacuum credit — the moore26 rule that
@@ -353,6 +384,24 @@ void weyl_grav_couple(double G_grav,double damp){
 void weyl_phivel_set(int x,int y,int z,int v){
   int X=x&NXM,Y=y&NYM,Z=z&NZM;
   grid[IDX(X,Y,Z)].phiVel=v;mark_chunk(X,Y,Z);}
+/* M9 API: gravitomagnetic link bias (Q1.20, |b| <= SWS/8).
+ * weyl_beta_set is RAW like weyl_ae_set — certs take the invariant
+ * baseline post-seed.  Writing any nonzero beta raises BETA_LIVE
+ * so the EM/Dirac drag passes engage; a zero write stays silent. */
+void weyl_beta_couple(double G_beta,double damp_b){
+  G_BETA=(int64_t)lrint(G_beta*SWS);
+  DAMP_B=(int64_t)lrint(damp_b*SWS);}
+void weyl_beta_set(int x,int y,int z,int a,int b_q20){
+  if(a<0||a>2)return;
+  if(b_q20>BETA_MAX)b_q20=BETA_MAX;
+  if(b_q20<-BETA_MAX)b_q20=-BETA_MAX;
+  int X=x&NXM,Y=y&NYM,Z=z&NZM;
+  grid[IDX(X,Y,Z)].beta[a]=b_q20;
+  if(b_q20)BETA_LIVE=1;
+  mark_chunk(X,Y,Z);}
+int weyl_beta_get(int x,int y,int z,int a){
+  if(a<0||a>2)return 0;
+  return grid[IDX(x&NXM,y&NYM,z&NZM)].beta[a];}
 
 /* ---------- M7 dials & instrument readouts ------------------- */
 void weyl_strict_thermo(int on){STRICT_THERMO=on?1:0;}
@@ -441,6 +490,7 @@ static int node_live(const NodeState*n){
   if(n->alpha!=SWS||n->alphaS||n->phiVel)
     return 1;   /* M6/M8.1: non-flat lapse (or a flat site whose
      * coin was bent by a neighboring well — alphaS marks it) */
+  for(int a=0;a<3;a++)if(n->beta[a]||n->betaVel[a])return 1; /* M9 */
   /* M7: recorded measurements + live clock transmitters are never
    * phantom-erased (detClicks/detDead/clkBeats are latched data) */
   if(n->detClicks||n->detDead||n->clkBeats)return 1;
@@ -490,6 +540,8 @@ static void rescan_live(void){
       n->H[0]=SWS;n->H[1]=n->H[2]=n->H[3]=0;
       memset(n->EW,0,sizeof n->EW);memset(n->PiH,0,sizeof n->PiH);
       n->alpha=SWS;n->alphaC=SWS;n->alphaS=0;n->phiVel=0;
+      memset(n->beta,0,sizeof n->beta);
+      memset(n->betaVel,0,sizeof n->betaVel);
       n->detClicks=0;n->detFirstTick=0;n->detDead=0;
       n->clkBeats=0;n->clkPrev=0;n->txPrev=0;
       n->waveRem=0;n->mass=0;n->heat=0;n->localTime=0;}}}
@@ -611,6 +663,21 @@ static void wave_shift_f(int a,int sp){
      * arrivals = |p|^2+|q|^2 (undamped, doubled-psi^2 units) */
     int64_t st=0;for(int u=0;u<8;u++){int64_t v=o[u];st+=v*v;}
     grid[s].rhoDamp[sp]+=fp+fq-2*st;
+    /* M9: charge-blind energy-momentum flux for beta's source.
+     * fp is the doubled-norm flux that crossed link (mi,s) in the
+     * +a direction, fq the flux crossing (s,ni) in -a — deposit
+     * on the OUTBOUND +a link of each site (beta's residence).
+     * sshift64(f,21) puts doubled-norm 2|psi|^2 into the same
+     * Q1.20 units as rho_e_site, so |T_0a| <= rho_E.  NO QSIGN:
+     * antimatter momentum drags identically (gravitomagnetism is
+     * C-even). */
+    if(G_BETA){
+      int64_t ta=(int64_t)T0A[mi][a]+sshift64(fp,21);
+      T0A[mi][a]=(int32_t)
+        (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
+      ta=(int64_t)T0A[s][a]-sshift64(fq,21);
+      T0A[s][a]=(int32_t)
+        (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);}
     if(q){
       /* link flux J_raw(s->s+e_a) = 2F+(s) - 2F-(s+e_a):
        * the -2F-(s+e_a) half is |q|^2 measured here at s (built
@@ -838,6 +905,15 @@ static void wave_shift_su2(int a){
         o[2]=p2(n1r);o[3]=p2(n1i);}
       for(int u=0;u<4;u++){int64_t v=o[u];stL+=v*v;}}
     grid[s].rhoDamp[0]+=fp_[0]+fp_[1]+fq_[0]+fq_[1]-2*stL;
+    /* M9: charge-blind link flux (fp_+/fp_- summed over both
+     * flavor species WITHOUT QSIGN — see wave_shift_f) */
+    if(G_BETA){
+      int64_t ta=(int64_t)T0A[mi][a]+sshift64(fp_[0]+fp_[1],21);
+      T0A[mi][a]=(int32_t)
+        (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);
+      ta=(int64_t)T0A[s][a]-sshift64(fq_[0]+fq_[1],21);
+      T0A[s][a]=(int32_t)
+        (ta>INT32_MAX?INT32_MAX:ta<INT32_MIN?INT32_MIN:ta);}
     grid[mi].jRem[a]+=QSIGN[0]*fp_[0]+QSIGN[1]*fp_[1];
     grid[s ].jRem[a]-=QSIGN[0]*fq_[0]+QSIGN[1]*fq_[1];
     /* ---- M6: link-resident weak isospin current j_W ----
@@ -985,6 +1061,72 @@ static void cperp_site2(int a,int sgn_,int s){
                     +cperp_blk(a,cc,ss,grid[s].psi1)
                     +cperp_blk(a,cc,ss,grid[s].psi+4);
   grid[s].rhoDamp[1]+=cperp_blk(a,cc,ss,grid[s].psi1+4);}
+/* M9: gravitomagnetic matter drag — REAL (no factor of i)
+ * link-upwind advection driven by beta[a] on each link.  The link
+ * register lives at the minus endpoint of each directed link: link
+ * (s-e_a, s) carries grid[s-e_a].beta[a] == bm, link (s, s+e_a)
+ * carries bs.  Material moves +a across a link when its beta > 0,
+ * -a when < 0 — donor-cell (first-order upwind) so the transfer
+ * weights are the beta magnitudes themselves:
+ *   s loses  w_out_p = max(bs,0)  forward  (beta on own link > 0)
+ *   s loses  w_out_m = max(-bm,0) backward (beta on link mi < 0)
+ *   s gains  w_in_p  = max(bm,0)  from mi, w_in_m = max(-bs,0)
+ *   from ni.
+ * Because the weights are REAL and identical across all 8 spinor
+ * components, matter, C(psi) antimatter, neutrals and massless
+ * waves all drag in the SAME direction — the exact C-even
+ * signature separating gravitomagnetism from a U(1) Peierls
+ * phase (C-odd) or a mass coin (mass-blind only via this path).
+ * Solenoidal beta (div = 0) makes S_in == SWS: doubly stochastic,
+ * exactly norm-preserving up to trunc-to-0.  Non-solenoidal
+ * transients get the 1/sqrt(S_in) Jacobi-deflate:
+ *   inv_s = SWS^2 / isqrt(S_in*SWS)  =>  inv_s^2 * S_in <= SWS^3
+ * so by Cauchy-Schwarz 2|o|^2 <= arrivals unconditionally —
+ * wave_mints == 0 ALWAYS (the trunc-to-0 in p1 only shrinks).
+ * Bit-exact Gauss closure mirrors wave_shift_f: the doubled-norm
+ * arrivals fstay_s + fp_mi + fm_ni book arr - 2|o|^2 into
+ * rhoDamp[sp], and the charge rides the same links:
+ * jRem[mi][a] += q*fp_mi, jRem[s][a] -= q*fm_ni — fstay + fp + fm
+ * == 2|psi|^2 exactly per source, so gauss_err == 0. */
+static void wave_advect_beta(int a,int sp){
+  int32_t*scratch=sp?PSI2B:PSI2;
+  const int64_t q=QSIGN[sp];
+  const int8_t*e=EDGES6[2*a];
+  PROC_SITES
+    int mx=(x-e[0]+NX)&NXM,my=(y-e[1]+NY)&NYM,mz=(z-e[2]+NZ)&NZM;
+    int px=(x+e[0]+NX)&NXM,py=(y+e[1]+NY)&NYM,pz=(z+e[2]+NZ)&NZM;
+    int mi=IDX(mx,my,mz),ni=IDX(px,py,pz);
+    int64_t bm=grid[mi].beta[a],bs=grid[s].beta[a];
+    int64_t w_out_p=bs>0?bs:0,w_out_m=bm<0?-bm:0;
+    int64_t w_stay=SWS-w_out_p-w_out_m;
+    int64_t w_in_p=bm>0?bm:0,w_in_m=bs<0?-bs:0;
+    int64_t S_in=w_stay+w_in_p+w_in_m;   /* == SWS-(bs-bm) */
+    int64_t inv_s=SWS;
+    if(S_in>SWS)
+      inv_s=(int64_t)SWS*SWS/isqrt64((uint64_t)S_in*SWS);
+    const int32_t*um=PSIP(sp,mi),*us=PSIP(sp,s),*wp=PSIP(sp,ni);
+    int32_t*o=scratch+8*s;
+    for(int u=0;u<8;u++)
+      o[u]=p1(((int64_t)w_stay*us[u]+w_in_p*um[u]
+              +w_in_m*wp[u])*inv_s/SWS);
+    /* doubled-norm arrivals per source (weights x 2|psi|^2 /SWS,
+     * stay = exact complement so fstay+fp+fm == 2|psi|^2) */
+    int64_t n2s=0,n2m=0,n2n=0;
+    for(int u=0;u<8;u++){int64_t v=us[u];n2s+=v*v;
+      v=um[u];n2m+=v*v;v=wp[u];n2n+=v*v;}
+    int64_t fp_s=(w_out_p*2*n2s)/SWS,fm_s=(w_out_m*2*n2s)/SWS;
+    int64_t fstay=2*n2s-fp_s-fm_s;
+    int64_t fp_mi=(w_in_p*2*n2m)/SWS,fm_ni=(w_in_m*2*n2n)/SWS;
+    int64_t arr=fstay+fp_mi+fm_ni;
+    int64_t st=0;for(int u=0;u<8;u++){int64_t v=o[u];st+=v*v;}
+    grid[s].rhoDamp[sp]+=arr-2*st;
+    if(q){
+      grid[mi].jRem[a]+=q*fp_mi;
+      grid[s ].jRem[a]-=q*fm_ni;}
+  PROC_END
+  PROC_SITES memcpy(PSIP(sp,s),scratch+8*s,32); PROC_END
+}
+
 static void shift_dispatch(int a,int sp){
   if(!LAPSE_ON){wave_shift_f(a,sp);return;}
   int sgn=TICKPAR?1:-1;
@@ -1144,8 +1286,36 @@ static inline int64_t plaq_hs(int x,int y,int z,int a){
 static inline int64_t Bt(int x,int y,int z,int a){
   int64_t b=curlA(x&NXM,y&NYM,z&NZM,a);
   if(COMPACT_U1)b=Bsin(b);
-  if(LAPSE_ON)
-    return sshift64(b*plaq_hs(x,y,z,a),21);
+  if(LAPSE_ON){
+    int64_t t=b*plaq_hs(x,y,z,a);
+    /* M9 ADM shift: fold (beta x E0)_a into the PRE-SHIFTED
+     * plaquette field so Ampere advances
+     *   d_t E = curl(alpha^2 B + beta x E) - J
+     * — a pure backward-curl contribution, so divE = rho is
+     * untouched bit-exact.  At plaquette center (x,y,z,a) normal
+     * a with cyclic tangents b,c: each field is the centered
+     * average of the two links/edges bounding the plaquette. */
+    if(BETA_LIVE){
+      int bb=(a+1)%3,cc=(a+2)%3;
+      int xb=x,yb=y,zb=z,xc=x,yc=y,zc=z;
+      if(bb==0)xb=(xb+1)&NXM;else if(bb==1)yb=(yb+1)&NYM;
+      else zb=(zb+1)&NZM;
+      if(cc==0)xc=(xc+1)&NXM;else if(cc==1)yc=(yc+1)&NYM;
+      else zc=(zc+1)&NZM;
+      int si=IDX(x,y,z),sb=IDX(xb,yb,zb),sc=IDX(xc,yc,zc);
+      int64_t pb=((int64_t)grid[si].beta[bb]+grid[sc].beta[bb])/2;
+      int64_t pc=((int64_t)grid[si].beta[cc]+grid[sb].beta[cc])/2;
+      /* UPWIND donor edges: each beta_d * E_f fold enters E_f's
+       * update through a fixed BACKWARD curl difference along d.
+       * Backward difference is upwind for beta_d > 0 (donor at s)
+       * but downwind-anti-dissipative for beta_d < 0 — that side
+       * needs the forward edge E_f(s+e_d) so the same stencil
+       * yields the forward difference (probe_beta: centered reads
+       * pump H_em exponentially; beta sign flips pick the arm). */
+      int64_t eb=E0[pc>0?si:sc][bb];
+      int64_t ec=E0[pb>0?si:sb][cc];
+      t+=pb*ec-pc*eb;}
+    return sshift64(t,21);}
   return sshift64(b,1);}
 static inline int64_t curlBt(int x,int y,int z,int a){
   if(a==0)return Bt(x,y,z,2)-Bt(x,(y-1)&NYM,z,2)
@@ -1225,6 +1395,14 @@ static void mx_substep(int sub){
   for(int s=0;s<NSITES;s++){E0[s][0]=grid[s].E[0];
     E0[s][1]=grid[s].E[1];E0[s][2]=grid[s].E[2];
     if(LAPSE_ON)HEM0[s]=h_em_site(s%NX,(s/NX)%NY,s/(NX*NY));}
+  /* M9: plaquette-B snapshot for the beta x B0 Faraday kick —
+   * the A update below mutates A in sweep order, so B must be
+   * read off the pre-substep field (Jacobi). */
+  if(BETA_LIVE)
+    for(int s=0;s<NSITES;s++){
+      int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+      B0S[s][0]=curlA(x,y,z,0);B0S[s][1]=curlA(x,y,z,1);
+      B0S[s][2]=curlA(x,y,z,2);}
   /* Faraday: A1 = A0 - sshift32(E0,1)  =>  B1 = B0 - curlE(Et)
    * lapse: A1 = A0 - E0*ae(s,a)/2^21 with the BILATERAL edge lapse
    * ae = alpha(s)*alpha(s+e_a)/SWS — sender throttles, receiver
@@ -1235,9 +1413,47 @@ static void mx_substep(int sub){
         int xn=x,yn=y,zn=z;
         if(a==0)xn=(x+1)&NXM;else if(a==1)yn=(y+1)&NYM;
         else zn=(z+1)&NZM;
+        int ni=IDX(xn,yn,zn);
         int64_t ae=(int64_t)grid[s].alpha
-                   *grid[IDX(xn,yn,zn)].alpha/SWS;
-        grid[s].A[a]-=sshift64((int64_t)E0[s][a]*ae,21);
+                   *grid[ni].alpha/SWS;
+        int64_t kick=-(int64_t)E0[s][a]*ae;
+        /* M9 ADM shift — Faraday gets + (beta x B0):
+         *   d_t A = -alpha^2 E + beta x B
+         * For edge (s,a) with cyclic tangents b,c the beta and B
+         * are edge-centered: beta_d on this edge averages the two
+         * parallel links s and s+e_a; the B plaquette adjacent to
+         * the edge averages the plaquettes rooted at s and
+         * s - e_{other tangent}.  Sign check on a +x wave
+         * (A_y, B_z = d_x A_y): (beta x B)_y = -beta_x B_z ->
+         * (d_t + beta_x d_x) A_y = -alpha^2 E_y, i.e.
+         * c_+ = alpha^2 + beta_x. */
+        if(BETA_LIVE){
+          int bb=(a+1)%3,cc=(a+2)%3;
+          int64_t pb=((int64_t)grid[s].beta[bb]
+                     +grid[ni].beta[bb])/2;
+          int64_t pc=((int64_t)grid[s].beta[cc]
+                     +grid[ni].beta[cc])/2;
+          /* UPWIND plaquette selection: the beta_b * B_c term
+           * advects edge a along b, so the derivative must read
+           * the donor side — plaquette at s-e_b when beta_b > 0
+           * (backward diff), at s when beta_b < 0 (forward diff).
+           * A centered read is anti-dissipative under forward
+           * Euler and exponentially pumps H_em (probe_beta). */
+          int64_t Bc,Bb;
+          if(pb>0){
+            int xm=x,ym=y,zm=z;
+            if(bb==0)xm=(x+NX-1)&NXM;else if(bb==1)ym=(y+NY-1)&NYM;
+            else zm=(z+NZ-1)&NZM;
+            Bc=B0S[IDX(xm,ym,zm)][cc];}
+          else Bc=B0S[s][cc];
+          if(pc>0){
+            int xm=x,ym=y,zm=z;
+            if(cc==0)xm=(x+NX-1)&NXM;else if(cc==1)ym=(y+NY-1)&NYM;
+            else zm=(z+NZ-1)&NZM;
+            Bb=B0S[IDX(xm,ym,zm)][bb];}
+          else Bb=B0S[s][bb];
+          kick+=pb*Bc-pc*Bb;}
+        grid[s].A[a]+=sshift64(kick,21);
       }else grid[s].A[a]-=sshift32(E0[s][a],1);}
   PROC_END
   /* Ampere-Maxwell: E1 = E0 + curlB(sshift(B1,1)) - js + sponge */
@@ -1580,11 +1796,108 @@ static int64_t h_grav_site(int x,int y,int z){
     int64_t q10=((int64_t)SWS-grid[IDX(xp,yp,zp)].alpha)>>10;
     int64_t d=p10-q10;h+=GRAV_LAP2*d*d;}
   return h;}
+/* M9: per-site gravitomagnetic-field energy — same Q1.10 units
+ * and (64 v^2 + b^2 + ell^2 * link-gradient^2) shape as the lapse
+ * sector, so folding it into weyl_H_grav keeps resid_total a
+ * single gravity partition.  The gradient couples PARALLEL links:
+ * component beta[a] on link (s, s+e_a) against the beta[a] of the
+ * links rooted at s+e_d — 9 outbound terms per site, each
+ * unordered pair counted once. */
+static int64_t h_beta_site(int x,int y,int z){
+  int s=IDX(x,y,z);
+  int64_t h=0;
+  for(int a=0;a<3;a++){
+    int64_t b10=sshift64(grid[s].beta[a],10);
+    int64_t v10=sshift64(grid[s].betaVel[a],10);
+    h+=64*v10*v10+b10*b10;
+    for(int d=0;d<3;d++){
+      int xp=x,yp=y,zp=z;
+      if(d==0)xp=(x+1)&NXM;else if(d==1)yp=(y+1)&NYM;else zp=(z+1)&NZM;
+      int64_t q10=sshift64(grid[IDX(xp,yp,zp)].beta[a],10);
+      int64_t dd=b10-q10;h+=GRAV_LAP2*dd*dd;}}
+  return h;}
 double weyl_H_grav(void){
   int64_t h=0;
-  for(int s=0;s<NSITES;s++)
-    h+=h_grav_site(s%NX,(s/NX)%NY,s/(NX*NY));
+  for(int s=0;s<NSITES;s++){
+    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+    h+=h_grav_site(x,y,z)+h_beta_site(x,y,z);}
   return (double)h;}
+/* M9 screened-Poisson relaxer for the link cadence bias: Jacobi
+ * (BETA0 snapshot, reflection-symmetric like ALP0), per component
+ *   (1 - ell^2 Lap) beta_a = G_BETA * T0a ,
+ * damped inertial drive identical in form to the phi update —
+ * same /128 leapfrog, same CFL margin.  beta has no flat-vacuum
+ * offset: 0 means symmetric links, so the clamp is the symmetric
+ * BETA_MAX band (unlike alpha's [0, SWS]).
+ * Ordering-causal solvency (exact W25d mirror, per SITE across
+ * all 3 components): the charge is the sum of each component's
+ * own (64 vb10^2 + b10^2) delta plus the change of all 6 incident
+ * parallel-link gradients measured against LIVE neighbor beta —
+ * telescopes to the exact h_beta delta in any sweep order.  H_beta
+ * is positive-definite, so spinning up +-beta in EITHER direction
+ * always costs positive purse energy — the with-spin hop is never
+ * "cheaper".  Under STRICT_THERMO a site that can't pay freezes
+ * its whole beta/betaVel update (remmin == 0 stays exact). */
+static void beta_substep(void){
+  for(int s=0;s<NSITES;s++){
+    BETA0[s][0]=grid[s].beta[0];BETA0[s][1]=grid[s].beta[1];
+    BETA0[s][2]=grid[s].beta[2];}
+  PROC_SITES
+    int64_t chg=0,ent=0;
+    int64_t nbv[3],nvv[3];
+    for(int a=0;a<3;a++){
+      int64_t beq=sshift64(G_BETA*T0A[s][a],20);
+      if(beq>BETA_MAX)beq=BETA_MAX;
+      if(beq<-BETA_MAX)beq=-BETA_MAX;
+      int64_t b0=BETA0[s][a];
+      int64_t lap=0;
+      for(int d=0;d<3;d++){
+        int xp=x,yp=y,zp=z,xm=x,ym=y,zm=z;
+        if(d==0){xp=(x+1)&NXM;xm=(x+NX-1)&NXM;}
+        else if(d==1){yp=(y+1)&NYM;ym=(y+NY-1)&NYM;}
+        else{zp=(z+1)&NZM;zm=(z+NZ-1)&NZM;}
+        lap+=(int64_t)BETA0[IDX(xm,ym,zm)][a]
+            +BETA0[IDX(xp,yp,zp)][a]-2*b0;}
+      int64_t bv0=grid[s].betaVel[a];
+      int64_t bv=bv0+sshift64(GRAV_LAP2*lap+beq-b0,7);
+      int64_t bvi=bv;                        /* post-injection */
+      bv-=sshift64(DAMP_B*bv,20);
+      if(bv>INT32_MAX)bv=INT32_MAX;
+      if(bv<INT32_MIN)bv=INT32_MIN;
+      int64_t nb=b0+bv;
+      if(nb>BETA_MAX)nb=BETA_MAX;
+      if(nb<-BETA_MAX)nb=-BETA_MAX;
+      nbv[a]=nb;nvv[a]=bv;
+      ent+=bvi*bvi-bv*bv;
+      int64_t b10o=sshift64(grid[s].beta[a],10);
+      int64_t b10n=sshift64(nb,10);
+      int64_t db=b10n-b10o;
+      int64_t v10o=sshift64(bv0,10),v10n=sshift64(bv,10);
+      chg+=(64*v10n*v10n+b10n*b10n)
+          -(64*v10o*v10o+b10o*b10o);
+      for(int d=0;d<3;d++){
+        int xp=x,yp=y,zp=z,xm=x,ym=y,zm=z;
+        if(d==0){xp=(x+1)&NXM;xm=(x+NX-1)&NXM;}
+        else if(d==1){yp=(y+1)&NYM;ym=(y+NY-1)&NYM;}
+        else{zp=(z+1)&NZM;zm=(z+NZ-1)&NZM;}
+        chg+=GRAV_LAP2*db*(2*(b10o
+          -sshift64(grid[IDX(xp,yp,zp)].beta[a],10))+db)
+           +GRAV_LAP2*db*(2*(b10o
+          -sshift64(grid[IDX(xm,ym,zm)].beta[a],10))+db);}}
+    if(STRICT_THERMO){
+      int64_t purse=(int64_t)grid[s].heat*W_QUANT
+                    +(grid[s].waveRem>0?grid[s].waveRem:0);
+      if(chg>purse){GRAV_STARVED++;DH1[s]=0;continue;}}
+    DH1[s]=chg;
+    ENT_GRAV+=ent;
+    for(int a=0;a<3;a++){
+      if(nbv[a])BETA_LIVE=1;
+      grid[s].beta[a]=(int32_t)nbv[a];
+      grid[s].betaVel[a]=(int32_t)nvv[a];}
+  PROC_END
+  PROC_SITES
+    if(DH1[s])book_wave_dh(s,DH1[s]);
+  PROC_END}
 /* conserving Jacobi heat conduction: antisymmetric per-link
  * exchange off the H0 snapshot.  HEAT_COND >= 3 caps each link's
  * outflow at h/8 so a site's total outflow < h — heat >= 0 with
@@ -1709,6 +2022,9 @@ void weyl_tick(void){
   /* M6: per-tick j_W scratch — zeroed before the shifts refill it
    * (this tick's residue stays probed until the next YM_ON tick) */
   if(YM_ON)memset(JW,0,(size_t)NSITES*9*sizeof(int32_t));
+  /* M9: per-tick charge-blind link-flux scratch — refilled by the
+   * shifts, consumed by beta_substep */
+  if(G_BETA)memset(T0A,0,(size_t)NSITES*3*sizeof(int32_t));
   /* Dirac sector — measure E around the whole phase (all drops
    * book to WHEAT at once, the bravais3 convention) */
   int64_t Ea=wave_E_proc();
@@ -1748,6 +2064,18 @@ void weyl_tick(void){
                       shift_dispatch(2,sp);}
           wave_coin_f(sp);}
         else shift_dispatch(AXC_FORCED,sp);}}
+    /* M9: real link-upwind gravitomagnetic drag AFTER the Strang
+     * shifts (axis order reversed on odd ticks like the shifts).
+     * AXC_FORCED restricts to the same axis the cert exercises. */
+    if(LAPSE_ON&&BETA_LIVE){
+      int nsp=(SU2_ON||HIGGS_ON||SPEC2_ON)?2:1;
+      for(int sp=0;sp<nsp;sp++){
+        if(AXC_FORCED>=0)wave_advect_beta(AXC_FORCED,sp);
+        else if(TICKPAR){wave_advect_beta(2,sp);
+                         wave_advect_beta(1,sp);
+                         wave_advect_beta(0,sp);}
+        else{wave_advect_beta(0,sp);wave_advect_beta(1,sp);
+             wave_advect_beta(2,sp);}}}
     lt_accum();
     /* quantize link-current remainders -> integer J_Dirac
      * (j_couple: deposit into grid J consumed by mx_substep;
@@ -1776,6 +2104,10 @@ void weyl_tick(void){
   if(YM_ON){ym_substep(0);ym_substep(1);}
   /* M6 dynamical lapse (W23): matter density relaxes alpha */
   if(LAPSE_ON&&G_GRAV)grav_substep();
+  /* M9: momentum flux relaxes the link cadence bias (same causal
+   * solvency discipline — runs after the lapse so the grav ledger
+   * is fully booked before beta writes into waveRem) */
+  if(LAPSE_ON&&G_BETA)beta_substep();
   /* M7: exact heat conduction + instrument passes (post-Maxwell:
    * CLK_EM reads the tick's E_z, TX's J_z lands next tick). */
   if(HEAT_COND)heat_cond_phase();
@@ -1850,6 +2182,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   free(ALP0);ALP0=NULL;
   free(H0);H0=NULL;
   free(DH1);DH1=NULL;
+  free(T0A);T0A=NULL;free(BETA0);BETA0=NULL;free(B0S);B0S=NULL;
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
@@ -1864,10 +2197,13 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   ALP0=calloc((size_t)NSITES,sizeof(int32_t));
   DH1=calloc((size_t)NSITES,sizeof(int64_t));
   H0=calloc((size_t)NSITES,sizeof(int32_t));
+  T0A=calloc((size_t)NSITES*3,sizeof(int32_t));
+  BETA0=calloc((size_t)NSITES*3,sizeof(int32_t));
+  B0S=calloc((size_t)NSITES*3,sizeof(int64_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
   if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!JW||!HEM0||
-     !ALP0||!DH1||!H0||!chunkLive||!chunkProc||!procList)
+     !ALP0||!DH1||!H0||!T0A||!BETA0||!B0S||!chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
   build_lut();
@@ -1883,6 +2219,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   COMPACT_U1=0;DECOH_CLOCK=0;SU2_ON=0;HIGGS_ON=0;
   YM_ON=0;KAPPA_YM=0;LAMBDA_H=0;HVEV_SQ=0;
   LAPSE_ON=0;G_GRAV=0;DAMP_G=0;
+  G_BETA=0;DAMP_B=0;BETA_LIVE=0;
   STRICT_THERMO=0;HEAT_COND=0;DET_ON=0;DET_DEAD=4;
   TX_SHIFT=27;DET_QRES=0;DET_QTRIG=0;
 
@@ -1939,7 +2276,8 @@ int  weyl_em_get(int what){
          what==13?SU2_ON:what==14?HIGGS_ON:what==15?YM_ON:
          what==16?LAPSE_ON:
          what==18?STRICT_THERMO:what==19?HEAT_COND:
-         what==20?DET_ON:what==21?TX_SHIFT:-1;}
+         what==20?DET_ON:what==21?TX_SHIFT:
+         what==22?(G_BETA!=0?1:0):-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;
@@ -2414,7 +2752,9 @@ int weyl_node_off(int fid){
     case 24:return (int)offsetof(NodeState,detDead);
     case 25:return (int)offsetof(NodeState,clkBeats);
     case 26:return (int)offsetof(NodeState,clkPrev);
-    case 27:return (int)offsetof(NodeState,txPrev);}
+    case 27:return (int)offsetof(NodeState,txPrev);
+    case 28:return (int)offsetof(NodeState,beta);
+    case 29:return (int)offsetof(NodeState,betaVel);}
   return -1;}
 int weyl_node_size(void){return (int)sizeof(NodeState);}
 uint64_t weyl_rand(void){return xr();}

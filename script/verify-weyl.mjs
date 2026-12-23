@@ -63,7 +63,7 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W28) ----------
+// ---------- Gate 1: native cert suite (W0-W29) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
@@ -310,17 +310,29 @@ if (!SKIP_NATIVE) {
           && +w28[2][6] > 2.0 && +w28[2][6] < +w28[1][6]
           && +w28[3][6] < 2.0 && +w28[3][5] > +w28[2][5]))
       return `W28 funding->collapse law gone: ${w28.map(m => m.slice(1).join('/')).join(' ')}`;
+    // W29 (M9): the m=+/-1 vortex ring flips sign and quenches at
+    // m=0, EM lanes show coherent drag (DD > 0.12), the cold
+    // strict_thermo vortex starves commits with beta suppressed.
+    const w29 = [...out.matchAll(/W29b m=([+-]\d): beta_t\(r=4\)=([+-]?\d+)/g)];
+    if (w29.length !== 3) return `W29b rings incomplete: ${w29.length} rows`;
+    if (!(+w29[0][2] > 2500 && +w29[1][2] < -2500 && Math.abs(+w29[2][2]) < 600))
+      return `W29b beta_t ring gone: ${w29.map(m => m[2]).join('/')}`;
+    const w29l = out.match(/W29b lanes:.*DD=([+-]?[\d.]+)/);
+    if (!w29l || !(+w29l[1] > 0.12)) return `W29b lane drag gone: ${w29l ? w29l[1] : 'missing'}`;
+    const w29c = out.match(/W29c cold arm: GRAV_STARVED=(\d+) beta_t=([+-]?\d+)/);
+    if (!w29c || !(+w29c[1] > 0 && Math.abs(+w29c[2]) < 500))
+      return `W29c starve gone: ${w29c ? w29c.slice(1).join('/') : 'missing'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W28 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W29 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W28 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W29 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W28 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W29 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

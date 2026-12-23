@@ -209,12 +209,31 @@ int main(void){
     h5=(h5^(uint32_t)weyl_clk_beats(x,y,z))*1099511628211ULL;}
   h5=(h5^(uint64_t)weyl_det_latched())*1099511628211ULL;
   h5=(h5^(uint64_t)weyl_entropy_get(5))*1099511628211ULL;
+  /* leg 6: M9 gravitomagnetic sector — beta_couple sources the
+   * stored link bias from the accumulated momentum flux plus an
+   * authored swirl; seals beta_substep, T0A accumulation, the
+   * ADM shift fold in mx_substep and wave_advect_beta. */
+  weyl_beta_couple(0.5,0.3);
+  for(int i=0;i<40;i++){
+    int b=((i%7)-3)*32768;   /* +-3*SWS/32 spiral, all 3 axes */
+    weyl_beta_set(3+(i*3)%11,3+(i*5)%11,3+(i*7)%11,i%3,b);}
+  uint64_t h6=1469598103934665603ULL;
+  for(int t=0;t<10;t++)weyl_tick();
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++)
+      h6=(h6^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;
+    for(int a=0;a<3;a++){
+      h6=(h6^(uint32_t)weyl_beta_get(x,y,z,a))*1099511628211ULL;
+      h6=(h6^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))
+          *1099511628211ULL;}}
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
-         "hash5=%llu heat5=%.0f\n",
+         "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
     (unsigned long long)h4,heat4,
-    (unsigned long long)h5,weyl_wave_heat());
+    (unsigned long long)h5,weyl_wave_heat(),
+    (unsigned long long)h6,weyl_wave_heat());
   return 0;}

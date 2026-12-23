@@ -29,12 +29,12 @@ decoherence clock, and a **measurement sector**: site-local click
 detectors, beat counters and a Dirac clock transmitter on the
 `wall` bitmask, every recorded bit paid for in local `heat` under
 `strict_thermo`. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W28 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W29 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
-## What fits in 360 bytes
+## What fits in 384 bytes
 
-`NodeState[N]` (360 B, static-asserted): `8 × int32` bispinor
+`NodeState[N]` (384 B, static-asserted): `8 × int32` bispinor
 (L0 L1 R0 R1 × re/im, `S = 2^20` unit norm, clamp `WHI = 2^21−1`) +
 `int64 A[3]` U(1) link phases + `int32 E[3]`/`J[3]` on the same edges
 + `waveRem` sub-quantum EM bank + `mass`, `heat`,
@@ -56,9 +56,13 @@ record, `uint16 detDead` refractory countdown, `uint16 clkBeats`
 beat counter, `int32 clkPrev`/`txPrev` sample+FIR state, and the
 repurposed `uint8 wall` bitmask (`0x01` `WALL_DET` bath-funded
 click detector, `0x02` `WALL_CLK_DIRAC`/`0x04` `WALL_CLK_EM` beat
-counters, `0x08` `WALL_TX_DIRAC` clock transmitter).
+counters, `0x08` `WALL_TX_DIRAC` clock transmitter) +
+**M9 sector**: `int32 beta[3]` ADM shift (gravitomagnetic link
+bias, charge-blind `T_0a` flux source) + `int32 betaVel[3]`
+relaxation velocity for the `beta_couple` screened-Poisson
+substep
 Chunked vacuum-skip (8³ macro-chunks + 1-chunk halo +
-phantom-resurrection seal, ported from moore26) keeps the 360 B/site
+phantom-resurrection seal, ported from moore26) keeps the 384 B/site
 AoS fast on 32³..128³. The claim, measured: continuum-looking
 relativistic QED + chiral weak sector — cyclotron orbits, dipole
 radiation, Rutherford scattering, compact monopoles, local Bell
@@ -105,6 +109,7 @@ local integer arithmetic with **zero authored force laws**
 | W26 | Embedded bath-funded click detectors — operational Aharonov–Bohm | (M8) `DET_MASK` **deleted** — detectors see only local `\|ψ\|²`. The W3 two-source geometry recombines 12 ticks downstream into a genuine spatial fringe on the `z = 13` plane: an **XOR port pair** — `(9,6,13)` is `Φ = 0`-bright (`14112→7200→288` per flash) and `(1,6,13)` is `π`-bright (`288→7200→14112`), `π/4`/`3π/4` click exactly one port each, `π/2` both. **W26a** cold vacuum starves (`clicks = 0`, `det_starved > 0`); **W26b** the 5-flux sweep gives the textbook XOR table with `gauss_err == 0` site-by-site and `resid_total == 0` across the sweep |
 | W27 | In-situ clock comparators + operational WEP — zero external FFT/centroid | **W27a** (M8) two-clock Pound–Rebka: a `σ = 4` pure-L Dirac clock (`μ = 0.45`) in `α = 0.60` broadcasts its zitter beat via `WALL_TX_DIRAC` (`J_z ∝ xi2`, 2-tap FIR antenna); integer counters alone give `tx/ref = 0.622`, `rx/tx = 1.016`, `rx/ref = 0.633` over a `400t` window — the α-ratio measured entirely in-situ (the slower `α²` ramp transit lengthens the arrival transient; the CLK_EM receiver sits at `x = 24` past the settled front and the rx counter's jitter accrual carries a documented ±15% band); **W27b** (M7.1) two-plane `WALL_DET` directional fall — downhill `x = 12` vs uphill `x = 20` straddling the drop: flat control `30 / 30` exactly symmetric, ramp `45/8` and `27/11` decisively downhill, downhill click-clock `t₁₀ = 4` both masses (`η = 0`), cold baths `0` clicks |
 | W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair — (M8.1) `DET_KICK_ANG` **deleted**: the kick angle is `def·64/E_res`, the funded fraction mapped onto the monotone `[0,π/2]` leg (the M8 half-turn map was inverted: `ang = 128` is π where `sin = 0`, so full funding erased *nothing*). Four arms sweep the funding ratio on the same pulse train: cold `0` clicks `S = 2.828`; **self-funded** (`def = 0`, `ew ≥ E_res`) `39` clicks `evF = 0`, `S = 2.828` — a click the bath didn't pay for cannot touch the record; partial funding `evF = 0.103`, `S = 2.067`; bath-funded `evF → 1`, **`S ≈ 0 < 2`** — `S` monotone-decreasing and `evF` monotone-increasing in `def/E_res`, `resid == 0` all arms |
+| W29 | ±β_a gravitomagnetic frame dragging | **W29a** painted uniform `β_x = ±SWS/16` on a 32³ torus, `α = 1`: a static packet drifts sign-symmetric (`±2×10¹¹` ρ units vs control), `C(ψ)` twin identical, moving `kx = ±0.4` packets both share the β-sign drift (`±0.39` links at `t = 8`), and an `M = 2` EM eigenmode's phase advances `±βk·t` (measured `±0.048` at `t = 2` vs `βk·2 = 0.049`) — **v_drag ≈ β for both Maxwell and Dirac, both signs**. **W29b** self-sourced `m = ±1` vortex at `G_BETA = 4·G_GRAV = 12800` (the linearized-GR factor of 4, locked — not a dial): `β_t(r = 4) = +4392/−3492` sign-flips with winding, `m = 0` quenched (`−59`); EM beam lanes `±4` off-axis show coherent drag `DD = +0.87` links; `C(ψ)` twin probe tracks the same field (`dc = +0.195` retard under counter-flow); `wave_mints == 0`. **W29c** cold `strict_thermo` vortex: `GRAV_STARVED = 319,099` refused commits, `β_t` suppressed to ~2% of the funded arm (`216` vs `9673`), `remmin == 0` |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -194,7 +199,12 @@ the surviving wing pair.
   the M7/M8 surface (`strict_thermo` + `heat_cond`, `WALL_DET` /
   `CLK_DIRAC` / `CLK_EM` / `TX_DIRAC` instrument sites on the live
   accumulated state — psi + `detClicks` + `clkBeats` +
-  `det_latched` + `ENT_*` in the hash).
+  `det_latched` + `ENT_*` in the hash). A sixth leg adds **`hash6 =
+6701173074272133140`, `heat6 = 0`** sealing the M9 surface
+(`beta_couple` + authored `beta_set` swirl on the live
+accumulated state — `T_0a` accumulation, `beta_substep`, the
+ADM shift folds in `mx_substep` and `wave_advect_beta` all in
+the hash).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
@@ -547,7 +557,7 @@ the surviving wing pair.
   XOR across Φ), W27 measures redshift + WEP with integer
   counters only (no external FFT/centroid), and W28 shows the
   Bell bound survives only where the record went unpaid. Parity
-  leg 5 seals the whole instrument surface; all W0–W28 stay
+  leg 5 seals the whole instrument surface; all W0–W29 stay
   bit-identical with every M7 dial at `0`.
 
 - **M7.1** (`9aa4fff`) — audit polish: `txPrev` 64→32-bit
@@ -610,3 +620,26 @@ the surviving wing pair.
   still demanded `M1-M7`. W27a's receiver moved deeper into flat
   space (`x = 24`, `400t`) where the post-boundary-fix transient
   has settled.
+- **M9** — gravitomagnetic frame dragging `±β_a`: +24 B
+  `NodeState` (`beta[3]` ADM shift + `betaVel[3]` relaxer state →
+  384 B) completes the **2×2 link-handshake mirror** — lapse α
+  runs the universal cadence handshake, shift β runs the same
+  handshake's transverse bias, and both EM (`mx_substep` Faraday
+  `β×B0` kick + Ampère `β×E0` fold, donor-cell upwind per β sign
+  after the centered-coupling anti-dissipation catch) and Dirac
+  (`wave_advect_beta`, donor-cell with `S_in` deflate guard and
+  `rhoDamp`/`jRem` bit-exact closure) ride the *same* stored
+  field — `v_drag ≈ β` for both sectors, both signs, both packet
+  directions, matter and `C(ψ)` alike. `β` is sourced
+  charge-blind by `T_0a` accumulated per tick at `mx_substep`
+  (`T0A` zeroed at tick top, summed over the E/A kicks), relaxed
+  by a screened-Poisson substep that mirrors `grav_substep`'s
+  ordering-causal solvency (purse-frozen commits count
+  `GRAV_STARVED`, never overdraw). `G_BETA = 4·G_GRAV = 12800` is
+  locked to the linearized-GR factor of 4. Probe archaeology for
+  the record: openbox sponge asymmetry, torus wraparound on
+  linear centroids, `x > 8` windowed-centroid order inversion,
+  and β-discontinuity carving all masqueraded as sign bugs
+  before circular/unwrapped centroids + wrap-free windows proved
+  the transport symmetric. W29a/b/c certified; parity leg 6
+  (`hash6 = 6701173074272133140`) seals the sector.

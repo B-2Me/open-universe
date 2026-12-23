@@ -277,7 +277,7 @@ demands that `weyl` has not yet built.
   `g_xx = 1/α²` — the GR bending factor — but it is still a
   scalar field on a fixed stencil, not a dynamical metric.
   Gravitational waves in `phi` are the next natural question.
-- **The link handshake is a 2×2 — one cell is still empty.**
+- **The link handshake is a complete 2×2 (M9).**
   Everything measured in both electromagnetism and gravity
   reduces to two local rules of a link — *how fast it fires*
   (cadence, universal: everything pays it) and *how it twists
@@ -287,14 +287,18 @@ demands that `weyl` has not yet built.
 
   | | **two-way symmetric** | **one-way directional** |
   |---|---|---|
-  | **cadence** (universal) | gravity well — clocks slow near mass, everything falls together, light bends (γ_PPN = 1 forced, W21c) | **frame dragging — spinning flow makes links cheaper with the spin than against (LAGEOS/LARES; not yet built)** |
+  | **cadence** (universal) | gravity well — clocks slow near mass, everything falls together, light bends (γ_PPN = 1 forced, W21c) | **frame dragging — spinning flux sources ±β, making links cheaper with the spin than against: light and matter both drag at v ≈ β (W29a/b)** |
   | **phase** (charge-signed) | electric field — `E = −dA/dt` drift accelerates ± charges oppositely (W5) | magnetism — closed loops of directional phase steer moving charges into cyclotron orbits (W4) |
 
   A purely multiplicative consent (`α_src·α_dst =
-  α_dst·α_src`) cannot drag anything — filling the empty cell
-  needs a small signed cadence bias (`±β`) sourced by local
+  α_dst·α_src`) cannot drag anything — the last cell needed the
+  small signed cadence bias (`±β`) sourced by local `T_0a`
   energy-momentum flux, the cadence-channel twin of what the
-  Peierls phase already does for magnetism. The full
+  Peierls phase already does for magnetism. M9 landed it: a
+  spinning `m = ±1` lump grows a sign-flipping `β_t` ring at
+  `G_BETA = 4·G_GRAV`, and light and matter both drag at
+  `v ≈ β` for both β signs — the LAGEOS/LARES-looking
+  non-contact drag, with zero authored force law. The full
   Maxwell↔gravitoelectromagnet mirror is worked through in
   [Maxwell's Equations — substrate mappings](/refs/maxwell-equations);
   the ledger of every retired belief that got us here lives in

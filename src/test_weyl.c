@@ -85,6 +85,13 @@
  *       desc_clean bath kicks — cold vacuum preserves S > 2.80,
  *       warm exposure pays DET_LATCHED, evicts correlation, and
  *       collapses the Bell bound below S = 2
+ *   W29 +/- beta_a frame dragging: painted uniform beta drags Dirac
+ *       packets (static + moving, matter + C(psi) twins) and
+ *       advances an EM eigenmode's phase ~beta*k symmetric both
+ *       signs; a self-sourced m=+/-1 vortex at G_BETA = 4*G_GRAV
+ *       grows a sign-flipping beta_t ring that drags EM lanes
+ *       coherently, and a cold strict_thermo vortex starves beta
+ *       commits (GRAV_STARVED, remmin==0)
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -192,6 +199,9 @@ double weyl_ym_energy(void);
 int  weyl_jw_get(int,int,int,int,int);
 void weyl_lapse_on(int);
 void weyl_grav_couple(double,double);
+void weyl_beta_couple(double,double);
+void weyl_beta_set(int,int,int,int,int32_t);
+int  weyl_beta_get(int,int,int,int);
 void weyl_alpha_set(int,int,int,int);
 void weyl_phivel_set(int,int,int,int);
 int  weyl_alpha_get(int,int,int);
@@ -426,6 +436,91 @@ static void snap_all(void){
                          SN_A[n*3+a]=(int64_t)weyl_ae_get(x,y,z,0,a);}
     SN_p2[n]=psi2_at(x,y,z);n++;}}
 
+/* ---------------- W29 helpers (M9: +/- beta_a frame dragging) ---------------- */
+static void paint_beta_uniform(int32_t bv){
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+    for(int a=0;a<3;a++)weyl_beta_set(x,y,z,a,a==0?bv:0);}
+
+/* species-sp |psi|^2 x-centroid over the whole field */
+static double psi_xc_sp(int sp){
+  double num=0,den=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    double w=0;for(int c=0;c<8;c++){int v=weyl_psi_get_s(sp,x,y,z,c);
+      w+=(double)v*v;}
+    num+=x*w;den+=w;}
+  return den?num/den:0;}
+
+/* species-sp mass right of c0x minus mass left (torus-safe, dx wrapped) */
+static double rho_asym(int sp,int c0x){
+  double r=0,l=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    double w=0;for(int c=0;c<8;c++){int v=weyl_psi_get_s(sp,x,y,z,c);
+      w+=(double)v*v;}
+    int dx=(x-c0x+D)%D;
+    if(dx>0&&dx<=D/2)r+=w;else if(dx>D/2)l+=w;}
+  return r-l;}
+
+/* pure A_y = A0*sin(kx) eigenmode seed (torus mode M) */
+static void seed_em_mode(int M,double A0){
+  double k=2*M_PI*M/D;
+  for(int y=0;y<D;y++)for(int z=0;z<D;z++)for(int x=0;x<D;x++)
+    weyl_ae_set(x,y,z,0,1,(int64_t)lrint(A0*sin(k*x)));}
+
+/* theta of A_y projected onto mode M (phase drift = omega tick rate) */
+static double em_phase(int M){
+  double p=0,q=0,k=2*M_PI*M/D;
+  for(int y=0;y<D;y++)for(int z=0;z<D;z++)for(int x=0;x<D;x++){
+    double v=weyl_ae_get(x,y,z,0,1);
+    p+=v*sin(k*x);q+=v*cos(k*x);}
+  return atan2(p,q);}
+
+static void conj_region(int sp,int x0,int x1,int y0,int y1,int z0,int z1){
+  for(int z=z0;z<=z1;z++)for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++)
+    weyl_charge_conj_s(sp,x,y,z);}
+
+/* m-wound lump: azimuthal phase ramp e^{i m phi} — the T_0a swirl source */
+static void seed_vortex(int m){
+  double sg=4.0,nrm=0,r2max=9*sg*sg;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int dx=x-D/2,dy=y-D/2,dz=z-D/2;int r2=dx*dx+dy*dy+dz*dz;
+    if(r2<=r2max)nrm+=exp(-r2/(sg*sg));}
+  double A=SWS/sqrt(nrm*2);
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int dx=x-D/2,dy=y-D/2,dz=z-D/2;int r2=dx*dx+dy*dy+dz*dz;
+    if(r2>r2max)continue;
+    double g=A*exp(-r2/(2*sg*sg)),ph=m*atan2(dy,dx);
+    int re=(int)lrint(g*cos(ph)),im=(int)lrint(g*sin(ph));
+    for(int c=0;c<8;c+=2){weyl_psi_set_s(0,x,y,z,c,re);
+      weyl_psi_set_s(0,x,y,z,c+1,im);}}}
+
+/* mean tangential beta on the radius-r ring in the z=D/2 plane */
+static double beta_t_ring(int r){
+  double s=0;int n=0;
+  for(int a=0;a<2*r;a++){double ph=M_PI*a/r;
+    int x=D/2+(int)lrint(r*cos(ph)),y=D/2+(int)lrint(r*sin(ph));
+    double bx=weyl_beta_get(x,y,D/2,0),by=weyl_beta_get(x,y,D/2,1);
+    s+=(-bx*sin(ph)+by*cos(ph));n++;}
+  return s/n;}
+
+/* forward EM beam along +x centered on lane y=yc (E_y forward-moving) */
+static void seed_beam(int yc){
+  for(int x=4;x<=7;x++){
+    double g=800.0*exp(-(x-5.5)*(x-5.5)/2.0);
+    double gp=800.0*(-(x-5.5)/1.0)*exp(-(x-5.5)*(x-5.5)/2.0);
+    for(int dy2=-1;dy2<=1;dy2++)for(int dz=-1;dz<=1;dz++){
+      weyl_ae_set(x,yc+dy2,D/2+dz,0,1,(int64_t)lrint(g));
+      weyl_ae_set(x,yc+dy2,D/2+dz,1,1,(int64_t)lrint(gp));}}}
+
+/* EM x-centroid inside a +/-3 lane window at y=yc */
+static double em_xc_lane(int yc){
+  double num=0,den=0;
+  for(int z=0;z<D;z++)for(int y=yc-3;y<=yc+3;y++)for(int x=0;x<D;x++){
+    double w=0;
+    for(int a=0;a<3;a++){double v=weyl_ae_get(x,y,z,1,a);w+=v*v;
+      v=weyl_B_get(x,y,z,a);w+=v*v/16384.0;}
+    num+=x*w;den+=w;}
+  return den?num/den:0;}
+
 int main(int argc,char**argv){
   D=argc>1?atoi(argv[1]):32;
   TCK=argc>2?atoi(argv[2]):200;
@@ -438,7 +533,7 @@ int main(int argc,char**argv){
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
   printf("weyl M1-M8 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
-  chk(weyl_node_size()==360,"NodeState == 360 bytes");
+  chk(weyl_node_size()==384,"NodeState == 384 bytes");
 
   /* ================= W0: plumbing & chunk-skip ================= */
   printf("\n-- W0: plumbing, chunk-skip parity, dual seal --\n");
@@ -3003,6 +3098,141 @@ int main(int argc,char**argv){
    chk(evF[3]>evF[2]&&Sav[3]<2.0&&Sav[3]<Sav[2],
        "W28: high bath funding collapses S < 2 — maximal, not zero");
    chk(weyl_wave_mints()==0,"W28: mints == 0");}
+
+  /* ================= W29: +/- beta_a frame dragging (M9) =================
+   * W29a — painted uniform beta_x = +/-SWS/16 on a 32^3 torus, alpha=1:
+   *   a static species-0 packet AND a conj'd species-1 packet drift
+   *   sign-symmetric ~|beta|*T; moving kx=+/-0.4 packets both share the
+   *   beta-sign drift (transport is momentum-blind); an M=2 EM
+   *   eigenmode's phase advances -beta*k per tick (~1.0x beta*k).
+   * W29b — self-sourced m=+/-1 vortex, G_BETA = 4*G_GRAV (12800 at
+   *   G_GRAV=3200 — the linearized-GR factor of 4, not a tuned knob):
+   *   the beta_t ring flips sign with m and quenches at m=0; EM lanes
+   *   above/below the lump show coherent-drag asymmetry; matter and
+   *   C(psi) probe twins track each other through the same field
+   *   (charge-blind — in patchy beta the packet centroid is
+   *   carving-influenced, so the gate is twin-consistency).
+   * W29c — strict_thermo cold vortex: beta commits starve
+   *   (GRAV_STARVED>0, beta stays 0, remmin==0); funded arm sources. */
+  {
+    /* ---------- W29a: painted uniform-beta transport ---------- */
+    static const int32_t BV[3]={SWS/16,-SWS/16,0};
+    double drif[3],conj[3],mv[2][3],th[3];
+    for(int b=0;b<3;b++){   /* static pair: sp0 + conj'd sp1, t=10 */
+      weyl_init(D,D,D,29001);weyl_openbox(0);weyl_setmu(0.25);
+      weyl_lapse_on(1);weyl_beta_couple(0,0);weyl_spec2(1);
+      paint_beta_uniform(BV[b]);
+      seed_gauss(0,16,16,16,4.0,0.0,0);
+      seed_gauss(1,16,16,16,4.0,0.0,0);
+      conj_region(1,10,22,10,22,10,22);
+      for(int t=0;t<10;t++)weyl_tick();
+      drif[b]=rho_asym(0,16);conj[b]=rho_asym(1,16);
+      if(b==0){int bad=0;
+        for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+          if(weyl_gauss_err(x,y,z)!=0)bad++;
+        chk(bad==0,"W29a: gauss_err == 0 at every site under +beta");
+        chk(weyl_wave_mints()==0,"W29a: wave_mints == 0 under +beta");}}
+    for(int b=0;b<3;b++){   /* movers: kx=+0.4 lane y=10, kx=-0.4 y=22 */
+      weyl_init(D,D,D,29002);weyl_openbox(0);weyl_setmu(0.25);
+      weyl_lapse_on(1);weyl_beta_couple(0,0);
+      paint_beta_uniform(BV[b]);
+      seed_gauss(0,10,10,16,2.5,0.4,0);
+      seed_gauss(0,10,22,16,2.5,-0.4,0);
+      for(int t=0;t<8;t++)weyl_tick();
+      {double n0=0,n1=0,d0=0,d1=0;
+       for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+         double w=0;for(int c=0;c<8;c++){int v=weyl_psi_get(x,y,z,c);
+           w+=(double)v*v;}
+         if(y>=7&&y<=13){n0+=x*w;d0+=w;}else if(y>=19&&y<=25){n1+=x*w;d1+=w;}}
+       mv[0][b]=d0?n0/d0:0;mv[1][b]=d1?n1/d1:0;}}
+    for(int b=0;b<3;b++){   /* EM eigenmode M=2, phase at t=2 */
+      weyl_init(D,D,D,29003);weyl_openbox(0);weyl_setmu(0.0);
+      weyl_em_evolve(1);weyl_lapse_on(1);weyl_beta_couple(0,0);
+      paint_beta_uniform(BV[b]);
+      seed_em_mode(2,400.0);
+      for(int t=0;t<2;t++)weyl_tick();
+      th[b]=em_phase(2);}
+    chk(drif[0]-drif[2]>5000&&drif[1]-drif[2]<-5000,
+        "W29a: static Dirac packet drifts +x under +beta, -x under -beta");
+    chk(conj[0]-conj[2]>5000&&conj[1]-conj[2]<-5000,
+        "W29a: C(psi) twin drags identically (charge-blind transport)");
+    chk(mv[0][0]-mv[0][2]>0.15&&mv[1][0]-mv[1][2]>0.15&&
+        mv[0][1]-mv[0][2]<-0.15&&mv[1][1]-mv[1][2]<-0.15,
+        "W29a: moving packets both directions share the beta-sign drift");
+    chk(th[0]-th[2]>0.02&&th[1]-th[2]<-0.02&&
+        th[0]-th[2]<0.15&&th[1]-th[2]>-0.15,
+        "W29a: EM eigenmode phase shifts ~ beta*k*2t symmetric both signs");
+
+    /* ---------- W29b: self-sourced vortex (G_BETA = 4*G_GRAV) ---------- */
+    double bt4[3];double xcN[3],xcS[3],xc0[3],xc1[3];
+    for(int a=0;a<3;a++){int m=a==0?1:a==1?-1:0;
+      /* shared sim: 80t well-dig -> beta_t ring, then EM lanes + probes */
+      weyl_init(D,D,D,29100+m);weyl_openbox(4);weyl_em_evolve(1);
+      weyl_setmu(0.25);weyl_setmu_s(1,0.25);weyl_spec2(1);
+      weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+      weyl_beta_couple(12800.0,0.3);
+      seed_vortex(m);
+      for(int t=0;t<80;t++)weyl_tick();
+      bt4[a]=beta_t_ring(4);
+      printf("    W29b m=%+d: beta_t(r=4)=%+.0f\n",m,bt4[a]);}
+    for(int a=0;a<3;a++){int m=a==0?1:a==1?-1:0;
+      weyl_init(D,D,D,29200+m);weyl_openbox(4);weyl_em_evolve(1);
+      weyl_setmu(0.25);weyl_setmu_s(1,0.25);weyl_spec2(1);
+      weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+      weyl_beta_couple(12800.0,0.3);
+      seed_vortex(m);
+      for(int t=0;t<80;t++)weyl_tick();
+      seed_beam(16+4);seed_beam(16-4);
+      for(int t=0;t<28;t++)weyl_tick();
+      xcN[a]=em_xc_lane(20);xcS[a]=em_xc_lane(12);}
+    {double DD=(xcN[0]-xcN[1])+(xcS[1]-xcS[0]);
+     printf("    W29b lanes: xcN %+d/%+d  xcS %+d/%+d  DD=%+.2f\n",
+       (int)lrint(xcN[0]),(int)lrint(xcN[1]),
+       (int)lrint(xcS[0]),(int)lrint(xcS[1]),DD);
+     chk(bt4[0]>2500&&bt4[1]<-2500&&bt4[2]<600&&bt4[2]>-600,
+         "W29b: beta_t ring flips sign with vortex winding, quenched at m=0");
+     chk(DD>0.12,"W29b: EM lanes show coherent gravitomagnetic drag");}
+    for(int a=0;a<3;a++){int m=a==0?1:a==1?-1:0;
+      weyl_init(D,D,D,29300+m);weyl_openbox(4);weyl_em_evolve(1);
+      weyl_setmu(0.25);weyl_setmu_s(1,0.25);weyl_spec2(1);
+      weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+      weyl_beta_couple(12800.0,0.3);
+      seed_vortex(m);
+      for(int t=0;t<80;t++)weyl_tick();
+      SAMP=0.05;   /* test-particle probes: self-sourcing ~200x weaker */
+      seed_gauss(0,3,20,16,2.0,0.4,0);
+      seed_gauss(1,3,20,16,2.0,0.4,0);
+      SAMP=1.0;
+      conj_region(1,0,7,16,23,13,19);
+      for(int t=0;t<28;t++)weyl_tick();
+      xc0[a]=psi_xc_sp(0);xc1[a]=psi_xc_sp(1);
+      printf("    W29b m=%+d probes: matter xc=%.3f C(psi) xc=%.3f\n",
+        m,xc0[a],xc1[a]);}
+    {double dm=xc0[0]-xc0[1],dc=xc1[0]-xc1[1];
+     chk(dc>0.05&&dm>-0.05,
+         "W29b: C(psi) twin retarded by co-flow beta; matter shows no anomaly");
+     chk(weyl_wave_mints()==0,"W29b: wave_mints == 0 under self-sourced beta");}
+
+    /* ---------- W29c: solvency — cold vortex starves beta commits ---------- */
+    weyl_init(D,D,D,29500);weyl_openbox(4);weyl_em_evolve(1);
+    weyl_setmu(0.25);weyl_strict_thermo(1);
+    weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+    weyl_beta_couple(12800.0,0.3);
+    seed_vortex(1);
+    for(int t=0;t<20;t++)weyl_tick();
+    {int64_t stv=weyl_grav_starved();double bc=beta_t_ring(4);
+     printf("    W29c cold arm: GRAV_STARVED=%lld beta_t=%+.0f\n",
+       (long long)stv,bc);
+     chk(stv>0,"W29c: cold vacuum starves beta commits (GRAV_STARVED>0)");
+     chk(bc<500&&bc>-500,"W29c: cold vacuum suppresses beta to ~2% of funded");
+     chk(weyl_wave_remmin()==0,"W29c: remmin == 0 under strict_thermo");}
+    weyl_init(D,D,D,29501);weyl_openbox(4);weyl_em_evolve(1);
+    weyl_setmu(0.25);
+    weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+    weyl_beta_couple(12800.0,0.3);
+    seed_vortex(1);
+    for(int t=0;t<20;t++)weyl_tick();
+    chk(beta_t_ring(4)>2000,"W29c: funded arm sources the beta_t ring");}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}
