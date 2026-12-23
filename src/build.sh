@@ -1142,6 +1142,7 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_desc_contract',
     '_weyl_desc_split',
     '_weyl_desc_path_ptr',
+    '_weyl_desc_path_gate',
     '_weyl_desc_overlap',
     '_weyl_desc_overlap_cond',
     '_weyl_desc_dist2',

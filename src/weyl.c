@@ -2405,6 +2405,29 @@ int weyl_desc_split(int src,int sib,int sp0,int sp1,
   return 0;}
 uint8_t *weyl_desc_path_ptr(int slot){
   return slot<0||slot>=WDC_MAX?NULL:WDC_PATH[slot];}
+/* slot-indexed local ops on path records — the thin export surface
+ * for W31c's delayed-choice eraser (dc_* internals stay unexported
+ * from the wasm).  op0 mints a fresh ancilla (dc_commit_z, unique
+ * birth tag); op1 local cnot ctrl=s0 tgt=s1; op2 local hadamard on
+ * s0; op3 funded warm-bath kick on s0 (same ang=64 mode-2 bath kick
+ * the W31c thermal arm uses — evictions accrue to PATH_EV+ENT_DESC
+ * like a WALL_WP kick).  Inert unless called — parity legs 1-8 and
+ * W0-W31 untouched. */
+int weyl_desc_path_gate(int op,int s0,int s1){
+  if(s0<0||s0>=WDC_MAX||s1<0||s1>=WDC_MAX)return -1;
+  if(op==0){dc_commit_z(WDC_PATH[s0],1,
+      dc_birth_tag((uint32_t)(9000+s0),(uint32_t)(TICK&0x7fff)));
+    return 0;}
+  if(op==1){DCRec ra,rb;
+    dc_unpack(WDC_PATH[s0],&ra);dc_unpack(WDC_PATH[s1],&rb);
+    dc_cnot(&ra,&rb);
+    dc_pack(WDC_PATH[s0],&ra);dc_pack(WDC_PATH[s1],&rb);
+    return 0;}
+  if(op==2){DCRec r;dc_unpack(WDC_PATH[s0],&r);
+    dc_hadamard(&r);dc_pack(WDC_PATH[s0],&r);return 0;}
+  if(op==3){uint64_t ev=dc_kick_nbr(WDC_PATH[s0],555u,2,64,0,8);
+    WDC_PATH_EV[s0]+=(int64_t)ev;ENT_DESC+=(int64_t)ev;return 0;}
+  return -1;}
 /* D^2 in Q1.14: bath-tagged term norm (all 3 blocks) + cumulative
  * evictions, over the fresh-record norm 3*Q14^2. */
 int32_t weyl_desc_dist2(int slot){
