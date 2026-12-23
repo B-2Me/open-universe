@@ -100,7 +100,7 @@ onUnmounted(() => {
             <em>phys <button class="cascade-help" data-help="grp-phys" aria-label="About the physics toggles">?</button></em>
             <button data-antimatter class="tog" data-only="cyclotron" aria-pressed="false" title="C(ψ) — charge-conjugate every site live; the packet turns antimatter (|ψ|² bit-untouched)" aria-label="Antimatter C(psi) toggle"><span class="g">⇋</span><span class="l">C(ψ)</span></button>
             <button data-bflip class="tog" data-only="cyclotron" aria-pressed="false" title="±B — flip the static B_z patch live; the arc mirrors bit-exact (W4)" aria-label="Magnetic field flip"><span class="g">−B</span><span class="l">flip B</span></button>
-            <button data-replay class="tog on" data-only="cyclotron" aria-pressed="true" title="Replay — reseeds the packet once it thermalizes into haze (the arc is a first-30-tick phenomenon)" aria-label="Replay loop"><span class="g">↻</span><span class="l">replay</span></button>
+            <button data-replay class="tog on" data-only="cyclotron,eraser" aria-pressed="true" title="Replay — reseeds the packet once it thermalizes into haze (the arc is a first-30-tick phenomenon)" aria-label="Replay loop"><span class="g">↻</span><span class="l">replay</span></button>
             <button data-compact class="tog" data-only="monopole,vacuum" aria-pressed="false" title="Compact Wilson U(1) — B_sin plaquette dynamics (W9)" aria-label="Compact U(1) toggle"><span class="g">Φ</span><span class="l">compact</span></button>
           </div>
         </div>
@@ -142,6 +142,7 @@ onUnmounted(() => {
               <option value="instruments">instruments</option>
               <option value="abports">ab ports</option>
               <option value="framedrag">frame drag</option>
+              <option value="eraser">quantum eraser</option>
               <option value="vacuum">vacuum</option>
             </select></label>
             <label class="cascade-field" data-only="rutherford"><button class="cascade-flab" type="button" data-help="charge" aria-label="About Charge" title="About Charge"><i>±</i></button><select data-charge aria-label="Projectile charge" title="Projectile charge — reseeds the scenario">
@@ -149,12 +150,21 @@ onUnmounted(() => {
               <option value="-1">−q attract</option>
               <option value="0">0 neutral</option>
             </select></label>
-            <label class="cascade-field" data-only="abports"><button class="cascade-flab" type="button" data-help="flux" aria-label="About the enclosed flux" title="About the enclosed flux"><i>Φ</i></button><select data-flux aria-label="Enclosed flux" title="Enclosed flux Φ — reseeds the scenario">
+            <label class="cascade-field" data-only="abports,eraser"><button class="cascade-flab" type="button" data-help="flux" aria-label="About the enclosed flux" title="About the enclosed flux"><i>Φ</i></button><select data-flux aria-label="Enclosed flux" title="Enclosed flux Φ — reseeds the scenario">
               <option value="0" selected>Φ=0</option>
               <option value="1">Φ=π/4</option>
               <option value="2">Φ=π/2</option>
               <option value="3">Φ=3π/4</option>
               <option value="4">Φ=π</option>
+            </select></label>
+            <label class="cascade-field" data-only="eraser"><button class="cascade-flab" type="button" data-help="eraser" aria-label="About the arm-1 sensor" title="About the arm-1 sensor"><i>👁</i></button><select data-eraser aria-label="Arm-1 sensor" title="Arm-1 which-path sensor — reseeds the scenario">
+              <option value="cold" selected>cold (V=1)</option>
+              <option value="self">self-funded (def=0)</option>
+              <option value="partial">partial bath</option>
+              <option value="full">full bath (D=1)</option>
+              <option value="anc">ancilla (erased)</option>
+              <option value="anch">ancilla + H (restored)</option>
+              <option value="ancb">ancilla + bath (killed)</option>
             </select></label>
             <label class="cascade-field" data-only="gravity"><button class="cascade-flab" type="button" data-help="gravmode" aria-label="About the gravity mode" title="About the gravity mode"><i>g</i></button><select data-gravmode aria-label="Gravity mode" title="Gravity mode — reseeds the scenario">
               <option value="freefall" selected>free fall</option>

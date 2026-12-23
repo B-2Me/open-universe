@@ -62,7 +62,8 @@ record, `uint16 detDead` refractory countdown, `uint16 clkBeats`
 beat counter, `int32 clkPrev`/`txPrev` sample+FIR state, and the
 repurposed `uint8 wall` bitmask (`0x01` `WALL_DET` bath-funded
 click detector, `0x02` `WALL_CLK_DIRAC`/`0x04` `WALL_CLK_EM` beat
-counters, `0x08` `WALL_TX_DIRAC` clock transmitter) +
+counters, `0x08` `WALL_TX_DIRAC` clock transmitter, `0x10`
+`WALL_WP` non-absorbing funded which-path sensor) +
 **M9 sector**: `int32 beta[3]` ADM shift (gravitomagnetic link
 bias, charge-blind `T_0a` flux source) + `int32 betaVel[3]`
 relaxation velocity for the `beta_couple` screened-Poisson
@@ -117,7 +118,7 @@ local integer arithmetic with **zero authored force laws**
 | W28 | Thermodynamic cost of a stable fact | `WALL_DET` clicks feeding `dc_kick_nbr` descriptor kicks on a minted `\|Ψ−⟩` pair — (M8.1) `DET_KICK_ANG` **deleted**: the kick angle is `def·64/E_res`, the funded fraction mapped onto the monotone `[0,π/2]` leg (the M8 half-turn map was inverted: `ang = 128` is π where `sin = 0`, so full funding erased *nothing*). Four arms sweep the funding ratio on the same pulse train: cold `0` clicks `S = 2.828`; **self-funded** (`def = 0`, `ew ≥ E_res`) `39` clicks `evF = 0`, `S = 2.828` — a click the bath didn't pay for cannot touch the record; partial funding `evF = 0.103`, `S = 2.067`; bath-funded `evF → 1`, **`S ≈ 0 < 2`** — `S` monotone-decreasing and `evF` monotone-increasing in `def/E_res`, `resid == 0` all arms |
 | W29 | ±β_a gravitomagnetic frame dragging | **W29a** painted uniform `β_x = ±SWS/16` on a 32³ torus, `α = 1`: a static packet drifts sign-symmetric (`±2×10¹¹` ρ units vs control), `C(ψ)` twin identical, moving `kx = ±0.4` packets both share the β-sign drift (`±0.39` links at `t = 8`), and an `M = 2` EM eigenmode's phase advances `±βk·t` (measured `±0.048` at `t = 2` vs `βk·2 = 0.049`) — **v_drag ≈ β for both Maxwell and Dirac, both signs**. **W29b** self-sourced `m = ±1` vortex at `G_BETA = 4·G_GRAV = 12800` (the linearized-GR factor of 4, locked — not a dial): `β_t(r = 4) = +4392/−3492` sign-flips with winding, `m = 0` quenched (`−59`); EM beam lanes `±4` off-axis show coherent drag `DD = +0.87` links; `C(ψ)` twin probe tracks the same field (`dc = +0.195` retard under counter-flow); `wave_mints == 0`. **W29c** cold `strict_thermo` vortex: `GRAV_STARVED = 455,913` refused commits and the M10 zero-purse freeze holds `β_t == 0` literally (pre-guard the `>>10` dead-zone leaked `216` ≈ 2% of the funded `9673`), `remmin == 0` |
 | W30 | Flux-guided mobile `WDC` carriers — the static side-table retires | (M10) `DESC_MOBILE` rides the per-species `T_0a` rail: a Q1.20 sub-hop accumulator (`WDC_REM`) moves each carrier `L∞ ≤ 1` site/tick along its species' centered link flux, plus stored `β` when live; `T0A` is now `T0A[sp·NSITES+s][a]` and `beta_substep` sums both rails. **W30a** a minted pair's `B` wing rides a `kx = π/8` packet for 30 ticks — causal `L_inf ≤ 1` every tick, tracks the centroid within `2.5` sites, `S = 2.828` and `evF = 0` with zero external `weyl_desc_tick` calls; a frozen painted `β_x = ±SWS/16` rail drags the carrier differentially (`pos(+β) − pos(−β) ≥ 2`). **W30b** internal proper-time aging: parked carriers accrue the site's own `\|coh\|` (`×α>>20` under lapse) and fire `dc_kick_nbr` per `SWS` accrued — `heat = 2048`, `bath_sh = 10` gives flat-twin `S = 1.738 < 2.0` at `t = 50` while the `α = 0.60` well twin (`2.112`) and boosted riding twin (`> 2.0`) stay above; cold control `S > 2.80`, `evF = 0`. **W30c** two armed carriers on head-on movers (`B` on sp0 `+x`, `C` on sp1 `−x`) meet at `x = 16`: exactly `swaps = 1` local `dc_cnot + dc_hadamard`, wings `memcmp`-untouched, all 4 herald sectors at `S_cond = 2.8284`, `S_uncond = 0`; offset-lane miss control `swaps = 0`. **W30d** a riding carrier lands on a funded `WALL_DET` slab inside the same-tick `det_phase` kick loop: cold plane `0` clicks/`DET_STARVED > 0`/`S = 2.828`, warm plane funds clicks that kick the carrier — `S` drops below the cold arm, `resid_total == 0`, `wave_mints == 0` |
-| W31 | Branch-tag interferometry, complementarity, funded quantum eraser | (M11) `weyl_desc_split` puts sibling slots of **one** carrier on the sp0/sp1 rails with shared-tag `dc_commit_z` path records; hops accrue `WDC_PHASE += QSIGN·A[s_old]` (`−` on back-hops, `EMCS`-rescaled at readout), and a first-contact scan (site coincidence or head-on link exchange, `AGE ≥ 1` and `PREV`-diverged so tick-0 co-location can't fire) computes `v = dc_corr_blk(P0,0,P1,0)` — `DC_Q14`-normalized so contractive decay is never divided out — and `port0/1 = (Q14 ± v·LUT_C[idx]/SWS)/2`. **W31a** counter-propagating `kx = ±π/8` packets enclose the painted `A_x` torus holonomy: ports `1.000/0.854/0.500/0.000` track `(1+cosΦ)/2` exactly across `Φ ∈ {0,π/4,π/2,π}`, `V = 1.00`, a cold `WALL_WP` starves `88×` without touching the wave, `S(A,B_merged) = 2.828`. **W31b** `WALL_WP` (`0x10`, non-absorbing spin-blind sensor — latches `need·W_QUANT`, no `book_wave_dh`, kicks `WDC_PATH` at `def·64/E_res`) sweeps complementarity **purely by bath funding**: `V = 1.00/1.00/0.573/0.001` vs `D² = 0/0/0.671/1.000` on cold/starved/self/partial/full arms — `V²+D² = 1.000` on every arm, `S > 2.80` throughout (the path record is a *bookkeeping* observable, not a fringe intensity); a single-site funded `WALL_DET` control lets the rail diffract through, merges, and `argmax(WDC_KICK)` propagates the spin collapse — `S = 0.000`. **W31c** delayed-choice eraser on the surviving `WDC_PATH` records: local `dc_cnot(P1,M)` to a fresh ancilla erases unconditional overlap (`0.000`), local `dc_hadamard(M)` restores `V_cond(+1) = +1.000`/`V_cond(−1) = −1.000` conditioned fringes; a bath-kicked ancilla makes it irreversible (`0.000/0.000`) |
+| W31 | Branch-tag interferometry, complementarity, funded quantum eraser | (M11) `weyl_desc_split` puts sibling slots of **one** carrier on the sp0/sp1 rails with shared-tag `dc_commit_z` path records; hops accrue `WDC_PHASE += QSIGN·A[s_old]` (`−` on back-hops, `EMCS`-rescaled at readout), and a first-contact scan (site coincidence or head-on link exchange, `AGE ≥ 1` and `PREV`-diverged so tick-0 co-location can't fire) computes `v = dc_corr_blk(P0,0,P1,0)` — `DC_Q14`-normalized so contractive decay is never divided out — and `port0/1 = (Q14 ± v·LUT_C[idx]/SWS)/2`. **W31a** counter-propagating `kx = ±π/8` packets enclose the painted `A_x` torus holonomy: ports `1.000/0.854/0.500/0.000` track `(1+cosΦ)/2` exactly across `Φ ∈ {0,π/4,π/2,π}`, `V = 1.00`, a cold `WALL_WP` starves `88×` without touching the wave, `S(A,B_merged) = 2.828`. **W31b** `WALL_WP` (`0x10`, non-absorbing spin-blind sensor — latches `need·W_QUANT`, no `book_wave_dh`, kicks `WDC_PATH` at `def·64/E_res`) sweeps complementarity **purely by bath funding**: `V = 1.00/1.00/0.573/0.001` vs `D² = 0/0/0.671/1.000` on cold/starved/self/partial/full arms — `V²+D² = 1.000` on every arm, `S > 2.80` throughout (the path record is a *bookkeeping* observable, not a fringe intensity); a single-site funded `WALL_DET` control lets the rail diffract through, merges, and `argmax(WDC_KICK)` (`ev + ang` — a kept-bath `ev = 0` collapse still wins) propagates the spin collapse — `S = 0.000`. **W31c** delayed-choice eraser: branch 1 is `dc_cnot`-entangled to a fresh ancilla **mid-flight** at `x = 8`, so the merge itself reads the erased fringe (`V = 0.000`, ports `0.50/0.50`); post-merge `dc_hadamard(M)` on the surviving `WDC_PATH` records is then a genuine delayed choice restoring `V_cond(+1) = +1.000`/`V_cond(−1) = −1.000`; a bath-kicked ancilla makes it irreversible (`0.000/0.000`) |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -212,7 +213,12 @@ the surviving wing pair.
 (`beta_couple` + authored `beta_set` swirl on the live
 accumulated state — `T_0a` accumulation, `beta_substep`, the
 ADM shift folds in `mx_substep` and `wave_advect_beta` all in
-the hash). A seventh leg adds **`hash7 =
+the hash). Leg 6 drops
+`strict_thermo` and sources through `beta_couple(12800)` — the
+high-G regime past the `2^31/SWS` `lrint` range — giving
+`hash6 = 997237147843249983` and sealing the wasm32
+`long`-overflow class that once sign-flipped sourced `β`
+(legs 1–5 unchanged). A seventh leg adds **`hash7 =
 10298456935335219537`** sealing the M10
 surface (`desc_mobile(1,10)` — per-species `T0A` rails,
 `WDC_REM` sub-hop hops, armed collision swap and warm-bath
@@ -221,12 +227,7 @@ aging counters + positions in the hash). An eighth leg adds
 surface (`weyl_desc_split` + painted `A_x` ring `WDC_PHASE`
 accrual + a funded `WALL_WP` site + the first-contact merge,
 `vis`/`port`/`overlap`/`dist2`/`path` telemetry in the hash —
-inert on legs 1–7 while `WDC_SIB` stays `−1`). Leg 6 now drops
-`strict_thermo` and sources through `beta_couple(12800)` — the
-high-G regime past the `2^31/SWS` `lrint` range — shifting
-`hash6` to `997237147843249983` and sealing the wasm32
-`long`-overflow class that once sign-flipped sourced `β`
-(legs 1–5, 7 unchanged).
+inert on legs 1–7 while `WDC_SIB` stays `−1`).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
@@ -713,11 +714,13 @@ high-G regime past the `2^31/SWS` `lrint` range — shifting
   the bath-tagged terms of all three blocks — giving Englert
   `V²+D² = 1.000` on the whole funding sweep while `S > 2.80`
   survives (and a single-site `WALL_DET` control propagates a
-  real collapse via `argmax(WDC_KICK)`). The quantum eraser is
-  pure public-API `desc_clean` algebra: `dc_cnot(P1,M)` →
-  `V_uncond = 0`, `dc_hadamard(M)` → `V_cond(±1) = ±Q14` via
-  `dc_poly_mul(P1,0,M,2)` + `dc_corr_blk`; a bath-kicked
-  ancilla is irreversible. New columns:
+  real collapse via `argmax(WDC_KICK)` — kicks score `ev + ang`
+  so a kept-bath `ev = 0` collapse still wins the merge). The
+  quantum eraser is pure public-API `desc_clean` algebra:
+  `dc_cnot(P1,M)` mid-flight → `V_uncond = 0` at the merge,
+  post-merge `dc_hadamard(M)` → `V_cond(±1) = ±Q14` via
+  `dc_poly_mul(P1,0,M,2)` + `dc_corr_blk` (delayed choice); a
+  bath-kicked ancilla is irreversible. New columns:
   `WDC_SIB`/`WDC_PHASE`/`WDC_PATH`/`WDC_PATH_EV`/`WDC_KICK`/
   `WDC_AGE`/`WDC_MERGED`; new API `weyl_desc_split`/`_path_ptr`/
   `_overlap`/`_overlap_cond`/`_dist2`/`_merges`/`_vis`/`_port`;

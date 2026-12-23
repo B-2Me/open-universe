@@ -286,10 +286,12 @@ export async function initFluxSimulator(root, opts = {}) {
 
   // ---------- scenarios ----------
   let instrSites = null, abPorts = null;   // HUD readout coords, set per-seed
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, abports: 1, framedrag: 2, vacuum: 0 };
+  let ancMark = false, eraserDone = false; // W31c: mid-flight mark / post-merge choice
+  const markX = (W3 >> 1) >> 1;             // W3/4 — the -x arm's far side (x=8 @ 32^3)
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, abports: 1, framedrag: 2, eraser: 1, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
-    ui.antennaOn = false;
+    ui.antennaOn = false; ancMark = false; eraserDone = false;
     if (VIEW_HINT[s] !== undefined) {
       ui.colorMode = VIEW_HINT[s];
       const v = root.querySelector('[data-view]');
@@ -470,6 +472,38 @@ export async function initFluxSimulator(root, opts = {}) {
       ui.tick = 80;
       seedBeam(C - 4); seedBeam(C + 4);           // counter/co lanes
       say('frame drag — m=+1 vortex dug a β_t ring (80t); watch the EM lanes split (W29b)');
+    } else if (s === 'eraser') {
+      /* W31 port: ONE carrier split into sibling branches riding the
+       * sp0/sp1 T_0a rails counter-propagating around the x-cycle —
+       * they enclose the painted A_x ring holonomy (the Φ select) and
+       * recombine at first contact into the (1 ± V·cos Φ)/2 port
+       * readout of indistinguishable branch histories — the bookkeeping
+       * complement of abports' raw |ψ|² fringe (the carrier never
+       * interferes; the bookkept path records do).
+       * The eraser select picks Arm 1's sensor: the four bath arms
+       * park a non-absorbing funded WALL_WP which-path marker whose
+       * funding sweeps Englert V²+D² = 1 live (cold starves, self
+       * clicks for free, partial/full kick the path record); the
+       * three ancilla modes leave the arms clean — the frame loop
+       * fires the delayed-choice weyl_desc_path_gate ops (mint +
+       * cnot + optional bath kick + hadamard) the tick the merge
+       * lands, on the surviving WDC_PATH records. */
+      const APER = [0, 256, 512, 768, 1024].map(v => Math.round(v * 32 / W3)); // Φ / W3 links
+      const FNAM = ['0', 'π/4', 'π/2', '3π/4', 'π'];
+      const QRES = { cold: 200000n, self: 500n, partial: 4000n, full: 200000n };
+      G('setmu')(0.2); G('spec2')(1); G('setmu_s')(1, 0.2);
+      G('strict_thermo')(1); G('desc_mobile')(1, 0);
+      if (ui.eraser in QRES) {
+        G('det_cfg')(QRES[ui.eraser], 1n, 0);
+        G('setwall')(markX, C, C, 0x10);     // non-absorbing which-path sensor
+        if (ui.eraser !== 'cold') G('setheat')(markX, C, C, 2000000000);
+      }
+      for (let x = 0; x < W3; x++) ae(x, C, C, 0, 0, APER[ui.flux]);
+      seedGauss(0, C, C, C, 2.0, +Math.PI / 8, 0);
+      seedGauss(1, C, C, C, 2.0, -Math.PI / 8, 0);
+      G('desc_attach_s')(0, 0, C, C, C);
+      G('desc_split')(0, 1, 0, 1, C, C, C);
+      say(`quantum eraser — Φ=${FNAM[ui.flux]}, arm-1 sensor: ${ui.eraser}; branches reunite in ~70 ticks (W31)`);
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -617,7 +651,7 @@ export async function initFluxSimulator(root, opts = {}) {
     qmin: 24, size: 0.55, colorMode: 0, tps: 20, tickDebt: 0,
     turntable: !matchMedia('(prefers-reduced-motion: reduce)').matches,
     scenario: qs.get('sc') || 'cyclotron', charge: 1, antimatter: false, bFlip: false,
-    gravMode: 'freefall', flux: 0,
+    gravMode: 'freefall', flux: 0, eraser: 'cold',
     antennaOn: false, replay: true,
   };
   for (const [sel, max, val] of [['[data-zcenter]', D3 - 1, D3 >> 1], ['[data-zthick]', D3, D3]]) {
@@ -718,6 +752,13 @@ export async function initFluxSimulator(root, opts = {}) {
     captureBaselines();
     upload(); dirty = true;
   });
+  bind('[data-eraser]', 'change', e => {
+    ui.eraser = e.target.value;
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    seedScenario(ui.scenario);
+    captureBaselines();
+    upload(); dirty = true;
+  });
   /* M8: the PPN fork dial is gone — the link-hop cost is the
    * bilateral handshake alpha_src*alpha_dst/SWS everywhere, so
    * gamma=1 is forced by locality (no engine code path for
@@ -805,11 +846,12 @@ export async function initFluxSimulator(root, opts = {}) {
     'grp-ops': ['session ops', '🪐 orbit — turntable camera; double-click the gizmo to reset the view.'],
     'grp-phys': ['physics toggles', 'live instruments — no reseed needed: C(ψ) — charge-conjugates every site (the packet turns antimatter mid-flight; |ψ|² untouched) · ±B — flips the static B_z patch, the arc mirrors bit-exact (W4) · ↻ — replay loop: reseeds the packet once it thermalizes (the arc is a first-30-tick phenomenon) · compact — switches the Ampère update to Wilson B_sin plaquettes (W9).'],
     charge: ['Charge', 'projectile charge sign (rutherford) — +q repels the +q target, −q attracts, 0 flies straight through (W8). Re-seeds the scenario.'],
-    flux: ['Enclosed flux Φ', 'the holonomy on the link the two AB histories enclose (ab ports) — Φ=0 clicks the Φ₀ port, Φ=π clicks the Φ_π port, Φ=π/2 splits both (W26). Re-seeds the scenario.'],
+    flux: ['Enclosed flux Φ', 'ab ports: the holonomy on the link the two AB histories enclose — Φ=0 clicks the Φ₀ port, Φ=π clicks the Φ_π port, Φ=π/2 splits both (W26) · quantum eraser: the painted A_x ring holonomy the two branch histories enclose — ports track (1 ± V·cos Φ)/2 (W31). Re-seeds the scenario.'],
+    eraser: ['Arm-1 sensor (W31)', 'what tags the amber branch mid-flight: cold — an unfunded WALL_WP, starved every sense attempt (V=1) · self-funded — the wave pays the latch itself, def=0, no bath share (V=1) · partial — half bath-funded marking (V≈0.57, D²≈0.67, V²+D²=1) · full — fully funded which-path (V≈0, D²=1) · ancilla — a local cnot to a minted ancilla lands mid-flight at x=8: the merge fringe dies · ancilla+H — post-merge hadamard on the ancilla restores ±1.00 conditioned fringes (delayed choice) · ancilla+bath — the ancilla pays the bath first: erasure is irreversible. Re-seeds.'],
     gravmode: ['Gravity mode', 'lapse-sector sub-scenario — free fall: two masses drop together into a painted α(r) well (W22/WEP) · light lensing: EM beams graze the same well and bend at γ_PPN=1 · self-sourced: no painted well — a resting lump digs its own α(r) via grav coupling. Re-seeds.'],
     ppn: ['PPN constraint', 'γ_PPN = 1 is FORCED (M8): every link transfer is a bilateral handshake — the sender throttles outbound flux by α_src and the receiver accepts at α_dst, so the link cost is α_src·α_dst = α² at uniform depth. One factor of slow local clock plus one of reduced link bandwidth, the GR reading g_xx = 1/α² — no dial, no gamma=0 code path exists.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · quantum eraser (W31) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -828,6 +870,7 @@ export async function initFluxSimulator(root, opts = {}) {
     gravity: 'the lapse sector α(r), three ways (W22):\n· free fall — static well; cyan μ=0.25 + amber μ=0.50 packets at the rim drop inward side by side: mass cancels in ẍ=−∇α, Galileo-universal\n· light lensing — EM beams graze the well at b=±6 and bend inward; γ_PPN=1 is FORCED by the bilateral handshake (M8, no dial)\n· self-sourced — no painted well: a resting lump digs its own α(r) through grav coupling; the violet well deepens live (view: magnetic)\n· no force, no puller anywhere — the substrate\'s update cadence is tilted underneath.',
     instruments: 'a Dirac clock broadcasting its OWN heartbeat through the full W27a redshift triangle (W27a):\n· the TX clock sits deep in an α=0.60 well — WALL_TX_DIRAC turns its xi2 zitter into J_z via a 2-tap FIR antenna (no authored sin ωt)\n· a flat-α reference clock counts its own beats; an EM receiver counts the arriving carrier\n· HUD triangle: tx/ref ≈ 0.60 (operational redshift), rx/tx ≈ 1.00 (cadence invariant in flight)\n· strict_thermo: the TX pays every radiated quantum from its site\'s heat — cold vacuum refuses. View: electric for the dipole lobes.',
     abports: 'the Aharonov–Bohm fringe, read by the lattice itself (W26):\n· two point sources take a forced x-hop + y-hop — the histories enclose the flux link Φ (the Φ select sweeps it)\n· ~12 ticks of free propagation recombines |ψ|² on the z=C+5 plane into an XOR port pair: Φ=0 clicks the Φ₀ port, Φ=π the Φ_π port, Φ=π/2 splits both\n· WALL_DET absorbers are bath-funded (strict_thermo) — each click is paid in local heat; click counts live in the HUD\n· view: matter.',
+    eraser: 'branch-tag interferometry + funded which-path + delayed-choice eraser (W31):\n· ONE carrier is split into sibling branches riding the cyan sp0 (+x) and amber sp1 (−x) rails around the torus — they enclose the painted A_x ring Φ (the Φ select) and re-collide into port weights (1 ± V·cos Φ)/2 — bookkeeping of indistinguishable paths, complementing ab ports\' raw |ψ|² fringe\n· the sensor select sweeps Englert V²+D²=1 purely by bath funding (cold→self→partial→full) on a non-absorbing WALL_WP that never touches the wave or the spin record\n· ancilla modes run W31c\'s delayed choice: cnot the branch to a fresh ancilla mid-flight (fringe dies at merge), then post-merge hadamard restores ±100% conditioned fringes — unless the ancilla paid the bath first\n· view: matter.',
     framedrag: 'gravitomagnetic frame dragging (W29b):\n· an m=+1 vortex lump — an azimuthal e^{iφ} phase ramp — is a T_0a swirl that sources the β_t shift ring at G_β = 4·G_GRAV (the linearized-GR factor)\n· the preset digs 80 ticks up front, then launches EM beams on the y=±4 lanes: the co-rotating lane rides the drag ahead of the counter-rotating one\n· HUD reports β_t(r=4) live in units of c; v_drag ≈ β is universal — EM and both Dirac sectors, matter and C(ψ) alike (W29a)\n· view: electric for the lanes, magnetic for the well.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
@@ -1078,6 +1121,15 @@ export async function initFluxSimulator(root, opts = {}) {
           G('j_add')(cenX | 0, cenY | 0, cenZ | 0, 2,
             Math.round(4000 * Math.sin(2 * Math.PI * ui.tick / 8)));
         G('tick')();
+        /* W31c stage 1 (mid-flight mark): inside the tick loop so a
+         * multi-tick frame can never skip the x=8 crossing. */
+        if (ui.scenario === 'eraser' && !ancMark && ui.eraser.startsWith('anc')
+            && G('desc_pos')(1, 0) === markX && Number(G('desc_merges')()) === 0) {
+          ancMark = true;
+          G('desc_path_gate')(0, 2, 0);           // mint ancilla M
+          G('desc_path_gate')(1, 1, 2);           // cnot(P1 -> M): mark lands mid-flight
+          say('which-path mark landed — branch 1 carries the ancilla; the merge fringe dies');
+        }
         const ms = performance.now() - t0;
         spent += ms;
         ui.tick++;
@@ -1087,10 +1139,24 @@ export async function initFluxSimulator(root, opts = {}) {
       }
       lastSpent = spent;
       if (ui.tick % 120 === 0) auditGauss();
+      /* W31c stage 2 (delayed choice, post-merge): merge timing is
+       * frame-granular — the merge latches, so once per frame is
+       * exact here. */
+      if (ui.scenario === 'eraser' && ancMark && !eraserDone
+          && Number(G('desc_merges')()) > 0) {
+        eraserDone = true;
+        if (ui.eraser === 'ancb') G('desc_path_gate')(3, 2, 0);  // M pays the bath
+        if (ui.eraser !== 'anc') G('desc_path_gate')(2, 2, 0);   // H(M): delayed choice
+        say(ui.eraser === 'anc' ? 'merge with the mark on — unconditional fringe erased (V≈0)'
+          : ui.eraser === 'anch' ? 'hadamard on the ancilla — ±1.00 conditioned fringes restored'
+          : 'bath-paid ancilla — erasure is irreversible (V_cond ≈ 0)');
+      }
       /* replay: the arc is a T≲30 phenomenon on a 32³ box — a
        * dispersed packet thermalizes into uniform haze, so loop the
-       * seed like a cloud-chamber recording */
-      if (ui.replay && ui.scenario === 'cyclotron' && ui.tick > 260) {
+       * seed like a cloud-chamber recording. The eraser loops too —
+       * the merge+ops land ~70t, replay re-runs the whole choice. */
+      if (ui.replay && ((ui.scenario === 'cyclotron' && ui.tick > 260)
+                     || (ui.scenario === 'eraser' && ui.tick > 220))) {
         G('init')(W3, H3, D3, 42);
         ui.tick = 0;
         seedScenario(ui.scenario);
@@ -1156,6 +1222,19 @@ export async function initFluxSimulator(root, opts = {}) {
         extra = ` · tx=${btx} ref=${brf} rx=${brx} · tx/ref=${brf ? (btx / brf).toFixed(2) : '—'}`;
       } else if (ui.scenario === 'abports' && abPorts) {
         extra = ` · portΦ0=${G('det_clicks')(...abPorts.P0)} portΦπ=${G('det_clicks')(...abPorts.P1)}`;
+      } else if (ui.scenario === 'eraser') {
+        const v = G('desc_vis')() / 16384, d2 = G('desc_dist2')(1) / 16384;
+        extra = ` · merges=${Number(G('desc_merges')())} V=${v.toFixed(2)}`
+          + ` D²=${d2.toFixed(2)} V²+D²=${(v * v + d2).toFixed(2)}`
+          + ` p0=${(G('desc_port')(0) / 16384).toFixed(2)}/p1=${(G('desc_port')(1) / 16384).toFixed(2)}`;
+        const sv = Number(G('det_starved')());
+        if (sv) extra += ` starved=${sv}`;
+        if (ancMark || eraserDone) {
+          extra += ` · Vu=${(G('desc_overlap')(0, 1) / 16384).toFixed(2)}`;
+          if (ui.eraser !== 'anc')
+            extra += ` Vc±=${(G('desc_overlap_cond')(0, 1, 2, 1) / 16384).toFixed(2)}`
+              + `/${(G('desc_overlap_cond')(0, 1, 2, -1) / 16384).toFixed(2)}`;
+        }
       } else if (ui.scenario === 'framedrag') {
         extra = ` · β_t(r4)=${(betaTRing(4) / SWS).toFixed(4)}c`;
       }

@@ -192,7 +192,7 @@ instead of decaying), and **single-Pauli measurement settings can
 never violate CHSH** (they cap at exactly `S = 2`; the certified
 `2.8284` uses the full 3×3 correlator matrix).
 
-## Act VI — The lattice measures itself (W25–W28)
+## Act VI — The lattice measures itself (W25–W31)
 
 Every claim so far was read by *us*, from outside — FFTs,
 centroids, flux sweeps. M7 removes that crutch: the instruments
@@ -275,11 +275,13 @@ bytes, and every recorded bit is paid for in local heat.
   complementarity `V² + D² = 1.000` holds across the whole
   funding sweep (cold → self → partial → full), while the
   carrier's spin record stays Bell-intact — distinguishability
-  lives in the books, not the wave. And the eraser: tangle the
-  path record to a local ancilla (`dc_cnot`) and the fringe
-  dies (`V = 0`); hadamard the ancilla and the two conditional
-  fringes return at `±100%` visibility — *unless* the ancilla
-  already paid the bath, in which case nothing comes back.
+  lives in the books, not the wave. And the eraser: tangle a
+  passing branch to a local ancilla mid-flight (`dc_cnot`) and
+  the merge fringe dies on the spot (`V = 0`, ports 50/50);
+  hadamard the ancilla afterward — the delayed choice — and the
+  two conditioned fringes return at `±100%` visibility —
+  *unless* the ancilla already paid the bath, in which case
+  nothing comes back.
 
 ## The open walls
 
@@ -289,8 +291,10 @@ no observation in physics ever measures empty space directly, so
 requirements of discrete locality** that must survive direct
 comparison against published measurements (LHAASO arrival ratios,
 cryogenic cavity isotropy, Cassini, MICROSCOPE, LAGEOS/LARES,
-trapped-ion Landauer calorimetry) — and the two cells nature
-demands that `weyl` has not yet built.
+trapped-ion Landauer calorimetry) — and, post-M11, all four cells
+of the Maxwell↔gravity handshake and the full
+fringe→which-path→eraser measurement chain are built; what remains
+is scale and coupling, not mechanism.
 
 - **`alpha` is a clock field, not a metric.** It slows local
   rates and bends beams, but the lattice's causal stencil never

@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W28 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W31 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -375,11 +375,14 @@ if (!SKIP_NATIVE) {
     const w31bc = out.match(/W31b ctrl: merges=(\d+) clicks=(\d+) S=([\d.]+)/);
     if (!w31bc || +w31bc[1] !== 1 || +w31bc[2] <= 0 || +w31bc[3] >= 2.0)
       return `W31b collapse ctrl gone: ${w31bc ? w31bc.slice(1).join('/') : 'missing'}`;
-    const w31c = [...out.matchAll(/W31c (\w+): merges=(\d+) V_uncond=(-?[\d.]+) V_cond\(\+1\)=([+-][\d.]+) V_cond\(-1\)=([+-][\d.]+)/g)];
+    const w31c = [...out.matchAll(/W31c (\w+): merges=(\d+) V=([\d.]+) port0=([\d.]+) port1=([\d.]+) V_uncond=(-?[\d.]+) V_cond\(\+1\)=([+-][\d.]+) V_cond\(-1\)=([+-][\d.]+)/g)];
     if (w31c.length !== 2
-        || w31c.some(m => +m[2] !== 1 || Math.abs(+m[3]) > 0.05)
-        || !(+w31c[0][4] > 0.95 && +w31c[0][5] < -0.95)
-        || !(Math.abs(+w31c[1][4]) < 0.25 && Math.abs(+w31c[1][5]) < 0.25))
+        || w31c.some(m => +m[2] !== 1 || +m[3] > 0.05
+                            || Math.abs(+m[4] - 0.5) > 0.03
+                            || Math.abs(+m[5] - 0.5) > 0.03
+                            || Math.abs(+m[6]) > 0.05)
+        || !(+w31c[0][7] > 0.95 && +w31c[0][8] < -0.95)
+        || !(Math.abs(+w31c[1][7]) < 0.25 && Math.abs(+w31c[1][8]) < 0.25))
       return `W31c eraser gone: ${w31c.map(m => m.slice(1).join('/')).join(' ')}`;
     return null;
   };
