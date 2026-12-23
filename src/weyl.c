@@ -2010,7 +2010,7 @@ static void det_phase(void){
             int64_t ev=(int64_t)dc_kick_nbr(WDC[slot],
               (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
               2,ang,0,8);
-            ENT_DESC+=ev;WDC_KICK[slot]+=ev;}}
+            ENT_DESC+=ev;WDC_KICK[slot]+=ev+ang;}}
     else{ /* WALL_WP — M11 which-path sensor: identical funding
        * settlement but NON-absorbing: psi stays, the wave rides
        * on, and only the branch's path-coherence record is kicked.
@@ -2260,15 +2260,20 @@ static void desc_hop_phase(void){
       if(va<-(1<<20))va=-(1<<20);
       WDC_REM[i][a]+=va;
       if(WDC_REM[i][a]>=(1<<20)){WDC_REM[i][a]-=1<<20;
-        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;
-        /* M11: +a hop crosses s's outbound +a link (U forward) */
+        /* M11: +a hop crosses the CURRENT position's outbound +a
+         * link (U forward) — read IDX(c3) before stepping so a
+         * diagonal multi-axis hop traces exact sequential edges */
         if(WDC_SIB[i]>=0)
-          WDC_PHASE[i]+=QSIGN[sp]*grid[s].A[a];}
+          WDC_PHASE[i]+=QSIGN[sp]
+            *grid[IDX(c3[0],c3[1],c3[2])].A[a];
+        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;}
       else if(WDC_REM[i][a]<=-(1<<20)){WDC_REM[i][a]+=1<<20;
         c3[a]=(c3[a]-1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;
-        /* M11: -a hop crosses sm's +a link with U* (backward) */
+        /* M11: -a hop crosses the DESTINATION's +a link with U*
+         * (backward) — read IDX(c3) after stepping */
         if(WDC_SIB[i]>=0)
-          WDC_PHASE[i]-=QSIGN[sp]*grid[sm].A[a];}}
+          WDC_PHASE[i]-=QSIGN[sp]
+            *grid[IDX(c3[0],c3[1],c3[2])].A[a];}}
     WDC_SITE[i]=IDX(c3[0],c3[1],c3[2]);}
   /* collision-gated local Bell swap: site coincidence OR head-on
    * link exchange in the same tick (the -x and +x movers cross) */
@@ -2328,7 +2333,7 @@ static void desc_hop_phase(void){
           int64_t ev=(int64_t)dc_kick_nbr(WDC[i],
             (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
             2,ang,0,8);
-          ENT_DESC+=ev;WDC_KICK[i]+=ev;}}}}}
+          ENT_DESC+=ev;WDC_KICK[i]+=ev+ang;}}}}}
 
 int weyl_desc_attach(int slot,int x,int y,int z){
   if(slot<0||slot>=WDC_MAX)return -1;
@@ -2416,7 +2421,7 @@ uint8_t *weyl_desc_path_ptr(int slot){
 int weyl_desc_path_gate(int op,int s0,int s1){
   if(s0<0||s0>=WDC_MAX||s1<0||s1>=WDC_MAX)return -1;
   if(op==0){dc_commit_z(WDC_PATH[s0],1,
-      dc_birth_tag((uint32_t)(9000+s0),(uint32_t)(TICK&0x7fff)));
+      dc_birth_tag((uint32_t)(9000+s0),(uint32_t)(TICK+1)));
     return 0;}
   if(op==1){DCRec ra,rb;
     dc_unpack(WDC_PATH[s0],&ra);dc_unpack(WDC_PATH[s1],&rb);
@@ -2425,7 +2430,8 @@ int weyl_desc_path_gate(int op,int s0,int s1){
     return 0;}
   if(op==2){DCRec r;dc_unpack(WDC_PATH[s0],&r);
     dc_hadamard(&r);dc_pack(WDC_PATH[s0],&r);return 0;}
-  if(op==3){uint64_t ev=dc_kick_nbr(WDC_PATH[s0],555u,2,64,0,8);
+  if(op==3){uint64_t ev=dc_kick_nbr(WDC_PATH[s0],
+      (uint32_t)(555u^((uint32_t)(TICK+1)*2654435761u)),2,64,0,8);
     WDC_PATH_EV[s0]+=(int64_t)ev;ENT_DESC+=(int64_t)ev;return 0;}
   return -1;}
 /* D^2 in Q1.14: bath-tagged term norm (all 3 blocks) + cumulative

@@ -3612,10 +3612,14 @@ int main(int argc,char**argv){
 
     /* W31b control: single-site funded WALL_DET on arm 1 — the rail
      * diffracts around one site so branch j still reaches the merge,
-     * and argmax(WDC_KICK) keeps the collapsed spin arm. */
+     * and argmax(WDC_KICK) keeps the collapsed spin arm.  detDead=2
+     * caps the transit to ~1 landed kick: a single ang=64 kick on a
+     * fresh 2-tag record stays in the KEPT-bath regime (ev == 0),
+     * which is exactly the argmax blind spot WDC_KICK += ev+ang
+     * guards (dead=4 missed the carrier's ~2-tick transit entirely). */
     {weyl_init(D,D,D,31520);weyl_setmu(0.2);
      weyl_spec2(1);weyl_setmu_s(1,0.2);
-     weyl_strict_thermo(1);weyl_det_cfg(20000,1,0);
+     weyl_strict_thermo(1);weyl_det_cfg(20000,1,2);
      weyl_desc_mobile(1,0);
      weyl_setwall(8,16,16,0x01);weyl_setheat(8,16,16,2000000);
      seed_gauss(0,16,16,16,2.0,+M_PI/8,0);
@@ -3637,7 +3641,12 @@ int main(int argc,char**argv){
      chk(Sc<2.0,
          "W31b ctrl: spin-kicked arm wins argmax -> S < 2 (collapse propagates)");}
 
-    /* ---------- W31c: delayed-choice eraser vs thermal bath ---------- */
+    /* ---------- W31c: delayed-choice eraser vs thermal bath ----------
+     * The which-path mark lands MID-FLIGHT: branch 1 (slot 1, sp1
+     * -x rail) is entangled with a fresh ancilla M the tick it
+     * crosses x=8 — so the merge itself reads the erased fringe
+     * (V ~ 0, equal ports), and the post-merge hadamard is a genuine
+     * DELAYED choice on the surviving WDC_PATH records. */
     for(int arm=0;arm<2;arm++){
       weyl_init(D,D,D,31600+arm);weyl_setmu(0.2);
       weyl_spec2(1);weyl_setmu_s(1,0.2);
@@ -3646,26 +3655,32 @@ int main(int argc,char**argv){
       seed_gauss(1,16,16,16,2.0,-M_PI/8,0);
       weyl_desc_attach_s(0,0,16,16,16);
       weyl_desc_split(0,1,0,1,16,16,16);
-      for(int t=0;t<90&&!weyl_desc_merges();t++)weyl_tick();
       uint8_t *P1=weyl_desc_path_ptr(1),*PM=weyl_desc_path_ptr(2);
-      DCRec r1,rM;
+      DCRec r1,rM;int t;
+      for(t=0;t<90&&weyl_desc_pos(1,0)!=8;t++)weyl_tick();
       dc_commit_z(PM,1,dc_birth_tag(9000+arm,7));
       dc_unpack(P1,&r1);dc_unpack(PM,&rM);
       dc_cnot(&r1,&rM);dc_pack(P1,&r1);dc_pack(PM,&rM);
+      for(;t<90&&!weyl_desc_merges();t++)weyl_tick();
       int32_t vu=weyl_desc_overlap(0,1);
-      int32_t vcP,vcM;
+      double vis=weyl_desc_vis()/16384.0;
+      double p0=weyl_desc_port(0)/16384.0,p1=weyl_desc_port(1)/16384.0;
       if(arm==0){
         dc_unpack(PM,&rM);dc_hadamard(&rM);dc_pack(PM,&rM);}
       else{
         dc_kick_nbr(PM,555,2,64,0,8);
         dc_unpack(PM,&rM);dc_hadamard(&rM);dc_pack(PM,&rM);}
-      vcP=weyl_desc_overlap_cond(0,1,2,+1);
-      vcM=weyl_desc_overlap_cond(0,1,2,-1);
-      printf("    W31c %s: merges=%lld V_uncond=%.3f "
-             "V_cond(+1)=%+.3f V_cond(-1)=%+.3f\n",
-        arm?"warm":"coherent",(long long)weyl_desc_merges(),
-        vu/16384.0,vcP/16384.0,vcM/16384.0);
+      int32_t vcP=weyl_desc_overlap_cond(0,1,2,+1);
+      int32_t vcM=weyl_desc_overlap_cond(0,1,2,-1);
+      printf("    W31c %s: merges=%lld V=%.3f port0=%.3f port1=%.3f "
+             "V_uncond=%.3f V_cond(+1)=%+.3f V_cond(-1)=%+.3f\n",
+        arm?"warm":"coherent",(long long)weyl_desc_merges(),vis,
+        p0,p1,vu/16384.0,vcP/16384.0,vcM/16384.0);
       chk(weyl_desc_merges()==1,"W31c: sibling merge ran");
+      chk(weyl_desc_vis()<820,
+          "W31c: mid-flight mark erases the fringe at the merge itself");
+      chk(fabs(p0-0.5)<0.03&&fabs(p1-0.5)<0.03,
+          "W31c: erased fringe -> equal port weights at merge");
       chk(vu>-820&&vu<820,
           "W31c: local cnot to ancilla erases unconditional overlap");
       if(arm==0){
