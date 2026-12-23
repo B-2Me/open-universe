@@ -257,6 +257,29 @@ bytes, and every recorded bit is paid for in local heat.
   half-turn map sat on the *back* side of sin θ — 100% funding
   would have erased nothing). Collapse is not a mystery here —
   it is a *purchase*, and the receipt is in heat.
+- **The bookkeeping interferes; the carrier does not (M11).**
+  W31 splits one `WDC` carrier into sibling *branches* — not
+  clones, one spin record shared by two path-coherence records —
+  riding the two species rails on opposite directions around the
+  torus until they re-collide. Each hop accrues the causal
+  Peierls phase `Σ q·A` into a per-branch register; at first
+  contact the merge publishes port probabilities
+  `(1 ± V·cos ΔΦ)/2` — the recombination weight of
+  *indistinguishable path histories*, a complement to W26b's
+  raw `|ψ|²` intensity fringe. Cold runs track
+  `(1 ± cos Φ)/2` exactly across the flux sweep with `V = 1.00`
+  while the remote Bell pair stays at `S = 2.828`. Then the
+  which-path lesson, priced in heat: a `WALL_WP` sensor senses
+  the passing branch *without absorbing it* — and the more bath
+  heat funds its click, the more path-tagging it buys. Englert's
+  complementarity `V² + D² = 1.000` holds across the whole
+  funding sweep (cold → self → partial → full), while the
+  carrier's spin record stays Bell-intact — distinguishability
+  lives in the books, not the wave. And the eraser: tangle the
+  path record to a local ancilla (`dc_cnot`) and the fringe
+  dies (`V = 0`); hadamard the ancilla and the two conditional
+  fringes return at `±100%` visibility — *unless* the ancilla
+  already paid the bath, in which case nothing comes back.
 
 ## The open walls
 
@@ -269,11 +292,10 @@ cryogenic cavity isotropy, Cassini, MICROSCOPE, LAGEOS/LARES,
 trapped-ion Landauer calorimetry) — and the two cells nature
 demands that `weyl` has not yet built.
 
-- **`alpha` is a clock field, not a metric — and the handshake
-  is still symmetric.** It slows local rates and bends beams, but
-  the lattice's causal stencil never deforms — there is no frame
-  dragging and no horizon. The bilateral `α_src·α_dst` handshake
-  supplies the *isotropic-coordinate* spatial curvature
+- **`alpha` is a clock field, not a metric.** It slows local
+  rates and bends beams, but the lattice's causal stencil never
+  deforms — there is no horizon. The bilateral `α_src·α_dst`
+  handshake supplies the *isotropic-coordinate* spatial curvature
   `g_xx = 1/α²` — the GR bending factor — but it is still a
   scalar field on a fixed stencil, not a dynamical metric.
   Gravitational waves in `phi` are the next natural question.

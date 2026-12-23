@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-10): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-11): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -116,7 +116,9 @@ typedef struct {
    *   0x01 WALL_DET       bath-funded resonant click detector
    *   0x02 WALL_CLK_DIRAC beat counter on local xi2 = Im(2 L^dag R)
    *   0x04 WALL_CLK_EM    beat counter on local E_z
-   *   0x08 WALL_TX_DIRAC  clock transmitter: J_z += xi2 >> TX_SHIFT */
+   *   0x08 WALL_TX_DIRAC  clock transmitter: J_z += xi2 >> TX_SHIFT
+   *   0x10 WALL_WP        funded non-absorbing which-path sensor:
+   *                       kicks WDC_PATH records, leaves psi intact */
   uint32_t detClicks;   //  4 B: irreversible click count at this site
   uint32_t detFirstTick;//  4 B: TICK+1 of first click (0 = never)
   uint16_t detDead;     //  2 B: refractory dead-time countdown
@@ -255,9 +257,23 @@ static int64_t WDC_REM[WDC_MAX][3];   /* sub-hop accumulator Q1.20 */
 static uint8_t WDC_SWAPPED[WDC_MAX];  /* post-collision latch */
 static uint8_t WDC_ARM[WDC_MAX];      /* armed for local swap */
 static int     WDC_PREV[WDC_MAX];     /* pre-hop site (link X-ing) */
+/* M11 branch-tag interferometry: a carrier split into sibling
+ * branches rides two T_0a rails, accrues the Peierls link phase on
+ * each arm, and recombines only on physical reunion.  WDC_PATH is
+ * the per-branch path-coherence record (which-path marker); kicks
+ * on it are funded via WALL_WP while spin kicks on WDC[] collapse
+ * the merged Bell record. */
+static int8_t  WDC_SIB[WDC_MAX];      /* sibling slot, -1 unbranched */
+static int64_t WDC_PHASE[WDC_MAX];    /* Sigma q*A[a] along hops */
+static uint8_t WDC_PATH[WDC_MAX][DC_BYTES];
+static int64_t WDC_PATH_EV[WDC_MAX];  /* evicted norm^2 from path kicks */
+static int64_t WDC_KICK[WDC_MAX];     /* spin-record kicks absorbed */
+static uint32_t WDC_AGE[WDC_MAX];     /* ticks since split (merge guard) */
+static uint8_t WDC_MERGED[WDC_MAX];   /* one-shot recombination latch */
 static int     DECOH_CLOCK=0;
 static int     DESC_MOBILE=0,DESC_BATH_SH=0;
-static int64_t DESC_SWAPS=0,DESC_HOPS=0;
+static int64_t DESC_SWAPS=0,DESC_HOPS=0,DESC_MERGES=0;
+static int32_t LAST_VIS_Q14=0,LAST_PORT0_Q14=0,LAST_PORT1_Q14=0;
 static void desc_hop_phase(void);
 static int64_t DET_QRES=0,DET_QTRIG=0;   /* in W_QUANT units */
 static int64_t DET_LATCHED=0,DET_STARVED=0,REFUSED_J=0,
@@ -268,6 +284,8 @@ static int     INST_N=0;          /* sites with wall & 0x0E */
 #define WALL_CLK_DIRAC 0x02
 #define WALL_CLK_EM   0x04
 #define WALL_TX_DIRAC 0x08
+#define WALL_WP       0x10   /* M11: funded non-absorbing which-path
+                              * sensor — kicks WDC_PATH, leaves psi */
 /* M8: no powered hop factor — link costs are bilateral products */
 #define GRAV_LAP2 25   /* screening length^2 (links^2) of the phi
                         * field: (1 - 25 Lap)phi = G*rho — the well
@@ -1954,7 +1972,7 @@ static void heat_cond_phase(void){
 static void det_phase(void){
   int64_t E_res=DET_QRES*W_QUANT,E_trig=DET_QTRIG*W_QUANT;
   PROC_SITES
-    if(!(grid[s].wall&WALL_DET))continue;
+    if(!(grid[s].wall&(WALL_DET|WALL_WP)))continue;
     if(grid[s].detDead){grid[s].detDead--;continue;}
     int64_t e0=0,e1=0;
     for(int u=0;u<8;u++){
@@ -1966,33 +1984,50 @@ static void det_phase(void){
     int64_t need=(def+W_QUANT-1)/W_QUANT;
     if(STRICT_THERMO&&need>0&&grid[s].heat<need){
       DET_STARVED++;continue;}
-    /* fire: book the absorbed norm into the Gauss loss ledger,
-     * then pay the settlement and latch the record. */
-    grid[s].rhoDamp[0]+=2*e0;grid[s].rhoDamp[1]+=2*e1;
-    for(int u=0;u<8;u++){
-      grid[s].psi[u]=0;grid[s].psi1[u]=0;}
-    grid[s].heat-=(int32_t)need;
-    int64_t remc=need*W_QUANT-def+(ew>E_res?ew-E_res:0);
-    book_wave_dh(s,-remc);
-    DET_LATCHED+=E_res;ENT_DET+=E_res;
+    int ang=E_res>0?(int)(def*64/E_res):0;
+    if(grid[s].wall&WALL_DET){
+      /* fire: book the absorbed norm into the Gauss loss ledger,
+       * then pay the settlement and latch the record. */
+      grid[s].rhoDamp[0]+=2*e0;grid[s].rhoDamp[1]+=2*e1;
+      for(int u=0;u<8;u++){
+        grid[s].psi[u]=0;grid[s].psi1[u]=0;}
+      grid[s].heat-=(int32_t)need;
+      int64_t remc=need*W_QUANT-def+(ew>E_res?ew-E_res:0);
+      book_wave_dh(s,-remc);
+      DET_LATCHED+=E_res;ENT_DET+=E_res;
+      /* M8.1: kick angle derived from the settled ledger — the
+       * funded fraction def/E_res times a QUARTER turn.  dc_coin
+       * counts 1/256 turns, so ang=64 is the sin peak (maximal
+       * bath emission) and the [0,64] leg is strictly monotone in
+       * funding: a click the bath didn't pay for (def=0) cannot
+       * touch the record, a fully bath-funded click (def=E_res)
+       * erases maximally.  (def*128/E_res was inverted — ang=128
+       * is pi where sin=0, so 100% funding produced zero
+       * collapse.) */
+      if(ang>0)
+        for(int slot=0;slot<WDC_MAX;slot++)
+          if(WDC_SITE[slot]==s){
+            int64_t ev=(int64_t)dc_kick_nbr(WDC[slot],
+              (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
+              2,ang,0,8);
+            ENT_DESC+=ev;WDC_KICK[slot]+=ev;}}
+    else{ /* WALL_WP — M11 which-path sensor: identical funding
+       * settlement but NON-absorbing: psi stays, the wave rides
+       * on, and only the branch's path-coherence record is kicked.
+       * Ledger: no wave energy leaves, so the drawn heat is what
+       * latches (need*W_QUANT, not E_res) — resid stays exact. */
+      grid[s].heat-=(int32_t)need;
+      DET_LATCHED+=need*W_QUANT;ENT_DET+=need*W_QUANT;
+      if(ang>0)
+        for(int slot=0;slot<WDC_MAX;slot++)
+          if(WDC_SITE[slot]==s){
+            int64_t ev=(int64_t)dc_kick_nbr(WDC_PATH[slot],
+              (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
+              2,ang,0,8);
+            ENT_DESC+=ev;WDC_PATH_EV[slot]+=ev;}}
     if(!grid[s].detClicks)
       grid[s].detFirstTick=(uint32_t)(TICK+1);
     grid[s].detClicks++;grid[s].detDead=(uint16_t)DET_DEAD;
-    /* M8.1: kick angle derived from the settled ledger — the
-     * funded fraction def/E_res times a QUARTER turn.  dc_coin
-     * counts 1/256 turns, so ang=64 is the sin peak (maximal
-     * bath emission) and the [0,64] leg is strictly monotone in
-     * funding: a click the bath didn't pay for (def=0) cannot
-     * touch the record, a fully bath-funded click (def=E_res)
-     * erases maximally.  (def*128/E_res was inverted — ang=128 is
-     * pi where sin=0, so 100% funding produced zero collapse.) */
-    int ang=E_res>0?(int)(def*64/E_res):0;
-    if(ang>0)
-      for(int slot=0;slot<WDC_MAX;slot++)
-        if(WDC_SITE[slot]==s)
-          ENT_DESC+=(int64_t)dc_kick_nbr(WDC[slot],
-            (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
-            2,ang,0,8);
   PROC_END}
 /* embedded beat counters + Dirac clock transmitter (post-Maxwell).
  * xi2 = Im(2 L^dag R) is the packet's internal beat: at rest on a
@@ -2201,11 +2236,13 @@ static int64_t coh_site_sp(int sp,int s){
  * site per tick along the local T_0a streamline of their species
  * (plus stored beta when LAPSE_ON), collide locally for armed
  * Bell swaps, and age from the warm sites they actually cross. */
+static int32_t desc_overlap_int(int s0,int s1);  /* fwd: M11 */
 static void desc_hop_phase(void){
   for(int i=0;i<WDC_MAX;i++)WDC_PREV[i]=WDC_SITE[i];
   for(int i=0;i<WDC_MAX;i++){
     int s=WDC_SITE[i];if(s<0)continue;
     int sp=WDC_SP[i];
+    if(WDC_SIB[i]>=0)WDC_AGE[i]++;    /* M11 arm clock */
     const int32_t*p=PSIP(sp,s);
     int64_t n2=0;for(int u=0;u<8;u++)n2+=(int64_t)p[u]*p[u];
     int64_t rho=ss64(n2,20);
@@ -2223,9 +2260,15 @@ static void desc_hop_phase(void){
       if(va<-(1<<20))va=-(1<<20);
       WDC_REM[i][a]+=va;
       if(WDC_REM[i][a]>=(1<<20)){WDC_REM[i][a]-=1<<20;
-        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;}
+        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;
+        /* M11: +a hop crosses s's outbound +a link (U forward) */
+        if(WDC_SIB[i]>=0)
+          WDC_PHASE[i]+=QSIGN[sp]*grid[s].A[a];}
       else if(WDC_REM[i][a]<=-(1<<20)){WDC_REM[i][a]+=1<<20;
-        c3[a]=(c3[a]-1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;}}
+        c3[a]=(c3[a]-1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;
+        /* M11: -a hop crosses sm's +a link with U* (backward) */
+        if(WDC_SIB[i]>=0)
+          WDC_PHASE[i]-=QSIGN[sp]*grid[sm].A[a];}}
     WDC_SITE[i]=IDX(c3[0],c3[1],c3[2]);}
   /* collision-gated local Bell swap: site coincidence OR head-on
    * link exchange in the same tick (the -x and +x movers cross) */
@@ -2240,6 +2283,34 @@ static void desc_hop_phase(void){
     dc_cnot(&rI,&rJ);dc_hadamard(&rI);
     dc_pack(WDC[i],&rI);dc_pack(WDC[j],&rJ);
     WDC_SWAPPED[i]=WDC_SWAPPED[j]=1;DESC_SWAPS++;}
+  /* M11 sibling recombination: branches reunite on the same site
+   * or by head-on link crossing — read the indistinguishability
+   * overlap and the accrued Peierls phase difference, fold into
+   * the (1 +- V cos dphi)/2 port weights, keep the more-kicked
+   * spin record, detach the sibling's ride (path record kept). */
+  for(int i=0;i<WDC_MAX;i++){
+    int j=WDC_SIB[i];
+    if(j<0||j<=i)continue;
+    if(WDC_MERGED[i]||WDC_MERGED[j])continue;
+    if(WDC_AGE[i]<1||WDC_AGE[j]<1)continue;
+    if(WDC_SITE[i]<0||WDC_SITE[j]<0)continue;
+    if(WDC_PREV[i]==WDC_PREV[j])continue;
+    /* ^ first-contact guard: siblings co-sitting at the split site
+     * since birth share PREV every tick — no merge until the arms
+     * have actually separated and re-collided. */
+    if(WDC_SITE[i]!=WDC_SITE[j]&&
+       !(WDC_PREV[i]==WDC_SITE[j]&&WDC_PREV[j]==WDC_SITE[i]))
+      continue;
+    int32_t v=desc_overlap_int(i,j);
+    int idx=(int)((uint64_t)
+      ss64(WDC_PHASE[j]-WDC_PHASE[i],EMCS)&(PHASE_P-1));
+    int64_t c=LUT_C[idx];
+    LAST_VIS_Q14=v<0?-v:v;
+    LAST_PORT0_Q14=(DC_Q14+(int32_t)((int64_t)v*c/SWS))/2;
+    LAST_PORT1_Q14=DC_Q14-LAST_PORT0_Q14;
+    if(WDC_KICK[j]>WDC_KICK[i])memcpy(WDC[i],WDC[j],DC_BYTES);
+    WDC_SITE[j]=-1;               /* path record survives */
+    WDC_MERGED[i]=WDC_MERGED[j]=1;DESC_MERGES++;}
   /* internal warm-bath proper-time aging: the carrier picks up
    * kicks only from actual warm sites it sits on — no external
    * weyl_desc_tick driver needed; cold vacuum fires zero kicks */
@@ -2253,17 +2324,21 @@ static void desc_hop_phase(void){
       while(WDC_ACC[i]>=(1<<20)){
         WDC_ACC[i]-=1<<20;
         int ang=h>>(DESC_BATH_SH-1);if(ang>64)ang=64;
-        if(ang>0)
-          ENT_DESC+=(int64_t)dc_kick_nbr(WDC[i],
+        if(ang>0){
+          int64_t ev=(int64_t)dc_kick_nbr(WDC[i],
             (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
-            2,ang,0,8);}}}}
+            2,ang,0,8);
+          ENT_DESC+=ev;WDC_KICK[i]+=ev;}}}}}
 
 int weyl_desc_attach(int slot,int x,int y,int z){
   if(slot<0||slot>=WDC_MAX)return -1;
   WDC_SITE[slot]=IDX(x&NXM,y&NYM,z&NZM);WDC_ACC[slot]=0;
   WDC_SP[slot]=0;WDC_SWAPPED[slot]=0;WDC_ARM[slot]=0;
   WDC_REM[slot][0]=WDC_REM[slot][1]=WDC_REM[slot][2]=0;
-  memset(WDC[slot],0,DC_BYTES);return 0;}
+  WDC_SIB[slot]=-1;WDC_PHASE[slot]=0;WDC_PATH_EV[slot]=0;
+  WDC_KICK[slot]=0;WDC_AGE[slot]=0;WDC_MERGED[slot]=0;
+  memset(WDC[slot],0,DC_BYTES);
+  memset(WDC_PATH[slot],0,DC_BYTES);return 0;}
 int weyl_desc_attach_s(int slot,int sp,int x,int y,int z){
   int r=weyl_desc_attach(slot,x,y,z);
   if(r)return r;
@@ -2282,6 +2357,71 @@ int64_t weyl_desc_swaps(void){return DESC_SWAPS;}
 int64_t weyl_desc_hops(void){return DESC_HOPS;}
 uint8_t *weyl_desc_ptr(int slot){
   return slot<0||slot>=WDC_MAX?NULL:WDC[slot];}
+
+/* ---------- M11 branch-tag interferometry (W31) ---------- */
+/* indistinguishability overlap of two path records: dc_corr_blk on
+ * the coherence block (blk 0) — fixed DC_Q14 denominator, so
+ * contractive bath decay is never divided out. */
+static int32_t desc_overlap_int(int s0,int s1){
+  DCRec r0,r1;
+  dc_unpack(WDC_PATH[s0],&r0);dc_unpack(WDC_PATH[s1],&r1);
+  return dc_corr_blk(&r0,0,&r1,0);}
+int32_t weyl_desc_overlap(int s0,int s1){
+  if(s0<0||s0>=WDC_MAX||s1<0||s1>=WDC_MAX)return 0;
+  return desc_overlap_int(s0,s1);}
+/* conditioned overlap for the quantum eraser: V(m) = <P0.P1> +
+ * m*<P0 . (P1 Z_M)> — the ancilla's post-hadamard blk2 word is the
+ * conditioned observable. */
+int32_t weyl_desc_overlap_cond(int s0,int s1,int s_anc,int m_sgn){
+  if(s0<0||s0>=WDC_MAX||s1<0||s1>=WDC_MAX
+     ||s_anc<0||s_anc>=WDC_MAX)return 0;
+  DCRec r0,r1,rM,rT;
+  dc_unpack(WDC_PATH[s0],&r0);dc_unpack(WDC_PATH[s1],&r1);
+  dc_unpack(WDC_PATH[s_anc],&rM);
+  dc_poly_mul(&r1,0,&rM,2,&rT,0);
+  return dc_corr_blk(&r0,0,&r1,0)
+       + m_sgn*dc_corr_blk(&r0,0,&rT,0);}
+/* split a carrier into sibling branches on two species rails —
+ * NOT cloning: both slots hold the same spin record (the carrier
+ * is one object in spatial superposition) and share one path
+ * birth tag on their own path-coherence records. */
+int weyl_desc_split(int src,int sib,int sp0,int sp1,
+                    int x,int y,int z){
+  if(src<0||src>=WDC_MAX||sib<0||sib>=WDC_MAX||src==sib)return -1;
+  int s=IDX(x&NXM,y&NYM,z&NZM);
+  memcpy(WDC[sib],WDC[src],DC_BYTES);
+  uint16_t lp=dc_birth_tag((uint32_t)s,(uint32_t)(TICK+1));
+  dc_commit_z(WDC_PATH[src],1,lp);
+  dc_commit_z(WDC_PATH[sib],1,lp);
+  WDC_SITE[src]=s;WDC_SP[src]=sp0?1:0;WDC_ACC[src]=0;
+  WDC_SITE[sib]=s;WDC_SP[sib]=sp1?1:0;WDC_ACC[sib]=0;
+  for(int k=0;k<2;k++){ /* zero M11 per-branch registers on both */
+    int sl=k?sib:src;
+    WDC_PHASE[sl]=0;WDC_PATH_EV[sl]=0;WDC_KICK[sl]=0;
+    WDC_AGE[sl]=0;WDC_MERGED[sl]=0;
+    WDC_REM[sl][0]=WDC_REM[sl][1]=WDC_REM[sl][2]=0;
+    WDC_SWAPPED[sl]=0;WDC_ARM[sl]=0;}
+  WDC_SIB[src]=(int8_t)sib;WDC_SIB[sib]=(int8_t)src;
+  return 0;}
+uint8_t *weyl_desc_path_ptr(int slot){
+  return slot<0||slot>=WDC_MAX?NULL:WDC_PATH[slot];}
+/* D^2 in Q1.14: bath-tagged term norm (all 3 blocks) + cumulative
+ * evictions, over the fresh-record norm 3*Q14^2. */
+int32_t weyl_desc_dist2(int slot){
+  if(slot<0||slot>=WDC_MAX)return 0;
+  DCRec r;dc_unpack(WDC_PATH[slot],&r);
+  int64_t bn=0;
+  for(int i=0;i<r.n;i++){
+    int bath=0;
+    for(int k=0;k<r.nt;k++)
+      if(r.dict[k]>=DC_BATH&&((r.t[i].w>>(2*k))&3)){bath=1;break;}
+    if(bath)bn+=(int64_t)r.t[i].amp*r.t[i].amp;}
+  int64_t num=(bn+WDC_PATH_EV[slot])*DC_Q14;
+  return (int32_t)(num/(3LL*DC_Q14*DC_Q14));}
+int64_t weyl_desc_merges(void){return DESC_MERGES;}
+int32_t weyl_desc_vis(void){return LAST_VIS_Q14;}
+int32_t weyl_desc_port(int which){
+  return which?LAST_PORT1_Q14:LAST_PORT0_Q14;}
 int64_t weyl_desc_tick(int slot,uint32_t ni,int mode,int ang,
                        int frame,int wmax){
   if(slot<0||slot>=WDC_MAX||WDC_SITE[slot]<0)return 0;
@@ -2369,8 +2509,15 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   memset(WDC_SP,0,sizeof WDC_SP);memset(WDC_REM,0,sizeof WDC_REM);
   memset(WDC_SWAPPED,0,sizeof WDC_SWAPPED);
   memset(WDC_ARM,0,sizeof WDC_ARM);
+  memset(WDC_PHASE,0,sizeof WDC_PHASE);
+  memset(WDC_PATH,0,sizeof WDC_PATH);
+  memset(WDC_PATH_EV,0,sizeof WDC_PATH_EV);
+  memset(WDC_KICK,0,sizeof WDC_KICK);
+  memset(WDC_AGE,0,sizeof WDC_AGE);
+  memset(WDC_MERGED,0,sizeof WDC_MERGED);
   DESC_MOBILE=0;DESC_BATH_SH=0;DESC_SWAPS=0;DESC_HOPS=0;
-  for(int i=0;i<WDC_MAX;i++)WDC_SITE[i]=-1;
+  DESC_MERGES=0;LAST_VIS_Q14=0;LAST_PORT0_Q14=0;LAST_PORT1_Q14=0;
+  for(int i=0;i<WDC_MAX;i++){WDC_SITE[i]=-1;WDC_SIB[i]=-1;}
   weyl_setmu(0.3);weyl_setmu_s(1,0.3);}
 
 // ---------- scalar / dial API ----------
@@ -2852,7 +2999,7 @@ void weyl_setwall(int x,int y,int z,int t){
   /* M7.1: an instrument site must wake its chunk on its own — a
    * TX/DET placed ahead of arriving fields would otherwise stay
    * phantom-skipped until a neighbor write happened to mark it */
-  if(t&0x0F)mark_chunk(x,y,z);}
+  if(t&0x1F)mark_chunk(x,y,z);}
 
 /* offsetof resolver — harnesses must NEVER hardcode struct offsets
  * (moore26 lesson: the struct grows; stale tables read garbage) */

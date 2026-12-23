@@ -1,4 +1,4 @@
-/* test_weyl — M1-M10 gate for the weyl kernel.
+/* test_weyl — M1-M11 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -92,6 +92,17 @@
  *       grows a sign-flipping beta_t ring that drags EM lanes
  *       coherently, and a cold strict_thermo vortex starves beta
  *       commits (GRAV_STARVED, remmin==0)
+ *   W31 branch-tag interferometry (M11): sibling WDC branches
+ *       ride sp0/sp1 rails counter-propagating around the torus
+ *       and recombine at first contact — the bookkeeping port
+ *       weights (1+-V cos Phi)/2 of the indistinguishable path
+ *       records track the painted holonomy across the flux sweep;
+ *       a non-absorbing funded WALL_WP which-path sensor sweeps
+ *       Englert V^2+D^2 <= 1 purely by bath funding while the spin
+ *       record stays Bell-intact (single-site WALL_DET control
+ *       collapses it); and a local cnot+hadamard ancilla erases
+ *       then restores +-1.00 conditioned visibility post-merge —
+ *       irreversible once the ancilla pays the bath.
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -181,6 +192,14 @@ uint8_t *weyl_desc_ptr(int);
 int64_t weyl_desc_tick(int,uint32_t,int,int,int,int);
 int64_t weyl_desc_norm2(int);
 int weyl_desc_contract(int,int,int,int);
+int weyl_desc_split(int,int,int,int,int,int,int);
+uint8_t *weyl_desc_path_ptr(int);
+int32_t weyl_desc_overlap(int,int);
+int32_t weyl_desc_overlap_cond(int,int,int,int);
+int32_t weyl_desc_dist2(int);
+int64_t weyl_desc_merges(void);
+int32_t weyl_desc_vis(void);
+int32_t weyl_desc_port(int);
 /* M4 */
 void weyl_su2_on(int);
 void weyl_higgs_on(int);
@@ -537,7 +556,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M10 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M11 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==384,"NodeState == 384 bytes");
 
@@ -3477,6 +3496,184 @@ int main(int argc,char**argv){
      chk(SdW<SdC,"W30d: warm click drops S below the cold arm");
      chk(resid_total()-rt0d==0&&weyl_wave_mints()==0,
          "W30d: resid_total == 0, wave_mints == 0");}
+  }
+
+  /* ================= W31: branch-tag interferometry (M11) =======
+   * Two sibling branches of ONE carrier ride sp0/sp1 T_0a rails
+   * counter-propagating around the x-cycle; they enclose the torus
+   * holonomy and recombine at first contact.  port0/port1 is the
+   * recombination port-probability readout of indistinguishable
+   * branch histories — (1 +- V cos dPhi)/2 — complementing W26b's
+   * raw |psi|^2 spatial intensity fringe: the carrier itself never
+   * interferes; the bookkept path records do.
+   * W31a — cold WALL_WP (starved, spin-blind): merges==1, V=1.00,
+   *   ports track cos Phi over {0,pi/4,pi/2,pi}, S(A,B_merged)>2.80.
+   * W31b — Englert complementarity swept purely by bath funding:
+   *   cold/starved/self/partial/full arms give V: 1->1->~0.6->0,
+   *   D^2: 0->0->~0.67->~1, with V^2+D^2 <= 1.01 on every arm; the
+   *   spin record is never touched (S>2.80 throughout).  Control:
+   *   a single-site funded WALL_DET on the arm keeps the rail alive
+   *   but kicks the spin record -> B_merged collapses (S<2).
+   * W31c — coherent local quantum eraser vs thermal bath: a local
+   *   cnot to a fresh ancilla erases the unconditional overlap, a
+   *   hadamard on the ancilla restores +-100% conditioned
+   *   visibility post-merge (delayed choice); a bath-kicked
+   *   ancilla makes the erasure irreversible. */
+  printf("\n-- W31: branch-tag interferometry (M11) --\n");
+  {
+    /* ---------- W31a: cold interferometer + remote Bell ---------- */
+    static const int APER[4]={0,256,512,1024};
+    static const double PCOS[4]={1.0,0.8536,0.5,0.0};
+    for(int f=0;f<4;f++){
+      weyl_init(D,D,D,31400+f);weyl_setmu(0.2);
+      weyl_spec2(1);weyl_setmu_s(1,0.2);
+      weyl_strict_thermo(1);weyl_det_cfg(200000,1,0);
+      weyl_desc_mobile(1,0);
+      for(int x=0;x<D;x++)weyl_ae_set(x,16,16,0,0,APER[f]);
+      weyl_setwall(8,16,16,0x10);   /* cold WALL_WP on arm 1 */
+      seed_gauss(0,16,16,16,2.0,+M_PI/8,0);
+      seed_gauss(1,16,16,16,2.0,-M_PI/8,0);
+      DCRec A,B;W10BN=0;w10_mint(&A,&B,31410+f);
+      uint8_t dA[DC_BYTES];dc_pack(dA,&A);
+      weyl_desc_attach_s(0,0,16,16,16);
+      dc_pack(weyl_desc_ptr(0),&B);
+      weyl_desc_split(0,1,0,1,16,16,16);
+      int64_t rt0=resid_total();
+      for(int t=0;t<90;t++)weyl_tick();
+      double p0=weyl_desc_port(0)/16384.0,p1=weyl_desc_port(1)/16384.0;
+      double vis=weyl_desc_vis()/16384.0;
+      DCRec rA,rB;dc_unpack(dA,&rA);dc_unpack(weyl_desc_ptr(0),&rB);
+      double Sm=Suncond(&rA,&rB);
+      printf("    W31a Phi=%.2f: merges=%lld starved=%lld V=%.3f "
+             "port0=%.3f port1=%.3f S=%.3f\n",f*M_PI/4,
+        (long long)weyl_desc_merges(),(long long)weyl_det_starved(),
+        vis,p0,p1,Sm);
+      chk(weyl_desc_merges()==1,"W31a: siblings recombine once");
+      chk(weyl_det_starved()>0,
+          "W31a: cold WALL_WP starved (non-absorbing sense attempt)");
+      chk(vis>=0.98,"W31a: V >= 0.98 on a cold run");
+      chk(fabs(p0-PCOS[f])<0.03&&fabs(p1-(1.0-PCOS[f]))<0.03,
+          "W31a: port weights track (1 +- cos Phi)/2");
+      chk(Sm>2.80,"W31a: S(A,B_merged) > 2.80 — spin never touched");
+      chk(resid_total()-rt0==0&&weyl_wave_mints()==0,
+          "W31a: resid_total == 0, wave_mints == 0");}
+
+    /* ---------- W31b: Englert V^2+D^2 swept by funding ---------- */
+    static const int64_t QB[4]={200000,500,4000,200000};
+    static const int HB[4]={0,2000000000,2000000000,2000000000};
+    static const char*BN[4]={"cold","self","partial","full"};
+    double Vq[4],Dq[4],Sq[4];int64_t mg[4];
+    for(int a=0;a<4;a++){
+      weyl_init(D,D,D,31500+a);weyl_setmu(0.2);
+      weyl_spec2(1);weyl_setmu_s(1,0.2);
+      weyl_strict_thermo(1);weyl_det_cfg(QB[a],1,0);
+      weyl_desc_mobile(1,0);
+      weyl_setwall(8,16,16,0x10);
+      if(HB[a])weyl_setheat(8,16,16,HB[a]);
+      seed_gauss(0,16,16,16,2.0,+M_PI/8,0);
+      seed_gauss(1,16,16,16,2.0,-M_PI/8,0);
+      DCRec A,B;W10BN=0;w10_mint(&A,&B,31510+a);
+      uint8_t dA[DC_BYTES];dc_pack(dA,&A);
+      weyl_desc_attach_s(0,0,16,16,16);
+      dc_pack(weyl_desc_ptr(0),&B);
+      weyl_desc_split(0,1,0,1,16,16,16);
+      int64_t rt0=resid_total();
+      for(int t=0;t<90;t++)weyl_tick();
+      Vq[a]=weyl_desc_vis()/16384.0;
+      Dq[a]=weyl_desc_dist2(1)/16384.0;
+      mg[a]=weyl_desc_merges();
+      DCRec rA,rB;dc_unpack(dA,&rA);dc_unpack(weyl_desc_ptr(0),&rB);
+      Sq[a]=Suncond(&rA,&rB);
+      printf("    W31b %s: merges=%lld V=%.3f D2=%.3f V2+D2=%.3f "
+             "S=%.3f starved=%lld resid=%lld mints=%lld\n",BN[a],
+        (long long)mg[a],Vq[a],Dq[a],Vq[a]*Vq[a]+Dq[a],Sq[a],
+        (long long)weyl_det_starved(),
+        (long long)(resid_total()-rt0),
+        (long long)weyl_wave_mints());
+      chk(mg[a]==1,"W31b: siblings recombine (funding arm)");
+      chk(Sq[a]>2.80,
+          "W31b: path sensor is spin-blind — S > 2.80 survives");
+      chk(Vq[a]*Vq[a]+Dq[a]<=1.01,
+          "W31b: Englert closure V^2+D^2 <= 1.01");
+      chk(resid_total()-rt0==0&&weyl_wave_mints()==0,
+          "W31b: resid_total == 0, wave_mints == 0");}
+    chk(Vq[0]>=0.98&&Dq[0]<0.02,
+        "W31b: cold arm keeps V ~ 1, D ~ 0");
+    chk(Vq[1]>=0.98&&Dq[1]<0.02,
+        "W31b: self-funded click leaves V ~ 1, D ~ 0 (ang==0)");
+    chk(Vq[2]>0.30&&Vq[2]<0.85&&Dq[2]>0.15&&Dq[2]<0.90,
+        "W31b: partial funding -> intermediate V and D");
+    chk(Vq[3]<0.15&&Dq[3]>0.90,
+        "W31b: full bath funding -> V ~ 0, D ~ 1");
+    chk(Vq[0]>=Vq[1]&&Vq[1]>=Vq[2]&&Vq[2]>Vq[3],
+        "W31b: V drops monotonically with funding");
+    chk(Dq[0]<=Dq[1]&&Dq[1]<=Dq[2]&&Dq[2]<Dq[3],
+        "W31b: D^2 rises monotonically with funding");
+
+    /* W31b control: single-site funded WALL_DET on arm 1 — the rail
+     * diffracts around one site so branch j still reaches the merge,
+     * and argmax(WDC_KICK) keeps the collapsed spin arm. */
+    {weyl_init(D,D,D,31520);weyl_setmu(0.2);
+     weyl_spec2(1);weyl_setmu_s(1,0.2);
+     weyl_strict_thermo(1);weyl_det_cfg(20000,1,0);
+     weyl_desc_mobile(1,0);
+     weyl_setwall(8,16,16,0x01);weyl_setheat(8,16,16,2000000);
+     seed_gauss(0,16,16,16,2.0,+M_PI/8,0);
+     seed_gauss(1,16,16,16,2.0,-M_PI/8,0);
+     DCRec A,B;W10BN=0;w10_mint(&A,&B,31521);
+     uint8_t dA[DC_BYTES];dc_pack(dA,&A);
+     weyl_desc_attach_s(0,0,16,16,16);
+     dc_pack(weyl_desc_ptr(0),&B);
+     weyl_desc_split(0,1,0,1,16,16,16);
+     for(int t=0;t<90;t++)weyl_tick();
+     DCRec rA,rB;dc_unpack(dA,&rA);dc_unpack(weyl_desc_ptr(0),&rB);
+     double Sc=Suncond(&rA,&rB);
+     printf("    W31b ctrl: merges=%lld clicks=%d S=%.3f\n",
+       (long long)weyl_desc_merges(),weyl_det_clicks(8,16,16),Sc);
+     chk(weyl_desc_merges()==1,
+         "W31b ctrl: rail diffracts around single-site det, merges");
+     chk(weyl_det_clicks(8,16,16)>0,
+         "W31b ctrl: funded det clicked on the branch");
+     chk(Sc<2.0,
+         "W31b ctrl: spin-kicked arm wins argmax -> S < 2 (collapse propagates)");}
+
+    /* ---------- W31c: delayed-choice eraser vs thermal bath ---------- */
+    for(int arm=0;arm<2;arm++){
+      weyl_init(D,D,D,31600+arm);weyl_setmu(0.2);
+      weyl_spec2(1);weyl_setmu_s(1,0.2);
+      weyl_desc_mobile(1,0);
+      seed_gauss(0,16,16,16,2.0,+M_PI/8,0);
+      seed_gauss(1,16,16,16,2.0,-M_PI/8,0);
+      weyl_desc_attach_s(0,0,16,16,16);
+      weyl_desc_split(0,1,0,1,16,16,16);
+      for(int t=0;t<90&&!weyl_desc_merges();t++)weyl_tick();
+      uint8_t *P1=weyl_desc_path_ptr(1),*PM=weyl_desc_path_ptr(2);
+      DCRec r1,rM;
+      dc_commit_z(PM,1,dc_birth_tag(9000+arm,7));
+      dc_unpack(P1,&r1);dc_unpack(PM,&rM);
+      dc_cnot(&r1,&rM);dc_pack(P1,&r1);dc_pack(PM,&rM);
+      int32_t vu=weyl_desc_overlap(0,1);
+      int32_t vcP,vcM;
+      if(arm==0){
+        dc_unpack(PM,&rM);dc_hadamard(&rM);dc_pack(PM,&rM);}
+      else{
+        dc_kick_nbr(PM,555,2,64,0,8);
+        dc_unpack(PM,&rM);dc_hadamard(&rM);dc_pack(PM,&rM);}
+      vcP=weyl_desc_overlap_cond(0,1,2,+1);
+      vcM=weyl_desc_overlap_cond(0,1,2,-1);
+      printf("    W31c %s: merges=%lld V_uncond=%.3f "
+             "V_cond(+1)=%+.3f V_cond(-1)=%+.3f\n",
+        arm?"warm":"coherent",(long long)weyl_desc_merges(),
+        vu/16384.0,vcP/16384.0,vcM/16384.0);
+      chk(weyl_desc_merges()==1,"W31c: sibling merge ran");
+      chk(vu>-820&&vu<820,
+          "W31c: local cnot to ancilla erases unconditional overlap");
+      if(arm==0){
+        chk(vcP>16000&&vcM<-16000,
+            "W31c: hadamard on ancilla restores +-1.00 conditioned fringes");}
+      else{
+        chk(vcP>-4100&&vcP<4100&&vcM>-4100&&vcM<4100,
+            "W31c: bath-kicked ancilla — erasure is irreversible");}}
   }
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");

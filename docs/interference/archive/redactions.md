@@ -42,6 +42,15 @@ the shortcut — or the continuum intuition that authored it.
   funding (M8.1), but ambient vacuum fluctuation is still a knob,
   not a bath.
 
+The interference/measurement charter itself is now closed end to
+end (weyl M11, W31a–c): fringe (W26b) → funded which-path
+marking (`WALL_WP`, spin-blind and non-absorbing) → Englert
+`V² + D² = 1` swept purely by bath funding → coherent eraser
+(`cnot` + `hadamard` on a local ancilla, `±100%` conditioned
+visibility post-merge) → irreversible once the ancilla's heat is
+settled. What remains open above is the *coupling*, not the
+phenomenology.
+
 ## Related record
 
 - [Theoretical Audits](/interference/archive/audits) — the five

@@ -25,6 +25,12 @@ void weyl_ae_set(int,int,int,int,int,int64_t);
 int64_t weyl_desc_tick(int,unsigned,int,int,int,int);
 int64_t weyl_desc_swaps(void),weyl_desc_hops(void);
 unsigned char*weyl_desc_ptr(int);
+/* M11 */
+int weyl_desc_split(int,int,int,int,int,int,int);
+unsigned char*weyl_desc_path_ptr(int);
+int32_t weyl_desc_overlap(int,int),weyl_desc_dist2(int),
+         weyl_desc_vis(void),weyl_desc_port(int);
+int64_t weyl_desc_merges(void);
 int weyl_psi_get(int,int,int,int),weyl_psi_get_s(int,int,int,int,int);
 double weyl_ae_get(int,int,int,int,int);
 int64_t weyl_rhodamp_get(int,int,int,int);
@@ -255,15 +261,38 @@ int main(void){
   h7=(h7^(uint64_t)weyl_desc_hops())*1099511628211ULL;
   for(int i=0;i<16;i++)for(int a=0;a<3;a++)
     h7=(h7^(uint32_t)(int32_t)weyl_desc_pos(i,a))*1099511628211ULL;
+  /* leg 8: M11 branch-tag interferometry — desc_split mints
+   * sibling path records on both species rails, painted A_x ring
+   * drives WDC_PHASE accrual, a WALL_WP site exercises the
+   * non-absorbing funded path-kick, and the first-contact merge
+   * scan + vis/port/telemetry readouts are hashed.  Inert on
+   * legs 1-7 (WDC_SIB all -1 before this point). */
+  weyl_setwall(4,8,8,0x10);weyl_setheat(4,8,8,30000);
+  for(int x=0;x<D;x++)weyl_ae_set(x,8,8,0,0,777);
+  weyl_desc_split(0,1,0,1,8,8,8);
+  for(int t=0;t<24;t++)weyl_tick();
+  uint64_t h8=1469598103934665603ULL;
+  for(int i=0;i<16;i++)for(int a=0;a<3;a++)
+    h8=(h8^(uint32_t)(int32_t)weyl_desc_pos(i,a))*1099511628211ULL;
+  h8=(h8^(uint64_t)weyl_desc_merges())*1099511628211ULL;
+  h8=(h8^(uint64_t)(int64_t)weyl_desc_overlap(0,1))*1099511628211ULL;
+  h8=(h8^(uint64_t)(int64_t)weyl_desc_dist2(1))*1099511628211ULL;
+  h8=(h8^(uint64_t)(int64_t)weyl_desc_vis())*1099511628211ULL;
+  h8=(h8^(uint64_t)(int64_t)weyl_desc_port(0))*1099511628211ULL;
+  h8=(h8^(uint64_t)(int64_t)weyl_desc_port(1))*1099511628211ULL;
+  for(int i=0;i<16;i++){
+    unsigned char*p=weyl_desc_path_ptr(i);
+    for(int b=0;b<8;b++)h8=(h8^p[b])*1099511628211ULL;}
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
          "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n"
-         "hash7=%llu heat7=%.0f\n",
+         "hash7=%llu heat7=%.0f\nhash8=%llu heat8=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
     (unsigned long long)h4,heat4,
     (unsigned long long)h5,weyl_wave_heat(),
     (unsigned long long)h6,weyl_wave_heat(),
-    (unsigned long long)h7,weyl_wave_heat());
+    (unsigned long long)h7,weyl_wave_heat(),
+    (unsigned long long)h8,weyl_wave_heat());
   return 0;}

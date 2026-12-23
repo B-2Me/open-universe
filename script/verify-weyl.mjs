@@ -63,12 +63,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W30) ----------
+// ---------- Gate 1: native cert suite (W0-W31) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M10 certs/.test(out)) return 'wrong banner (expected M1-M10)';
+    if (!/weyl M1-M11 certs/.test(out)) return 'wrong banner (expected M1-M11)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -349,17 +349,49 @@ if (!SKIP_NATIVE) {
     if (!w30dc || !w30dw || !(+w30dc[2] === 0 && +w30dc[3] > 0 && +w30dc[4] > 2.80
                              && +w30dw[3] > 0 && +w30dw[2] < +w30dc[4] && +w30dw[4] === 0))
       return `W30d det arms gone: ${[w30dc, w30dw].map(m => m ? m.slice(1).join('/') : 'missing').join(' ')}`;
+    // W31 (M11): branch-tag interferometry — port weights track
+    // (1+-cos Phi)/2, Englert V^2+D^2 <= 1 swept by funding, the
+    // single-site WALL_DET control propagates collapse, and the
+    // ancilla eraser restores +-1.00 conditioned fringes vs a
+    // bath-kicked (irreversible) control.
+    const w31a = [...out.matchAll(/W31a Phi=([\d.]+): merges=(\d+) starved=(\d+) V=([\d.]+) port0=([\d.]+) port1=([\d.]+) S=([\d.]+)/g)];
+    const port0exp = [1.0, 0.854, 0.5, 0.0];
+    if (w31a.length !== 4
+        || w31a.some((m, f) => +m[2] !== 1 || +m[3] <= 0 || +m[4] < 0.98
+                            || Math.abs(+m[5] - port0exp[f]) > 0.03
+                            || Math.abs(+m[6] - (1 - port0exp[f])) > 0.03
+                            || +m[7] <= 2.80))
+      return `W31a flux sweep gone: ${w31a.map(m => m.slice(1).join('/')).join(' ')}`;
+    const w31b = [...out.matchAll(/W31b (\w+): merges=(\d+) V=([\d.]+) D2=([\d.]+) V2\+D2=([\d.]+) S=([\d.]+) starved=(\d+) resid=(-?\d+) mints=(\d+)/g)];
+    if (w31b.length !== 4
+        || w31b.some(m => +m[2] !== 1 || +m[5] > 1.01 || +m[6] <= 2.80
+                            || +m[8] !== 0 || +m[9] !== 0)
+        || !(+w31b[0][3] >= 0.98 && +w31b[0][4] < 0.02
+             && +w31b[1][3] >= 0.98 && +w31b[1][4] < 0.02
+             && +w31b[2][3] > 0.30 && +w31b[2][3] < 0.85
+             && +w31b[2][4] > 0.15 && +w31b[2][4] < 0.90
+             && +w31b[3][3] < 0.15 && +w31b[3][4] > 0.90))
+      return `W31b Englert sweep gone: ${w31b.map(m => m.slice(1).join('/')).join(' ')}`;
+    const w31bc = out.match(/W31b ctrl: merges=(\d+) clicks=(\d+) S=([\d.]+)/);
+    if (!w31bc || +w31bc[1] !== 1 || +w31bc[2] <= 0 || +w31bc[3] >= 2.0)
+      return `W31b collapse ctrl gone: ${w31bc ? w31bc.slice(1).join('/') : 'missing'}`;
+    const w31c = [...out.matchAll(/W31c (\w+): merges=(\d+) V_uncond=(-?[\d.]+) V_cond\(\+1\)=([+-][\d.]+) V_cond\(-1\)=([+-][\d.]+)/g)];
+    if (w31c.length !== 2
+        || w31c.some(m => +m[2] !== 1 || Math.abs(+m[3]) > 0.05)
+        || !(+w31c[0][4] > 0.95 && +w31c[0][5] < -0.95)
+        || !(Math.abs(+w31c[1][4]) < 0.25 && Math.abs(+w31c[1][5]) < 0.25))
+      return `W31c eraser gone: ${w31c.map(m => m.slice(1).join('/')).join(' ')}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W30 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W31 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W30 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W31 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W30 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W31 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],
