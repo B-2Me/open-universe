@@ -1,7 +1,7 @@
 /*
  * Wilson's Flux — live weyl Engine v4 lattice QED in the browser.
  *
- * Pipeline (parity with Cartan's Cascade): weyl.wasm ticks the
+ * Pipeline (parity with Cartan's Cascade): flux.wasm ticks the
  * 360B-NodeState chiral-bispinor + U(1)-holonomy lattice;
  * weyl_rg_refresh(mode) packs the four flux channels into an RGBA8
  * buffer inside the wasm heap -> gl.texSubImage3D uploads it straight
@@ -154,7 +154,7 @@ void main() {
 }`;
 
 export async function initFluxSimulator(root, opts = {}) {
-  const wasmUrl = opts.wasmUrl || '/wasm/weyl/weyl.js';
+  const wasmUrl = opts.wasmUrl || '/wasm/flux/flux.js';
   const canvas = root.querySelector('canvas');
   const gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
   const hud = root.querySelector('[data-hud]');
@@ -176,9 +176,9 @@ export async function initFluxSimulator(root, opts = {}) {
     sc.src = src; sc.onload = res; sc.onerror = () => rej(new Error('load failed: ' + src));
     document.head.appendChild(sc);
   });
-  if (typeof createWeyl === 'undefined') await loadScript(wasmUrl);
+  if (typeof createFlux === 'undefined') await loadScript(wasmUrl);
   say('instantiating wasm…');
-  const wasm = await createWeyl();
+  const wasm = await createFlux();
   const G = (n) => wasm[`_weyl_${n}`];
 
   const qs = new URLSearchParams(location.search);

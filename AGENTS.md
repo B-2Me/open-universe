@@ -742,7 +742,7 @@ run inside a Linux container.
   — certs W0-W24 (`weyl M1-M6 certs` banner, `ALL CERTS PASS`).
   Full bundle: `node script/verify-weyl.mjs` (native certs + numeric
   gates + `script/weyl/parity.mjs` bit-parity + `weyl_gitrev`).
-  Wasm: `docs/public/wasm/weyl/weyl.js`, factory `createWeyl`,
+  Wasm: `docs/public/wasm/flux/flux.js`, factory `createFlux`,
   `-DWEYL_REV` = last commit touching weyl.c. Monograph:
   `docs/weyl-findings.md`.
 - Traps banked by M3.1: `dc_kick_nbr` needs a FRESH `ni` per tick

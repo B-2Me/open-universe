@@ -35,12 +35,12 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const NO_NATIVE = process.argv.includes('--no-native');
 
 // ---------- wasm leg ----------
-const file = resolve(ROOT, 'docs/public/wasm/weyl/weyl.js');
+const file = resolve(ROOT, 'docs/public/wasm/flux/flux.js');
 const src = readFileSync(file, 'utf8');
 const mod = { exports: {} };
 new Function('module', 'exports', 'require', '__dirname', '__filename', src)(
   mod, mod.exports, require, dirname(file), file);
-const W = await (mod.exports.createWeyl || mod.exports)({});
+const W = await (mod.exports.createFlux || mod.exports)({});
 
 const M = 1099511628211n, MASK = (1n << 64n) - 1n;
 const h64 = v => { (v &= MASK); if (v >= (1n << 63n)) v -= (1n << 64n); return v; };

@@ -1,6 +1,6 @@
 #!/bin/bash
 
-mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/belt/ ../docs/public/wasm/weyl/
+mkdir -p ../docs/public/wasm/wake/ ../docs/public/wasm/loom/ ../docs/public/wasm/ember/ ../docs/public/wasm/cascade/ ../docs/public/wasm/belt/ ../docs/public/wasm/flux/
 
 # Stamp engines with the revision that last touched planck.c — the
 # physics provenance. Stamping the deploy HEAD would churn the displayed
@@ -1094,7 +1094,7 @@ fi
 # -> 360B NodeState (8-byte alignment rounds 356).
 # NOTE: weyl_ae_set / weyl_gauge_cob take i64 args — pass BigInt from JS.
 WEYL_REV=$(git log -1 --format=%h -- weyl.c 2>/dev/null); [ -z "$WEYL_REV" ] && WEYL_REV=$GIT_REV
-if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s WASM_BIGINT=1   -s EXPORT_NAME="'createWeyl'"   -s EXPORTED_FUNCTIONS="[
+if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MODULARIZE=1   -s ALLOW_MEMORY_GROWTH=1   -s WASM_BIGINT=1   -s EXPORT_NAME="'createFlux'"   -s EXPORTED_FUNCTIONS="[
     '_weyl_init',
     '_weyl_tick',
     '_weyl_setmu',
@@ -1230,7 +1230,7 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_gitrev',
     '_malloc',
     '_free'
-  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/weyl/weyl.js; then
+  ]"   -s EXPORTED_RUNTIME_METHODS="['ccall', 'cwrap', 'HEAPU8', 'wasmMemory', 'UTF8ToString']"   -o ../docs/public/wasm/flux/flux.js; then
     echo "weyl (Engine v4) compiled successfully."
 else
     echo "Error: weyl compilation failed!"

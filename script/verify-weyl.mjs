@@ -403,11 +403,11 @@ run('WASM parity', 'node', ['script/weyl/parity.mjs'],
 // ---------- Gate 3: wasm provenance rev ----------
 {
   process.stdout.write('\n=== WASM provenance (weyl_gitrev) ===\n');
-  const file = resolve(ROOT, 'docs/public/wasm/weyl/weyl.js');
+  const file = resolve(ROOT, 'docs/public/wasm/flux/flux.js');
   const mod = { exports: {} };
   new Function('module', 'exports', 'require', '__dirname', '__filename',
     readFileSync(file, 'utf8'))(mod, mod.exports, createRequire(file), dirname(file), file);
-  const M = await (mod.exports.createWeyl || mod.exports)({});
+  const M = await (mod.exports.createFlux || mod.exports)({});
   const rev = M.ccall('weyl_gitrev', 'string', [], []);
   const ok = rev.includes(WANT_REV);
   console.log(`  gitrev=${rev}  want ~ ${WANT_REV}`);
