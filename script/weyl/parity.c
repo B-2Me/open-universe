@@ -69,6 +69,9 @@ long long weyl_entropy_get(int);
 void weyl_beta_couple(double,double);
 void weyl_beta_set(int,int,int,int,int);
 int  weyl_beta_get(int,int,int,int);
+/* M12 */
+void weyl_schwinger(int,double);
+int64_t weyl_schw_pairs(void),weyl_schw_starved(void);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -222,6 +225,7 @@ int main(void){
     h5=(h5^(uint32_t)weyl_clk_beats(x,y,z))*1099511628211ULL;}
   h5=(h5^(uint64_t)weyl_det_latched())*1099511628211ULL;
   h5=(h5^(uint64_t)weyl_entropy_get(5))*1099511628211ULL;
+  double heat5=weyl_wave_heat();  /* leg-5 heat BEFORE leg-6 ticks */
   /* leg 6: M9 gravitomagnetic sector — beta_couple sources the
    * stored link bias from the accumulated momentum flux plus an
    * authored swirl; seals beta_substep, T0A accumulation, the
@@ -243,6 +247,7 @@ int main(void){
       h6=(h6^(uint32_t)weyl_beta_get(x,y,z,a))*1099511628211ULL;
       h6=(h6^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))
           *1099511628211ULL;}}
+  double heat6=weyl_wave_heat();  /* leg-6 heat BEFORE leg-7 ticks */
   /* leg 7: M10 flux-guided carriers — desc_mobile rides the T0a
    * rail (per-species T0A_S), REM sub-hop accumulator, armed
    * collision swap, internal warm-bath aging.  Seals
@@ -261,6 +266,7 @@ int main(void){
   h7=(h7^(uint64_t)weyl_desc_hops())*1099511628211ULL;
   for(int i=0;i<16;i++)for(int a=0;a<3;a++)
     h7=(h7^(uint32_t)(int32_t)weyl_desc_pos(i,a))*1099511628211ULL;
+  double heat7=weyl_wave_heat();  /* leg-7 heat BEFORE leg-8 ticks */
   /* leg 8: M11 branch-tag interferometry — desc_split mints
    * sibling path records on both species rails, painted A_x ring
    * drives WDC_PHASE accrual, a WALL_WP site exercises the
@@ -283,16 +289,41 @@ int main(void){
   for(int i=0;i<16;i++){
     unsigned char*p=weyl_desc_path_ptr(i);
     for(int b=0;b<8;b++)h8=(h8^p[b])*1099511628211ULL;}
+  double heat8=weyl_wave_heat();  /* leg-8 heat BEFORE leg-9 ticks */
+  /* leg 9: M12 Schwinger vacuum breakdown — supercritical E_x slab
+   * over the accumulated state, strict funding on: seals the
+   * EXP_LUT tunneling rate, schw_hash32(s,a,TICK) event select,
+   * the C-conjugate pair injection (odd-QSHIFT=27 4-component
+   * pattern here — the certs run the even branch), the E
+   * decrement and the waveRem excess refund.  Inert on legs 1-8
+   * (SCHW_ON==0 until now). */
+  weyl_strict_thermo(1);
+  weyl_schwinger(1,0.25);
+  for(int x=2;x<10;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+    weyl_ae_set(x,y,z,1,0,40000000);
+  for(int t=0;t<8;t++)weyl_tick();
+  uint64_t h9=1469598103934665603ULL;
+  h9=(h9^(uint64_t)weyl_schw_pairs())*1099511628211ULL;
+  h9=(h9^(uint64_t)weyl_schw_starved())*1099511628211ULL;
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++){
+      h9=(h9^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;
+      h9=(h9^(uint32_t)weyl_psi_get_s(1,x,y,z,u))*1099511628211ULL;}
+    for(int a=0;a<3;a++)
+      h9=(h9^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))*1099511628211ULL;}
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
          "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n"
-         "hash7=%llu heat7=%.0f\nhash8=%llu heat8=%.0f\n",
+         "hash7=%llu heat7=%.0f\nhash8=%llu heat8=%.0f\n"
+         "hash9=%llu heat9=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
     (unsigned long long)h4,heat4,
-    (unsigned long long)h5,weyl_wave_heat(),
-    (unsigned long long)h6,weyl_wave_heat(),
-    (unsigned long long)h7,weyl_wave_heat(),
-    (unsigned long long)h8,weyl_wave_heat());
+    (unsigned long long)h5,heat5,
+    (unsigned long long)h6,heat6,
+    (unsigned long long)h7,heat7,
+    (unsigned long long)h8,heat8,
+    (unsigned long long)h9,weyl_wave_heat());
   return 0;}

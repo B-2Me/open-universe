@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W31 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W32 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -16,7 +16,8 @@
 //            thermo closure + monotone entropy, W26 two-port
 //            embedded-detector AB readout, W27a operational
 //            redshift triangle + W27b Eotvos, W28 heat-paid
-//            collapse below the Bell bound)
+//            collapse below the Bell bound, W32 Schwinger pair
+//            production seals + nulls + E/mu scaling + discharge)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -384,17 +385,42 @@ if (!SKIP_NATIVE) {
         || !(+w31c[0][7] > 0.95 && +w31c[0][8] < -0.95)
         || !(Math.abs(+w31c[1][7]) < 0.25 && Math.abs(+w31c[1][8]) < 0.25))
       return `W31c eraser gone: ${w31c.map(m => m.slice(1).join('/')).join(' ')}`;
+    // W32 (M12): Schwinger vacuum breakdown — pairs form on the
+    // supercritical field with resid==0, pure-B and sub-critical
+    // E stay silent/starved, the yield grows in E and falls in mu,
+    // and the slab arm separates the +q/-q centroids while the
+    // field pays >= pairs*Q.
+    const w32a = out.match(/W32a: pairs=(\d+) starved=(\d+) refused_j=(\d+) remmin=(-?\d+) wave_E=(\d+) resid=(-?\d+)/);
+    if (!w32a || !(+w32a[1] > 0 && +w32a[5] > 0 && +w32a[6] === 0))
+      return `W32a boil gone: ${w32a ? w32a.slice(1).join('/') : 'missing'}`;
+    const w32b = out.match(/W32b pure-B: pairs=(\d+)/);
+    const w32bs = out.match(/W32b sub-critical E=100000: pairs=(\d+) starved=(\d+)/);
+    if (!w32b || +w32b[1] !== 0 || !w32bs || +w32bs[1] !== 0 || +w32bs[2] <= 0)
+      return `W32b nulls gone: ${[w32b, w32bs].map(m => m ? m.slice(1).join('/') : 'missing').join(' ')}`;
+    const w32ce = out.match(/W32c E-sweep pairs \(300k\.\.600k\): (\d+) (\d+) (\d+) (\d+)/);
+    const w32cm = out.match(/W32c mu-sweep pairs \(0\.10\.\.0\.45\): (\d+) (\d+) (\d+) (\d+)/);
+    if (!w32ce || !(+w32ce[1] > 0 && +w32ce[1] < +w32ce[2] && +w32ce[2] < +w32ce[3]
+                   && +w32ce[3] < +w32ce[4]))
+      return `W32c E scaling gone: ${w32ce ? w32ce.slice(1).join('/') : 'missing'}`;
+    if (!w32cm || !(+w32cm[1] > +w32cm[2] && +w32cm[2] > +w32cm[3]
+                   && +w32cm[3] > +w32cm[4] && +w32cm[4] > 0))
+      return `W32c mu scaling gone: ${w32cm ? w32cm.slice(1).join('/') : 'missing'}`;
+    const w32d = out.match(/W32d: pairs=(\d+) H_em ctrl=(\d+) schw=(\d+) drop=(\d+) xc\+=([\d.]+) xc-=([\d.]+)/);
+    if (!w32d || !(+w32d[1] > 0 && +w32d[2] > +w32d[3]
+                   && +w32d[4] >= +w32d[1] * 1048576
+                   && +w32d[5] - +w32d[6] > 0.25))
+      return `W32d discharge gone: ${w32d ? w32d.slice(1).join('/') : 'missing'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W31 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W32 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W31 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W32 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W31 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W32 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

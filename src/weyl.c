@@ -189,6 +189,30 @@ static int32_t *LUT_C=NULL,*LUT_S=NULL; // deflate-guarded trig table
 /* M2 dials */
 static int J_COUPLE=0,DIRAC_EVOLVE=1,QSHIFT=27,SPEC2_ON=0;
 static int QSIGN[2]={1,1};
+/* v5.1 Schwinger pair-production channel (W32): a funded
+ * H_EM -> +q/-q decay.  Each tick, every outbound link whose
+ * single-flux-quantum collapse releases >= jquant() attempts to
+ * mint an exact rest tau_x C-conjugate pair (2|psi|^2 == Q per
+ * member -> +-1 flux unit of divE, Gauss stays sealed).  The
+ * probability follows the non-perturbative Schwinger form
+ *   p ~ (E/E_ref)^2 * exp(-pi*mu^2/(q_Peierls*E)),
+ *   q_Peierls = 2*pi/(PHASE_P<<EMCS)
+ * — pi cancels into (PHASE_P<<EMCS)/2 exactly, so the exponent is
+ * pure fixed-point:  pi*mu^2/(q*E) = mu^2 * 2^(15+EMCS) / E.
+ * EXP_LUT[idx] = round(2^32 * exp(-idx/256)) built at init (the
+ * BSIN_LUT idiom); the tick loop is 100% integer.  Attempts test
+ * schw_hash32(s,a,TICK) — a pure function of site, axis and tick,
+ * NEVER the stateful xr() — so CHUNK_ON=1 vs 0 (which only varies
+ * the visitation set) yields bit-identical events.  A candidate
+ * register that already holds wave is refused (Pauli blocking —
+ * two identical members cannot coherently share one site), so the
+ * boil self-limits on saturated sites. */
+static int SCHW_ON=0;
+static int64_t SCHW_PAIRS=0,SCHW_STARVED=0;
+static int64_t SCHW_RATE=SWS/8;            /* base rate, Q1.20 */
+static int64_t MU_Q20[2]={0,0};            /* mass dials, Q1.20 rad */
+#define SCHW_LUT_N 4096                    /* exponent reach x<16 */
+static uint32_t *EXP_LUT=NULL;             /* exp(-x)*2^32 table  */
 /* M4 dials: chiral SU(2)_L transport on the (psi_L, psi1_L) flavor
  * doublet + site-resident Higgs bidoublet mass coin */
 static int SU2_ON=0,HIGGS_ON=0;
@@ -322,6 +346,16 @@ static void build_clut(void){
   BSIN_LUT[PHASE_P/2]=0;}
 static inline int32_t Bsin(int64_t b){
   return BSIN_LUT[(int)(b&(PHASE_P-1))];}
+/* v5.1: exp(-x) decay table for the Schwinger tunneling exponent,
+ * Q0.32 entries at dx = 1/256 — init-time float (BSIN_LUT
+ * precedent), so the tick loop never touches libm. */
+static void build_elut(void){
+  free(EXP_LUT);
+  EXP_LUT=malloc(SCHW_LUT_N*sizeof(uint32_t));
+  if(!EXP_LUT)die("alloc");
+  for(int i=0;i<SCHW_LUT_N;i++){
+    double v=exp(-i/256.0)*4294967296.0;
+    EXP_LUT[i]=v>=4294967295.0?0xFFFFFFFFu:(uint32_t)llrint(v);}}
 static inline int64_t Hmag(int64_t b){
   return HMAG_LUT[(int)(b&(PHASE_P-1))];}
 static inline int64_t wrapph(int64_t b){
@@ -349,10 +383,12 @@ static void build_coin_lut(int sp,double mu){
     if(!MCF[sp]||!MSF[sp])die("alloc");}
   for(int i=0;i<=1024;i++)
     coin_coeff(mu*i/1024.0,&MCF[sp][i],&MSF[sp][i]);}
-void weyl_setmu(double mu){coin_coeff(mu,&CF,&SF);build_coin_lut(0,mu);}
+void weyl_setmu(double mu){coin_coeff(mu,&CF,&SF);build_coin_lut(0,mu);
+  MU_Q20[0]=(int64_t)llrint(mu*SWS);}
 void weyl_setmu_s(int sp,double mu){
   if(sp==0){weyl_setmu(mu);return;}
-  coin_coeff(mu,&CF1,&SF1);build_coin_lut(1,mu);}
+  coin_coeff(mu,&CF1,&SF1);build_coin_lut(1,mu);
+  MU_Q20[1]=(int64_t)llrint(mu*SWS);}
 
 /* M6: deflate-guarded half-angle pair for the lapse spin rotation.
  * theta = acos(c_hop/SWS); (alphaC,alphaS) = (cos,sin)(theta/2)*SWS
@@ -459,6 +495,13 @@ int64_t weyl_det_latched(void){return DET_LATCHED;}
 int64_t weyl_det_starved(void){return DET_STARVED;}
 int64_t weyl_refused_j(void){return REFUSED_J;}
 int64_t weyl_grav_starved(void){return GRAV_STARVED;}
+/* v5.1 Schwinger channel: on/off + base rate (Q1.20 fraction of
+ * the threshold rate), then the funded/blocked event counters. */
+void weyl_schwinger(int on,double rate){
+  SCHW_ON=on?1:0;
+  if(rate>0)SCHW_RATE=(int64_t)llrint(rate*SWS);}
+int64_t weyl_schw_pairs(void){return SCHW_PAIRS;}
+int64_t weyl_schw_starved(void){return SCHW_STARVED;}
 /* lowest waveRem reached anywhere (solvency floor — under strict
  * solvency the grav gate should keep this at 0; a negative floor
  * is residual neighbor-drift overdraw, measured not hidden) */
@@ -1428,6 +1471,103 @@ static inline void book_wave_dh(int si,int64_t dH){
   if(n->waveRem<WRMIN)WRMIN=n->waveRem;
 }
 
+/* order-independent event hash for the Schwinger channel: a pure
+ * function of (site, axis, TICK) — never xr() — so the CHUNK_ON
+ * vacuum-skip visitation set cannot shift the decisions. */
+static inline uint32_t schw_hash32(int s,int a,uint64_t t){
+  uint32_t h=(uint32_t)s*2654435761u
+            ^(uint32_t)(a+1)*0x9E3779B9u
+            ^(uint32_t)t*2246822519u
+            ^(uint32_t)(t>>32)*3266489917u;
+  h^=h>>16;h*=0x45d9f3bu;h^=h>>16;h*=0x45d9f3bu;h^=h>>16;
+  return h;}
+
+/* the sites whose h_em_site terms can read E[(x,y,z)][a]: the site
+ * itself (2e^2) plus the two backward neighbors that see the edge
+ * inside their curlE_raw tangent components (linear-branch -b.ce
+ * cross term).  Diffing the trio books the exact global dH of a
+ * single-link E step under all three H_EM conventions. */
+static int64_t h_em3(int x,int y,int z,int a){
+  int b=(a+1)%3,c=(a+2)%3;
+  int xm=x,ym=y,zm=z,xq=x,yq=y,zq=z;
+  if(b==0)xm=(x+NX-1)&NXM;else if(b==1)ym=(y+NY-1)&NYM;else zm=(z+NZ-1)&NZM;
+  if(c==0)xq=(x+NX-1)&NXM;else if(c==1)yq=(y+NY-1)&NYM;else zq=(z+NZ-1)&NZM;
+  return h_em_site(x,y,z)+h_em_site(xm,ym,zm)+h_em_site(xq,yq,zq);}
+
+/* v5.1 vacuum breakdown: a supercritical link collapses by one
+ * flux quantum and funds a C-conjugate +q/-q pair.  Solvency is
+ * exact — the field may only spend what collapsing the link
+ * actually releases (released >= Q), and the leftover is credited
+ * back through waveRem (book_wave_dh), so resid_total moves by
+ * (-released) + excess + Q == 0 bit-exactly.  Orientation seals
+ * divE: for E_a > 0 the -q member sits at s and +q at s+e_a
+ * (E[a] -= 1 drops divE(s) by 1, raises divE(s+e_a) by 1); the
+ * mirror holds for E_a < 0.  Pure-B regions and sub-threshold
+ * fields are structurally silent (B never enters the candidate
+ * scan; released < Q counts SCHW_STARVED). */
+static void schwinger_phase(void){
+  const int64_t Q=jquant();
+  const int64_t E_ref=Q>>2;              /* threshold field scale */
+  const int spP=QSIGN[0]>=QSIGN[1]?0:1;  /* +q register species */
+  const int spN=1-spP;                   /* -q register species */
+  const int32_t amp=(int32_t)(1<<(QSHIFT/2-1));
+  const int64_t mu2=(MU_Q20[0]*MU_Q20[0]
+                    +MU_Q20[1]*MU_Q20[1])/2;   /* pair mean, Q2.40 */
+  PROC_SITES
+    for(int a=0;a<3;a++){
+      int64_t e=grid[s].E[a];
+      if(!e)continue;
+      int64_t dE=e>0?-1:1;
+      int64_t h0=h_em3(x,y,z,a);
+      grid[s].E[a]+=dE;
+      int64_t released=h0-h_em3(x,y,z,a);
+      if(released<Q){grid[s].E[a]-=dE;SCHW_STARVED++;continue;}
+      /* non-perturbative rate:  x = pi*mu^2/(q*E)
+       *   = mu^2 * 2^(15+EMCS) / E_eff  (pi cancels exactly);
+       * idx = 256*x = (mu2 * 2^(EMCS-17)) / E_eff             */
+      int64_t E_eff=e>0?e:-e;
+      int64_t t=mu2/E_eff;
+      int s1=EMCS-17;
+      int64_t idx=s1>=0
+        ?(t>((INT64_MAX)>>s1)?INT64_MAX:t<<s1)
+        :t>>(-s1);
+      if(idx>=SCHW_LUT_N){grid[s].E[a]-=dE;SCHW_STARVED++;continue;}
+      uint64_t p64=((uint64_t)EXP_LUT[idx]*(uint64_t)SCHW_RATE)>>20;
+      int64_t r16=(E_eff<<16)/E_ref;         /* E/E_ref, Q16.16  */
+      p64*=(uint64_t)((r16*r16)>>32);
+      uint32_t p32=p64>UINT32_MAX?UINT32_MAX:(uint32_t)p64;
+      if(schw_hash32(s,a,TICK)>=p32){grid[s].E[a]-=dE;continue;}
+      /* ---- commit: Gauss-sealed pair injection ----
+       * -q upstream (s) / +q downstream (s+e_a) for E_a > 0 —
+       * dropping E[a] by one flux quantum is exactly the divE
+       * step the injected +-Q charge demands.  Both target
+       * registers must be EMPTY (Pauli blocking): a site that
+       * already holds wave cannot take a second coherent member
+       * without corrupting the 2|psi|^2 == Q charge quantum. */
+      int xn=x,yn=y,zn=z;
+      if(a==0)xn=(x+1)&NXM;else if(a==1)yn=(y+1)&NYM;else zn=(z+1)&NZM;
+      int ni=IDX(xn,yn,zn);
+      int sP,sN;
+      if(e>0){sN=s;sP=ni;}else{sP=s;sN=ni;}
+      int32_t*pp=PSIP(spP,sP),*pn=PSIP(spN,sN);
+      int occ=0;
+      for(int u=0;u<8;u++)occ|=pp[u]|pn[u];
+      if(occ){grid[s].E[a]-=dE;SCHW_STARVED++;continue;}
+      if(!(QSHIFT&1)){          /* even 2k: 2-comp tau_x pattern */
+        pp[0]=amp;pp[4]=amp;
+        pn[2]=(int32_t)-amp;pn[6]=amp;}
+      else{                     /* odd 2k+1: 4-comp pattern      */
+        pp[0]=amp;pp[2]=amp;pp[4]=amp;pp[6]=amp;
+        pn[0]=amp;pn[2]=(int32_t)-amp;pn[4]=(int32_t)-amp;pn[6]=amp;}
+      /* the field paid 'released'; the pair costs Q — refund the
+       * excess through the wave ledger (never negative -> remmin
+       * stays sealed).  psi writes are RAW (not weyl_psi_set_s):
+       * WHEAT must not book an injection the field already paid. */
+      book_wave_dh(s,-(released-Q));
+      SCHW_PAIRS++;
+      mark_chunk(x,y,z);mark_chunk(xn,yn,zn);}
+  PROC_END}
+
 // one temporal-gauge Yee substep (c_EM = 1/2 per substep, x2 = 1;
 // under lapse_on the edge/plaquette lapse rescales it to alpha/2,
 // i.e. c_EM(x) = alpha(x) — reduces identically at alpha == SWS)
@@ -1507,11 +1647,19 @@ static void mx_substep(int sub){
         /* strict local funding: when the J write would deposit
          * energy into the field (dH_J > 0), the site must be able
          * to pay from heat + waveRem — cold vacuum refuses the
-         * write outright (moore26 back-pressure rule). */
+         * write outright (moore26 back-pressure rule).  Refusal
+         * re-banks the committed quanta into jRem — the flux was
+         * already quantized out of the bank at the Dirac gate, so
+         * dropping it would silently lose real charge (W32: every
+         * dropped quantum reads as a +-Q Gauss fault).  A pending
+         * quantum simply retries next tick; the charge is never
+         * destroyed. */
         int64_t dH_J=2*(int64_t)(-js)*(2*ef-js);
         int64_t avail=(int64_t)grid[s].heat*W_QUANT
                      +(grid[s].waveRem>0?grid[s].waveRem:0);
-        if(dH_J>0&&avail<dH_J){js=0;REFUSED_J++;}}
+        if(dH_J>0&&avail<dH_J){
+          grid[s].jRem[a]+=(int64_t)js*jquant();
+          js=0;REFUSED_J++;}}
       if(js)ef-=js;
       if(shell_&&on_shell(x+(a==0),y+(a==1),z+(a==2))){
         int64_t c=ef>INT32_MAX?INT32_MAX:ef<INT32_MIN?INT32_MIN:ef;
@@ -2169,6 +2317,9 @@ void weyl_tick(void){
   if(DET_ON)det_phase();
   /* Maxwell sector */
   if(EM_EVOLVE){mx_substep(0);mx_substep(1);}
+  /* v5.1: funded vacuum breakdown — after the Ampere ledger is
+   * fully booked so the pair channel reads the tick's final E. */
+  if(SCHW_ON)schwinger_phase();
   /* Yang-Mills + Higgs sector (M5) */
   if(YM_ON){ym_substep(0);ym_substep(1);}
   /* M6 dynamical lapse (W23): matter density relaxes alpha */
@@ -2520,6 +2671,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   G_BETA=0;DAMP_B=0;BETA_LIVE=0;
   STRICT_THERMO=0;HEAT_COND=0;DET_ON=0;DET_DEAD=4;
   TX_SHIFT=27;DET_QRES=0;DET_QTRIG=0;
+  SCHW_ON=0;SCHW_PAIRS=0;SCHW_STARVED=0;SCHW_RATE=SWS/8;
 
   DET_LATCHED=0;DET_STARVED=0;REFUSED_J=0;INST_N=0;
   GRAV_STARVED=0;WRMIN=0;
@@ -2533,7 +2685,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
     grid[s].alphaS=0;grid[s].phiVel=0;
     grid[s].detClicks=0;grid[s].detFirstTick=0;grid[s].detDead=0;
     grid[s].clkBeats=0;grid[s].clkPrev=0;grid[s].txPrev=0;}
-  build_clut();
+  build_clut();build_elut();
   memset(WDC,0,sizeof WDC);memset(WDC_ACC,0,sizeof WDC_ACC);
   memset(WDC_SP,0,sizeof WDC_SP);memset(WDC_REM,0,sizeof WDC_REM);
   memset(WDC_SWAPPED,0,sizeof WDC_SWAPPED);
@@ -2586,7 +2738,8 @@ int  weyl_em_get(int what){
          what==16?LAPSE_ON:
          what==18?STRICT_THERMO:what==19?HEAT_COND:
          what==20?DET_ON:what==21?TX_SHIFT:
-         what==22?(G_BETA!=0?1:0):what==23?DESC_MOBILE:-1;}
+         what==22?(G_BETA!=0?1:0):what==23?DESC_MOBILE:
+         what==24?SCHW_ON:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;

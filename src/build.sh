@@ -1228,6 +1228,9 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_det_starved',
     '_weyl_refused_j',
     '_weyl_entropy_get',
+    '_weyl_schwinger',
+    '_weyl_schw_pairs',
+    '_weyl_schw_starved',
     '_weyl_gitrev',
     '_malloc',
     '_free'

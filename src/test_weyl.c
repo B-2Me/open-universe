@@ -108,6 +108,16 @@
  *       collapses it); and a local cnot+hadamard ancilla erases
  *       then restores +-1.00 conditioned visibility post-merge —
  *       irreversible once the ancilla pays the bath.
+ *   W32 Schwinger vacuum breakdown (M12): a link whose |E_a| can
+ *       pay for a rest +-Q pair (h drop >= Q on a one-quantum
+ *       collapse) fires at the non-perturbative rate — EXP_LUT +
+ *       deterministic schw_hash32(s,a,TICK), so CHUNK_ON parity is
+ *       bit-exact.  The injected C-conjugate pair straddles the
+ *       collapsed link (gauss_err==0 at every site) and the
+ *       leftover release refunds through waveRem: pure-B and
+ *       sub-critical E are silent/starved, the yield grows in E
+ *       and falls in mu, and a slab discharge separates the +q/-q
+ *       centroids while H_em drops >= pairs*Q vs control.
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -250,6 +260,9 @@ int64_t weyl_grav_starved(void);
 int64_t weyl_wave_remmin(void);
 int64_t weyl_refused_j(void);
 int64_t weyl_entropy_get(int);
+/* M12 */
+void weyl_schwinger(int,double);
+int64_t weyl_schw_pairs(void),weyl_schw_starved(void);
 
 #include "desc_clean.h"
 
@@ -3695,6 +3708,161 @@ int main(int argc,char**argv){
         chk(vcP>-4100&&vcP<4100&&vcM>-4100&&vcM<4100,
             "W31c: bath-kicked ancilla — erasure is irreversible");}}
   }
+
+  /* ============ W32: Schwinger vacuum breakdown (M12) ===========
+   * A supercritical link collapses by one flux quantum and funds a
+   * C-conjugate +q/-q rest pair straddling the link — the divE step
+   * the +-Q charge demands is exactly the E[a] decrement, so
+   * gauss_err == 0 at every site through the live boil.  Solvency:
+   * the field may only spend what the collapse releases
+   * (released >= Q) and the excess refunds through waveRem, so
+   * resid_total moves by (-released) + excess + Q == 0 bit-exactly.
+   * The rem floor is REPORTED, not asserted zero: mx redistribution
+   * books neighbor h-growth against cold sites' rem (the documented
+   * neighbor-drift overdraw channel — any field discharge does it);
+   * the channel's own booking is credit-only.  Determinism:
+   * schw_hash32(s,a,TICK), never the stateful rng -> CHUNK_ON parity
+   * is bit-exact. */
+  printf("\n-- W32: Schwinger pair production (M12) --\n");
+  {int64_t np0=0;
+   int32_t*snap1=malloc((size_t)D*D*D*8*sizeof(int32_t));
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,32000);
+     weyl_qshift(20);weyl_emcs(8);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+     weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+     weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+     if(arm)weyl_chunk(0);
+     for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+       weyl_ae_set(x,y,z,1,0,400000);
+     weyl_seal_reset();
+     int64_t r0=resid_total();
+     for(int t=0;t<20;t++)weyl_tick();
+     if(!arm){
+       snap_all();
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         for(int u=0;u<8;u++)snap1[s*8+u]=weyl_psi_get_s(1,x,y,z,u);}
+       int badg=0;double db=0;
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         if(weyl_gauss_err(x,y,z)!=0)badg++;
+         double dv=weyl_divB(x,y,z);if(fabs(dv)>db)db=fabs(dv);}
+       printf("    W32a: pairs=%lld starved=%lld refused_j=%lld "
+              "remmin=%lld wave_E=%.0f resid=%lld\n",
+         (long long)weyl_schw_pairs(),(long long)weyl_schw_starved(),
+         (long long)weyl_refused_j(),(long long)weyl_wave_remmin(),
+         weyl_wave_E(),(long long)(resid_total()-r0));
+       chk(weyl_schw_pairs()>0,"W32a: pairs produced on supercritical E");
+       chk(weyl_wave_E()>0,"W32a: pair register carries wave energy");
+       chk(badg==0,"W32a: gauss_err == 0 at every site (20t live boil)");
+       chk(db==0,"W32a: divB == 0 everywhere");
+       chk(resid_total()==r0,"W32a: resid_total == 0 bit-exact");
+       chk(weyl_wave_mints()==0,"W32a: wave_mints == 0");
+       chk(weyl_wave_remmin()>=-weyl_schw_pairs()*(int64_t)WQ,
+           "W32a: rem floor bounded by released pair energy");
+       np0=weyl_schw_pairs();}
+     else{
+       chk(weyl_schw_pairs()==np0,
+           "W32a: pair count identical with CHUNK_ON=0");
+       int bad=0;
+       for(int s=0;s<NSNAP;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         for(int u=0;u<8;u++){
+           if(weyl_psi_get(x,y,z,u)!=SN_psi[s*8+u])bad++;
+           if(weyl_psi_get_s(1,x,y,z,u)!=snap1[s*8+u])bad++;}
+         for(int a=0;a<3;a++){
+           if((int32_t)weyl_ae_get(x,y,z,1,a)!=SN_E[s*3+a])bad++;
+           if((int64_t)weyl_ae_get(x,y,z,0,a)!=SN_A[s*3+a])bad++;}}
+       chk(bad==0,"W32a: CHUNK_ON parity bit-exact (psi0+psi1+E+A)");}}
+   free(snap1);}
+
+  /* ---------- W32b: nulls — pure-B silent, sub-critical starved -- */
+  weyl_init(D,D,D,32100);
+  weyl_qshift(20);weyl_emcs(8);
+  weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+  weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+  weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+  weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+  seed_em_mode(2,4096);            /* pure A_y mode -> B_z, E == 0 */
+  for(int t=0;t<8;t++)weyl_tick();
+  printf("    W32b pure-B: pairs=%lld starved=%lld\n",
+    (long long)weyl_schw_pairs(),(long long)weyl_schw_starved());
+  chk(weyl_schw_pairs()==0,"W32b: pure-B vacuum never pairs");
+  weyl_init(D,D,D,32101);
+  weyl_qshift(20);weyl_emcs(8);
+  weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+  weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+  weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+  weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+  for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+    weyl_ae_set(x,y,z,1,0,100000);   /* E_x < Q/4 -> released < Q */
+  for(int t=0;t<8;t++)weyl_tick();
+  printf("    W32b sub-critical E=100000: pairs=%lld starved=%lld\n",
+    (long long)weyl_schw_pairs(),(long long)weyl_schw_starved());
+  chk(weyl_schw_pairs()==0,"W32b: sub-critical E produces zero pairs");
+  chk(weyl_schw_starved()>0,"W32b: starvation counted (released < Q)");
+
+  /* ---------- W32c: yield scales in E, falls in mu (tunneling) ---- */
+  {static const int ES[4]={300000,400000,500000,600000};
+   static const double MU[4]={0.10,0.20,0.30,0.45};
+   int64_t pe[4],pm[4];
+   for(int i=0;i<4;i++){
+     weyl_init(D,D,D,32200+i);
+     weyl_qshift(20);weyl_emcs(8);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+     weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+     weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+     for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+       weyl_ae_set(x,y,z,1,0,ES[i]);
+     for(int t=0;t<6;t++)weyl_tick();
+     pe[i]=weyl_schw_pairs();}
+   printf("    W32c E-sweep pairs (300k..600k): %lld %lld %lld %lld\n",
+     (long long)pe[0],(long long)pe[1],(long long)pe[2],(long long)pe[3]);
+   chk(pe[0]>0&&pe[0]<pe[1]&&pe[1]<pe[2]&&pe[2]<pe[3],
+       "W32c: pair yield grows monotonically in E");
+   chk(pe[3]>2*pe[0],"W32c: E scaling is steep (>2x over the band)");
+   for(int i=0;i<4;i++){
+     weyl_init(D,D,D,32300+i);
+     weyl_qshift(20);weyl_emcs(8);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu(MU[i]);weyl_setmu_s(1,MU[i]);
+     weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+     weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+     for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+       weyl_ae_set(x,y,z,1,0,400000);
+     for(int t=0;t<6;t++)weyl_tick();
+     pm[i]=weyl_schw_pairs();}
+   printf("    W32c mu-sweep pairs (0.10..0.45): %lld %lld %lld %lld\n",
+     (long long)pm[0],(long long)pm[1],(long long)pm[2],(long long)pm[3]);
+   chk(pm[0]>pm[1]&&pm[1]>pm[2]&&pm[2]>pm[3],
+       "W32c: yield falls monotonically in mu");
+   chk(pm[3]>0&&pm[0]>4*pm[3],
+       "W32c: mu^2 sits in the exponent (>4x swing)");}
+
+  /* ---------- W32d: slab discharge — charge separation + H_em drop */
+  {int64_t hem[2];double xcp=0,xcn=0;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,32400);
+     weyl_qshift(20);weyl_emcs(8);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+     weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+     weyl_dirac_evolve(1);
+     if(arm)weyl_schwinger(1,0.125);
+     for(int x=10;x<22;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+       weyl_ae_set(x,y,z,1,0,400000);
+     for(int t=0;t<40;t++)weyl_tick();
+     hem[arm]=(int64_t)weyl_H_em();
+     if(arm){xcp=psi_xc_sp(0);xcn=psi_xc_sp(1);}}
+   printf("    W32d: pairs=%lld H_em ctrl=%lld schw=%lld "
+          "drop=%lld xc+=%.2f xc-=%.2f\n",
+     (long long)weyl_schw_pairs(),(long long)hem[0],(long long)hem[1],
+     (long long)(hem[0]-hem[1]),xcp,xcn);
+   chk(weyl_schw_pairs()>0,"W32d: slab pairs produced");
+   chk(xcp-xcn>0.25,"W32d: +q centroid downstream of -q (separation)");
+   chk(hem[0]>hem[1],"W32d: H_em drops vs SCHW_ON=0 control");
+   chk(hem[0]-hem[1]>=weyl_schw_pairs()*(int64_t)WQ,
+       "W32d: field drop covers the pair cost (>= pairs*Q)");}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}
