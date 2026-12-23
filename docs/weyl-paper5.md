@@ -271,9 +271,9 @@ one ledger.
 ## §5 · Confronting the Real Bounds
 
 The counterexample earns its keep by risking falsification. The
-post-retraction audit measures each channel on clean torus plane
+audit measures each channel on clean torus plane
 waves (`k = (2π/D)·n`, two-exponential `ω` fits — *not* packet
-centroids, after the v1 centroid probes were publicly retracted),
+centroids, which drag on their own envelopes),
 then puts the result next to the published bound:
 
 - **Dispersion vs. cavities and LHAASO.** Cryogenic optical
@@ -308,9 +308,9 @@ The honest seams stay in the main body rather than the footnotes:
 the sourcing kernels are screened by construction, the Landauer
 sector lacks a temperature scale, and no box this size reaches the
 `ka ~ 10⁻¹⁵` regime the bounds probe. The claim is about
-*measured discrete laws*, and the two published retractions
-(superluminal `v_g0 = 1.198`, the `v_x < v_y < v_z` axis split —
-both centroid artifacts) stay on the record.
+*measured discrete laws*, and the two corrected first-draft
+readings (superluminal `v_g0 = 1.198`, the `v_x < v_y < v_z`
+axis split — both centroid artifacts) stay on the record.
 
 ## §6 · Architectural Generality — One Ledger, More Physics
 

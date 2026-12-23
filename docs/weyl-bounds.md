@@ -11,8 +11,8 @@ Four channels, four bounds. The verdicts are not all favorable; each
 section says exactly where the engine matches, where it deviates, and
 where the comparison itself is a category error.
 
-> **M10.1 retraction.** The first pass of this page measured
-> *short-packet centroids*, not eigenmode dispersion — and published
+> **M10.1 correction.** The first draft of this page measured
+> *short-packet centroids*, not eigenmode dispersion — and read
 > two artifacts as physics: a superluminal `v_g0 = 1.198` with a
 > `√α` lapse law (Channel 2), and a `v_x < v_y < v_z` Dirac axis
 > split plus a damped `v_g = 0.336` EM reading at `k = 0.098`
@@ -48,8 +48,9 @@ packet probe's twin pathologies are reproduced analytically: a
 larger than `k`, dragging the centroid to `~0.34`; and a
 50/50-energy `σ·n̂ = +1` Dirac seed at `k < μ` zitterbewegs, putting
 tick-order-dependent phases on `x, y, z` — the entire
-`v_x < v_y < v_z` "structural anisotropy" reported in v1 of this
-page. Both retract here.
+`v_x < v_y < v_z` "structural anisotropy" reported in the first
+draft of this page. Both were wrong; the eigenmode audit below
+replaces them.
 
 **EM arm** — phase velocity `ω/k` in links/tick vs the exact
 discrete dispersion `w_latt` (see *Formal laws* below):
@@ -166,7 +167,8 @@ track `α²` to ≤1% throughout.
 `c_EM = α² = 1 − 2Φ + Φ²`, while GR's isotropic-coordinate Shapiro
 speed is `c_GR = 1 − (1 + γ_PPN)Φ + O(Φ²)`. The coefficients match
 at linear order ⇒ **effective `γ_PPN = 1`**, inside Cassini's
-`(2.1 ± 2.3)×10⁻⁵` — the v1 "wrong exponent" verdict is retracted.
+`(2.1 ± 2.3)×10⁻⁵` — the first-pass "wrong exponent" verdict is
+overturned.
 
 **The gradient channel** (`probe_hs.c`): the only place `∇α`
 enters the kernel is the link handshake

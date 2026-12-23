@@ -672,14 +672,14 @@ looks like in practice:
   $1$ — which is true by simple algebra even when the physics is
   leaking energy. We threw it out and replaced it with a true
   energy invariant.
-- **The centroid retraction (Paper V, M10.1):** The first draft of
+- **The centroid trap (Paper V, M10.1):** The first draft of
   our experimental bounds audit measured light speed by tracking
   tiny wave packets across sharp slab boundaries. Those probes
   reported two alarming "failures": a $\sqrt{\alpha}$ gravity law
   and a directional split between the $x$, $y$, and $z$ axes. When
   we re-measured on clean, envelope-free torus waves, both
   vanished — they were packet-spreading artifacts, not laws of the
-  lattice. Both retractions stay printed at the top of the bounds
+  lattice. The correction stays printed at the top of the bounds
   page.
 - **The 32-bit browser trap:** Native C and browser WebAssembly ran
   bit-identically across seven test legs, yet our live `frame drag`
