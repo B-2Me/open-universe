@@ -437,7 +437,7 @@ if (!SKIP_NATIVE) {
                    && Math.abs(+w33c[5]) < 0.05))
       return `W33c recoil closure gone: ${w33c ? w33c.slice(1).join('/') : 'missing'}`;
     const w33d = out.match(/W33d: pairs=(\d+) P0=([+-][\d.]+) P1=([+-][\d.]+) P_tot=([+-][\d.]+) resid=([\d.]+)/);
-    if (!w33d || !(+w33d[1] > 0 && +w33d[2] > 0 && +w33d[3] < 0
+    if (!w33d || !(+w33d[1] > 0 && +w33d[2] > 1e-4 && +w33d[3] < -1e-4
                    && +w33d[5] < 0.10))
       return `W33d net-momentum gone: ${w33d ? w33d.slice(1).join('/') : 'missing'}`;
     return null;

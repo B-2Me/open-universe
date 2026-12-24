@@ -500,11 +500,18 @@ int64_t weyl_det_recoil(int a){return a>=0&&a<3?DET_RECOIL[a]:0;}
  * probe measures, exposed for certs and the parity seal. */
 static inline int64_t curlA(int x,int y,int z,int a); /* fwd: M9 B */
 static int64_t peierls_link_mom(int sp,int s,int a);  /* fwd: M13  */
+static int64_t peierls_link_mom_raw(int sp,int s,int a);
 int64_t weyl_pmat(int sp,int a){
   if(sp<0||sp>1||a<0||a>2)return 0;
-  int64_t p=0;
-  for(int s=0;s<NSITES;s++)p+=peierls_link_mom(sp,s,a);
-  return p;}
+  /* exact sum: quotient/remainder accumulation so the per-link
+   * ss64(p,20) trunc can't zero a sub-quantum signal before the
+   * lattice sum (v5.2.1 — W33d's 1433 spread pairs read +1/-1). */
+  int64_t sum=0,rem=0;
+  for(int s=0;s<NSITES;s++){
+    int64_t raw=peierls_link_mom_raw(sp,s,a);
+    int64_t q=ss64(raw,20);
+    sum+=q;rem+=raw-q*(int64_t)SWS;}
+  return sum+ss64(rem,20);}
 /* cell-centered Yee Poynting sum along axis a (raw E*B units) —
  * mean of 4 parallel E edges / 2 opposite B faces per cube. */
 double weyl_pem(int a){
@@ -1948,7 +1955,7 @@ static int nbi(int s,int a,int d){
  * — the same observable probe_momentum.c sums for P_mat; for a
  * +k_a plane wave it returns +sin(k_a)*|psi|^2 (sign sealed by
  * the W33 arms).  Uses LUT_C/LUT_S + ss64; pure int64. */
-static int64_t peierls_link_mom(int sp,int s,int a){
+static int64_t peierls_link_mom_raw(int sp,int s,int a){
   const int32_t*p0=PSIP(sp,s),*pn=PSIP(sp,nbi(s,a,1));
   int64_t qs=QSIGN[sp];
   int64_t C=SWS,SN=0;
@@ -1961,7 +1968,9 @@ static int64_t peierls_link_mom(int sp,int s,int a){
     int64_t rr=ss64(rn*C+qs*in*SN,20);   /* e^{-iqA} psi_n, Q1.20 */
     int64_t ir=ss64(in*C-qs*rn*SN,20);
     p+=re*ir-im*rr;}
-  return ss64(p,20);}
+  return p;}                            /* Q2.40 — callers shift */
+static int64_t peierls_link_mom(int sp,int s,int a){
+  return ss64(peierls_link_mom_raw(sp,s,a),20);}
 
 static int64_t rho_e_site(int s){
   /* M13: relativistic energy density, not raw norm —
@@ -1990,7 +1999,7 @@ static int64_t rho_e_site(int s){
     {int64_t v=t[0]<0?-t[0]:t[0];if(v>mx)mx=v;}
     int sh=mx>=((int64_t)1<<29)?4:0;      /* u64-safe squares */
     uint64_t e2=0;
-    for(int i=0;i<4;i++){int64_t v=t[i]>>sh;e2+=(uint64_t)(v*v);}
+    for(int i=0;i<4;i++){int64_t v=ss64(t[i],sh);e2+=(uint64_t)(v*v);}
     rho+=(int64_t)isqrt64(e2)<<sh;}
   return rho;}
 static int64_t h_grav_site(int x,int y,int z);/* fwd — M7 ledger */

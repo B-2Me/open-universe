@@ -4017,6 +4017,8 @@ int main(int argc,char**argv){
           (long long)weyl_schw_pairs(),q0,q1,qt,
           fabs(qt)/(fabs(q0)+fabs(q1)));
    chk(weyl_schw_pairs()>0,"W33d: pairs produced (resolved regime)");
+   chk(fabs(q0)>1e-4&&fabs(q1)>1e-4,
+       "W33d: momentum resolved above the 1/SWS floor (non-vacuous)");
    chk(q0>0&&q1<0,"W33d: +q and -q separate in opposite directions");
    chk(fabs(qt)/(fabs(q0)+fabs(q1))<0.10,
        "W33d: pair injection net momentum <10%");}
