@@ -288,7 +288,7 @@ export async function initFluxSimulator(root, opts = {}) {
   let instrSites = null, abPorts = null;   // HUD readout coords, set per-seed
   let ancMark = false, eraserDone = false; // W31c: mid-flight mark / post-merge choice
   const markX = (W3 >> 1) >> 1;             // W3/4 — the -x arm's far side (x=8 @ 32^3)
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, abports: 1, framedrag: 2, eraser: 1, vacuum: 0 };
+  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, abports: 1, framedrag: 2, eraser: 1, schwinger: 1, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false; ancMark = false; eraserDone = false;
@@ -504,6 +504,27 @@ export async function initFluxSimulator(root, opts = {}) {
       G('desc_attach_s')(0, 0, C, C, C);
       G('desc_split')(0, 1, 0, 1, C, C, C);
       say(`quantum eraser — Φ=${FNAM[ui.flux]}, arm-1 sensor: ${ui.eraser}; branches reunite in ~70 ticks (W31)`);
+    } else if (s === 'schwinger') {
+      /* W32d port: a charged capacitor slab — a supercritical E_x
+       * layer on x in [10,22) — boils +q/-q pairs out of the vacuum.
+       * Each event collapses one link by a flux quantum and writes a
+       * C-conjugate rest pair straddling it (2|psi|^2 == Q exactly —
+       * the cyan/amber single-site flashes); the tunneling rate keys
+       * on the Lorentz-invariant E_eff, so a crossed B > E would
+       * boost the field away entirely instead of tunneling. Pauli-
+       * blocked targets starve into SCHW_STARVED. The field pays the
+       * pair's rest quantum plus refunds the excess through waveRem
+       * — resid stays bit-exact, the slab's discharge is the bill. */
+      const SC = W3 / 32;
+      G('spec2')(1); G('qsign')(0, 1); G('qsign')(1, -1);
+      G('setmu')(0.25); G('setmu_s')(1, 0.25);
+      G('qshift')(20); G('emcs')(8);
+      G('em_evolve')(1); G('j_couple')(1); G('strict_thermo')(1);
+      G('schwinger')(1, 0.125);
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++)
+        for (let x = Math.round(10 * SC); x < Math.round(22 * SC); x++)
+          ae(x, y, z, 1, 0, 400000);            // supercritical E_x slab
+      say('vacuum breakdown — supercritical E_x slab boils +q/−q pairs out of empty space; the field pays each pair (W32)');
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -874,7 +895,7 @@ export async function initFluxSimulator(root, opts = {}) {
     gravmode: ['Gravity mode', 'lapse-sector sub-scenario — free fall: two masses drop together into a painted α(r) well (W22/WEP) · light lensing: EM beams graze the same well and bend at γ_PPN=1 · self-sourced: no painted well — a resting lump digs its own α(r) via grav coupling. Re-seeds.'],
     ppn: ['PPN constraint', 'γ_PPN = 1 is FORCED (M8): every link transfer is a bilateral handshake — the sender throttles outbound flux by α_src and the receiver accepts at α_dst, so the link cost is α_src·α_dst = α² at uniform depth. One factor of slow local clock plus one of reduced link bandwidth, the GR reading g_xx = 1/α² — no dial, no gamma=0 code path exists.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · quantum eraser (W31) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · quantum eraser (W31) · schwinger (W32) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -895,6 +916,7 @@ export async function initFluxSimulator(root, opts = {}) {
     abports: 'the Aharonov–Bohm fringe, read by the lattice itself (W26):\n· two point sources take a forced x-hop + y-hop — the histories enclose the flux link Φ (the Φ select sweeps it)\n· ~12 ticks of free propagation recombines |ψ|² on the z=C+5 plane into an XOR port pair: Φ=0 clicks the Φ₀ port, Φ=π the Φ_π port, Φ=π/2 splits both\n· WALL_DET absorbers are bath-funded (strict_thermo) — each click is paid in local heat; click counts live in the HUD\n· view: matter.',
     eraser: 'branch-tag interferometry + funded which-path + delayed-choice eraser (W31):\n· ONE carrier is split into sibling branches riding the cyan sp0 (+x) and amber sp1 (−x) rails around the torus — they enclose the painted A_x ring Φ (the Φ select) and re-collide into port weights (1 ± V·cos Φ)/2 — bookkeeping of indistinguishable paths, complementing ab ports\' raw |ψ|² fringe\n· the sensor select sweeps Englert V²+D²=1 purely by bath funding (cold→self→partial→full) on a non-absorbing WALL_WP that never touches the wave or the spin record\n· ancilla modes run W31c\'s delayed choice: cnot the branch to a fresh ancilla mid-flight (fringe dies at merge), then post-merge hadamard restores ±100% conditioned fringes — unless the ancilla paid the bath first\n· view: matter.',
     framedrag: 'gravitomagnetic frame dragging (W29b):\n· an m=+1 vortex lump — an azimuthal e^{iφ} phase ramp — is a T_0a swirl that sources the β_t shift ring at G_β = 4·G_GRAV (the linearized-GR factor)\n· the preset digs 80 ticks up front, then launches EM beams on the y=±4 lanes: the co-rotating lane rides the drag ahead of the counter-rotating one\n· HUD reports β_t(r=4) live in units of c; v_drag ≈ β is universal — EM and both Dirac sectors, matter and C(ψ) alike (W29a)\n· view: electric for the lanes, magnetic for the well.',
+    schwinger: 'vacuum breakdown — Schwinger pair production (W32, Engine v5.1):\n· the charged slab x∈[10,22) carries supercritical E_x — links that hold more than the flux-quantum release collapse one step and a C-conjugate +q/−q rest pair materializes straddling each event: cyan (+q) and amber (−q) single-site flashes\n· the tunneling rate keys on the Lorentz-invariant E_eff — a crossed B > E would boost E away entirely instead of boiling; Pauli-blocked sites count into starved\n· the field pays each pair\'s rest quantum (2|ψ|² == Q exactly) and refunds the excess through waveRem — the ledger stays bit-exact while the slab visibly discharges\n· HUD reports pairs/starved live; replay loops the discharge\n· view: matter for the pair flashes, electric for the draining slab.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
   const card = root.querySelector('[data-card]');
@@ -1179,7 +1201,8 @@ export async function initFluxSimulator(root, opts = {}) {
        * seed like a cloud-chamber recording. The eraser loops too —
        * the merge+ops land ~70t, replay re-runs the whole choice. */
       if (ui.replay && ((ui.scenario === 'cyclotron' && ui.tick > 260)
-                     || (ui.scenario === 'eraser' && ui.tick > 220))) {
+                     || (ui.scenario === 'eraser' && ui.tick > 220)
+                     || (ui.scenario === 'schwinger' && ui.tick > 200))) {
         G('init')(W3, H3, D3, 42);
         ui.tick = 0;
         seedScenario(ui.scenario);
@@ -1260,6 +1283,8 @@ export async function initFluxSimulator(root, opts = {}) {
         }
       } else if (ui.scenario === 'framedrag') {
         extra = ` · β_t(r4)=${(betaTRing(4) / SWS).toFixed(4)}c`;
+      } else if (ui.scenario === 'schwinger') {
+        extra = ` · pairs=${G('schw_pairs')()} starved=${G('schw_starved')()}`;
       }
       hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${extra} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }

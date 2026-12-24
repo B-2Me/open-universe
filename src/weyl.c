@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-11): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-12): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -1506,6 +1506,10 @@ static int64_t h_em3(int x,int y,int z,int a){
  * fields are structurally silent (B never enters the candidate
  * scan; released < Q counts SCHW_STARVED). */
 static void schwinger_phase(void){
+  /* pair production needs the +-q two-species register pair —
+   * single-species runs would bank an invisible -Q (nsp=1), and
+   * equal QSIGNs would book +2Q instead of a conjugate pair. */
+  if(!SPEC2_ON||QSIGN[0]*QSIGN[1]!=-1)return;
   const int64_t Q=jquant();
   const int64_t E_ref=Q>>2;              /* threshold field scale */
   const int spP=QSIGN[0]>=QSIGN[1]?0:1;  /* +q register species */
@@ -1514,9 +1518,27 @@ static void schwinger_phase(void){
   const int64_t mu2=(MU_Q20[0]*MU_Q20[0]
                     +MU_Q20[1]*MU_Q20[1])/2;   /* pair mean, Q2.40 */
   PROC_SITES
+    if(on_shell(x,y,z))continue;         /* never pair on sponge */
     for(int a=0;a<3;a++){
       int64_t e=grid[s].E[a];
       if(!e)continue;
+      /* Lorentz-invariant effective field: a boost can't remove
+       * tunneling, so the rate keys on E_eff^2 = sqrt(F^2+G^2)-F
+       * with F=(B^2-E^2)/2, G=E.B (cell-centered B off the curlA
+       * faces, lattice units).  Crossed B>E with E.B==0 boosts E
+       * away entirely -> E_eff=0 -> silent, not just starved.
+       * 128-bit-free: F,G pre-shifted 31 so the squares fit u64. */
+      int64_t ex=grid[s].E[0],ey=grid[s].E[1],ez=grid[s].E[2];
+      int64_t bx=(curlA(x,y,z,0)+curlA((x+1)&NXM,y,z,0))>>1;
+      int64_t by=(curlA(x,y,z,1)+curlA(x,(y+1)&NYM,z,1))>>1;
+      int64_t bz=(curlA(x,y,z,2)+curlA(x,y,(z+1)&NZM,2))>>1;
+      int64_t f=((bx*bx+by*by+bz*bz)-(ex*ex+ey*ey+ez*ez))>>1;
+      int64_t g=ex*bx+ey*by+ez*bz;
+      int64_t fs=f>>31,gs=g>>31;
+      int64_t ee2=((int64_t)isqrt64((uint64_t)(fs*fs)
+                     +(uint64_t)(gs*gs))<<31)-f;
+      int64_t E_eff=ee2>0?(int64_t)isqrt64((uint64_t)ee2):0;
+      if(E_eff<=0){SCHW_STARVED++;continue;}
       int64_t dE=e>0?-1:1;
       int64_t h0=h_em3(x,y,z,a);
       grid[s].E[a]+=dE;
@@ -1525,7 +1547,6 @@ static void schwinger_phase(void){
       /* non-perturbative rate:  x = pi*mu^2/(q*E)
        *   = mu^2 * 2^(15+EMCS) / E_eff  (pi cancels exactly);
        * idx = 256*x = (mu2 * 2^(EMCS-17)) / E_eff             */
-      int64_t E_eff=e>0?e:-e;
       int64_t t=mu2/E_eff;
       int s1=EMCS-17;
       int64_t idx=s1>=0
@@ -1534,7 +1555,10 @@ static void schwinger_phase(void){
       if(idx>=SCHW_LUT_N){grid[s].E[a]-=dE;SCHW_STARVED++;continue;}
       uint64_t p64=((uint64_t)EXP_LUT[idx]*(uint64_t)SCHW_RATE)>>20;
       int64_t r16=(E_eff<<16)/E_ref;         /* E/E_ref, Q16.16  */
-      p64*=(uint64_t)((r16*r16)>>32);
+      /* smooth (E/E_ref)^2 prefactor — the naive >>32 version
+       * stair-stepped to integers; this keeps Q16.16 all the way
+       * through with the same overflow headroom. */
+      p64=(p64>>16)*((uint64_t)r16*(uint64_t)r16>>16);
       uint32_t p32=p64>UINT32_MAX?UINT32_MAX:(uint32_t)p64;
       if(schw_hash32(s,a,TICK)>=p32){grid[s].E[a]-=dE;continue;}
       /* ---- commit: Gauss-sealed pair injection ----
@@ -1547,6 +1571,7 @@ static void schwinger_phase(void){
       int xn=x,yn=y,zn=z;
       if(a==0)xn=(x+1)&NXM;else if(a==1)yn=(y+1)&NYM;else zn=(z+1)&NZM;
       int ni=IDX(xn,yn,zn);
+      if(on_shell(xn,yn,zn)){grid[s].E[a]-=dE;SCHW_STARVED++;continue;}
       int sP,sN;
       if(e>0){sN=s;sP=ni;}else{sP=s;sN=ni;}
       int32_t*pp=PSIP(spP,sP),*pn=PSIP(spN,sN);
@@ -1658,7 +1683,11 @@ static void mx_substep(int sub){
         int64_t avail=(int64_t)grid[s].heat*W_QUANT
                      +(grid[s].waveRem>0?grid[s].waveRem:0);
         if(dH_J>0&&avail<dH_J){
-          grid[s].jRem[a]+=(int64_t)js*jquant();
+          /* only re-bank when the quantum came out of the Dirac
+           * bank (J_COUPLE); a refused external antenna write has
+           * no jRem provenance — depositing it would read as
+           * phantom Dirac charge in the Gauss ledger. */
+          if(J_COUPLE)grid[s].jRem[a]+=(int64_t)js*jquant();
           js=0;REFUSED_J++;}}
       if(js)ef-=js;
       if(shell_&&on_shell(x+(a==0),y+(a==1),z+(a==2))){

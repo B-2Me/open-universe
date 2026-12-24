@@ -399,8 +399,10 @@ if (!SKIP_NATIVE) {
       return `W32a rem floor breached: remmin=${w32a[4]} < -pairs*Q`;
     const w32b = out.match(/W32b pure-B: pairs=(\d+)/);
     const w32bs = out.match(/W32b sub-critical E=100000: pairs=(\d+) starved=(\d+)/);
-    if (!w32b || +w32b[1] !== 0 || !w32bs || +w32bs[1] !== 0 || +w32bs[2] <= 0)
-      return `W32b nulls gone: ${[w32b, w32bs].map(m => m ? m.slice(1).join('/') : 'missing').join(' ')}`;
+    const w32bx = out.match(/W32b crossed B>E: pairs=(\d+)/);
+    if (!w32b || +w32b[1] !== 0 || !w32bs || +w32bs[1] !== 0 || +w32bs[2] <= 0
+        || !w32bx || +w32bx[1] !== 0)
+      return `W32b nulls gone: ${[w32b, w32bs, w32bx].map(m => m ? m.slice(1).join('/') : 'missing').join(' ')}`;
     const w32ce = out.match(/W32c E-sweep pairs \(300k\.\.600k\): (\d+) (\d+) (\d+) (\d+)/);
     const w32cm = out.match(/W32c mu-sweep pairs \(0\.10\.\.0\.45\): (\d+) (\d+) (\d+) (\d+)/);
     if (!w32ce || !(+w32ce[1] > 0 && +w32ce[1] < +w32ce[2] && +w32ce[2] < +w32ce[3]

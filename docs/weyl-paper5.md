@@ -60,7 +60,7 @@ The code symbols behind each row are mapped in
 result, certified end-to-end on the frozen build: **33
 certification groups (W0–W32), all passing natively (gcc) and
 bit-identically on the WASM build** — `hash9 =
-5733310454939262712` — inside a `384`-byte site record whose size is
+14917690652318992707` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -343,10 +343,11 @@ they can be falsified in turn:
   metric, no tensor gravitational wave, no `+`/`×` polarization.
   Radiating `φ`/`β` (or a per-axis link metric) is the first open
   Engine v5 wall.
-- **No pair production.** Both matter waves are single-particle
-  objects; nothing yet tears a real `+q/−q` pair out of a strong
-  field. Schwinger production needs a funded, strictly local
-  vacuum-breakdown channel — the second open wall.
+- **Pair channel, narrowly scoped.** A funded Schwinger channel now
+  tears real `+q/−q` pairs out of supercritical links (W32) — but
+  each pair is a bookkeeping-level injection onto two fixed species
+  registers: no annihilation return path, no third flavor, no
+  structure beyond the rest-mass quantum.
 - **Bookkeeping, not amplitudes.** The entanglement records track
   spin and parity structure contractively; the Born rule enters
   only through the engineered `|ψ|²`-weighted click probabilities
@@ -364,7 +365,7 @@ node script/verify-weyl.mjs
 ```
 
 runs the native `W0–W32` cert suite (gcc, ~10 min), the 9-leg
-native↔WASM parity seal (`hash9 = 5733310454939262712` on both
+native↔WASM parity seal (`hash9 = 14917690652318992707` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
 `git log -1 -- src/weyl.c` = `49efec3`. The live demo at
@@ -383,7 +384,8 @@ seven sensor modes exposed.
 | W20–W24 | lapse mechanics, dial-free `γ_PPN = 1` bend + Shapiro, WEP, self-sourced wells + `α²` drift, `j_W` backreaction |
 | W25–W28 | strict solvency + entropy, funded AB port clicks, in-situ comparators + `η = 0`, heat→collapse funding law |
 | W29–W31 | `±β` frame dragging, flux-guided carriers + collision swap, branch-tag interferometry + Englert + delayed-choice eraser |
-| parity ×8 | native↔WASM bit-seal of every sector, on one accumulated grid state |
+| W32 | Schwinger pair production — Lorentz-invariant `E_eff` tunneling, funded `+q/−q` injection, capacitor discharge |
+| parity ×9 | native↔WASM bit-seal of every sector, on one accumulated grid state |
 
 ### Appendix B — Implementation Rosetta Stone
 
@@ -428,7 +430,7 @@ the left, the exact struct field, constant, or function in
 | warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
 | **harnesses and provenance** | |
 | native cert suite | `src/test_weyl.c` (W0–W32) |
-| parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 5733310454939262712` |
+| parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 14917690652318992707` |
 | one-command gate | `script/verify-weyl.mjs` |
 | baked revision | `weyl_gitrev = 49efec3`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |

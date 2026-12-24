@@ -3801,6 +3801,27 @@ int main(int argc,char**argv){
   chk(weyl_schw_pairs()==0,"W32b: sub-critical E produces zero pairs");
   chk(weyl_schw_starved()>0,"W32b: starvation counted (released < Q)");
 
+  /* crossed field: supercritical E_x plus a stronger perpendicular
+   * B_z — E.B == 0 and B > E, so a Lorentz boost removes E entirely
+   * (E_eff == 0).  Raw-|E| tunneling would fire here; the invariant
+   * field must not.  EM frozen: a periodic A_y ramp necessarily
+   * carries a wrap discontinuity whose radiation would legitimately
+   * boil where the transient dips |B| < |E| — that IS the invariant
+   * working, but it's not what this null arm isolates. */
+  weyl_init(D,D,D,32102);
+  weyl_qshift(20);weyl_emcs(8);
+  weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+  weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+  weyl_em_evolve(0);weyl_j_couple(1);weyl_strict_thermo(1);
+  weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+  for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++){
+    weyl_ae_set(x,y,z,1,0,400000);              /* E_x, supercritical */
+    weyl_ae_set(x,y,z,0,1,(int64_t)x*500000);}  /* A_y ramp -> B_z>E  */
+  for(int t=0;t<8;t++)weyl_tick();
+  printf("    W32b crossed B>E: pairs=%lld starved=%lld\n",
+    (long long)weyl_schw_pairs(),(long long)weyl_schw_starved());
+  chk(weyl_schw_pairs()==0,"W32b: crossed B>E suppresses tunneling");
+
   /* ---------- W32c: yield scales in E, falls in mu (tunneling) ---- */
   {static const int ES[4]={300000,400000,500000,600000};
    static const double MU[4]={0.10,0.20,0.30,0.45};

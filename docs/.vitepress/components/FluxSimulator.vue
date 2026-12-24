@@ -143,6 +143,7 @@ onUnmounted(() => {
               <option value="abports">ab ports</option>
               <option value="framedrag">frame drag</option>
               <option value="eraser">quantum eraser</option>
+              <option value="schwinger">schwinger</option>
               <option value="vacuum">vacuum</option>
             </select></label>
             <label class="cascade-field" data-only="rutherford"><button class="cascade-flab" type="button" data-help="charge" aria-label="About Charge" title="About Charge"><i>±</i></button><select data-charge aria-label="Projectile charge" title="Projectile charge — reseeds the scenario">

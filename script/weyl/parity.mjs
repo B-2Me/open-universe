@@ -21,7 +21,7 @@
 //   hash6=997237147843249983  heat6=0
 //   hash7=10298456935335219537  heat7=0
 //   hash8=9712397341367763785  heat8=0   (leg 8: M11 split/phase/WP/merge)
-//   hash9=5733310454939262712  heat9=7888943839  (leg 9: M12 Schwinger breakdown)
+//   hash9=14917690652318992707  heat9=10214098954  (leg 9: M12 Schwinger breakdown)
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.

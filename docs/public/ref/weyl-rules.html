@@ -69,13 +69,13 @@
 
 <header>
   <h1>weyl Engine</h1>
-  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v4.6.0)</div>
+  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v5.1)</div>
   <div class="badges">
     <span class="badge">6-link simple-cubic stencil</span>
     <span class="badge">2 × 8-component chiral bispinors</span>
     <span class="badge">8-phase tick</span>
     <span class="badge">384 B/site</span>
-    <span class="badge g">resid_total == 0, bit-for-bit · gitrev b3538be</span>
+    <span class="badge g">resid_total == 0, bit-for-bit · gitrev 49efec3</span>
   </div>
 </header>
 
@@ -174,7 +174,7 @@ flux, 2×3/site), <code>WDC[16]</code> (sparse mobile/branched desc carrier tabl
 
 <h2>3. Tick Pipeline</h2>
 <p><code>weyl_tick()</code> runs eight phases, in order (every gated phase is inert when
-its dial is off — that is what keeps parity legs 1–8 bit-identical):</p>
+its dial is off — that is what keeps parity legs 1–9 bit-identical):</p>
 
 <div class="phase"><div class="num">0</div><div class="body">
   <h3>Build process list &amp; zero scratch</h3>
@@ -226,9 +226,16 @@ its dial is off — that is what keeps parity legs 1–8 bit-identical):</p>
   (<code>c_EM(x) = α(x)²</code> — forces <code>γ_PPN = 1</code>, no dial exists);
   <code>beta</code> folds <code>β×B₀</code> Faraday + <code>β×E₀</code> upwind Ampère
   kicks off Jacobi snapshots. <code>strict_thermo</code> gates <code>J</code>-writes
-  (<code>REFUSED_J</code>) and a per-site analytic <code>dH</code> (E² + plaquette
+  (<code>REFUSED_J</code> — refused Dirac-bank quanta re-bank into
+  <code>jRem</code>, never vanish) and a per-site analytic <code>dH</code> (E² + plaquette
   <code>Hmag</code>/<code>B·curlE</code> terms) books through
-  <code>book_wave_dh</code> — <code>resid_EM == 0</code> bit-exact.</p>
+  <code>book_wave_dh</code> — <code>resid_EM == 0</code> bit-exact.
+  <code>schwinger_phase()</code> (<code>SCHW_ON</code>, v5.1) — a supercritical link
+  collapses by one flux quantum, funding a C-conjugate ±Q rest pair straddling it;
+  the rate keys on the Lorentz-invariant <code>E_eff² = √(F²+G²) − F</code>
+  (crossed B &gt; E boosts E away — no tunneling), and Pauli-blocked targets
+  count into <code>SCHW_STARVED</code>. Refunded energy returns via
+  <code>waveRem</code>, never <code>WHEAT</code>.</p>
 </div></div>
 
 <div class="phase"><div class="num">5</div><div class="body">
@@ -334,12 +341,12 @@ not laws.</p>
   <tr><td>grav screening</td><td>GRAV_LAP2 = 25 (ℓ = 5 links)</td><td>screened-Poisson relaxer — honest LAGEOS limit</td></tr>
   <tr><td>beta clamp</td><td>|beta| ≤ SWS/8</td><td>unconditional 3D CFL margin on upwind weights</td></tr>
   <tr><td>charge conjugation</td><td>ψ^c involution, zero multiplies</td><td>bit-exact through trunc-to-0 (W4c)</td></tr>
-  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W31 certs, all native + WASM</td></tr>
-  <tr><td>bit-parity</td><td>hash1–hash8 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>b3538be</code>, tag <code>v4.6.0</code></td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W32 certs, all native + WASM</td></tr>
+  <tr><td>bit-parity</td><td>hash1–hash9 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>49efec3</code>, Engine <code>v5.1</code></td></tr>
 </table>
 
 <footer>
-  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v4.6.0 @ b3538be). See also
+  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.1 @ 49efec3). See also
   <a href="/weyl-findings" style="color:var(--acc)">weyl Findings</a>,
   <a href="/weyl-tour" style="color:var(--acc)">weyl Tour</a>,
   <a href="/flux-demo" style="color:var(--acc)">Wilson's Flux · Engine v4</a>,

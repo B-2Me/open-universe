@@ -4,7 +4,10 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v4.6.0` (main @ `b3538be`, M11 — Milestone 11 lands
+**Status: LIVE — `v5.1` (main @ `49efec3`, M12 — Milestone 12 lands
+funded Schwinger pair production: a supercritical link collapses by
+one flux quantum into a C-conjugate `+q/−q` rest pair, the rate
+keyed on the Lorentz-invariant `E_eff` [W32]; M11 landed
 branch-tagged spatial splitting of `WDC` carriers: sibling branches
 ride the sp0/sp1 `T_0a` rails on disjoint arms, accrue causal Peierls
 phases `Σ q·A` per hop, and recombine at first contact into the
@@ -35,7 +38,7 @@ decoherence clock, and a **measurement sector**: site-local click
 detectors, beat counters and a Dirac clock transmitter on the
 `wall` bitmask, every recorded bit paid for in local `heat` under
 `strict_thermo`. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W31 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W32 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
 ## What fits in 384 bytes
@@ -82,7 +85,7 @@ two-body attraction, secular clock drift) — runs inside strictly
 local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 32 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 33 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -227,7 +230,11 @@ aging counters + positions in the hash). An eighth leg adds
 surface (`weyl_desc_split` + painted `A_x` ring `WDC_PHASE`
 accrual + a funded `WALL_WP` site + the first-contact merge,
 `vis`/`port`/`overlap`/`dist2`/`path` telemetry in the hash —
-inert on legs 1–7 while `WDC_SIB` stays `−1`).
+inert on legs 1–7 while `WDC_SIB` stays `−1`). A ninth leg adds
+**`hash9`**, sealing the v5.1 Schwinger surface (`weyl_schwinger`
+boil on the live leg-8 state — `pairs`/`starved` counters in the
+hash — exercising the odd-`QSHIFT` 4-component injection branch
+the even-`QSHIFT` W32 certs don't reach).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
