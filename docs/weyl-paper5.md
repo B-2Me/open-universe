@@ -14,7 +14,7 @@ Local Heat*
 first — plain English, live demos, jargon last.
 
 **Status: published preprint** — `v4.6.0` (`b3538be`), content
-revised to Engine v5.1 (`49efec3`), three
+revised to Engine v5.1.1 (`5f1b81b`), three
 measured figures (`script/figs/paper5.py`), consistent with the
 frozen kernel. Every number below is commit-anchored in
 `src/weyl.c`, `src/test_weyl.c`, and `script/verify-weyl.mjs`. The
@@ -368,7 +368,7 @@ runs the native `W0–W32` cert suite (gcc, ~10 min), the 9-leg
 native↔WASM parity seal (`hash9 = 14917690652318992707` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
-`git log -1 -- src/weyl.c` = `49efec3`. The live demo at
+`git log -1 -- src/weyl.c` = `5f1b81b`. The live demo at
 [planckfield.site/flux-demo](/flux-demo) runs the identical
 artifact — its `quantum eraser` preset is §4's W31 chain with all
 seven sensor modes exposed.
@@ -432,7 +432,7 @@ the left, the exact struct field, constant, or function in
 | native cert suite | `src/test_weyl.c` (W0–W32) |
 | parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 14917690652318992707` |
 | one-command gate | `script/verify-weyl.mjs` |
-| baked revision | `weyl_gitrev = 49efec3`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
+| baked revision | `weyl_gitrev = 5f1b81b`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
 
 ---
@@ -440,4 +440,4 @@ the left, the exact struct field, constant, or function in
 *Engine:* `src/weyl.c` + `src/desc_clean.c` (float-free, no
 external deps). *Certs:* `src/test_weyl.c`. *Parity:*
 `script/weyl/parity.{c,mjs}`. *Provenance:* `weyl_gitrev` =
-`49efec3`. *Interactive:* `docs/.vitepress/flux/`.
+`5f1b81b`. *Interactive:* `docs/.vitepress/flux/`.

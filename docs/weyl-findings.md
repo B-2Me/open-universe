@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v5.1` (main @ `49efec3`, M12 — Milestone 12 lands
+**Status: LIVE — `v5.1.1` (main @ `5f1b81b`, M12 — Milestone 12 lands
 funded Schwinger pair production: a supercritical link collapses by
 one flux quantum into a C-conjugate `+q/−q` rest pair, the rate
 keyed on the Lorentz-invariant `E_eff` [W32]; M11 landed
