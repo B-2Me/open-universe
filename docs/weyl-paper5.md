@@ -14,7 +14,7 @@ Local Heat*
 first — plain English, live demos, jargon last.
 
 **Status: published preprint** — `v4.6.0` (`b3538be`), content
-revised to Engine v5.2 (`d51df1e`), three
+revised to Engine v5.2.1 (`c3313f1`), three
 measured figures (`script/figs/paper5.py`), consistent with the
 frozen kernel. Every number below is commit-anchored in
 `src/weyl.c`, `src/test_weyl.c`, and `script/verify-weyl.mjs`. The
@@ -34,7 +34,7 @@ back on fitted force terms, borrowed energy, or bookkeeping cheat
 codes somewhere before it can reproduce even weak-field physics.
 
 This paper reports the constructive counterexample: a float-free
-integer lattice (Engine v4) holding a `384`-byte record per site,
+integer lattice (Engine v5.2.1) holding a `384`-byte record per site,
 in which every
 interaction — Coulomb repulsion, cyclotron orbits, Shapiro delay,
 frame dragging, detector clicks, and collapse — emerges from local
@@ -57,8 +57,8 @@ instead of measuring a mechanism:
 
 The code symbols behind each row are mapped in
 [Appendix B](#appendix-b--implementation-rosetta-stone). The
-result, certified end-to-end on the frozen build: **33
-certification groups (W0–W32), all passing natively (gcc) and
+result, certified end-to-end on the frozen build: **34
+certification groups (W0–W33), all passing natively (gcc) and
 bit-identically on the WASM build** — `hash9 =
 436176258156850542` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
@@ -364,11 +364,11 @@ they can be falsified in turn:
 node script/verify-weyl.mjs
 ```
 
-runs the native `W0–W32` cert suite (gcc, ~10 min), the 9-leg
+runs the native `W0–W33` cert suite (gcc, ~10 min), the 9-leg
 native↔WASM parity seal (`hash9 = 436176258156850542` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
-`git log -1 -- src/weyl.c` = `d51df1e`. The live demo at
+`git log -1 -- src/weyl.c` = `c3313f1`. The live demo at
 [planckfield.site/flux-demo](/flux-demo) runs the identical
 artifact — its `quantum eraser` preset is §4's W31 chain with all
 seven sensor modes exposed.
@@ -385,6 +385,7 @@ seven sensor modes exposed.
 | W25–W28 | strict solvency + entropy, funded AB port clicks, in-situ comparators + `η = 0`, heat→collapse funding law |
 | W29–W31 | `±β` frame dragging, flux-guided carriers + collision swap, branch-tag interferometry + Englert + delayed-choice eraser |
 | W32 | Schwinger pair production — Lorentz-invariant `E_eff` tunneling, funded `+q/−q` injection, capacitor discharge |
+| W33 | momentum conservation + detector recoil — relativistic `ρ_E` gravitation restores Newton's 3rd law at unequal μ, `DET_RECOIL` telescoping seal, neutral pair injection |
 | parity ×9 | native↔WASM bit-seal of every sector, on one accumulated grid state |
 
 ### Appendix B — Implementation Rosetta Stone
@@ -429,10 +430,10 @@ the left, the exact struct field, constant, or function in
 | WASM-side ancilla ops | `weyl_desc_path_gate` (mint/cnot/hadamard/kick) |
 | warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
 | **harnesses and provenance** | |
-| native cert suite | `src/test_weyl.c` (W0–W32) |
+| native cert suite | `src/test_weyl.c` (W0–W33) |
 | parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 436176258156850542` |
 | one-command gate | `script/verify-weyl.mjs` |
-| baked revision | `weyl_gitrev = d51df1e`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
+| baked revision | `weyl_gitrev = c3313f1`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
 
 ---
@@ -440,4 +441,4 @@ the left, the exact struct field, constant, or function in
 *Engine:* `src/weyl.c` + `src/desc_clean.c` (float-free, no
 external deps). *Certs:* `src/test_weyl.c`. *Parity:*
 `script/weyl/parity.{c,mjs}`. *Provenance:* `weyl_gitrev` =
-`d51df1e`. *Interactive:* `docs/.vitepress/flux/`.
+`c3313f1`. *Interactive:* `docs/.vitepress/flux/`.

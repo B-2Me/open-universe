@@ -75,7 +75,7 @@
     <span class="badge">2 × 8-component chiral bispinors</span>
     <span class="badge">8-phase tick</span>
     <span class="badge">384 B/site</span>
-    <span class="badge g">resid_total == 0, bit-for-bit · gitrev d51df1e</span>
+    <span class="badge g">resid_total == 0, bit-for-bit · gitrev c3313f1</span>
   </div>
 </header>
 
@@ -318,7 +318,7 @@ not laws.</p>
   <tr><td><code>strict_thermo(on)</code>, <code>heat_cond(sh)</code></td><td>0</td><td>strict local funding (cold vacuum refuses) + Jacobi conduction shift</td></tr>
   <tr><td><code>det_cfg(qres,qtrig,dead)</code>, <code>tx_shift(sh)</code></td><td>— /27</td><td>detector resonance+trigger (<code>W_QUANT</code> units) + refractory; TX FIR shift</td></tr>
   <tr><td><code>schwinger(on,rate)</code></td><td>0/0.125</td><td>vacuum breakdown: supercritical links collapse by one flux quantum into C-conjugate rest pairs, gated on the Lorentz-invariant <code>E_eff² = √(F²+G²)−F</code> (v5.1)</td></tr>
-  <tr><td><code>det_recoil(a)</code></td><td>—</td><td>read-only ledger: exact Peierls momentum a firing <code>WALL_DET</code> zeroed — <code>P_mat(post) + det_recoil == P_mat(pre)</code> telescopes bit-exact (v5.2)</td></tr>
+  <tr><td><code>det_recoil(a)</code>, <code>pmat(sp,a)</code>, <code>pem(a)</code></td><td>—</td><td>read-only momentum ledgers: exact Peierls momentum a firing <code>WALL_DET</code> zeroed (<code>P_mat(post) + det_recoil == P_mat(pre)</code> telescopes bit-exact), the per-species lattice momentum sum (exact quotient/remainder accumulation, v5.2.1), and the Yee Poynting sum</td></tr>
   <tr><td><code>desc_attach[_s]</code>, <code>desc_mobile(on,bath)</code>, <code>desc_split</code>, <code>decoh_clock(on)</code></td><td>0</td><td>carrier records: binding, flux-guided transport, sibling-path split, <code>|coh|</code>-gated decoherence</td></tr>
   <tr><td><code>chunk(v)</code>, <code>wave_axis(a)</code></td><td>1/−1</td><td>vacuum-skip A/B arm; forced shift axis for certs</td></tr>
   <tr><td><code>seal_reset()</code></td><td>—</td><td>zero the seal telemetry (<code>WHEAT</code>/<code>MINTS</code>/<code>MINDE</code>/ENT_*) for a fresh audit window</td></tr>
@@ -346,11 +346,11 @@ not laws.</p>
   <tr><td>beta clamp</td><td>|beta| ≤ SWS/8</td><td>unconditional 3D CFL margin on upwind weights</td></tr>
   <tr><td>charge conjugation</td><td>ψ^c involution, zero multiplies</td><td>bit-exact through trunc-to-0 (W4c)</td></tr>
   <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W33 certs, all native + WASM</td></tr>
-  <tr><td>bit-parity</td><td>hash1–hash9 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>d51df1e</code>, Engine <code>v5.2</code></td></tr>
+  <tr><td>bit-parity</td><td>hash1–hash9 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>c3313f1</code>, Engine <code>v5.2.1</code></td></tr>
 </table>
 
 <footer>
-  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.2 @ d51df1e). See also
+  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.2.1 @ c3313f1). See also
   <a href="/weyl-findings" style="color:var(--acc)">weyl Findings</a>,
   <a href="/weyl-tour" style="color:var(--acc)">weyl Tour</a>,
   <a href="/flux-demo" style="color:var(--acc)">Wilson's Flux · Engine v4</a>,
