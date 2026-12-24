@@ -75,7 +75,7 @@
     <span class="badge">2 × 8-component chiral bispinors</span>
     <span class="badge">8-phase tick</span>
     <span class="badge">384 B/site</span>
-    <span class="badge g">resid_total == 0, bit-for-bit · gitrev c3313f1</span>
+    <span class="badge g">resid_total == 0, bit-for-bit · gitrev 43f1e04</span>
   </div>
 </header>
 
@@ -235,7 +235,14 @@ its dial is off — that is what keeps parity legs 1–9 bit-identical):</p>
   the rate keys on the Lorentz-invariant <code>E_eff² = √(F²+G²) − F</code>
   (crossed B &gt; E boosts E away — no tunneling), and Pauli-blocked targets
   count into <code>SCHW_STARVED</code>. Refunded energy returns via
-  <code>waveRem</code>, never <code>WHEAT</code>.</p>
+  <code>waveRem</code>, never <code>WHEAT</code>.
+  <code>annih_phase()</code> (<code>ANNIH_ON</code>, v5.3) — the local inverse:
+  where +q/−q species overlap, matched charge cancels pairwise
+  (contractive <code>√((qHi−qLo)/qHi)</code> rescale) and the freed wave norm
+  funds a divergence-free 4-edge transverse E loop — the PET back-to-back
+  signature — under the solvency gate <code>0 &lt; dH ≤ dE_wave</code>;
+  unpayable remainder refunds to the site + plaquette corners via
+  <code>book_wave_dh</code>. <code>resid_total == 0</code> bit-exact.</p>
 </div></div>
 
 <div class="phase"><div class="num">5</div><div class="body">
@@ -318,6 +325,8 @@ not laws.</p>
   <tr><td><code>strict_thermo(on)</code>, <code>heat_cond(sh)</code></td><td>0</td><td>strict local funding (cold vacuum refuses) + Jacobi conduction shift</td></tr>
   <tr><td><code>det_cfg(qres,qtrig,dead)</code>, <code>tx_shift(sh)</code></td><td>— /27</td><td>detector resonance+trigger (<code>W_QUANT</code> units) + refractory; TX FIR shift</td></tr>
   <tr><td><code>schwinger(on,rate)</code></td><td>0/0.125</td><td>vacuum breakdown: supercritical links collapse by one flux quantum into C-conjugate rest pairs, gated on the Lorentz-invariant <code>E_eff² = √(F²+G²)−F</code> (v5.1)</td></tr>
+  <tr><td><code>annih(on,rate)</code></td><td>0/0.5</td><td>funded local pair annihilation: co-located +q/−q norm cancels pairwise and funds a divergence-free transverse E loop — solvency <code>0 &lt; dH ≤ dE_wave</code>, <code>resid_total == 0</code> (v5.3)</td></tr>
+  <tr><td><code>annih_events</code>, <code>annih_blocked</code>, <code>annih_em</code></td><td>—</td><td>read-only annihilation ledgers: committed event count, solvency-blocked sites, cumulative claimed <code>ΔH_em</code> (v5.3)</td></tr>
   <tr><td><code>det_recoil(a)</code>, <code>pmat(sp,a)</code>, <code>pem(a)</code></td><td>—</td><td>read-only momentum ledgers: exact Peierls momentum a firing <code>WALL_DET</code> zeroed (<code>P_mat(post) + det_recoil == P_mat(pre)</code> telescopes bit-exact), the per-species lattice momentum sum (exact quotient/remainder accumulation, v5.2.1), and the Yee Poynting sum</td></tr>
   <tr><td><code>desc_attach[_s]</code>, <code>desc_mobile(on,bath)</code>, <code>desc_split</code>, <code>decoh_clock(on)</code></td><td>0</td><td>carrier records: binding, flux-guided transport, sibling-path split, <code>|coh|</code>-gated decoherence</td></tr>
   <tr><td><code>chunk(v)</code>, <code>wave_axis(a)</code></td><td>1/−1</td><td>vacuum-skip A/B arm; forced shift axis for certs</td></tr>
@@ -345,12 +354,12 @@ not laws.</p>
   <tr><td>grav screening</td><td>GRAV_LAP2 = 25 (ℓ = 5 links)</td><td>screened-Poisson relaxer — honest LAGEOS limit</td></tr>
   <tr><td>beta clamp</td><td>|beta| ≤ SWS/8</td><td>unconditional 3D CFL margin on upwind weights</td></tr>
   <tr><td>charge conjugation</td><td>ψ^c involution, zero multiplies</td><td>bit-exact through trunc-to-0 (W4c)</td></tr>
-  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W33 certs, all native + WASM</td></tr>
-  <tr><td>bit-parity</td><td>hash1–hash9 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>c3313f1</code>, Engine <code>v5.2.1</code></td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W34 certs, all native + WASM</td></tr>
+  <tr><td>bit-parity</td><td>hash1–hash10 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>43f1e04</code>, Engine <code>v5.3</code></td></tr>
 </table>
 
 <footer>
-  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.2.1 @ c3313f1). See also
+  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.3 @ 43f1e04). See also
   <a href="/weyl-findings" style="color:var(--acc)">weyl Findings</a>,
   <a href="/weyl-tour" style="color:var(--acc)">weyl Tour</a>,
   <a href="/flux-demo" style="color:var(--acc)">Wilson's Flux · Engine v4</a>,
