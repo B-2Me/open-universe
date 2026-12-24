@@ -4,7 +4,8 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v5.1.1` (main @ `5f1b81b`, M12 — Milestone 12 lands
+**Status: LIVE — `v5.2` (main @ `TBD`, M13 — Milestone 13 lands
+momentum bookkeeping, on top of M12's
 funded Schwinger pair production: a supercritical link collapses by
 one flux quantum into a C-conjugate `+q/−q` rest pair, the rate
 keyed on the Lorentz-invariant `E_eff` [W32]; M11 landed
@@ -15,7 +16,10 @@ phases `Σ q·A` per hop, and recombine at first contact into the
 a non-absorbing funded `WALL_WP` which-path sensor sweeps Englert
 `V²+D² ≤ 1` purely by bath funding while the spin record stays
 Bell-intact, and a local `cnot`+`hadamard` ancilla performs a
-funded-or-reversible quantum eraser on the surviving path records).**
+funded-or-reversible quantum eraser on the surviving path records;
+M13 closes the momentum books: relativistic `rho_e` gravitation
+(Newton's 3rd law at unequal μ), an exact `DET_RECOIL` absorption
+ledger, and Schwinger injection proven momentum-neutral [W33]).**
 The
 measured record of `src/weyl.c`: a float-free `384 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
@@ -85,7 +89,7 @@ two-body attraction, secular clock drift) — runs inside strictly
 local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 33 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 34 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -122,6 +126,8 @@ local integer arithmetic with **zero authored force laws**
 | W29 | ±β_a gravitomagnetic frame dragging | **W29a** painted uniform `β_x = ±SWS/16` on a 32³ torus, `α = 1`: a static packet drifts sign-symmetric (`±2×10¹¹` ρ units vs control), `C(ψ)` twin identical, moving `kx = ±0.4` packets both share the β-sign drift (`±0.39` links at `t = 8`), and an `M = 2` EM eigenmode's phase advances `±βk·t` (measured `±0.048` at `t = 2` vs `βk·2 = 0.049`) — **v_drag ≈ β for both Maxwell and Dirac, both signs**. **W29b** self-sourced `m = ±1` vortex at `G_BETA = 4·G_GRAV = 12800` (the linearized-GR factor of 4, locked — not a dial): `β_t(r = 4) = +4392/−3492` sign-flips with winding, `m = 0` quenched (`−59`); EM beam lanes `±4` off-axis show coherent drag `DD = +0.87` links; `C(ψ)` twin probe tracks the same field (`dc = +0.195` retard under counter-flow); `wave_mints == 0`. **W29c** cold `strict_thermo` vortex: `GRAV_STARVED = 455,913` refused commits and the M10 zero-purse freeze holds `β_t == 0` literally (pre-guard the `>>10` dead-zone leaked `216` ≈ 2% of the funded `9673`), `remmin == 0` |
 | W30 | Flux-guided mobile `WDC` carriers — the static side-table retires | (M10) `DESC_MOBILE` rides the per-species `T_0a` rail: a Q1.20 sub-hop accumulator (`WDC_REM`) moves each carrier `L∞ ≤ 1` site/tick along its species' centered link flux, plus stored `β` when live; `T0A` is now `T0A[sp·NSITES+s][a]` and `beta_substep` sums both rails. **W30a** a minted pair's `B` wing rides a `kx = π/8` packet for 30 ticks — causal `L_inf ≤ 1` every tick, tracks the centroid within `2.5` sites, `S = 2.828` and `evF = 0` with zero external `weyl_desc_tick` calls; a frozen painted `β_x = ±SWS/16` rail drags the carrier differentially (`pos(+β) − pos(−β) ≥ 2`). **W30b** internal proper-time aging: parked carriers accrue the site's own `\|coh\|` (`×α>>20` under lapse) and fire `dc_kick_nbr` per `SWS` accrued — `heat = 2048`, `bath_sh = 10` gives flat-twin `S = 1.738 < 2.0` at `t = 50` while the `α = 0.60` well twin (`2.112`) and boosted riding twin (`> 2.0`) stay above; cold control `S > 2.80`, `evF = 0`. **W30c** two armed carriers on head-on movers (`B` on sp0 `+x`, `C` on sp1 `−x`) meet at `x = 16`: exactly `swaps = 1` local `dc_cnot + dc_hadamard`, wings `memcmp`-untouched, all 4 herald sectors at `S_cond = 2.8284`, `S_uncond = 0`; offset-lane miss control `swaps = 0`. **W30d** a riding carrier lands on a funded `WALL_DET` slab inside the same-tick `det_phase` kick loop: cold plane `0` clicks/`DET_STARVED > 0`/`S = 2.828`, warm plane funds clicks that kick the carrier — `S` drops below the cold arm, `resid_total == 0`, `wave_mints == 0` |
 | W31 | Branch-tag interferometry, complementarity, funded quantum eraser | (M11) `weyl_desc_split` puts sibling slots of **one** carrier on the sp0/sp1 rails with shared-tag `dc_commit_z` path records; hops accrue `WDC_PHASE += QSIGN·A[s_old]` (`−` on back-hops, `EMCS`-rescaled at readout), and a first-contact scan (site coincidence or head-on link exchange, `AGE ≥ 1` and `PREV`-diverged so tick-0 co-location can't fire) computes `v = dc_corr_blk(P0,0,P1,0)` — `DC_Q14`-normalized so contractive decay is never divided out — and `port0/1 = (Q14 ± v·LUT_C[idx]/SWS)/2`. **W31a** counter-propagating `kx = ±π/8` packets enclose the painted `A_x` torus holonomy: ports `1.000/0.854/0.500/0.000` track `(1+cosΦ)/2` exactly across `Φ ∈ {0,π/4,π/2,π}`, `V = 1.00`, a cold `WALL_WP` starves `88×` without touching the wave, `S(A,B_merged) = 2.828`. **W31b** `WALL_WP` (`0x10`, non-absorbing spin-blind sensor — latches `need·W_QUANT`, no `book_wave_dh`, kicks `WDC_PATH` at `def·64/E_res`) sweeps complementarity **purely by bath funding**: `V = 1.00/1.00/0.573/0.001` vs `D² = 0/0/0.671/1.000` on cold/starved/self/partial/full arms — `V²+D² = 1.000` on every arm, `S > 2.80` throughout (the path record is a *bookkeeping* observable, not a fringe intensity); a single-site funded `WALL_DET` control lets the rail diffract through, merges, and `argmax(WDC_KICK)` (`ev + ang` — a kept-bath `ev = 0` collapse still wins) propagates the spin collapse — `S = 0.000`. **W31c** delayed-choice eraser: branch 1 is `dc_cnot`-entangled to a fresh ancilla **mid-flight** at `x = 8`, so the merge itself reads the erased fringe (`V = 0.000`, ports `0.50/0.50`); post-merge `dc_hadamard(M)` on the surviving `WDC_PATH` records is then a genuine delayed choice restoring `V_cond(+1) = +1.000`/`V_cond(−1) = −1.000`; a bath-kicked ancilla makes it irreversible (`0.000/0.000`) |
+| W32 | Schwinger vacuum breakdown (funded pair production) | (M12) `schwinger_phase()` scans every link for `E_eff² = √(F²+G²) − F > Q_EFF_MIN` (Lorentz-invariant — a boostable-away crossed `|B|>|E|` field is silent); a firing link collapses by one flux quantum, funding a C-conjugate `+q/−q` rest pair straddling it at `2×μ` cost each, with `gauss_err == 0` and `resid_total == 0` through the boil. **W32a** `pairs=4306 starved=996470 resid=0`; **W32b** pure-B (`0` pairs), sub-critical `E=100000` (`0`), crossed `B>E` (`0 pairs / starved=262144` — every link refuses); **W32c** steep monotone E-scaling `2211→9801` pairs over `300k→600k` and falling μ-scaling `8805→616` over `μ: 0.10→0.45`; **W32d** slab discharge: `pairs=1656`, `H_em` drops `2.54e9 ≥ pairs·Q`, `+q` centroid `16.23` downstream of `−q` `15.71` |
+| W33 | Momentum conservation + detector recoil | (M13) three momentum channels sealed after a full-sector probe (`logs/probe_momentum.c`): **W33a** closed EM action–reaction on the W8 opposite-charge pair — species exchange opposite resolved momentum and the baseline-subtracted coupled closure stays under `0.60` of the exchange (honest floor: damped-field momentum sink, not a per-collision fault); **W33b** unequal-mass self-sourced gravity — `rho_e = Σ√(μ²|ψ|⁴+p_Peierls²)` makes active mass `∝ μ`, so the `μ0.25/μ0.50` pair's well-depth ratio reads `>1.4`, both lumps attract, and the Stage-1 `48%` third-law leak collapses to `<0.20` in the unsaturated regime (`~0.13` measured); **W33c** `WALL_DET` radiation-pressure recoil — `DET_RECOIL[a]` banks the exact incident-link Peierls momentum zeroed `psi` removed, so `P_mat(post) + DET_RECOIL` telescopes to the cold-wall control within `5%`; **W33d** Schwinger injection is momentum-neutral — asymmetric-`μ` slab pairs separate `+q/−q` oppositely with `|P_tot| < 10%` in the resolved (`QSHIFT=24`) regime |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -207,7 +213,7 @@ the surviving wing pair.
   live su2+em+ym state — the C_perp sandwich, α-Maxwell, coin LUTs,
   α-scaled `lt_accum`, the bilateral `α_src·α_dst` handshake and
   `grav_substep` all in the hash). A fifth
-  leg adds **`hash5 = 4735136661523872818`, `heat5 = 0`** sealing
+  leg adds **`hash5 = 4932534549117135396`, `heat5 = 0`** sealing
   the M7/M8 surface (`strict_thermo` + `heat_cond`, `WALL_DET` /
   `CLK_DIRAC` / `CLK_EM` / `TX_DIRAC` instrument sites on the live
   accumulated state — psi + `detClicks` + `clkBeats` +
@@ -231,10 +237,12 @@ surface (`weyl_desc_split` + painted `A_x` ring `WDC_PHASE`
 accrual + a funded `WALL_WP` site + the first-contact merge,
 `vis`/`port`/`overlap`/`dist2`/`path` telemetry in the hash —
 inert on legs 1–7 while `WDC_SIB` stays `−1`). A ninth leg adds
-**`hash9`**, sealing the v5.1 Schwinger surface (`weyl_schwinger`
+**`hash9 = 436176258156850542`**, sealing the v5.1 Schwinger surface (`weyl_schwinger`
 boil on the live leg-8 state — `pairs`/`starved` counters in the
 hash — exercising the odd-`QSHIFT` 4-component injection branch
-the even-`QSHIFT` W32 certs don't reach).
+the even-`QSHIFT` W32 certs don't reach); v5.2 additionally hashes
+`det_recoil(0..2)` into leg 5, putting the absorption-recoil
+ledger itself under the bit-parity seal.
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
@@ -736,3 +744,31 @@ the even-`QSHIFT` W32 certs don't reach).
   `weyl_setwall` wake mask `0x0F → 0x1F`; `NodeState` still
   384 B, legs 1–7 bit-identical. W31a–c certified; parity leg
   8 seals the surface.
+- **M12** (`5f1b81b`, v5.1.1) — funded Schwinger vacuum breakdown:
+  `schwinger_phase()` walks every link under `SCHW_ON` and, when the
+  Lorentz-invariant `E_eff² = √(F²+G²) − F` exceeds `Q_EFF_MIN`
+  (cell-centered `curlA` faces, `isqrt64`-only), collapses the link
+  by one flux quantum and mints a C-conjugate `+q/−q` rest pair
+  straddling it (`2·μ` each, `SPEC2_ON && QSIGN[0]·QSIGN[1]==−1`
+  precondition, `on_shell` skip); the Q16.16 prefactor
+  `(p64>>16)·(r16²>>16)` keeps the yield smooth in `E`. The
+  `jRem` refund is `J_COUPLE`-gated so uncoupled refused antenna
+  writes no longer bank phantom Dirac charge. W32a–d certified;
+  parity leg 9 seals the surface.
+- **M13** — momentum conservation + detector recoil (W33): a
+  full-sector probe (`logs/probe_momentum.c`) found equal-mass
+  gravity bit-exact but unequal-mass gravity leaking ~48% — root
+  cause `rho_e_site` sourced raw `|ψ|²` norm, so active mass ≠
+  passive mass. `rho_e` is now the relativistic energy density
+  `Σ_sp √(μ_sp²·|ψ_sp|⁴ + p_Peierls²)` (gauge-invariant
+  `peierls_link_mom` via `LUT_C/LUT_S`, `isqrt64`-only), making the
+  heavy lump dig the ∝μ deeper well; the leak collapses to ~13%
+  in the unsaturated regime (`peq` clamp at `SWS−1` masks μ when
+  `G·μ·nq ≥ SWS` — the honest floor is the damped-lapse momentum
+  sink). `DET_RECOIL[3]` banks the exact incident-link Peierls
+  momentum every `WALL_DET` absorption zeroes — `P_mat(post) +
+  DET_RECOIL == P_mat(pre)` telescopes bit-exact regardless of
+  sweep order. New APIs `weyl_pmat`/`weyl_pem`/`weyl_det_recoil`;
+  `grav_couple` call sites rescaled `1/μ` to preserve well depth
+  (`3200→9143` at μ=0.35, `0.8→3.2` at μ=0.25). W33a–d certified;
+  parity leg 5 now hashes `det_recoil(0..2)`.

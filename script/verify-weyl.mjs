@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W32 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W33 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -17,7 +17,8 @@
 //            embedded-detector AB readout, W27a operational
 //            redshift triangle + W27b Eotvos, W28 heat-paid
 //            collapse below the Bell bound, W32 Schwinger pair
-//            production seals + nulls + E/mu scaling + discharge)
+//            production seals + nulls + E/mu scaling + discharge,
+//            W33 momentum conservation + DET_RECOIL closure)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -64,12 +65,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W32) ----------
+// ---------- Gate 1: native cert suite (W0-W33) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M12 certs/.test(out)) return 'wrong banner (expected M1-M12)';
+    if (!/weyl M1-M13 certs/.test(out)) return 'wrong banner (expected M1-M13)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -416,17 +417,40 @@ if (!SKIP_NATIVE) {
                    && +w32d[4] >= +w32d[1] * 1048576
                    && +w32d[5] - +w32d[6] > 0.25))
       return `W32d discharge gone: ${w32d ? w32d.slice(1).join('/') : 'missing'}`;
+    // W33 (M13): momentum conservation + detector recoil. W33a's
+    // closure is measured against the exchanged momentum — honest
+    // floor ~0.32 (trunc drain; the uncoupled control loses MORE);
+    // W33b is the unequal-mass third-law seal in the UNSATURATED
+    // well regime (peq clamp masks mu at G>=128 — probe-measured
+    // floor ~0.13); W33c is the DET_RECOIL telescoping closure;
+    // W33d is resolved-amplitude Schwinger net-momentum <10%.
+    const w33a = out.match(/W33a: coupled dP_tot=([+-][\d.]+) ctrl=([+-][\d.]+) dP0=([+-][\d.]+) dP1=([+-][\d.]+) resid=([\d.]+)/);
+    if (!w33a || !(+w33a[5] < 0.45 && +w33a[3] * +w33a[4] < 0
+                   && Math.abs(+w33a[3]) > 0.01))
+      return `W33a EM exchange gone: ${w33a ? w33a.slice(1).join('/') : 'missing'}`;
+    const w33b = out.match(/W33b: depth0=([\d.]+) depth1=([\d.]+) ratio=([\d.]+) dP0=([+-][\d.]+) dP1=([+-][\d.]+) leak=(-?[\d.]+)/);
+    if (!w33b || !(+w33b[3] > 1.4 && +w33b[4] > 0 && +w33b[5] < 0
+                   && Math.abs(+w33b[6]) < 0.20))
+      return `W33b 3rd-law gone: ${w33b ? w33b.slice(1).join('/') : 'missing'}`;
+    const w33c = out.match(/W33c: clicks=(\d+) P_cold=([\d.]+) P_warm=([\d.]+) recoil=([\d.]+) closure=(-?[\d.]+)/);
+    if (!w33c || !(+w33c[1] > 0 && +w33c[4] > 0 && +w33c[3] < +w33c[2]
+                   && Math.abs(+w33c[5]) < 0.05))
+      return `W33c recoil closure gone: ${w33c ? w33c.slice(1).join('/') : 'missing'}`;
+    const w33d = out.match(/W33d: pairs=(\d+) P0=([+-][\d.]+) P1=([+-][\d.]+) P_tot=([+-][\d.]+) resid=([\d.]+)/);
+    if (!w33d || !(+w33d[1] > 0 && +w33d[2] > 0 && +w33d[3] < 0
+                   && +w33d[5] < 0.10))
+      return `W33d net-momentum gone: ${w33d ? w33d.slice(1).join('/') : 'missing'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W32 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W33 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W32 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W33 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W32 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W33 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

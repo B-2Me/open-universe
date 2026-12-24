@@ -64,6 +64,7 @@ void weyl_setheat(int,int,int,int);
 int  weyl_det_clicks(int,int,int);
 int  weyl_clk_beats(int,int,int);
 long long weyl_det_latched(void);
+long long weyl_det_recoil(int);
 long long weyl_entropy_get(int);
 /* M9 */
 void weyl_beta_couple(double,double);
@@ -183,7 +184,9 @@ int main(void){
    * well + grav_couple (self-sourced relaxation) on the live
    * su2+em+ym state: seals the C_perp sandwich, alpha-Maxwell,
    * coin LUT, lt_accum alpha scaling and grav_substep. */
-  weyl_lapse_on(1);weyl_grav_couple(3200.0,0.3);
+  /* v5.2: rho_e is energy density (mu-weighted) — G/0.3 preserves
+   * the leg's calibrated well depth under the new source law. */
+  weyl_lapse_on(1);weyl_grav_couple(10666.7,0.3);
   for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++){
     double dx=x-8,dy=y-8,dz=z-8,r2=dx*dx+dy*dy+dz*dz;
     weyl_alpha_set(x,y,z,
@@ -224,6 +227,8 @@ int main(void){
     h5=(h5^(uint32_t)weyl_det_clicks(x,y,z))*1099511628211ULL;
     h5=(h5^(uint32_t)weyl_clk_beats(x,y,z))*1099511628211ULL;}
   h5=(h5^(uint64_t)weyl_det_latched())*1099511628211ULL;
+  for(int a=0;a<3;a++)
+    h5=(h5^(uint64_t)weyl_det_recoil(a))*1099511628211ULL;
   h5=(h5^(uint64_t)weyl_entropy_get(5))*1099511628211ULL;
   double heat5=weyl_wave_heat();  /* leg-5 heat BEFORE leg-6 ticks */
   /* leg 6: M9 gravitomagnetic sector — beta_couple sources the

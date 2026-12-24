@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-12): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-13): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -302,6 +302,7 @@ static void desc_hop_phase(void);
 static int64_t DET_QRES=0,DET_QTRIG=0;   /* in W_QUANT units */
 static int64_t DET_LATCHED=0,DET_STARVED=0,REFUSED_J=0,
                GRAV_STARVED=0,WRMIN=0;
+static int64_t DET_RECOIL[3]={0,0,0};   /* absorbed wave momentum */
 static int64_t ENT_COND=0,ENT_GRAV=0,ENT_DET=0,ENT_DESC=0;
 static int     INST_N=0;          /* sites with wall & 0x0E */
 #define WALL_DET      0x01
@@ -493,6 +494,38 @@ int weyl_clk_beats(int x,int y,int z){
   return (int)grid[IDX(x&NXM,y&NYM,z&NZM)].clkBeats;}
 int64_t weyl_det_latched(void){return DET_LATCHED;}
 int64_t weyl_det_starved(void){return DET_STARVED;}
+int64_t weyl_det_recoil(int a){return a>=0&&a<3?DET_RECOIL[a]:0;}
+/* total gauge-invariant link momentum of species sp along axis a
+ * (Q1.20): sum_s Im(psi^dag e^{-iqA} psi+) — same observable the
+ * probe measures, exposed for certs and the parity seal. */
+static inline int64_t curlA(int x,int y,int z,int a); /* fwd: M9 B */
+static int64_t peierls_link_mom(int sp,int s,int a);  /* fwd: M13  */
+int64_t weyl_pmat(int sp,int a){
+  if(sp<0||sp>1||a<0||a>2)return 0;
+  int64_t p=0;
+  for(int s=0;s<NSITES;s++)p+=peierls_link_mom(sp,s,a);
+  return p;}
+/* cell-centered Yee Poynting sum along axis a (raw E*B units) —
+ * mean of 4 parallel E edges / 2 opposite B faces per cube. */
+double weyl_pem(int a){
+  if(a<0||a>2)return 0;
+  int b=(a+1)%3,c=(a+2)%3;
+  double p=0;
+  for(int z=0;z<NZ;z++)for(int y=0;y<NY;y++)for(int x=0;x<NX;x++){
+    int xp=(x+1)&NXM,yp=(y+1)&NYM,zp=(z+1)&NZM;
+    double ec_[3];
+    ec_[0]=(grid[IDX(x ,y ,z )].E[0]+grid[IDX(x ,yp,z )].E[0]
+           +grid[IDX(x ,y ,zp)].E[0]+grid[IDX(x ,yp,zp)].E[0])/4.0;
+    ec_[1]=(grid[IDX(x ,y ,z )].E[1]+grid[IDX(xp,y ,z )].E[1]
+           +grid[IDX(x ,y ,zp)].E[1]+grid[IDX(xp,y ,zp)].E[1])/4.0;
+    ec_[2]=(grid[IDX(x ,y ,z )].E[2]+grid[IDX(xp,y ,z )].E[2]
+           +grid[IDX(x ,yp,z )].E[2]+grid[IDX(xp,yp,z )].E[2])/4.0;
+    double bc_[3];
+    bc_[0]=(curlA(x,y,z,0)+curlA(xp,y,z,0))/2.0;
+    bc_[1]=(curlA(x,y,z,1)+curlA(x,yp,z,1))/2.0;
+    bc_[2]=(curlA(x,y,z,2)+curlA(x,y,zp,2))/2.0;
+    p+=ec_[b]*bc_[c]-ec_[c]*bc_[b];}
+  return p;}
 int64_t weyl_refused_j(void){return REFUSED_J;}
 int64_t weyl_grav_starved(void){return GRAV_STARVED;}
 /* v5.1 Schwinger channel: on/off + base rate (Q1.20 fraction of
@@ -1904,11 +1937,62 @@ static void ym_substep(int sub){
  * alpha_commit rebuilds the deflate-guarded (alphaC,alphaS) pair
  * wherever alpha moves.  Local: only the site's own phi/phiVel are
  * read-written, so the whole pass is order-free. */
+/* periodic neighbor site index (d=+-1 along axis a) */
+static int nbi(int s,int a,int d){
+  int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+  if(a==0)x=(x+NX+d)%NX;else if(a==1)y=(y+NY+d)%NY;else z=(z+NZ+d)%NZ;
+  return IDX(x,y,z);}
+
+/* gauge-invariant link kinetic momentum (Q1.20):
+ *   Im( psi_sp^dag(s) . e^{-i q A_a(s)} . psi_sp(s+e_a) )
+ * — the same observable probe_momentum.c sums for P_mat; for a
+ * +k_a plane wave it returns +sin(k_a)*|psi|^2 (sign sealed by
+ * the W33 arms).  Uses LUT_C/LUT_S + ss64; pure int64. */
+static int64_t peierls_link_mom(int sp,int s,int a){
+  const int32_t*p0=PSIP(sp,s),*pn=PSIP(sp,nbi(s,a,1));
+  int64_t qs=QSIGN[sp];
+  int64_t C=SWS,SN=0;
+  if(qs){
+    int idx=(int)((uint64_t)ss64(grid[s].A[a],EMCS)&(PHASE_P-1));
+    C=LUT_C[idx];SN=LUT_S[idx];}
+  int64_t p=0;
+  for(int u=0;u<8;u+=2){
+    int64_t re=p0[u],im=p0[u+1],rn=pn[u],in=pn[u+1];
+    int64_t rr=ss64(rn*C+qs*in*SN,20);   /* e^{-iqA} psi_n, Q1.20 */
+    int64_t ir=ss64(in*C-qs*rn*SN,20);
+    p+=re*ir-im*rr;}
+  return ss64(p,20);}
+
 static int64_t rho_e_site(int s){
-  int64_t r=0;
-  for(int u=0;u<8;u++){int64_t v=grid[s].psi[u];r+=v*v;
-                         v=grid[s].psi1[u];r+=v*v;}
-  return sshift64(r,20);}
+  /* M13: relativistic energy density, not raw norm —
+   *   rho_E = sum_sp sqrt( (mu_sp*|psi_sp|^2)^2 + |p_sp|^2 )
+   * (Q1.20).  The old |psi|^2 source gave every species identical
+   * ACTIVE mass while wave_coin_f already scales PASSIVE mass by
+   * mu — active != passive broke Newton's 3rd for unequal masses
+   * (Stage-1 probe: 48% leak at mu .25/.50).  Now rest p=0 gives
+   * rho_E = mu*|psi|^2 (heavy digs deeper, light accelerates
+   * harder -> action-reaction closes), and kinetic/massless
+   * energy gravitates too. */
+  int nsp=(SU2_ON||HIGGS_ON||SPEC2_ON)?2:1;
+  int64_t rho=0;
+  for(int sp=0;sp<nsp;sp++){
+    const int32_t*p=PSIP(sp,s);
+    int64_t n2=0;
+    for(int u=0;u<8;u++){int64_t v=p[u];n2+=v*v;}
+    int64_t nq=ss64(n2,20);                /* |psi|^2, Q1.20   */
+    int64_t t[4];
+    t[0]=ss64(MU_Q20[sp]*nq,20);           /* rest energy      */
+    int64_t mx=0;
+    for(int a=0;a<3;a++){
+      t[a+1]=(peierls_link_mom(sp,s,a)
+             +peierls_link_mom(sp,nbi(s,a,-1),a))/2;
+      int64_t v=t[a+1]<0?-t[a+1]:t[a+1];if(v>mx)mx=v;}
+    {int64_t v=t[0]<0?-t[0]:t[0];if(v>mx)mx=v;}
+    int sh=mx>=((int64_t)1<<29)?4:0;      /* u64-safe squares */
+    uint64_t e2=0;
+    for(int i=0;i<4;i++){int64_t v=t[i]>>sh;e2+=(uint64_t)(v*v);}
+    rho+=(int64_t)isqrt64(e2)<<sh;}
+  return rho;}
 static int64_t h_grav_site(int x,int y,int z);/* fwd — M7 ledger */
 static void grav_substep(void){
   /* screened-Poisson relaxation: phi diffuses spatially so a
@@ -2164,7 +2248,16 @@ static void det_phase(void){
     int ang=E_res>0?(int)(def*64/E_res):0;
     if(grid[s].wall&WALL_DET){
       /* fire: book the absorbed norm into the Gauss loss ledger,
-       * then pay the settlement and latch the record. */
+       * then pay the settlement and latch the record.
+       * M13 recoil: bank the exact link momentum zeroing psi(s)
+       * removes — both incident links per axis per species.  An
+       * adjacent same-sweep firing already sees this site zeroed,
+       * so the ledger telescopes exactly in any order:
+       *   P_mat(post) + DET_RECOIL == P_mat(pre)  (bit-exact). */
+      for(int a=0;a<3;a++){
+        int sm=nbi(s,a,-1);
+        DET_RECOIL[a]+=peierls_link_mom(0,s,a)+peierls_link_mom(0,sm,a)
+                      +peierls_link_mom(1,s,a)+peierls_link_mom(1,sm,a);}
       grid[s].rhoDamp[0]+=2*e0;grid[s].rhoDamp[1]+=2*e1;
       for(int u=0;u<8;u++){
         grid[s].psi[u]=0;grid[s].psi1[u]=0;}
@@ -2703,6 +2796,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   SCHW_ON=0;SCHW_PAIRS=0;SCHW_STARVED=0;SCHW_RATE=SWS/8;
 
   DET_LATCHED=0;DET_STARVED=0;REFUSED_J=0;INST_N=0;
+  DET_RECOIL[0]=DET_RECOIL[1]=DET_RECOIL[2]=0;
   GRAV_STARVED=0;WRMIN=0;
   ENT_COND=0;ENT_GRAV=0;ENT_DET=0;ENT_DESC=0;
   for(int s=0;s<NSITES;s++){

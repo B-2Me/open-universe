@@ -17,11 +17,11 @@
 //   hash2=3515208864582994043  heat2=-20584089
 //   hash3=6996295082516666452  heat3=-7298835
 //   hash4=15412955476320581074  heat4=-32988
-//   hash5=4735136661523872818  heat5=0
+//   hash5=4932534549117135396  heat5=0
 //   hash6=997237147843249983  heat6=0
 //   hash7=10298456935335219537  heat7=0
 //   hash8=9712397341367763785  heat8=0   (leg 8: M11 split/phase/WP/merge)
-//   hash9=14917690652318992707  heat9=10214098954  (leg 9: M12 Schwinger breakdown)
+//   hash9=436176258156850542  heat9=10174138299  (leg 9: M12 Schwinger breakdown)
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -184,7 +184,9 @@ console.log(`wasm3:  ${wasmLine3}`);
 // nonuniform alpha well on the live su2+em+ym state, 10 ticks —
 // seals the C_perp sandwich, alpha-Maxwell, coin LUT, alpha-scaled
 // lt_accum and grav_substep.
-W._weyl_lapse_on(1); W._weyl_grav_couple(3200.0, 0.3);
+// v5.2: rho_e is energy density (mu-weighted) — G/0.3 preserves
+// the leg's calibrated well depth under the new source law.
+W._weyl_lapse_on(1); W._weyl_grav_couple(10666.7, 0.3);
 for (let x = 0; x < D; x++) for (let y = 0; y < D; y++) for (let z = 0; z < D; z++) {
   const dx = x - 8, dy = y - 8, dz = z - 8, r2 = dx * dx + dy * dy + dz * dz;
   W._weyl_alpha_set(x, y, z, Math.round((1.0 - 0.35 * Math.exp(-r2 / 18.0)) * 1048576));
@@ -230,6 +232,8 @@ for (let s = 0; s < D * D * D; s += 7) {
   h5 = ((h5 ^ BigInt(W._weyl_clk_beats(x, y, z) >>> 0)) * M) & MASK;
 }
 h5 = ((h5 ^ h64(W._weyl_det_latched())) * M) & MASK;
+for (let a = 0; a < 3; a++)
+  h5 = ((h5 ^ h64(W._weyl_det_recoil(a))) * M) & MASK;
 h5 = ((h5 ^ h64(W._weyl_entropy_get(5))) * M) & MASK;
 const wasmLine5 = `hash5=${h5.toString()} heat5=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm5:  ${wasmLine5}`);

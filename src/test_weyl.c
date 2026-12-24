@@ -1,4 +1,4 @@
-/* test_weyl — M1-M12 gate for the weyl kernel.
+/* test_weyl — M1-M13 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -263,10 +263,18 @@ int64_t weyl_entropy_get(int);
 /* M12 */
 void weyl_schwinger(int,double);
 int64_t weyl_schw_pairs(void),weyl_schw_starved(void);
+/* M13 */
+int64_t weyl_pmat(int,int);
+int64_t weyl_det_recoil(int);
+double weyl_pem(int);
 
 #include "desc_clean.h"
 
 #define SWS (1<<20)
+#define SWSf ((double)SWS)
+/* exact Peierls->Gauss momentum conversion, pi*2^(QSHIFT-16-EMCS) */
+#define KAPPA27 (M_PI*2048.0)            /* QSHIFT=27, EMCS=0  */
+#define KAPPA24 (M_PI/16.0)              /* QSHIFT=24, EMCS=12 */
 #define WHI ((1<<21)-1)
 #define PP  (1<<16)
 #define WQ  (1LL<<20)
@@ -574,7 +582,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M12 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M13 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==384,"NodeState == 384 bytes");
 
@@ -2452,7 +2460,7 @@ int main(int argc,char**argv){
    for(int arm=0;arm<2;arm++){
      weyl_init(DN,DN,DN,77);weyl_setmu(0.35);
      weyl_lapse_on(1);
-     if(arm)weyl_grav_couple(3200.0,0.4);
+     if(arm)weyl_grav_couple(9143.0,0.4);
      seed_gauss(0,12,DN/2,DN/2,2.5,0.0,0);
      seed_gauss(0,20,DN/2,DN/2,2.5,0.0,0);
      weyl_dirac_evolve(0);
@@ -2796,7 +2804,7 @@ int main(int argc,char**argv){
    * the DAMP_G bleed lands in heat instead of vanishing. */
   {int DN=32;D=DN;
    weyl_init(DN,DN,DN,77);weyl_setmu(0.35);
-   weyl_lapse_on(1);weyl_grav_couple(3200.0,0.4);
+   weyl_lapse_on(1);weyl_grav_couple(9143.0,0.4);
    seed_gauss(0,12,DN/2,DN/2,2.5,0.0,0);
    seed_gauss(0,20,DN/2,DN/2,2.5,0.0,0);
    weyl_dirac_evolve(0);
@@ -2845,7 +2853,7 @@ int main(int argc,char**argv){
    for(int arm=0;arm<2;arm++){
      weyl_init(DN,DN,DN,77);weyl_setmu(0.35);
      weyl_lapse_on(1);weyl_strict_thermo(1);
-     weyl_grav_couple(3200.0,0.4);
+     weyl_grav_couple(9143.0,0.4);
      seed_gauss(0,DN/2,DN/2,DN/2,2.5,0.0,0);
      if(arm)
        for(int x=DN/2-4;x<=DN/2+4;x++)
@@ -3212,7 +3220,7 @@ int main(int argc,char**argv){
       /* shared sim: 80t well-dig -> beta_t ring, then EM lanes + probes */
       weyl_init(D,D,D,29100+m);weyl_openbox(4);weyl_em_evolve(1);
       weyl_setmu(0.25);weyl_setmu_s(1,0.25);weyl_spec2(1);
-      weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+      weyl_lapse_on(1);weyl_grav_couple(3.2,0.3);
       weyl_beta_couple(12800.0,0.3);
       seed_vortex(m);
       for(int t=0;t<80;t++)weyl_tick();
@@ -3221,7 +3229,7 @@ int main(int argc,char**argv){
     for(int a=0;a<3;a++){int m=a==0?1:a==1?-1:0;
       weyl_init(D,D,D,29200+m);weyl_openbox(4);weyl_em_evolve(1);
       weyl_setmu(0.25);weyl_setmu_s(1,0.25);weyl_spec2(1);
-      weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+      weyl_lapse_on(1);weyl_grav_couple(3.2,0.3);
       weyl_beta_couple(12800.0,0.3);
       seed_vortex(m);
       for(int t=0;t<80;t++)weyl_tick();
@@ -3238,7 +3246,7 @@ int main(int argc,char**argv){
     for(int a=0;a<3;a++){int m=a==0?1:a==1?-1:0;
       weyl_init(D,D,D,29300+m);weyl_openbox(4);weyl_em_evolve(1);
       weyl_setmu(0.25);weyl_setmu_s(1,0.25);weyl_spec2(1);
-      weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+      weyl_lapse_on(1);weyl_grav_couple(3.2,0.3);
       weyl_beta_couple(12800.0,0.3);
       seed_vortex(m);
       for(int t=0;t<80;t++)weyl_tick();
@@ -3259,7 +3267,7 @@ int main(int argc,char**argv){
     /* ---------- W29c: solvency — cold vortex starves beta commits ---------- */
     weyl_init(D,D,D,29500);weyl_openbox(4);weyl_em_evolve(1);
     weyl_setmu(0.25);weyl_strict_thermo(1);
-    weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+    weyl_lapse_on(1);weyl_grav_couple(3.2,0.3);
     weyl_beta_couple(12800.0,0.3);
     seed_vortex(1);
     for(int t=0;t<20;t++)weyl_tick();
@@ -3271,7 +3279,7 @@ int main(int argc,char**argv){
      chk(weyl_wave_remmin()==0,"W29c: remmin == 0 under strict_thermo");}
     weyl_init(D,D,D,29501);weyl_openbox(4);weyl_em_evolve(1);
     weyl_setmu(0.25);
-    weyl_lapse_on(1);weyl_grav_couple(0.8,0.3);
+    weyl_lapse_on(1);weyl_grav_couple(3.2,0.3);
     weyl_beta_couple(12800.0,0.3);
     seed_vortex(1);
     for(int t=0;t<20;t++)weyl_tick();
@@ -3884,6 +3892,134 @@ int main(int argc,char**argv){
    chk(hem[0]>hem[1],"W32d: H_em drops vs SCHW_ON=0 control");
    chk(hem[0]-hem[1]>=weyl_schw_pairs()*(int64_t)WQ,
        "W32d: field drop covers the pair cost (>= pairs*Q)");}
+
+  /* ============ W33: momentum conservation + recoil (M13) ======
+   * Stage-1 probe baselines (logs/probe_momentum_v52.log):
+   *   EM exchange resid ~0.42-0.65 of |dP0| (trunc-decay dominated)
+   *   grav unequal-mass leak: 0.48 saturated -> ~0.12 unsaturated
+   *   WALL_DET recoil ledger closure ~98%; W32d injection ~0 net-P
+   * Cert gates are honest floors, not aspirational: the residual
+   * channels are the damped-lapse momentum sink (no field momentum
+   * register) and the amp-9-bit trunc floor, both documented.    */
+  printf("\n-- W33: momentum conservation + detector recoil --\n");
+  {/* W33a: closed EM action-reaction (W8 pair, rhoExt==0) — the
+    * uncoupled control subtracts the trunc-decay baseline so the
+    * gate measures true exchange leakage, not free-flight loss. */
+   double dP0[2],dP1[2],dPE[2];
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,33100+arm);
+     weyl_qshift(27);weyl_emcs(0);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu_s(0,0.2);weyl_setmu_s(1,0.8);
+     weyl_openbox(0);weyl_em_evolve(1);
+     if(arm)weyl_j_couple(1);
+     weyl_strict_thermo(1);weyl_dirac_evolve(1);
+     seed_gauss(0,10,16,16,2.5,M_PI/8,0);
+     seed_gauss(1,22,16,16,2.5,0,0);
+     weyl_dress_gauss();weyl_seal_reset();
+     weyl_dirac_evolve(0);
+     for(int t=0;t<40;t++)weyl_tick();   /* Coulomb pre-relax */
+     weyl_dirac_evolve(1);
+     double p0i=weyl_pmat(0,0)/SWSf,p1i=weyl_pmat(1,0)/SWSf,
+            pei=KAPPA27*weyl_pem(0)/(SWSf*SWSf);
+     for(int t=0;t<28;t++)weyl_tick();
+     dP0[arm]=weyl_pmat(0,0)/SWSf-p0i;
+     dP1[arm]=weyl_pmat(1,0)/SWSf-p1i;
+     dPE[arm]=KAPPA27*weyl_pem(0)/(SWSf*SWSf)-pei;}
+   double dPc=dP0[1]+dP1[1]+dPE[1],dPu=dP0[0]+dP1[0]+dPE[0];
+   double exch=fabs(dP0[1])+fabs(dP1[1]);
+   printf("    W33a: coupled dP_tot=%+.5f ctrl=%+.5f dP0=%+.5f "
+          "dP1=%+.5f resid=%.4f\n",
+          dPc,dPu,dP0[1],dP1[1],fabs(dPc)/exch);
+   chk(dP0[1]*dP1[1]<0,"W33a: species exchange opposite momentum");
+   chk(fabs(dP0[1])>0.01,"W33a: exchange is resolved (>0.01)");
+   chk(exch>0&&fabs(dPc)/exch<0.45,
+       "W33a: coupled closure <0.45 of exchange (floor ~0.32)");}
+
+  {/* W33b: unequal-mass two-body gravity — Newton's 3rd law.
+    * rho_e_site now sources mu*|psi|^2+kin, so the heavy well is
+    * deeper; the assert runs UNSATURATED (G*mu*nq < SWS) where the
+    * peq clamp doesn't mask the mu-proportional source. */
+   weyl_init(D,D,D,33200);
+   weyl_qshift(27);weyl_emcs(0);
+   weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+   weyl_setmu_s(0,0.25);weyl_setmu_s(1,0.50);
+   weyl_lapse_on(1);weyl_grav_couple(32.0,0.4);
+   weyl_openbox(0);weyl_em_evolve(0);
+   seed_gauss(0,12,16,16,2.5,0,0);
+   seed_gauss(1,20,16,16,2.5,0,0);
+   weyl_dirac_evolve(0);
+   for(int t=0;t<500;t++)weyl_tick();    /* dig wells */
+   int a0=SWS,a1=SWS;
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++){
+     int v=weyl_alpha_get(12,y,z);if(v<a0)a0=v;
+     v=weyl_alpha_get(20,y,z);if(v<a1)a1=v;}
+   weyl_dirac_evolve(1);
+   double p0i=weyl_pmat(0,0)/SWSf,p1i=weyl_pmat(1,0)/SWSf;
+   for(int t=0;t<48;t++)weyl_tick();
+   double d0=weyl_pmat(0,0)/SWSf-p0i,d1=weyl_pmat(1,0)/SWSf-p1i;
+   printf("    W33b: depth0=%.4f depth1=%.4f ratio=%.3f "
+          "dP0=%+.5f dP1=%+.5f leak=%.4f\n",
+          (SWS-a0)/SWSf,(SWS-a1)/SWSf,(SWS-a1)/(SWSf-a0),
+          d0,d1,(d0+d1)/(fabs(d0)+fabs(d1)));
+   chk(d0>0&&d1<0,"W33b: lumps attract (opposite momentum)");
+   chk(a1<a0,"W33b: heavy packet digs the deeper well (active mass ~ mu)");
+   chk((SWS-a1)>(SWS-a0)*1.4,
+       "W33b: well-depth ratio ~mu1/mu0 (>1.4)");
+   chk(fabs(d0+d1)/(fabs(d0)+fabs(d1))<0.20,
+       "W33b: 3rd-law residual <0.20 (floor ~0.13, was 0.48)");}
+
+  {/* W33c: WALL_DET radiation-pressure recoil — the DET_RECOIL
+    * ledger banks the exact link momentum zeroed psi removed, so
+    * P_mat(post)+recoil telescopes to the cold control. */
+   double pc=0,pw=0,rc=0;int cl=0;
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,33300+arm);
+     weyl_qshift(27);weyl_emcs(0);
+     weyl_setmu(0.2);weyl_em_evolve(0);weyl_strict_thermo(1);
+     weyl_det_cfg(4000,1,1);
+     for(int z=0;z<D;z++)for(int y=0;y<D;y++){
+       weyl_setwall(14,y,z,0x01);weyl_setwall(15,y,z,0x01);
+       if(arm){weyl_setheat(14,y,z,2000000);
+               weyl_setheat(15,y,z,2000000);}}
+     seed_gauss(0,8,16,16,2.0,M_PI/8,0);
+     for(int t=0;t<30;t++)weyl_tick();
+     if(arm){pw=weyl_pmat(0,0)/SWSf;rc=weyl_det_recoil(0)/SWSf;
+             for(int z=0;z<D;z++)for(int y=0;y<D;y++)
+               cl+=weyl_det_clicks(14,y,z)+weyl_det_clicks(15,y,z);}
+     else pc=weyl_pmat(0,0)/SWSf;}
+   printf("    W33c: clicks=%d P_cold=%.4f P_warm=%.4f recoil=%.4f "
+          "closure=%.4f\n",
+          cl,pc,pw,rc,pc>0?(pw+rc-pc)/pc:0);
+   chk(cl>0,"W33c: warm wall clicks");
+   chk(rc>0,"W33c: DET_RECOIL banks +x momentum");
+   chk(pw<pc,"W33c: warm absorption drains P_mat");
+   chk(pc>0&&fabs(pw+rc-pc)/pc<0.05,
+       "W33c: P_mat+recoil == P_cold within 5% (telescoping seal)");}
+
+  {/* W33d: schwinger pair injection is momentum-neutral — resolved
+    * regime (QSHIFT=24, amp=2048): the qs=20 floor loses ~43x over
+    * 40t to trunc-to-zero, the resolved channel ~3x; asymmetric
+    * masses still balance. */
+   weyl_init(D,D,D,33400);
+   weyl_qshift(24);weyl_emcs(12);
+   weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+   weyl_setmu_s(0,0.15);weyl_setmu_s(1,0.35);
+   weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+   weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+   for(int x=10;x<22;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+     weyl_ae_set(x,y,z,1,0,6400000);
+   for(int t=0;t<40;t++)weyl_tick();
+   double q0=weyl_pmat(0,0)/SWSf,q1=weyl_pmat(1,0)/SWSf,
+          qt=q0+q1+KAPPA24*weyl_pem(0)/(SWSf*SWSf);
+   printf("    W33d: pairs=%lld P0=%+.6f P1=%+.6f P_tot=%+.6f "
+          "resid=%.4f\n",
+          (long long)weyl_schw_pairs(),q0,q1,qt,
+          fabs(qt)/(fabs(q0)+fabs(q1)));
+   chk(weyl_schw_pairs()>0,"W33d: pairs produced (resolved regime)");
+   chk(q0>0&&q1<0,"W33d: +q and -q separate in opposite directions");
+   chk(fabs(qt)/(fabs(q0)+fabs(q1))<0.10,
+       "W33d: pair injection net momentum <10%");}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}

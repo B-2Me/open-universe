@@ -1226,6 +1226,8 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_H_grav',
     '_weyl_det_latched',
     '_weyl_det_starved',
+    '_weyl_det_recoil',
+    '_weyl_pmat',
     '_weyl_refused_j',
     '_weyl_entropy_get',
     '_weyl_schwinger',

@@ -60,7 +60,7 @@ The code symbols behind each row are mapped in
 result, certified end-to-end on the frozen build: **33
 certification groups (W0–W32), all passing natively (gcc) and
 bit-identically on the WASM build** — `hash9 =
-14917690652318992707` — inside a `384`-byte site record whose size is
+436176258156850542` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -365,7 +365,7 @@ node script/verify-weyl.mjs
 ```
 
 runs the native `W0–W32` cert suite (gcc, ~10 min), the 9-leg
-native↔WASM parity seal (`hash9 = 14917690652318992707` on both
+native↔WASM parity seal (`hash9 = 436176258156850542` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
 `git log -1 -- src/weyl.c` = `5f1b81b`. The live demo at
@@ -430,7 +430,7 @@ the left, the exact struct field, constant, or function in
 | warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
 | **harnesses and provenance** | |
 | native cert suite | `src/test_weyl.c` (W0–W32) |
-| parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 14917690652318992707` |
+| parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 436176258156850542` |
 | one-command gate | `script/verify-weyl.mjs` |
 | baked revision | `weyl_gitrev = 5f1b81b`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
