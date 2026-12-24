@@ -73,6 +73,10 @@ int  weyl_beta_get(int,int,int,int);
 /* M12 */
 void weyl_schwinger(int,double);
 int64_t weyl_schw_pairs(void),weyl_schw_starved(void);
+/* M14 */
+void weyl_annih(int,double);
+int64_t weyl_annih_events(void),weyl_annih_blocked(void),
+     weyl_annih_em(void);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -317,11 +321,32 @@ int main(void){
       h9=(h9^(uint32_t)weyl_psi_get_s(1,x,y,z,u))*1099511628211ULL;}
     for(int a=0;a<3;a++)
       h9=(h9^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))*1099511628211ULL;}
+  double heat9=weyl_wave_heat();  /* leg-9 heat BEFORE leg-10 ticks */
+  /* leg 10: M14 funded pair annihilation — the Schwinger-boiled
+   * +-q plasma re-annihilates into transverse E loops: seals
+   * annih_hash32 select, the matched-charge pairwise cancellation
+   * + contractive sqrt rescale, the h_em3-telescoped eloop
+   * solvency search, the rhoDamp residual and the waveRem refund.
+   * Inert on legs 1-9 (ANNIH_ON==0 until now). */
+  weyl_schwinger(0,0);
+  weyl_annih(1,0.5);
+  for(int t=0;t<8;t++)weyl_tick();
+  uint64_t h10=1469598103934665603ULL;
+  h10=(h10^(uint64_t)weyl_annih_events())*1099511628211ULL;
+  h10=(h10^(uint64_t)weyl_annih_blocked())*1099511628211ULL;
+  h10=(h10^(uint64_t)weyl_annih_em())*1099511628211ULL;
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int u=0;u<8;u++){
+      h10=(h10^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;
+      h10=(h10^(uint32_t)weyl_psi_get_s(1,x,y,z,u))*1099511628211ULL;}
+    for(int a=0;a<3;a++)
+      h10=(h10^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))*1099511628211ULL;}
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
          "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n"
          "hash7=%llu heat7=%.0f\nhash8=%llu heat8=%.0f\n"
-         "hash9=%llu heat9=%.0f\n",
+         "hash9=%llu heat9=%.0f\nhash10=%llu heat10=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
@@ -330,5 +355,6 @@ int main(void){
     (unsigned long long)h6,heat6,
     (unsigned long long)h7,heat7,
     (unsigned long long)h8,heat8,
-    (unsigned long long)h9,weyl_wave_heat());
+    (unsigned long long)h9,heat9,
+    (unsigned long long)h10,weyl_wave_heat());
   return 0;}

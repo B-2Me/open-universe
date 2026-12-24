@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W33 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W34 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -65,12 +65,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W33) ----------
+// ---------- Gate 1: native cert suite (W0-W34) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M13 certs/.test(out)) return 'wrong banner (expected M1-M13)';
+    if (!/weyl M1-M14 certs/.test(out)) return 'wrong banner (expected M1-M14)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -440,17 +440,36 @@ if (!SKIP_NATIVE) {
     if (!w33d || !(+w33d[1] > 0 && +w33d[2] > 1e-4 && +w33d[3] < -1e-4
                    && +w33d[5] < 0.10))
       return `W33d net-momentum gone: ${w33d ? w33d.slice(1).join('/') : 'missing'}`;
+    // W34 (M14): funded pair annihilation — rest PET back-to-back
+    // (>80% of freed wave norm lands in H_em, <10% flux asymmetry),
+    // charge/non-overlap nulls, head-on collision vs miss, and the
+    // closed EM->pairs->radiation round trip.
+    const w34a = out.match(/W34a: events=(\d+) blocked=\d+ dWave=([\d.]+) H_em=([\d.]+) conv=([\d.]+)/);
+    if (!w34a || !(+w34a[1] > 0 && +w34a[2] > 0 && +w34a[4] >= 0.80))
+      return `W34a PET gone: ${w34a ? w34a.slice(1).join('/') : 'missing'}`;
+    if (!/W34b same-charge: events=0/.test(out)
+        || !/W34b non-overlap: events=0/.test(out))
+      return 'W34b null control fired events';
+    const w34c = out.match(/W34c: events\(t<=2\)=(\d+) events=(\d+) blocked=\d+ wave_E=([\d.]+) P_mat\/\|P0\|=([\d.]+)/);
+    const w34cm = out.match(/W34c controls: miss events=(\d+) wave_E=([\d.]+) {2}same-q events=(\d+) wave_E=([\d.]+)/);
+    if (!w34c || !w34cm
+        || !(+w34c[1] === 0 && +w34c[2] > 0 && +w34c[4] < 0.15)
+        || !(+w34cm[1] === 0 && +w34cm[3] === 0 && +w34c[3] < 0.95 * +w34cm[4]))
+      return `W34c collision gone: ${w34c ? w34c.slice(1).join('/') : 'missing'}`;
+    const w34d = out.match(/W34d: pairs=(\d+) events=(\d+) blocked=\d+ wave_E ctrl=([\d.]+) annih=([\d.]+)/);
+    if (!w34d || !(+w34d[1] > 0 && +w34d[2] > 0 && +w34d[4] < +w34d[3]))
+      return `W34d round trip gone: ${w34d ? w34d.slice(1).join('/') : 'missing'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W33 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W34 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W33 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W34 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W33 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W34 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

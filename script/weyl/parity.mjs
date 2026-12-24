@@ -22,6 +22,7 @@
 //   hash7=10298456935335219537  heat7=0
 //   hash8=9712397341367763785  heat8=0   (leg 8: M11 split/phase/WP/merge)
 //   hash9=436176258156850542  heat9=10174138299  (leg 9: M12 Schwinger breakdown)
+//   hash10=5763784002413311561  heat10=15957240876  (leg 10: M14 pair annihilation)
 //
 // Usage:  node script/weyl/parity.mjs [--no-native]
 // Exits non-zero on divergence or a missing probe.
@@ -339,8 +340,33 @@ for (let s = 0; s < D * D * D; s += 7) {
 const wasmLine9 = `hash9=${h9.toString()} heat9=${W._weyl_wave_heat().toFixed(0)}`;
 console.log(`wasm9:  ${wasmLine9}`);
 
+// ---------- leg 10: M14 funded pair annihilation (hash10) ------
+// Same sequence as parity.c leg 10 — the Schwinger-boiled +-q
+// plasma re-annihilates into transverse E loops: seals
+// annih_hash32 select, matched-charge cancellation + contractive
+// sqrt rescale, h_em3-telescoped eloop solvency, rhoDamp residual,
+// waveRem refund.  Inert on legs 1-9 (ANNIH_ON==0 until now).
+W._weyl_schwinger(0, 0);
+W._weyl_annih(1, 0.5);
+for (let t = 0; t < 8; t++) W._weyl_tick();
+let h10 = 1469598103934665603n;
+h10 = ((h10 ^ h64(BigInt(W._weyl_annih_events()))) * M) & MASK;
+h10 = ((h10 ^ h64(BigInt(W._weyl_annih_blocked()))) * M) & MASK;
+h10 = ((h10 ^ h64(BigInt(W._weyl_annih_em()))) * M) & MASK;
+for (let s = 0; s < D * D * D; s += 7) {
+  const x = s % D, y = ((s / D) | 0) % D, z = (s / (D * D)) | 0;
+  for (let u = 0; u < 8; u++) {
+    h10 = ((h10 ^ BigInt(W._weyl_psi_get(x, y, z, u) >>> 0)) * M) & MASK;
+    h10 = ((h10 ^ BigInt(W._weyl_psi_get_s(1, x, y, z, u) >>> 0)) * M) & MASK;
+  }
+  for (let a = 0; a < 3; a++)
+    h10 = ((h10 ^ h64(BigInt(Math.round(W._weyl_ae_get(x, y, z, 1, a))))) * M) & MASK;
+}
+const wasmLine10 = `hash10=${h10.toString()} heat10=${W._weyl_wave_heat().toFixed(0)}`;
+console.log(`wasm10:  ${wasmLine10}`);
+
 // ---------- native leg ----------
-let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null, nativeLine5 = null, nativeLine6 = null, nativeLine7 = null, nativeLine8 = null, nativeLine9 = null;
+let nativeLine = null, nativeLine2 = null, nativeLine3 = null, nativeLine4 = null, nativeLine5 = null, nativeLine6 = null, nativeLine7 = null, nativeLine8 = null, nativeLine9 = null, nativeLine10 = null;
 if (!NO_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c ../script/weyl/parity.c -o /tmp/parity -lm && /tmp/parity';
   let r;
@@ -361,7 +387,8 @@ if (!NO_NATIVE) {
   const m7 = out.match(/hash7=\d+ heat7=-?\d+/);
   const m8 = out.match(/hash8=\d+ heat8=-?\d+/);
   const m9 = out.match(/hash9=\d+ heat9=-?\d+/);
-  if (!m || !m2 || !m3 || !m4 || !m5 || !m6 || !m7 || !m8 || !m9) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
+  const m10 = out.match(/hash10=\d+ heat10=-?\d+/);
+  if (!m || !m2 || !m3 || !m4 || !m5 || !m6 || !m7 || !m8 || !m9 || !m10) { console.log(`native: probe failed\n${out.trim().split('\n').slice(-5).join('\n')}`); process.exit(1); }
   nativeLine = m[0];
   nativeLine2 = m2[0];
   nativeLine3 = m3[0];
@@ -371,6 +398,7 @@ if (!NO_NATIVE) {
   nativeLine7 = m7[0];
   nativeLine8 = m8[0];
   nativeLine9 = m9[0];
+  nativeLine10 = m10[0];
   console.log(`native: ${nativeLine}`);
   console.log(`native2: ${nativeLine2}`);
   console.log(`native3: ${nativeLine3}`);
@@ -380,17 +408,19 @@ if (!NO_NATIVE) {
   console.log(`native7: ${nativeLine7}`);
   console.log(`native8: ${nativeLine8}`);
   console.log(`native9: ${nativeLine9}`);
+  console.log(`native10: ${nativeLine10}`);
 }
 
 const ok = NO_NATIVE ? (wasmLine.startsWith('hash=') && wasmLine2.startsWith('hash2=')
                         && wasmLine3.startsWith('hash3=') && wasmLine4.startsWith('hash4=')
                         && wasmLine5.startsWith('hash5=') && wasmLine6.startsWith('hash6=')
                         && wasmLine7.startsWith('hash7=') && wasmLine8.startsWith('hash8=')
-                        && wasmLine9.startsWith('hash9='))
+                        && wasmLine9.startsWith('hash9=')
+                        && wasmLine10.startsWith('hash10='))
                      : (nativeLine === wasmLine && nativeLine2 === wasmLine2
                         && nativeLine3 === wasmLine3 && nativeLine4 === wasmLine4
                         && nativeLine5 === wasmLine5 && nativeLine6 === wasmLine6
                         && nativeLine7 === wasmLine7 && nativeLine8 === wasmLine8
-                        && nativeLine9 === wasmLine9);
+                        && nativeLine9 === wasmLine9 && nativeLine10 === wasmLine10);
 console.log(`WEYL PARITY: ${ok ? 'PASS' : 'FAIL'}`);
 process.exit(ok ? 0 : 1);

@@ -210,6 +210,16 @@ static int QSIGN[2]={1,1};
 static int SCHW_ON=0;
 static int64_t SCHW_PAIRS=0,SCHW_STARVED=0;
 static int64_t SCHW_RATE=SWS/8;            /* base rate, Q1.20 */
+/* v5.3 (M14) funded local pair annihilation — the exact inverse
+ * of the Schwinger channel: where opposite-charge species overlap,
+ * the matched charge cancels pairwise and the freed wave energy
+ * funds a divergence-free transverse E loop (radiation at c = 1),
+ * never a heat dump.  ANNIH_RATE is a Q1.20 overlap probability
+ * per site per tick keyed on annih_hash32 (pure site/tag/TICK —
+ * CHUNK_ON-safe like schw_hash32). */
+static int ANNIH_ON=0;
+static int64_t ANNIH_RATE=SWS/2;
+static int64_t ANNIH_EVENTS=0,ANNIH_BLOCKED=0,ANNIH_EM_TOTAL=0;
 static int64_t MU_Q20[2]={0,0};            /* mass dials, Q1.20 rad */
 #define SCHW_LUT_N 4096                    /* exponent reach x<16 */
 static uint32_t *EXP_LUT=NULL;             /* exp(-x)*2^32 table  */
@@ -542,6 +552,13 @@ void weyl_schwinger(int on,double rate){
   if(rate>0)SCHW_RATE=(int64_t)llrint(rate*SWS);}
 int64_t weyl_schw_pairs(void){return SCHW_PAIRS;}
 int64_t weyl_schw_starved(void){return SCHW_STARVED;}
+void weyl_annih(int on,double rate){
+  ANNIH_ON=on?1:0;
+  if(rate>0){if(rate>1.0)rate=1.0;
+             ANNIH_RATE=(int64_t)llrint(rate*SWS);}}
+int64_t weyl_annih_events(void){return ANNIH_EVENTS;}
+int64_t weyl_annih_blocked(void){return ANNIH_BLOCKED;}
+int64_t weyl_annih_em(void){return ANNIH_EM_TOTAL;}
 /* lowest waveRem reached anywhere (solvency floor — under strict
  * solvency the grav gate should keep this at 0; a negative floor
  * is residual neighbor-drift overdraw, measured not hidden) */
@@ -1633,6 +1650,149 @@ static void schwinger_phase(void){
       mark_chunk(x,y,z);mark_chunk(xn,yn,zn);}
   PROC_END}
 
+/* v5.3 (M14): funded local pair annihilation — the exact inverse
+ * of schwinger_phase.  Where opposite-charge species overlap, the
+ * matched charge cancels pairwise (+-2*dmin of rho algebraically),
+ * the larger species is contractively rescaled by
+ * sqrt((qHi-qLo)/qHi), and the freed wave energy funds a closed
+ * 4-edge transverse E loop around a hash-picked plaquette — the
+ * zero-divergence footprint back-to-back radiation needs (the
+ * PET signature: two opposing transverse shells, zero net flux
+ * quantum anywhere, divE == 0).  The leftover refunds through
+ * waveRem (credit-only book_wave_dh), so resid_total moves by
+ * dE_wave - dH - (dE_wave - dH) == 0 bit-exactly, and the small
+ * sqrt-truncation mismatch on the larger species books into
+ * rhoDamp so gauss_err stays 0 at every site.  Determinism:
+ * annih_hash32 is a pure function of (site, tag, TICK) — never
+ * xr() — so CHUNK_ON=1 vs 0 yields bit-identical events.  Sites
+ * whose freed energy cannot fit a positive-dH plaquette loop are
+ * left untouched (ANNIH_BLOCKED — the channel is credit-only,
+ * never degenerates into a fake heat dump). */
+static inline uint32_t annih_hash32(int s,int tag,uint64_t t){
+  return schw_hash32(s,tag,t);}      /* tags 4/5/6 (schw uses 0-2) */
+
+/* apply a closed 4-edge transverse E loop around plaquette
+ * (x,y,z) normal to axis a (tangents b=(a+1)%3, c=(a+2)%3):
+ *   E_b(s) += dE; E_c(s+e_b) += dE; E_b(s+e_c) -= dE; E_c(s) -= dE
+ * — divE == 0 at all four plaquette corners identically, divB
+ * untouched, and the curl sources B on the next Faraday pass so
+ * the loop radiates at c = 1.  Each edge write is diffed through
+ * h_em3 (exact global dH telescoping under all three H_EM
+ * conventions — live-read, so adjacent annihilations on the same
+ * sweep still book exactly).  Returns the exact dH_em on success,
+ * ANNIH_SAT if any edge would saturate int32 (nothing written
+ * then — a negative dH is NOT saturation: the loop wrote and
+ * must be committed or explicitly reverted). */
+#define ANNIH_SAT INT64_MIN
+static int64_t apply_eloop(int x,int y,int z,int a,int32_t dE){
+  int b=(a+1)%3,c=(a+2)%3;
+  int xb=x,yb=y,zb=z,xc=x,yc=y,zc=z;
+  if(b==0)xb=(x+1)&NXM;else if(b==1)yb=(y+1)&NYM;else zb=(z+1)&NZM;
+  if(c==0)xc=(x+1)&NXM;else if(c==1)yc=(y+1)&NYM;else zc=(z+1)&NZM;
+  NodeState*n0=&grid[IDX(x,y,z)],*nb=&grid[IDX(xb,yb,zb)],
+          *nc=&grid[IDX(xc,yc,zc)];
+  int64_t e1=(int64_t)n0->E[b]+dE,e2=(int64_t)nb->E[c]+dE,
+          e3=(int64_t)nc->E[b]-dE,e4=(int64_t)n0->E[c]-dE;
+  if(e1>INT32_MAX||e1<INT32_MIN||e2>INT32_MAX||e2<INT32_MIN||
+     e3>INT32_MAX||e3<INT32_MIN||e4>INT32_MAX||e4<INT32_MIN)
+    return ANNIH_SAT;
+  int64_t dH=0,h;
+  h=h_em3(x,y,z,b);n0->E[b]+=dE;dH+=h_em3(x,y,z,b)-h;
+  h=h_em3(xb,yb,zb,c);nb->E[c]+=dE;dH+=h_em3(xb,yb,zb,c)-h;
+  h=h_em3(xc,yc,zc,b);nc->E[b]-=dE;dH+=h_em3(xc,yc,zc,b)-h;
+  h=h_em3(x,y,z,c);n0->E[c]-=dE;dH+=h_em3(x,y,z,c)-h;
+  return dH;}
+
+static void annih_phase(void){
+  /* same +-q two-species precondition as schwinger_phase */
+  if(!SPEC2_ON||QSIGN[0]*QSIGN[1]!=-1)return;
+  const uint32_t p32=(uint32_t)((uint64_t)ANNIH_RATE<<12);
+  PROC_SITES
+    if(on_shell(x,y,z))continue;     /* never annihilate on sponge */
+    if(ANNIH_RATE<SWS&&annih_hash32(s,4,TICK)>=p32)continue;
+    int64_t q0=0,q1=0;
+    {const int32_t*p0=grid[s].psi,*p1_=grid[s].psi1;
+     for(int u=0;u<8;u++){int64_t v=p0[u];q0+=v*v;
+                          v=p1_[u];q1+=v*v;}}
+    int64_t qmin=q0<q1?q0:q1;
+    if(qmin<8)continue;              /* min norm for a dE>=1 loop */
+    /* matched removal: larger species rescales contractively by
+     * sqrt((qHi-qLo)/qHi) — overflow-safe Q1.40 ratio via isqrt64 */
+    int spMin=q0<=q1?0:1,spMax=1-spMin;
+    int64_t qLo=spMin?q1:q0,qHi=spMin?q0:q1;
+    int32_t*pMin=PSIP(spMin,s),*pMax=PSIP(spMax,s),newMax[8];
+    if(qHi==qLo){for(int u=0;u<8;u++)newMax[u]=0;}
+    else{
+      int64_t rem=qHi-qLo;int sh=0;
+      while((qHi>>sh)>=(1LL<<22))sh++;
+      uint64_t r40=((uint64_t)(rem>>sh)<<40)/(uint64_t)(qHi>>sh);
+      int64_t sc=(int64_t)isqrt64(r40);   /* Q1.20, <= SWS */
+      for(int u=0;u<8;u++)newMax[u]=p1((int64_t)pMax[u]*sc);}
+    int64_t qHiNew=0;
+    for(int u=0;u<8;u++){int64_t v=newMax[u];qHiNew+=v*v;}
+    int64_t dELo=qLo,dEHi=qHi-qHiNew,dE_wave=dELo+dEHi;
+    /* solvency loop: fund the freed norm into transverse E loops.
+     * A single isqrt-floored amplitude lands at most ~50-100% of
+     * dE_wave, so the event iterates — each extra loop on the now-
+     * growing edges deposits quadratically more (2*(E+dE)^2-2*E^2),
+     * converging the remainder to <8 quanta.  The plaquette normal
+     * and winding sign rehash per iteration so the emitted pattern
+     * stays momentum-neutral and PET-isotropic; the solvency probe
+     * itself is unchanged — first amplitude (halving, both signs)
+     * whose exact h_em3-telescoped dH fits 0 < h <= R commits. */
+    int64_t dH=0,R=dE_wave;
+    int plc[24][3];int npl=0;
+    for(int iter=0;iter<8&&R>8;iter++){
+      int a=(int)((annih_hash32(s,5,
+              TICK^0x517cc1b7ULL^(uint64_t)(iter*0x9e37))>>8)%3);
+      int b=(a+1)%3,c=(a+2)%3;
+      int xb=x,yb=y,zb=z,xc=x,yc=y,zc=z,xbc,ybc,zbc;
+      if(b==0)xb=(x+1)&NXM;else if(b==1)yb=(y+1)&NYM;
+      else zb=(z+1)&NZM;
+      if(c==0)xc=(x+1)&NXM;else if(c==1)yc=(y+1)&NYM;
+      else zc=(z+1)&NZM;
+      xbc=xb;ybc=yb;zbc=zb;
+      if(c==0)xbc=(xbc+1)&NXM;else if(c==1)ybc=(ybc+1)&NYM;
+      else zbc=(zbc+1)&NZM;
+      if(on_shell(xb,yb,zb)||on_shell(xc,yc,zc)||
+         on_shell(xbc,ybc,zbc))break;
+      int64_t mag=(int64_t)isqrt64((uint64_t)(R/8));
+      if(mag>(1LL<<26))mag=1LL<<26;
+      int sgn=(annih_hash32(s,6,TICK^0x9e3779b9ULL
+               ^(uint64_t)(iter*0x85ebca6b))&1)?1:-1;
+      int64_t dh=-1;
+      for(int64_t m=mag;m>0&&dh<0;m>>=1)
+        for(int tr=0;tr<2&&dh<0;tr++){
+          int64_t cand=tr?-sgn*m:sgn*m;
+          int64_t h=apply_eloop(x,y,z,a,(int32_t)cand);
+          if(h==ANNIH_SAT)continue;    /* saturated: not written */
+          if(h>0&&h<=R)dh=h;
+          else apply_eloop(x,y,z,a,(int32_t)-cand); /* exact undo */
+        }
+      if(dh<0)break;                   /* no loop fits: stop */
+      dH+=dh;R-=dh;
+      plc[npl][0]=xb;plc[npl][1]=yb;plc[npl][2]=zb;npl++;
+      plc[npl][0]=xc;plc[npl][1]=yc;plc[npl][2]=zc;npl++;
+      plc[npl][0]=xbc;plc[npl][1]=ybc;plc[npl][2]=zbc;npl++;}
+    if(dH<=0){ANNIH_BLOCKED++;continue;}
+    /* commit: psi writes RAW (not weyl_psi_set_s — the freed
+     * energy is claimed by H_em + waveRem, never WHEAT).  The
+     * unspent remainder banks on the plaquette-corner sites that
+     * carry the loop edges — not just s — so the Maxwell pass's
+     * per-site rem debits meet a funded bank. */
+    for(int u=0;u<8;u++){pMin[u]=0;pMax[u]=newMax[u];}
+    int64_t dmin=dELo<dEHi?dELo:dEHi;
+    if(dELo>dmin)grid[s].rhoDamp[spMin]+=2*(dELo-dmin);
+    if(dEHi>dmin)grid[s].rhoDamp[spMax]+=2*(dEHi-dmin);
+    if(R>0){int64_t q=R/(int64_t)(npl+1);
+            book_wave_dh(s,-(R-q*(int64_t)npl));
+            if(q)for(int k=0;k<npl;k++)
+              book_wave_dh(IDX(plc[k][0],plc[k][1],plc[k][2]),-q);}
+    ANNIH_EVENTS++;ANNIH_EM_TOTAL+=dH;
+    mark_chunk(x,y,z);
+    for(int k=0;k<npl;k++)mark_chunk(plc[k][0],plc[k][1],plc[k][2]);
+  PROC_END}
+
 // one temporal-gauge Yee substep (c_EM = 1/2 per substep, x2 = 1;
 // under lapse_on the edge/plaquette lapse rescales it to alpha/2,
 // i.e. c_EM(x) = alpha(x) — reduces identically at alpha == SWS)
@@ -2446,6 +2606,10 @@ void weyl_tick(void){
    * fires its funded bath kick. */
   if(DESC_MOBILE)desc_hop_phase();
   if(DET_ON)det_phase();
+  /* v5.3: funded annihilation — after the wave booking is closed
+   * (annihilated norm is claimed by H_em + waveRem, not WHEAT) and
+   * before the Maxwell pass so the E loop radiates this tick. */
+  if(ANNIH_ON)annih_phase();
   /* Maxwell sector */
   if(EM_EVOLVE){mx_substep(0);mx_substep(1);}
   /* v5.1: funded vacuum breakdown — after the Ampere ledger is
@@ -2803,6 +2967,8 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   STRICT_THERMO=0;HEAT_COND=0;DET_ON=0;DET_DEAD=4;
   TX_SHIFT=27;DET_QRES=0;DET_QTRIG=0;
   SCHW_ON=0;SCHW_PAIRS=0;SCHW_STARVED=0;SCHW_RATE=SWS/8;
+  ANNIH_ON=0;ANNIH_EVENTS=0;ANNIH_BLOCKED=0;ANNIH_EM_TOTAL=0;
+  ANNIH_RATE=SWS/2;
 
   DET_LATCHED=0;DET_STARVED=0;REFUSED_J=0;INST_N=0;
   DET_RECOIL[0]=DET_RECOIL[1]=DET_RECOIL[2]=0;
@@ -2871,7 +3037,7 @@ int  weyl_em_get(int what){
          what==18?STRICT_THERMO:what==19?HEAT_COND:
          what==20?DET_ON:what==21?TX_SHIFT:
          what==22?(G_BETA!=0?1:0):what==23?DESC_MOBILE:
-         what==24?SCHW_ON:-1;}
+         what==24?SCHW_ON:what==25?ANNIH_ON:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;
@@ -3370,18 +3536,28 @@ double weyl_rf(void){return rf();}
  * wave's haze sits only ~2 octaves under the peak; absolute log
  * scale flattens it into a white wall in the additive renderer, so
  * the tight window restores contrast between the core and the floor. */
-static inline uint8_t packrel(uint64_t v,int m){
-  if(!v||!m)return 0;
+/* Q4 sub-octave log2: 16 linear steps per octave so the packed
+ * window has 48 smooth gray levels instead of 4 hard stairsteps
+ * (still 100% integer — render-only, never hashed). */
+static inline int log2_q4(uint64_t v){
+  if(!v)return -1;
   int lg=63-__builtin_clzll(v);
-  int r=(lg-(m-3))*85;
-  return r<0?0:(r>255?255:r);}
+  int frac=lg>=4?(int)((v>>(lg-4))&15):(int)((v<<(4-lg))&15);
+  return (lg<<4)|frac;}
+static inline uint8_t packrel(uint64_t v,int m){
+  if(!v||m<0)return 0;
+  int d=log2_q4(v)-(m-48);      /* same 3-octave window (3*16=48) */
+  if(d<=0)return 0;
+  int r=(d*255)/48;
+  return r>255?255:(uint8_t)r;}
 uint32_t weyl_rg_pointer(void){return (uint32_t)(uintptr_t)RG;}
 void weyl_rg_refresh(int mode){
   if(!grid){if(RG)memset(RG,0,(size_t)NSITES*4);return;}
   if(!RG)RG=(uint8_t*)malloc((size_t)NSITES*4);
   if(!RG)return;
-  /* pass 1: per-channel log max for the adaptive window */
-  int m0=0,m1=0,mE=0,mB=0;
+  /* pass 1: per-channel log max for the adaptive window (Q4
+   * sub-octave — -1 marks empty so v == 1 maps to 0 cleanly) */
+  int m0=-1,m1=-1,mE=-1,mB=-1;
   for(int s=0;s<NSITES;s++){
     const NodeState*n=&grid[s];
     uint64_t d0=0,d1=0,e2=0;
@@ -3407,10 +3583,10 @@ void weyl_rg_refresh(int mode){
       int64_t pc=(int64_t)SWS-n->alpha;
       if(pc<0)pc=0;
       b2+=(uint64_t)(pc*pc);}
-    if(d0){int l=63-__builtin_clzll(d0);if(l>m0)m0=l;}
-    if(d1){int l=63-__builtin_clzll(d1);if(l>m1)m1=l;}
-    if(e2){int l=63-__builtin_clzll(e2);if(l>mE)mE=l;}
-    if(b2){int l=63-__builtin_clzll(b2);if(l>mB)mB=l;}
+    if(d0){int l=log2_q4(d0);if(l>m0)m0=l;}
+    if(d1){int l=log2_q4(d1);if(l>m1)m1=l;}
+    if(e2){int l=log2_q4(e2);if(l>mE)mE=l;}
+    if(b2){int l=log2_q4(b2);if(l>mB)mB=l;}
   }
   for(int s=0;s<NSITES;s++){
     const NodeState*n=&grid[s];

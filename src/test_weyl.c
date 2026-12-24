@@ -1,4 +1,4 @@
-/* test_weyl — M1-M13 gate for the weyl kernel.
+/* test_weyl — M1-M14 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -118,6 +118,17 @@
  *       sub-critical E are silent/starved, the yield grows in E
  *       and falls in mu, and a slab discharge separates the +q/-q
  *       centroids while H_em drops >= pairs*Q vs control.
+ *   W33 momentum conservation + recoil (M13): EM action-reaction,
+ *       unequal-mass gravity third-law, detector recoil ledger,
+ *       Schwinger momentum-neutrality on exact-sum weyl_pmat.
+ *   W34 funded pair annihilation (M14): where +-q species overlap,
+ *       matched charge cancels pairwise and the freed wave norm
+ *       funds a divergence-free 4-edge transverse E loop — the
+ *       PET-scanner signature (back-to-back shells, zero net
+ *       momentum).  Solvency: only 0 < dH <= dE_wave commits, the
+ *       leftover refunds through waveRem (resid_total == 0
+ *       bit-exact), annih_hash32 gives CHUNK_ON bit-parity, and
+ *       the closed EM->pairs->radiation round trip holds.
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -267,6 +278,10 @@ int64_t weyl_schw_pairs(void),weyl_schw_starved(void);
 int64_t weyl_pmat(int,int);
 int64_t weyl_det_recoil(int);
 double weyl_pem(int);
+/* M14 */
+void weyl_annih(int,double);
+int64_t weyl_annih_events(void),weyl_annih_blocked(void),
+       weyl_annih_em(void);
 
 #include "desc_clean.h"
 
@@ -529,6 +544,55 @@ static void conj_region(int sp,int x0,int x1,int y0,int y1,int z0,int z1){
   for(int z=z0;z<=z1;z++)for(int y=y0;y<=y1;y++)for(int x=x0;x<=x1;x++)
     weyl_charge_conj_s(sp,x,y,z);}
 
+/* ------------- W34 helpers: probe-side curlA + Poynting -------
+ * exact port of the kernel's forward curl on the canonical
+ * plaquette edges (A via weyl_ae_get axis 0, int64 raw). */
+static int64_t curlA_t(int x,int y,int z,int a){
+  int64_t b;
+  if(a==0)b=(int64_t)weyl_ae_get(x,(y+1)%D,z,0,2)
+          -(int64_t)weyl_ae_get(x,y,z,0,2)
+          -((int64_t)weyl_ae_get(x,y,(z+1)%D,0,1)
+           -(int64_t)weyl_ae_get(x,y,z,0,1));
+  else if(a==1)b=(int64_t)weyl_ae_get(x,y,(z+1)%D,0,0)
+               -(int64_t)weyl_ae_get(x,y,z,0,0)
+               -((int64_t)weyl_ae_get((x+1)%D,y,z,0,2)
+                -(int64_t)weyl_ae_get(x,y,z,0,2));
+  else b=(int64_t)weyl_ae_get((x+1)%D,y,z,0,1)
+        -(int64_t)weyl_ae_get(x,y,z,0,1)
+        -((int64_t)weyl_ae_get(x,(y+1)%D,z,0,0)
+         -(int64_t)weyl_ae_get(x,y,z,0,0));
+  return b;}
+/* cell-centered B (kernel's two-face average convention) */
+static int64_t bcc_t(int x,int y,int z,int a){
+  int xn=x,yn=y,zn=z;
+  if(a==0)xn=(x+1)%D;else if(a==1)yn=(y+1)%D;else zn=(z+1)%D;
+  return (curlA_t(x,y,z,a)+curlA_t(xn,yn,zn,a))/2;}
+/* cell-centered E (kernel's four-edge face average — a single-edge
+ * sample picks up the Nyquist-scale ± structure of the deposited
+ * E loops coherently and misreads a symmetric shell as one-sided) */
+static int64_t ecc_t(int x,int y,int z,int a){
+  int b=(a+1)%3,c=(a+2)%3;
+  int p1[3]={x,y,z},p2[3]={x,y,z},p3[3]={x,y,z},p4[3]={x,y,z};
+  p2[b]=(p2[b]+1)%D;p3[c]=(p3[c]+1)%D;
+  p4[b]=(p4[b]+1)%D;p4[c]=(p4[c]+1)%D;
+  return ((int64_t)weyl_ae_get(p1[0],p1[1],p1[2],1,a)
+         +(int64_t)weyl_ae_get(p2[0],p2[1],p2[2],1,a)
+         +(int64_t)weyl_ae_get(p3[0],p3[1],p3[2],1,a)
+         +(int64_t)weyl_ae_get(p4[0],p4[1],p4[2],1,a))/4;}
+/* S_x = E_y B_z - E_z B_y at a cell (raw lattice units) */
+static int64_t poynt_x(int x,int y,int z){
+  return ecc_t(x,y,z,1)*bcc_t(x,y,z,2)-ecc_t(x,y,z,2)*bcc_t(x,y,z,1);}
+static int64_t slab_Sx(int xs){
+  int64_t s=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)s+=poynt_x(xs,y,z);
+  return s;}
+static double Bsq_total(void){
+  double b2=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+    for(int a=0;a<3;a++){int64_t b=curlA_t(x,y,z,a);
+      b2+=(double)b*(double)b;}
+  return b2;}
+
 /* m-wound lump: azimuthal phase ramp e^{i m phi} — the T_0a swirl source */
 static void seed_vortex(int m){
   double sg=4.0,nrm=0,r2max=9*sg*sg;
@@ -582,7 +646,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M13 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M14 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==384,"NodeState == 384 bytes");
 
@@ -4022,6 +4086,231 @@ int main(int argc,char**argv){
    chk(q0>0&&q1<0,"W33d: +q and -q separate in opposite directions");
    chk(fabs(qt)/(fabs(q0)+fabs(q1))<0.10,
        "W33d: pair injection net momentum <10%");}
+
+  /* ============ W34: funded local pair annihilation (M14) =====
+   * The local inverse of the Schwinger channel: where +-q species
+   * overlap, matched charge cancels pairwise and the freed wave
+   * norm funds a divergence-free 4-edge transverse E loop (the
+   * PET signature — back-to-back radiation, zero net momentum).
+   * Solvency: only 0 < dH <= dE_wave commits, the leftover
+   * refunds through waveRem (credit-only -> resid_total == 0
+   * bit-exact); sites that cannot fit a positive-dH loop count
+   * ANNIH_BLOCKED and stay untouched.  Determinism:
+   * annih_hash32(s,tag,TICK) -> CHUNK_ON parity bit-exact. */
+  printf("\n-- W34: funded pair annihilation (M14) --\n");
+  {/* W34a: rest-pair annihilation — PET back-to-back radiation. */
+   int64_t ev0=0;
+   int32_t*snap1=malloc((size_t)D*D*D*8*sizeof(int32_t));
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,34100);
+     weyl_qshift(27);weyl_emcs(0);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+     weyl_openbox(0);weyl_em_evolve(1);
+     weyl_j_couple(1);weyl_strict_thermo(1);weyl_dirac_evolve(1);
+     if(arm)weyl_chunk(0);
+     seed_gauss(0,16,16,16,2.0,0,0);
+     seed_gauss(1,16,16,16,2.0,0,0);
+     weyl_dress_gauss();weyl_seal_reset();
+     int64_t r0=resid_total();
+     double wi=weyl_wave_E();
+     weyl_annih(1,1.0);
+     int64_t Sp=0,Sm=0;
+     for(int t=1;t<=24;t++){
+       weyl_tick();
+       Sp+=slab_Sx(24);Sm+=slab_Sx(8);}
+     if(!arm){
+       ev0=weyl_annih_events();
+       double wf=weyl_wave_E(),hf=weyl_H_em(),dw=wi-wf;
+       int badg=0;double db=0;
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         if(weyl_gauss_err(x,y,z)!=0)badg++;
+         double dv=weyl_divB(x,y,z);if(fabs(dv)>db)db=fabs(dv);}
+       double pex=KAPPA27*weyl_pem(0)/(SWSf*SWSf);
+       double ss=(double)Sp,sn=(double)Sm;
+       printf("    W34a: events=%lld blocked=%lld dWave=%.0f "
+              "H_em=%.0f conv=%.3f  S+=%.0f S-=%.0f asym=%.3f "
+              "|Pem|/dW=%.3f gauss=%d divB=%.0f resid=%lld "
+              "mint=%.0f remmin=%lld\n",
+              (long long)ev0,(long long)weyl_annih_blocked(),
+              dw,hf,dw>0?hf/dw:0,ss,sn,
+              ss>sn?fabs(ss+sn)/(ss-sn):0,
+              dw>0?fabs(pex)/dw:0,badg,db,
+              (long long)(resid_total()-r0),weyl_wave_mints(),
+              (long long)weyl_wave_remmin());
+       chk(ev0>0,"W34a: annihilation events fired");
+       chk(wf<0.05*wi,"W34a: wave sector drained (<5% remains)");
+       chk(dw>0&&hf>0.80*dw,
+           "W34a: >80% of freed energy lands in H_em radiation");
+       chk(Sp>0&&Sm<0,
+           "W34a: opposing slabs see outgoing flux (PET pair)");
+       chk(ss>sn&&fabs(ss+sn)/(ss-sn)<0.10,
+           "W34a: back-to-back flux symmetric <10%");
+       chk(dw>0&&fabs(pex)/dw<0.10,
+           "W34a: net EM momentum <10% of emitted energy");
+       chk(badg==0,"W34a: gauss_err == 0 at every site");
+       chk(db==0,"W34a: divB == 0 everywhere");
+       chk(resid_total()==r0,"W34a: resid_total == 0 bit-exact");
+       chk(weyl_wave_mints()==0,"W34a: wave_mints == 0");
+       chk(weyl_wave_remmin()>=-(int64_t)dw,
+           "W34a: rem floor bounded by freed wave energy");
+       snap_all();
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         for(int u=0;u<8;u++)snap1[s*8+u]=weyl_psi_get_s(1,x,y,z,u);}}
+     else{
+       chk(weyl_annih_events()==ev0,
+           "W34a: event count identical with CHUNK_ON=0");
+       int bad=0;
+       for(int s=0;s<NSNAP;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         for(int u=0;u<8;u++){
+           if(weyl_psi_get(x,y,z,u)!=SN_psi[s*8+u])bad++;
+           if(weyl_psi_get_s(1,x,y,z,u)!=snap1[s*8+u])bad++;}
+         for(int a=0;a<3;a++){
+           if((int32_t)weyl_ae_get(x,y,z,1,a)!=SN_E[s*3+a])bad++;
+           if((int64_t)weyl_ae_get(x,y,z,0,a)!=SN_A[s*3+a])bad++;}}
+       chk(bad==0,
+           "W34a: CHUNK_ON parity bit-exact (psi0+psi1+E+A)");}}
+   free(snap1);}
+
+  {/* W34b: null controls — charge selectivity + non-overlap. */
+   weyl_init(D,D,D,34200);
+   weyl_qshift(27);weyl_emcs(0);
+   weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,1);   /* same charge */
+   weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+   weyl_openbox(0);weyl_em_evolve(1);weyl_j_couple(1);
+   weyl_strict_thermo(1);weyl_dirac_evolve(1);
+   seed_gauss(0,16,16,16,2.0,0,0);
+   seed_gauss(1,16,16,16,2.0,0,0);
+   weyl_dress_gauss();weyl_seal_reset();
+   weyl_annih(1,1.0);
+   for(int t=0;t<8;t++)weyl_tick();
+   printf("    W34b same-charge: events=%lld\n",
+          (long long)weyl_annih_events());
+   chk(weyl_annih_events()==0,
+       "W34b: same-charge overlap never annihilates");
+   weyl_init(D,D,D,34201);
+   weyl_qshift(27);weyl_emcs(0);
+   weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+   weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+   weyl_openbox(0);weyl_em_evolve(1);weyl_j_couple(1);
+   weyl_strict_thermo(1);weyl_dirac_evolve(1);
+   SR2MAX=15;
+   seed_gauss(0,8,16,16,2.0,0,0);
+   seed_gauss(1,24,16,16,2.0,0,0);
+   SR2MAX=0;
+   weyl_dress_gauss();weyl_seal_reset();
+   weyl_annih(1,1.0);
+   for(int t=0;t<4;t++)weyl_tick();
+   printf("    W34b non-overlap: events=%lld\n",
+          (long long)weyl_annih_events());
+   chk(weyl_annih_events()==0,
+       "W34b: disjoint +-q packets never annihilate");}
+
+  {/* W34c: head-on collision vs offset-miss & same-charge arms.
+      D=64: transverse dispersal (~1.3 sites/tick) fills any periodic
+      lane separation eventually (sep16 onset t~7, sep32 onset t~12),
+      so the miss control needs a large box + short window (T=10).
+      Momentum gate uses pmat only: weyl_pem's staggered E x B stencil
+      reads a lattice-fixed hidden-momentum offset (~+x regardless of
+      collision orientation, verified by mirror run) from the static
+      deposited E-loops, not propagating flux momentum. */
+   double wec[3],w0;int64_t evc[3];
+   int D3=D;D=64;
+   for(int arm=0;arm<3;arm++){
+     weyl_init(D,D,D,34300+arm);
+     weyl_qshift(27);weyl_emcs(0);
+     weyl_spec2(1);weyl_qsign(0,1);
+     weyl_qsign(1,arm==2?1:-1);      /* arm2: same-charge ctrl */
+     weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+     weyl_openbox(0);weyl_em_evolve(1);weyl_j_couple(1);
+     weyl_strict_thermo(1);weyl_dirac_evolve(1);
+     SR2MAX=15;
+     if(arm==1){seed_gauss(0,24,16,32,3.0,M_PI/2,0);
+                seed_gauss(1,40,48,32,3.0,-M_PI/2,0);} /* antipodal */
+     else{seed_gauss(0,24,32,32,3.0,M_PI/2,0);
+          seed_gauss(1,40,32,32,3.0,-M_PI/2,0);}
+     SR2MAX=0;
+     weyl_dress_gauss();weyl_seal_reset();
+     int64_t r0=resid_total();
+     double pi=fabs(weyl_pmat(0,0))/SWSf;
+     w0=weyl_wave_E();
+     weyl_annih(1,0.5);
+     for(int t=0;t<2;t++)weyl_tick();
+     int64_t e2v=weyl_annih_events();
+     for(int t=0;t<8;t++)weyl_tick();
+     evc[arm]=weyl_annih_events();wec[arm]=weyl_wave_E();
+     if(!arm){
+       int badg=0;
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         if(weyl_gauss_err(x,y,z)!=0)badg++;}
+       double pt=(weyl_pmat(0,0)+weyl_pmat(1,0))/SWSf;
+       printf("    W34c: events(t<=2)=%lld events=%lld "
+              "blocked=%lld wave_E=%.0f P_mat/|P0|=%.3f "
+              "gauss=%d resid=%lld\n",
+              (long long)e2v,(long long)evc[0],
+              (long long)weyl_annih_blocked(),wec[0],
+              pi>0?fabs(pt)/pi:0,badg,
+              (long long)(resid_total()-r0));
+       chk(e2v==0,"W34c: no events before overlap (t<=2)");
+       chk(evc[0]>0,"W34c: head-on collision annihilates");
+       chk(pi>0&&fabs(pt)/pi<0.15,
+           "W34c: net matter momentum <15% of per-packet P0");
+       chk(badg==0,"W34c: gauss_err == 0 at every site");
+       chk(resid_total()==r0,"W34c: resid_total == 0 bit-exact");}}
+   printf("    W34c controls: miss events=%lld wave_E=%.0f  "
+          "same-q events=%lld wave_E=%.0f\n",
+          (long long)evc[1],wec[1],(long long)evc[2],wec[2]);
+   chk(evc[1]==0,"W34c: offset lanes never annihilate (miss)");
+   chk(evc[2]==0,"W34c: same-charge collision never annihilates");
+   chk(w0-wec[0]>5.0*(w0-wec[2]),
+       "W34c: collision drains wave energy vs same-q control");
+   D=D3;}
+
+  {/* W34d: closed EM -> Schwinger pairs -> annihilation -> EM. */
+   int64_t pr0=0;double wed[2],b2d[2];
+   for(int arm=0;arm<2;arm++){
+     weyl_init(D,D,D,34400);
+     weyl_qshift(20);weyl_emcs(8);
+     weyl_spec2(1);weyl_qsign(0,1);weyl_qsign(1,-1);
+     weyl_setmu(0.25);weyl_setmu_s(1,0.25);
+     weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+     weyl_dirac_evolve(1);weyl_schwinger(1,0.125);
+     /* 300000 keeps H_em = 65536*2*E^2 = 5.9e15 < 2^53 so the
+      * resid_total() double readout stays bit-exact (at 400000 the
+      * invariant tops 1e16 and the double cast jitters +-2 ulp) */
+     for(int x=0;x<D;x++)for(int y=0;y<D;y++)for(int z=0;z<D;z++)
+       weyl_ae_set(x,y,z,1,0,300000);
+     for(int t=0;t<10;t++)weyl_tick();
+     if(!arm)pr0=weyl_schw_pairs();
+     weyl_schwinger(0,0);weyl_seal_reset();
+     int64_t r0=resid_total();
+     if(arm)weyl_annih(1,0.5);
+     for(int t=0;t<24;t++)weyl_tick();
+     wed[arm]=weyl_wave_E();b2d[arm]=Bsq_total();
+     if(arm){
+       int badg=0;double db=0;
+       for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
+         if(weyl_gauss_err(x,y,z)!=0)badg++;
+         double dv=weyl_divB(x,y,z);if(fabs(dv)>db)db=fabs(dv);}
+       printf("    W34d: pairs=%lld events=%lld blocked=%lld "
+              "wave_E ctrl=%.0f annih=%.0f  B2 ctrl=%.0f "
+              "annih=%.0f  gauss=%d divB=%.0f resid=%lld "
+              "mint=%.0f\n",
+              (long long)pr0,(long long)weyl_annih_events(),
+              (long long)weyl_annih_blocked(),
+              wed[0],wed[1],b2d[0],b2d[1],badg,db,
+              (long long)(resid_total()-r0),weyl_wave_mints());
+       chk(pr0>0,"W34d: Schwinger phase boiled pairs");
+       chk(weyl_annih_events()>0,
+           "W34d: boiled pairs re-annihilate into radiation");
+       chk(wed[1]<wed[0],
+           "W34d: annihilation drains wave sector vs control");
+       chk(b2d[1]>b2d[0],
+           "W34d: transverse B radiation where uniform E had none");
+       chk(badg==0,"W34d: gauss_err == 0 at every site");
+       chk(db==0,"W34d: divB == 0 everywhere");
+       chk(resid_total()==r0,"W34d: resid_total == 0 bit-exact");
+       chk(weyl_wave_mints()==0,"W34d: wave_mints == 0");}}}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}
