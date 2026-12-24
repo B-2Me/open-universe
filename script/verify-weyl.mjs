@@ -64,12 +64,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W31) ----------
+// ---------- Gate 1: native cert suite (W0-W32) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M11 certs/.test(out)) return 'wrong banner (expected M1-M11)';
+    if (!/weyl M1-M12 certs/.test(out)) return 'wrong banner (expected M1-M12)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -393,6 +393,10 @@ if (!SKIP_NATIVE) {
     const w32a = out.match(/W32a: pairs=(\d+) starved=(\d+) refused_j=(\d+) remmin=(-?\d+) wave_E=(\d+) resid=(-?\d+)/);
     if (!w32a || !(+w32a[1] > 0 && +w32a[5] > 0 && +w32a[6] === 0))
       return `W32a boil gone: ${w32a ? w32a.slice(1).join('/') : 'missing'}`;
+    // rem floor mirrors the C cert: remmin >= -pairs*Q (neighbor-drift
+    // overdraw is bounded, not zero — see W32a chk in test_weyl.c).
+    if (+w32a[4] < -+w32a[1] * 1048576)
+      return `W32a rem floor breached: remmin=${w32a[4]} < -pairs*Q`;
     const w32b = out.match(/W32b pure-B: pairs=(\d+)/);
     const w32bs = out.match(/W32b sub-critical E=100000: pairs=(\d+) starved=(\d+)/);
     if (!w32b || +w32b[1] !== 0 || !w32bs || +w32bs[1] !== 0 || +w32bs[2] <= 0)

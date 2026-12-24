@@ -95,7 +95,7 @@ store per undirected link, so the two endpoints can never disagree:</p>
   <li><code>EW[3][3]</code> (i32) — su(2) chromoelectric field, adjoint at the source site</li>
   <li><code>beta[3]</code> (i32) — Q1.20 gravitomagnetic link cadence bias (ADM shift)</li>
 </ul>
-<p><strong><code>B = curlA</code> is derived, never stored</strong> — the backward-curl
+<p><strong><code>B = curlA</code> is derived, never stored</strong> — the forward-curl
 stencil telescopes, so <code>divB == 0</code> holds identically (no monopole cleaning
 anywhere). An <code>8³</code>-chunk vacuum-skip (<code>CHUNK = 8</code>) with a 1-chunk
 halo and a phantom-resurrection seal (a chunk holding <em>any</em> live register —

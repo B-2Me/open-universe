@@ -1,4 +1,4 @@
-/* test_weyl — M1-M11 gate for the weyl kernel.
+/* test_weyl — M1-M12 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -574,7 +574,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M11 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M12 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==384,"NodeState == 384 bytes");
 

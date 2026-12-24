@@ -13,7 +13,8 @@ Local Heat*
 **New here?** [The Field Guide](/field-guide) teaches the models
 first — plain English, live demos, jargon last.
 
-**Status: published preprint** — `v4.6.0` (`b3538be`), three
+**Status: published preprint** — `v4.6.0` (`b3538be`), content
+revised to Engine v5.1 (`49efec3`), three
 measured figures (`script/figs/paper5.py`), consistent with the
 frozen kernel. Every number below is commit-anchored in
 `src/weyl.c`, `src/test_weyl.c`, and `script/verify-weyl.mjs`. The
@@ -56,10 +57,10 @@ instead of measuring a mechanism:
 
 The code symbols behind each row are mapped in
 [Appendix B](#appendix-b--implementation-rosetta-stone). The
-result, certified end-to-end on the frozen build: **32
-certification groups (W0–W31), all passing natively (gcc) and
-bit-identically on the WASM build** — `hash8 =
-9712397341367763785` — inside a `384`-byte site record whose size is
+result, certified end-to-end on the frozen build: **33
+certification groups (W0–W32), all passing natively (gcc) and
+bit-identically on the WASM build** — `hash9 =
+5733310454939262712` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -362,11 +363,11 @@ they can be falsified in turn:
 node script/verify-weyl.mjs
 ```
 
-runs the native `W0–W31` cert suite (gcc, ~10 min), the 8-leg
-native↔WASM parity seal (`hash8 = 9712397341367763785` on both
+runs the native `W0–W32` cert suite (gcc, ~10 min), the 9-leg
+native↔WASM parity seal (`hash9 = 5733310454939262712` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
-`git log -1 -- src/weyl.c` = `b3538be`. The live demo at
+`git log -1 -- src/weyl.c` = `49efec3`. The live demo at
 [planckfield.site/flux-demo](/flux-demo) runs the identical
 artifact — its `quantum eraser` preset is §4's W31 chain with all
 seven sensor modes exposed.
@@ -399,7 +400,7 @@ the left, the exact struct field, constant, or function in
 | mass dial `μ`; handshake frequency | `weyl_setmu`, `weyl_setmu_s`; chiral coin stride `∝ μ` |
 | proper-time clock `⟨L†R⟩` | `coh` / `xi2` registers |
 | antimatter mirror `C(ψ)` | charge conjugation — a zero-multiply involution on the bispinor |
-| link phase, field momentum, source | `A[3]` (`int64`), `E[3]`, `J[3]` (`int32`); quantum `SWS = 2^20`/radian |
+| link phase, field momentum, source | `A[3]` (`int64`), `E[3]`, `J[3]` (`int32`); turn quantum `PHASE_P = 2^16` (`ANGRAD = 10430`/radian) |
 | energy-momentum flux | `T0a` per-species flux on links |
 | local rate of time `α` | `alpha`, `alphaC`, `alphaS`, `phiVel`; screened Poisson `GRAV_LAP2 = 25` (`ℓ = 5`) |
 | drag bias `β` | `beta[3]`, `betaVel[3]` (ADM shift); sourcing ratio `G_BETA = 4·G_GRAV` |
@@ -411,7 +412,7 @@ the left, the exact struct field, constant, or function in
 | solvency gate | `STRICT_THERMO` (`weyl_strict_thermo`) |
 | refusal counters | `DET_STARVED`, `REFUSED_J`, `GRAV_STARVED` (`weyl_det_starved`, `weyl_refused_j`, `weyl_grav_starved`) |
 | bank floor; ledger residual | `weyl_wave_remmin` (`= 0`); `resid_total` (`= 0`) |
-| entropy channels | `ENT_WHEAT`, `ENT_COND`, `ENT_GRAV`, `ENT_DET`, `ENT_DESC` — summed by `weyl_entropy_get(5)` |
+| entropy channels | `WHEAT`, `ENT_COND`, `ENT_GRAV`, `ENT_DET`, `ENT_DESC` — summed by `weyl_entropy_get(5)` |
 | Gauss identity | `Σ rhoDamp[0] = 2·WHEAT`; `gauss_err = 0` site-by-site |
 | mint invariant | `weyl_wave_mints = 0` (gated) |
 | **instruments and the measurement chain** | |
@@ -420,16 +421,16 @@ the left, the exact struct field, constant, or function in
 | funded fraction of a latch | `def/E_res` — kick angle `ang = def·64/E_res` |
 | entanglement records | `desc_clean.c`: `DCRec`, `dc_pack`/`dc_unpack`, `dc_commit_z`, `dc_birth_tag`, `dc_norm2` |
 | local record gates | `dc_cnot`, `dc_hadamard`, `dc_kick_nbr` (bath kick at seed) |
-| mobile branch carriers | `WDC[]`, `WDC_SITE`, `WDC_SIB`, `WDC_PATH[]`, `WDC_EV`, `WDC_PHASE`, `WDC_KICK`; driver `weyl_desc_mobile`, split `weyl_desc_split` |
+| mobile branch carriers | `WDC[]`, `WDC_SITE`, `WDC_SIB`, `WDC_PATH[]`, `WDC_PATH_EV[]`, `WDC_PHASE`, `WDC_KICK`; driver `weyl_desc_mobile`, split `weyl_desc_split` |
 | collapse propagation | `WDC_KICK += ev + ang`; recombination keeps `argmax(WDC_KICK)` |
 | merge readouts | `weyl_desc_merges`, `weyl_desc_vis`, `weyl_desc_port`, `weyl_desc_dist2`, `weyl_desc_overlap`, `weyl_desc_overlap_cond` |
 | WASM-side ancilla ops | `weyl_desc_path_gate` (mint/cnot/hadamard/kick) |
 | warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
 | **harnesses and provenance** | |
-| native cert suite | `src/test_weyl.c` (W0–W31) |
-| parity harness | `script/weyl/parity.{c,mjs}`; `hash8 = 9712397341367763785` |
+| native cert suite | `src/test_weyl.c` (W0–W32) |
+| parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 5733310454939262712` |
 | one-command gate | `script/verify-weyl.mjs` |
-| baked revision | `weyl_gitrev = b3538be`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
+| baked revision | `weyl_gitrev = 49efec3`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
 
 ---
@@ -437,4 +438,4 @@ the left, the exact struct field, constant, or function in
 *Engine:* `src/weyl.c` + `src/desc_clean.c` (float-free, no
 external deps). *Certs:* `src/test_weyl.c`. *Parity:*
 `script/weyl/parity.{c,mjs}`. *Provenance:* `weyl_gitrev` =
-`b3538be`. *Interactive:* `docs/.vitepress/flux/`.
+`49efec3`. *Interactive:* `docs/.vitepress/flux/`.
