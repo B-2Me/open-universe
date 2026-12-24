@@ -4,7 +4,7 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v5.2` (main @ `TBD`, M13 — Milestone 13 lands
+**Status: LIVE — `v5.2` (main @ `d51df1e`, M13 — Milestone 13 lands
 momentum bookkeeping, on top of M12's
 funded Schwinger pair production: a supercritical link collapses by
 one flux quantum into a C-conjugate `+q/−q` rest pair, the rate
