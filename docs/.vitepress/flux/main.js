@@ -22,6 +22,8 @@
  *   monopole (W9c) — compact Wilson U(1), quantized -1/+1 pair
  *   weak  (W13/14) — chiral SU(2)_L: e_L packet flips to nu_L amber
  *                    in a W+ slab; e_R singlet control stays cyan
+ *   orbit  (W35)   — -q electron captures around a +q nucleus in a
+ *                    WALL_DET-rimmed open box (bound/annih/neutral)
  */
 
 // ---------- minimal mat4 (column-major, OpenGL order) ----------
@@ -61,6 +63,7 @@ uniform float u_ghost_alpha;
 uniform float u_qmin;
 uniform int u_colorMode;      // 0=composite 1=matter 2=electric 3=magnetic 4=proper-time
 uniform int u_nx, u_ny, u_nxy, u_step;
+uniform int u_clip, u_nd;   // openbox rim clip: draw only [clip, nd-clip)
 out vec4 v_color;
 out vec2 v_uv;
 void main() {
@@ -69,6 +72,15 @@ void main() {
   int x = (id % u_nx) * u_step;
   int y = ((id / u_nx) % u_ny) * u_step;
   int z = (id / u_nxy) * u_step;
+  /* hide the sponge crust / rhoExt wall-image faces / WALL_DET rim —
+   * the visible volume is strictly the clean interior */
+  if (u_clip > 0) {
+    int hi = u_nd - u_clip;
+    if (x < u_clip || y < u_clip || z < u_clip
+        || x >= hi || y >= hi || z >= hi) {
+      gl_Position = vec4(0.0, 0.0, 2.0, 1.0); v_color = vec4(0.0); return;
+    }
+  }
   vec4 rg = texelFetch(u_vol, ivec3(x, y, z), 0);
   float m0 = rg.r * 255.0;   // species-0 matter density (log scale)
   float m1 = rg.g * 255.0;   // species-1 (mode 0) or |coh| (mode 1)
@@ -189,20 +201,21 @@ export async function initFluxSimulator(root, opts = {}) {
   const ae = (x, y, z, which, a, v) => G('ae_set')(x, y, z, which, a, BigInt(Math.round(v)));
 
   // ---------- seeds (ported from test_weyl.c) ----------
-  const seedGauss = (sp, cx, cy, cz, sg, kx, mode, amp = 1) => {
+  const seedGauss = (sp, cx, cy, cz, sg, kx, mode, amp = 1, sr2 = 0) => {
+    const r2max = sr2 || 9 * sg * sg;
     let nrm = 0;
     for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
       let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
       if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
       const r2 = dx * dx + dy * dy + dz * dz;
-      if (r2 <= 9 * sg * sg) nrm += Math.exp(-r2 / (sg * sg));
+      if (r2 <= r2max) nrm += Math.exp(-r2 / (sg * sg));
     }
     const A = amp * SWS / Math.sqrt(nrm * 2);
     for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
       let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
       if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
       const r2 = dx * dx + dy * dy + dz * dz;
-      if (r2 > 9 * sg * sg) continue;
+      if (r2 > r2max) continue;
       const g = A * Math.exp(-r2 / (2 * sg * sg));
       const th = kx * x;
       const re = Math.round(g * Math.cos(th)), im = Math.round(g * Math.sin(th));
@@ -211,6 +224,41 @@ export async function initFluxSimulator(root, opts = {}) {
       for (let u = u0; u < uEnd; u += 2) {
         G('psi_set_s')(sp, x, y, z, u, re);
         G('psi_set_s')(sp, x, y, z, u + 1, im);
+      }
+    }
+  };
+
+  /* W35's exact positive-energy (mu,kx) Dirac seed — L weighted by
+   * sqrt(1+nz), R by sqrt(1-nz) with nz = sin(kx)/sin(omega): the
+   * equal-L=R seed parks up to 24% of the packet in a backward-moving
+   * negative-energy ghost at high kx; this drops it to 0. */
+  const seedPos = (sp, cx, cy, cz, sg, kx, samp, mu, sr2 = 0) => {
+    const r2max = sr2 || 9 * sg * sg;
+    let nrm = 0;
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
+      if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 <= r2max) nrm += Math.exp(-r2 / (sg * sg));
+    }
+    const A = samp * SWS / Math.sqrt(nrm * 2);
+    const sw = Math.hypot(Math.sin(mu) * Math.cos(kx), Math.sin(kx));
+    const nz = sw > 0 ? Math.sin(kx) / sw : 0;
+    const gL = Math.sqrt(1 + nz), gR = Math.sqrt(1 - nz);
+    for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
+      let dx = (x - cx + W3) % W3, dy = (y - cy + H3) % H3, dz = (z - cz + D3) % D3;
+      if (dx > W3 / 2) dx -= W3; if (dy > H3 / 2) dy -= H3; if (dz > D3 / 2) dz -= D3;
+      const r2 = dx * dx + dy * dy + dz * dz;
+      if (r2 > r2max) continue;
+      const g = A * Math.exp(-r2 / (2 * sg * sg));
+      const th = kx * x;
+      const reL = Math.round(g * gL * Math.cos(th)), imL = Math.round(g * gL * Math.sin(th));
+      const reR = Math.round(g * gR * Math.cos(th)), imR = Math.round(g * gR * Math.sin(th));
+      for (let u = 0; u < 4; u += 2) {
+        G('psi_set_s')(sp, x, y, z, u, reL);
+        G('psi_set_s')(sp, x, y, z, u + 1, imL);
+        G('psi_set_s')(sp, x, y, z, u + 4, reR);
+        G('psi_set_s')(sp, x, y, z, u + 5, imR);
       }
     }
   };
@@ -294,10 +342,13 @@ export async function initFluxSimulator(root, opts = {}) {
   // ---------- scenarios ----------
   let instrSites = null, abPorts = null;   // HUD readout coords, set per-seed
   let ancMark = false, eraserDone = false; // W31c: mid-flight mark / post-merge choice
+  let obClip = 0, orbE0i = 0;              // sponge-clip + orbit telemetry
+  const setOb = (n) => { obClip = n; G('openbox')(n); };
   const markX = (W3 >> 1) >> 1;             // W3/4 — the -x arm's far side (x=8 @ 32^3)
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false; ancMark = false; eraserDone = false;
+    obClip = 0; orbE0i = 0;
     /* the Data-view select is NEVER rewritten — the layer the user
      * picked survives every reseed; scenarios only suggest a view in
      * their say() text */
@@ -307,7 +358,7 @@ export async function initFluxSimulator(root, opts = {}) {
        * sponge drains the wrap-around haze the closed torus
        * would otherwise recycle back through the volume */
       G('setmu')(0.45);
-      G('openbox')(5);
+      setOb(5);
       paintBz(ui.bFlip ? -1 : 1);
       seedGauss(0, C - 4, C, C, 2.5, Math.PI / 8, 1);
       say(`cyclotron — k=π/8 packet in a B_z patch, zero force code${ui.antimatter ? ' · C(ψ)' : ''}`);
@@ -315,7 +366,7 @@ export async function initFluxSimulator(root, opts = {}) {
       G('spec2')(1);
       G('setmu_s')(0, 0.2); G('setmu_s')(1, 0.8);
       G('qsign')(0, ui.charge); G('qsign')(1, 1);
-      G('openbox')(4); G('em_evolve')(1); G('j_couple')(1);
+      setOb(4); G('em_evolve')(1); G('j_couple')(1);
       G('qshift')(27);
       seedGauss(1, C, C, C, 2.5, 0, 0);          // heavy target
       seedGauss(0, C - 6, C + 6, C, 2.5, Math.PI / 8, 1); // projectile, b=6
@@ -326,7 +377,7 @@ export async function initFluxSimulator(root, opts = {}) {
       const q = ui.charge > 0 ? '+q (repel)' : ui.charge < 0 ? '−q (attract)' : '0 (neutral)';
       say(`rutherford — projectile ${q} vs +q target, Coulomb pre-relaxed`);
     } else if (s === 'antenna') {
-      G('openbox')(6); G('em_evolve')(1);
+      setOb(6); G('em_evolve')(1);
       ui.antennaOn = true;
       say('dipole antenna — oscillating J_z source in the sponge');
     } else if (s === 'boost') {
@@ -411,7 +462,7 @@ export async function initFluxSimulator(root, opts = {}) {
             RF = [Math.round(24 * SC), Math.round(C + 12 * SC), C],
             RX = [Math.round(24 * SC), C, C];
       G('setmu')(0.45);
-      G('openbox')(4); G('em_evolve')(1); G('lapse_on')(1);
+      setOb(4); G('em_evolve')(1); G('lapse_on')(1);
       for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
         const a = x < 16 * SC ? 0.60 : x < 20 * SC
           ? 0.60 + 0.40 * (x - 16 * SC) / (4 * SC) : 1.00;
@@ -463,7 +514,7 @@ export async function initFluxSimulator(root, opts = {}) {
        * co-rotating lane rides the drag ahead of the counter-
        * rotating one — frame dragging on a universal shift field,
        * v_drag ≈ β for light and matter alike (W29). */
-      G('openbox')(4); G('em_evolve')(1);
+      setOb(4); G('em_evolve')(1);
       G('setmu')(0.25); G('setmu_s')(1, 0.25); G('spec2')(1);
       G('lapse_on')(1); G('grav_couple')(0.8, 0.3);
       G('beta_couple')(12800.0, 0.3);
@@ -534,13 +585,57 @@ export async function initFluxSimulator(root, opts = {}) {
       G('spec2')(1); G('qsign')(0, 1); G('qsign')(1, -1);
       G('setmu')(0.25); G('setmu_s')(1, 0.25);
       G('qshift')(27); G('emcs')(0);
-      G('openbox')(0); G('em_evolve')(1); G('j_couple')(1);
+      setOb(0); G('em_evolve')(1); G('j_couple')(1);
       G('strict_thermo')(1); G('dirac_evolve')(1);
       seedGauss(0, C, C, C, 2.0, 0, 0);
       seedGauss(1, C, C, C, 2.0, 0, 0);
       G('dress_gauss')(); G('seal_reset')();
       G('annih')(1, 1.0);
       say('pair annihilation — a dressed +q/−q rest pair flashes into symmetric back-to-back radiation (W34a); view: electric for the flash');
+    } else if (s === 'orbit') {
+      /* probe_boundary2 Part 2d port (W35 family): a +q nucleus at
+       * center and a -q electron launched tangentially at r0=7 with
+       * the exact positive-energy (mu,kx) spinor — the equal-L=R
+       * seed's negative-energy ghost would drag the centroid and
+       * wreck the wind. The 50t Coulomb pre-relax + zeroA() strips
+       * the temporal-gauge A_y drift that otherwise pitches the
+       * launch into a backward plunge (the Probe-8 bug). The 1-cell
+       * WALL_DET black-body rim severs the torus seam — ~4 orders
+       * less corner bleed, gerr_int=0 and resid=0 on [2,30). */
+      G('spec2')(1);
+      G('setmu')(1.30); G('setmu_s')(1, 1.48);
+      G('qsign')(0, ui.orbMode === 'neutral' ? 0 : -1);
+      G('qsign')(1, 1);
+      setOb(2); G('qshift')(26); G('emcs')(0);
+      G('em_evolve')(1); G('j_couple')(1); G('strict_thermo')(1);
+      G('dirac_evolve')(0);
+      seedGauss(1, C, C, C, 2.5, 0, 0, 1.0, 11);        // +q nucleus
+      seedPos(0, C, C + 7, C, 2.5, 0.60, 0.20, 1.30, 11); // electron, r0=7
+      G('dress_gauss')(); G('seal_reset')();
+      for (let t = 0; t < 50; t++) G('tick')();        // Coulomb relax
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++)
+        for (let x = 0; x < W3; x++) for (let a = 0; a < 3; a++)
+          ae(x, y, z, 0, a, 0);                        // zeroA()
+      G('seal_reset')();
+      /* black-body psi absorber rim. det_cfg's qres/qtrig/dead are
+       * GLOBAL statics — safe here only because this preset has no
+       * interior WALL_DET/WALL_WP instruments (never do this on
+       * eraser/abports). */
+      G('det_cfg')(0n, 0n, 0);
+      for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++)
+        for (let x = 0; x < W3; x++)
+          if (x === 0 || x === W3 - 1 || y === 0 || y === H3 - 1
+              || z === 0 || z === D3 - 1)
+            G('setwall')(x, y, z, 0x01);
+      if (ui.orbMode === 'annih') G('annih')(1, 0.5);
+      orbE0i = G('coh_get_s')(0, 2);
+      ui.tick = 50;
+      G('dirac_evolve')(1);
+      say(ui.orbMode === 'neutral'
+        ? 'orbit · neutral — the packet flies straight and the absorber rim eats it: zero wrap, zero corner bleed'
+        : ui.orbMode === 'annih'
+        ? 'orbit · annih — bound capture, then the pair burns into EM radiation (W35b)'
+        : 'orbit · bound — the −q electron captures and wraps ~170° around the +q nucleus (W35a)');
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -569,7 +664,7 @@ export async function initFluxSimulator(root, opts = {}) {
   for (const n of ['u_mvp', 'u_vol', 'u_size', 'u_z_center', 'u_z_thickness',
     'u_ghost_alpha', 'u_qmin', 'u_colorMode',
     'u_cam_pos', 'u_view_dir', 'u_dep_center', 'u_depth',
-    'u_nx', 'u_ny', 'u_nxy', 'u_step'])
+    'u_nx', 'u_ny', 'u_nxy', 'u_step', 'u_clip', 'u_nd'])
     U[n] = gl.getUniformLocation(prog, n);
 
   const maxTex = gl.getParameter(gl.MAX_3D_TEXTURE_SIZE);
@@ -690,6 +785,7 @@ export async function initFluxSimulator(root, opts = {}) {
     scenario: qs.get('sc') || 'cyclotron',
     charge: qs.get('charge') != null ? +qs.get('charge') : 1, antimatter: false, bFlip: false,
     gravMode: qs.get('grav') || 'freefall',
+    orbMode: qs.get('orbmode') || 'bound',
     flux: qs.get('flux') != null ? +qs.get('flux') : 0,
     eraser: qs.get('eraser') || 'cold',
     antennaOn: false, replay: true,
@@ -734,6 +830,8 @@ export async function initFluxSimulator(root, opts = {}) {
     if (vw) vw.value = String(ui.colorMode);
     const gm = root.querySelector('[data-gravmode]');
     if (gm) gm.value = ui.gravMode;
+    const om = root.querySelector('[data-orbmode]');
+    if (om) om.value = ui.orbMode;
     const er = root.querySelector('[data-eraser]');
     if (er) er.value = ui.eraser;
     const fx = root.querySelector('[data-flux]');
@@ -837,6 +935,13 @@ export async function initFluxSimulator(root, opts = {}) {
     captureBaselines();
     upload(); dirty = true;
   });
+  bind('[data-orbmode]', 'change', e => {
+    ui.orbMode = e.target.value;
+    G('init')(W3, H3, D3, 42); ui.tick = 0;
+    seedScenario(ui.scenario);
+    captureBaselines();
+    upload(); dirty = true;
+  });
   /* M8: the PPN fork dial is gone — the link-hop cost is the
    * bilateral handshake alpha_src*alpha_dst/SWS everywhere, so
    * gamma=1 is forced by locality (no engine code path for
@@ -927,9 +1032,10 @@ export async function initFluxSimulator(root, opts = {}) {
     flux: ['Enclosed flux Φ', 'ab ports: the holonomy on the link the two AB histories enclose — Φ=0 clicks the Φ₀ port, Φ=π clicks the Φ_π port, Φ=π/2 splits both (W26) · quantum eraser: the painted A_x ring holonomy the two branch histories enclose — ports track (1 ± V·cos Φ)/2 (W31). Re-seeds the scenario.'],
     eraser: ['Arm-1 sensor (W31)', 'what tags the amber branch mid-flight: cold — an unfunded WALL_WP, starved every sense attempt (V=1) · self-funded — the wave pays the latch itself, def=0, no bath share (V=1) · partial — half bath-funded marking (V≈0.57, D²≈0.67, V²+D²=1) · full — fully funded which-path (V≈0, D²=1) · ancilla — a local cnot to a minted ancilla lands mid-flight at x=8: the merge fringe dies · ancilla+H — post-merge hadamard on the ancilla restores ±1.00 conditioned fringes (delayed choice) · ancilla+bath — the ancilla pays the bath first: erasure is irreversible. Re-seeds.'],
     gravmode: ['Gravity mode', 'lapse-sector sub-scenario — free fall: two masses drop together into a painted α(r) well (W22/WEP) · light lensing: EM beams graze the same well and bend at γ_PPN=1 · self-sourced: no painted well — a resting lump digs its own α(r) via grav coupling. Re-seeds.'],
+    orbmode: ['Orbit mode', 'charge-select the launch (W35) — bound: −q electron captures and wraps ~170° around the +q nucleus · annih: the bound pair then burns into EM radiation · neutral: q=0 sails straight and the absorber rim eats it. Re-seeds.'],
     ppn: ['PPN constraint', 'γ_PPN = 1 is FORCED (M8): every link transfer is a bilateral handshake — the sender throttles outbound flux by α_src and the receiver accepts at α_dst, so the link cost is α_src·α_dst = α² at uniform depth. One factor of slow local clock plus one of reduced link bandwidth, the GR reading g_xx = 1/α² — no dial, no gamma=0 code path exists.'],
     view: ['View', 'render channel — composite: all layers · matter: |ψ|² species-0 cyan + species-1 amber · electric: |E|² link energy · magnetic: |curlA|² plaquette flux · proper time: |coh| = 1/γ clock density.'],
-    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · quantum eraser (W31) · schwinger (W32) · vacuum.'],
+    scenario: ['Scenario', 'reseed the field — the certified W-presets: cyclotron (W4) · rutherford (W8) · antenna (W1e) · boost (W5) · monopole (W9c) · weak SU(2) (W13/W14) · gravity (W22, three modes) · instruments (W27a) · ab ports (W26) · frame drag (W29b) · quantum eraser (W31) · schwinger (W32) · annihilation (W34) · orbit (W35) · vacuum.'],
     grid: ['Grid', 'lattice resolution — 32³ is the default; 64³ gives the field more runway (scenes re-seed scaled). Changing it reloads the field.'],
     slice: ['Slice', 'position of the slice plane — cells outside the Width window ghost to silhouettes. Shift+scroll on the canvas scrubs it.'],
     slab: ['Width', 'slice thickness in cells — max shows the whole volume, 1 isolates a single lattice plane.'],
@@ -951,6 +1057,7 @@ export async function initFluxSimulator(root, opts = {}) {
     eraser: 'branch-tag interferometry + funded which-path + delayed-choice eraser (W31):\n· ONE carrier is split into sibling branches riding the cyan sp0 (+x) and amber sp1 (−x) rails around the torus — they enclose the painted A_x ring Φ (the Φ select) and re-collide into port weights (1 ± V·cos Φ)/2 — bookkeeping of indistinguishable paths, complementing ab ports\' raw |ψ|² fringe\n· the sensor select sweeps Englert V²+D²=1 purely by bath funding (cold→self→partial→full) on a non-absorbing WALL_WP that never touches the wave or the spin record\n· ancilla modes run W31c\'s delayed choice: cnot the branch to a fresh ancilla mid-flight (fringe dies at merge), then post-merge hadamard restores ±100% conditioned fringes — unless the ancilla paid the bath first\n· view: matter.',
     framedrag: 'gravitomagnetic frame dragging (W29b):\n· an m=+1 vortex lump — an azimuthal e^{iφ} phase ramp — is a T_0a swirl that sources the β_t shift ring at G_β = 4·G_GRAV (the linearized-GR factor)\n· the preset digs 80 ticks up front, then launches EM beams on the y=±4 lanes: the co-rotating lane rides the drag ahead of the counter-rotating one\n· HUD reports β_t(r=4) live in units of c; v_drag ≈ β is universal — EM and both Dirac sectors, matter and C(ψ) alike (W29a)\n· view: electric for the lanes, magnetic for the well.',
     schwinger: 'vacuum breakdown — Schwinger pair production (W32, Engine v5.1):\n· the charged slab x∈[10,22) carries supercritical E_x — links that hold more than the flux-quantum release collapse one step and a C-conjugate +q/−q rest pair materializes straddling each event: cyan (+q) and amber (−q) single-site flashes\n· the tunneling rate keys on the Lorentz-invariant E_eff — a crossed B > E would boost E away entirely instead of boiling; Pauli-blocked sites count into starved\n· the field pays each pair\'s rest quantum (2|ψ|² == Q exactly) and refunds the excess through waveRem — the ledger stays bit-exact while the slab visibly discharges\n· HUD reports pairs/starved live; replay loops the discharge\n· view: matter for the pair flashes, electric for the draining slab.',
+    orbit: 'charge-selected orbital capture (W35, Engine v5.3):\n· bound — a −q electron on a tangential launch captures around the +q nucleus and wraps ~170° before sloshing; the WALL_DET black-body rim eats every tail that reaches a wall — zero torus wrap, zero corner bleed\n· annih — same capture, then weyl_annih burns the bound pair: ~72% of the matched pair energy converts into H_em radiation\n· neutral — q=0 control flies straight into the rim\n· the 50-tick Coulomb pre-relax + zeroA() keeps the launch clean (a leftover temporal-gauge A drift otherwise plunges it into the core)\n· HUD tracks the electron fraction e⁻ live; view: matter for the pair, electric for the burn.',
     annih: 'funded pair annihilation — matter back to light (W34, Engine v5.3):\n· two opposite-charge Dirac packets are dressed at the same site — the +q/−q rest pair\'s full wave energy converts into symmetric back-to-back EM radiation through apply_eloop plaquette deposits\n· cert numbers: conv=1.000 of freed wave energy lands in H_em, flux asymmetry 0.034, net EM momentum 0.0027 — genuinely symmetric, not one-sided\n· the ledger stays bit-exact: resid=0, gauss=0, divB=0, zero quanta minted\n· HUD reports events/blocked live; replay re-flashes the burst\n· view: electric for the outgoing flash, matter to watch the pair drain.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
@@ -1238,6 +1345,7 @@ export async function initFluxSimulator(root, opts = {}) {
       if (ui.replay && ((ui.scenario === 'cyclotron' && ui.tick > 260)
                      || (ui.scenario === 'eraser' && ui.tick > 220)
                      || (ui.scenario === 'schwinger' && ui.tick > 200)
+                     || (ui.scenario === 'orbit' && ui.tick > 450)
                      || (ui.scenario === 'annih' && ui.tick > 120))) {
         G('init')(W3, H3, D3, 42);
         ui.tick = 0;
@@ -1278,6 +1386,7 @@ export async function initFluxSimulator(root, opts = {}) {
       const si = strideInfo();
       gl.uniform1i(U.u_nx, si.nx); gl.uniform1i(U.u_ny, si.ny);
       gl.uniform1i(U.u_nxy, si.nxy); gl.uniform1i(U.u_step, rStep);
+      gl.uniform1i(U.u_clip, obClip); gl.uniform1i(U.u_nd, W3);
       gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, si.count);
       syncZoom();
       drawGizmo(); drawLens();
@@ -1323,6 +1432,10 @@ export async function initFluxSimulator(root, opts = {}) {
         extra = ` · pairs=${G('schw_pairs')()} starved=${G('schw_starved')()}`;
       } else if (ui.scenario === 'annih') {
         extra = ` · events=${G('annih_events')()} blocked=${G('annih_blocked')()} EM=${G('annih_em')().toExponential(1)}`;
+      } else if (ui.scenario === 'orbit' && orbE0i > 0) {
+        extra = ` · e⁻=${(G('coh_get_s')(0, 2) / orbE0i).toFixed(3)}`;
+        if (ui.orbMode === 'annih')
+          extra += ` ev=${G('annih_events')()} aEM=${(G('annih_em')() / (2 * orbE0i)).toFixed(3)}`;
       }
       hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${extra} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }

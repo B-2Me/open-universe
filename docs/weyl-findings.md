@@ -576,6 +576,31 @@ ledger itself under the bit-parity seal.
   early spreading-tail overlap burns in both geometries before
   the trajectories diverge — W35b therefore gates
   annih-on-vs-annih-off on the bound arm, not bound-vs-flyby.
+- **Boundary physics at 32³ vs 64³ (probe_boundary.c /
+  probe_boundary2.c).** `openbox` sponges `E` only, not `ψ` — on
+  a periodic box all 8 corners form one wrap-adjacent cluster, so
+  unabsorbed `ψ` tails bleed across every corner in ~40–60t at
+  32³ (diagonal-corner occupancy ≈ `5.7e-4`; ~4× slower and ~30×
+  weaker at 64³), and `weyl_dress_gauss` additionally parks
+  `rhoExt` image charges on the `x = 0/D−1` faces that read as
+  lit edges in any projected view. A zero-edit absorber fixes it:
+  flagging the 1-cell outer shell `WALL_DET` with
+  `weyl_det_cfg(0,0,0)` severs the seam bit-exactly (diagonal
+  corner `5.7e-4 → 3.3e-8`, ~4 orders) while `gerr_int == 0`
+  holds on `[ob, D−ob)`, `resid_total == 0`, `mints == 0` — the
+  only nonzero Gauss residual (`~1.5e11` at `ob = 2`) lives
+  strictly inside the `openbox` `E`-damping band (damped `E`
+  links at `x ∈ {1, D−2}`). Caveat for viewers: `det_cfg`'s
+  qres/qtrig/dead are global statics — a `det_cfg(0,0,0)` rim is
+  only safe on presets with no interior `WALL_DET`/`WALL_WP`
+  instruments. Box-size floor: sustained multi-quadrant orbits
+  (W35's `183°` at `r = 7–10`) need `D ≥ 64`; at `32³`
+  (`ob = 2` + `WALL_DET` rim, `qshift = 26`, `r0 = 7`,
+  `kx = 0.60` — the circular-speed band, not the +20%
+  overshoot the r = 10 orbit wanted) the pair achieves a tight
+  `168°` co-rotating capture (`wmax = +2.93`) that unwinds after
+  ~60t — the `/flux-demo` `orbit` preset ships exactly this
+  configuration.
 
 ## Milestones
 
