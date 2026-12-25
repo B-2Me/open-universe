@@ -9,7 +9,10 @@ hero:
   tagline: "We built a tiny universe with simple rules and measured what it can do. This is the record."
   actions:
     - theme: brand
-      text: "Cartan's Cascade: Live Physics"
+      text: "Wilson's Flux: Live Physics"
+      link: /flux-demo
+    - theme: alt
+      text: "Cartan's Cascade"
       link: /cascade-demo
     - theme: alt
       text: The Measured Record
@@ -52,8 +55,8 @@ The newest engine is `weyl` (Engine v4, `v5.3`): a `384`-byte float-free record 
 
 ## Where to Go
 
+*   **[Wilson's Flux · Engine v4](/flux-demo)** — the weyl kernel live: cyclotron arcs, Schwinger pairs, the bound-orbit preset, pair annihilation, the quantum eraser.
 *   **[Cartan's Cascade](/cascade-demo)** — watch it run: the live substrate in your browser.
-*   **[Wilson's Flux · Engine v4](/flux-demo)** — the weyl kernel live: cyclotron arcs, Schwinger pairs, pair annihilation, the quantum eraser.
 *   **[Dirac's Belt · Engine v3](/belt3-demo)** — the bravais3 kernel live: wave↔matter loop, Aharonov–Bohm quadrature, discrete `1/γ`.
 *   **[Paper V — The 384-Byte Counterexample](/weyl-paper5)** — the weyl record: zero authored force laws across EM, weak-field gravity, and funded quantum measurement.
 *   **[Moore26 Findings](/moore26-tour)** — the measured record, including the honest deviation audit.
