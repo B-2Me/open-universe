@@ -100,7 +100,7 @@ onUnmounted(() => {
             <em>phys <button class="cascade-help" data-help="grp-phys" aria-label="About the physics toggles">?</button></em>
             <button data-antimatter class="tog" data-only="cyclotron" aria-pressed="false" title="C(ψ) — charge-conjugate every site live; the packet turns antimatter (|ψ|² bit-untouched)" aria-label="Antimatter C(psi) toggle"><span class="g">⇋</span><span class="l">C(ψ)</span></button>
             <button data-bflip class="tog" data-only="cyclotron" aria-pressed="false" title="±B — flip the static B_z patch live; the arc mirrors bit-exact (W4)" aria-label="Magnetic field flip"><span class="g">−B</span><span class="l">flip B</span></button>
-            <button data-replay class="tog on" data-only="cyclotron,eraser,schwinger" aria-pressed="true" title="Replay — reseeds the packet once it thermalizes into haze (the arc is a first-30-tick phenomenon)" aria-label="Replay loop"><span class="g">↻</span><span class="l">replay</span></button>
+            <button data-replay class="tog on" data-only="cyclotron,eraser,schwinger,annih" aria-pressed="true" title="Replay — reseeds the packet once it thermalizes into haze (the arc is a first-30-tick phenomenon)" aria-label="Replay loop"><span class="g">↻</span><span class="l">replay</span></button>
             <button data-compact class="tog" data-only="monopole,vacuum" aria-pressed="false" title="Compact Wilson U(1) — B_sin plaquette dynamics (W9)" aria-label="Compact U(1) toggle"><span class="g">Φ</span><span class="l">compact</span></button>
           </div>
         </div>
@@ -137,6 +137,7 @@ onUnmounted(() => {
               <option value="framedrag">frame drag</option>
               <option value="eraser">quantum eraser</option>
               <option value="schwinger">schwinger</option>
+              <option value="annih">annihilation</option>
               <option value="vacuum">vacuum</option>
             </select></label>
             <label class="cascade-field" data-only="rutherford"><button class="cascade-flab" type="button" data-help="charge" aria-label="About Charge" title="About Charge"><i>±</i></button><select data-charge aria-label="Projectile charge" title="Projectile charge — reseeds the scenario">

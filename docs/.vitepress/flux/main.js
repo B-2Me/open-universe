@@ -525,6 +525,22 @@ export async function initFluxSimulator(root, opts = {}) {
         for (let x = Math.round(10 * SC); x < Math.round(22 * SC); x++)
           ae(x, y, z, 1, 0, 400000);            // supercritical E_x slab
       say('vacuum breakdown — supercritical E_x slab boils +q/−q pairs out of empty space; the field pays each pair (W32)');
+    } else if (s === 'annih') {
+      /* W34a port: a dressed +q/−q rest pair at the same site — every
+       * overlapping pair converts into back-to-back EM radiation
+       * through apply_eloop, with the wave sector draining to ~0 and
+       * the ledger staying bit-exact (cert: conv=1.000, asym=0.034,
+       * 4|pem|/H_em=0.0027). */
+      G('spec2')(1); G('qsign')(0, 1); G('qsign')(1, -1);
+      G('setmu')(0.25); G('setmu_s')(1, 0.25);
+      G('qshift')(27); G('emcs')(0);
+      G('openbox')(0); G('em_evolve')(1); G('j_couple')(1);
+      G('strict_thermo')(1); G('dirac_evolve')(1);
+      seedGauss(0, C, C, C, 2.0, 0, 0);
+      seedGauss(1, C, C, C, 2.0, 0, 0);
+      G('dress_gauss')(); G('seal_reset')();
+      G('annih')(1, 1.0);
+      say('pair annihilation — a dressed +q/−q rest pair flashes into symmetric back-to-back radiation (W34a); view: electric for the flash');
     } else if (s === 'vacuum') {
       say('cold vacuum');
     }
@@ -935,6 +951,7 @@ export async function initFluxSimulator(root, opts = {}) {
     eraser: 'branch-tag interferometry + funded which-path + delayed-choice eraser (W31):\n· ONE carrier is split into sibling branches riding the cyan sp0 (+x) and amber sp1 (−x) rails around the torus — they enclose the painted A_x ring Φ (the Φ select) and re-collide into port weights (1 ± V·cos Φ)/2 — bookkeeping of indistinguishable paths, complementing ab ports\' raw |ψ|² fringe\n· the sensor select sweeps Englert V²+D²=1 purely by bath funding (cold→self→partial→full) on a non-absorbing WALL_WP that never touches the wave or the spin record\n· ancilla modes run W31c\'s delayed choice: cnot the branch to a fresh ancilla mid-flight (fringe dies at merge), then post-merge hadamard restores ±100% conditioned fringes — unless the ancilla paid the bath first\n· view: matter.',
     framedrag: 'gravitomagnetic frame dragging (W29b):\n· an m=+1 vortex lump — an azimuthal e^{iφ} phase ramp — is a T_0a swirl that sources the β_t shift ring at G_β = 4·G_GRAV (the linearized-GR factor)\n· the preset digs 80 ticks up front, then launches EM beams on the y=±4 lanes: the co-rotating lane rides the drag ahead of the counter-rotating one\n· HUD reports β_t(r=4) live in units of c; v_drag ≈ β is universal — EM and both Dirac sectors, matter and C(ψ) alike (W29a)\n· view: electric for the lanes, magnetic for the well.',
     schwinger: 'vacuum breakdown — Schwinger pair production (W32, Engine v5.1):\n· the charged slab x∈[10,22) carries supercritical E_x — links that hold more than the flux-quantum release collapse one step and a C-conjugate +q/−q rest pair materializes straddling each event: cyan (+q) and amber (−q) single-site flashes\n· the tunneling rate keys on the Lorentz-invariant E_eff — a crossed B > E would boost E away entirely instead of boiling; Pauli-blocked sites count into starved\n· the field pays each pair\'s rest quantum (2|ψ|² == Q exactly) and refunds the excess through waveRem — the ledger stays bit-exact while the slab visibly discharges\n· HUD reports pairs/starved live; replay loops the discharge\n· view: matter for the pair flashes, electric for the draining slab.',
+    annih: 'funded pair annihilation — matter back to light (W34, Engine v5.3):\n· two opposite-charge Dirac packets are dressed at the same site — the +q/−q rest pair\'s full wave energy converts into symmetric back-to-back EM radiation through apply_eloop plaquette deposits\n· cert numbers: conv=1.000 of freed wave energy lands in H_em, flux asymmetry 0.034, net EM momentum 0.0027 — genuinely symmetric, not one-sided\n· the ledger stays bit-exact: resid=0, gauss=0, divB=0, zero quanta minted\n· HUD reports events/blocked live; replay re-flashes the burst\n· view: electric for the outgoing flash, matter to watch the pair drain.',
     vacuum: 'truly empty lattice — nothing seeded.\n· turn on the compact dial or switch scenarios to inject physics.',
   };
   const card = root.querySelector('[data-card]');
@@ -1220,7 +1237,8 @@ export async function initFluxSimulator(root, opts = {}) {
        * the merge+ops land ~70t, replay re-runs the whole choice. */
       if (ui.replay && ((ui.scenario === 'cyclotron' && ui.tick > 260)
                      || (ui.scenario === 'eraser' && ui.tick > 220)
-                     || (ui.scenario === 'schwinger' && ui.tick > 200))) {
+                     || (ui.scenario === 'schwinger' && ui.tick > 200)
+                     || (ui.scenario === 'annih' && ui.tick > 120))) {
         G('init')(W3, H3, D3, 42);
         ui.tick = 0;
         seedScenario(ui.scenario);
@@ -1303,6 +1321,8 @@ export async function initFluxSimulator(root, opts = {}) {
         extra = ` · β_t(r4)=${(betaTRing(4) / SWS).toFixed(4)}c`;
       } else if (ui.scenario === 'schwinger') {
         extra = ` · pairs=${G('schw_pairs')()} starved=${G('schw_starved')()}`;
+      } else if (ui.scenario === 'annih') {
+        extra = ` · events=${G('annih_events')()} blocked=${G('annih_blocked')()} EM=${G('annih_em')().toExponential(1)}`;
       }
       hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${extra} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }
