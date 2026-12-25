@@ -9,7 +9,7 @@ audio: /audio/usefulness.mp3
 
 # The Utility of Causal Simulation
 
-*This essay argues the case the engine now lives: a discrete wind tunnel for extracting constitutive laws where continuous calculus fails. The current engine's measured results are in [Moore26 Findings](/moore26-tour).*
+*This essay argues the case the engine now lives: a discrete wind tunnel for extracting constitutive laws where continuous calculus fails. The measured results are in [Moore26 Findings](/moore26-tour) (the moore26 flagship) and [weyl Findings](/weyl-findings) (Engine v4, the current frontier).*
 
 > **Provenance:** §§1–3 below record the single-spin `planck3.c` era's framing (`FLOW_CAP`, `DEADLOCK`, `+spray`, `collide.mjs`, the 536M-node GPU campaigns) — the argument for the *method*, not the current measured record. Three specific claims have since been bounded by later engines and are flagged inline: propagation-friction redshift (falsified as tired-light by the [Clock Program](/interference/archive/clock-program)), capacity-stealing dilation (refuted for the Q-beat; `bravais3` derived exact `1/γ` from coherent Dirac zig-zag instead), and universal Peierls–Nabarro pinning (broken by `moore26`'s `v = p/m` inertial locomotion).
 

@@ -760,7 +760,7 @@ run inside a Linux container.
   on lattice sites (`weyl_desc_attach/ptr/tick`,
   `weyl_decoh_clock`, `weyl_coh_site`, `weyl_divB_compact`).
 - Native gate: `gcc -O2 weyl.c desc_clean.c test_weyl.c -lm && ./tw`
-  — certs W0-W24 (`weyl M1-M6 certs` banner, `ALL CERTS PASS`).
+  — certs W0-W35 (`weyl M1-M14 certs` banner, `ALL CERTS PASS`).
   Full bundle: `node script/verify-weyl.mjs` (native certs + numeric
   gates + `script/weyl/parity.mjs` bit-parity + `weyl_gitrev`).
   Wasm: `docs/public/wasm/flux/flux.js`, factory `createFlux`,

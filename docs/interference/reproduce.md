@@ -55,6 +55,27 @@ Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — rel
 
 ---
 
+## Reproducing the weyl (Engine v4) record
+
+`src/weyl.c` is frozen at `v5.3` (`43f1e04`) for Paper V. One command gates the whole record — 36 native cert groups (`W0–W35`), 10-leg native↔WASM bit-parity, and provenance:
+
+```bash
+node script/verify-weyl.mjs               # full run (~37 min native)
+node script/verify-weyl.mjs --no-native   # parity + gitrev only
+```
+
+Native certs run inside `gcc:13` Docker; the WASM gates load `docs/public/wasm/flux/flux.js` (`weyl_gitrev()` must report `43f1e04`).
+
+| Harness | What it measures |
+|---|---|
+| `test_weyl.c` (native) | Certs `W0–W35`: dual seal + chunk parity, link-phase cyclotron orbits, charge-signed `E` drift, `γ_PPN = 1` lensing, frame dragging, funded quantum eraser, Schwinger pair production, detector recoil, pair annihilation (`conv = 1.000`), bound orbit + radiative burn |
+| `script/weyl/parity.mjs` | Bit-identical native↔WASM telemetry on 10 legs |
+| `script/verify-weyl.mjs` | The full gate: native certs + numeric gates + parity + `weyl_gitrev` provenance |
+
+One trap of its own: `weyl_det_cfg`/`weyl_setwall` state is *global statics* — a `det_cfg(0,0,0)` `WALL_DET` absorber rim is safe only on presets with no interior detectors (never `eraser`/`abports`).
+
+---
+
 ## Prerequisites
 
 | Need | What for |
@@ -83,6 +104,7 @@ Outputs:
 | `docs/public/wasm/cascade/moore26-mt.{js,wasm}` | `src/moore26.c` (OpenMP) | Cartan's Cascade multithreaded (emsdk ≥4.x) |
 | `docs/public/wasm/belt/bravais.{js,wasm}` | `src/bravais.c` | Engine v2 harnesses, `script/rellink/` |
 | `docs/public/wasm/belt/bravais3.{js,wasm}` | `src/bravais3.c` | Engine v3 harnesses, `script/verify-v3.mjs` gates |
+| `docs/public/wasm/flux/flux.{js,wasm}` | `src/weyl.c` | Wilson's Flux, `script/verify-weyl.mjs` parity gates |
 | `docs/public/wasm/ember/meso3i.{js,wasm}` | `src/meso3i.c` | Joule's Mill, Yarkovsky's Ember, **and every `script/meso/` harness** (archive) |
 | `docs/public/wasm/loom/planck3.{js,wasm}` | `src/planck3.c` | Hopf's Loom, Hopfion Zoo, `script/planck3/*.mjs` planck3 harnesses |
 | `docs/public/wasm/wake/planck{,-hex}.{js,wasm}` | `src/planck.c` | Langevin's Wake |

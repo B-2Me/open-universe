@@ -761,7 +761,7 @@ you care about and jump straight in:
   wave↔matter↔gauge energy loop into 36 bytes per site.
   [Page](/bravais-paper4) · [PDF](/preprints/paper4-closed-loop.pdf)
   · [rules](/ref/bravais3-rules.html)
-- **Paper V — *The 384-Byte Counterexample*** (`weyl` v5.1,
+- **Paper V — *The 384-Byte Counterexample*** (`weyl` v5.3,
   [Wilson's Flux](/flux-demo)): *best after Chapters 2, 3, 5, 7,
   8.* The sharpest standalone entry point. Retires five earlier
   belief hacks to unify electromagnetism and weak-field gravity
@@ -826,7 +826,7 @@ specialist term at you.
 | **spinor ($720^\circ$ sheet)** | a quantum orientation state that flips sign after one $360^\circ$ turn and resets after two | ch. 4 · `belt` (`wake`) |
 | **vison** | one frustrated plaquette carrying a $\mathbb{Z}_2$ sign twist — the discrete atom of flux | ch. 4 · `belt` (`wake`) |
 | **weak equivalence principle** | heavy and light falling identically because gravity acts through shared local clock geometry | ch. 5 · `flux` ([gravity](/flux-demo?sc=gravity)) |
-| **vacuum breakdown / Schwinger pairs** | a strong enough electric field buying matter out of empty space | `flux` ([schwinger](/flux-demo?sc=schwinger) · W32 · Engine v5.1) |
+| **vacuum breakdown / Schwinger pairs** | a strong enough electric field buying matter out of empty space | `flux` ([schwinger](/flux-demo?sc=schwinger) · W32 · Engine v5.3) |
 
 ---
 

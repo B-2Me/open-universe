@@ -57,8 +57,8 @@ instead of measuring a mechanism:
 
 The code symbols behind each row are mapped in
 [Appendix B](#appendix-b--implementation-rosetta-stone). The
-result, certified end-to-end on the frozen build: **35
-certification groups (W0–W34), all passing natively (gcc) and
+result, certified end-to-end on the frozen build: **36
+certification groups (W0–W35), all passing natively (gcc) and
 bit-identically on the WASM build** — `hash10 =
 5763784002413311561` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
@@ -368,7 +368,7 @@ they can be falsified in turn:
 node script/verify-weyl.mjs
 ```
 
-runs the native `W0–W34` cert suite (gcc, ~15 min), the 10-leg
+runs the native `W0–W35` cert suite (gcc, ~37 min), the 10-leg
 native↔WASM parity seal (`hash10 = 5763784002413311561` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
@@ -392,6 +392,7 @@ W34a rest-pair flash.
 | W32 | Schwinger pair production — Lorentz-invariant `E_eff` tunneling, funded `+q/−q` injection, capacitor discharge |
 | W33 | momentum conservation + detector recoil — relativistic `ρ_E` gravitation restores Newton's 3rd law at unequal μ, `DET_RECOIL` telescoping seal, neutral pair injection |
 | W34 | funded pair annihilation — the EM→matter→EM cycle closes: rest-pair PET flash (`conv=1.000`, asym `0.034`, `4|Pem|/H_em=0.0027`), head-on vs. miss vs. same-q gating on 64³, 2,211-pair boil-off re-annihilation (99.2%), `resid = 0` |
+| W35 | charge-selected bound orbit + radiative annihilation — `−q` electron winds ~183° at bounded `r`, neutral escapes on the tangent, `+q` holds standoff; `annih` converts ~49% of matched pair energy into `H_em` |
 | parity ×10 | native↔WASM bit-seal of every sector, on one accumulated grid state |
 
 ### Appendix B — Implementation Rosetta Stone
@@ -437,7 +438,7 @@ the left, the exact struct field, constant, or function in
 | pair annihilation return path | `weyl_annih`, `annih_phase`, `apply_eloop`; counters `weyl_annih_events`, `weyl_annih_blocked`, `weyl_annih_em` |
 | warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
 | **harnesses and provenance** | |
-| native cert suite | `src/test_weyl.c` (W0–W34) |
+| native cert suite | `src/test_weyl.c` (W0–W35) |
 | parity harness | `script/weyl/parity.{c,mjs}`; `hash10 = 5763784002413311561` |
 | one-command gate | `script/verify-weyl.mjs` |
 | baked revision | `weyl_gitrev = 43f1e04`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |

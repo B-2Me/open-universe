@@ -8,7 +8,7 @@ audio: /audio/roadmap.mp3
 
 # The Predictive Roadmap: Honest Anchors
 
-The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across both live engines: `moore26` (the flagship matter/flux substrate) and `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV).
+The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across the program's engines: `moore26` (the flagship matter/flux substrate), `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV), and `weyl` (Engine v4, `v5.3` / `43f1e04` — the relativistic chiral bispinor + `U(1)` holonomy record in [weyl Findings](/weyl-findings)).
 
 The deviation audit in [Moore26 Findings](/moore26-tour) is the honest scorecard the moore26 steps are measured against; [bravais3 Findings](/bravais3-findings) is the v3 record. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology).
 

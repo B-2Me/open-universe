@@ -338,10 +338,14 @@ what remains is scale and coupling, not mechanism.
   `+q/−q` rest pairs convert their freed wave energy into
   symmetric back-to-back EM radiation (`conv = 1.000`,
   `asym = 0.034`, `resid = 0`, W34). The EM→matter→EM cycle is
-  closed — what remains is *dynamics*: whether a grazing
-  `+q/−q` flyby can capture into a bound orbit before
-  annihilation claims it (the positronium campaign). Try the
-  `schwinger` and `annihilation` presets in Wilson's Flux.
+  closed — and the *dynamics* question it raised (can a grazing
+  `+q/−q` flyby capture into a bound orbit before annihilation
+  claims it?) now has a measured answer: yes. A charge-selected
+  pair winds `~183°` around its nucleus at `64³` (`wmax = +3.18`,
+  `r_end = 8.9`), and with annihilation armed the bound pair
+  converts half its energy into radiation (`aEM = 0.487·2E0`,
+  W35). Try the `schwinger`, `annihilation`, and `orbit`
+  presets in Wilson's Flux.
 - **The `desc_clean` carriers are now flux-guided (M10).** The
   last static side-table retired: entanglement records ride their
   species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
