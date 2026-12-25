@@ -69,7 +69,7 @@
 
 <header>
   <h1>weyl Engine</h1>
-  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v5.2)</div>
+  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v5.3)</div>
   <div class="badges">
     <span class="badge">6-link simple-cubic stencil</span>
     <span class="badge">2 × 8-component chiral bispinors</span>
@@ -174,7 +174,7 @@ flux, 2×3/site), <code>WDC[16]</code> (sparse mobile/branched desc carrier tabl
 
 <h2>3. Tick Pipeline</h2>
 <p><code>weyl_tick()</code> runs eight phases, in order (every gated phase is inert when
-its dial is off — that is what keeps parity legs 1–9 bit-identical):</p>
+its dial is off — that is what keeps parity legs 1–10 bit-identical):</p>
 
 <div class="phase"><div class="num">0</div><div class="body">
   <h3>Build process list &amp; zero scratch</h3>
@@ -354,7 +354,7 @@ not laws.</p>
   <tr><td>grav screening</td><td>GRAV_LAP2 = 25 (ℓ = 5 links)</td><td>screened-Poisson relaxer — honest LAGEOS limit</td></tr>
   <tr><td>beta clamp</td><td>|beta| ≤ SWS/8</td><td>unconditional 3D CFL margin on upwind weights</td></tr>
   <tr><td>charge conjugation</td><td>ψ^c involution, zero multiplies</td><td>bit-exact through trunc-to-0 (W4c)</td></tr>
-  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W34 certs, all native + WASM</td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W35 certs, all native + WASM</td></tr>
   <tr><td>bit-parity</td><td>hash1–hash10 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>43f1e04</code>, Engine <code>v5.3</code></td></tr>
 </table>
 

@@ -1431,11 +1431,11 @@ export async function initFluxSimulator(root, opts = {}) {
       } else if (ui.scenario === 'schwinger') {
         extra = ` · pairs=${G('schw_pairs')()} starved=${G('schw_starved')()}`;
       } else if (ui.scenario === 'annih') {
-        extra = ` · events=${G('annih_events')()} blocked=${G('annih_blocked')()} EM=${G('annih_em')().toExponential(1)}`;
+        extra = ` · events=${G('annih_events')()} blocked=${G('annih_blocked')()} EM=${Number(G('annih_em')()).toExponential(1)}`;
       } else if (ui.scenario === 'orbit' && orbE0i > 0) {
         extra = ` · e⁻=${(G('coh_get_s')(0, 2) / orbE0i).toFixed(3)}`;
         if (ui.orbMode === 'annih')
-          extra += ` ev=${G('annih_events')()} aEM=${(G('annih_em')() / (2 * orbE0i)).toFixed(3)}`;
+          extra += ` ev=${G('annih_events')()} aEM=${(Number(G('annih_em')()) / (2 * orbE0i)).toFixed(3)}`;
       }
       hud.textContent = `${ui.playing ? '' : 'PAUSED · '}T=${ui.tick} · |coh|=${coh.toFixed(3)}${flavor} · dW=${dW.toExponential(1)} · dEM=${dEM.toExponential(1)}${extra} · ${gs} · ${fps.toFixed(0)}fps · ${ui.tickMs.toFixed(0)}ms/t`;
     }
