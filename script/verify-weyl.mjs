@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W34 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W35 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -20,7 +20,10 @@
 //            production seals + nulls + E/mu scaling + discharge,
 //            W33 momentum conservation + DET_RECOIL closure,
 //            W34 funded pair annihilation: PET back-to-back flux,
-//            nulls, collision-vs-miss + the EM->pairs->EM round trip)
+//            nulls, collision-vs-miss + the EM->pairs->EM round trip,
+//            W35 charge-selected bound orbit: attract winds >180
+//            deg at bounded r, neutral escapes, repel stalls, and
+//            the bound pair burns >30% of 2*E0 into H_em)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -67,7 +70,7 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W34) ----------
+// ---------- Gate 1: native cert suite (W0-W35) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
@@ -461,17 +464,37 @@ if (!SKIP_NATIVE) {
     const w34d = out.match(/W34d: pairs=(\d+) events=(\d+) blocked=\d+ wave_E ctrl=([\d.]+) annih=([\d.]+)/);
     if (!w34d || !(+w34d[1] > 0 && +w34d[2] > 0 && +w34d[4] < +w34d[3]))
       return `W34d round trip gone: ${w34d ? w34d.slice(1).join('/') : 'missing'}`;
+    // W35 (positronium): three-way charge discrimination on the
+    // kx=0.90 hydrogen-limit pair — attract winds >180 deg at
+    // bounded r, neutral escapes on the tangent, repel stalls;
+    // the annih arm converts >30% of 2*E0 into H_em.
+    const w35at = out.match(/W35 attract: wind=[+-][\d.]+ wmax=([+-][\d.]+) wabs=([\d.]+) r_max=([\d.]+) r_end=([\d.]+) E0200\/E0i=([\d.]+) ev=(\d+) aEM=([\d.]+) gauss=(\d+) resid=(-?\d+) mint=([\d.]+)/);
+    if (!w35at || !(+w35at[1] > 3.0 && +w35at[3] < 16.0 && +w35at[4] < 12.0
+                   && +w35at[8] === 0 && +w35at[9] === 0 && +w35at[10] === 0))
+      return `W35a attract orbit gone: ${w35at ? w35at.slice(1).join('/') : 'missing'}`;
+    const w35n = out.match(/W35 neutral: wind=[+-][\d.]+ wmax=([+-][\d.]+) wabs=([\d.]+) r_max=([\d.]+) r_end=([\d.]+) E0200\/E0i=([\d.]+) ev=(\d+) aEM=([\d.]+) gauss=(\d+) resid=(-?\d+) mint=([\d.]+)/);
+    if (!w35n || !(+w35n[3] > 24.0
+                   && +w35n[8] === 0 && +w35n[9] === 0 && +w35n[10] === 0))
+      return `W35a neutral escape gone: ${w35n ? w35n.slice(1).join('/') : 'missing'}`;
+    const w35r = out.match(/W35 repel: wind=[+-][\d.]+ wmax=([+-][\d.]+) wabs=([\d.]+) r_max=([\d.]+) r_end=([\d.]+) E0200\/E0i=([\d.]+) ev=(\d+) aEM=([\d.]+) gauss=(\d+) resid=(-?\d+) mint=([\d.]+)/);
+    if (!w35r || !(+w35r[2] < 1.5 && +w35r[4] > 7.0
+                   && +w35r[8] === 0 && +w35r[9] === 0 && +w35r[10] === 0))
+      return `W35a repel standoff gone: ${w35r ? w35r.slice(1).join('/') : 'missing'}`;
+    const w35an = out.match(/W35 annih: wind=[+-][\d.]+ wmax=([+-][\d.]+) wabs=([\d.]+) r_max=([\d.]+) r_end=([\d.]+) E0200\/E0i=([\d.]+) ev=(\d+) aEM=([\d.]+) gauss=(\d+) resid=(-?\d+) mint=([\d.]+)/);
+    if (!w35an || !(+w35an[6] > 0 && +w35an[7] > 0.30
+                   && +w35an[8] === 0 && +w35an[9] === 0 && +w35an[10] === 0))
+      return `W35b annihilation gone: ${w35an ? w35an.slice(1).join('/') : 'missing'}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W34 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W35 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W34 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W35 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W34 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W35 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],

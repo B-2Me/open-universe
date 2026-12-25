@@ -48,7 +48,7 @@ decoherence clock, and a **measurement sector**: site-local click
 detectors, beat counters and a Dirac clock transmitter on the
 `wall` bitmask, every recorded bit paid for in local `heat` under
 `strict_thermo`. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W34 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W35 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
 ## What fits in 384 bytes
@@ -95,7 +95,7 @@ two-body attraction, secular clock drift) — runs inside strictly
 local integer arithmetic with **zero authored force laws**
 (no `q(E + v×B)` push anywhere).
 
-## The certification suite (all 34 cert groups PASS, native + WASM bit-identical)
+## The certification suite (all 36 cert groups PASS, native + WASM bit-identical)
 
 | Cert | Claim | Headline number |
 |---|---|---|
@@ -135,6 +135,7 @@ local integer arithmetic with **zero authored force laws**
 | W32 | Schwinger vacuum breakdown (funded pair production) | (M12) `schwinger_phase()` scans every link for `E_eff² = √(F²+G²) − F > Q_EFF_MIN` (Lorentz-invariant — a boostable-away crossed `|B|>|E|` field is silent); a firing link collapses by one flux quantum, funding a C-conjugate `+q/−q` rest pair straddling it at `2×μ` cost each, with `gauss_err == 0` and `resid_total == 0` through the boil. **W32a** `pairs=4306 starved=996470 resid=0`; **W32b** pure-B (`0` pairs), sub-critical `E=100000` (`0`), crossed `B>E` (`0 pairs / starved=262144` — every link refuses); **W32c** steep monotone E-scaling `2211→9801` pairs over `300k→600k` and falling μ-scaling `8805→616` over `μ: 0.10→0.45`; **W32d** slab discharge: `pairs=1656`, `H_em` drops `2.54e9 ≥ pairs·Q`, `+q` centroid `16.23` downstream of `−q` `15.71` |
 | W33 | Momentum conservation + detector recoil | (M13) three momentum channels sealed after a full-sector probe (`logs/probe_momentum.c`): **W33a** closed EM action–reaction on the W8 opposite-charge pair — species exchange opposite resolved momentum (`ΔP0 = +0.0535`/`ΔP1 = −0.0921`) and the coupled closure stays under `0.45` of the exchange (measured `0.2389` on the exact-sum `weyl_pmat`; the honest floor is trunc drain — the uncoupled control loses *more*, `−0.075` vs `−0.035`, and `κ·P_EM` recovers field momentum); **W33b** unequal-mass self-sourced gravity — `rho_e = Σ√(μ²|ψ|⁴+p_Peierls²)` makes active mass `∝ μ`, so the `μ0.25/μ0.50` pair's well-depth ratio reads `>1.4`, both lumps attract, and the Stage-1 `48%` third-law leak collapses to `<0.20` in the unsaturated regime (`~0.13` measured); **W33c** `WALL_DET` radiation-pressure recoil — `DET_RECOIL[a]` banks the exact incident-link Peierls momentum zeroed `psi` removed, so `P_mat(post) + DET_RECOIL` telescopes to the cold-wall control within `5%`; **W33d** Schwinger injection is momentum-neutral — asymmetric-`μ` slab pairs separate `+q/−q` oppositely with `|P_tot| < 10%` in the resolved (`QSHIFT=24`) regime, measured above the `1/SWS` floor on the exact-sum `weyl_pmat` readout (v5.2.1) |
 | W34 | Funded pair annihilation (M14) | `annih_phase` is the local inverse of M12's Schwinger channel: where `+q`/`−q` species overlap, matched charge cancels pairwise (contractive `√((qHi−qLo)/qHi)` rescale) and the freed wave norm funds a divergence-free 4-edge transverse-E loop — `apply_eloop` telescopes `h_em3` exactly over ≤8 axis/winding-rehashed iterations, `annih_hash32(s,tag,TICK)` keeps `CHUNK_ON` parity bit-exact, and unpayable remainder refunds through `book_wave_dh` onto the site + plaquette corners. **W34a** rest pair: `1737` events drain the wave sector below 5% at `conv = 1.000`, opposing slabs see signed back-to-back flux (`asym = 0.034` on the corrected face-averaged stencil), `|Pem|/dW ≈ 0`, `gauss = divB = resid = 0`; **W34b** nulls — same-charge and disjoint packets fire exactly `0`; **W34c** head-on vs offset lanes in a `D = 64` box (transverse dispersal crosses a sep-32 lane pair by `t ≈ 12`, so the miss window `T = 10` is physical, not padded): `8203` events head-on, `0`/`0` controls, `P_mat/|P0| = 0.004`; **W34d** the closed round trip — a uniform `E = 300000` slab boils `2211` Schwinger pairs which re-annihilate (`140551` events), the wave sector drains `124×` vs the `annih = 0` control, transverse `B²` rises `192×` where the uniform-E control had none, `resid = 0` — the `E = 400000` predecessor's `resid = −1` was a double-precision *readout* artifact (`H_em ≈ 1.05×10¹⁶ > 2⁵³`), not a ledger drift (v5.3) |
+| W35 | Charge-selected bound orbit + radiative annihilation (positronium arc) | A hydrogen-limit pair on `D = 64`, `openbox = 6`, `qshift = 26` (α_eff = 0.5), `μ₁ = 1.48`/`SAMP = 1.5` nucleus at `(32,32,32)` + `μ₀ = 1.30`/`SAMP = 0.25` electron at `(32,42,32)` (r₀ = 10) — the SAMP asymmetry suppresses electron self-repulsion 36× relative to the nuclear pull, and the exact positive-energy `(μ,kx)` spinor seed (`n_z = sin k/sin ω`) kills the negative-energy backward ghost (24% at kx = 1.0). The `50t` Coulomb pre-relax integrates a temporal-gauge `A = −E·50` kick (`−0.56` rad at the electron site — comparable to `kx`); `zeroA()` + `weyl_seal_reset()` removes it while `gauss_err == 0` stays bit-exact. **W35a** three-way discrimination on the same packet/geometry: `attract (−1,+1)` peak-winds `wmax > +3.0 rad` (measured ~+3.2 / ~185° mid-window; the orbit librates, endpoint ~+2.8) at bounded `r_max < 16` (early overshoot to ~14 before settling r ≈ 7–9); `neutral (0,+1)` escapes on the tangent (`r_max > 24`, ~30 measured); `repel (+1,+1)` at `kx = 0.75` holds a charge standoff (`r_end > 7`, `|wind| < 1.5` — a repelling projectile at the orbital `kx = 0.90` fragments chaotically rather than standing off, so the control runs below orbital speed where the park is clean). **W35b** `weyl_annih(1,0.5)` on the bound arm: `annih_em/(2·E0_i) > 0.30` (measured ~0.49 of matched pair energy into `H_em`), `E0(200) < 0.70×` the annih-off control, `gauss_err == 0` + `resid_total == r0` bit-exact + `wave_mints == 0` on all four arms (v5.3) |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -542,6 +543,39 @@ ledger itself under the bit-parity seal.
   zero clicks. The old `t < t_well` observation is preserved here
   as a historical seam note — the retarded-spreading tail is
   real physics, just not directional fall.
+- **The W35 bound orbit is transient, and the probes that found
+  it had to beat three confounds.** (1) The discrete dispersion
+  `cos ω = cos μ cos k` gives `m_eff = tan μ` and
+  `τ_spread = tan(μ)·σ₀²` — early probes' light/tight packets
+  (μ ≤ 1.0, σ ≤ 2.5) dispersed inside `τ ≈ 3–7` ticks *and* sat
+  within `a₀ = 2/(tan μ·α_eff)` ≈ 31 sites at `qshift = 27`, so
+  every early "merge" was wave-dispersion sloshing inside the
+  Bohr radius, not charge binding (the neutral control merged
+  identically). The non-dispersing bound regime is `μ ≈ 1.3–1.5`,
+  `σ = 3.0`, `qshift = 26` (α_eff = 0.5 → a₀ ≈ 0.7 sites).
+  (2) `weyl_dress_gauss` lays ±x Dirac strings along each
+  charge's `(y,z)` row and parks `rhoExt` image charges at the
+  x-walls *on that row* — a y-separated ±q pair gets wall-pinned
+  to its launch rows (probe 6's persistent `r = 5.67` dipole was
+  ~half this artifact; the x-separated control reads `4.15`,
+  `rhoExt ≡ 0` identically). W35's pair separates along y but the
+  orbit certifies *relative* winding, which the shared-geometry
+  neutral/repel controls cannot fake. (3) The `50t`
+  `dirac_evolve = 0` Coulomb relax integrates a temporal-gauge
+  `A = −E·50` (≈ `−0.56` rad at the electron site) that would
+  otherwise pitch the electron into the core at release —
+  `zeroA()` before `dirac_evolve(1)` removes it with
+  `gauss_err == 0` intact. Two residual seams stay open: the
+  `SAMP = 0.25` electron's `|ψ|²` norm drains to ~0 by `t ≈ 450`
+  from contractive trunc-to-0 dilution (`WHEAT`) as the cloud
+  spreads into small integers — `openbox` sponges `E` only, not
+  `ψ`, so the orbit is a *transient* bound state and the cert
+  stops at `T = 325` while `E0` is alive; and the
+  bound-vs-flyby annihilation contrast is weak (`aEM/2E0i =
+  0.49` bound vs `0.46` on a `kx = 1.50` unbound flyby) because
+  early spreading-tail overlap burns in both geometries before
+  the trajectories diverge — W35b therefore gates
+  annih-on-vs-annih-off on the bound arm, not bound-vs-flyby.
 
 ## Milestones
 

@@ -129,6 +129,11 @@
  *       leftover refunds through waveRem (resid_total == 0
  *       bit-exact), annih_hash32 gives CHUNK_ON bit-parity, and
  *       the closed EM->pairs->radiation round trip holds.
+ *   W35 charge-selected bound orbit + radiative annihilation
+ *       (positronium arc): a hydrogen-limit -q/+q pair at kx=0.90
+ *       winds past 180 deg at bounded r while the neutral control
+ *       escapes and the repel control stalls; the bound pair
+ *       under weyl_annih drains the electron into H_em.
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -423,6 +428,60 @@ static void seed_gauss(int sp,int cx,int cy,int cz,
     else{               /* R only, u0 = u1 */
       weyl_psi_set_s(sp,x,y,z,4,re);weyl_psi_set_s(sp,x,y,z,5,im);
       weyl_psi_set_s(sp,x,y,z,6,re);weyl_psi_set_s(sp,x,y,z,7,im);}}}
+
+/* exact positive-energy (mu,kx) Dirac spinor packet: weights L by
+ * sqrt(1+nz), R by sqrt(1-nz) with nz=sin(kx)/sin(omega) — kills
+ * the negative-energy backward ghost (24% at kx=1.0).  W35. */
+static void seed_pos(int sp,int cx,int cy,int cz,
+                     double sg,double kx,double mu){
+  double nrm=0,r2max=SR2MAX?SR2MAX:9*sg*sg;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    double r2=dx*dx+dy*dy+dz*dz;
+    if(r2>r2max)continue;
+    nrm+=exp(-r2/(sg*sg));}
+  double A=SAMP*SWS/sqrt(nrm*2);
+  double sw=sqrt(pow(sin(mu)*cos(kx),2)+pow(sin(kx),2));
+  double nz=sw>0?sin(kx)/sw:0.0;
+  double gL=sqrt(1.0+nz),gR=sqrt(1.0-nz);
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    int dx=(x-cx+D)%D,dy=(y-cy+D)%D,dz=(z-cz+D)%D;
+    if(dx>D/2)dx-=D;if(dy>D/2)dy-=D;if(dz>D/2)dz-=D;
+    double r2=dx*dx+dy*dy+dz*dz;
+    if(r2>r2max)continue;
+    double g=A*exp(-r2/(2*sg*sg));
+    double th=kx*x;
+    int reL=(int)lrint(g*gL*cos(th)),imL=(int)lrint(g*gL*sin(th));
+    int reR=(int)lrint(g*gR*cos(th)),imR=(int)lrint(g*gR*sin(th));
+    weyl_psi_set_s(sp,x,y,z,0,reL);weyl_psi_set_s(sp,x,y,z,1,imL);
+    weyl_psi_set_s(sp,x,y,z,2,reL);weyl_psi_set_s(sp,x,y,z,3,imL);
+    weyl_psi_set_s(sp,x,y,z,4,reR);weyl_psi_set_s(sp,x,y,z,5,imR);
+    weyl_psi_set_s(sp,x,y,z,6,reR);weyl_psi_set_s(sp,x,y,z,7,imR);}}
+
+/* W35 orbit telemetry: argmax |psi_sp|^2 peak + +-5 windowed
+ * centroid (immune to wrapped/sponge tails) + A reset. */
+static void pk_orb(int sp,int*px,int*py,int*pz){
+  double best=-1;int bx=0,by=0,bz=0;
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+    double p=0;
+    for(int u=0;u<8;u++){double v=weyl_psi_get_s(sp,x,y,z,u);p+=v*v;}
+    if(p>best){best=p;bx=x;by=y;bz=z;}}
+  *px=bx;*py=by;*pz=bz;}
+static void loc_orb(int sp,int px,int py,int pz,
+                    double*cx,double*cy,double*cz){
+  double sx=0,sy=0,sz=0,n=0;
+  for(int dz=-5;dz<=5;dz++)for(int dy=-5;dy<=5;dy++)
+  for(int dx=-5;dx<=5;dx++){
+    int x=(px+dx+D)%D,y=(py+dy+D)%D,z=(pz+dz+D)%D;
+    double p=0;
+    for(int u=0;u<8;u++){double v=weyl_psi_get_s(sp,x,y,z,u);p+=v*v;}
+    if(!p)continue;
+    sx+=p*dx;sy+=p*dy;sz+=p*dz;n+=p;}
+  *cx=px+(n?sx/n:0);*cy=py+(n?sy/n:0);*cz=pz+(n?sz/n:0);}
+static void zeroA(void){
+  for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+    for(int a=0;a<3;a++)weyl_ae_set(x,y,z,0,a,0);}
 
 /* species-aware block centroid (M4: flavor-resolved tracks) */
 static void centroid_sp(int sp,int c0x,int c0y,int c0z,int lo,int hi,
@@ -4317,6 +4376,110 @@ int main(int argc,char**argv){
        chk(db==0,"W34d: divB == 0 everywhere");
        chk(resid_total()==r0,"W34d: resid_total == 0 bit-exact");
        chk(weyl_wave_mints()==0,"W34d: wave_mints == 0");}}}
+
+  {/* W35: charge-selected bound orbit + radiative annihilation.
+      Hydrogen-limit pair (nucleus SAMP=1.5 rest eigen, electron
+      SAMP=0.25 positive-energy spinor, kx=0.90 tangential, r0=10).
+      50t temporal-gauge relax piles up A=-E*50 -> zeroA() before
+      release kills the spurious inward kick (gauss_err stays 0).
+      T=325 catches >180 deg winding before trunc-to-0 dilution
+      evaporates the SAMP=0.25 electron (E0 -> 0 by ~t=450).
+      Positronium probe arc, kernels frozen. */
+   double E0b200=0;
+   int D3=D;D=64;
+   struct{const char*nm;int q0,q1;double kx;int an;}W35A[4]={
+     {"attract",-1,1,0.90,0},
+     {"neutral", 0,1,0.90,0},
+     {"repel",   1,1,0.75,0},
+     {"annih",  -1,1,0.90,1}};
+   for(int arm=0;arm<4;arm++){
+     weyl_init(D,D,D,180000+arm);
+     weyl_qshift(26);weyl_emcs(0);
+     weyl_spec2(1);weyl_qsign(0,W35A[arm].q0);
+     weyl_qsign(1,W35A[arm].q1);
+     weyl_setmu(1.30);weyl_setmu_s(1,1.48);
+     weyl_openbox(6);
+     weyl_em_evolve(1);weyl_j_couple(1);weyl_strict_thermo(1);
+     weyl_dirac_evolve(0);
+     SR2MAX=24;
+     SAMP=1.5;seed_gauss(1,32,32,32,3.0,0,0);
+     SAMP=0.25;seed_pos(0,32,42,32,3.0,W35A[arm].kx,1.30);
+     SAMP=1.0;SR2MAX=0;
+     weyl_dress_gauss();weyl_seal_reset();
+     for(int t=0;t<50;t++)weyl_tick();
+     zeroA();weyl_seal_reset();
+     int64_t r0=resid_total();
+     double E0i=weyl_coh_get_s(0,2);
+     if(W35A[arm].an)weyl_annih(1,0.5);
+     weyl_dirac_evolve(1);
+     int badg0=0;
+     for(int z=6;z<D-6;z++)for(int y=6;y<D-6;y++)
+       for(int x=6;x<D-6;x++)
+         if(weyl_gauss_err(x,y,z)!=0)badg0++;
+     chk(badg0==0,"W35: interior gauss_err == 0 post zeroA");
+     double wound=0,wmax=0,wabs=0,thprev=0,rmax=0,rend=0,
+            E0200=0;int have=0;
+     for(int t=0;t<325;t++){
+       weyl_tick();
+       if(t%25==24||t==324){
+         int x0,y0,z0,x1,y1,z1;
+         pk_orb(0,&x0,&y0,&z0);pk_orb(1,&x1,&y1,&z1);
+         double a0,b0,c0,a1,b1,c1;
+         loc_orb(0,x0,y0,z0,&a0,&b0,&c0);
+         loc_orb(1,x1,y1,z1,&a1,&b1,&c1);
+         double dx=a0-a1,dy=b0-b1;
+         if(dx>D/2)dx-=D;if(dx<-D/2)dx+=D;
+         if(dy>D/2)dy-=D;if(dy<-D/2)dy+=D;
+         double r=sqrt(dx*dx+dy*dy);
+         double th=atan2(dx,dy);
+         if(have){double dth=th-thprev;
+           if(dth>M_PI)dth-=2*M_PI;if(dth<-M_PI)dth+=2*M_PI;
+           wound+=dth;}
+         thprev=th;have=1;
+         if(wound>wmax)wmax=wound;
+         if(fabs(wound)>wabs)wabs=fabs(wound);
+         if(r>rmax)rmax=r;rend=r;
+         if(t==199)E0200=weyl_coh_get_s(0,2);}}
+     int badg=0;
+     for(int z=6;z<D-6;z++)for(int y=6;y<D-6;y++)
+       for(int x=6;x<D-6;x++)
+         if(weyl_gauss_err(x,y,z)!=0)badg++;
+     printf("    W35 %s: wind=%+.2f wmax=%+.2f wabs=%.2f "
+            "r_max=%.1f r_end=%.1f E0200/E0i=%.3f ev=%lld "
+            "aEM=%.3f gauss=%d resid=%lld mint=%.0f\n",
+            W35A[arm].nm,wound,wmax,wabs,rmax,rend,E0200/E0i,
+            (long long)weyl_annih_events(),
+            weyl_annih_em()/(2*E0i),badg,
+            (long long)(resid_total()-r0),weyl_wave_mints());
+     if(arm==0){
+       chk(badg==0,"W35a attract: interior gauss_err == 0");
+       chk(resid_total()==r0,"W35a attract: resid_total == r0");
+       chk(weyl_wave_mints()==0,"W35a attract: wave_mints == 0");
+       chk(rmax<16.0&&rend<12.0,
+           "W35a attract: bounded orbit radius");
+       chk(wmax>3.0,"W35a attract: winds past 180 deg");
+       E0b200=E0200;}
+     if(arm==1){
+       chk(badg==0,"W35a neutral: interior gauss_err == 0");
+       chk(resid_total()==r0,"W35a neutral: resid_total == r0");
+       chk(weyl_wave_mints()==0,"W35a neutral: wave_mints == 0");
+       chk(rmax>24.0,"W35a neutral: escapes on tangent");}
+     if(arm==2){
+       chk(badg==0,"W35a repel: interior gauss_err == 0");
+       chk(resid_total()==r0,"W35a repel: resid_total == r0");
+       chk(weyl_wave_mints()==0,"W35a repel: wave_mints == 0");
+       chk(rend>7.0&&wabs<1.5,
+           "W35a repel: charge standoff, no orbit");}
+     if(arm==3){
+       chk(badg==0,"W35b annih: interior gauss_err == 0");
+       chk(resid_total()==r0,"W35b annih: resid_total == r0");
+       chk(weyl_wave_mints()==0,"W35b annih: wave_mints == 0");
+       chk(weyl_annih_events()>0,"W35b: annihilation events > 0");
+       chk(weyl_annih_em()/(2.0*E0i)>0.30,
+           "W35b: annih_em/(2E0i) > 0.30 radiated");
+       chk(E0200<0.70*E0b200,
+           "W35b: electron drains faster than bound ctrl");}}
+   D=D3;}
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}
