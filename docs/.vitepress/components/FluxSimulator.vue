@@ -92,24 +92,17 @@ onUnmounted(() => {
           <div class="cascade-grp-row">
             <em>ops <button class="cascade-help" data-help="grp-ops" aria-label="About the session ops">?</button></em>
             <button data-spin class="tog on" aria-pressed="true" title="Auto-rotate" aria-label="Toggle auto-rotate"><span class="g">🪐</span><span class="l">orbit</span></button>
+            <button class="tog" data-tune aria-pressed="false" aria-expanded="false" title="Tuning sliders" aria-label="Tuning sliders"><span class="g">▤</span><span class="l">tune</span></button>
           </div>
         </div>
-        <div class="cascade-grp-line">
         <div class="cascade-grp grp-phys">
           <div class="cascade-grp-row">
             <em>phys <button class="cascade-help" data-help="grp-phys" aria-label="About the physics toggles">?</button></em>
             <button data-antimatter class="tog" data-only="cyclotron" aria-pressed="false" title="C(ψ) — charge-conjugate every site live; the packet turns antimatter (|ψ|² bit-untouched)" aria-label="Antimatter C(psi) toggle"><span class="g">⇋</span><span class="l">C(ψ)</span></button>
             <button data-bflip class="tog" data-only="cyclotron" aria-pressed="false" title="±B — flip the static B_z patch live; the arc mirrors bit-exact (W4)" aria-label="Magnetic field flip"><span class="g">−B</span><span class="l">flip B</span></button>
-            <button data-replay class="tog on" data-only="cyclotron,eraser" aria-pressed="true" title="Replay — reseeds the packet once it thermalizes into haze (the arc is a first-30-tick phenomenon)" aria-label="Replay loop"><span class="g">↻</span><span class="l">replay</span></button>
+            <button data-replay class="tog on" data-only="cyclotron,eraser,schwinger" aria-pressed="true" title="Replay — reseeds the packet once it thermalizes into haze (the arc is a first-30-tick phenomenon)" aria-label="Replay loop"><span class="g">↻</span><span class="l">replay</span></button>
             <button data-compact class="tog" data-only="monopole,vacuum" aria-pressed="false" title="Compact Wilson U(1) — B_sin plaquette dynamics (W9)" aria-label="Compact U(1) toggle"><span class="g">Φ</span><span class="l">compact</span></button>
           </div>
-        </div>
-        <div class="cascade-grp grp-util">
-          <div class="cascade-grp-row">
-            <em>util</em>
-            <button class="cascade-accbtn" data-tune aria-expanded="false" title="Tuning sliders" aria-label="Tuning sliders"><span class="g">▤</span></button>
-          </div>
-        </div>
         </div>
       </div>
       <div class="cascade-well cascade-presets" role="group" aria-label="Presets">
@@ -513,16 +506,13 @@ onUnmounted(() => {
 .grp-inject  { border-color: rgba(255, 179, 92, 0.26); }
 .grp-ops     { border-color: rgba(180, 140, 255, 0.26); }
 .grp-presets { border-color: rgba(160, 200, 255, 0.15); }
-/* presets claims its own full line — the three fields spread evenly
+/* presets claims its own full line — the fields spread evenly
    across it instead of floating centered with voids on each side */
-.cascade-grp-line { display: flex; justify-content: center; }
-.grp-inject .cascade-grp-row { justify-content: center; }
 .grp-presets { justify-content: flex-start; }
 .grp-presets .cascade-grp-row { justify-content: center; }
 
-/* accordion wells always claim a full dock line — a partial row
+/* the accordion well always claims a full dock line — a partial row
    beside the transport was what squeezed Tuning into a tall strip */
-.cascade-selects,
 .cascade-sliders { flex-wrap: wrap; justify-content: center; }
 .cascade-sliders {
   display: grid;
@@ -550,17 +540,18 @@ onUnmounted(() => {
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--cascade-bevel-light);
   cursor: pointer;
 }
-/* transport buttons: icon row over label — the on-dot shares the
-   icon row (a ::before inside .g), the word sits beneath */
+/* transport buttons: icon + label on ONE row, same 28px height as the
+   dropdown row — no stacked label line, no extra dock height */
 .cascade-grp-row > button {
   display: inline-flex;
-  flex-direction: column;
+  flex-direction: row;
   align-items: center;
   justify-content: center;
-  gap: 1px;
+  gap: 5px;
   min-width: 0;
-  min-height: 38px;
-  padding: 1px 4px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px;
   line-height: 1;
   position: relative;
 }
@@ -568,13 +559,9 @@ onUnmounted(() => {
   display: flex;
   align-items: center;
   gap: 2px;
-  font-size: 21px;
-  line-height: 1.1;
+  font-size: 15px;
+  line-height: 1;
 }
-/* toggle buttons reserve a top lane for the status strip — the icon
-   drops 4px so the LED bar never shares the glyph's row */
-.cascade-grp-row > button.tog { padding-top: 6px; }
-.cascade-grp-row > button.tog .g { font-size: 22px; }
 /* per-glyph weight tuning — some glyphs run small/large at equal pt:
    rock's filled disc is heavy, binary's knot is faint, load is thin */
 .cascade-grp-row > button[data-rock] .g   { font-size: 17px; }
@@ -582,18 +569,17 @@ onUnmounted(() => {
 .cascade-grp-row > button[data-unsnap] .g { font-size: 23px; }
 .cascade-grp-row > button[data-ring] .g   { font-size: 23px; }
 .cascade-grp-row > button[data-beam] .g   { font-size: 19px; }
-/* status strip — a full-width LED bar across the button's top edge,
+/* status strip — a thin LED bar across the button's top edge,
    rendered only on toggles (.tog) so width never changes; .on lights
-   it. Kept clear of the icon row AND the label so it can't collide
-   with the glyph it used to share a corner with. */
+   it. 2px tall so it clears the single content row in the 28px chip. */
 .cascade-grp-row > button.tog .g::before {
   content: '';
   position: absolute;
-  top: 2px;
-  left: 3px;
-  right: 3px;
-  height: 3px;
-  border-radius: 2px;
+  top: 1px;
+  left: 4px;
+  right: 4px;
+  height: 2px;
+  border-radius: 1px;
   background: #4a4568;
   box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.45);
   pointer-events: none;
@@ -626,28 +612,11 @@ onUnmounted(() => {
 }
 .cascade-grp-row > button:disabled { opacity: 0.35; cursor: default; }
 
-/* tuning accordions — selects + sliders stay collapsed until asked for;
-   on load the dock is just the transport row */
-.cascade-dock:not(.sel-open) .cascade-selects { display: none; }
+/* tuning accordion — the slider well stays collapsed until asked for;
+   on load the dock is just the transport + presets rows */
 .cascade-dock:not(.tune-open) .cascade-sliders { display: none; }
-.cascade-accbtn {
-  width: 40px;
-  min-height: 40px;
-  padding: 1px 4px;
-  font: 13px monospace;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--cascade-muted);
-  background: linear-gradient(180deg, var(--cascade-btn-top), var(--cascade-btn-bot));
-  border: 1px solid var(--cascade-bevel-dark);
-  border-radius: 7px;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.5), inset 0 1px 0 var(--cascade-bevel-light);
-  cursor: pointer;
-}
-.cascade-accbtn:active { transform: scale(0.94); box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.6); }
 /* expanded accordion chip = filled accent — unmistakably "click to
-   close", scoped per-button so each only lights for its own group */
-.cascade-dock.sel-open [data-flags],
+   close" */
 .cascade-dock.tune-open [data-tune] {
   color: #04141c;
   background: var(--cascade-accent);
@@ -655,8 +624,6 @@ onUnmounted(() => {
   box-shadow: 0 0 14px rgba(119, 255, 238, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
-/* selects share one row — a well containing two labeled dropdowns */
-.cascade-selects { flex-direction: row; flex-wrap: wrap; justify-content: center; }
 .cascade-field {
   display: flex;
   align-items: center;
@@ -933,7 +900,6 @@ onUnmounted(() => {
   /* every layer wraps on phones — the dock takes 3+ rows rather
      than clipping controls off the screen edge */
   .cascade-presets { flex-wrap: wrap; justify-content: center; }
-  .cascade-grp-line { flex-wrap: wrap; }        /* inject/emit un-fuse */
   .grp-presets .cascade-grp-row {
     flex-wrap: wrap;
     justify-content: center;
@@ -942,21 +908,7 @@ onUnmounted(() => {
   /* group labels eat a row's worth of space on phones (belt does the same) */
   .cascade-grp-row > em { display: none; }
   .cascade-grp-row > button {
-    padding: 5px 7px;
-  }
-  .cascade-grp-row > button .g { font-size: 14px; }
-  .cascade-grp-row > button .l { font-size: 8px; letter-spacing: 0.05em; }
-  /* accordion chips inside the presets row stay horizontal chips —
-     the row's stacked-button rules would otherwise inflate them */
-  .cascade-grp-row > button.cascade-accbtn {
-    flex-direction: row;
-    font: 10px monospace;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    min-width: 0;
-    min-height: 30px;
-    padding: 2px 9px;
-    gap: 4px;
+    padding: 0 7px;
   }
   /* status text clamped on phones — a 5-line say() shouldn't cover
      a third of the canvas */

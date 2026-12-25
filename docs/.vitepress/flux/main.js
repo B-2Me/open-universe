@@ -221,10 +221,13 @@ export async function initFluxSimulator(root, opts = {}) {
    * mid-flight without touching the wave. */
   const paintBz = (sgn) => {
     const BZ = 512;
+    /* patch x in [C-8, C+12) — the 32^3 [8,28) geometry
+     * center-translated; identical ramp shape at any W3 */
+    const c8 = (W3 >> 1) - 8;
     for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++) for (let x = 0; x < W3; x++) {
       let ay = 0;
-      if (x >= 8 && x < 20) ay = sgn * BZ * (x - 8);
-      else if (x >= 20 && x < 28) ay = sgn * BZ * 12 * (28 - x) / 8;
+      if (x >= c8 && x < c8 + 12) ay = sgn * BZ * (x - c8);
+      else if (x >= c8 + 12 && x < c8 + 20) ay = sgn * BZ * 12 * (c8 + 20 - x) / 8;
       ae(x, y, z, 0, 1, ay);
     }
   };
@@ -259,12 +262,16 @@ export async function initFluxSimulator(root, opts = {}) {
   /* W29b's forward EM beam: E_y gaussian front on x in [4,7] inside
    * a 3x3 lane cross-section at y=yc, z=D/2 — a +x mover. */
   const seedBeam = (yc) => {
+    /* launch x in [C-12, C-9] — the 32^3 [4,7] geometry
+     * center-translated so the beam reaches the well/lump on
+     * the same ~9-site transit at any W3 */
+    const x0 = (W3 >> 1) - 16;
     for (let x = 4; x <= 7; x++) {
       const g = 800.0 * Math.exp(-(x - 5.5) * (x - 5.5) / 2.0);
       const gp = 800.0 * (-(x - 5.5)) * Math.exp(-(x - 5.5) * (x - 5.5) / 2.0);
       for (let dy = -1; dy <= 1; dy++) for (let dz = -1; dz <= 1; dz++) {
-        ae(x, yc + dy, (D3 >> 1) + dz, 0, 1, g);
-        ae(x, yc + dy, (D3 >> 1) + dz, 1, 1, gp);
+        ae(x0 + x, yc + dy, (D3 >> 1) + dz, 0, 1, g);
+        ae(x0 + x, yc + dy, (D3 >> 1) + dz, 1, 1, gp);
       }
     }
   };
@@ -288,15 +295,12 @@ export async function initFluxSimulator(root, opts = {}) {
   let instrSites = null, abPorts = null;   // HUD readout coords, set per-seed
   let ancMark = false, eraserDone = false; // W31c: mid-flight mark / post-merge choice
   const markX = (W3 >> 1) >> 1;             // W3/4 — the -x arm's far side (x=8 @ 32^3)
-  const VIEW_HINT = { cyclotron: 1, rutherford: 0, antenna: 2, boost: 4, monopole: 3, weak: 1, gravity: 1, instruments: 2, abports: 1, framedrag: 2, eraser: 1, schwinger: 1, vacuum: 0 };
   const seedScenario = (s) => {
     const C = W3 >> 1;
     ui.antennaOn = false; ancMark = false; eraserDone = false;
-    if (VIEW_HINT[s] !== undefined) {
-      ui.colorMode = VIEW_HINT[s];
-      const v = root.querySelector('[data-view]');
-      if (v) v.value = String(ui.colorMode);
-    }
+    /* the Data-view select is NEVER rewritten — the layer the user
+     * picked survives every reseed; scenarios only suggest a view in
+     * their say() text */
     if (s === 'cyclotron') {
       /* demo tuning vs the W4 cert recipe: heavier mu slows
        * dispersion so the arc stays readable, and an openbox
@@ -305,7 +309,7 @@ export async function initFluxSimulator(root, opts = {}) {
       G('setmu')(0.45);
       G('openbox')(5);
       paintBz(ui.bFlip ? -1 : 1);
-      seedGauss(0, 12, C, C, 2.5, Math.PI / 8, 1);
+      seedGauss(0, C - 4, C, C, 2.5, Math.PI / 8, 1);
       say(`cyclotron — k=π/8 packet in a B_z patch, zero force code${ui.antimatter ? ' · C(ψ)' : ''}`);
     } else if (s === 'rutherford') {
       G('spec2')(1);
@@ -350,10 +354,10 @@ export async function initFluxSimulator(root, opts = {}) {
       G('setmu')(0.0); G('setmu_s')(1, 0.0);
       const PP32 = Math.round(65536 / 32);
       for (let z = 0; z < D3; z++) for (let y = 0; y < H3; y++)
-        for (let x = 10; x < 22; x++)
+        for (let x = C - 6; x < C + 6; x++)
           G('W_set_angle')(x, y, z, 0, 1, BigInt(PP32));
-      seedGauss(0, 8, C - 6, C, 2.5, Math.PI / 8, 1);   // e_L packet
-      seedGauss(0, 8, C + 6, C, 2.5, Math.PI / 8, 2);   // e_R control
+      seedGauss(0, C - 8, C - 6, C, 2.5, Math.PI / 8, 1);   // e_L packet
+      seedGauss(0, C - 8, C + 6, C, 2.5, Math.PI / 8, 2);   // e_R control
       G('su2_on')(1);
       say('weak SU(2)_L — e_L (top) turns amber as nu_L grows; e_R (bottom) sails straight');
     } else if (s === 'gravity') {
@@ -372,8 +376,6 @@ export async function initFluxSimulator(root, opts = {}) {
       if (ui.gravMode === 'selfsourced') {
         G('grav_couple')(0.8, 0.3);
         seedGauss(0, C, C, C, 3.0, 0, 0);
-        ui.colorMode = 3;
-        const v = root.querySelector('[data-view]'); if (v) v.value = '3';
         say('self-sourced gravity — the lump digs its own α(r) well; view: magnetic for the deepening violet');
       } else {
         const depth = 0.45, sig2 = 32;
@@ -386,8 +388,6 @@ export async function initFluxSimulator(root, opts = {}) {
         if (ui.gravMode === 'lensing') {
           G('em_evolve')(1);
           seedBeam(C - 6); seedBeam(C + 6);   // grazing lanes, b=±6
-          ui.colorMode = 2;
-          const v = root.querySelector('[data-view]'); if (v) v.value = '2';
           say('light lensing — EM beams graze the α(r) well and bend inward · γ_PPN=1 forced (M8)');
         } else {
           seedGauss(0, C - 8, C - 3, C, 2.0, 0, 0);   // light packet, rim
@@ -699,8 +699,8 @@ export async function initFluxSimulator(root, opts = {}) {
     em0 = G('H_em')() + G('rem_total')() + G('heat_total')() * WQ;
     iw0 = G('wave_E')() + G('wave_heat')();
   };
-  /* deep-link overrides (?layer= etc.) — applied after each reseed so
-   * an explicit param beats the scenario's VIEW_HINT default. */
+  /* deep-link overrides (?layer= etc.) — an explicit param beats the
+   * select's default and survives every reseed. */
   const QSLAYER = (() => {
     const l = qs.get('layer'); if (l == null) return null;
     const named = { composite: 0, matter: 1, electric: 2, magnetic: 3,
@@ -732,6 +732,14 @@ export async function initFluxSimulator(root, opts = {}) {
     root.querySelectorAll('[data-only]').forEach(el => {
       el.style.display = el.dataset.only.split(',').includes(ui.scenario) ? '' : 'none';
     });
+    /* collapse the whole phys group when no scenario button survives —
+     * leaves no empty labeled group eating dock width */
+    const phys = root.querySelector('.grp-phys');
+    if (phys) {
+      const any = [...phys.querySelectorAll('button[data-only]')]
+        .some(b => b.style.display !== 'none');
+      phys.style.display = any ? '' : 'none';
+    }
   };
 
   const spinBtn = root.querySelector('[data-spin]');
@@ -740,6 +748,16 @@ export async function initFluxSimulator(root, opts = {}) {
   captureBaselines();
   syncToolButtons();
   const bind = (sel, ev, fn) => { const el = root.querySelector(sel); if (el) el.addEventListener(ev, fn); return el; };
+  /* dock accordion — the Tuning well collapses by class on the dock
+   * root (cascade/mill pattern; flux shipped the markup with no bind) */
+  bind('[data-tune]', 'click', e => {
+    const dock = root.querySelector('.cascade-dock');
+    const open = dock?.classList.toggle('tune-open');
+    const b = e.currentTarget;
+    b.setAttribute('aria-expanded', String(!!open));
+    b.classList.toggle('on', !!open);
+    b.setAttribute('aria-pressed', String(!!open));
+  });
   const toggle = (sel, key, onSay, offSay) => bind(sel, 'click', e => {
     ui[key] = !ui[key];
     const b = e.currentTarget;
