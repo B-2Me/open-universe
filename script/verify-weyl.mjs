@@ -18,7 +18,9 @@
 //            redshift triangle + W27b Eotvos, W28 heat-paid
 //            collapse below the Bell bound, W32 Schwinger pair
 //            production seals + nulls + E/mu scaling + discharge,
-//            W33 momentum conservation + DET_RECOIL closure)
+//            W33 momentum conservation + DET_RECOIL closure,
+//            W34 funded pair annihilation: PET back-to-back flux,
+//            nulls, collision-vs-miss + the EM->pairs->EM round trip)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge

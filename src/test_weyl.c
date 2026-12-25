@@ -4126,16 +4126,22 @@ int main(int argc,char**argv){
        for(int s=0;s<D*D*D;s++){int x=s%D,y=(s/D)%D,z=s/(D*D);
          if(weyl_gauss_err(x,y,z)!=0)badg++;
          double dv=weyl_divB(x,y,z);if(fabs(dv)>db)db=fabs(dv);}
-       double pex=KAPPA27*weyl_pem(0)/(SWSf*SWSf);
+       /* 4|pem|/H_em is dimensionless: a unidirectional plane wave
+        * has |E x B| = E^2 = B^2 = H_em/4 (h_em_site = 2E^2+2B^2),
+        * so 0 = exact back-to-back, 1 = 100% one-sided. The old
+        * KAPPA27*pem/SWS^2 form mixed normalized momentum against
+        * raw wave units and read ~1e-9 even for a one-sided beam —
+        * vacuous (same class as the W33d catch). */
+       double pex=hf>0?4.0*fabs(weyl_pem(0))/hf:0;
        double ss=(double)Sp,sn=(double)Sm;
        printf("    W34a: events=%lld blocked=%lld dWave=%.0f "
               "H_em=%.0f conv=%.3f  S+=%.0f S-=%.0f asym=%.3f "
-              "|Pem|/dW=%.3f gauss=%d divB=%.0f resid=%lld "
+              "4|Pem|/Hem=%.4f gauss=%d divB=%.0f resid=%lld "
               "mint=%.0f remmin=%lld\n",
               (long long)ev0,(long long)weyl_annih_blocked(),
               dw,hf,dw>0?hf/dw:0,ss,sn,
               ss>sn?fabs(ss+sn)/(ss-sn):0,
-              dw>0?fabs(pex)/dw:0,badg,db,
+              pex,badg,db,
               (long long)(resid_total()-r0),weyl_wave_mints(),
               (long long)weyl_wave_remmin());
        chk(ev0>0,"W34a: annihilation events fired");
@@ -4146,7 +4152,7 @@ int main(int argc,char**argv){
            "W34a: opposing slabs see outgoing flux (PET pair)");
        chk(ss>sn&&fabs(ss+sn)/(ss-sn)<0.10,
            "W34a: back-to-back flux symmetric <10%");
-       chk(dw>0&&fabs(pex)/dw<0.10,
+       chk(hf>0&&pex<0.10,
            "W34a: net EM momentum <10% of emitted energy");
        chk(badg==0,"W34a: gauss_err == 0 at every site");
        chk(db==0,"W34a: divB == 0 everywhere");
