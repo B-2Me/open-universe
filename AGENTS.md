@@ -356,6 +356,27 @@ MathJax-3 emits inline SVG (vector, no fonts needed); the
 nav/sidebar chrome and forces the light palette. `python -c` is
 unreliable on this box (stub shim) — write scripts to files.
 
+**Exception — Paper V is LaTeX, not a site print.** Papers I–IV
+were authored off-repo and browser-printed (their PDFs show
+`Producer: Skia/PDF` — Chrome/Edge "Save as PDF"; the site `.md`
+versions came later, so no LaTeX source exists for them).
+`open-universe-papers/paper5-weyl.tex` is the only LaTeX-sourced
+paper. No local TeX on this box — build it with tectonic in
+Docker (small image, fetches packages from CTAN on demand; the
+full `texlive/texlive` image is ~5 GB and unnecessary):
+
+```bash
+cd open-universe-papers
+MSYS2_ARG_CONV_EXCL="*" docker run --rm \
+  -v "$(pwd -W):/work" -w /work \
+  dxjoke/tectonic-docker:latest tectonic paper5-weyl.tex
+```
+
+Commit the regenerated `paper5-weyl.pdf` alongside the `.tex`
+(re-anchor commits are `.tex` + `.pdf` only — COVER-NOTE.md /
+README.md carry their own freeze lines and are bumped in the
+same commit when they go stale).
+
 ## bravais (next-generation engine — decided, not yet forked)
 
 - `src/bravais.c` = the 2O/2Oh frame-consolidation generation of

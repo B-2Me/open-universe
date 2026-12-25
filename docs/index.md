@@ -48,10 +48,14 @@ The instrument that runs this claim is `moore26` — a discrete, local, causal l
 
 Its clean-room reference kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone. `moore26` remains the live measurement engine — Campaign 7 runs on it.
 
+The newest engine is `weyl` (Engine v4, `v5.3`): a `384`-byte float-free record per site carrying relativistic chiral fermions, a `U(1)` holonomy, a weak-force sector, and gravity as a local rate-of-time field — 35 certified milestone groups running cyclotron orbits, γ_PPN = 1 lensing, frame dragging, Schwinger pair production, a paid-in-heat measurement chain ending in a delayed-choice quantum eraser, and a closed EM→matter→EM cycle (W34 pair annihilation, `conv = 1.000`, bit-exact ledger). It is the counterexample the campaign was built to falsify: none of it needs infinitely divisible space or a single authored force law.
+
 ## Where to Go
 
 *   **[Cartan's Cascade](/cascade-demo)** — watch it run: the live substrate in your browser.
+*   **[Wilson's Flux · Engine v4](/flux-demo)** — the weyl kernel live: cyclotron arcs, Schwinger pairs, pair annihilation, the quantum eraser.
 *   **[Dirac's Belt · Engine v3](/belt3-demo)** — the bravais3 kernel live: wave↔matter loop, Aharonov–Bohm quadrature, discrete `1/γ`.
+*   **[Paper V — The 384-Byte Counterexample](/weyl-paper5)** — the weyl record: zero authored force laws across EM, weak-field gravity, and funded quantum measurement.
 *   **[Moore26 Findings](/moore26-tour)** — the measured record, including the honest deviation audit.
 *   **[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1)** — the three-part essay: how the running lattice rewrote its own mathematics.
 *   **[Bravais3 Findings](/bravais3-findings)** — the Engine v3 record: 11 certs, Bell carrier, the unified 36-byte ledger.

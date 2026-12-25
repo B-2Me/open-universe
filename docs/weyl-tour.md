@@ -291,10 +291,11 @@ no observation in physics ever measures empty space directly, so
 requirements of discrete locality** that must survive direct
 comparison against published measurements (LHAASO arrival ratios,
 cryogenic cavity isotropy, Cassini, MICROSCOPE, LAGEOS/LARES,
-trapped-ion Landauer calorimetry) — and, post-M11, all four cells
-of the Maxwell↔gravity handshake and the full
-fringe→which-path→eraser measurement chain are built; what remains
-is scale and coupling, not mechanism.
+trapped-ion Landauer calorimetry) — and, post-M14, all four cells
+of the Maxwell↔gravity handshake, the full
+fringe→which-path→eraser measurement chain, and a closed
+EM↔matter cycle (pair production *and* annihilation) are built;
+what remains is scale and coupling, not mechanism.
 
 - **`alpha` is a clock field, not a metric.** It slows local
   rates and bends beams, but the lattice's causal stencil never
@@ -329,11 +330,18 @@ is scale and coupling, not mechanism.
   [Maxwell's Equations — substrate mappings](/refs/maxwell-equations);
   the ledger of every retired belief that got us here lives in
   [Redactions & Retired Beliefs](/interference/archive/redactions).
-- **No pair creation.** `psi` and `psi1` are single-particle
-  waves — `C(ψ)` mirrors the *trajectory* but nothing yet tears a
-  real particle–antiparticle pair out of a strong field. Schwinger
-  production still needs the nonlinear self-interaction channel —
-  untackled through M6.
+- **Pair creation and annihilation are both live (M12, M14).**
+  This wall fell in two pieces: a funded Schwinger channel tears
+  real `+q/−q` pairs out of supercritical links — the field pays
+  each pair's rest quantum and the capacitor visibly discharges
+  (W32) — and the return path certified at M14: overlapping
+  `+q/−q` rest pairs convert their freed wave energy into
+  symmetric back-to-back EM radiation (`conv = 1.000`,
+  `asym = 0.034`, `resid = 0`, W34). The EM→matter→EM cycle is
+  closed — what remains is *dynamics*: whether a grazing
+  `+q/−q` flyby can capture into a bound orbit before
+  annihilation claims it (the positronium campaign). Try the
+  `schwinger` and `annihilation` presets in Wilson's Flux.
 - **The `desc_clean` carriers are now flux-guided (M10).** The
   last static side-table retired: entanglement records ride their
   species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
