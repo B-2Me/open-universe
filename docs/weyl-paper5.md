@@ -14,7 +14,7 @@ Local Heat*
 first — plain English, live demos, jargon last.
 
 **Status: published preprint** — `v4.6.0` (`b3538be`), content
-revised to Engine v5.2.1 (`c3313f1`), three
+revised to Engine v5.3 (`43f1e04`), three
 measured figures (`script/figs/paper5.py`), consistent with the
 frozen kernel. Every number below is commit-anchored in
 `src/weyl.c`, `src/test_weyl.c`, and `script/verify-weyl.mjs`. The
@@ -34,7 +34,7 @@ back on fitted force terms, borrowed energy, or bookkeeping cheat
 codes somewhere before it can reproduce even weak-field physics.
 
 This paper reports the constructive counterexample: a float-free
-integer lattice (Engine v5.2.1) holding a `384`-byte record per site,
+integer lattice (Engine v5.3) holding a `384`-byte record per site,
 in which every
 interaction — Coulomb repulsion, cyclotron orbits, Shapiro delay,
 frame dragging, detector clicks, and collapse — emerges from local
@@ -57,10 +57,10 @@ instead of measuring a mechanism:
 
 The code symbols behind each row are mapped in
 [Appendix B](#appendix-b--implementation-rosetta-stone). The
-result, certified end-to-end on the frozen build: **34
-certification groups (W0–W33), all passing natively (gcc) and
-bit-identically on the WASM build** — `hash9 =
-436176258156850542` — inside a `384`-byte site record whose size is
+result, certified end-to-end on the frozen build: **35
+certification groups (W0–W34), all passing natively (gcc) and
+bit-identically on the WASM build** — `hash10 =
+5763784002413311561` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -344,10 +344,14 @@ they can be falsified in turn:
   Radiating `φ`/`β` (or a per-axis link metric) is the first open
   Engine v5 wall.
 - **Pair channel, narrowly scoped.** A funded Schwinger channel now
-  tears real `+q/−q` pairs out of supercritical links (W32) — but
-  each pair is a bookkeeping-level injection onto two fixed species
-  registers: no annihilation return path, no third flavor, no
-  structure beyond the rest-mass quantum.
+  tears real `+q/−q` pairs out of supercritical links (W32), and
+  the return path is certified: overlapping `+q/−q` rest pairs
+  convert their freed wave energy into symmetric back-to-back EM
+  radiation — 99.99% conversion, flux asymmetry 0.034, net EM
+  momentum 0.0027 of emitted energy, ledger bit-exact (W34). Each
+  pair is still a bookkeeping-level injection onto two fixed
+  species registers: no third flavor, no structure beyond the
+  rest-mass quantum.
 - **Bookkeeping, not amplitudes.** The entanglement records track
   spin and parity structure contractively; the Born rule enters
   only through the engineered `|ψ|²`-weighted click probabilities
@@ -364,14 +368,15 @@ they can be falsified in turn:
 node script/verify-weyl.mjs
 ```
 
-runs the native `W0–W33` cert suite (gcc, ~10 min), the 9-leg
-native↔WASM parity seal (`hash9 = 436176258156850542` on both
+runs the native `W0–W34` cert suite (gcc, ~15 min), the 10-leg
+native↔WASM parity seal (`hash10 = 5763784002413311561` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
-`git log -1 -- src/weyl.c` = `c3313f1`. The live demo at
+`git log -1 -- src/weyl.c` = `43f1e04`. The live demo at
 [planckfield.site/flux-demo](/flux-demo) runs the identical
 artifact — its `quantum eraser` preset is §4's W31 chain with all
-seven sensor modes exposed.
+seven sensor modes exposed, and its `annihilation` preset is the
+W34a rest-pair flash.
 
 ### Appendix A — certification manifest
 
@@ -386,7 +391,8 @@ seven sensor modes exposed.
 | W29–W31 | `±β` frame dragging, flux-guided carriers + collision swap, branch-tag interferometry + Englert + delayed-choice eraser |
 | W32 | Schwinger pair production — Lorentz-invariant `E_eff` tunneling, funded `+q/−q` injection, capacitor discharge |
 | W33 | momentum conservation + detector recoil — relativistic `ρ_E` gravitation restores Newton's 3rd law at unequal μ, `DET_RECOIL` telescoping seal, neutral pair injection |
-| parity ×9 | native↔WASM bit-seal of every sector, on one accumulated grid state |
+| W34 | funded pair annihilation — the EM→matter→EM cycle closes: rest-pair PET flash (`conv=1.000`, asym `0.034`, `4|Pem|/H_em=0.0027`), head-on vs. miss vs. same-q gating on 64³, 2,211-pair boil-off re-annihilation (99.2%), `resid = 0` |
+| parity ×10 | native↔WASM bit-seal of every sector, on one accumulated grid state |
 
 ### Appendix B — Implementation Rosetta Stone
 
@@ -428,12 +434,13 @@ the left, the exact struct field, constant, or function in
 | collapse propagation | `WDC_KICK += ev + ang`; recombination keeps `argmax(WDC_KICK)` |
 | merge readouts | `weyl_desc_merges`, `weyl_desc_vis`, `weyl_desc_port`, `weyl_desc_dist2`, `weyl_desc_overlap`, `weyl_desc_overlap_cond` |
 | WASM-side ancilla ops | `weyl_desc_path_gate` (mint/cnot/hadamard/kick) |
+| pair annihilation return path | `weyl_annih`, `annih_phase`, `apply_eloop`; counters `weyl_annih_events`, `weyl_annih_blocked`, `weyl_annih_em` |
 | warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
 | **harnesses and provenance** | |
-| native cert suite | `src/test_weyl.c` (W0–W33) |
-| parity harness | `script/weyl/parity.{c,mjs}`; `hash9 = 436176258156850542` |
+| native cert suite | `src/test_weyl.c` (W0–W34) |
+| parity harness | `script/weyl/parity.{c,mjs}`; `hash10 = 5763784002413311561` |
 | one-command gate | `script/verify-weyl.mjs` |
-| baked revision | `weyl_gitrev = c3313f1`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
+| baked revision | `weyl_gitrev = 43f1e04`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
 
 ---
@@ -441,4 +448,4 @@ the left, the exact struct field, constant, or function in
 *Engine:* `src/weyl.c` + `src/desc_clean.c` (float-free, no
 external deps). *Certs:* `src/test_weyl.c`. *Parity:*
 `script/weyl/parity.{c,mjs}`. *Provenance:* `weyl_gitrev` =
-`c3313f1`. *Interactive:* `docs/.vitepress/flux/`.
+`43f1e04`. *Interactive:* `docs/.vitepress/flux/`.
