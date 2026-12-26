@@ -1238,6 +1238,11 @@ if emcc weyl.c desc_clean.c   -DGIT_REV=\"$WEYL_REV\"   -O3   -s WASM=1   -s MOD
     '_weyl_annih_events',
     '_weyl_annih_blocked',
     '_weyl_annih_em',
+    '_weyl_therm_on',
+    '_weyl_therm_acc',
+    '_weyl_therm_rej',
+    '_weyl_demon_mean',
+    '_weyl_waverem_get',
     '_weyl_gitrev',
     '_malloc',
     '_free'

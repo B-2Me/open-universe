@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-13): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-15): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -220,6 +220,13 @@ static int64_t SCHW_RATE=SWS/8;            /* base rate, Q1.20 */
 static int ANNIH_ON=0;
 static int64_t ANNIH_RATE=SWS/2;
 static int64_t ANNIH_EVENTS=0,ANNIH_BLOCKED=0,ANNIH_EM_TOTAL=0;
+/* v5.4 (M15) Creutz microcanonical thermal bath — per-site demon
+ * E_d = heat*W_QUANT + waveRem funds sign-symmetric transverse
+ * E-loop proposals; THERM_DH[s] records this tick's committed
+ * |dH| for dial-free carrier aging in desc_hop_phase. */
+static int THERM_ON=0;
+static int64_t THERM_ACC=0,THERM_REJ=0;
+static int64_t *THERM_DH=NULL;
 static int64_t MU_Q20[2]={0,0};            /* mass dials, Q1.20 rad */
 #define SCHW_LUT_N 4096                    /* exponent reach x<16 */
 static uint32_t *EXP_LUT=NULL;             /* exp(-x)*2^32 table  */
@@ -552,6 +559,16 @@ void weyl_schwinger(int on,double rate){
   if(rate>0)SCHW_RATE=(int64_t)llrint(rate*SWS);}
 int64_t weyl_schw_pairs(void){return SCHW_PAIRS;}
 int64_t weyl_schw_starved(void){return SCHW_STARVED;}
+void weyl_therm_on(int on){THERM_ON=on?1:0;}
+int64_t weyl_therm_acc(void){return THERM_ACC;}
+int64_t weyl_therm_rej(void){return THERM_REJ;}
+double weyl_demon_mean(void){
+  int64_t u=0;
+  for(int s=0;s<NSITES;s++)
+    u+=(int64_t)grid[s].heat*W_QUANT+grid[s].waveRem;
+  return (double)u/(double)NSITES;}
+int64_t weyl_waverem_get(int s){
+  return s<0||s>=NSITES?0:grid[s].waveRem;}
 void weyl_annih(int on,double rate){
   ANNIH_ON=on?1:0;
   if(rate>0){if(rate>1.0)rate=1.0;
@@ -624,6 +641,10 @@ static int node_live(const NodeState*n){
   if(n->wall&0x08)return 1;
   if(n->mass||n->heat||n->rhoDamp[0]||n->rhoDamp[1]||n->rhoRem0||n->rhoExt)
     return 1;
+  /* M15: with the thermal bath on, a sub-quantum waveRem bank is
+   * real demon liquidity — folding it into WREMHOLD on chunk death
+   * would desync the purse across CHUNK_ON modes on wake-up. */
+  if(THERM_ON&&n->waveRem)return 1;
   for(int u=0;u<8;u++)if(n->psi[u]||n->psi1[u])return 1;
   for(int a=0;a<3;a++)if(n->A[a]||n->E[a]||n->J[a]||n->jRem[a])return 1;
   for(int a=0;a<3;a++)
@@ -1793,6 +1814,72 @@ static void annih_phase(void){
     for(int k=0;k<npl;k++)mark_chunk(plc[k][0],plc[k][1],plc[k][2]);
   PROC_END}
 
+/* v5.4 (M15) Creutz microcanonical demon: every live site proposes
+ * one sign-symmetric transverse E loop per tick drawn from a pure
+ * (site, tag, TICK) hash — never xr(), never the local state — so
+ * g(+dE) == g(-dE) gives exact detailed balance, and CHUNK_ON=1 vs
+ * 0 proposes identically on every site both modes visit.  The
+ * accept rule is the solvent-purse check: commit iff the exact
+ * h_em3-telescoped dH fits the site's demon energy
+ *   purse = heat*W_QUANT + waveRem
+ * (SIGNED waveRem — deliberately stricter than strict_thermo's
+ * max(waveRem,0) J-funding floor: a site carrying O(E) truncation
+ * debt must receive before it may spend).  node_live() keeps any
+ * waveRem != 0 site alive under THERM_ON, so a drained-then-
+ * rewoken chunk holds the same purse in both chunk modes and
+ * rescan_live never ghosts the bank into WREMHOLD. */
+static void therm_phase(void){
+  memset(THERM_DH,0,(size_t)NSITES*sizeof(int64_t));
+  /* LINEAR site order, never PROC_SITES: build_proc's live+halo
+   * append order differs from CHUNK_ON=0's flat 0..nChunks-1 even
+   * when every chunk is live, and committed loops mutate shared
+   * edges — so the proposal STREAM is order-sensitive.  A fixed
+   * linear scan gives both chunk modes the identical sequence of
+   * (site,TICK) decisions; sites with purse==0 (all dead-chunk
+   * sites: waveRem is node_live-gated, heat already was) can only
+   * ever reject (dH=8*dE^2+>0 on vacuum), so acc/rej counters and
+   * full state stay bit-identical across chunk modes. */
+  for(int s=0;s<NSITES;s++){
+    int x=s%NX,y=(s/NX)%NY,z=s/(NX*NY);
+    if(on_shell(x,y,z))continue;
+    uint32_t r0=schw_hash32(s,7,TICK);
+    uint32_t r1=schw_hash32(s,8,TICK);
+    int a=(int)((r0>>8)%3);
+    int32_t dE_=(int32_t)((r0&1)?1:-1)
+              *((1<<((r0>>10)%12))
+               +(int32_t)(r1&((1u<<((r0>>10)%12))-1u)));
+    int b=(a+1)%3,c=(a+2)%3;
+    int xb=x,yb=y,zb=z,xc=x,yc=y,zc=z,xbc,ybc,zbc;
+    if(b==0)xb=(x+1)&NXM;else if(b==1)yb=(y+1)&NYM;
+    else zb=(z+1)&NZM;
+    if(c==0)xc=(x+1)&NXM;else if(c==1)yc=(y+1)&NYM;
+    else zc=(z+1)&NZM;
+    xbc=xb;ybc=yb;zbc=zb;
+    if(c==0)xbc=(xbc+1)&NXM;else if(c==1)ybc=(ybc+1)&NYM;
+    else zbc=(zbc+1)&NZM;
+    if(on_shell(xb,yb,zb)||on_shell(xc,yc,zc)||
+       on_shell(xbc,ybc,zbc))continue;
+    int64_t purse=(int64_t)grid[s].heat*W_QUANT+grid[s].waveRem;
+    int64_t dH=apply_eloop(x,y,z,a,dE_);
+    if(dH==ANNIH_SAT){THERM_REJ++;continue;}  /* nothing written */
+    if(dH<=purse){
+      book_wave_dh(s,dH);
+      /* spread |dH| over the 4 plaquette corners (annih idiom) so
+       * same-tick carrier aging is translation-invariant */
+      int64_t adh=dH<0?-dH:dH,q=adh>>2;
+      THERM_DH[s]+=adh-3*q;
+      THERM_DH[IDX(xb,yb,zb)]+=q;
+      THERM_DH[IDX(xc,yc,zc)]+=q;
+      THERM_DH[IDX(xbc,ybc,zbc)]+=q;
+      THERM_ACC++;
+      mark_chunk(x,y,z);
+      mark_chunk(xb,yb,zb);mark_chunk(xc,yc,zc);
+      mark_chunk(xbc,ybc,zbc);
+    }else{
+      apply_eloop(x,y,z,a,-dE_);   /* exact undo */
+      THERM_REJ++;}
+  }}
+
 // one temporal-gauge Yee substep (c_EM = 1/2 per substep, x2 = 1;
 // under lapse_on the edge/plaquette lapse rescales it to alpha/2,
 // i.e. c_EM(x) = alpha(x) — reduces identically at alpha == SWS)
@@ -1915,6 +2002,24 @@ static void mx_substep(int sub){
       if(COMPACT_U1){
         dH+=2*dE*(e1+e0)
            +Hmag(Bplaq(x,y,z,a,1))-Hmag(Bplaq(x,y,z,a,0));
+      }else if(THERM_ON){
+        /* M15 zero-slosh decomposition (NOT a per-site identity):
+         * a different per-site assignment of the same global
+         * ledger — the default formula's +-O(E^2) reversible
+         * Poynting transport is replaced by terms that are O(E)
+         * truncation noise (rE, rcb1 are {0,+-1} shift remainders)
+         * plus the genuinely local external-work term.  Verified
+         * numerically: sum_s dH == H_em(1)-H_em(0) bit-exact. */
+        int64_t Et=sshift32(E0[s][a],1);
+        int64_t rE=e0-2*Et;
+        int64_t cb1=curlB_raw(x,y,z,a,1);
+        int64_t cb0=curlB_raw(x,y,z,a,0);
+        int64_t dEf=curlBt(x,y,z,a);
+        int64_t e1f=e0+dEf;
+        int64_t rcb1=cb1-2*dEf;
+        int64_t dEx=e1-e1f;
+        dH+=rE*(cb1+cb0)-(e1f+e0)*rcb1
+           +dEx*(2*(e1+e1f)-cb1);
       }else{
         int64_t Et=sshift32(E0[s][a],1);
         int64_t cb1=curlB_raw(x,y,z,a,1);
@@ -2600,6 +2705,11 @@ void weyl_tick(void){
   /* M7: bath-funded click detectors settle after the wave booking
    * so each click's absorbed energy is claimed by DET_LATCHED +
    * the rem/heat settlement, not by WHEAT. */
+  /* v5.4: microcanonical thermal bath — after WHEAT closes (the
+   * demon ledger only trades heat/waveRem <-> H_em, never the wave
+   * partition) and before desc_hop_phase so THERM_DH is fresh for
+   * same-tick carrier aging; loops radiate in this tick's mx pass. */
+  if(THERM_ON)therm_phase();
   /* M10: flux-guided carriers hop after the Dirac shifts + beta
    * advection filled T0A, and before det_phase so a carrier that
    * lands on a WALL_DET site this tick is present when the click
@@ -2779,7 +2889,36 @@ static void desc_hop_phase(void){
           int64_t ev=(int64_t)dc_kick_nbr(WDC[i],
             (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
             2,ang,0,8);
-          ENT_DESC+=ev;WDC_KICK[i]+=ev+ang;}}}}}
+          ENT_DESC+=ev;WDC_KICK[i]+=ev+ang;}}}}
+  /* v5.4 dial-free thermal aging: when the microcanonical bath is
+   * on and the authored DESC_BATH_SH dial is off, a carrier picks
+   * up kick angle proportional to THIS tick's committed thermal
+   * exchange |dH| at its site, scaled by the carrier's proper-time
+   * rate (coh) against its own local wave energy — Q1.20 accrual,
+   * 64 = quarter-turn cap (the W28/W31b angle convention). */
+  if(THERM_ON&&DESC_BATH_SH==0){
+    for(int i=0;i<WDC_MAX;i++){
+      int s=WDC_SITE[i];if(s<0)continue;
+      int64_t dh=THERM_DH[s];if(!dh)continue;
+      int sp=WDC_SP[i];
+      const int32_t*p=PSIP(sp,s);
+      int64_t ew=0;for(int u=0;u<8;u++)ew+=(int64_t)p[u]*p[u];
+      if(!ew)continue;
+      int64_t coh=coh_site_sp(sp,s);
+      if(LAPSE_ON)coh=ss64(coh*grid[s].alpha,20);
+      int64_t den=ew+dh;
+      int sh=0;while((den>>sh)>=(1LL<<36))sh++;
+      int64_t d_q20=(coh*64*(dh>>sh))/(den>>sh);
+      WDC_ACC[i]+=d_q20;
+      if(WDC_ACC[i]>=SWS){
+        int ang=(int)(WDC_ACC[i]>>20);
+        if(ang>64)ang=64;
+        WDC_ACC[i]-=(int64_t)ang<<20;
+        int64_t ev=(int64_t)dc_kick_nbr(WDC[i],
+          (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
+          2,ang,0,8);
+        ENT_DESC+=ev;WDC_KICK[i]+=ev+ang;}}}
+}
 
 int weyl_desc_attach(int slot,int x,int y,int z){
   if(slot<0||slot>=WDC_MAX)return -1;
@@ -2923,6 +3062,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   CW=NX/CHUNK;CH=NY/CHUNK;CD=NZ/CHUNK;nChunks=CW*CH*CD;
   free(grid);free(PSI2);free(PSI2B);free(E0);
   free(EW0);free(PH0);free(HY0);free(JW);free(HEM0);HEM0=NULL;
+  free(THERM_DH);THERM_DH=NULL;
   free(ALP0);ALP0=NULL;
   free(H0);H0=NULL;
   free(DH1);DH1=NULL;
@@ -2938,6 +3078,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   HY0=calloc((size_t)NSITES,sizeof(int64_t));
   JW=calloc((size_t)NSITES*9,sizeof(int32_t));
   HEM0=calloc((size_t)NSITES,sizeof(int64_t));
+  THERM_DH=calloc((size_t)NSITES,sizeof(int64_t));
   ALP0=calloc((size_t)NSITES,sizeof(int32_t));
   DH1=calloc((size_t)NSITES,sizeof(int64_t));
   H0=calloc((size_t)NSITES,sizeof(int32_t));
@@ -2947,6 +3088,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
   if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!JW||!HEM0||
+     !THERM_DH||
      !ALP0||!DH1||!H0||!T0A||!BETA0||!B0S||!chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
@@ -2969,6 +3111,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   SCHW_ON=0;SCHW_PAIRS=0;SCHW_STARVED=0;SCHW_RATE=SWS/8;
   ANNIH_ON=0;ANNIH_EVENTS=0;ANNIH_BLOCKED=0;ANNIH_EM_TOTAL=0;
   ANNIH_RATE=SWS/2;
+  THERM_ON=0;THERM_ACC=0;THERM_REJ=0;
 
   DET_LATCHED=0;DET_STARVED=0;REFUSED_J=0;INST_N=0;
   DET_RECOIL[0]=DET_RECOIL[1]=DET_RECOIL[2]=0;
@@ -3037,7 +3180,7 @@ int  weyl_em_get(int what){
          what==18?STRICT_THERMO:what==19?HEAT_COND:
          what==20?DET_ON:what==21?TX_SHIFT:
          what==22?(G_BETA!=0?1:0):what==23?DESC_MOBILE:
-         what==24?SCHW_ON:what==25?ANNIH_ON:-1;}
+         what==24?SCHW_ON:what==25?ANNIH_ON:what==26?THERM_ON:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;
