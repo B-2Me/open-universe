@@ -14,7 +14,7 @@ Local Heat*
 first — plain English, live demos, jargon last.
 
 **Status: published preprint** — `v4.6.0` (`b3538be`), content
-revised to Engine v5.3 (`43f1e04`), three
+revised to Engine v5.4 (`bf3c2e0`), three
 measured figures (`script/figs/paper5.py`), consistent with the
 frozen kernel. Every number below is commit-anchored in
 `src/weyl.c`, `src/test_weyl.c`, and `script/verify-weyl.mjs`. The
@@ -295,8 +295,15 @@ then puts the result next to the published bound:
 - **Erasure vs. Landauer calorimetry.** Trapped-ion and colloidal
   experiments find `~k_B·T·ln 2` per erased bit. The lattice
   matches the *topology* — erasure strictly proportional to the
-  funded fraction — but has no temperature observable to fix the
-  constant. **Structural match.**
+  funded fraction — and since v5.4 carries a calibrated
+  temperature: the Creutz microcanonical bath gives
+  `T_demon = ⟨heat·W_QUANT + waveRem⟩` agreeing with the
+  log-histogram `T_slope` and the equipartition `T_em = H_em/N`
+  within a few percent with zero fitted parameters, and a live
+  `WALL_DET` fired through `strict_thermo` tracks the Boltzmann
+  factor `2^{−c}` at `E_res = c·T·ln2`, crossing `0.50` at the
+  Landauer point (W36b). **Structural match with a measured
+  temperature scale.**
 - **Frame dragging vs. LAGEOS.** LAGEOS/LARES measure
   `~31 mas/yr` of `J/r³` nodal precession. The lattice's `β`
   sources through a deliberately *screened* Poisson kernel
@@ -307,7 +314,8 @@ then puts the result next to the published bound:
 
 The honest seams stay in the main body rather than the footnotes:
 the sourcing kernels are screened by construction, the Landauer
-sector lacks a temperature scale, and no box this size reaches the
+sector's temperature scale is now calibrated but still in lattice
+units (`T` in `W_QUANT` — no SI anchor), and no box this size reaches the
 `ka ~ 10⁻¹⁵` regime the bounds probe. The claim is about
 *measured discrete laws*, and the two corrected first-draft
 readings (superluminal `v_g0 = 1.198`, the `v_x < v_y < v_z`
@@ -356,9 +364,15 @@ they can be falsified in turn:
   spin and parity structure contractively; the Born rule enters
   only through the engineered `|ψ|²`-weighted click probabilities
   of the funded detectors.
-- **One surviving dial.** A single authored coupling for
-  warm-bath record aging remains on the ledger — declared, not
-  hidden.
+- **One surviving dial — now redundant.** The authored coupling
+  for warm-bath record aging remains declared in the kernel, but
+  v5.4 makes it unnecessary: `DESC_BATH_SH = 0` plus a thermal
+  bath (`THERM_ON`) ages riding carriers purely through the
+  4-corner `THERM_DH` accepted-move ledger — a `T = 300·W_QUANT`
+  bath crosses the Bell bound at rest (`S = 1.401 < 2`) while the
+  boosted twin survives (`S = 2.169`), cold stays `2.828`
+  bit-exact (W36c). Thermal decoherence from temperature alone,
+  zero dials.
 - **Lattice spacing unmeasured.** The `a ≲ 10⁻¹⁵–10⁻²⁷ m`
   ceilings of §5 bound the regulator, not the substrate.
 
@@ -368,11 +382,11 @@ they can be falsified in turn:
 node script/verify-weyl.mjs
 ```
 
-runs the native `W0–W35` cert suite (gcc, ~37 min), the 10-leg
-native↔WASM parity seal (`hash10 = 5763784002413311561` on both
+runs the native `W0–W36` cert suite (gcc, ~40 min), the 11-leg
+native↔WASM parity seal (`hash11 = 10352933377747824700` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
-`git log -1 -- src/weyl.c` = `43f1e04`. The live demo at
+`git log -1 -- src/weyl.c` = `bf3c2e0`. The live demo at
 [planckfield.site/flux-demo](/flux-demo) runs the identical
 artifact — its `quantum eraser` preset is §4's W31 chain with all
 seven sensor modes exposed, and its `annihilation` preset is the
@@ -393,7 +407,8 @@ W34a rest-pair flash.
 | W33 | momentum conservation + detector recoil — relativistic `ρ_E` gravitation restores Newton's 3rd law at unequal μ, `DET_RECOIL` telescoping seal, neutral pair injection |
 | W34 | funded pair annihilation — the EM→matter→EM cycle closes: rest-pair PET flash (`conv=1.000`, asym `0.034`, `4|Pem|/H_em=0.0027`), head-on vs. miss vs. same-q gating on 64³, 2,211-pair boil-off re-annihilation (99.2%), `resid = 0` |
 | W35 | charge-selected bound orbit + radiative annihilation — `−q` electron winds ~183° at bounded `r`, neutral escapes on the tangent, `+q` holds standoff; `annih` converts ~49% of matched pair energy into `H_em` |
-| parity ×10 | native↔WASM bit-seal of every sector, on one accumulated grid state |
+| W36 | Creutz microcanonical bath — `T_demon`/`T_slope`/`T_em` lock within a few percent, Boltzmann demon law + live `WALL_DET` Landauer crossing at `E_res = T·ln2`, `CHUNK_ON` bit-parity, and zero-dial thermal aging (`DESC_BATH_SH = 0`): `S` 2.828 cold → 1.401 rest → 2.169 boosted at `T = 300` |
+| parity ×11 | native↔WASM bit-seal of every sector, on one accumulated grid state |
 
 ### Appendix B — Implementation Rosetta Stone
 
@@ -436,12 +451,13 @@ the left, the exact struct field, constant, or function in
 | merge readouts | `weyl_desc_merges`, `weyl_desc_vis`, `weyl_desc_port`, `weyl_desc_dist2`, `weyl_desc_overlap`, `weyl_desc_overlap_cond` |
 | WASM-side ancilla ops | `weyl_desc_path_gate` (mint/cnot/hadamard/kick) |
 | pair annihilation return path | `weyl_annih`, `annih_phase`, `apply_eloop`; counters `weyl_annih_events`, `weyl_annih_blocked`, `weyl_annih_em` |
-| warm-bath record aging | `weyl_decoh_clock` — the one surviving authored dial (§7) |
+| warm-bath record aging | `weyl_decoh_clock` — authored dial, superseded by thermal `THERM_DH` aging at `DESC_BATH_SH = 0` (§7, W36c) |
+| microcanonical bath | `weyl_therm_on`, `therm_phase` (linear `NSITES` scan, pure `schw_hash32` proposals, signed purse); counters `weyl_therm_acc`, `weyl_therm_rej`, `weyl_demon_mean`, `weyl_waverem_get` (v5.4) |
 | **harnesses and provenance** | |
-| native cert suite | `src/test_weyl.c` (W0–W35) |
-| parity harness | `script/weyl/parity.{c,mjs}`; `hash10 = 5763784002413311561` |
+| native cert suite | `src/test_weyl.c` (W0–W36) |
+| parity harness | `script/weyl/parity.{c,mjs}`; `hash11 = 10352933377747824700` |
 | one-command gate | `script/verify-weyl.mjs` |
-| baked revision | `weyl_gitrev = 43f1e04`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
+| baked revision | `weyl_gitrev = bf3c2e0`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
 
 ---

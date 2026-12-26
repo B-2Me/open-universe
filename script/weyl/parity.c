@@ -77,6 +77,11 @@ int64_t weyl_schw_pairs(void),weyl_schw_starved(void);
 void weyl_annih(int,double);
 int64_t weyl_annih_events(void),weyl_annih_blocked(void),
      weyl_annih_em(void);
+/* M15 */
+void weyl_therm_on(int);
+int64_t weyl_therm_acc(void),weyl_therm_rej(void),
+     weyl_waverem_get(int);
+int  weyl_siteheat(int,int,int);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -342,11 +347,35 @@ int main(void){
       h10=(h10^(uint32_t)weyl_psi_get_s(1,x,y,z,u))*1099511628211ULL;}
     for(int a=0;a<3;a++)
       h10=(h10^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))*1099511628211ULL;}
+  double heat10=weyl_wave_heat();  /* leg-10 heat BEFORE leg-11 */
+  /* leg 11: M15 microcanonical thermal bath — the accumulated
+   * heat/waveRem banks fund sign-symmetric transverse E loops:
+   * seals therm_phase's pure-hash proposal (schw_hash32 tags
+   * 7/8), the signed-purse Metropolis accept (purse = heat*W_QUANT
+   * + waveRem), the apply_eloop trial/commit/undo path, the
+   * zero-slosh mx_substep booking branch, and the node_live
+   * waveRem gate.  Inert on legs 1-10 (THERM_ON==0 until now). */
+  weyl_annih(0,0);
+  weyl_therm_on(1);
+  for(int i=0;i<64;i++)
+    weyl_setheat(2+i%12,3+(i*5)%11,4+(i*7)%10,2000+i*37);
+  for(int t=0;t<8;t++)weyl_tick();
+  uint64_t h11=1469598103934665603ULL;
+  h11=(h11^(uint64_t)weyl_therm_acc())*1099511628211ULL;
+  h11=(h11^(uint64_t)weyl_therm_rej())*1099511628211ULL;
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    for(int a=0;a<3;a++)
+      h11=(h11^(uint64_t)(int64_t)weyl_ae_get(x,y,z,1,a))
+           *1099511628211ULL;
+    h11=(h11^(uint32_t)weyl_siteheat(x,y,z))*1099511628211ULL;
+    h11=(h11^(uint64_t)weyl_waverem_get(s))*1099511628211ULL;}
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
          "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n"
          "hash7=%llu heat7=%.0f\nhash8=%llu heat8=%.0f\n"
-         "hash9=%llu heat9=%.0f\nhash10=%llu heat10=%.0f\n",
+         "hash9=%llu heat9=%.0f\nhash10=%llu heat10=%.0f\n"
+         "hash11=%llu heat11=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
@@ -356,5 +385,6 @@ int main(void){
     (unsigned long long)h7,heat7,
     (unsigned long long)h8,heat8,
     (unsigned long long)h9,heat9,
-    (unsigned long long)h10,weyl_wave_heat());
+    (unsigned long long)h10,heat10,
+    (unsigned long long)h11,weyl_wave_heat());
   return 0;}

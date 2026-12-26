@@ -69,7 +69,7 @@
 
 <header>
   <h1>weyl Engine</h1>
-  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v5.3)</div>
+  <div class="sub">Register map &amp; tick execution rules — relativistic chiral bispinor + U(1) holonomy lattice (v5.4)</div>
   <div class="badges">
     <span class="badge">6-link simple-cubic stencil</span>
     <span class="badge">2 × 8-component chiral bispinors</span>
@@ -242,7 +242,28 @@ its dial is off — that is what keeps parity legs 1–10 bit-identical):</p>
   funds a divergence-free 4-edge transverse E loop — the PET back-to-back
   signature — under the solvency gate <code>0 &lt; dH ≤ dE_wave</code>;
   unpayable remainder refunds to the site + plaquette corners via
-  <code>book_wave_dh</code>. <code>resid_total == 0</code> bit-exact.</p>
+  <code>book_wave_dh</code>. <code>resid_total == 0</code> bit-exact.
+  <code>therm_phase()</code> (<code>THERM_ON</code>, v5.4) — the Creutz
+  microcanonical bath: each site's demon energy
+  <code>E_d = heat·W_QUANT + waveRem</code> funds sign-symmetric
+  transverse-E-loop proposals drawn by pure
+  <code>schw_hash32(s,{7,8},TICK)</code> (log-uniform dE — never
+  <code>xr()</code>, never local state, so
+  <code>g(+dE) = g(−dE)</code> gives exact detailed balance), accepted
+  iff the h_em3-telescoped <code>dH</code> fits the signed purse. The
+  phase scans all <code>NSITES</code> linearly (vacuum sites can only
+  reject), so decisions and the full
+  <code>(E,A,heat,waveRem)</code> state stay bit-identical between
+  <code>CHUNK_ON = 0/1</code> — a <code>node_live()</code> waveRem gate
+  keeps a live demon purse out of <code>WREMHOLD</code>. Under
+  <code>mx_substep</code> the <code>THERM_ON</code> branch books a
+  globally telescoping zero-slosh decomposition
+  (<code>Σ dH = ΔH_em</code> bit-exact; flat-linear regime only).
+  Accepted <code>|dH|</code> spreads 4-corner into
+  <code>THERM_DH</code>, aging riding <code>WDC</code> carriers with
+  zero decoherence dial — a calibrated integer temperature
+  (Boltzmann demon law, live <code>WALL_DET</code> Landauer crossing,
+  proper-time Bell protection) from arithmetic alone (W36).</p>
 </div></div>
 
 <div class="phase"><div class="num">5</div><div class="body">
@@ -327,6 +348,8 @@ not laws.</p>
   <tr><td><code>schwinger(on,rate)</code></td><td>0/0.125</td><td>vacuum breakdown: supercritical links collapse by one flux quantum into C-conjugate rest pairs, gated on the Lorentz-invariant <code>E_eff² = √(F²+G²)−F</code> (v5.1)</td></tr>
   <tr><td><code>annih(on,rate)</code></td><td>0/0.5</td><td>funded local pair annihilation: co-located +q/−q norm cancels pairwise and funds a divergence-free transverse E loop — solvency <code>0 &lt; dH ≤ dE_wave</code>, <code>resid_total == 0</code> (v5.3)</td></tr>
   <tr><td><code>annih_events</code>, <code>annih_blocked</code>, <code>annih_em</code></td><td>—</td><td>read-only annihilation ledgers: committed event count, solvency-blocked sites, cumulative claimed <code>ΔH_em</code> (v5.3)</td></tr>
+  <tr><td><code>therm_on(on)</code></td><td>0</td><td>Creutz microcanonical bath: sign-symmetric eloop proposals funded by each site's signed demon purse <code>heat·W_QUANT + waveRem</code> — exact detailed balance, bit-exact <code>resid_total</code> (v5.4)</td></tr>
+  <tr><td><code>therm_acc</code>, <code>therm_rej</code>, <code>demon_mean</code>, <code>waverem_get(s)</code></td><td>—</td><td>read-only thermal ledgers: accepted/rejected proposal counts, the per-site demon mean <code>⟨E_d⟩</code> (the bath thermometer), and per-site sub-quantum wave remainder (v5.4)</td></tr>
   <tr><td><code>det_recoil(a)</code>, <code>pmat(sp,a)</code>, <code>pem(a)</code></td><td>—</td><td>read-only momentum ledgers: exact Peierls momentum a firing <code>WALL_DET</code> zeroed (<code>P_mat(post) + det_recoil == P_mat(pre)</code> telescopes bit-exact), the per-species lattice momentum sum (exact quotient/remainder accumulation, v5.2.1), and the Yee Poynting sum</td></tr>
   <tr><td><code>desc_attach[_s]</code>, <code>desc_mobile(on,bath)</code>, <code>desc_split</code>, <code>decoh_clock(on)</code></td><td>0</td><td>carrier records: binding, flux-guided transport, sibling-path split, <code>|coh|</code>-gated decoherence</td></tr>
   <tr><td><code>chunk(v)</code>, <code>wave_axis(a)</code></td><td>1/−1</td><td>vacuum-skip A/B arm; forced shift axis for certs</td></tr>
@@ -354,12 +377,12 @@ not laws.</p>
   <tr><td>grav screening</td><td>GRAV_LAP2 = 25 (ℓ = 5 links)</td><td>screened-Poisson relaxer — honest LAGEOS limit</td></tr>
   <tr><td>beta clamp</td><td>|beta| ≤ SWS/8</td><td>unconditional 3D CFL margin on upwind weights</td></tr>
   <tr><td>charge conjugation</td><td>ψ^c involution, zero multiplies</td><td>bit-exact through trunc-to-0 (W4c)</td></tr>
-  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W35 certs, all native + WASM</td></tr>
-  <tr><td>bit-parity</td><td>hash1–hash10 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>43f1e04</code>, Engine <code>v5.3</code></td></tr>
+  <tr><td>conservation <span class="tag g">audited</span></td><td>resid_total == 0 bit-for-bit</td><td>em_inv + ym + H_grav + det_latched + wave ledger — W0–W36 certs, all native + WASM</td></tr>
+  <tr><td>bit-parity</td><td>hash1–hash11 legs identical, native ↔ WASM</td><td>parity.mjs; gitrev <code>bf3c2e0</code>, Engine <code>v5.4</code></td></tr>
 </table>
 
 <footer>
-  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.3 @ 43f1e04). See also
+  <p>weyl.c — sealed exact-integer ledger (resid_total = 0, v5.4 @ bf3c2e0). See also
   <a href="/weyl-findings" style="color:var(--acc)">weyl Findings</a>,
   <a href="/weyl-tour" style="color:var(--acc)">weyl Tour</a>,
   <a href="/flux-demo" style="color:var(--acc)">Wilson's Flux · Engine v4</a>,

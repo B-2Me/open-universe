@@ -4,9 +4,12 @@ title: weyl — the Engine v4 findings monograph
 
 # weyl — the Engine v4 findings monograph
 
-**Status: LIVE — `v5.3` (main @ `43f1e04`, M14 — Milestone 14 lands
-the funded inverse-Schwinger channel (local pair annihilation →
-back-to-back transverse E loops [W34]), on top of M13's
+**Status: LIVE — `v5.4` (main @ `bf3c2e0`, M15 — Milestone 15 turns
+`heat` + `waveRem` into an exact Creutz microcanonical bath: a
+calibrated temperature for Landauer calorimetry and zero-dial
+thermal carrier aging [W36]), on top of M14's
+funded inverse-Schwinger channel (local pair annihilation →
+back-to-back transverse E loops [W34]), M13's
 momentum bookkeeping and M12's
 funded Schwinger pair production: a supercritical link collapses by
 one flux quantum into a C-conjugate `+q/−q` rest pair, the rate
@@ -25,7 +28,21 @@ ledger, and Schwinger injection proven momentum-neutral [W33];
 M14 closes the matter→EM return leg: matched ±q cancellation
 funds divergence-free 4-edge E loops — the PET signature —
 under a `0 < dH ≤ dE_wave` solvency gate that keeps
-`resid_total` bit-exact through 140k events [W34]).**
+`resid_total` bit-exact through 140k events [W34];
+M15 calibrates a temperature from pure integer arithmetic: a
+per-site Creutz demon `E_d = heat·W_QUANT + waveRem` funds
+sign-symmetric transverse-E-loop proposals (pure
+`schw_hash32(s,{7,8},TICK)`, never `xr()`, never local state —
+exact detailed balance `g(+dE) = g(−dE)`), accepting iff the
+h_em3-telescoped `dH` fits the signed purse — `T_demon`,
+`T_slope` and `T_em` lock within a few percent with zero fitted
+parameters, the demon site law is Boltzmann (`P(E_d≥E_res) =
+2^{-c}` at `E_res = c·T·ln2`), and a live `WALL_DET` fires at
+the same rate, crossing `0.50` at the Landauer point; the same
+`THERM_DH` ledger ages riding `WDC` carriers with **zero
+decoherence dial** (`DESC_BATH_SH = 0`) — cold stays `2.828`,
+`T = 300` rest crosses below `S = 2` (`1.401`) while the boosted
+twin survives (`2.169`) [W36]).**
 The
 measured record of `src/weyl.c`: a float-free `384 B` `NodeState`
 carrying two `8 × int32` (Q1.20) chiral bispinors, a canonical `int64`
@@ -48,7 +65,7 @@ decoherence clock, and a **measurement sector**: site-local click
 detectors, beat counters and a Dirac clock transmitter on the
 `wall` bitmask, every recorded bit paid for in local `heat` under
 `strict_thermo`. Everything below is commit-anchored and gated by
-`node script/verify-weyl.mjs` (native W0–W35 certs + WASM bit-parity +
+`node script/verify-weyl.mjs` (native W0–W36 certs + WASM bit-parity +
 numeric gates on the headline numbers).
 
 ## What fits in 384 bytes
@@ -134,8 +151,9 @@ local integer arithmetic with **zero authored force laws**
 | W31 | Branch-tag interferometry, complementarity, funded quantum eraser | (M11) `weyl_desc_split` puts sibling slots of **one** carrier on the sp0/sp1 rails with shared-tag `dc_commit_z` path records; hops accrue `WDC_PHASE += QSIGN·A[s_old]` (`−` on back-hops, `EMCS`-rescaled at readout), and a first-contact scan (site coincidence or head-on link exchange, `AGE ≥ 1` and `PREV`-diverged so tick-0 co-location can't fire) computes `v = dc_corr_blk(P0,0,P1,0)` — `DC_Q14`-normalized so contractive decay is never divided out — and `port0/1 = (Q14 ± v·LUT_C[idx]/SWS)/2`. **W31a** counter-propagating `kx = ±π/8` packets enclose the painted `A_x` torus holonomy: ports `1.000/0.854/0.500/0.000` track `(1+cosΦ)/2` exactly across `Φ ∈ {0,π/4,π/2,π}`, `V = 1.00`, a cold `WALL_WP` starves `88×` without touching the wave, `S(A,B_merged) = 2.828`. **W31b** `WALL_WP` (`0x10`, non-absorbing spin-blind sensor — latches `need·W_QUANT`, no `book_wave_dh`, kicks `WDC_PATH` at `def·64/E_res`) sweeps complementarity **purely by bath funding**: `V = 1.00/1.00/0.573/0.001` vs `D² = 0/0/0.671/1.000` on cold/starved/self/partial/full arms — `V²+D² = 1.000` on every arm, `S > 2.80` throughout (the path record is a *bookkeeping* observable, not a fringe intensity); a single-site funded `WALL_DET` control lets the rail diffract through, merges, and `argmax(WDC_KICK)` (`ev + ang` — a kept-bath `ev = 0` collapse still wins) propagates the spin collapse — `S = 0.000`. **W31c** delayed-choice eraser: branch 1 is `dc_cnot`-entangled to a fresh ancilla **mid-flight** at `x = 8`, so the merge itself reads the erased fringe (`V = 0.000`, ports `0.50/0.50`); post-merge `dc_hadamard(M)` on the surviving `WDC_PATH` records is then a genuine delayed choice restoring `V_cond(+1) = +1.000`/`V_cond(−1) = −1.000`; a bath-kicked ancilla makes it irreversible (`0.000/0.000`) |
 | W32 | Schwinger vacuum breakdown (funded pair production) | (M12) `schwinger_phase()` scans every link for `E_eff² = √(F²+G²) − F > Q_EFF_MIN` (Lorentz-invariant — a boostable-away crossed `|B|>|E|` field is silent); a firing link collapses by one flux quantum, funding a C-conjugate `+q/−q` rest pair straddling it at `2×μ` cost each, with `gauss_err == 0` and `resid_total == 0` through the boil. **W32a** `pairs=4306 starved=996470 resid=0`; **W32b** pure-B (`0` pairs), sub-critical `E=100000` (`0`), crossed `B>E` (`0 pairs / starved=262144` — every link refuses); **W32c** steep monotone E-scaling `2211→9801` pairs over `300k→600k` and falling μ-scaling `8805→616` over `μ: 0.10→0.45`; **W32d** slab discharge: `pairs=1656`, `H_em` drops `2.54e9 ≥ pairs·Q`, `+q` centroid `16.23` downstream of `−q` `15.71` |
 | W33 | Momentum conservation + detector recoil | (M13) three momentum channels sealed after a full-sector probe (`logs/probe_momentum.c`): **W33a** closed EM action–reaction on the W8 opposite-charge pair — species exchange opposite resolved momentum (`ΔP0 = +0.0535`/`ΔP1 = −0.0921`) and the coupled closure stays under `0.45` of the exchange (measured `0.2389` on the exact-sum `weyl_pmat`; the honest floor is trunc drain — the uncoupled control loses *more*, `−0.075` vs `−0.035`, and `κ·P_EM` recovers field momentum); **W33b** unequal-mass self-sourced gravity — `rho_e = Σ√(μ²|ψ|⁴+p_Peierls²)` makes active mass `∝ μ`, so the `μ0.25/μ0.50` pair's well-depth ratio reads `>1.4`, both lumps attract, and the Stage-1 `48%` third-law leak collapses to `<0.20` in the unsaturated regime (`~0.13` measured); **W33c** `WALL_DET` radiation-pressure recoil — `DET_RECOIL[a]` banks the exact incident-link Peierls momentum zeroed `psi` removed, so `P_mat(post) + DET_RECOIL` telescopes to the cold-wall control within `5%`; **W33d** Schwinger injection is momentum-neutral — asymmetric-`μ` slab pairs separate `+q/−q` oppositely with `|P_tot| < 10%` in the resolved (`QSHIFT=24`) regime, measured above the `1/SWS` floor on the exact-sum `weyl_pmat` readout (v5.2.1) |
-| W34 | Funded pair annihilation (M14) | `annih_phase` is the local inverse of M12's Schwinger channel: where `+q`/`−q` species overlap, matched charge cancels pairwise (contractive `√((qHi−qLo)/qHi)` rescale) and the freed wave norm funds a divergence-free 4-edge transverse-E loop — `apply_eloop` telescopes `h_em3` exactly over ≤8 axis/winding-rehashed iterations, `annih_hash32(s,tag,TICK)` keeps `CHUNK_ON` parity bit-exact, and unpayable remainder refunds through `book_wave_dh` onto the site + plaquette corners. **W34a** rest pair: `1737` events drain the wave sector below 5% at `conv = 1.000`, opposing slabs see signed back-to-back flux (`asym = 0.034` on the corrected face-averaged stencil), `|Pem|/dW ≈ 0`, `gauss = divB = resid = 0`; **W34b** nulls — same-charge and disjoint packets fire exactly `0`; **W34c** head-on vs offset lanes in a `D = 64` box (transverse dispersal crosses a sep-32 lane pair by `t ≈ 12`, so the miss window `T = 10` is physical, not padded): `8203` events head-on, `0`/`0` controls, `P_mat/|P0| = 0.004`; **W34d** the closed round trip — a uniform `E = 300000` slab boils `2211` Schwinger pairs which re-annihilate (`140551` events), the wave sector drains `124×` vs the `annih = 0` control, transverse `B²` rises `192×` where the uniform-E control had none, `resid = 0` — the `E = 400000` predecessor's `resid = −1` was a double-precision *readout* artifact (`H_em ≈ 1.05×10¹⁶ > 2⁵³`), not a ledger drift (v5.3) |
+| W34 | Funded pair annihilation (M14) | `annih_phase` is the local inverse of M12's Schwinger channel: where `+q`/`−q` species overlap, matched charge cancels pairwise (contractive `√((qHi−qLo)/qHi)` rescale) and the freed wave norm funds a divergence-free 4-edge transverse-E loop — `apply_eloop` telescopes `h_em3` exactly over ≤8 axis/winding-rehashed iterations, `annih_hash32(s,tag,TICK)` keeps `CHUNK_ON` parity bit-exact, and unpayable remainder refunds through `book_wave_dh` onto the site + plaquette corners. **W34a** rest pair: `1737` events drain the wave sector below 5% at `conv = 1.000`, opposing slabs see signed back-to-back flux (`asym = 0.034` on the corrected face-averaged stencil), `4|Pem|/H_em = 0.0027`, `gauss = divB = resid = 0`; **W34b** nulls — same-charge and disjoint packets fire exactly `0`; **W34c** head-on vs offset lanes in a `D = 64` box (transverse dispersal crosses a sep-32 lane pair by `t ≈ 12`, so the miss window `T = 10` is physical, not padded): `8203` events head-on, `0`/`0` controls, `P_mat/|P0| = 0.004`; **W34d** the closed round trip — a uniform `E = 300000` slab boils `2211` Schwinger pairs which re-annihilate (`140551` events), the wave sector drains `124×` vs the `annih = 0` control, transverse `B²` rises `192×` where the uniform-E control had none, `resid = 0` — the `E = 400000` predecessor's `resid = −1` was a double-precision *readout* artifact (`H_em ≈ 1.05×10¹⁶ > 2⁵³`), not a ledger drift (v5.3) |
 | W35 | Charge-selected bound orbit + radiative annihilation (positronium arc) | A hydrogen-limit pair on `D = 64`, `openbox = 6`, `qshift = 26` (α_eff = 0.5), `μ₁ = 1.48`/`SAMP = 1.5` nucleus at `(32,32,32)` + `μ₀ = 1.30`/`SAMP = 0.25` electron at `(32,42,32)` (r₀ = 10) — the SAMP asymmetry suppresses electron self-repulsion 36× relative to the nuclear pull, and the exact positive-energy `(μ,kx)` spinor seed (`n_z = sin k/sin ω`) kills the negative-energy backward ghost (24% at kx = 1.0). The `50t` Coulomb pre-relax integrates a temporal-gauge `A = −E·50` kick (`−0.56` rad at the electron site — comparable to `kx`); `zeroA()` + `weyl_seal_reset()` removes it while `gauss_err == 0` stays bit-exact. **W35a** three-way discrimination on the same packet/geometry: `attract (−1,+1)` peak-winds `wmax > +3.0 rad` (measured ~+3.2 / ~185° mid-window; the orbit librates, endpoint ~+2.8) at bounded `r_max < 16` (early overshoot to ~14 before settling r ≈ 7–9); `neutral (0,+1)` escapes on the tangent (`r_max > 24`, ~30 measured); `repel (+1,+1)` at `kx = 0.75` holds a charge standoff (`r_end > 7`, `|wind| < 1.5` — a repelling projectile at the orbital `kx = 0.90` fragments chaotically rather than standing off, so the control runs below orbital speed where the park is clean). **W35b** `weyl_annih(1,0.5)` on the bound arm: `annih_em/(2·E0_i) > 0.30` (measured ~0.49 of matched pair energy into `H_em`), `E0(200) < 0.70×` the annih-off control, `gauss_err == 0` + `resid_total == r0` bit-exact + `wave_mints == 0` on all four arms (v5.3) |
+| W36 | Creutz microcanonical bath: calibrated `T`, Boltzmann demon law + zero-dial thermal aging | **W36a** `heat = 30`/`120` (400t): `T_demon = ⟨heat·WQ + waveRem⟩`, log-histogram `T_slope`, and `T_em = H_em/N` lock within a few percent (`|T_em/T_demon − 1| < 0.08`, `|std/mean − 1| < 0.10`, `|H_E/H_B − 1| < 0.10`, `remmin > −W_QUANT`, `resid_total == r0` + `gauss = divB = wave_mints = 0`); memoryless — `heat = 60` (400t) vs pure EM-mode init `E_x(y) = A sin(2πy/D)` (4000t) converge to the same `T` within 10%; `CHUNK_ON` drained-boundary hot-patch parity bit-exact (`0` state diffs, `acc`/`rej` identical). **W36b** demon site law is Boltzmann: `f(E_d ≥ c·T·ln2) = {0.710,0.501,0.249,0.063}` matches `2^-c` within ±0.05 at `c ∈ {½,1,2,4}`; live `WALL_DET` scan on the equilibrated bath (`strict_thermo`, probe `psi = 4` ⇒ `ew = 16≪W_QUANT`, `q_res = c·T·ln2/WQ`, per-c reinit on 64-site grid) fires at `{0.727,0.523,0.283}` vs `{0.707,0.500,0.250}` — crossing 0.50 at the Landauer point `E_res = T·ln2`. **W36c** zero-dial (`DESC_BATH_SH = 0`) thermal carrier aging via the 4-corner `THERM_DH` ledger: `S_cold > 2.80` (measured 2.828 bit-exact), `S_low(T=30) > 2.50` (2.797), `S_high_rest(T=300) < 2` (1.401 — classical crossing), `S_high_boost > 2` (2.169 — proper-time protection), `resid_total == r0` + `wave_mints == 0` every arm (v5.4) |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -250,7 +268,15 @@ boil on the live leg-8 state — `pairs`/`starved` counters in the
 hash — exercising the odd-`QSHIFT` 4-component injection branch
 the even-`QSHIFT` W32 certs don't reach); v5.2 additionally hashes
 `det_recoil(0..2)` into leg 5, putting the absorption-recoil
-ledger itself under the bit-parity seal.
+ledger itself under the bit-parity seal. Leg 10 adds **`hash10 =
+5763784002413311561`, `heat10 = 15957240876`** sealing the v5.3
+annihilation surface (`weyl_annih(1,0.5)` + 8 ticks on the live
+accumulated state — `annih_events`/`annih_blocked`/`annih_em` in
+the hash, legs 1–9 bit-identical). Leg 11 adds **`hash11 =
+10352933377747824700`, `heat11 = 17947442830`** sealing the v5.4
+thermal-demon surface (`weyl_annih(0,0)` + `weyl_therm_on(1)` +
+8 ticks — `therm_acc`/`therm_rej` and strided `E`/`heat`/`waveRem`
+samples in the hash, legs 1–10 bit-identical).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
   (continuum estimate `m_W = √(κv²) = 1` — lattice-renormalized,
   same order), measured from the linear `ln(EW²_κ=0/EW²_κ)` tail.
@@ -898,3 +924,43 @@ ledger itself under the bit-parity seal.
   (`em_get(25)`); parity leg 10 seals the surface
   (`hash10 = 5763784002413311561`, legs 1–9 bit-identical).
   W34a–d certified.
+- **M15** — the Creutz microcanonical thermal bath (W36), an exact
+  temperature from pure integer arithmetic: each site's demon
+  energy `E_d = heat·W_QUANT + waveRem` funds sign-symmetric
+  transverse-E-loop proposals drawn by pure
+  `schw_hash32(s,{7,8},TICK)` (log-uniform `dE`, never `xr()`,
+  never local state — exact detailed balance
+  `g(+dE) = g(−dE)`), accepted iff the h_em3-telescoped
+  `dH` fits the signed purse `purse = heat·W_QUANT + waveRem`
+  (deliberately stricter than strict_thermo's `max(waveRem,0)` —
+  sites repay O(E) truncation debt before spending). `therm_phase`
+  scans all `NSITES` linearly (dead-chunk sites can only reject:
+  `purse == 0` ⇒ `dH = 8·dE² > 0` on vacuum), keeping decisions,
+  counters and the full `(E,A,heat,waveRem)` state bit-identical
+  between `CHUNK_ON = 0/1`; a `node_live()` waveRem gate stops
+  `rescan_live` from folding a live demon purse into `WREMHOLD`.
+  Under `mx_substep` the `THERM_ON` branch books a globally
+  telescoping zero-slosh `dH_trunc` decomposition
+  (`Σ dH_trunc = ΔH_em` bit-exact, differing from the default
+  branch by a globally zero-sum Poynting flux — flat-linear
+  regime only, `LAPSE_ON = COMPACT_U1 = 0`). Measured: heat-init
+  equilibrates in ~400t (pure EM-mode init ~4000t — the
+  heat→demon channel is ~10× faster than field→demon), then
+  `T_demon = ⟨E_d⟩`, the log-histogram `T_slope`, and
+  `T_em = H_em/N` lock within a few percent at both `heat = 30`
+  and `heat = 120` (`T_demon/T_em` within 2%, `H_E/H_B ≈ 1`,
+  demon share of `U` ≈ 1/3); the demon site law is Boltzmann —
+  `f(E_d ≥ c·T·ln2) = {0.710,0.501,0.249,0.063}` vs
+  `2^-c = {0.707,0.500,0.250,0.063}`, and a live `WALL_DET`
+  bath-funded probe fires at the same fractions, crossing `0.50`
+  at the Landauer point `E_res = T·ln2`. The same bath ages
+  riding `WDC` carriers through a 4-corner `THERM_DH` ledger with
+  **zero decoherence dial** (`DESC_BATH_SH = 0`): cold twin stays
+  `S = 2.828`, `heat = 300` rest crosses below the Bell bound
+  (`S = 1.401 < 2`) while the `kx = π/4` boosted twin survives
+  (`S = 2.169`) — proper-time protection from bath temperature
+  alone. New APIs `weyl_therm_on`, `weyl_therm_acc`,
+  `weyl_therm_rej`, `weyl_demon_mean`, `weyl_waverem_get`
+  (`em_get(26)`); parity leg 11 seals the surface
+  (`hash11 = 10352933377747824700`, legs 1–10 bit-identical).
+  W36a–c certified.

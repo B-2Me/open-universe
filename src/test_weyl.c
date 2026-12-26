@@ -1,4 +1,4 @@
-/* test_weyl — M1-M14 gate for the weyl kernel.
+/* test_weyl — M1-M15 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -287,6 +287,11 @@ double weyl_pem(int);
 void weyl_annih(int,double);
 int64_t weyl_annih_events(void),weyl_annih_blocked(void),
        weyl_annih_em(void);
+/* M15 */
+void weyl_therm_on(int);
+int64_t weyl_therm_acc(void),weyl_therm_rej(void);
+double weyl_demon_mean(void);
+int64_t weyl_waverem_get(int);
 
 #include "desc_clean.h"
 
@@ -695,6 +700,94 @@ static double em_xc_lane(int yc){
     num+=x*w;den+=w;}
   return den?num/den:0;}
 
+/* ---------------- W36 helpers (M15: microcanonical bath) ------- */
+static int64_t w36_demon(int s){
+  int x=s%D,y=(s/D)%D,z=s/(D*D);
+  return (int64_t)weyl_siteheat(x,y,z)*WQ+weyl_waverem_get(s);}
+static struct{double Td,Tsd,Tsl,Tem,HEr,rmin,fund[4];
+              int64_t rdrift,gerr,dbmax;} W36R;
+static void w36_equil(uint32_t seed,int h_init,int em_init,
+                      int ticks,int warm){
+  weyl_init(D,D,D,seed);weyl_em_evolve(1);weyl_dirac_evolve(0);
+  weyl_therm_on(1);
+  int N=D*D*D;
+  if(h_init>0)
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+      weyl_setheat(x,y,z,h_init);
+  if(em_init>0){
+    /* pure div-free EM mode: Ex(y) = A sin(2 pi y / D).  h_em_site
+     * counts 2e^2 + b-terms per site -> A^2 = U0/N. */
+    double U0=(double)em_init*N*WQ;
+    double A=sqrt(U0/N);
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+      weyl_ae_set(x,y,z,1,0,(int64_t)lrint(A*sin(2*M_PI*y/D)));}
+  int64_t r0=resid_total();
+  double *hb=malloc((size_t)(warm/10+2)*N*sizeof(double));
+  long nh=0;
+  for(int t=0;t<ticks;t++){
+    weyl_tick();
+    if(t>=ticks-warm&&t%10==0)
+      for(int s=0;s<N;s++)hb[nh++]=(double)w36_demon(s);}
+  {double m=0,v=0;for(long i=0;i<nh;i++)m+=hb[i];m/=nh;
+   for(long i=0;i<nh;i++){double dd=hb[i]-m;v+=dd*dd;}v/=nh;
+   W36R.Td=m;W36R.Tsd=sqrt(v);}
+  /* log-histogram slope over [0,3Td), 8 bins — samples OUTSIDE the
+   * range are skipped (clamping them into the last bin triples
+   * hist[7] and reads +35% high). */
+  {int nb=8;double hist[8];memset(hist,0,sizeof hist);
+   double bw=3*W36R.Td/nb;
+   for(long i=0;i<nh;i++){
+     int b=(int)(hb[i]/bw);if(b<0||b>=nb)continue;hist[b]++;}
+   double sx=0,sy=0,sxx=0,sxy=0;int np=0;
+   for(int b=0;b<nb;b++)if(hist[b]>30){
+     double xc=(b+0.5)*bw,yc=log(hist[b]/bw);
+     sx+=xc;sy+=yc;sxx+=xc*xc;sxy+=xc*yc;np++;}
+   {double den=np*sxx-sx*sx;
+    W36R.Tsl=(np>2&&fabs(den)>1e-30)
+             ?-den/(np*sxy-sx*sy):-1;}}
+  W36R.Tem=weyl_H_em()/(2.0*(N-1));
+  {double he=0,hbs=0;
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+     for(int a=0;a<3;a++){
+       double ev=weyl_ae_get(x,y,z,1,a);he+=ev*ev;
+       double bv=weyl_B_get(x,y,z,a);hbs+=bv*bv;}}
+   W36R.HEr=hbs>0?he/hbs:-1;}
+  W36R.rdrift=resid_total()-r0;
+  {int64_t gacc=0,dm=0;
+   for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+     int64_t g=weyl_gauss_err(x,y,z);gacc+=g<0?-g:g;
+     double dv=weyl_divB(x,y,z);
+     if(llabs((int64_t)dv)>dm)dm=llabs((int64_t)dv);}
+   W36R.gerr=gacc;W36R.dbmax=dm;}
+  {int64_t mn=0;for(int s=0;s<N;s++)
+     if(weyl_waverem_get(s)<mn)mn=weyl_waverem_get(s);
+   W36R.rmin=(double)mn;}
+  {static const double cc[4]={0.5,1.0,2.0,4.0};
+   for(int k=0;k<4;k++){
+     double er=cc[k]*W36R.Td*log(2.0);long hit=0;
+     for(long i=0;i<nh;i++)if(hb[i]>=er)hit++;
+     W36R.fund[k]=(double)hit/nh;}}
+  free(hb);}
+static void w36_decoh(uint32_t seed,int h_init,double kx,int cx,
+                      int ticks,double*Sout){
+  weyl_init(D,D,D,seed);weyl_setmu(0.2);weyl_em_evolve(1);
+  weyl_desc_mobile(1,0);weyl_therm_on(1);
+  if(h_init>0)
+    for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++)
+      weyl_setheat(x,y,z,h_init);
+  seed_gauss(0,cx,D/2,D/2,2.0,kx,0);
+  weyl_desc_attach_s(0,0,cx,D/2,D/2);
+  DCRec A,B;W10BN=0;w10_mint(&A,&B,seed+1);
+  uint8_t dA[DC_BYTES];dc_pack(dA,&A);
+  dc_pack(weyl_desc_ptr(0),&B);
+  int n=0;
+  for(int t=0;t<ticks;t++){
+    weyl_tick();
+    if(t==0||t==ticks/4||t==ticks/2||t==3*ticks/4||t==ticks-1){
+      DCRec rA,rB;dc_unpack(dA,&rA);dc_unpack(weyl_desc_ptr(0),&rB);
+      Sout[n++]=Suncond(&rA,&rB);}}
+  while(n<5){Sout[n]=Sout[n-1];n++;}}
+
 int main(int argc,char**argv){
   D=argc>1?atoi(argv[1]):32;
   TCK=argc>2?atoi(argv[2]):200;
@@ -705,7 +798,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M14 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M15 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==384,"NodeState == 384 bytes");
 
@@ -4480,6 +4573,157 @@ int main(int argc,char**argv){
        chk(E0200<0.70*E0b200,
            "W35b: electron drains faster than bound ctrl");}}
    D=D3;}
+
+  /* ================= W36: M15 microcanonical thermal bath =====
+   *   W36a — the heat+waveRem demon is an exact Creutz bath:
+   *       triple thermometer (T_demon = T_slope = T_em) with zero
+   *       fitted parameters, Boltzmann site law, sub-quantum
+   *       remmin under zero-slosh booking, EM-init memoryless
+   *       convergence, and CHUNK_ON bit-parity on a drained
+   *       boundary (the node_live waveRem gate + linear proposal
+   *       order).
+   *   W36b — Landauer calorimetry: the tail fraction
+   *       P(E_d >= E_res) tracks exp(-E_res/T) and a live
+   *       bath-funded WALL_DET fires at the same Boltzmann rate,
+   *       crossing 0.50 at E_res = T ln 2.
+   *   W36c — zero authored dial (DESC_BATH_SH = 0): riding
+   *       carriers age off THIS tick's committed |dH| at their
+   *       site — cold twin stays Tsirelson, rest crosses below
+   *       S = 2 at T = 300, boosted twin survives (proper-time
+   *       protection). */
+  printf("\n-- W36: microcanonical bath, T calibration, zero-dial decoherence (M15) --\n");
+  {int DD=16;D=DD;
+   /* ---------- W36a: triple thermometer + parity ---------- */
+   w36_equil(47000,30,0,400,150);
+   {double Td=W36R.Td,Tem=W36R.Tem;
+    printf("    W36a heat=30: Td=%.3fWQ sd/m=%.3f Tsl=%.3fWQ "
+           "Tem=%.3fWQ HE/HB=%.4f remmin=%.0f\n",
+           Td/WQ,W36R.Tsd/Td,W36R.Tsl/WQ,Tem/WQ,W36R.HEr,W36R.rmin);
+    chk(W36R.rdrift==0,"W36a30: resid_total sealed bit-exact");
+    chk(W36R.gerr==0,"W36a30: gauss_err == 0");
+    chk(W36R.dbmax==0,"W36a30: divB == 0");
+    chk(fabs(Tem/Td-1)<0.08,"W36a30: T_em == T_demon within 8%");
+    chk(fabs(W36R.Tsd/Td-1)<0.10,"W36a30: std(E_d)/T within 10%");
+    chk(fabs(W36R.Tsl/Td-1)<0.12,"W36a30: T_slope == T_demon");
+    chk(fabs(W36R.HEr-1)<0.10,"W36a30: H_E/H_B equipartition");
+    chk(W36R.rmin>-WQ,"W36a30: remmin sub-quantum");}
+   w36_equil(47010,120,0,400,150);
+   {double Td=W36R.Td,Tem=W36R.Tem;
+    printf("    W36a heat=120: Td=%.3fWQ sd/m=%.3f Tsl=%.3fWQ "
+           "Tem=%.3fWQ HE/HB=%.4f remmin=%.0f\n",
+           Td/WQ,W36R.Tsd/Td,W36R.Tsl/WQ,Tem/WQ,W36R.HEr,W36R.rmin);
+    chk(W36R.rdrift==0,"W36a120: resid_total sealed");
+    chk(fabs(Tem/Td-1)<0.08,"W36a120: T_em == T_demon within 8%");
+    chk(fabs(W36R.Tsl/Td-1)<0.12,"W36a120: T_slope == T_demon");}
+   /* memoryless: identical U0 in heat vs a coherent EM mode —
+    * the EM arm needs ~4000t (cross-sector cascade is ~10x
+    * slower than heat-side demon equilibration) */
+   w36_equil(47020,60,0,400,150);
+   double Td_h=W36R.Td,Tem_h=W36R.Tem;
+   w36_equil(47030,0,60,4000,1500);
+   {double Td_e=W36R.Td,Tem_e=W36R.Tem;
+    printf("    W36a memoryless: Td heat=%.3f EM=%.3fWQ  "
+           "Tem heat=%.3f EM=%.3fWQ\n",
+           Td_h/WQ,Td_e/WQ,Tem_h/WQ,Tem_e/WQ);
+    chk(fabs(Td_h/Td_e-1)<0.10,
+        "W36a: heat/EM-init converge to same T_demon");
+    chk(fabs(Tem_e/Td_e-1)<0.08,
+        "W36a: EM-init T_em == T_demon within 8%");}
+   /* CHUNK_ON parity, drained-boundary hot patch: 6^3 heat=300
+    * island in a cold 16^3 box — outer chunks drain, waveRem
+    * banks must not fold into WREMHOLD asymmetrically. */
+   {int n=D*D*D;
+    int32_t*E1=malloc((size_t)n*3*sizeof(int32_t));
+    int64_t*A1=malloc((size_t)n*3*sizeof(int64_t));
+    int64_t*R1=malloc((size_t)n*sizeof(int64_t));
+    int*H1=malloc((size_t)n*sizeof(int));
+    int64_t acc[2],rej[2];int bad=0;
+    for(int mode=0;mode<2;mode++){
+      weyl_init(D,D,D,47040);weyl_em_evolve(1);
+      weyl_dirac_evolve(0);weyl_therm_on(1);weyl_chunk(mode);
+      for(int z=5;z<11;z++)for(int y=5;y<11;y++)
+        for(int x=5;x<11;x++)weyl_setheat(x,y,z,300);
+      for(int t=0;t<200;t++)weyl_tick();
+      acc[mode]=weyl_therm_acc();rej[mode]=weyl_therm_rej();
+      if(mode==0){
+        int i=0;
+        for(int z=0;z<D;z++)for(int y=0;y<D;y++)
+          for(int x=0;x<D;x++){
+            for(int a=0;a<3;a++){
+              E1[i*3+a]=(int32_t)weyl_ae_get(x,y,z,1,a);
+              A1[i*3+a]=(int64_t)weyl_ae_get(x,y,z,0,a);}
+            H1[i]=weyl_siteheat(x,y,z);
+            R1[i]=weyl_waverem_get(i);i++;}}
+      else{
+        int i=0;
+        for(int z=0;z<D;z++)for(int y=0;y<D;y++)
+          for(int x=0;x<D;x++){
+            for(int a=0;a<3;a++){
+              if((int32_t)weyl_ae_get(x,y,z,1,a)!=E1[i*3+a])bad++;
+              if((int64_t)weyl_ae_get(x,y,z,0,a)!=A1[i*3+a])bad++;}
+            if(weyl_siteheat(x,y,z)!=H1[i])bad++;
+            if(weyl_waverem_get(i)!=R1[i])bad++;i++;}}}
+    printf("    W36a chunk parity: acc %lld/%lld rej %lld/%lld "
+           "state diffs=%d\n",(long long)acc[0],(long long)acc[1],
+           (long long)rej[0],(long long)rej[1],bad);
+    chk(bad==0&&acc[0]==acc[1]&&rej[0]==rej[1],
+        "W36a: drained-boundary CHUNK_ON bit-parity");
+    free(E1);free(A1);free(R1);free(H1);}
+   /* ---------- W36b: Boltzmann tail + live Landauer ---------- */
+   w36_equil(47100,60,0,400,150);
+   {double Td=W36R.Td;
+    printf("    W36b tail (T=%.2fWQ): f={%.4f %.4f %.4f %.4f} "
+           "vs 2^-c={0.7071 0.5000 0.2500 0.0625}\n",Td/WQ,
+           W36R.fund[0],W36R.fund[1],W36R.fund[2],W36R.fund[3]);
+    chk(fabs(W36R.fund[0]-0.7071)<0.05,"W36b: f(0.5) ~ 2^-0.5");
+    chk(fabs(W36R.fund[1]-0.5000)<0.05,
+        "W36b: Landauer point f(1.0) ~ 0.50");
+    chk(fabs(W36R.fund[2]-0.2500)<0.05,"W36b: f(2.0) ~ 2^-2");
+    chk(fabs(W36R.fund[3]-0.0625)<0.05,"W36b: f(4.0) ~ 2^-4");
+    /* live WALL_DET activation on the equilibrated bath: a tiny
+     * probe ew=16 << WQ means funding needs need=q_res quanta of
+     * site heat — the click fraction IS the Boltzmann tail. */
+    static const double cm[3]={0.5,1.0,2.0};
+    double fr[3];
+    for(int c=0;c<3;c++){
+      w36_equil(47200+c,60,0,400,150);
+      double Tw=W36R.Td;
+      int64_t qres=llrint(cm[c]*Tw*log(2.0)/WQ);
+      weyl_strict_thermo(1);weyl_det_cfg(qres,0,0);
+      int nd=0,fire=0;
+      for(int ix=0;ix<8;ix++)for(int iy=0;iy<8;iy++)
+        for(int iz=0;iz<8;iz++){
+          int x=2*ix+1,y=2*iy+1,z=2*iz+1;
+          weyl_setwall(x,y,z,0x01);
+          weyl_psi_set_s(0,x,y,z,0,4);nd++;}
+      weyl_tick();
+      for(int ix=0;ix<8;ix++)for(int iy=0;iy<8;iy++)
+        for(int iz=0;iz<8;iz++)
+          if(weyl_det_clicks(2*ix+1,2*iy+1,2*iz+1)>0)fire++;
+      fr[c]=(double)fire/nd;
+      printf("    W36b det c=%.1f qres=%lld: clicks=%d/%d "
+             "f=%.4f vs 2^-c=%.4f\n",cm[c],(long long)qres,
+             fire,nd,fr[c],pow(2,-cm[c]));}
+    chk(fr[0]>fr[1]&&fr[1]>fr[2],
+        "W36b: live det fraction monotone in E_res/T");
+    chk(fabs(fr[1]-0.5)<0.12,
+        "W36b: live det fires ~50% at E_res = T ln2");}
+   /* ---------- W36c: zero-dial thermal decoherence ---------- */
+   {double Sc[6]={0},Sl[6]={0},Sh[6]={0},Sb[6]={0};
+    w36_decoh(47300,0,0.0,D/2,150,Sc);
+    w36_decoh(47310,30,0.0,D/2,150,Sl);
+    w36_decoh(47320,300,0.0,D/2,150,Sh);
+    w36_decoh(47330,300,M_PI/4,D/2-2,150,Sb);
+    printf("    W36c S(t):  cold=%.3f->%.3f  T30=%.3f->%.3f  "
+           "T300=%.3f->%.3f  T300+boost=%.3f->%.3f\n",
+           Sc[0],Sc[4],Sl[0],Sl[4],Sh[0],Sh[4],Sb[0],Sb[4]);
+    chk(Sc[4]>2.80,"W36c: cold control preserves S > 2.80");
+    chk(Sl[4]>2.50,"W36c: T_low decays slowly, S > 2.50");
+    chk(Sh[4]<2.0,"W36c: T_high rest crosses below S = 2");
+    chk(Sb[4]>2.0,"W36c: boosted twin survives, S > 2.0");
+    chk(Sh[4]<Sl[4]&&Sl[4]<Sc[4],
+        "W36c: S monotone decreasing in T");}
+  }
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");
   return FAILS?1:0;}

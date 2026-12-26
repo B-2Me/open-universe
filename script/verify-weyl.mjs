@@ -2,7 +2,7 @@
 // verify-weyl.mjs — verification bundle for weyl (Engine v4 / v4.0.0).
 // One clean pass over every claim docs/weyl-findings.md cites:
 //
-//   NATIVE   gcc test_weyl — all certs W0..W35 must print ALL CERTS
+//   NATIVE   gcc test_weyl — all certs W0..W36 must print ALL CERTS
 //            PASS, plus numeric gates on the monograph's headline
 //            numbers (W5g 1/gamma, W6 rhoDamp seal, W7 radiation
 //            differential, W9 monopole pair, W10 Tsirelson x4,
@@ -23,7 +23,10 @@
 //            nulls, collision-vs-miss + the EM->pairs->EM round trip,
 //            W35 charge-selected bound orbit: attract winds >180
 //            deg at bounded r, neutral escapes, repel stalls, and
-//            the bound pair burns >30% of 2*E0 into H_em)
+//            the bound pair burns >30% of 2*E0 into H_em,
+//            W36 Creutz microcanonical bath: triple-thermometer
+//            lock + Boltzmann demon law + live Landauer crossing
+//            + zero-dial thermal aging)
 //   PARITY   script/weyl/parity.mjs — WEYL PARITY: PASS, i.e. the
 //            native and wasm legs print the identical state hash
 //            through compact_u1 + spec2 + dress_gauss + desc bridge
@@ -70,12 +73,12 @@ function run(tag, cmd, argv, { cwd = ROOT, sig = [], forbid = [/FAIL/], check = 
   return ok;
 }
 
-// ---------- Gate 1: native cert suite (W0-W35) ----------
+// ---------- Gate 1: native cert suite (W0-W36) ----------
 if (!SKIP_NATIVE) {
   const inner = 'gcc -O2 weyl.c desc_clean.c test_weyl.c -o /tmp/tw -lm && /tmp/tw';
   const check = out => {
     // Banner + final seal
-    if (!/weyl M1-M14 certs/.test(out)) return 'wrong banner (expected M1-M14)';
+    if (!/weyl M1-M15 certs/.test(out)) return 'wrong banner (expected M1-M15)';
     // W5g: |coh| tracks discrete 1/gamma under sub-Schwinger boost
     if (!/worst=\d/.test(out) && !/dev=\d/.test(out)) return 'no W5g 1/gamma rows';
     // W6: doubled-norm bookkeeping seal, exact integer identity
@@ -484,17 +487,56 @@ if (!SKIP_NATIVE) {
     if (!w35an || !(+w35an[6] > 0 && +w35an[7] > 0.30
                    && +w35an[8] === 0 && +w35an[9] === 0 && +w35an[10] === 0))
       return `W35b annihilation gone: ${w35an ? w35an.slice(1).join('/') : 'missing'}`;
+    // W36 (M15): Creutz microcanonical bath — triple thermometer
+    // T_demon/T_slope/T_em lock, memoryless init convergence,
+    // drained-boundary CHUNK_ON bit-parity, Boltzmann demon law +
+    // live WALL_DET Landauer crossing, zero-dial thermal aging
+    // (rest crosses S<2 at T=300, boosted twin survives).
+    const w36a = out.match(/W36a heat=30: Td=([\d.]+)WQ sd\/m=([\d.]+) Tsl=([\d.]+)WQ Tem=([\d.]+)WQ HE\/HB=([\d.]+) remmin=(-?\d+)/);
+    if (!w36a) return 'no W36a heat=30 line';
+    if (Math.abs(+w36a[4] / +w36a[1] - 1) >= 0.08)
+      return `W36a T_em/T_demon off: ${w36a[4]}/${w36a[1]}`;
+    if (Math.abs(+w36a[2] - 1) >= 0.10)
+      return `W36a std/mean off: ${w36a[2]}`;
+    if (Math.abs(+w36a[3] / +w36a[1] - 1) >= 0.12)
+      return `W36a T_slope biased: ${w36a[3]}/${w36a[1]}`;
+    const w36m = out.match(/W36a memoryless: Td heat=([\d.]+) EM=([\d.]+)WQ/);
+    if (!w36m) return 'no W36a memoryless line';
+    if (Math.abs(+w36m[1] / +w36m[2] - 1) >= 0.10)
+      return `W36a init memory broken: heat=${w36m[1]} EM=${w36m[2]}`;
+    const w36p = out.match(/W36a chunk parity: acc (\d+)\/(\d+) rej (\d+)\/(\d+) state diffs=(\d+)/);
+    if (!w36p) return 'no W36a chunk parity line';
+    if (w36p[1] !== w36p[2] || w36p[3] !== w36p[4] || w36p[5] !== '0')
+      return `W36a CHUNK_ON parity broken: ${w36p.slice(1).join('/')}`;
+    const w36b = out.match(/W36b tail \(T=[\d.]+WQ\): f=\{([\d.]+) ([\d.]+) ([\d.]+) ([\d.]+)\}/);
+    if (!w36b) return 'no W36b tail line';
+    const w36bf = [0.7071, 0.5000, 0.2500, 0.0625];
+    for (let i = 0; i < 4; i++)
+      if (Math.abs(+w36b[i + 1] - w36bf[i]) >= 0.05)
+        return `W36b Boltzmann tail off: f[${i}]=${w36b[i + 1]} vs ${w36bf[i]}`;
+    const w36d = [...out.matchAll(/W36b det c=[\d.]+ qres=\d+: clicks=\d+\/(\d+) f=([\d.]+)/g)];
+    if (w36d.length < 3) return 'no W36b live det lines';
+    if (!(+w36d[0][2] > +w36d[1][2] && +w36d[1][2] > +w36d[2][2]))
+      return `W36b det not monotone: ${w36d.map(m => m[2]).join(',')}`;
+    if (Math.abs(+w36d[1][2] - 0.5) >= 0.15)
+      return `W36b Landauer crossing gone: f(c=1)=${w36d[1][2]}`;
+    const w36c = out.match(/W36c S\(t\): +cold=[\d.]+->([\d.]+) +T30=[\d.]+->([\d.]+) +T300=[\d.]+->([\d.]+) +T300\+boost=[\d.]+->([\d.]+)/);
+    if (!w36c) return 'no W36c S(t) line';
+    if (!(+w36c[1] > 2.80)) return `W36c cold decayed: ${w36c[1]}`;
+    if (!(+w36c[2] > 2.50)) return `W36c T30 over-decayed: ${w36c[2]}`;
+    if (!(+w36c[3] < 2.0)) return `W36c T300 rest stayed Bell: ${w36c[3]}`;
+    if (!(+w36c[4] > 2.0)) return `W36c boost protection gone: ${w36c[4]}`;
     return null;
   };
   let ok;
   try {
     execFileSync('docker', ['version'], { stdio: 'ignore' });
-    ok = run('NATIVE certs W0-W35 (docker gcc:13)', 'docker',
+    ok = run('NATIVE certs W0-W36 (docker gcc:13)', 'docker',
       ['run', '--rm', '-v', `${ROOT}:/src`, '-w', '/src/src', 'gcc:13', 'sh', '-c', inner],
       { sig: ['ALL CERTS PASS'], check });
-  } catch { ok = run('NATIVE certs W0-W35 (local gcc)', 'sh',
+  } catch { ok = run('NATIVE certs W0-W36 (local gcc)', 'sh',
       ['-c', `cd src && ${inner}`], { sig: ['ALL CERTS PASS'], check }); }
-} else console.log('\n=== NATIVE certs W0-W35 ===\n  skipped (--no-native)');
+} else console.log('\n=== NATIVE certs W0-W36 ===\n  skipped (--no-native)');
 
 // ---------- Gate 2: WASM bit-parity ----------
 run('WASM parity', 'node', ['script/weyl/parity.mjs'],
