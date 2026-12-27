@@ -34,7 +34,7 @@ back on fitted force terms, borrowed energy, or bookkeeping cheat
 codes somewhere before it can reproduce even weak-field physics.
 
 This paper reports the constructive counterexample: a float-free
-integer lattice (Engine v5.3) holding a `384`-byte record per site,
+integer lattice (Engine v5.4) holding a `384`-byte record per site,
 in which every
 interaction — Coulomb repulsion, cyclotron orbits, Shapiro delay,
 frame dragging, detector clicks, and collapse — emerges from local
@@ -57,10 +57,10 @@ instead of measuring a mechanism:
 
 The code symbols behind each row are mapped in
 [Appendix B](#appendix-b--implementation-rosetta-stone). The
-result, certified end-to-end on the frozen build: **36
-certification groups (W0–W35), all passing natively (gcc) and
-bit-identically on the WASM build** — `hash10 =
-5763784002413311561` — inside a `384`-byte site record whose size is
+result, certified end-to-end on the frozen build: **37
+certification groups (W0–W36), all passing natively (gcc) and
+bit-identically on the WASM build** — `hash11 =
+10352933377747824700` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -298,7 +298,7 @@ then puts the result next to the published bound:
   funded fraction — and since v5.4 carries a calibrated
   temperature: the Creutz microcanonical bath gives
   `T_demon = ⟨heat·W_QUANT + waveRem⟩` agreeing with the
-  log-histogram `T_slope` and the equipartition `T_em = H_em/N`
+  log-histogram `T_slope` and the equipartition `T_em = H_em/(2(N−1))`
   within a few percent with zero fitted parameters, and a live
   `WALL_DET` fired through `strict_thermo` tracks the Boltzmann
   factor `2^{−c}` at `E_res = c·T·ln2`, crossing `0.50` at the
@@ -465,4 +465,4 @@ the left, the exact struct field, constant, or function in
 *Engine:* `src/weyl.c` + `src/desc_clean.c` (float-free, no
 external deps). *Certs:* `src/test_weyl.c`. *Parity:*
 `script/weyl/parity.{c,mjs}`. *Provenance:* `weyl_gitrev` =
-`43f1e04`. *Interactive:* `docs/.vitepress/flux/`.
+`bf3c2e0`. *Interactive:* `docs/.vitepress/flux/`.

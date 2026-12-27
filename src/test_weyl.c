@@ -134,6 +134,13 @@
  *       winds past 180 deg at bounded r while the neutral control
  *       escapes and the repel control stalls; the bound pair
  *       under weyl_annih drains the electron into H_em.
+ *   W36 Creutz microcanonical bath (M15): signed purse
+ *       heat*W_QUANT+waveRem funds sign-symmetric eloop
+ *       proposals — triple thermometer (T_demon ~ T_slope ~
+ *       T_em), Boltzmann demon law + live WALL_DET Landauer
+ *       crossing at E_res = T*ln2, CHUNK_ON bit-parity, and
+ *       zero-dial (DESC_BATH_SH=0) thermal aging of WDC
+ *       carriers (rest crosses S<2 at T=300, boost survives).
  *
  * Usage: ./tw [D=32] [ticks]
  */
