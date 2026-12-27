@@ -1,5 +1,6 @@
 ---
 title: "The Price of a Fact: Entanglement and Measurement on an Integer Grid"
+description: "The Bell wall earned the hard way — and the accounting rule the integer lattice supplied: a fact only becomes real when the local environment pays for it in heat."
 ---
 
 # The Price of a Fact: Entanglement and Measurement on an Integer Grid
@@ -104,8 +105,8 @@ Sagan's core rule of science is that you have to try to shoot your own claims do
 
 * **This does not defeat Bell's theorem with classical variables.** Our relational receipts carry a compact, non-classical operator algebra in integer arithmetic. The grid does not claim local hidden variables beat `2.000`. It measures the smallest local, causal, float-free bookkeeping layer needed to reproduce Tsirelson correlations, entanglement swapping, and funded erasure without a global complex state vector.
 * **Bookkeeping fringes are not raw wave height.** In our separate two-port Aharonov-Bohm experiment, interference shows up directly in the raw wave intensity hitting physical absorbing detectors. In the branch-tag eraser above, the output ports report the recombination overlap of indistinguishable branch histories rather than raw wave height, and the Born rule enters through intensity-weighted detector thresholds rather than emerging from a many-body wavefunction.
-* **There is no temperature observable yet.** Erasure tracks the exact shape of Landauer's principle (zero heat paid means zero erasure; more heat paid buys more erasure), but the lattice has no built-in temperature scale to fix the universal constant $k_B T \ln 2$.
-* **One authored aging dial remains.** Warm-bath record aging still uses one declared coupling parameter on the ledger rather than emerging spontaneously from thermal fluctuations of empty space.
+* **The temperature scale was the open problem — now closed (v5.4).** Erasure tracks the exact shape of Landauer's principle (zero heat paid means zero erasure; more heat paid buys more erasure), and the lattice now carries a calibrated temperature: a microcanonical demon bath built from the same heat wallets and remainder banks gives three independent thermometers that agree within ~2% (site-mean demon energy, the exponential slope of its distribution, and field equipartition), and a live detector fires at the Boltzmann fraction $2^{-c}$ for latch price $E_{\mathrm{res}} = c\,T \ln 2$, crossing 50% at the Landauer point. What is still missing is an SI anchor: the temperature lives in lattice units, not Kelvin.
+* **One authored aging dial survives, but no longer does any work.** Warm-bath record aging still accepts one declared coupling parameter, but with the thermal bath switched on and that dial set to zero, the heat wallets' own fluctuations age a moving record enough to cross the Bell bound at rest, while a boosted twin ages slower in proper time. The parameter stays on the ledger; it is no longer load-bearing.
 
 Nothing here asks you to take a Standard Model particle table on faith, and nothing asks you to trust an unverified claim. Every number above is pinned to a single reproducible build whose native C binary and browser WebAssembly binary match bit-for-bit.
 
@@ -115,7 +116,7 @@ For programmers and physicists who want to inspect or break the exact code behin
 
 | Plain-English concept (this essay) | Engine symbol, file, or verification gate |
 |---|---|
-| Integer lattice engine & 384-byte cell record | `src/weyl.c` (Engine v5.3, commit `43f1e04`), `struct NodeState` (`_Static_assert` at 384 bytes) |
+| Integer lattice engine & 384-byte cell record | `src/weyl.c` (Engine v5.4, commit `bf3c2e0`), `struct NodeState` (`_Static_assert` at 384 bytes) |
 | Earlier Bell-wall engines (Papers I & II) | `moore26` (`S = 2.000` spacelike ceiling, `3.373` wire catch); `bravais` ($O_h^D$, $LG_4 = 2.837$) |
 | Compact relational receipt (256-byte integer record) | `src/desc_clean.c`: `DCRec`, `DC_BYTES = 256`, `DC_Q14 = 16384`, `DC_NDICT = 16`, `dc_birth_tag` |
 | Contractive overflow rule | `dc_dict_union_into` (birth tags first) + `dc_remap_rec` (drops unmapped non-identity terms) |
@@ -125,9 +126,11 @@ For programmers and physicists who want to inspect or break the exact code behin
 | Strict wallet, local heat bath, and zero credit | `STRICT_THERMO` (`weyl_strict_thermo`), `heat`, `waveRem`, `resid_total == 0`, `wave_mints == 0` |
 | Absorbing click detector & latched record ledger | `WALL_DET` (`0x01`), `det_phase()`, `detClicks`, latch price `E_res`, `DET_LATCHED`, `DET_STARVED` |
 | Bath deficit & derived scrambling angle | `def = E_res - ew`, `ang = def * 64 / E_res` (replaced deleted dial `DET_KICK_ANG`; `W28`) |
+| Microcanonical demon bath & calibrated temperature | `weyl_therm_on`, `therm_phase` (pure `schw_hash32` proposals, signed purse `heat·W_QUANT + waveRem`), `weyl_therm_acc/_rej`, `weyl_demon_mean` (`W36`) |
+| Dial-free thermal aging of moving records | `THERM_DH` accepted-move ledger (4-corner split), `DESC_BATH_SH = 0` (`W36c`) |
 | Sibling branch split & enclosed link twist | `weyl_desc_split`, `WDC_SIB`, `WDC_PHASE` accruing Peierls link phase `A[a]` (`W31a`) |
 | Non-absorbing which-path sensor & Englert budget | `WALL_WP` (`0x10`), `WDC_PATH`, `WDC_PATH_EV`, `weyl_desc_vis` ($V$), `weyl_desc_dist2` ($D^2$) (`W31b`) |
 | Reversible memory register & delayed-choice readout | `dc_cnot(P1, M)` mid-flight, `dc_hadamard(M)` post-merge, `weyl_desc_overlap_cond` (`W31c`) |
 | Raw wave-intensity interference control | Two-port spatial Aharonov-Bohm detector test (`W26b`) |
 | Funded pair annihilation (EM→matter→EM cycle) | `weyl_annih`, `annih_phase`, `apply_eloop`; counters `weyl_annih_events/_blocked/_em` (`W34`) |
-| Full verification & native/WASM bit-parity seal | `node script/verify-weyl.mjs` (35 cert groups `W0` to `W34`, 10-leg `hash10 = 5763784002413311561`) |
+| Full verification & native/WASM bit-parity seal | `node script/verify-weyl.mjs` (37 cert groups `W0` to `W36`, 11-leg `hash11 = 10352933377747824700`) |
