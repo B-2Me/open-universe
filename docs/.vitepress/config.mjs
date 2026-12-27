@@ -26,6 +26,7 @@ const readingOrder = [
   { text: 'Theory→Wind Tunnel III', link: '/interference/essays/theory-to-wind-tunnel-3' },
   { text: 'The Cost of Remembering', link: '/interference/essays/cost-of-remembering' },
   { text: 'The Price of a Fact', link: '/price-of-a-fact' },
+  { text: 'The Infinite Logbook in the Garage', link: '/infinite-logbook' },
   { text: 'Friction Substrate', link: '/interference/archive/meso-monograph' },
   { text: 'Substrate Ontology', link: '/interference/ontology' },
   { text: 'Roadmap', link: '/interference/roadmap' },
@@ -170,7 +171,8 @@ const interferenceItems = [
     { text: 'Part II — Waves, Entanglement & Time', link: '/interference/essays/theory-to-wind-tunnel-2' },
     { text: 'Part III — What the Boundaries Taught Us', link: '/interference/essays/theory-to-wind-tunnel-3' },
     { text: 'The Cost of Remembering', link: '/interference/essays/cost-of-remembering' },
-    { text: 'The Price of a Fact', link: '/price-of-a-fact' }
+    { text: 'The Price of a Fact', link: '/price-of-a-fact' },
+    { text: 'The Infinite Logbook in the Garage', link: '/infinite-logbook' }
   ]},
   { text: 'Substrate Ontology', link: '/interference/ontology' },
   { text: 'Roadmap', link: '/interference/roadmap' },
@@ -325,6 +327,17 @@ export default defineConfig({
   markdown: {
     config: (md) => {
       md.use(mathjax3)
+    }
+  },
+
+  // markdown-it-mathjax3 emits MathJax <mjx-*> custom elements;
+  // without this Vue resolves them as unknown components and
+  // renders comment placeholders, blanking every equation.
+  vue: {
+    template: {
+      compilerOptions: {
+        isCustomElement: (tag) => tag.startsWith('mjx-')
+      }
     }
   },
   
