@@ -9,6 +9,8 @@ audio: /audio/cost-of-remembering.mp3
 
 # The Cost of Remembering
 
+## Two Puzzles, One Habit
+
 When a porcelain teacup slips from a table and breaks on the kitchen floor, we know without consulting a textbook that the shards will never leap back together into a whole cup. Yet the fundamental equations of physics, written neatly in chalk across university blackboards, show no such preference; run them backward in time, and the mathematics works just as smoothly. Meanwhile, down at the scale of atoms and photons, nature performs a second, equally baffling conjuring trick. Two particles born together can carry quantum correlations across vast distances, violating John Bell's classical limit of two, only to somehow yield the sturdy, ordinary, unambiguous world of tables, chairs, and laboratory counters.
 
 For nearly a century, we have kept these two puzzles in separate rooms. One is called the measurement problem, and the other the arrow of time. Generations of gifted physicists have built elaborate interpretations to solve one while quietly setting the other aside. Look closely at the foundations of nearly all of them, however, and you begin to notice a shared, unspoken habit. Almost every major school of thought assumes that nature gets infinite-precision memory for free.
@@ -19,7 +21,7 @@ There is a quiet irony standing in plain sight behind all of these debates—a p
 
 What happens if we stop borrowing that arrow off the books and decline the line of credit on infinite memory? What does physics look like when every tiny corner of the cosmos has only a finite number of pages on which to keep its accounts?
 
----
+## Two Dead Ends
 
 Nature has a reliable way of humbling our favorite theories, and even a small, honest simulation can do the same if you refuse to rig its rules. Our own inquiry began with a simple, stubborn premise: that the universe has no archival vault storing yesterday, and that space at its finest grain behaves like a discrete, forward-ticking lattice of finite integer ledgers. When a local register fills up and cannot accept another write, it has to refuse the transaction, push back, or overwrite what it can no longer keep.
 
@@ -31,7 +33,7 @@ So we tested a second, subtler idea: the local, conserving cousin of superdeterm
 
 With spatial shortcuts and past conspiracies both ruled out by our own measurements, only one local, forward-moving road remained open.
 
----
+## A Receipt, Not a Bank Account
 
 Drawing on the local operator realism of David Deutsch and Patrick Hayden, alongside Carlo Rovelli's relational view of physics, we gave each carrier in our clean-room model a compact relational record: `256` bytes of pure integer memory, holding at most `36` operator terms and a `16`-tag dictionary, evolved in `Q1.14` fixed-point arithmetic with not a single floating-point number anywhere. There is no ghostly wavefunction stretched across empty space; there is only local, concrete data riding each cell forward one tick at a time.
 
@@ -41,7 +43,7 @@ Once that local record is constrained to `256` bytes, something remarkable happe
 
 Picture a medieval scribe copying a delicate manuscript by candlelight. If the scribe occasionally invents a crisp line that was never on the original page, the copy becomes falsely sharper than the source. In fixed-point arithmetic, rounding amplitudes upward creates that exact illusion, manufacturing phantom entanglement out of thin air. By accumulating exact 64-bit sums and always truncating toward zero, we guarantee that every local interaction leaves the record either just as sharp as before or slightly dimmer, never sharper; across `10,000` random stress kicks, the squared norm never rose by even a single bit. Whenever fresh encounters with the surrounding environment crowd out the `36` slots or the `16` dictionary tags, the fine-grained tails that no longer fit are dropped into a separate, one-way forgetting counter (`ev87`), pure entropy that is never forged into heat or lattice energy.
 
----
+## The Same Cliff
 
 Watching that forgetting counter work across hundreds of runs showed us exactly how Bell's theorem and the arrow of time lock together.
 
@@ -53,7 +55,7 @@ What surprised us most was the simplicity of the law governing that fall. Across
 
 Rovelli and Andrea Di Biagio proposed that our shared classical reality emerges whenever decoherence turns relative quantum properties into intersubjectively "stable facts." On finite hardware, that philosophical idea turns into a measurable ledge. The boundary where quantum correlations harden into classical physics ($S = 2$) and the boundary where reversible motion gives way to a one-way arrow of time are the very same cliff. Bell's reckoning does not erase the arrow of time; it exposes that physics can no longer get a single completed measurement out of the equations without taking that arrow seriously. The moment a finite cell runs out of room to keep all of its environmental receipts, time acquires a direction and the quantum bond sets like wet concrete.
 
----
+## The Seam Left Open
 
 Science works best when we are as eager to display the cracks in our own monument as we are to point out the flaws in someone else's. Real photomultiplier tubes in real laboratories produce definite, macroscopic clicks while separated across space, and nature's Bell experiments break the classical bound with those separated clicks. Our finite-register model reproduces the exact contact-contraction observable (`S = 2.828`), demonstrates that forcing a local scalar verdict early kills the violation, and unifies classicalization with the arrow of time through a single `256`-byte capacity ceiling—yet whether any strictly local, single-world ledger can ever account for nature's separated macroscopic clicks remains an open question at the edge of our map.
 
