@@ -17,6 +17,10 @@ const CONTENT_DIR = './docs';
 const AUDIO_OUT_DIR = './docs/public/audio';
 const SYNC_MAP_DIR = './docs/public/audio/sync-maps';
 
+// Count of consecutive TTS chunks that exhausted every retry — the
+// backend-died circuit breaker (see the tts() helper in processFile).
+let deadBackendStrikes = 0;
+
 // Sync-map timing scheme version, recorded in the .hash sidecar as
 // "vN:<textHash>". Bumping N forces a map-only realign (no TTS regen)
 // on the next run; a bare legacy hash realigns too since the map is v1.
@@ -393,8 +397,50 @@ async function processFile(filePath) {
 
   // The ' ... ' separator is load-bearing twice: it gives the narrator a
   // breath between blocks AND creates the silence gaps buildSyncEntries
-  // aligns node boundaries to.
-  const fullPageText = contentNodes.map(n => n.ttsText).join(' ... ');
+  // aligns node boundaries to. It's also the chunk seam: big monolith
+  // requests crash the TTS backend (observed: premature close, then a
+  // dead-backend 502 cascade), so long pages go up as several requests
+  // split only on ' ... ' joins — every chunk boundary is already a
+  // narrated pause, so concatenating the mp3s keeps the alignment
+  // signal intact.
+  const TTS_CHUNK_CHARS = 6000;
+  const chunks = [];
+  {
+    let cur = [], len = 0;
+    for (const n of contentNodes) {
+      const t = n.ttsText;
+      if (cur.length && len + t.length > TTS_CHUNK_CHARS) {
+        chunks.push(cur.join(' ... '));
+        cur = []; len = 0;
+      }
+      cur.push(t); len += t.length + 5;
+    }
+    if (cur.length) chunks.push(cur.join(' ... '));
+  }
+
+  // Retry through the backend's restart window — once a request kills
+  // it, everything 502s until it comes back (~30-60s observed). But if
+  // it stays dead, don't burn retries on every remaining chunk — after
+  // three exhausted attempts run() fails the rest of the pages fast.
+  const tts = async (input) => {
+    if (deadBackendStrikes >= 3) {
+      throw new Error('TTS backend unreachable — earlier requests exhausted all retries');
+    }
+    for (let attempt = 1; ; attempt++) {
+      try {
+        const mp3 = await openai.audio.speech.create({
+          model: 'kokoro', voice: 'af_bella', input,
+        });
+        deadBackendStrikes = 0;
+        return Buffer.from(await mp3.arrayBuffer());
+      } catch (err) {
+        if (attempt >= 8) { deadBackendStrikes++; throw err; }
+        const wait = Math.min(60000, 5000 * attempt);
+        console.warn(`  TTS attempt ${attempt} failed (${String(err.message).slice(0, 80)}); retrying in ${wait / 1000}s`);
+        await new Promise(r => setTimeout(r, wait));
+      }
+    }
+  };
 
   await fs.mkdir(AUDIO_OUT_DIR, { recursive: true });
   await fs.mkdir(SYNC_MAP_DIR, { recursive: true });
@@ -405,23 +451,28 @@ async function processFile(filePath) {
   const tmpAudio = finalAudioPath + '.tmp';
   const tmpMap = syncMapPath + '.tmp';
   try {
-    let buffer;
+    let buffer, parts;
     if (audioFresh) {
       console.log(`Realigning sync map for ${filename} (audio current, no TTS call)`);
       buffer = await fs.readFile(finalAudioPath);
     } else {
-      console.log(`Generating MP3 & sync map for ${filename} (${contentNodes.length} nodes)...`);
-      const mp3 = await openai.audio.speech.create({
-        model: 'kokoro',
-        voice: 'af_bella',
-        input: fullPageText,
-      });
-      buffer = Buffer.from(await mp3.arrayBuffer());
+      console.log(`Generating MP3 & sync map for ${filename} (${contentNodes.length} nodes, ${chunks.length} chunk(s))...`);
+      parts = [];
+      for (let i = 0; i < chunks.length; i++) {
+        if (chunks.length > 1) console.log(`  chunk ${i + 1}/${chunks.length}`);
+        parts.push(await tts(chunks[i]));
+      }
+      buffer = Buffer.concat(parts);
       await fs.writeFile(tmpAudio, buffer);
     }
 
-    const metadata = await mm.parseBuffer(buffer);
-    const totalDuration = metadata.format.duration;
+    // parseBuffer on a concatenated mp3 reports only the first stream's
+    // duration — when the audio went up in chunks, sum the per-part
+    // durations instead.
+    let totalDuration = 0;
+    for (const part of parts || [buffer]) {
+      totalDuration += (await mm.parseBuffer(part)).format.duration;
+    }
 
     const syncEntries = await buildSyncEntries(contentNodes, buffer, totalDuration);
 
