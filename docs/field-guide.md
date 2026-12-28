@@ -718,8 +718,13 @@ discrete laws directly against published real-world experiments:
 - **Landauer calorimetry:** Trapped-ion experiments measure
   $\sim k_B T \ln 2$ per erased bit. `weyl` reproduces the exact
   *structure* (zero heat paid means zero erasure; erasure scales
-  strictly with paid heat), but has no built-in temperature scale
-  to fix the universal constant.
+  strictly with paid heat), and since `v5.4` carries a calibrated
+  temperature scale (a microcanonical demon bath whose site-mean
+  energy, log-slope, and field equipartition thermometers agree
+  within ~2%), the lattice now measures the constant itself in
+  lattice units: a live detector fires at the Boltzmann fraction
+  $2^{-c}$ for latch price $E_{\mathrm{res}} = c\,T \ln 2$,
+  crossing 50% at the Landauer point (W36).
 - **LAGEOS & LARES satellites (honest miss):** Around spinning
   Earth, frame dragging falls off as $J / r^3$. On a periodic
   $32^3$ box, an unscreened gravity equation has no solution with a
@@ -766,7 +771,7 @@ you care about and jump straight in:
   wave↔matter↔gauge energy loop into 36 bytes per site.
   [Page](/bravais-paper4) · [PDF](/preprints/paper4-closed-loop.pdf)
   · [rules](/ref/bravais3-rules.html)
-- **Paper V — *The 384-Byte Counterexample*** (`weyl` v5.3,
+- **Paper V — *The 384-Byte Counterexample*** (`weyl` v5.4,
   [Wilson's Flux](/flux-demo)): *best after Chapters 2, 3, 5, 7,
   8.* The sharpest standalone entry point. Retires five earlier
   belief hacks to unify electromagnetism and weak-field gravity
@@ -831,7 +836,7 @@ specialist term at you.
 | **spinor ($720^\circ$ sheet)** | a quantum orientation state that flips sign after one $360^\circ$ turn and resets after two | ch. 4 · `belt` (`wake`) |
 | **vison** | one frustrated plaquette carrying a $\mathbb{Z}_2$ sign twist — the discrete atom of flux | ch. 4 · `belt` (`wake`) |
 | **weak equivalence principle** | heavy and light falling identically because gravity acts through shared local clock geometry | ch. 5 · `flux` ([gravity](/flux-demo?sc=gravity)) |
-| **vacuum breakdown / Schwinger pairs** | a strong enough electric field buying matter out of empty space | `flux` ([schwinger](/flux-demo?sc=schwinger) · W32 · Engine v5.3) |
+| **vacuum breakdown / Schwinger pairs** | a strong enough electric field buying matter out of empty space | `flux` ([schwinger](/flux-demo?sc=schwinger) · W32 · Engine v5.4) |
 
 ---
 

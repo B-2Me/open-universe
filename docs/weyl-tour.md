@@ -187,7 +187,7 @@ it is the simplest thing on the lattice that could act like one.
 | kind | examples | status |
 |---|---|---|
 | **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging | **real results** |
-| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; mobile `desc_clean` carriers; `weyl_decoh_clock` dial; `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
+| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; mobile `desc_clean` carriers; `weyl_decoh_clock` dial (declared but no longer load-bearing — `DESC_BATH_SH = 0` thermal aging crosses the Bell bound, W36c); `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
 | **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
 Two traps earned permanent residency in the ledger: a **fixed
@@ -356,8 +356,12 @@ what remains is scale and coupling, not mechanism.
   species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
   genuine site/link collisions, and age internally from the warm
   sites they cross — `weyl_desc_tick` is no longer the clock.
-  `weyl_decoh_clock` remains an authored coupling dial, and a
-  true vacuum of fluctuating neighbors is still ahead.
+  `weyl_decoh_clock` remains an authored coupling dial, but M15's
+  microcanonical demon bath supplies the fluctuating neighbors it
+  stood in for — `DESC_BATH_SH = 0` thermal aging crosses the
+  Bell bound at rest and falls below it under boost (`S` 2.828 →
+  1.401 → 2.169 at `T = 300`, W36c). The dial stays declared;
+  it no longer does the work.
 - **M4 landed.** Chiral `SU(2)_L` runs on the `(psi_L, psi1_L)`
   **flavor** doublet — flavor rotations commute bit-for-bit with the
   shift projectors (putting it on the spin `[L0,L1]` indices would
