@@ -1,6 +1,11 @@
 ---
 title: Engineering Patterns
+audio: /audio/engineering-patterns.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Engineering Patterns — the failure-mode catalog
 

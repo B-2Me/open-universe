@@ -1,7 +1,12 @@
 ---
 title: "Cartan's Cascade — Induced Polarization (the Flexoelectric Analog)"
 description: The moore26 substrate's curvature-coupled charge response, measured as a stochastic event rate.
+audio: /audio/flexoelectricity.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Induced Polarization in `moore26`
 

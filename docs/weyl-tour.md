@@ -1,6 +1,11 @@
 ---
 title: Engine v4 — A Plain-Language Tour of weyl
+audio: /audio/weyl-tour.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Engine v4 — A Plain-Language Tour of weyl
 

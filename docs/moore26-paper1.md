@@ -1,6 +1,11 @@
 ---
 title: Paper I — The Lattice Ledger
+audio: /audio/moore26-paper1.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Lattice Ledger
 

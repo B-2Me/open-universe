@@ -1,6 +1,11 @@
 ---
 title: Paper III — The Measurement Floor
+audio: /audio/bravais-paper3.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Measurement Floor
 

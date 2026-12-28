@@ -1,6 +1,11 @@
 ---
 title: weyl — experimental-bounds audit
+audio: /audio/weyl-bounds.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # weyl — experimental-bounds audit
 

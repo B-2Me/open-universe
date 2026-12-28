@@ -1,6 +1,11 @@
 ---
 title: "What Is Mass? — Rest Energy, Counted in Quanta"
+audio: /audio/what-is-mass.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # What Is Mass? — Rest Energy, Counted in Quanta
 

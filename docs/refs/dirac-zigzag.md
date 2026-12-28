@@ -1,6 +1,11 @@
 ---
 title: "Dirac's Zig-Zag — the Two-Halves Bridge"
+audio: /audio/dirac-zigzag.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Dirac's Zig-Zag — the Two-Halves Bridge
 

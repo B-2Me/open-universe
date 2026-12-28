@@ -1,6 +1,11 @@
 ---
 title: "Flavour Physics Primer — Species, Mixing, and the One Phase"
+audio: /audio/flavour-physics.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Flavour Physics Primer — Species, Mixing, and the One Phase
 

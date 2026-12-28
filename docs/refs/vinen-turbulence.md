@@ -1,6 +1,11 @@
 ---
 title: "Vinen Turbulence — Decay of a Vortex-Line Network"
+audio: /audio/vinen-turbulence.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Vinen Turbulence — Decay of a Vortex-Line Network
 

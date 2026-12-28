@@ -1,6 +1,11 @@
 ---
 title: moore26 Target Observables
+audio: /audio/moore26-targets.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # moore26 target observables — the 0.1–10 fm measurement contract
 

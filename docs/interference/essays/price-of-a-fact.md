@@ -1,7 +1,12 @@
 ---
 title: "The Price of a Fact: Entanglement and Measurement on an Integer Grid"
 description: "The Bell wall earned the hard way, and the accounting rule the integer lattice supplied: a fact only becomes real when the local environment pays for it in heat."
+audio: /audio/price-of-a-fact.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Price of a Fact: Entanglement and Measurement on an Integer Grid
 

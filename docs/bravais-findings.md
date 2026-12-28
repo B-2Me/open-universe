@@ -1,6 +1,11 @@
 ---
 title: bravais — the O_h^D findings monograph
+audio: /audio/bravais-findings.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # bravais — the O_h^D findings monograph
 

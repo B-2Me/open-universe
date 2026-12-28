@@ -1,6 +1,11 @@
 ---
 title: Redactions & Retired Beliefs
+audio: /audio/redactions.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Redactions & Retired Beliefs
 

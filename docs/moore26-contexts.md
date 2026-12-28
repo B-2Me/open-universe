@@ -1,6 +1,11 @@
 ---
 title: moore26 Mechanic Contexts
+audio: /audio/moore26-contexts.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Moore26 — Mechanic Context Audit
 

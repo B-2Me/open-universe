@@ -1,6 +1,11 @@
 ---
 title: The Contractive Relational Descriptor — clean-room spec
+audio: /audio/contractive-descriptor.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Contractive Relational Descriptor — clean-room spec
 

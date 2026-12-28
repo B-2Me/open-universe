@@ -1,6 +1,11 @@
 ---
 title: rel-link-1 — Local Baseline Checkpoint
+audio: /audio/rel-link-1-findings.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # rel-link-1 — Local Baseline Checkpoint
 

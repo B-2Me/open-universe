@@ -1,6 +1,11 @@
 ---
 title: Moore26 Findings — Campaign Archive
+audio: /audio/moore26-findings-legacy.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 > **CAMPAIGN ARCHIVE** — the concluded moore26 measurement arcs:
 > transport/pair-production foundations through the thermal-vacuum,

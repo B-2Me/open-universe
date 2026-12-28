@@ -1,6 +1,11 @@
 ---
 title: Paper IV — The Closed 36-Byte Loop
+audio: /audio/bravais-paper4.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Closed 36-Byte Loop
 

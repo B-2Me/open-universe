@@ -1,7 +1,12 @@
 ---
 title: The Infinite Logbook in the Garage
 description: '"Wait, Why Did You Say Non-Reversible Instead of Irreversible?"'
+audio: /audio/infinite-logbook.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Infinite Logbook in the Garage
 

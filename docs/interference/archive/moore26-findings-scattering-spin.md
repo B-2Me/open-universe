@@ -1,6 +1,11 @@
 ---
 title: Moore26 Findings — Scattering, Fields & Spin Campaigns
+audio: /audio/moore26-findings-scattering-spin.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 > **CAMPAIGN ARCHIVE** — the third concluded moore26 arc: the
 > mass-spectrum audit (m_inert vs E_rest), the form-factor and

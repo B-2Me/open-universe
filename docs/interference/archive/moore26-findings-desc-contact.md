@@ -1,6 +1,11 @@
 ---
 title: Moore26 Findings — Widened Descriptors & Entanglement-Active Contact
+audio: /audio/moore26-findings-desc-contact.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 > **CAMPAIGN ARCHIVE** — the fourth concluded moore26 arc: the
 > `desc[]` widening to `256 B` `{X,Y,Z}`-closed records (total `2O`

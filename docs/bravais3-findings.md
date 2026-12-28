@@ -1,6 +1,11 @@
 ---
 title: bravais3 — the Engine v3 findings monograph
+audio: /audio/bravais3-findings.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # bravais3 — the Engine v3 findings monograph
 

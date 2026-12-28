@@ -1,6 +1,11 @@
 ---
 title: Field Guide — The Models Behind the Papers
+audio: /audio/field-guide.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # A Field Guide to the Discrete Universe
 

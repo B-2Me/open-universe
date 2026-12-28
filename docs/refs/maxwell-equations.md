@@ -1,6 +1,11 @@
 ---
 title: "Maxwell's Equations — The Propagation Question"
+audio: /audio/maxwell-equations.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Maxwell's Equations — The Propagation Question
 

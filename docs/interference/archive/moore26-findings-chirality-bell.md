@@ -1,6 +1,11 @@
 ---
 title: Moore26 Findings — Chirality & Bell-Corridor Campaigns
+audio: /audio/moore26-findings-chirality-bell.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 > **CAMPAIGN ARCHIVE** — the second concluded moore26 arcs: the
 > chirality/discrete-symmetry/domain-wall campaign (P & C violation,

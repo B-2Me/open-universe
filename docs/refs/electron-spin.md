@@ -1,6 +1,11 @@
 ---
 title: "Electron Spin — The Angular-Momentum Question"
+audio: /audio/electron-spin.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # Electron Spin — The Angular-Momentum Question
 

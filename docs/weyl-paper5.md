@@ -1,6 +1,11 @@
 ---
 title: Paper V — The 384-Byte Counterexample
+audio: /audio/weyl-paper5.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The 384-Byte Counterexample
 

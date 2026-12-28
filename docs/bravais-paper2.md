@@ -1,6 +1,11 @@
 ---
 title: Paper II — The Second Sheet
+audio: /audio/bravais-paper2.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # The Second Sheet
 

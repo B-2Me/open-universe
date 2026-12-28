@@ -1,6 +1,11 @@
 ---
 title: weyl — the Engine v4 findings monograph
+audio: /audio/weyl-findings.mp3
 ---
+
+<ClientOnly>
+  <StickyAudioPlayer :audioSrc="$frontmatter.audio" />
+</ClientOnly>
 
 # weyl — the Engine v4 findings monograph
 
