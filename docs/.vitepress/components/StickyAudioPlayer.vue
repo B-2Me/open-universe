@@ -123,11 +123,24 @@ onMounted(async () => {
     }
     const syncMap = await response.json()
 
-    const rawElements = document.querySelectorAll('.vp-doc h1, .vp-doc h2, .vp-doc h3, .vp-doc p, .vp-doc li')
+    // The map carries one entry per narrated AST node — which includes
+    // markdown tables and $$ display math (both parse as plain text in
+    // remark). The DOM selector must count the same set or every element
+    // after an unpaired entry highlights one segment early.
+    const rawElements = document.querySelectorAll('.vp-doc h1, .vp-doc h2, .vp-doc h3, .vp-doc p, .vp-doc li, .vp-doc table, .vp-doc mjx-container')
     const contentElements = Array.from(rawElements).filter(el => {
       if (el.tagName === 'LI' && el.querySelector('p')) {
         return false
       }
+      if (el.tagName === 'MJX-CONTAINER') {
+        // Only standalone display math has its own map entry — inline
+        // $x$ inside a paragraph is part of the paragraph's entry.
+        if (el.closest('p, li, table, blockquote')) return false
+        return !!el.querySelector('math[display="block"]')
+      }
+      // Media-only elements (a p wrapping just an <img>) never get a map
+      // entry — the pipeline drops nodes with no narratable text.
+      if (!el.textContent.trim()) return false
       return true
     })
     
