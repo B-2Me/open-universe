@@ -1,6 +1,6 @@
 ---
 title: The Infinite Logbook in the Garage
-description: Why physicists kept an undo switch nature never had — and what it costs to put it down.
+description: '"Wait, Why Did You Say Non-Reversible Instead of Irreversible?"'
 ---
 
 # The Infinite Logbook in the Garage
