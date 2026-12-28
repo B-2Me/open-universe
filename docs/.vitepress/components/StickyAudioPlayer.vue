@@ -80,10 +80,13 @@ onMounted(async () => {
       wrapperRef.value.classList.remove('in-hero')
       localNavContainer.appendChild(wrapperRef.value)
     } else if (heroActions) {
-      // Sits on its own centered row ABOVE the CTA buttons, not inside them.
+      // First child of the (wrapping) .actions flex at flex-basis:100%
+      // renders as its own centered row above the CTAs — inheriting the
+      // actions row's designed gap to the tagline and its row-gap to
+      // the buttons, instead of hugging the tagline.
       heroActions.querySelectorAll('.embedded-audio-wrapper').forEach(el => el.remove())
       wrapperRef.value.classList.add('in-hero')
-      heroActions.parentElement.insertBefore(wrapperRef.value, heroActions)
+      heroActions.prepend(wrapperRef.value)
     } else if (injectAttempts < 100) {
       // Retry injection up to 100 times (max 5 seconds) if the nav isn't in the DOM yet
       injectAttempts++
@@ -336,12 +339,13 @@ onUnmounted(() => {
     0 0 36px 4px color-mix(in srgb, var(--vp-c-brand-2) 55%, transparent);
 }
 
-/* Injected above the hero CTA row on layout:home — own centered line,
-   VPButton-sized pill. */
+/* Injected as the first child of the hero .actions flex on layout:home —
+   flex-basis:100% makes it a full-width centered row above the CTAs. */
 .embedded-audio-wrapper.in-hero {
+  flex-basis: 100%;
   width: auto;
   max-width: none;
-  margin: 0 auto 8px;
+  margin: 0 0 4px;
   height: auto;
   justify-content: center;
 }
