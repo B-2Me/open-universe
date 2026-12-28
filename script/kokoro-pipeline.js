@@ -13,19 +13,36 @@ import { execSync } from 'child_process';
 // the OpenAI SDK: the SDK always sends Authorization, and the fallback
 // host 500s on any Bearer header — plus the SDK's hidden auto-retries
 // are wasted on a dying backend. KOKORO_FALLBACK_KEY is sent only if set.
-const makeTts = ({ baseURL, apiKey }) => async (input) => {
-  const res = await fetch(`${baseURL}/audio/speech`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
-    },
-    body: JSON.stringify({ model: 'kokoro', voice: 'af_bella', input }),
-  });
-  if (!res.ok) {
-    throw new Error(`${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
-  }
-  return Buffer.from(await res.arrayBuffer());
+const makeTts = ({ baseURL, apiKey, maxChars = Infinity }) => {
+  const send = async (input) => {
+    const res = await fetch(`${baseURL}/audio/speech`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+      },
+      body: JSON.stringify({ model: 'kokoro', voice: 'af_bella', input }),
+    });
+    if (!res.ok) {
+      throw new Error(`${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+    }
+    return Buffer.from(await res.arrayBuffer());
+  };
+  // Some upstreams cap input size (the current fallback 429s north of
+  // ~3000 chars): bisect oversized input on the ' ... ' seam nearest the
+  // midpoint — never inside a node — and concatenate the mp3s.
+  return async function call(input) {
+    if (input.length <= maxChars) return send(input);
+    const mid = input.length / 2;
+    let best = -1;
+    for (let i = input.indexOf(' ... '); i !== -1; i = input.indexOf(' ... ', i + 5)) {
+      if (Math.abs(i - mid) < Math.abs((best < 0 ? i : best) - mid)) best = i;
+    }
+    if (best <= 0) return send(input); // no seam — can't split safely
+    const left = await call(input.slice(0, best));
+    const right = await call(input.slice(best + 5));
+    return Buffer.concat([left, right]);
+  };
 };
 
 const ttsEndpoints = [
@@ -38,6 +55,7 @@ if (process.env.KOKORO_FALLBACK_URL) {
   ttsEndpoints.push(makeTts({
     baseURL: process.env.KOKORO_FALLBACK_URL,
     apiKey: process.env.KOKORO_FALLBACK_KEY || '',
+    maxChars: Number(process.env.KOKORO_FALLBACK_MAXCHARS || 1500),
   }));
 }
 let preferredEndpoint = 0; // whichever endpoint last succeeded is tried first
