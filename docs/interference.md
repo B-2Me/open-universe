@@ -52,8 +52,8 @@ Three engine generations carry the program forward — `moore26` (the flagship m
 *   **[Part I — Letting the Machine Talk Back](/interference/essays/theory-to-wind-tunnel-1)**: finite registers, hidden drains, and elastic back-pressure; diffusion, the Carnot pump, radiative weight, and the leaky barrier that turned out to be a pipeline.
 *   **[Part II — Waves, Entanglement & Time](/interference/essays/theory-to-wind-tunnel-2)**: why ballistic light needed a real wave medium, why bare per-site ledgers cap Bell at `S = 2` while a relational record reaches `2.828`, and why relativistic time wanted coherent phase.
 *   **[Part III — What the Boundaries Taught Us](/interference/essays/theory-to-wind-tunnel-3)**: the four architectural horizons, and *Through Maxwell's Door* — Campaign 6's exact `Q/(4π)` Gauss constant, dipole radiation, the closed `r₀` self-force threshold, and the vector-Poynting double slit.
-*   **[The Price of a Fact](/price-of-a-fact)**: entanglement and measurement on an integer grid — the Bell wall earned the hard way, and the accounting rule the grid itself supplied: a fact only becomes real when the local environment pays for it in heat.
-*   **[The Infinite Logbook in the Garage](/infinite-logbook)**: Sagan's dragon meets theoretical physics; the case against an infinitely stored, reversible universe, and why every valid measurement needs one-way settlement paid in local heat.
+*   **[The Price of a Fact](/interference/essays/price-of-a-fact)**: entanglement and measurement on an integer grid — the Bell wall earned the hard way, and the accounting rule the grid itself supplied: a fact only becomes real when the local environment pays for it in heat.
+*   **[The Infinite Logbook in the Garage](/interference/essays/infinite-logbook)**: Sagan's dragon meets theoretical physics; the case against an infinitely stored, reversible universe, and why every valid measurement needs one-way settlement paid in local heat.
 
 ## The Instruments
 
