@@ -4,6 +4,13 @@ import mathjax3 from 'markdown-it-mathjax3'
 
 const pkg = createRequire(import.meta.url)('../../package.json')
 
+// Short share URLs: stub .md files at docs/ root whose frontmatter
+// carries `redirect: /canonical-path` plus a meta-refresh `head` entry.
+// They emit at /<stubname> and bounce to the canonical long URL, so
+// internal links keep pointing at the real paths while external shares
+// can use /paper5-style links. The walk below skips any page marked
+// `redirect:` so stubs never join the reading order or footer chain.
+
 // One sequence drives two surfaces: the navbar folds it into
 // dropdowns, and transformPageData turns it into prev/next footers —
 // so reading order and navigation order can never diverge again.
@@ -125,7 +132,7 @@ const CHAIN_EXCLUDE = new Set([
     if (seen.has(link)) throw new Error(`readingOrder duplicate link: ${link}`)
     seen.add(link)
   }
-  const { readdirSync, statSync } = createRequire(import.meta.url)('fs')
+  const { readdirSync, readFileSync, statSync } = createRequire(import.meta.url)('fs')
   const { join, dirname } = createRequire(import.meta.url)('path')
   const { fileURLToPath } = createRequire(import.meta.url)('url')
   const DOCS = dirname(dirname(fileURLToPath(import.meta.url))) // repo docs/
@@ -141,6 +148,8 @@ const CHAIN_EXCLUDE = new Set([
     return out
   }
   for (const rel of walk(DOCS)) {
+    if (/^redirect:/m.test(readFileSync(`${DOCS}/${rel}`, 'utf8').slice(0, 800)))
+      continue
     const route = '/' + rel.slice(0, -3).replace(/\/index$/, '')
     if (!seen.has(route))
       throw new Error(`page missing from readingOrder: ${rel} (route ${route})`)
