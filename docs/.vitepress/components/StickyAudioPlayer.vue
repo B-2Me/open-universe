@@ -73,11 +73,15 @@ onMounted(async () => {
     // layout:home has no LocalNav banner — the hero action row is the
     // fallback host so the chip still lands above the fold.
     const heroActions = document.querySelector('.VPHero .actions')
+    // Doc pages with no h2+ outline get no LocalNav either — dock the
+    // chip in its own sticky bar at the top of the content instead of
+    // leaving it inline mid-article.
+    const docContainer = document.querySelector('.VPDoc .content-container')
 
     if (localNavContainer) {
       const existingWrappers = localNavContainer.querySelectorAll('.embedded-audio-wrapper')
       existingWrappers.forEach(el => el.remove())
-      wrapperRef.value.classList.remove('in-hero')
+      wrapperRef.value.classList.remove('in-hero', 'in-doc')
       localNavContainer.appendChild(wrapperRef.value)
     } else if (heroActions) {
       // First child of the (wrapping) .actions flex at flex-basis:100%
@@ -85,8 +89,13 @@ onMounted(async () => {
       // actions row's designed gap to the tagline and its row-gap to
       // the buttons, instead of hugging the tagline.
       heroActions.querySelectorAll('.embedded-audio-wrapper').forEach(el => el.remove())
+      wrapperRef.value.classList.remove('in-doc')
       wrapperRef.value.classList.add('in-hero')
       heroActions.prepend(wrapperRef.value)
+    } else if (docContainer) {
+      wrapperRef.value.classList.remove('in-hero')
+      wrapperRef.value.classList.add('in-doc')
+      docContainer.prepend(wrapperRef.value)
     } else if (injectAttempts < 100) {
       // Retry injection up to 100 times (max 5 seconds) if the nav isn't in the DOM yet
       injectAttempts++
@@ -362,6 +371,21 @@ onUnmounted(() => {
 .in-hero audio {
   width: 320px;
   height: 40px;
+}
+
+/* Standalone bar for doc pages with no outline — replaces the missing
+   LocalNav row, sticky under the main nav like the real one. */
+.embedded-audio-wrapper.in-doc {
+  position: sticky;
+  top: var(--vp-nav-height);
+  z-index: 10;
+  width: auto;
+  max-width: none;
+  height: auto;
+  margin: 0 0 24px;
+  padding: 8px 0;
+  background: var(--vp-c-bg);
+  border-bottom: 1px solid var(--vp-c-divider);
 }
 
 /* New Floating Controls Styles */
