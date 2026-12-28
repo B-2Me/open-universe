@@ -15,12 +15,19 @@
 //   3. map sanity: monotonically increasing windows, last end <= mp3
 //      duration + slack (when the mp3 exists — music-metadata)
 //
+// Artifact freshness matters: a map whose .hash sidecar doesn't match
+// the current narrated text + MAP_VERSION is stale (Kokoro hasn't
+// refreshed it — e.g. backend down). Stale artifacts print WARN but do
+// not fail — a TTS outage must not gate deploys. Only a current map
+// that mismatches is a real drift bug and exits 1.
+//
 // Run after `vitepress build docs` (and after generate-audio for the
-// artifact checks). Exits 1 on any mismatch.
+// artifact checks). Exits 1 on any current-artifact mismatch.
 
 import { readFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { remark } from 'remark';
 import { parseHTML } from 'linkedom';
 import { parseFile as parseAudio } from 'music-metadata';
@@ -28,6 +35,7 @@ import { collectSyncElements } from '../docs/.vitepress/lib/sync-elements.mjs';
 import {
   walk, SKIP, isRedirectStub, resolveAudioName,
   getRenderableNodes, extractText, sanitizeTextForTTS, proseSource, CONTENT_DIR,
+  MAP_VERSION,
 } from './kokoro-pipeline.js';
 
 const DIST = './docs/.vitepress/dist';
@@ -38,7 +46,7 @@ const ONLY = process.argv[2]; // optional basename filter for debugging
 
 const stripFrontmatter = proseSource; // same normalization as the pipeline
 
-let failures = 0, checked = 0, mapsChecked = 0;
+let failures = 0, checked = 0, mapsChecked = 0, staleMaps = 0;
 
 for await (const filePath of walk(CONTENT_DIR)) {
   const filename = path.basename(filePath, '.md');
@@ -100,19 +108,41 @@ for await (const filePath of walk(CONTENT_DIR)) {
   const outName = resolveAudioName(content, filename);
   const mapPath = path.join(SYNC_MAP_DIR, `${outName}.json`);
   const mp3Path = path.join(AUDIO_DIR, `${outName}.mp3`);
-  if (!existsSync(mapPath)) continue;
-  mapsChecked++;
+  const hashPath = path.join(SYNC_MAP_DIR, `${outName}.hash`);
+  if (!existsSync(mapPath)) {
+    console.log(`WARN ${rel}: no sync map artifact yet`);
+    continue;
+  }
+
+  // Stale-vs-current: the .hash sidecar records vN:<sha256 of the exact
+  // narrated text>. A map whose hash predates the current text — or whose
+  // version predates the current alignment scheme — is an artifact Kokoro
+  // hasn't refreshed yet (e.g. backend down): report as warnings, since a
+  // TTS outage must not gate the deploy. A CURRENT map that mismatches is
+  // a genuine drift bug and fails the build.
+  const rawNodes = getRenderableNodes({ children: ast.children });
+  const h = createHash('sha256');
+  for (const n of rawNodes) h.update(sanitizeTextForTTS(extractText(n), useMath) || '');
+  const textHash = h.digest('hex').slice(0, 16);
+  const stored = existsSync(hashPath) ? (await readFile(hashPath, 'utf-8')).trim() : '';
+  const stale = stored !== `${MAP_VERSION}:${textHash}`;
+  const report = stale
+    ? (msg) => console.log(`WARN ${msg} (stale artifact: ${stored || 'no hash'})`)
+    : (msg) => { console.log(`FAIL ${msg}`); failures++; };
+  if (!stale) mapsChecked++; else staleMaps++;
 
   const map = JSON.parse(await readFile(mapPath, 'utf-8'));
   if (map.length !== domCount)
-    console.log(`FAIL ${outName}.json: ${map.length} entries vs ${domCount} DOM elements`), failures++;
+    report(`${outName}.json: ${map.length} entries vs ${domCount} DOM elements`);
 
   let prevEnd = -Infinity;
   for (const [i, e] of map.entries()) {
-    if (!(e.start >= 0 && e.end > e.start))
-      console.log(`FAIL ${outName}.json[${i}]: bad window ${e.start}–${e.end}`), failures++;
+    // end == start is legal: a node with no own speech collapses to a
+    // zero-width window after clamping — it simply never highlights.
+    if (!(e.start >= 0 && e.end >= e.start))
+      report(`${outName}.json[${i}]: bad window ${e.start}–${e.end}`);
     if (e.start < prevEnd - 0.05)
-      console.log(`FAIL ${outName}.json[${i}]: overlaps previous window`), failures++;
+      report(`${outName}.json[${i}]: overlaps previous window`);
     prevEnd = e.end;
   }
 
@@ -120,12 +150,12 @@ for await (const filePath of walk(CONTENT_DIR)) {
     try {
       const { format } = await parseAudio(mp3Path);
       if (map.length && map[map.length - 1].end > format.duration + END_SLACK)
-        console.log(`FAIL ${outName}.json: last end ${map[map.length - 1].end}s > mp3 ${format.duration.toFixed(2)}s`), failures++;
+        report(`${outName}.json: last end ${map[map.length - 1].end}s > mp3 ${format.duration.toFixed(2)}s`);
     } catch {
       console.log(`WARN ${outName}.mp3: unreadable, duration check skipped`);
     }
   }
 }
 
-console.log(`\n${checked} pages checked, ${mapsChecked} sync maps validated, ${failures} failure(s)`);
+console.log(`\n${checked} pages checked, ${mapsChecked} current sync maps validated${staleMaps ? `, ${staleMaps} stale` : ''}, ${failures} failure(s)`);
 process.exit(failures ? 1 : 0);

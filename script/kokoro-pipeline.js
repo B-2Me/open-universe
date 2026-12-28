@@ -24,7 +24,7 @@ let deadBackendStrikes = 0;
 // Sync-map timing scheme version, recorded in the .hash sidecar as
 // "vN:<textHash>". Bumping N forces a map-only realign (no TTS regen)
 // on the next run; a bare legacy hash realigns too since the map is v1.
-const MAP_VERSION = 'v2';
+const MAP_VERSION = 'v3';
 
 // --- Measured-alignment sync -------------------------------------------------
 // Nodes are joined by ' ... ' which TTS voices as real pauses, plus the mp3
@@ -137,14 +137,25 @@ function proportionalNodes(nodes, dur) {
   });
 }
 
+// Boundary snapping can cross neighbors on tight gaps, producing
+// inverted or regressing windows — enforce a monotonic non-overlapping
+// tiling: each window starts no earlier than the previous one ended.
+function clampWindows(entries) {
+  for (let i = 0; i < entries.length; i++) {
+    if (i) entries[i].start = Math.max(entries[i].start, entries[i - 1].end);
+    entries[i].end = Math.max(entries[i].end, entries[i].start);
+  }
+  return entries;
+}
+
 async function buildSyncEntries(nodes, mp3Buf, dur) {
   try {
     const { channelData, sampleRate } = await decode(mp3Buf);
     const aligned = alignNodes(nodes, silenceIntervals(channelData[0], sampleRate), channelData[0].length / sampleRate);
-    if (aligned) return aligned;
+    if (aligned) return clampWindows(aligned);
   } catch (e) { /* decode/analysis failure → fall through */ }
   console.warn('  sync map falling back to proportional timing');
-  return proportionalNodes(nodes, dur);
+  return clampWindows(proportionalNodes(nodes, dur));
 }
 // -----------------------------------------------------------------------------
 
@@ -540,8 +551,10 @@ async function run() {
   // abort the whole run while the top-level catch still exited 0, so CI
   // shipped deploys with only cache-restored audio. Isolate per page,
   // then report every failure at the end.
+  const only = process.argv.find(a => a.startsWith('--only='))?.slice(7);
   const failures = [];
   for (const filePath of files) {
+    if (only && !path.basename(filePath, '.md').includes(only)) continue;
     try {
       await processFile(filePath);
     } catch (err) {
@@ -565,4 +578,5 @@ export {
   silenceIntervals, alignNodes, buildSyncEntries, proportionalNodes,
   walk, SKIP, isRedirectStub, resolveAudioName,
   getRenderableNodes, extractText, sanitizeTextForTTS, proseSource, CONTENT_DIR,
+  MAP_VERSION,
 };
