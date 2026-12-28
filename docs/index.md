@@ -20,9 +20,6 @@ hero:
     - theme: alt
       text: The Program
       link: /field
-    - theme: alt
-      text: Where It Stands
-      link: /interference/roadmap
 
 features:
   - title: Matter Is Trapped Traffic
