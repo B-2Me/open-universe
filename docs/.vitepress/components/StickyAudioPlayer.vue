@@ -96,17 +96,19 @@ onMounted(async () => {
   
   injectPlayer()
 
-  const pathSegments = window.location.pathname.replace(/^\/open-universe/, '').split('/').filter(Boolean)
-  const pageName = pathSegments.length > 0 ? pathSegments[pathSegments.length - 1].replace(/\.html$/, '') : 'index'
+  // Sync maps are keyed by the mp3's flat basename — pages sharing a
+  // filename (the two ontology.md files) disambiguate via the audio:
+  // frontmatter, not the URL, so derive the map name from audioSrc.
+  const audioName = props.audioSrc.split('/').pop().replace(/\.mp3$/, '')
 
   try {
-    const response = await fetch(withBase(`/audio/sync-maps/${pageName}.json`))
+    const response = await fetch(withBase(`/audio/sync-maps/${audioName}.json`))
     // Dev server falls back to HTML for missing files (200 + text/html);
     // sync maps are generated artifacts, so absence is expected locally.
     const isJson = response.headers.get('content-type')?.includes('application/json')
     if (!response.ok || !isJson || !isMounted) {
       if (response.ok && !isJson) {
-        console.warn(`No sync map for "${pageName}" — run npm run generate-audio to enable narration sync`)
+        console.warn(`No sync map for "${audioName}" — run npm run generate-audio to enable narration sync`)
       }
       return
     }

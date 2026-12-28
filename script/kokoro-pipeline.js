@@ -295,15 +295,26 @@ function sanitizeTextForTTS(text, useMath = false) {
 // instruments (the Tools — simulators, not prose).
 const SKIP = new Set(['loom-demo', 'wake-demo', 'ember-demo', 'mill-demo', 'hopfion-zoo']);
 
+// Output naming follows the audio: frontmatter when present — the flat
+// /audio/ namespace can't disambiguate duplicate page basenames (the two
+// ontology.md files), so pages pick a distinct mp3 name in frontmatter
+// and the sync map/hash artifacts key off the same name.
+function resolveAudioName(content, filename) {
+  const m = /^[\s\uFEFF]*---\r?\n[\s\S]*?^audio:\s*\/audio\/(\S+)\.mp3/m.exec(content);
+  return m ? m[1] : filename;
+}
+
 async function processFile(filePath) {
   const filename = path.basename(filePath, '.md');
   if (SKIP.has(filename)) return;
 
-  const finalAudioPath = path.join(AUDIO_OUT_DIR, `${filename}.mp3`);
-  const syncMapPath = path.join(SYNC_MAP_DIR, `${filename}.json`);
-  const hashPath = path.join(SYNC_MAP_DIR, `${filename}.hash`);
-
   const content = await fs.readFile(filePath, 'utf-8');
+  const outName = resolveAudioName(content, filename);
+
+  const finalAudioPath = path.join(AUDIO_OUT_DIR, `${outName}.mp3`);
+  const syncMapPath = path.join(SYNC_MAP_DIR, `${outName}.json`);
+  const hashPath = path.join(SYNC_MAP_DIR, `${outName}.hash`);
+
   const useMath = /^audio_math:\s*true/m.test(content);
   const bodyContent = content.replace(/^[\s\uFEFF]*---\r?\n[\s\S]*?\r?\n---/, '');
 
@@ -419,7 +430,7 @@ async function processFile(filePath) {
   if (!updatedContent.includes('audio: ')) {
     updatedContent = updatedContent.replace(
       /^[\s\uFEFF]*---\r?\n([\s\S]*?)\r?\n---/, 
-      `---\n$1\naudio: /audio/${filename}.mp3\n---`
+      `---\n$1\naudio: /audio/${outName}.mp3\n---`
     );
     await fs.writeFile(filePath, updatedContent);
   }
@@ -440,9 +451,25 @@ async function* walk(dir) {
 }
 
 async function run() {
+  const files = [];
+  const outNames = new Map();
   for await (const filePath of walk(CONTENT_DIR)) {
-    await processFile(filePath);
+    files.push(filePath);
+    const filename = path.basename(filePath, '.md');
+    if (SKIP.has(filename)) continue;
+    const head = (await fs.readFile(filePath, 'utf-8')).slice(0, 2000);
+    const outName = resolveAudioName(head, filename);
+    if (!outNames.has(outName)) outNames.set(outName, []);
+    outNames.get(outName).push(filePath);
   }
+  // A flat output dir means duplicate page basenames collide silently —
+  // the second file overwrites the first's mp3 + map + hash. Fail loudly
+  // unless frontmatter disambiguates them (audio: /audio/<other>.mp3).
+  const dupes = [...outNames.entries()].filter(([, ps]) => ps.length > 1);
+  if (dupes.length) {
+    throw new Error(`audio output name collision: ${dupes.map(([n, ps]) => `${n} <- ${ps.join(', ')}`).join('; ')}`);
+  }
+  for (const filePath of files) await processFile(filePath);
 }
 
 // Guard: importing this file (e.g. a test harness) must not trigger a run.
