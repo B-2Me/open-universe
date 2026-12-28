@@ -295,6 +295,12 @@ function sanitizeTextForTTS(text, useMath = false) {
 // instruments (the Tools — simulators, not prose).
 const SKIP = new Set(['loom-demo', 'wake-demo', 'ember-demo', 'mill-demo', 'hopfion-zoo']);
 
+// Redirect stubs (docs/*.md with `redirect:` frontmatter — the short
+// share URLs) emit a one-line bounce page, not prose. Skipping them
+// keeps the flat mp3 namespace free of alias pages and saves a TTS
+// call per stub. Same marker the config's readingOrder guard skips.
+const isRedirectStub = (head) => /^redirect:/m.test(head.slice(0, 800));
+
 // Output naming follows the audio: frontmatter when present — the flat
 // /audio/ namespace can't disambiguate duplicate page basenames (the two
 // ontology.md files), so pages pick a distinct mp3 name in frontmatter
@@ -309,6 +315,7 @@ async function processFile(filePath) {
   if (SKIP.has(filename)) return;
 
   const content = await fs.readFile(filePath, 'utf-8');
+  if (isRedirectStub(content)) return;
   const outName = resolveAudioName(content, filename);
 
   const finalAudioPath = path.join(AUDIO_OUT_DIR, `${outName}.mp3`);
@@ -458,6 +465,7 @@ async function run() {
     const filename = path.basename(filePath, '.md');
     if (SKIP.has(filename)) continue;
     const head = (await fs.readFile(filePath, 'utf-8')).slice(0, 2000);
+    if (isRedirectStub(head)) continue;
     const outName = resolveAudioName(head, filename);
     if (!outNames.has(outName)) outNames.set(outName, []);
     outNames.get(outName).push(filePath);
