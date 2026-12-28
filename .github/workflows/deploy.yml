@@ -60,6 +60,10 @@ jobs:
           restore-keys: kokoro-audio-
 
       - name: Run Kokoro Audio Pipeline
+        # Audio is regenerated content, not a build gate: a Kokoro outage
+        # must not block the deploy (the cache restore ships stale audio),
+        # but the step still goes red so failures are visible.
+        continue-on-error: true
         run: npm run generate-audio
 
       - name: Setup Emscripten

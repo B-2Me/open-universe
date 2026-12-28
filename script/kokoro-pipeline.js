@@ -485,12 +485,29 @@ async function run() {
   if (dupes.length) {
     throw new Error(`audio output name collision: ${dupes.map(([n, ps]) => `${n} <- ${ps.join(', ')}`).join('; ')}`);
   }
-  for (const filePath of files) await processFile(filePath);
+  // One bad page must not starve the rest — a TTS/decode failure used to
+  // abort the whole run while the top-level catch still exited 0, so CI
+  // shipped deploys with only cache-restored audio. Isolate per page,
+  // then report every failure at the end.
+  const failures = [];
+  for (const filePath of files) {
+    try {
+      await processFile(filePath);
+    } catch (err) {
+      console.error(`FAILED ${filePath}: ${err.message}`);
+      failures.push(filePath);
+    }
+  }
+  if (failures.length) {
+    console.error(`\n${failures.length} of ${files.length} page(s) failed:`);
+    for (const f of failures) console.error(`  ${f}`);
+    process.exitCode = 1;
+  }
 }
 
 // Guard: importing this file (e.g. a test harness) must not trigger a run.
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  run().catch(console.error);
+  run().catch(err => { console.error(err); process.exitCode = 1; });
 }
 
 export {
