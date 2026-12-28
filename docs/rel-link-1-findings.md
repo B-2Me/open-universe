@@ -331,6 +331,7 @@ reach Tsirelson?  Method (exact, no state search): for dichotomic
 axis observables O_n = sign(J_n) built from the irreps' own spin
 generators (Γ6/Γ7 = spin-1/2, Γ8 = spin-3/2), the CHSH operator
 B = A0(B0+B1) + A1(B0-B1) obeys B² = 4I − [A0,A1]⊗[B0,B1], so
+
 ||B|| = sqrt(4 + α_A·α_B) with α = commutator spectral norm —
 the norm depends only on each wing's own axis pair.  The 13 FCC
 axes were scanned per wing per irrep (realified reps, Jacobi

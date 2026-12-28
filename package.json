@@ -9,7 +9,8 @@
     "docs:dev": "npm run wasm:check && vitepress dev docs",
     "docs:build": "npm run wasm:build && vitepress build docs",
     "docs:preview": "vitepress preview docs",
-    "generate-audio": "node script/kokoro-pipeline.js"
+    "generate-audio": "node script/kokoro-pipeline.js",
+    "check-audio-sync": "node script/check-audio-sync.mjs"
   },
   "dependencies": {
     "@kitware/vtk.js": "^32.6.0",
@@ -19,6 +20,7 @@
   },
   "devDependencies": {
     "audio-decode": "^3.12.0",
+    "linkedom": "^0.18.15",
     "music-metadata": "^10.0.0",
     "openai": "^4.0.0",
     "remark": "^15.0.1",

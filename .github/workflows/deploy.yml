@@ -83,6 +83,9 @@ jobs:
       - name: Build VitePress Site
         run: npm run docs:build
 
+      - name: Validate audio sync maps vs built pages
+        run: npm run check-audio-sync
+
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v4
 

@@ -76,6 +76,7 @@ authored code rather than in the field.
 systematic de-authoring. Seven rungs, each removing one written
 mechanism: vison $4\pi$ holonomy → Stern–Gerlach readout on
 defect links → a *forced* coupling $\mu_{\rm eff} =
+
 |4-2v_b|E_v$ → deterministic microstate Born statistics →
 record-in-field → deferred conformance (the eraser) → a
 coherent $\mathbb{C}^8$ bond⊗link record with a $V = 1.00$

@@ -301,6 +301,14 @@ const SKIP = new Set(['loom-demo', 'wake-demo', 'ember-demo', 'mill-demo', 'hopf
 // call per stub. Same marker the config's readingOrder guard skips.
 const isRedirectStub = (head) => /^redirect:/m.test(head.slice(0, 800));
 
+// Pre-parse normalization: frontmatter off, and `:::` VitePress
+// container fences dropped — they are structure, not prose: narrating
+// them reads "colon colon colon" aloud and their <details> wrappers
+// have no sync-map element, which desyncs highlight pairing.
+const proseSource = (c) =>
+  c.replace(/^[\s﻿]*---\r?\n[\s\S]*?\r?\n---/, '')
+   .replace(/^:{3,}[^\n]*$/gm, '');
+
 // Output naming follows the audio: frontmatter when present — the flat
 // /audio/ namespace can't disambiguate duplicate page basenames (the two
 // ontology.md files), so pages pick a distinct mp3 name in frontmatter
@@ -323,7 +331,7 @@ async function processFile(filePath) {
   const hashPath = path.join(SYNC_MAP_DIR, `${outName}.hash`);
 
   const useMath = /^audio_math:\s*true/m.test(content);
-  const bodyContent = content.replace(/^[\s\uFEFF]*---\r?\n[\s\S]*?\r?\n---/, '');
+  const bodyContent = proseSource(content);
 
   const parsedAST = remark().parse(bodyContent);
   const rawNodes = getRenderableNodes({ children: parsedAST.children });
@@ -485,4 +493,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   run().catch(console.error);
 }
 
-export { silenceIntervals, alignNodes, buildSyncEntries, proportionalNodes };
+export {
+  silenceIntervals, alignNodes, buildSyncEntries, proportionalNodes,
+  walk, SKIP, isRedirectStub, resolveAudioName,
+  getRenderableNodes, extractText, sanitizeTextForTTS, proseSource, CONTENT_DIR,
+};

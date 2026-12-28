@@ -22,17 +22,23 @@ Working at a hard physical resolution limit (the Planck scale), the substrate do
 
 ### 1. Entropic Gravity (The Path of Least Resistance)
 Gravity is not an invisible geometric curve pulling objects across a void. We define it as an entropic thermodynamic equation of state:
+
 $$F = T \frac{\Delta S}{\Delta x}$$
+
 Gravity is simply the Unruh temperature ($T$) of the local field multiplied by the change in relational entropy ($\Delta S$) over a discrete, fixed Planck-length step ($\Delta x$). Matter does not pull; local tension naturally resolves down the path of least thermodynamic resistance.
 
 ### 2. Time Dilation (Actualization Capacity)
 In the substrate, time is not a stretchable 4D fabric. It is the absolute limit of sequential actualizations within a local locus. The substrate acts as a preferred rest frame, where the maximum speed of causality ($c$) is strictly defined by the network's local update rate: one node hop per tick (the discrete mechanism behind the Lieb-Robinson bound). The substrate has a hard throughput limit of causal increments per tick ($C_{max}$).
+
 $$C_{max}^2 = C_s^2 + C_i^2$$
+
 A local system's relational capacity is inherently distributed between spatial translation ($C_s$) and internal state updates ($C_i$). As the capacity consumed by velocity (data routing) or gravitational resistance (environmental tension) approaches the absolute structural vector limit, the increments available to process the object's internal biological or mechanical state changes mathematically approach zero.
 
 ### 3. Cosmological Redshift (Propagation Friction)
 In this model, space is not stretching: light loses frequency as a direct consequence of propagation across an active discrete medium.
+
 $$E_{received} = E_{emitted} e^{-\mu d}$$
+
 Every time a photon's wavefront advances to the next Planck locus, it undergoes inevitable thermodynamic dissipation. Over cosmic distances ($d$), the signal degrades exponentially due to the baseline thermodynamic friction ($\mu$) of the resting field. This manifests as Accumulated Processing Latency: a stretching of the data arrival interval without geometric spatial expansion.
 
 *Measured constraint (clock program, `E34–E43`):* this mechanism class was tested head-on and falsified — tired-light down-shift (`E34`), uniform detention (`E35`), deposited corridors (`E36/E38`), and queue backlog (`E41`) are all additive, never scale-invariant redshift. The Substrate Theorem stands in its place: under invariant hop speed `c`, static-medium interaction changes *amplitude* (Beer–Lambert absorption, `E43`), never inter-pulse cadence; cadence stretching is strictly kinematic Doppler (`E42/E42b`). Propagation friction survives as an *occupied-medium stopping-power* mechanism (`dedx`), not as the engine's redshift law — see [clock-program](/interference/archive/clock-program).
@@ -41,12 +47,16 @@ Every time a photon's wavefront advances to the next Planck locus, it undergoes 
 
 ### 4. Electromagnetism (Phase Friction)
 Charge is not a continuous geometric wave; it is the discrete topological state ($s$) of a locus. The Phase Friction ($\Phi$) between any two boundaries is calculated through discrete modular distance across finite states ($N$), not continuous trigonometric angles:
+
 $$\Phi = \tau \cdot \Delta_{mod}(s_1, s_2)$$
+
 Aligned states (zero modular distance) mesh into coherent flow, allowing relational momentum to pass smoothly. Opposite states (maximum modular distance) crash head-on, triggering immediate momentum cancellation and generating a massive spike in metabolic dissipation. The localized tension naturally resolves down the path of least thermodynamic resistance, which emerges macroscopically as physical repulsion or shapes structures into stable circulating vortices.
 
 ### 5. Mass-Energy Equivalence (Actualization Yield)
 $E=mc^2$ is not a conversion spell between two different substances. It is the mathematical boundary of Topological Unwinding:
+
 $$Y_{act} = (N_{nodes} \cdot \tau_{knot}) \times \Omega_{max}$$
+
 Mass is relational inertia: a deadlocked knot of tension dense enough to completely block incoming traffic, forcing the surrounding field to route momentum around it. When the localized heat exceeds the structural threshold of this knot, the topological deadlock unwinds. The total actualization yield ($Y_{act}$) is the exact thermodynamic tension stored in the knot, flooding the local field and instantly saturating its maximum actualization throughput ($\Omega_{max}$). It is a localized thunderstorm of state updates.
 
 ---

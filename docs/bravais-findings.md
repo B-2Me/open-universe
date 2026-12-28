@@ -29,6 +29,7 @@ The fork's substrate: 96 elements (g,p) with g in 2O, p in {0,1},
 product (g,p)(h,q) = (gh, p xor q) — P=(e,1) verified central,
 P²=+e.  Order census: o1:1 o2:3 o3:8 o4:36 o6:24 o8:24; 113
 subgroups (|2|:3 |3|:4 |4|:19 |6|:12 |8|:31 |12|:12 |16|:19
+
 |24|:5 |32|:3 |48|:3); 16 element conjugacy classes
 (1x4, 6x6, 8x4, 12x2).  g/u split: every 2O irrep doubles into
 (Γk, s=±1) with P -> s·I — parity gating independent of
@@ -1444,6 +1445,7 @@ commutes with transport.  On a defected-link crossing a bonded wing
 gets its slot projectively read on n(c): Born weight (1+-<sigma_n>)/2
 picks the outcome, the bond's new zE register records +-MU (books
 the delta into `internal`), psi collapses to the rank-1 product
+
 |+-n>|−n>, and an unaffordable anti-aligned outcome refuses the hop
 — the field-gradient force, now on the actual C4 spinor.
 

@@ -2125,6 +2125,7 @@ was being processed as if it were an energy-bearing offer.
 - Setter: `moore26_recoil_law_set(0..7)`.
 
 **Measured verification:**
+
 | arm | result |
 |---|---|
 | trail, law=0 | trail=1 (baseline preserved) |
@@ -2696,6 +2697,7 @@ separation engine.
 ### Pair-production threshold (Schwinger-analog curve)
 
 Conduit face-scar energy -> produced mass (single tick):
+
 | scar | mass | yield |
 |------|------|-------|
 | <=63 | 0    | 0     |
@@ -5385,6 +5387,7 @@ fm-scale requirements, plus dedicated measurements (decay.mjs,
 pair.mjs). Verdicts are mechanics-level, not analogy.
 
 ### CORRECT — verified in code and/or measurement
+
 | mechanic | status |
 |---|---|
 | emission recoil | Newton III implemented: emitted quantum on ch c pays mass -> massFlight[c^1] + momentum register (lines ~4200, ~4358) |
@@ -5396,6 +5399,7 @@ pair.mjs). Verdicts are mechanics-level, not analogy.
 | confining field | eikonal wavefront well = linear V = m - c*r — the fm-correct potential class |
 
 ### WRONG / MISSING for fm — honest list
+
 | # | mechanics | why it's wrong at fm |
 |---|---|---|
 | 1 | qRecoilLaw=0 default = LEGACY MINTED recoil: flat +-1 kick independent of nu (momentum doesn't scale with E); internally-routed offers re-deposit EVERY tick until TTL = per-tick energy mint | momentum impulse must scale with quantum energy (p=E/c); funded law exists (recoil_law=N -> kick=nu>>N debited from deposit) but is OFF — all published momentum numbers ran on minted law |

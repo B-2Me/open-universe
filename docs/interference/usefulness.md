@@ -49,7 +49,9 @@ Causal Thermodynamic simulations serve this exact function for fundamental physi
 
 ### A. The Saturation & Capacity-Stealing Curve
 Continuous field theories assume linear superposition: double the field strength, double the response. Causal Thermodynamics replaces linear superposition with the **Quadrature Vector Budget**:
+
 $$C_{\max}^2 = C_s^2 + C_i^2$$
+
 Simulating high-traffic congestion basins allows us to measure the exact non-linear transfer function between spatial transport load ($C_s$) and internal thermal/clock relaxation ($C_i$). This provides a mechanical, parameter-free derivation for **capacity-stealing time dilation** and **choked-throat fluid impedance** without invoking curved four-dimensional spacetime. *(Bounded since: `E12` refuted capacity-stealing for the Q-beat — `moore26`'s `phase` is a work odometer that runs faster under load, and exact discrete `1/γ` emerged in `bravais3` from coherent Dirac zig-zag overlap `|coh|`, not congestion stealing. The dilation mechanism exists; it isn't this one.)*
 
 ### B. Topological Selection Rules
