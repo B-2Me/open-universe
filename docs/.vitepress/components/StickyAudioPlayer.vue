@@ -72,13 +72,18 @@ onMounted(async () => {
     const localNavContainer = document.querySelector('.VPLocalNav .container')
     // layout:home has no LocalNav banner — the hero action row is the
     // fallback host so the chip still lands above the fold.
-    const host = localNavContainer ?? document.querySelector('.VPHero .actions')
+    const heroActions = document.querySelector('.VPHero .actions')
 
-    if (host) {
-      const existingWrappers = host.querySelectorAll('.embedded-audio-wrapper')
+    if (localNavContainer) {
+      const existingWrappers = localNavContainer.querySelectorAll('.embedded-audio-wrapper')
       existingWrappers.forEach(el => el.remove())
-      wrapperRef.value.classList.toggle('in-hero', !localNavContainer)
-      host.appendChild(wrapperRef.value)
+      wrapperRef.value.classList.remove('in-hero')
+      localNavContainer.appendChild(wrapperRef.value)
+    } else if (heroActions) {
+      // Sits on its own centered row ABOVE the CTA buttons, not inside them.
+      heroActions.querySelectorAll('.embedded-audio-wrapper').forEach(el => el.remove())
+      wrapperRef.value.classList.add('in-hero')
+      heroActions.parentElement.insertBefore(wrapperRef.value, heroActions)
     } else if (injectAttempts < 100) {
       // Retry injection up to 100 times (max 5 seconds) if the nav isn't in the DOM yet
       injectAttempts++
@@ -294,17 +299,31 @@ onUnmounted(() => {
   padding: 4px 12px;
   border: 1px solid var(--vp-c-brand-2);
   border-radius: 999px;
-  background: var(--vp-c-brand-soft);
-  color: var(--vp-c-brand-2);
+  /* Opaque surface — a translucent chip reads as noise, not a button. */
+  background: var(--vp-c-bg-elv);
+  color: var(--vp-c-brand-1);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
-  /* Reuses the site's branded "Pulse of Actualization" so the chip is
-     visible without a second animation convention. */
-  animation: localized-pulse 3s infinite cubic-bezier(0.25, 0.8, 0.25, 1);
+  animation: listen-chip-glow 3s infinite cubic-bezier(0.25, 0.8, 0.25, 1);
+}
+
+/* Breathing brand halo — the pulse ring alone was too subtle on the
+   transparent version. */
+@keyframes listen-chip-glow {
+  0%, 100% {
+    box-shadow:
+      0 0 6px 1px color-mix(in srgb, var(--vp-c-brand-2) 45%, transparent),
+      0 0 18px -2px color-mix(in srgb, var(--vp-c-brand-2) 30%, transparent);
+  }
+  50% {
+    box-shadow:
+      0 0 12px 2px color-mix(in srgb, var(--vp-c-brand-2) 75%, transparent),
+      0 0 32px 2px color-mix(in srgb, var(--vp-c-brand-2) 50%, transparent);
+  }
 }
 
 .listen-btn:hover {
@@ -312,19 +331,23 @@ onUnmounted(() => {
   border-color: var(--vp-c-brand-1);
   background: var(--vp-c-default-soft);
   animation: none;
-  box-shadow: 0 0 12px var(--vp-c-brand-soft);
+  box-shadow:
+    0 0 14px 3px color-mix(in srgb, var(--vp-c-brand-2) 80%, transparent),
+    0 0 36px 4px color-mix(in srgb, var(--vp-c-brand-2) 55%, transparent);
 }
 
-/* Injected into the hero action row on layout:home — drop the
-   LocalNav-specific sizing and match the VPButton pill weight. */
+/* Injected above the hero CTA row on layout:home — own centered line,
+   VPButton-sized pill. */
 .embedded-audio-wrapper.in-hero {
   width: auto;
   max-width: none;
-  margin-left: 0;
+  margin: 0 auto 8px;
   height: auto;
+  justify-content: center;
 }
 
 .in-hero .listen-btn {
+  margin-left: 0;
   padding: 8px 18px;
   font-size: 14px;
   height: 40px;
