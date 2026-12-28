@@ -64,6 +64,11 @@ jobs:
         # must not block the deploy (the cache restore ships stale audio),
         # but the step still goes red so failures are visible.
         continue-on-error: true
+        env:
+          # Secondary Kokoro server — requests fail over to it when the
+          # primary is down/crashing. Accepts any api key today.
+          KOKORO_FALLBACK_URL: https://mynah-01.dev.btwo.me/v1
+          KOKORO_FALLBACK_KEY: ${{ secrets.MYNAH_KOKORO_KEY }}
         run: npm run generate-audio
 
       - name: Setup Emscripten

@@ -4,14 +4,43 @@ import crypto from 'crypto';
 import { pathToFileURL } from 'url';
 import { remark } from 'remark';
 import * as mm from 'music-metadata';
-import OpenAI from 'openai';
 import decode from 'audio-decode';
 import { execSync } from 'child_process';
 
-const openai = new OpenAI({
-  baseURL: 'https://voice.i.rickey.io/v1',
-  apiKey: 'open-universe-build',
-});
+// TTS endpoints, tried in order — the primary is a single server that
+// big inputs can crash, so an optional secondary turns a dead-backend
+// run into a failover. KOKORO_FALLBACK_URL enables it. Raw fetch, not
+// the OpenAI SDK: the SDK always sends Authorization, and the fallback
+// host 500s on any Bearer header — plus the SDK's hidden auto-retries
+// are wasted on a dying backend. KOKORO_FALLBACK_KEY is sent only if set.
+const makeTts = ({ baseURL, apiKey }) => async (input) => {
+  const res = await fetch(`${baseURL}/audio/speech`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      ...(apiKey ? { Authorization: `Bearer ${apiKey}` } : {}),
+    },
+    body: JSON.stringify({ model: 'kokoro', voice: 'af_bella', input }),
+  });
+  if (!res.ok) {
+    throw new Error(`${res.status} ${(await res.text().catch(() => '')).slice(0, 200)}`);
+  }
+  return Buffer.from(await res.arrayBuffer());
+};
+
+const ttsEndpoints = [
+  makeTts({
+    baseURL: process.env.KOKORO_BASE_URL || 'https://voice.i.rickey.io/v1',
+    apiKey: process.env.KOKORO_API_KEY || 'open-universe-build',
+  }),
+];
+if (process.env.KOKORO_FALLBACK_URL) {
+  ttsEndpoints.push(makeTts({
+    baseURL: process.env.KOKORO_FALLBACK_URL,
+    apiKey: process.env.KOKORO_FALLBACK_KEY || '',
+  }));
+}
+let preferredEndpoint = 0; // whichever endpoint last succeeded is tried first
 
 const CONTENT_DIR = './docs';
 const AUDIO_OUT_DIR = './docs/public/audio';
@@ -430,26 +459,31 @@ async function processFile(filePath) {
   }
 
   // Retry through the backend's restart window — once a request kills
-  // it, everything 502s until it comes back (~30-60s observed). But if
-  // it stays dead, don't burn retries on every remaining chunk — after
-  // three exhausted attempts run() fails the rest of the pages fast.
+  // it, everything 502s until it comes back (~30-60s observed). Each
+  // attempt walks every configured endpoint (a failover, not just a
+  // retry); whichever answers stays preferred for the next chunk. But
+  // if ALL backends stay dead, don't burn retries on every remaining
+  // chunk — after three exhausted attempts run() fails pages fast.
   const tts = async (input) => {
     if (deadBackendStrikes >= 3) {
-      throw new Error('TTS backend unreachable — earlier requests exhausted all retries');
+      throw new Error('TTS backends unreachable — earlier requests exhausted all retries');
     }
     for (let attempt = 1; ; attempt++) {
-      try {
-        const mp3 = await openai.audio.speech.create({
-          model: 'kokoro', voice: 'af_bella', input,
-        });
-        deadBackendStrikes = 0;
-        return Buffer.from(await mp3.arrayBuffer());
-      } catch (err) {
-        if (attempt >= 8) { deadBackendStrikes++; throw err; }
-        const wait = Math.min(60000, 5000 * attempt);
-        console.warn(`  TTS attempt ${attempt} failed (${String(err.message).slice(0, 80)}); retrying in ${wait / 1000}s`);
-        await new Promise(r => setTimeout(r, wait));
+      let lastErr;
+      const order = [preferredEndpoint,
+        ...ttsEndpoints.map((_, i) => i).filter(i => i !== preferredEndpoint)];
+      for (const idx of order) {
+        try {
+          const mp3 = await ttsEndpoints[idx](input);
+          preferredEndpoint = idx;
+          deadBackendStrikes = 0;
+          return mp3;
+        } catch (err) { lastErr = err; }
       }
+      if (attempt >= 8) { deadBackendStrikes++; throw lastErr; }
+      const wait = Math.min(60000, 5000 * attempt);
+      console.warn(`  TTS attempt ${attempt} failed on all endpoints (${String(lastErr.message).slice(0, 80)}); retrying in ${wait / 1000}s`);
+      await new Promise(r => setTimeout(r, wait));
     }
   };
 
