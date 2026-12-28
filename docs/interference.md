@@ -55,6 +55,8 @@ Three engine generations carry the program forward — `moore26` (the flagship m
 *   **[The Price of a Fact](/interference/essays/price-of-a-fact)**: entanglement and measurement on an integer grid — the Bell wall earned the hard way, and the accounting rule the grid itself supplied: a fact only becomes real when the local environment pays for it in heat.
 *   **[The Infinite Logbook in the Garage](/interference/essays/infinite-logbook)**: Sagan's dragon meets theoretical physics; the case against an infinitely stored, reversible universe, and why every valid measurement needs one-way settlement paid in local heat.
 
+*PDFs for external sharing:* [Part I](/essays/theory-to-wind-tunnel-1.pdf) · [Part II](/essays/theory-to-wind-tunnel-2.pdf) · [Part III](/essays/theory-to-wind-tunnel-3.pdf) · [The Price of a Fact](/essays/price-of-a-fact.pdf) · [The Cost of Remembering](/essays/cost-of-remembering.pdf) · [The Infinite Logbook](/essays/infinite-logbook.pdf)
+
 ## The Instruments
 
 The substrate is not a metaphor. It runs. The flagship instrument and the milestone builds that led to it:

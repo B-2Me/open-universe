@@ -92,6 +92,9 @@ jobs:
       - name: Build VitePress Site
         run: npm run docs:build
 
+      - name: Render essay PDFs
+        run: npm run essay-pdfs
+
       - name: Validate audio sync maps vs built pages
         run: npm run check-audio-sync
 

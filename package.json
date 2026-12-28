@@ -10,6 +10,7 @@
     "docs:build": "npm run wasm:build && vitepress build docs",
     "docs:preview": "vitepress preview docs",
     "generate-audio": "node script/kokoro-pipeline.js",
+    "essay-pdfs": "node script/build-essay-pdfs.mjs",
     "check-audio-sync": "node script/check-audio-sync.mjs"
   },
   "dependencies": {
