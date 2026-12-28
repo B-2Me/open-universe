@@ -12,8 +12,8 @@ hero:
       text: "Wilson's Flux: Live Physics"
       link: /flux-demo
     - theme: alt
-      text: "Cartan's Cascade"
-      link: /cascade-demo
+      text: The Infinite Logbook
+      link: /interference/essays/infinite-logbook
     - theme: alt
       text: The Measured Record
       link: /moore26-tour
@@ -51,15 +51,16 @@ The instrument that runs this claim is `moore26` — a discrete, local, causal l
 
 Its clean-room reference kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone. `moore26` remains the live measurement engine — Campaign 7 runs on it.
 
-The newest engine is `weyl` (Engine v4, `v5.3`): a `384`-byte float-free record per site carrying relativistic chiral fermions, a `U(1)` holonomy, a weak-force sector, and gravity as a local rate-of-time field — 36 certified milestone groups running cyclotron orbits, γ_PPN = 1 lensing, frame dragging, Schwinger pair production, a paid-in-heat measurement chain ending in a delayed-choice quantum eraser, a closed EM→matter→EM cycle (W34 pair annihilation, `conv = 1.000`, bit-exact ledger), and a charge-selected bound orbit that winds ~183° around its nucleus before burning into radiation (W35). It is the counterexample the campaign was built to falsify: none of it needs infinitely divisible space or a single authored force law.
+The newest engine is `weyl` (Engine v4, `v5.4`): a `384`-byte float-free record per site carrying relativistic chiral fermions, a `U(1)` holonomy, a weak-force sector, and gravity as a local rate-of-time field — 37 certified milestone groups running cyclotron orbits, γ_PPN = 1 lensing, frame dragging, Schwinger pair production, a paid-in-heat measurement chain ending in a delayed-choice quantum eraser, a closed EM→matter→EM cycle (W34 pair annihilation, `conv = 1.000`, bit-exact ledger), a charge-selected bound orbit that winds ~183° around its nucleus before burning into radiation (W35), and a microcanonical demon bath with a calibrated temperature scale, a live detector firing at the Landauer threshold, and thermal aging that needs no authored dial (W36). It is the counterexample the campaign was built to falsify: none of it needs infinitely divisible space or a single authored force law.
 
 ## Where to Go
 
 *   **[Wilson's Flux · Engine v4](/flux-demo)** — the weyl kernel live: cyclotron arcs, Schwinger pairs, the bound-orbit preset, pair annihilation, the quantum eraser.
-*   **[Cartan's Cascade](/cascade-demo)** — watch it run: the live substrate in your browser.
 *   **[Dirac's Belt · Engine v3](/belt3-demo)** — the bravais3 kernel live: wave↔matter loop, Aharonov–Bohm quadrature, discrete `1/γ`.
 *   **[Paper V — The 384-Byte Counterexample](/weyl-paper5)** — the weyl record: zero authored force laws across EM, weak-field gravity, and funded quantum measurement.
 *   **[Moore26 Findings](/moore26-tour)** — the measured record, including the honest deviation audit.
+*   **[The Infinite Logbook in the Garage](/interference/essays/infinite-logbook)** — the newest essay: Sagan's dragon vs. nature's supposed undo switch, and what one-way settlement costs.
+*   **[The Price of a Fact](/interference/essays/price-of-a-fact)** — the Bell wall earned the hard way, and the accounting rule the grid supplied: a fact becomes real when the environment pays in heat.
 *   **[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1)** — the three-part essay: how the running lattice rewrote its own mathematics.
 *   **[Bravais3 Findings](/bravais3-findings)** — the Engine v3 record: 11 certs, Bell carrier, the unified 36-byte ledger.
 *   **[The Planck Field](/field)** — the theory: why a process-ontology substrate at all.
