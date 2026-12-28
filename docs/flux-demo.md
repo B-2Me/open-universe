@@ -4,6 +4,7 @@ description: A live 3D window into Engine v4 lattice QED — chiral bispinors, U
 outline: false
 layout: page
 pageClass: flux-page
+audio: /audio/flux-demo.mp3
 ---
 
 <ClientOnly>
