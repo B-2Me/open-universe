@@ -70,11 +70,15 @@ onMounted(async () => {
   const injectPlayer = () => {
     if (!isMounted) return
     const localNavContainer = document.querySelector('.VPLocalNav .container')
-    
-    if (localNavContainer) {
-      const existingWrappers = localNavContainer.querySelectorAll('.embedded-audio-wrapper')
+    // layout:home has no LocalNav banner — the hero action row is the
+    // fallback host so the chip still lands above the fold.
+    const host = localNavContainer ?? document.querySelector('.VPHero .actions')
+
+    if (host) {
+      const existingWrappers = host.querySelectorAll('.embedded-audio-wrapper')
       existingWrappers.forEach(el => el.remove())
-      localNavContainer.appendChild(wrapperRef.value)
+      wrapperRef.value.classList.toggle('in-hero', !localNavContainer)
+      host.appendChild(wrapperRef.value)
     } else if (injectAttempts < 100) {
       // Retry injection up to 100 times (max 5 seconds) if the nav isn't in the DOM yet
       injectAttempts++
@@ -288,22 +292,47 @@ onUnmounted(() => {
   gap: 6px;
   margin-left: auto;
   padding: 4px 12px;
-  border: 1px solid var(--vp-c-divider);
+  border: 1px solid var(--vp-c-brand-2);
   border-radius: 999px;
-  background: var(--vp-c-bg-soft);
-  color: var(--vp-c-text-2);
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-2);
   font-size: 12px;
   font-weight: 600;
   letter-spacing: 0.04em;
   cursor: pointer;
   transition: all 0.2s ease;
   white-space: nowrap;
+  /* Reuses the site's branded "Pulse of Actualization" so the chip is
+     visible without a second animation convention. */
+  animation: localized-pulse 3s infinite cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
 .listen-btn:hover {
-  color: var(--vp-c-brand);
-  border-color: var(--vp-c-brand);
+  color: var(--vp-c-brand-1);
+  border-color: var(--vp-c-brand-1);
   background: var(--vp-c-default-soft);
+  animation: none;
+  box-shadow: 0 0 12px var(--vp-c-brand-soft);
+}
+
+/* Injected into the hero action row on layout:home — drop the
+   LocalNav-specific sizing and match the VPButton pill weight. */
+.embedded-audio-wrapper.in-hero {
+  width: auto;
+  max-width: none;
+  margin-left: 0;
+  height: auto;
+}
+
+.in-hero .listen-btn {
+  padding: 8px 18px;
+  font-size: 14px;
+  height: 40px;
+}
+
+.in-hero audio {
+  width: 320px;
+  height: 40px;
 }
 
 /* New Floating Controls Styles */
