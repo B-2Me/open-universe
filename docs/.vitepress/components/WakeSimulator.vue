@@ -84,17 +84,17 @@ onUnmounted(() => {
             <div class="dose-rows">
               <div class="dose-row">
                 <span class="dose-label">Density</span>
-                <input type="range" id="dose_quanta" min="1" max="100" value="25" class="slider-fill">
+                <input type="range" id="dose_quanta" aria-label="Density" min="1" max="100" value="25" class="slider-fill">
                 <span class="dose-val" id="val_dose_quanta">25%</span>
               </div>
               <div class="dose-row">
                 <span class="dose-label">Heat</span>
-                <input type="range" id="dose_heat" min="1" max="100" value="5" class="slider-fill">
+                <input type="range" id="dose_heat" aria-label="Heat" min="1" max="100" value="5" class="slider-fill">
                 <span class="dose-val" id="val_dose_heat">5%</span>
               </div>
               <div class="dose-row">
                 <span class="dose-label">Spin</span>
-                <input type="range" id="dose_spin" min="0" max="100" value="100" class="slider-fill" title="0% entrain to ambient flow — 100% impose stamp direction">
+                <input type="range" id="dose_spin" aria-label="Spin" min="0" max="100" value="100" class="slider-fill" title="0% entrain to ambient flow — 100% impose stamp direction">
                 <span class="dose-val" id="val_dose_spin">100%</span>
               </div>
             </div>
@@ -104,7 +104,7 @@ onUnmounted(() => {
         <div id="context_sample" class="context-popup sidebar-section">
           <div class="deck-row">
             <span class="sub-label">Radius: <span id="val_radius">10</span>px</span>
-            <input type="range" id="slider_radius" min="1" max="50" value="10" class="slider-fill">
+            <input type="range" id="slider_radius" aria-label="Radius" min="1" max="50" value="10" class="slider-fill">
           </div>
           <div class="button-group" style="margin-top: 6px;">
             <button id="btn_save_scratch" class="group-btn" disabled>💾 Save Custom Stamp</button>
@@ -209,22 +209,22 @@ onUnmounted(() => {
           <div class="deck-row">
             <div class="slider-group">
               <span class="sub-label">Speed: <span id="val_speed">60 TPS</span></span>
-              <input type="range" id="slider_speed" min="0" max="120" value="60" class="slider-fill">
+              <input type="range" id="slider_speed" aria-label="Speed" min="0" max="120" value="60" class="slider-fill">
             </div>
             <div class="slider-group">
               <span class="sub-label">Zoom: <span id="val_zoom">1.0x</span></span>
-              <input type="range" id="slider_zoom" min="1" max="10" step="0.1" value="1" class="slider-fill">
+              <input type="range" id="slider_zoom" aria-label="Zoom" min="1" max="10" step="0.1" value="1" class="slider-fill">
             </div>
           </div>
           
           <div class="deck-row">
             <div class="slider-group">
               <span class="sub-label">Dissipation: <span id="math_dissipation">15</span></span>
-              <input type="range" id="slider_dissipation" min="0" max="100" value="15" class="slider-fill">
+              <input type="range" id="slider_dissipation" aria-label="Dissipation" min="0" max="100" value="15" class="slider-fill">
             </div>
             <div class="slider-group">
               <span class="sub-label">Thermal Limit: <span id="math_thermal_limit">50000</span></span>
-              <input type="range" id="slider_thermal" min="1000" max="65000" step="1000" value="50000" class="slider-fill">
+              <input type="range" id="slider_thermal" aria-label="Thermal Limit" min="1000" max="65000" step="1000" value="50000" class="slider-fill">
             </div>
           </div>
         </div>
@@ -249,7 +249,7 @@ onUnmounted(() => {
 
           <!-- Centered Scenario Nav Bar -->
           <div class="scenario-nav-bar">
-            <select id="scenario_dropdown" class="scenario-select">
+            <select id="scenario_dropdown" aria-label="Scenario" class="scenario-select">
               <option value="vacuum">🌌 Vacuum</option>
               <option value="stellar">☀️ Stellar Core</option>
               <option value="atmosphere">🪐 Atmosphere</option>
