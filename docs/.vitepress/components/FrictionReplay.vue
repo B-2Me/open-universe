@@ -3,6 +3,8 @@
     <canvas
       ref="cv"
       class="fr-canvas"
+      role="img"
+      aria-label="Friction replay visualization — drag to pan"
       @pointerdown="dragStart"
       @pointermove="dragMove"
       @pointerup="dragEnd"
@@ -18,12 +20,13 @@
       </div>
     </div>
     <div class="fr-bar">
-      <button class="fr-btn" @click="toggle">{{ playing ? '❚❚' : '▶' }}</button>
+      <button class="fr-btn" @click="toggle" :aria-label="playing ? 'Pause replay' : 'Play replay'">{{ playing ? '❚❚' : '▶' }}</button>
       <input
         class="fr-scrub" type="range" :min="0" :max="frames.length - 1"
         v-model.number="fi" @input="render"
+        aria-label="Scrub timeline"
       />
-      <button class="fr-btn" @click="spin = !spin" :class="{ on: spin }">⟳</button>
+      <button class="fr-btn" @click="spin = !spin" :class="{ on: spin }" aria-label="Toggle auto-rotation" :aria-pressed="spin">⟳</button>
     </div>
     <div class="fr-legend">
       <span class="dot mov"></span> moving flux

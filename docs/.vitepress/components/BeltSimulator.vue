@@ -63,10 +63,10 @@ onUnmounted(() => {
         <div class="belt-status" data-status></div>
       </div>
       <button class="belt-uitoggle" data-fs title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
-      <canvas class="belt-graph" data-graph width="150" height="52" title="Turnstile: inside-u census history · Belt/Swap: S_fix(t) — 2.8284 ceiling, 1.4142 parity flip · Wake: vison count (anneal falls to the kinetic floor)"></canvas>
+      <canvas class="belt-graph" data-graph width="150" height="52" title="Turnstile: inside-u census history · Belt/Swap: S_fix(t) — 2.8284 ceiling, 1.4142 parity flip · Wake: vison count (anneal falls to the kinetic floor)" role="img" aria-label="Telemetry graph — census history, correlation ceiling, and vison count over time"></canvas>
     </div>
     <div class="belt-dock">
-      <canvas class="belt-gizmo" data-gizmo width="64" height="64" title="Orientation — double-click to reset view"></canvas>
+      <canvas class="belt-gizmo" data-gizmo width="64" height="64" title="Orientation — double-click to reset view" role="img" aria-label="Orientation gizmo, double-click to reset view"></canvas>
       <div class="belt-dock-scroll">
         <div class="belt-well belt-transport">
           <div class="belt-grp grp-time">
@@ -87,7 +87,7 @@ onUnmounted(() => {
           <div class="belt-grp grp-scen">
             <div class="belt-grp-row">
               <em>instrument</em>
-              <select data-scenario title="Scenario">
+              <select data-scenario title="Scenario" aria-label="Scenario">
                 <option value="turnstile" selected>turnstile</option>
                 <option value="belt">the belt</option>
                 <option value="swap">swap</option>
@@ -111,7 +111,7 @@ onUnmounted(() => {
         <div class="belt-well belt-selects">
           <div class="belt-field">
             <span>color</span>
-            <select data-colormode title="Color mode">
+            <select data-colormode title="Color mode" aria-label="Color mode">
               <option value="0" selected>species</option>
               <option value="1">heat</option>
               <option value="2">composite</option>

@@ -63,10 +63,10 @@ onUnmounted(() => {
         <div class="belt-status" data-status></div>
       </div>
       <button class="belt-uitoggle" data-fs title="Fullscreen" aria-label="Toggle fullscreen">⛶</button>
-      <canvas class="belt-graph" data-graph width="150" height="52" title="Loop: walker ke (harvest → 32) · AB: rePow violet vs imPow amber · Clock: |coh|(t) — rest holds 1.0, moving holds 0.9569"></canvas>
+      <canvas class="belt-graph" data-graph width="150" height="52" title="Loop: walker ke (harvest → 32) · AB: rePow violet vs imPow amber · Clock: |coh|(t) — rest holds 1.0, moving holds 0.9569" role="img" aria-label="Telemetry graph — walker kinetic energy, quadrature powers, and coherence over time"></canvas>
     </div>
     <div class="belt-dock">
-      <canvas class="belt-gizmo" data-gizmo width="64" height="64" title="Orientation — double-click to reset view"></canvas>
+      <canvas class="belt-gizmo" data-gizmo width="64" height="64" title="Orientation — double-click to reset view" role="img" aria-label="Orientation gizmo, double-click to reset view"></canvas>
       <div class="belt-dock-scroll">
         <div class="belt-well belt-transport">
           <div class="belt-grp grp-time">
@@ -87,7 +87,7 @@ onUnmounted(() => {
           <div class="belt-grp grp-scen">
             <div class="belt-grp-row">
               <em>scene</em>
-              <select data-scenario title="Scenario">
+              <select data-scenario title="Scenario" aria-label="Scenario">
                 <option value="loop" selected>closed loop</option>
                 <option value="ab">AB quadrature</option>
                 <option value="clock">rest clock</option>
@@ -110,7 +110,7 @@ onUnmounted(() => {
         <div class="belt-well belt-selects">
           <div class="belt-field">
             <span>color</span>
-            <select data-colormode title="Color mode">
+            <select data-colormode title="Color mode" aria-label="Color mode">
               <option value="0" selected>scene</option>
               <option value="1">heat</option>
               <option value="2">wave</option>

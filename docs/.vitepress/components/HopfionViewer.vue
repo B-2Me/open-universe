@@ -116,8 +116,8 @@ onUnmounted(() => {
     </div>
 
     <div class="hopfion-ctrl">
-      <button class="cbtn cbtn-gizmo" @click="viewer?.reset()" title="Orientation — click to reset view">
-        <canvas data-gizmo width="72" height="72"></canvas>
+      <button class="cbtn cbtn-gizmo" @click="viewer?.reset()" title="Orientation — click to reset view" aria-label="Reset view orientation">
+        <canvas data-gizmo width="72" height="72" aria-hidden="true"></canvas>
       </button>
       <div class="cseg">
         <button class="cbtn" :class="{ on: preset === 'orbit' }" @click="setPreset('orbit')" title="¾ view">¾</button>
@@ -125,7 +125,7 @@ onUnmounted(() => {
         <button class="cbtn" :class="{ on: preset === 'side' }" @click="setPreset('side')" title="Edge-on">SIDE</button>
         <button class="cbtn" :class="{ on: preset === 'cut' }" @click="setPreset('cut')" title="Slice open — see inside">CUT</button>
       </div>
-      <button class="cbtn cbtn-tog" :class="{ on: spinning }" @click="toggleSpin" title="Auto-rotate">
+      <button class="cbtn cbtn-tog" :class="{ on: spinning }" @click="toggleSpin" title="Auto-rotate" aria-label="Toggle auto-rotation" :aria-pressed="spinning">
         ⟳<i class="pl"></i>
       </button>
       <button class="cbtn cbtn-color" :class="colorMode" @click="cycleColor" :title="'Color by ' + colorMode">

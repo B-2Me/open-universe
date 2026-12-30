@@ -71,7 +71,7 @@ onUnmounted(() => {
             <div class="context-header">
               <span class="context-label" style="display: flex; align-items: center; gap: 6px;">
                 Injection Matrix
-                <button id="btn_injection_info" class="icon-btn" style="width:16px; height:16px; min-height:16px; padding:0; border-radius:50%; font-size:10px;">ℹ️</button>
+                <button id="btn_injection_info" class="icon-btn" style="width:16px; height:16px; min-height:16px; padding:0; border-radius:50%; font-size:10px;" aria-label="Injection matrix info" title="Injection matrix info">ℹ️</button>
               </span>
               <span class="context-hint" id="hint_injection_mode">CLONE</span>
             </div>
