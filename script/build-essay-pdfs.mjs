@@ -51,6 +51,20 @@ if (!chrome) {
   process.exit(1);
 }
 console.log(`using ${chrome}`);
+try { console.log(execSync(`"${chrome}" --version`, { encoding: 'utf-8' }).trim()); } catch {}
+for (const v of ['http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'no_proxy', 'NO_PROXY', 'all_proxy', 'ALL_PROXY'])
+  if (process.env[v]) console.log(`${v}=${process.env[v]}`);
+
+// Smoke test: if even about:blank can't print, the problem is the
+// browser/environment, not our pages.
+{
+  const smoke = path.join(tmpdir(), 'smoke.pdf');
+  const r = spawnSync(chrome, [
+    '--headless', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',
+    `--print-to-pdf=${smoke}`, 'about:blank',
+  ], { timeout: 30000 });
+  console.log(`smoke: ${existsSync(smoke) ? `${statSync(smoke).size}B pdf` : `no pdf (status ${r.status}, signal ${r.signal})`}`);
+}
 
 const pages = (await readdir(ESSAYS_DIR))
   .filter(f => f.endsWith('.md'))
