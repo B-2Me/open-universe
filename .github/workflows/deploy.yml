@@ -12,6 +12,8 @@ on:
       - 'script/planck3/engine-sim.mjs'
       - 'src/build.sh'
       - 'script/kokoro-pipeline.js'
+      - 'script/check-audio-sync.mjs'
+      - 'script/build-essay-pdfs.mjs'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/deploy.yml'
