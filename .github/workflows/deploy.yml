@@ -49,30 +49,6 @@ jobs:
       - name: Install NPM Dependencies
         run: npm install
 
-      # Audio is generated per-deploy and shipped via dist — it is a
-      # build artifact (gitignored like the wasm), never committed back.
-      # Restore the previous run's artifacts so the pipeline's
-      # content-hash skip can regenerate only changed pages — the TTS
-      # endpoint lands real load on the shared GPU box.
-      - name: Restore audio cache
-        uses: actions/cache@v4
-        with:
-          path: docs/public/audio
-          key: kokoro-audio-${{ hashFiles('docs/**/*.md') }}
-          restore-keys: kokoro-audio-
-
-      - name: Run Kokoro Audio Pipeline
-        # Audio is regenerated content, not a build gate: a Kokoro outage
-        # must not block the deploy (the cache restore ships stale audio),
-        # but the step still goes red so failures are visible.
-        continue-on-error: true
-        env:
-          # Secondary Kokoro server — requests fail over to it when the
-          # primary is down/crashing. Accepts any api key today.
-          KOKORO_FALLBACK_URL: https://mynah-01.dev.btwo.me/v1
-          KOKORO_FALLBACK_KEY: ${{ secrets.MYNAH_KOKORO_KEY }}
-        run: npm run generate-audio
-
       - name: Setup Emscripten
         uses: mymindstorm/setup-emsdk@v14
         continue-on-error: true
@@ -94,8 +70,46 @@ jobs:
       - name: Build VitePress Site
         run: npm run docs:build
 
+      # Deliberately before the audio pipeline: a failure here costs
+      # minutes, not a full TTS regen.
       - name: Render essay PDFs
         run: npm run essay-pdfs
+
+      # Audio is generated per-deploy and shipped via dist — it is a
+      # build artifact (gitignored like the wasm), never committed back.
+      # Restore the previous run's artifacts so the pipeline's
+      # content-hash skip can regenerate only changed pages — the TTS
+      # endpoint lands real load on the shared GPU box.
+      - name: Restore audio cache
+        uses: actions/cache/restore@v4
+        with:
+          path: docs/public/audio
+          key: kokoro-audio-${{ hashFiles('docs/**/*.md') }}
+          restore-keys: kokoro-audio-
+
+      - name: Run Kokoro Audio Pipeline
+        # Audio is regenerated content, not a build gate: a Kokoro outage
+        # must not block the deploy (the cache restore ships stale audio),
+        # but the step still goes red so failures are visible.
+        continue-on-error: true
+        env:
+          # Secondary Kokoro server — requests fail over to it when the
+          # primary is down/crashing. Accepts any api key today.
+          KOKORO_FALLBACK_URL: https://mynah-01.dev.btwo.me/v1
+          KOKORO_FALLBACK_KEY: ${{ secrets.MYNAH_KOKORO_KEY }}
+        run: npm run generate-audio
+
+      # Save immediately — the implicit post-job save leaves hours of TTS
+      # output unbanked if any later step fails.
+      - name: Save audio cache
+        uses: actions/cache/save@v4
+        continue-on-error: true
+        with:
+          path: docs/public/audio
+          key: kokoro-audio-${{ hashFiles('docs/**/*.md') }}
+
+      - name: Copy audio into dist
+        run: test ! -d docs/public/audio || cp -r docs/public/audio docs/.vitepress/dist/audio
 
       - name: Validate audio sync maps vs built pages
         run: npm run check-audio-sync

@@ -7,10 +7,10 @@
 // Pages are served over a local HTTP server — VitePress emits absolute
 // asset paths (/assets/...) that resolve wrong under file:// URLs.
 
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { execFileSync, execSync } from 'node:child_process';
+import { execSync, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 
@@ -68,11 +68,57 @@ const server = createServer((req, res) => {
   if (!file.startsWith(path.resolve(DIST)) || !existsSync(file) || statSync(file).isDirectory()) {
     res.writeHead(404); res.end(); return;
   }
-  res.writeHead(200, { 'Content-Type': MIME[path.extname(file)] || 'application/octet-stream' });
-  createReadStream(file).pipe(res);
+  const ext = path.extname(file);
+  res.writeHead(200, { 'Content-Type': MIME[ext] || 'application/octet-stream' });
+  if (ext === '.html') {
+    // drop external script tags (umami analytics) — a stalled fetch on CI
+    // egress holds the page-load event and --print-to-pdf hangs forever
+    readFile(file, 'utf-8').then(html => {
+      res.end(html.replace(/<script\b[^>]*\bsrc=["']https?:\/\/[^>]*>\s*<\/script>/g, ''));
+    });
+  } else {
+    createReadStream(file).pipe(res);
+  }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
+async function printPage(slug, out) {
+  // Fresh profile dir per call: if Edge/Chrome sees a locked profile it
+  // delegates to the running instance and exits before the PDF lands.
+  const profile = mkdtempSync(path.join(tmpdir(), 'essay-pdf-'));
+  try {
+    const res = spawnSync(chrome, [
+      '--headless', '--disable-gpu', '--no-pdf-header-footer',
+      // CI runners need the sandbox off; harmless locally.
+      '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+      // belt for the strip above: any stray external fetch fails fast
+      // (MAP * also matches IP literals, so exclude the loopback)
+      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
+      // Edge's --headless=new exits silently under some profile setups;
+      // classic headless prints reliably on both Edge and Chrome.
+      `--user-data-dir=${profile}`,
+      // let JS finish (MathJax layout) before the print snapshot
+      '--virtual-time-budget=20000',
+      `--print-to-pdf=${out}`,
+      `${base}/interference/essays/${slug}.html`,
+    ], { timeout: 120000 });
+    // Edge occasionally returns before the write flushes; poll briefly.
+    let size = 0;
+    for (let i = 0; i < 40 && !size; i++) {
+      await new Promise(r => setTimeout(r, 500));
+      try { size = statSync(out).size; } catch { /* not written yet */ }
+    }
+    if (!size) {
+      const tail = (res.stderr || '').toString().trim().split('\n').slice(-5).join(' | ');
+      throw new Error(`no pdf (exit ${res.status}): ${tail || 'no stderr'}`);
+    }
+    console.log(`${slug}.pdf — ${size >> 10} KB`);
+  } finally {
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); }
+    catch { /* Edge still holds the dir briefly — temp files are harmless */ }
+  }
+}
+
 let failures = 0;
 for (const slug of pages) {
   const htmlPath = path.resolve(DIST, 'interference/essays', `${slug}.html`);
@@ -82,37 +128,20 @@ for (const slug of pages) {
     continue;
   }
   const out = path.resolve(OUT_DIR, `${slug}.pdf`);
-  // Fresh profile dir per call: if Edge/Chrome sees a locked profile it
-  // delegates to the running instance and exits before the PDF lands.
-  const profile = mkdtempSync(path.join(tmpdir(), 'essay-pdf-'));
-  try {
-    execFileSync(chrome, [
-      '--headless', '--disable-gpu', '--no-pdf-header-footer',
-      // CI runners need the sandbox off; harmless locally.
-      '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
-      // Edge's --headless=new exits silently under some profile setups;
-      // classic headless prints reliably on both Edge and Chrome.
-      `--user-data-dir=${profile}`,
-      // let JS finish (MathJax layout) before the print snapshot
-      '--virtual-time-budget=20000',
-      `--print-to-pdf=${out}`,
-      `${base}/interference/essays/${slug}.html`,
-    ], { stdio: 'pipe', timeout: 120000 });
-    // Edge occasionally returns before the write flushes; poll briefly.
-    let size = 0;
-    for (let i = 0; i < 40 && !size; i++) {
-      await new Promise(r => setTimeout(r, 500));
-      try { size = statSync(out).size; } catch { /* not written yet */ }
+  // One retry — headless Edge/Chrome occasionally delegates to a stale
+  // instance and exits without printing.
+  for (let attempt = 1; ; attempt++) {
+    try {
+      await printPage(slug, out);
+      break;
+    } catch (err) {
+      if (attempt >= 2) {
+        console.error(`FAIL ${slug}: ${err.message.slice(0, 200)}`);
+        failures++;
+        break;
+      }
+      console.error(`retry ${slug}: ${err.message.slice(0, 120)}`);
     }
-    if (!size) throw new Error('pdf not written after 20s');
-    console.log(`${slug}.pdf — ${size >> 10} KB`);
-  } catch (err) {
-    const tail = (err.stderr || '').toString().trim().split('\n').slice(-5).join('\n    ');
-    console.error(`FAIL ${slug}: ${err.message.slice(0, 120)}${tail ? `\n    ${tail}` : ''}`);
-    failures++;
-  } finally {
-    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); }
-    catch { /* Edge still holds the dir briefly — temp files are harmless */ }
   }
 }
 server.close();

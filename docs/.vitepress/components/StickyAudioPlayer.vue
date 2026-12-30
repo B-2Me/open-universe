@@ -199,7 +199,9 @@ onMounted(async () => {
     syncSpans.forEach(el => {
       el.style.cursor = 'pointer'
       el.addEventListener('click', () => {
-        if (audioRef.value) {
+        // Only seek when the player is already active — a click on body
+        // text must not start narration with the controller still hidden.
+        if (audioRef.value && isListening.value) {
           // If the user manually clicks a paragraph, we assume they want to sync
           isAutoScrollActive.value = true 
           audioRef.value.currentTime = parseFloat(el.dataset.start)
