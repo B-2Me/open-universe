@@ -96,7 +96,7 @@ const server = createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
-async function printPage(slug, out) {
+async function printPage(slug, out, fastFlags) {
   // Fresh profile dir per call: if Edge/Chrome sees a locked profile it
   // delegates to the running instance and exits before the PDF lands.
   const profile = mkdtempSync(path.join(tmpdir(), 'essay-pdf-'));
@@ -105,6 +105,9 @@ async function printPage(slug, out) {
       '--headless', '--disable-gpu', '--no-pdf-header-footer',
       // CI runners need the sandbox off; harmless locally.
       '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+      // never route through a proxy — proxy-config resolution is a
+      // suspect for the runner-only page-load stall
+      '--no-proxy-server',
       // belt for the strip above: any stray external fetch fails fast
       // (MAP * also matches IP literals, so exclude the loopback)
       '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
@@ -112,7 +115,7 @@ async function printPage(slug, out) {
       // classic headless prints reliably on both Edge and Chrome.
       `--user-data-dir=${profile}`,
       // let JS finish (MathJax layout) before the print snapshot
-      '--virtual-time-budget=20000',
+      ...(fastFlags ? [] : ['--virtual-time-budget=20000']),
       `--print-to-pdf=${out}`,
       `${base}/interference/essays/${slug}.html`,
     ], { timeout: 120000 });
@@ -142,11 +145,13 @@ for (const slug of pages) {
     continue;
   }
   const out = path.resolve(OUT_DIR, `${slug}.pdf`);
-  // One retry — headless Edge/Chrome occasionally delegates to a stale
-  // instance and exits without printing.
+  // Attempt 2 drops --virtual-time-budget — also rules out a virtual
+  // clock stall. Edge/Chrome also occasionally delegates to a stale
+  // instance and exits without printing, which a retry absorbs.
   for (let attempt = 1; ; attempt++) {
     try {
-      await printPage(slug, out);
+      await printPage(slug, out, attempt >= 2);
+      if (attempt >= 2) console.log(`  (printed without virtual-time-budget)`);
       break;
     } catch (err) {
       if (attempt >= 2) {
