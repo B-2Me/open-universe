@@ -88,6 +88,8 @@ for (const slug of pages) {
   try {
     execFileSync(chrome, [
       '--headless', '--disable-gpu', '--no-pdf-header-footer',
+      // CI runners need the sandbox off; harmless locally.
+      '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
       // Edge's --headless=new exits silently under some profile setups;
       // classic headless prints reliably on both Edge and Chrome.
       `--user-data-dir=${profile}`,
@@ -105,7 +107,8 @@ for (const slug of pages) {
     if (!size) throw new Error('pdf not written after 20s');
     console.log(`${slug}.pdf — ${size >> 10} KB`);
   } catch (err) {
-    console.error(`FAIL ${slug}: ${err.message.slice(0, 120)}`);
+    const tail = (err.stderr || '').toString().trim().split('\n').slice(-5).join('\n    ');
+    console.error(`FAIL ${slug}: ${err.message.slice(0, 120)}${tail ? `\n    ${tail}` : ''}`);
     failures++;
   } finally {
     try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); }
