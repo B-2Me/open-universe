@@ -9,13 +9,22 @@ audio: /audio/field.mp3
 
 # The Planck Field
 
+::: info Engine era: conceptual overview
+This page introduces the discrete-substrate thesis in the
+vocabulary of the early engines (`qi3`/`moore26`). Measured
+mechanisms live in the [Field Guide](/field-guide) and [weyl
+Findings](/weyl-findings) (Engine v4, `v5.4`); the per-element
+loop diagrams in Causal Chemistry below are conjectured geometry,
+not engine output.
+:::
+
 ## 100 Years of Burying the Planck
 
 For a century, modern physics has been trapped in a mathematical detour. 
 
 The stagnation began the exact moment institutions stripped the thermodynamics out of Max Planck’s foundational discovery. Planck found the quantum of action: the baseline metabolic requirement for the universe to execute a state change. It was a purely physical constraint. But instead of treating this as the physical friction of a continuously actualizing medium, legacy physics abstracted it into a frictionless, zero-dimensional point.
 
-They abandoned the thermodynamic baseline. And without a way to account for the physical friction of the universe, they had to invent invisible ghosts to balance the equations:
+They abandoned the thermodynamic baseline. And the detour was structural, not just philosophical: a continuous equation cannot execute a discrete state change — one hop, one measurement, one irreversible settlement — without breaking continuity itself. Steps are exactly what smooth calculus forbids. So continuous physics remains what it can only ever be: a bounded macroscopic approximation that hides the finite accounting of each local tick. And without a way to account for the physical friction of the universe, they had to invent invisible ghosts to balance the equations:
 
 *   They invented "expanding space" to explain the friction of light propagation (Redshift — though the engine later falsified the premise itself: static media attenuate amplitude but never stretch pulse cadence, per the [Clock Program](/interference/archive/clock-program) Substrate Theorem).
 *   They invented a stretchable "dimension of time" to explain metabolic capacity limits (Time Dilation).
@@ -82,7 +91,7 @@ Classical human intuition tells us that empty space is freezing cold and dense m
 
 If a local node must spend massive computational bandwidth maintaining a dense topological deadlock (mass), it experiences extreme **metabolic drag**. The mathematical effort of resolving this relational inertia forces the internal space of the particle to freeze. Conversely, the "empty" vacuum carries very little relational drag, allowing it to easily sustain a higher ambient vibration. 
 
-**In the substrate, the vacuum is hot and matter is cold.** *(Provenance: this picture describes the archived `planck3` engine — `hexzpe` warm foam vs cold Hopfions. On `moore26` the undriven vacuum is `0/0` perfectly inert; an ambient bath exists only as the `qEmBath` dial, not as a property of bare space.)*
+**In the substrate, the vacuum is hot and matter is cold.** *(Provenance: this picture describes the archived `planck3` engine — `hexzpe` warm foam vs cold Hopfions. On `moore26` the undriven vacuum is `0/0` perfectly inert; an ambient bath exists only as the `qEmBath` dial, not as a property of bare space. `weyl` M15 sharpens the statement: temperature is the ambient clearing budget — `E_d = heat·W_QUANT + waveRem` per site, calibrated within ~2% on the Creutz bath (W36a) — so "cold" is precisely *how much settlement the neighborhood can't afford to disturb a coherent rhythm*.)*
 
 When physicists create perfectly coherent, frictionless topological states of matter in a lab, like Bose-Einstein condensates or superfluids, they are forced to drop the temperature to fractions of a degree above absolute zero. Extreme relational coherence requires extreme cold: in the lab, and in the model alike.
 
@@ -111,7 +120,7 @@ The species claims below are the theory's map the engine is measured against —
 ### 2. Orbital Fracturing (The Electron Slipstream)
 *   **The Bound Electron:** An electron is a discrete, minimal topological closure. When caught in the massive congestion gravity of a nucleus, the electron is physically stretched into a geometric waveguide (an orbital) to route its traffic safely around the deadlock without shredding.
 *   **The Probability Cloud Illusion:** The electron routes deterministically through its waveguide at roughly $10^{43}$ ticks per second. Because this actualization rate is exponentially faster than any macroscopic measurement instrument, the sequential traffic pattern blurs into a time-averaged "cloud" (the glowing ember effect). The universe does not roll dice; biology is just sampling too slowly.
-*   **Pauli Exclusion as a Hardware Limit:** An orbital waveguide can support exactly two electron slipstreams because a closed route around the same envelope runs in one of two handednesses — clockwise or counter-clockwise — a local routing fact, not lattice chirality (the FCC grid is centrosymmetric, no screw axis). Attempting to force a third loop into the same envelope guarantees a spin collision, generating massive phase friction and immediate buffer repulsion.
+*   **Pauli Exclusion — Occupancy vs. Statistics:** On a finite router, a single-site buffer refusal prevents two patterns from overfilling one locus (`DEADLOCK_QUANTA` on `moore26`; occupied-site Schwinger blocking in `weyl`, W32). That is *capacity*, not chemistry. The full Pauli rule — the exclusive-lock routing that builds atomic shells from exchange antisymmetry (one swap twists the orientation tether by 360° to −1; only a second swap untangles back to +1) — is a stricter requirement, tracked as an open frontier above `weyl` v5.4 (see [The Math §7](/math) and [weyl Findings](/weyl-findings)).
 
 ### 3. Spectral Shedding (Absorption and Emission)
 *   **The Photon as Linear Traffic:** Light is purely un-anchored, linear relational tension cascading forward at the absolute hardware limit ($c$). It contains no mass because it requires zero localized routing cycles.
@@ -120,8 +129,10 @@ The species claims below are the theory's map the engine is measured against —
 
 The per-element loop assignments above (Iron = 26 loops, Cobalt = 27 loops, transmutation frequencies) are *conjectured geometry*, not measured structure — the map, not the record.
 
-### 4. The Species Map — current engine
+### 4. The Species Map — moore26 (Engine v1) vs. weyl (Engine v4)
 
 On `moore26`, the measured species are: the **wound knot** (stable rest mass at a dissipative plateau), the **flux tube** (saturated winding that conducts, and fractures past `12` nodes into charged fragments), the **ring** (a `{111}` waveguide carrying a loss-free persistent current), and the **chiral pair** (one `dd` coil of each handedness, accreting symmetrically). Campaigns 2–6 added the descriptor channel (`desc[]` records, `qConfineVol` 3-plane baryon shelter), the wave sector (`fluxV` register, `qWaveGuide` coupled carrier), and the `qMaxwell` staggered E/B lattice. The detailed measurements live in [moore26 Findings](/moore26-tour).
 
-*   **The scale buffer:** an atom is not a node. At `0.1 fm` grain, each elementary structure is buffered by an astronomical count of open vacuum cells — which is why collision events resolve as discrete ledger events rather than classical elastic bounce or shredding: measured `elastic dσ/dΩ ≡ 0` in the packet channel, composites shear specifically in the `0.15–0.4c` band, and `~0.9c` collisions fuse, Pauli-jam, or annihilate — the sparse neighborhood decides which ledger event, not a rebound.
+*   **The scale buffer:** an atom is not a node. At `0.1 fm` grain, each elementary structure is buffered by an astronomical count of open vacuum cells — which is why collision events resolve as discrete ledger events rather than classical elastic bounce or shredding: measured `elastic dσ/dΩ ≡ 0` in the packet channel, mid-band composite shear (`0.15–0.4c`) subsequently closed by `qVolRoute` lockstep routing (`v ~ 0.05–0.9c`, `wO = 1.00` over 150t), and `~0.9c` collisions fuse, Pauli-jam, or annihilate — the sparse neighborhood decides which ledger event, not a rebound.
+
+*   **The v5.4 line:** `weyl` carries the species question further — `384 B`/site chiral bispinors (left/right halves that make mass a handshake cadence), link-phase `U(1)` + `SU(2)_L` holonomy for charge and flavor, lapse/shift link cadence for gravity, and a calibrated Creutz bath where a recorded bit costs `T·ln2` (W36). See the [Field Guide](/field-guide).

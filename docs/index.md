@@ -12,20 +12,20 @@ hero:
       text: "Wilson's Flux: Live Physics"
       link: /flux-demo
     - theme: alt
+      text: The Field Guide
+      link: /field-guide
+    - theme: alt
       text: The Infinite Logbook
       link: /interference/essays/infinite-logbook
     - theme: alt
-      text: The Measured Record
-      link: /moore26-tour
-    - theme: alt
-      text: The Program
+      text: The Theory
       link: /field
 
 features:
-  - title: Matter Is Trapped Traffic
-    details: In the substrate, a particle is not a thing that moves. It is momentum that couldn't leave. Congested flux locks into bound knots — that is rest mass — and the ledger stays exact through every local handoff.
-  - title: Light Writes, Contact Transacts
-    details: Absorbed photons deposit directional momentum into matter. Light literally writes spin. Every irreversible event in the engine happens at contact, and the ledger counts zero in free flight.
+  - title: Matter Is Confined Circulation
+    details: In the substrate, a particle is not a thing that moves. It is momentum that couldn't leave — congested flux locked into bound knots (moore26), or a chiral wave trading left for right fast enough to stay put (weyl). That is rest mass, and the ledger stays exact through every local handoff.
+  - title: Links Remember, Contact Transacts
+    details: Links carry a phase that steers charge — drift makes electric fields, loops make magnetism, spinning flux drags light and matter alike. Every irreversible event happens at contact, paid in local heat, and the ledger counts zero in free flight.
   - title: Measured, Not Scripted
     details: Every claim on this site is a headless measurement against the C engine, commit-anchored and reproducible, including the nulls, the confounds we caught, and the claims we retracted.
 ---
@@ -46,12 +46,14 @@ This is not a metaphor we ask you to accept. It is an engine we ask you to measu
 
 The instrument that runs this claim is `moore26` — a discrete, local, causal lattice substrate at `0.1 fm` per node. Particles are knots of trapped traffic; light is momentum in flight; every exchange is a negotiated transaction between neighbors. It reproduces stable rest mass, radiative decay, signed charge, pair production, string-breaking confinement, stimulated emission with real gain, phase-coherent clones, ensemble linewidths, and two-particle femtoscopy correlations — all measured, all in the open. On top of that carrier it now runs a live wave vacuum (`qVacWave`, `qWaveGuide` — single-click interference steered by a real medium), a `desc[]` relational-record Bell corridor at the quantum bound, and a staggered curl-coupled `qMaxwell` `E`/`B` sector that reproduces the exact `Q/(4π)` Coulomb coefficient and transverse dipole radiation under a bit-exact ledger. Where it stops matching nature is written down too, line by line.
 
-Its clean-room reference kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone. `moore26` remains the live measurement engine — Campaign 7 runs on it.
+Its clean-room reference kernel is `bravais3` (Engine v3, frozen at `v3.0.0`): a float-free `8 × int16` Dirac bispinor per site that gets relativistic fermionic physics — emergent mass, exact discrete `1/γ` proper time, Z2 gauge backreaction, and a sealed wave↔matter↔gauge energy loop — out of 36 bytes per site and integer arithmetic alone. `moore26` is frozen at `c3344a6` after Campaign 6 plus pre-Campaign-7 calibration; `weyl` is now the live measurement engine.
 
 The newest engine is `weyl` (Engine v4, `v5.4`): a `384`-byte float-free record per site carrying relativistic chiral fermions, a `U(1)` holonomy, a weak-force sector, and gravity as a local rate-of-time field — 37 certified milestone groups running cyclotron orbits, γ_PPN = 1 lensing, frame dragging, Schwinger pair production, a paid-in-heat measurement chain ending in a delayed-choice quantum eraser, a closed EM→matter→EM cycle (W34 pair annihilation, `conv = 1.000`, bit-exact ledger), a charge-selected bound orbit that winds ~183° around its nucleus before burning into radiation (W35), and a microcanonical demon bath with a calibrated temperature scale, a live detector firing at the Landauer threshold, and thermal aging that needs no authored dial (W36). It is the counterexample the campaign was built to falsify: none of it needs infinitely divisible space or a single authored force law.
 
 ## Where to Go
 
+*   **[The Field Guide](/field-guide)** — the plain-language tour of the live engine, ten chapters from strict wallets to calibrated temperature.
+*   **[weyl Tour](/weyl-tour)** — the v5.4 milestone record: seven acts from chiral bispinors to the Creutz bath, plus the four open frontiers.
 *   **[Wilson's Flux · Engine v4](/flux-demo)** — the weyl kernel live: cyclotron arcs, Schwinger pairs, the bound-orbit preset, pair annihilation, the quantum eraser.
 *   **[Dirac's Belt · Engine v3](/belt3-demo)** — the bravais3 kernel live: wave↔matter loop, Aharonov–Bohm quadrature, discrete `1/γ`.
 *   **[Paper V — The 384-Byte Counterexample](/weyl-paper5)** — the weyl record: zero authored force laws across EM, weak-field gravity, and funded quantum measurement.
@@ -59,7 +61,7 @@ The newest engine is `weyl` (Engine v4, `v5.4`): a `384`-byte float-free record 
 *   **[The Infinite Logbook in the Garage](/interference/essays/infinite-logbook)** — the newest essay: Sagan's dragon vs. nature's supposed undo switch, and what one-way settlement costs.
 *   **[The Price of a Fact](/interference/essays/price-of-a-fact)** — the Bell wall earned the hard way, and the accounting rule the grid supplied: a fact becomes real when the environment pays in heat.
 *   **[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1)** — the three-part essay: how the running lattice rewrote its own mathematics.
-*   **[Bravais3 Findings](/bravais3-findings)** — the Engine v3 record: 11 certs, Bell carrier, the unified 36-byte ledger.
+*   **[Bravais3 Findings](/bravais3-findings)** — the Engine v3 record: 13 certs, Bell carrier, the unified 36-byte ledger.
 *   **[The Planck Field](/field)** — the theory: why a process-ontology substrate at all.
 *   **[The Program](/interference)** — the lab hub: instruments, roadmap, and how to reproduce every number.
 *   **[Milestone Instruments & History](/interference/archive/methodology)** — the earlier engines and campaigns, kept as provenance.

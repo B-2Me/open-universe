@@ -9,12 +9,16 @@ audio: /audio/moore26-contexts.mp3
 
 # Moore26 — Mechanic Context Audit
 
-*(Written during the Campaign-2 mechanic sweep — predates the wave
+::: info Engine era: `moore26` audit (Engine v1)
+Written during the Campaign-2 mechanic sweep — predates the wave
 sector (`flux`/`fluxV`), the Campaign-4 `desc[]` operator layer
 (vertex-carried records licensed only on desc-bearing cells), and
 Campaigns 5–6 (`qWaveGuide` coupled packet↔wave optics, `qMaxwell`
 staggered E/B Yee lattice). The contexts below remain accurate for
-the mechanics they cover.)*
+the mechanics they cover; the campaign tour is [moore26
+Findings](/moore26-tour) and the live engine record is [weyl
+Findings](/weyl-findings) (v5.4).
+:::
 
 Every mechanic is written as a global rule but is only *licensed* in a
 local context. Pathologies measured so far are all the same failure
@@ -50,7 +54,7 @@ switches — they are emergent attractors set by other mechanics
 | mass hops (eff_dd) | mass follows winding gradient | sealed mass parks → ring/lane degeneracy (route closure no longer differentiates). Update: inertial `v = p/m` locomotion now exists alongside gradient hops — cruising composite walkers (momentum[]-driven triads) are the measured counter-example to 'sealed mass only parks' |
 | stim (nu==gap→clone+recoil) | resonator (≥3 pairs) + armed in-band offer + spec_mem + funding (released≥nu) | lane: no stim; range: contact-only (quanta thermalize ~2-8 cells); under-funded: transmits, no gain (population-inversion analog) |
 | string tension | stretched committed tube | bank drains via restoration kicks — force exists only while bank is funded |
-| occupation repartition | crowded channels redistribute nu | driven/precipitating medium — not yet the equilibrium Boltzmann analog |
+| occupation repartition | crowded channels redistribute nu | driven/precipitating medium — not yet the equilibrium Boltzmann analog *(the `2^-c` Boltzmann demon law arrived in `weyl` W36b)* |
 | scar→pair production | conduit face-channel record that annihilation WROTE (`scarPar&0x40`) | untagged deep winding — wear wakes, committed conduits, seeded records — was consumed as stored annihilation energy: a boundary pair fountain that rebuilt whole populations (fixed: depth is not a type; the tag is) |
 
 ## The pattern

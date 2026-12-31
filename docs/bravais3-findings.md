@@ -9,7 +9,8 @@ audio: /audio/bravais3-findings.mp3
 
 # bravais3 — the Engine v3 findings monograph
 
-**Status: LIVE — frozen at `v3.0.0` (`d34434b`) for Paper IV.** The
+**Status: FROZEN at `v3.0.0` (`d34434b`) — Paper IV's kernel; the
+live engine is `weyl` v5.4** ([weyl Findings](/weyl-findings)). The
 measured record of `src/bravais3.c`: a float-free `8 × int16` chiral
 bispinor per site (36 B `NodeState`), cubic bipartite stencil,
 dynamic Z2 gauge field, and a sealed wave↔matter↔gauge energy
@@ -87,6 +88,8 @@ for unrelated pairs. Cert 12d verifies the re-pairing protocol and
 the heralded Bell bookkeeping, **not** a measured entanglement swap;
 a true local swap needs a CNOT+Hadamard descriptor gate on the
 meeting pair, which is not in the certified `desc_clean` API.
+*(Resolved in `weyl` W10: local `dc_cnot`/`dc_hadamard` gates give
+the heralded swap at exact `S = 2.8284`.)*
 `vison` occupancy in `desc_phase` reads the canonical defect bit at
 the link's source site on even channels (`(c&1)?ni:s`).
 
@@ -106,7 +109,7 @@ the link's source site on even channels (`(c&1)?ni:s`).
 
 ## What's open
 
-- Emergent (unseeded) 3-way shared-past correlation — Phase 1 ran (`bell-v5-emerge.mjs`, below): spanning-probe transport works but is traversal-by-construction (PR-class), while *disjoint* emergence fails on every channel (`arm4 ~ 0`, `arm5 = 0.001`) — the conservation ledger forbids silent bit-copying, the same wall that killed it in rel-link-2 and moore26. What remains open is a genuinely disjoint emergence channel; unseeded 3-way synergy is not observed on any channel yet. Paper V continues.
+- Emergent (unseeded) 3-way shared-past correlation — Phase 1 ran (`bell-v5-emerge.mjs`, below): spanning-probe transport works but is traversal-by-construction (PR-class), while *disjoint* emergence fails on every channel (`arm4 ~ 0`, `arm5 = 0.001`) — the conservation ledger forbids silent bit-copying, the same wall that killed it in rel-link-2 and moore26. What remains open is a genuinely disjoint emergence channel; unseeded 3-way synergy is not observed on any channel yet. *(Paper V landed — see [Paper V](/weyl-paper5); the decoherence arc continued in `weyl` W11/W30b/W36c.)*
 - Two-particle sector synthesis from local rules — the `bondTab` floor is documented (`S ≤ 2` per-site ceiling); pushing past it is a research program.
 - `bravais3_rg_refresh` packed-RGBA8 export for `64³` volume rendering — deferred to keep `d34434b` frozen; the demo packs JS-side at `16³` instead.
 

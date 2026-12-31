@@ -9,6 +9,14 @@ audio: /audio/transaction-ledger.mp3
 
 # The Transaction Ledger: Mechanics of the moore26 Vacuum
 
+::: info Engine era: `moore26` transaction rules (Engine v1)
+This is the `moore26` ledger formalization. The same offer-confirm
+ontology carried forward into `weyl` v5.4: measurement as a paid
+transaction ([Field Guide](/field-guide) ch. 2 & 7; W3 AB fringes,
+W26b which-path, W28 funded collapse, W31 port interference, W36b
+Landauer-priced erasure).
+:::
+
 This document formalizes the transaction rules (`chain_share`, `dir_bias`, and the surplus toll) governing the `moore26` engine. These rules dictate how transient kinetic flux weaves stable topological matter, illustrating how local routing protocols scale into quantum field mechanics. The following analysis strictly separates measured integer data from physical interpretations.
 
 ## I. The Master Switch: Asymmetric Deposition (`dir_bias`)
@@ -41,7 +49,7 @@ This document formalizes the transaction rules (`chain_share`, `dir_bias`, and t
 
 **The Physical Proof** — When 10 packets (1,000 `nu`) were injected into the isolated dimer, the energy did not dissipate into a free-packet orbit. Instead, the two nodes entered a continuous offer-confirm exchange, accreting the packet energy into a self-reinforcing topological bond. This binding energy plateaued at exactly `+219` `dd`.
 
-**The Verdict** — This establishes that a quantum bound state on the `moore26` substrate is not a static geometric shape, but a continuous, active transactional exchange. Analogous to a binding exchange mediated by virtual particles, the dimer dynamically ratchets ambient kinetic energy into finite, stable topological tension.
+**The Verdict** — This establishes that a quantum bound state on the `moore26` substrate is not a static geometric shape, but a continuous, active transactional exchange. What continuous perturbation theory abbreviates as "virtual particle exchange" is here a standing two-way offer-confirm handshake: the dimer dynamically ratchets ambient kinetic energy into finite, stable topological tension.
 
 ## V. The Vacuum's Price: Measurement as Transaction
 

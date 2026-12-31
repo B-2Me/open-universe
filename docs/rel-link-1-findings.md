@@ -9,6 +9,13 @@ audio: /audio/rel-link-1-findings.mp3
 
 # rel-link-1 — Local Baseline Checkpoint
 
+::: info Engine era: baseline 0 (`rel-link-1`, frozen `be2de9a`)
+First link in the chain: `rel-link-1` → `bravais` (Engine v2,
+[findings](/bravais-findings)) → `bravais3` (Engine v3, frozen
+`v3.0.0`, [findings](/bravais3-findings)) → `weyl` (Engine v4,
+`v5.4` live — [weyl Findings](/weyl-findings)).
+:::
+
 **Status: FROZEN at `be2de9a`.** Harness:
 `script/rellink/rel-link-1.mjs` (plain JS, self-contained, ~500
 lines). This is the measured record of the strictly-local toy

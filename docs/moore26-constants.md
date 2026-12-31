@@ -17,6 +17,14 @@ were measured and the harness that produced them. Values marked
 lattice produced. Distances in cells, times in ticks. Nature-vocabulary
 translations live in [Nature → Substrate](/nature-translation).
 
+::: info Engine era
+`moore26` is Engine v1, frozen at `c3344a6` (Campaign 6 +
+pre-Campaign-7 calibration). The live measurement record is `weyl`
+v5.4 — see [weyl Findings](/weyl-findings) for its measured
+constants and [weyl Bounds](/weyl-bounds) for the real-world
+comparison.
+:::
+
 ## Transport & reach
 
 | constant | value | conditions | harness |
@@ -307,10 +315,14 @@ translations live in [Nature → Substrate](/nature-translation).
 | standing flame from a directional feed | **negative** — fed knots surf or disperse; the persistent locus is the collision SITE (heat spot), not a knot |
 | launch shortfall (drive-reservoir starvation) | **vacuous** — p-driven launch self-funds (k&lt;p always); winding-driven path unreachable under current gates |
 | Casimir-like effect | **null x2** — inert vacuum (unseeded); seeded bath shows no gap depletion in shadowing OR long-lambda regimes (d=4-12, <=0.5% vs noise) — mechanism diagnosed: volumetric sources + radiative equilibrium + ballistic packets = no boundary-shaped spectrum |
-
 | wall strain-stall (breach-counter order) | **null at this scale** — record-only deposits correct/conserving (no charge-jam, flux identical to baseline) but stall=16 never bites: ~5 escaper transits across ~80 conduit faces can't charge any wall to threshold before the wire stabilizes at 7 cells |
 | wall strain-stall (fuse order, unpaid fluxV) | **8 contiguous cells incl. drive-end x9 terminal, 200t** — beats ghost bottle (8 at x11); stall=8 catches escaper dep~8-12 — but deposits were unpaid records in a spendable register (minting hole) |
 | lane-fatigue stall (winding wear + paid pd absorption) | **9/9 cells held 200t, flux = no-pinch control [53,50,50,50]** — stall=4, traffic-induced rigidity; ev27=4324 paid absorptions; strictly conserving |
+
+## Wall fatigue, strain waves & curvature
+
+| constant | value | conditions | harness |
+|---|---|---|---|
 | creep rupture threshold | creep=4: baseline erosion (walls leak); creep=50: wall holds ~50t then discrete yields peel cells 9->3; ev64 counts ruptures | stall=4 wall, 200t | fsheath --creep |
 | elastic wall response | stall=4+react=4: 9/9 held, ev27 4324->32544 — denied momentum stored in fluxV then pressed back onto pressers; mass denied, momentum returned | 200t closed loop | fsheath --wallreact |
 | stall threshold invariance | stall=2,3,8,16 all hold 9/9, ev27=1924 identical @100t — threshold sets lock latency, total absorption is conserved | 100t sweep | fsheath --stall |
@@ -548,8 +560,11 @@ warm-lane constants (6.22/8.53 depth, ~35t half-life, 100-120t
 extinction) were lone-quantum conditions and remain valid there;
 swarm economics is a separate, MORE dissipative nu regime.
 
-| P/C/CP structure of contact annihilation | burn iff sign(q·bondPar)<0, side-independent, rate 4·|q| mass/60t; P and C violated maximally, CP preserved — the weak pattern | chiral lumps vs ±20 charge, 6 faces | chiral-burn.mjs |
+## Chiral burn, recapture & Bell corridors
 
+| constant | value | conditions | harness |
+|---|---|---|---|
+| P/C/CP structure of contact annihilation | burn iff sign(q·bondPar)<0, side-independent, rate 4·|q| mass/60t; P and C violated maximally, CP preserved — the weak pattern | chiral lumps vs ±20 charge, 6 faces | chiral-burn.mjs |
 | environmental chirality selection | sustained ±20 charge bath eliminates the mismatched handedness entirely by t40 (mirror-consistent); finite reservoir burns 4\|q\| per lump | 6 isolated lumps, mass=400 | chiral-select.mjs |
 | range-2 mutual annihilation | instant: both masses zeroed same tick; the dying cell still annihilates its partner (no rescue window for charge burn) | ± lumps at x,x+2 on shared conduit | chiral-select mutual arm |
 | earned-bath chirality selection | even-cell launchers (mass+dd, seeded bondPar) deposit sign(emitters) bath on trailing anti-diagonal; opposite-handed off-plane lumps burn ~55% (capacity-limited), mirror-consistent; mixed emitters -> chiral DOMAINS | chiral-feedback.mjs (pre-transpar arm) |
@@ -875,6 +890,8 @@ swarm economics is a separate, MORE dissipative nu regime.
 | EM refraction (prism broken) | transmitted `|Ez|` y-centroid `+5.6` cells at `eps=2` (`diel=6`; Snell `+4.5`), `+10` at `eps=3` (`diel=5`, `H=64`; Snell `+9.0` — the `H=32` `+3` read was torus wrap) vs bare `yc≈15.4` — exit face `arctan(1/2)=26.565°` | `--arm=wedge`, band `J_z` drive `amp=2000`, dipole-row wedge `\|q\|=64` odd cells | em-dielectric --arm=wedge |
 | total internal reflection | `eps=5` (`diel=4`): NO refracted beam — `sin(θ_t)=1.000`, critical angle dead-on the 26.565° face — TIR cutoff where Snell puts it | same | same |
 | dielectric ledger seal | `H_diel = Σ(2·eps·E² + 2·B² − B·curlE)` via shared `mx_eps` in Ampère/dH-ledger/H_get/J-string bookings — undriven 200t through the charged slab `resid == 0` bit-exact; `divE` reads bound surface charge as residual (physically correct) | `--arm=slab` undriven 200t | seal probe |
+
+## Pre-Campaign-7 & Campaign-7 calibration
 
 | constant | value | conditions | harness |
 |---|---|---|---|

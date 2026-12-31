@@ -17,6 +17,9 @@ electronics (bravais-3/4), the non-reciprocal pump (bravais-5),
 the funded demon (bravais-7), and the gauged wave sector
 (bravais-6).  Split out of `rel-link-1-findings.md`, which stays
 frozen at `be2de9a` (the 2O baseline + Bell arms B-D).
+Successor kernels: `bravais3` (Engine v3, frozen at `v3.0.0` — 13
+certs) and `weyl` (Engine v4, `v5.4` live — see [weyl
+Findings](/weyl-findings)).
 
 *This is the **Engine v2** campaign record (`src/bravais.c`, certs
 1–8, the 2O-frame universe). The current-generation kernel is
@@ -29,7 +32,6 @@ The fork's substrate: 96 elements (g,p) with g in 2O, p in {0,1},
 product (g,p)(h,q) = (gh, p xor q) — P=(e,1) verified central,
 P²=+e.  Order census: o1:1 o2:3 o3:8 o4:36 o6:24 o8:24; 113
 subgroups (|2|:3 |3|:4 |4|:19 |6|:12 |8|:31 |12|:12 |16|:19
-
 |24|:5 |32|:3 |48|:3); 16 element conjugacy classes
 (1x4, 6x6, 8x4, 12x2).  g/u split: every 2O irrep doubles into
 (Γk, s=±1) with P -> s·I — parity gating independent of
