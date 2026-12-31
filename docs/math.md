@@ -8,6 +8,17 @@ audio: /audio/math.mp3
 
 # The Causal Mathematics
 
+::: info Engine era: `qi3`/`moore26` scaffolding
+This page documents the *historical* formalism — the 12-port FCC
+grid, two integers per site ($q_i, h_i$), propagation friction —
+that the later engines were built to answer. The live v5.4 kernel
+is `weyl`: a 6-neighbor cubic lattice at 384 bytes/site carrying
+Q1.20 chiral bispinors, exact `S = 2.8284` local Bell swaps (W10),
+and a calibrated Creutz thermal bath (W36). Bare vacuum flight is
+lossless — `qVacFlight = 1`, `0.000 nu/link` — so the "propagation
+friction" framing below applies to *loaded* traffic, not bare hops.
+:::
+
 For centuries, legacy physics has used differential calculus to model reality, relying on the assumption that space and time can be divided into infinitely small fractions until the distance between two points effectively becomes zero. But this continuous "real number line" is a macroscopic delusion, and calculus is merely a fuzzy approximation of a fundamentally discrete reality. 
 
 In the Planck Field, $\Delta x$ and $\Delta t$ can never reach zero. The universe has a hard resolution limit, and every single step across that limit requires a physical, thermodynamic exertion. Geometry is not the physical structure of the universe; it is a relational tool of information generation: a biological sensory compression. The universe does not calculate geometry; it resolves thermodynamic gradients across a discrete topological network.
@@ -147,12 +158,18 @@ $$\text{Actualize}(x) \text{ where } \min \left( \sum \text{Relational Resistanc
 
 *Measured constraint (harness `+seep`):* a naive per-port leakage fraction does **not** produce the exponential curve. Transmission through a closed deadlocked ring is thickness-independent (a *pipeline*, not an attenuator), because a mass-conserving buffer warehouses seeped flux and forwards it at the same rate at every stage. Exponential attenuation requires **per-stage loss**: each barrier hop must thermalize a fraction of the staged flux into exhaust rather than relaying it intact. Porous barriers exist; thickness-dependent decay requires absorptive barrier nodes, which is a different mechanism.
 
-### 7. Pauli Exclusion Principle $\to$ Node Saturation
-The Pauli Exclusion Principle states that two identical fermions cannot occupy the same quantum state simultaneously, using antisymmetric wave functions to forbid overlap. 
+### 7. Pauli Exclusion Principle $\to$ two distinct mechanisms (one built, one open)
+The Pauli Exclusion Principle states that two identical fermions cannot occupy the same quantum state simultaneously, using antisymmetric wave functions to forbid overlap.
 
-In a discrete network, they don't overlap because a single network switch can only handle so much traffic before it drops packets. If you attempt to force two circulating topological waveguides into the exact same spatial locus, the incoming un-actualized potential ($Q_{in}$) pushes the target's occupancy past the hard refusal threshold of the local grid ($DEADLOCK\_QUANTA$). We replace the antisymmetric wave function with the hard integer limits of the hardware:
+An earlier draft of this section presented node saturation as *the* exclusion analog. That overclaims: the two phenomena are different and the honest split matters.
 
-$$\text{If } q + b > DEADLOCK\_QUANTA, \text{ the port refuses: Relational Repulsion}$$
+**Built — single-site capacity blocking.** A network switch can only handle so much traffic before it drops packets. If you force two circulating waveguides into the same spatial locus, the incoming potential ($Q_{in}$) pushes the target's occupancy past the hard refusal threshold:
+
+$$\text{If } q + b > DEADLOCK\_QUANTA, \text{ the port refuses: occupancy blocking}$$
+
+`weyl` keeps the same discipline in the Schwinger sector: pair production refuses an occupied site (W32). This is *capacity*, not statistics — it stops two patterns overlapping, but it says nothing about how identical patterns trade places.
+
+**Open — many-body exchange antisymmetry.** Real Pauli exclusion is what builds atomic shells and Fermi surfaces: swapping two identical fermions multiplies the state by $-1$, enforced by the 720° double-cover of orientation (a two-swap full turn returns $+1$ only after *two* exchanges). On the lattice this is an exclusive-lock routing rule driven by phase antisymmetry on identical-path swaps — a candidate mechanism is a local $\mathbb{Z}_2$ link-parity register, but it is not built. Marking this frontier explicitly keeps the model honest: scalar occupancy caps give you jamming, not chemistry.
 
 ## Dimensionality Is a Coordination Number
 

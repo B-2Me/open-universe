@@ -24,6 +24,25 @@ non-mass energy (the ~71.5%
 winding/field share of a knot) carries energy without weight —
 a deviation `qEnergyMass = 1` was later built to close (push-back #1).*
 
+::: info Engine era
+Primary audit target: `moore26` (Campaign 6) with `bravais3`/`weyl`
+v5.4 updates noted — `weyl` now generates mass through a dynamical
+Higgs (`H[4]`/`PiH[4]`, W15/W18) and closed the fusion photon via
+`qFuseGamma`.
+:::
+
+::: tip Substance → process translation
+*Substance habit:* mass is an intrinsic weight stamped on a solid
+brick, or a spell converting "matter" into "energy."
+*Process reality:* **confined routing cadence.** A massless pattern
+hops straight across open links at `c`; rest mass appears wherever
+energy is trapped locally — by a rapid internal left-right handshake
+(`μ`, the Dirac zig-zag) or by self-interacting link tension pinched
+into a closed circuit (~99% of a proton's weight). Nothing converts
+substances: unwinding a trapped rhythm releases locked circulation
+back onto open links.
+:::
+
 ## The video's claims → substrate registers
 
 | segment | video claim | substrate analog | status |
@@ -31,7 +50,7 @@ a deviation `qEnergyMass = 1` was later built to close (push-back #1).*
 | Kibble balance | weigh mass against quantum electrical effects; no artifact needed | the `fluxcasimir3` load cell — a null-displacement transducer (momentum zeroed per tick, impulse read against booked flux). Narrower than the real Kibble: it never bridges force to *mass* through a frequency standard | **measured** as force transducer |
 | mass = rest energy | "the energy something has when it isn't moving as a whole" | `mass` lives on odd-sublattice sites only when bound; unbound flux in flight is `packet`/`flux`, not mass. But see push-back #1 — the ledger books rest energy faithfully while *inertia/gravity read only `o->mass`*, so "rest energy" and "what weighs" diverge | half-right — energy ledger yes, scale no |
 | counting quanta | "you could now define a kilogram by counting quanta" | the substrate *is* the counting scheme — `mass` is an integer count of bound flux units, the ledger audited to >99.9% / 500 ticks with the radiation vent (`h>>7`) as sole entropy sink | built-in |
-| atoms lighter than parts | binding releases energy; the combination loses mass | binding emits: the "surplus toll" pays accreting flux's surplus as heat/packets on capture; `incip` expiry drops Landauer dust; `fuse`/`annih` events book mass→flux+heat conversions | **measured** — radiative weight loss under `qEnergyMass=1` (`--arm=rad`: `wellmax 3760 → 2362` as `744 nu` of light escapes), `qSpinCouple` Δ→N+γ defect (`104/4336`), `qDescForce` singlet split (`184/4336`); fusion `n+p→d+γ` still `release = 0` |
+| atoms lighter than parts | binding releases energy; the combination loses mass | binding emits: the "surplus toll" pays accreting flux's surplus as heat/packets on capture; `incip` expiry drops Landauer dust; `fuse`/`annih` events book mass→flux+heat conversions | **measured** — radiative weight loss under `qEnergyMass=1` (`--arm=rad`: `wellmax 3760 → 2362` as `744 nu` of light escapes), `qSpinCouple` Δ→N+γ defect (`104/4336`), `qDescForce` singlet split (`184/4336`), and `qFuseGamma` closed the fusion photon (`n+p→d+γ`, `exp0 → 11094`) |
 | proton parts list | 9/938 from quarks; ~⅓ motion + ~⅓ field + ~¼ anomaly + ~1/10 constituents | the knot census: site `mass` is only ~28.5% of the mass:bond inventory (47:161 accretion equilibrium, intensive across 4× size) — the "stuff" register is a minority share. But the other ~71.5% (winding/field) carries no inertia — the budget split exists, the *equivalence* doesn't (push-back #1) | **measured** split; equivalence fails |
 | massless gluons carry ~half the momentum | carriers that weigh nothing do the transport | `packet[26]`/`winding` lanes: massless flux quanta carry all transport; `mass` is what remains bound. Circulation carries `momentum[]` with no rotor — the Bellinfante analog | **measured** (`align-audit` — `bravais`, Engine v2: recoil books into the gauge ledger, resid=0) |
 | quantum anomaly | a scale-free theory builds its own ruler at proton size | **push-back**: moore26's confinement scale is authored (`commitMin`/`qConfine`), not anomalous. But the *emergent* rulers — 47:161, v/c=1.00, specific density — arise from rate equilibria, not parameters. Candidate analogy only: integer truncation is the regulator that lets scale exist at all, the way the lattice cutoff enables Λ_QCD — thermodynamic emergence, not dimensional transmutation | partial |
@@ -131,8 +150,13 @@ to break, so there is no true trace-anomaly analog — the honest
 statement is that the substrate's regulators and its emergent
 constants partition differently than QCD's.
 
-**7. The Higgs share.** No analog — bare mass in moore26 is
-accreted flux, not a Yukawa coupling.
+**7. The Higgs share.** No analog in moore26 — bare mass there is
+accreted flux, not a Yukawa coupling. **`weyl` v5.4 has the real
+article**: a site Higgs quaternion `H[4]` + conjugate `PiH[4]`
+running on `V = λ(|H|²−v²)²` restores `SU(2)_L` gauge invariance
+to unequal chiral masses (W15: `0`-mismatch bit-exact at `μ₀=0,
+μ₁=0.3`), and its VEV screens `EW` fields into a measured Proca
+mass gap `2·m_W = 1.218`/site (W18).
 
 ## What the transcript exposes as unmeasured
 
@@ -185,8 +209,11 @@ accreted flux, not a Yukawa coupling.
 - **Compton clock** → *not moore26*: `phase`/`localTime` are an
   authored-rate headroom odometer (`free_*qPhaseAdv`), never
   `spent`-gated, mass-independent by default. The repo's real
-  mass↔frequency link is `bravais3`'s Dirac zig-zag (`2μ`
-  rest-frame oscillation).
+  mass↔frequency link is the Dirac zig-zag (`2μ` rest-frame
+  oscillation) — born in `bravais3`, carried forward into `weyl`
+  where rest mass *is* the chiral L↔R handshake rate (W15: the
+  massive species ticks its `2μ` clock while the massless one
+  stays chiral).
 - **Rest vs flight** → `qRestDecay`'s `momentum==0` gate — the
   rest-frame distinction is load-bearing, but as decay protection,
   not inertial mass.

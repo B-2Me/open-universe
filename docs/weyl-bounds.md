@@ -9,8 +9,8 @@ audio: /audio/weyl-bounds.mp3
 
 # weyl — experimental-bounds audit
 
-**Status: post-M10.1 re-audit.** The five belief hacks are retired and
-the engine is frozen — this page is the honest mapping of what the
+**Status: post-M15 re-audit (v5.4).** The five belief hacks are retired
+and the engine is frozen — this page is the honest mapping of what the
 lattice *predicts* onto the experiments that bound the real world.
 Four channels, four bounds. The verdicts are not all favorable; each
 section says exactly where the engine matches, where it deviates, and
@@ -32,7 +32,7 @@ where the comparison itself is a category error.
 |---|---------|-------------------|--------------------|---------|
 | 1 | Dispersion anisotropy `c₂(k̂)` | ω(k) isotropic at fixed \|k\| to <0.5%; direction-dependence is the analytically-predicted `(ka)²/24·(¼−Σk̂⁴)` — axis `−(ka)²/32`, 110 `−(ka)²/96`, 111 `−(ka)²/288`; **no `O(k)` term**; Dirac axes identical to 10⁻⁶ | LHAASO quadratic LIV `E_QG,2 ≳ 6.9×10¹¹ GeV`; cryogenic cavity \|Δc_θ/c\| ≲ 10⁻¹⁸ | Pure `(ka)²` UV dispersion — implies hop spacing `a ≲ 10⁻¹⁵–10⁻¹⁶ m`: sub-femtometer (cavities) and `10⁻²⁷ m` (LHAASO — far below collider scales yet ~8 orders coarser than `l_P`) |
 | 2 | α-scaling of light speed | `ω(k,α)/k = α²` to ~1% over `α ∈ [0.5,1]` — `c_EM = α²`, matching GR `γ_PPN = 1` at linear order (`1−2Φ`); link handshake `α_sα_d = ᾱ²−(∇α)²/4` verified exactly | Cassini: `γ_PPN − 1 = (2.1±2.3)×10⁻⁵` | **Passes at linear order** — exponent is GR's; gradient correction is `O((∇α)²)`, ~10⁻³⁸ at solar-system ∇α, ≪ the `2×10⁻⁵` bound; honest seam: self-sourced wells are screened-Poisson (`ℓ=5`), not `1/r` |
-| 3 | Landauer heat-per-bit | erasure `∝` funded fraction: `ang = 64·def/E_res`; evF 0.33→1.0 over 9 fully-funded clicks, 0.103 after 39 partially-funded | trapped-ion calorimetry ~`kT·ln2`/bit (measured to ~10%) | Structural match (heat → erasure, starved → frozen); no universal constant — cost is a device parameter `E_res` |
+| 3 | Landauer heat-per-bit | erasure `∝` funded fraction: `ang = 64·def/E_res`; evF 0.33→1.0 over 9 fully-funded clicks, 0.103 after 39 partially-funded; **v5.4 (W36):** Creutz bath calibrates `T` (~2%), `WALL_DET` scan crosses 0.50 at exactly `E_res = T·ln2` | trapped-ion calorimetry ~`kT·ln2`/bit (measured to ~10%) | Structural match (heat → erasure, starved → frozen) **plus calibrated `kT` analog at v5.4** |
 | 4 | `β_t(r)` frame-drag profile | sign tracks source winding, quenches at `m=0`, peaks at the source ring, screened far field; amplitude sub-linear in `m` and `G_β` | LAGEOS/LARES: Lense–Thirring nodal drag ~31 mas/yr, ~10% (claimed ~1%) | Qualitative: direction/quench correct; radial law is Yukawa-screened, not `J/r³`; no true far field inside 32³ |
 
 ---
@@ -229,12 +229,21 @@ experiments, ~2014–present) measures `~kT·ln2` dissipated per erased
 bit to ~10%. The engine matches the law's **topology** — recorded
 information is only erased in proportion to heat actually drawn
 from a local bath, zero purse means zero erasure (the same solvency
-that freezes `β` and stalls unfunded clicks) — but carries **no
-universal constant**: the per-bit cost is the device's chosen
-quantum `E_res = q_res·W_QUANT`, a dial, not a `kT·ln2` analog.
-Verdict: structural Landauer law confirmed; parameter-free
-calorimetry is absent by construction — the engine has no
-temperature observable to calibrate `kT` against.
+that freezes `β` and stalls unfunded clicks).
+
+**v5.4 update (W36) — the missing observable now exists.** The M10.1
+verdict above ended with "no temperature observable to calibrate `kT`
+against"; M15's Creutz microcanonical bath (`THERM_ON`) added one. The
+per-site demon purse `E_d = heat·W_QUANT + waveRem` is an exact,
+strictly-bookkept thermal wallet, and three independent temperature
+estimators — `T_demon = ⟨E_d⟩`, the log-histogram `T_slope`, and
+`T_em = H_em/(2(N−1))` — lock within ~2% with zero fitted parameters.
+The demon site law is Boltzmann (`f(E_d ≥ c·T·ln2)` = `{0.710, 0.501,
+0.249, 0.063}` ≈ `2^-c`), and a live `WALL_DET` scan on the
+equilibrated bath fires at `{0.727, 0.523, 0.283}` vs `{0.707, 0.500,
+0.250}` — crossing 0.50 at exactly `E_res = T·ln2`. Verdict updated:
+structural Landauer law **and** a calibrated `kT` analog both
+confirmed — the Landauer point is now measured, not a category error.
 
 ## Channel 4 — `β_t(r)` vs Lense–Thirring
 
@@ -299,13 +308,13 @@ require the unscreened far field a periodic 32³ cannot host.
 Three channels land outright — IR-vanishing `(ka)²` dispersion with
 no linear LIV (Ch1), `c_EM = α²` = GR's `γ_PPN = 1` propagation law
 with only an `O((∇α)²)` gradient residual (Ch2), and the funded-
-fraction Landauer topology (Ch3) — and one is structurally bounded
+fraction Landauer topology now backed by a calibrated `T·ln2`
+crossing (Ch3, upgraded at v5.4) — and one is structurally bounded
 by the lattice (screened `β`, no far field, Ch4). The remaining
 seams are honest and documented: the `α`/`β` *sourcing* kernels are
-screened Poisson (`ℓ = 5`), the Landauer sector carries no `kT`
-observable, and no `32³` box reaches the `ka ~ 10⁻¹⁵` regime the
-experiments probe — the engine's claims are about its discrete laws,
-which are now measured rather than believed.
+screened Poisson (`ℓ = 5`), and no `32³` box reaches the `ka ~ 10⁻¹⁵`
+regime the experiments probe — the engine's claims are about its
+discrete laws, which are now measured rather than believed.
 
 ## Appendix — the discrete laws, decompressed
 

@@ -18,7 +18,11 @@ then gives an honest accounting of where the substrate matches
 nature, where it doesn't, and what's next. Companion to
 [Substrate](moore26-substrate) (the formal abstract). For the
 narrative version of this record, see the three-part essay
-[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
+[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).
+**Engine era:** this is the Engine v1 record — several walls it
+documents have since fallen in `bravais3` and `weyl` v5.4; the live
+record is the [Field Guide](/field-guide) and [weyl
+Tour](/weyl-tour).*
 
 ## What this thing actually is
 
@@ -873,3 +877,12 @@ remnant of expansion.
    iff `ROT[fA][2] == ROT[fB][2]` signed (matching-sign carrier
    pairs hold `2.815` at `48` kicks, `ev87 = 0`; sign-flipped or
    axis-mismatched carriers decohere genuinely).
+
+---
+
+*Where this record continues: `bravais3` (Engine v3) picked up the
+chiral-clock and descriptor threads, and `weyl` v5.4 carries the live
+record — lapse+shift gravity, Peierls-holonomy electromagnetism, a
+dynamical Higgs, sealed momentum ledgers, and a calibrated Creutz
+bath. Start at the [Field Guide](/field-guide) or the [weyl
+Tour](/weyl-tour).*

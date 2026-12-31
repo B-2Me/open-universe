@@ -13,6 +13,27 @@ audio: /audio/visualizing-the-neutrino.mp3
 
 <iframe width="560" height="315" src="https://www.youtube.com/embed/mAClw7r3ETc?si=6nZF_mjM_93MJzx8" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
+::: info Engine era
+Primary audit target: `moore26` (`packetPar`/`qParFlip`), with `weyl`
+v5.4's live chiral `SU(2)_L` sector mapped below (W13–W15).
+:::
+
+::: tip Substance → process translation
+*Substance habit:* neutrinos are ghostly little balls that pass
+through light-years of lead and magically morph into a different
+species of ball mid-flight.
+*Process reality:* **channel blindness + off-diagonal handshakes.**
+A neutrino is transparent because its routing mode carries zero
+coupling to the `U(1)` phase channel (electromagnetism) and no
+right-handed weak handshake — ordinary atomic links have no matching
+port to settle a transaction against. Flavor change is not one
+marble becoming another: a `W^±` link handshake rotates active
+amplitude between the `e_L`/`ν_L` routing channels mid-flight.
+:::
+
+<details>
+<summary>Full transcript</summary>
+
 Neutrinos play an important role in atomic nuclei. They appear as byproducts in one of the most common nuclear processes encountered in nature, beta decay. They're also special in that they may explain why the cosmos that formed in the big bang was not annihilated by equal parts antimatter, but instead resulted in a universe dominated by matter.
 
 Atomic nuclei contain not only positively charged protons but neutrally charged neutrons. Now while a proton can exist by itself in a stable form, neutrons on their own are unstable and will quickly decay into a proton, electron and anti-neutrino. This process is called beta decay as an electron or beta particle gets emitted. Neutrons remain stable when bound to a proton by the strong force in nuclei. The process of beta decay can also occur in a nucleus. For example, a neutron can decay in a tritium nucleus, turning it into helium-3 — a process that powers our exit signs. Other notable uses of beta decay include carbon-14 that is used to date our earth, world history, and art, and technetium-99 that is widely used in nuclear medical imaging. Beta decay is also essential to the fusion process in the sun that is responsible for the creation of the lighter elements in stars.
@@ -24,6 +45,8 @@ In a nucleus with multiple neutrons, the beta decay process can double. Double b
 Einstein pointed out that energy can convert to mass by simultaneously creating particles and antiparticles. Conversely, a particle can meet its own antiparticle and they annihilate and convert to energy. In 1937, Ettore Majorana demonstrated that all results of beta decay theory remain unchanged if the neutrino were its own antiparticle. But can a particle also be its own anti-particle? Yes — for example, this is true for a photon. But what about neutrinos? If a neutrino is its own anti-particle, then two neutrinos can annihilate each other. In the double beta decay process, both anti-neutrinos are created with the same helical spin direction. However, if the neutrinos have a nonzero mass, there's a tiny possibility for a different helical direction and then this neutrino can be reabsorbed in a double beta decay process. No neutrinos appear. This trick is called neutrinoless double beta decay. This quantum sleight of hand has produced two electrons with nothing else to balance the decays. This violates an assumed truth in nature — that one cannot create electrons without associated anti-particles. So this would be shocking since there are no more neutrinos to carry away the energy. The sum of the electron energies must become unity due to the conservation of energy. The telltale signature would thus be a small increase in probability at unit energy. The probability for this is very very tiny. Why is this so? The best known upper limit of neutrino mass is less than 1 millionth of that of an electron as extracted from precise measurements of the energy spectrum of tritium beta decay. Neutrinos can only change their spin because of this mass. Now that their mass is so tiny, it reduces an already rare double beta decay process even more. In a nucleus, the neutrinoless double beta decay process may only happen once every 10 to the power of 26 years, dwarfing the 14-billion-year age of the universe itself. For each ton of material, scientists look for one decay event per year. Tons-scale experiments are envisioned requiring vast amounts of designer nuclei in order to observe a single double beta decay event.
 
 If neutrinoless double beta decay can create electrons without antiparticles, it points to a mechanism that creates matter but not antimatter. This could lead to a deeper understanding of how our universe exists in the first place. Scientists have assumed that equal amounts of matter and antimatter were created after the Big Bang, which would have annihilated each other, leaving a universe empty of matter and filled only with energy. But clearly, our universe is made of matter with no sign of a parallel antimatter universe. Why we survive the annihilation is a cosmological mystery. Can the observation of neutrinoless double beta decay point to an explanation of the matter-antimatter asymmetry that we see in our cosmos?
+
+</details>
 
 ## Substrate mappings (moore26)
 
@@ -56,3 +79,23 @@ If neutrinoless double beta decay can create electrons without antiparticles, it
   in equilibrium plus bath-driven `D = ±0.57` breaking, and the
   species-census stability question (`±` knot species) is a live
   probe of the same line.
+
+## Substrate mappings (weyl) — the chiral `SU(2)_L` sector
+
+The moore26 parity dial was a scalar caricature; `weyl` carries the
+real chiral structure:
+
+- **Handedness = channel, not currency** — `SU(2)_L` is maximal
+  parity violation by construction: a left-handed `psi` bends
+  (`∓2.450` transverse drift under the `EW` field) while the
+  right-handed component flies dead straight (`0.000`) (W13).
+  "Neutrinos are only left-handed" is a routing fact, not a label.
+- **Flavor conversion = live `W^±` handshakes** — an `e_L`
+  doublet converts to `ν_L` at `48.2%` through the `W^±` link
+  field (W14) — oscillation as an off-diagonal channel rotation,
+  not a species label changing mid-flight.
+- **Mass-enables-flip — earned in weyl** — the moore26 caveat
+  (oscillator ran on massless `v = c` packets) is resolved: the
+  `(psi, psi1)` doublet carries Higgs-covariant unequal masses
+  (`μ_ν = 0`, `μ_e = 0.3`) with `0`-mismatch `SU(2)_L` gauge
+  invariance (W15).

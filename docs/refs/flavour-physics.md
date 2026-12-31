@@ -14,6 +14,11 @@ audio: /audio/flavour-physics.mp3
 [PDF](/library/flavour-physics-zupan-2019.pdf) ·
 [Extracted text](/library/flavour-physics-zupan-2019.txt)*
 
+::: info Engine era
+Primary audit target: `moore26`; `weyl` v5.4's live `e_L ↔ ν_L`
+flavor conversion (W14) and unequal Higgs masses (W15) noted below.
+:::
+
 ## What it teaches, measurement-first
 
 | structure | measured form | substrate-ontology reading |
@@ -62,3 +67,18 @@ audio: /audio/flavour-physics.mp3
   The ev28/mint meters are species-blind by construction —
   the first place to look for an anomaly analog is
   species-dependent catch gates.
+
+## Substrate mappings (weyl)
+
+- **Mixing = `W^±` channel rotation, measured** — the off-diagonal
+  `EW` link field rotates active amplitude between the two
+  components of the `(psi, psi1)` left-handed doublet: live
+  `e_L ↔ ν_L` conversion at `48.2%` (W14). The moore26
+  "transition-selector gap" has its first live substrate
+  mechanism — the meter is a link handshake, not an object swap.
+- **Chiral metering** — maximal parity violation falls out of
+  `SU(2)_L` geometry: the left-handed channel couples, the
+  right-handed one doesn't (W13), and Higgs-covariant masses
+  (`μ_ν = 0`, `μ_e = 0.3`) keep the mixing sector gauge-exact
+  (W15). Still one doublet — three generations and a complex
+  `δ_CP` phase remain open.

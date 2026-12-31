@@ -16,6 +16,12 @@ Source archived at [/library/raw-B0JzlbPL7EE.txt](/library/raw-B0JzlbPL7EE.txt).
 What matters here: every experiment in the video falsifies a model,
 and the substrate has a candidate register for nearly every verdict.*
 
+::: info Engine era
+Primary audit target: `bravais` (`GAUGE_MODE=4`, `Z_2` visons) +
+`moore26`; `weyl` v5.4 notes appended at the tail — continuous `U(1)`
+phases replace binary visons there.
+:::
+
 ## The five measured falsifications → substrate registers
 
 | experiment | measured verdict | substrate analog | status |
@@ -249,3 +255,17 @@ link; vb=4 kills the link that *is* the stored flux).  The dead
 analyzer lands at vb=2 — neutral frustration, the one cell where
 "no field" is true.  The gap is now fully derived: scale = the
 link's own flip cost, form = the only Z2-symmetric profile.
+
+## v5.4 bridge — the vison grew into a gauge field
+
+The `bravais`-era record above ends at `GAUGE_MODE=4` — binary
+`Z2` visons carrying a derived Zeeman gap. `weyl` (Engine v4)
+replaces the binary defect with a continuous `U(1)` link phase
+`A[a]`: Peierls holonomy that steers charges into real cyclotron
+arcs (W3/W4), and `C(ψ)` conjugation flips matter/antimatter
+bit-exact (W4). Measurement also moved up an era: instead of
+vison-link flip costs, collapse is a bath-funded Landauer
+settlement — `WALL_DET` sites pay `T·ln2` per one-way fact out of
+a calibrated Creutz microcanonical purse (W28/W31/W36b). The
+720° double-cover tether this page establishes still stands —
+`weyl`'s chiral bispinor is its carrier.

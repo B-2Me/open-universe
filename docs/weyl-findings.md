@@ -306,6 +306,26 @@ samples in the hash, legs 1–10 bit-identical).
 
 ## Honest seams
 
+::: warning Open Physics Frontiers (above v5.4)
+Before the implementation seams below: the four physics
+requirements the engine does **not** yet meet, stated plainly.
+
+1. **Dynamical tensor metric / gravitational waves.** `alpha` is a
+   scalar clock field + `±β` shift on a fixed causal stencil — no
+   `g_ij` dynamics, no horizon, no tensor radiation.
+2. **Unscreened far-field gravity.** The periodic-box Poisson
+   relaxer gives Yukawa-screened `α` wells, not a `1/r` Newtonian
+   tail or `J/r³` Lense–Thirring field — far-field comparison with
+   Cassini/LLR awaits a bigger box or non-periodic boundaries.
+3. **Multi-body fermionic exchange / Spin-Statistics.** Schwinger
+   blocking is single-site occupancy; true `±1` exchange
+   antisymmetry on identical-path swaps — the thing that builds
+   atomic shells and Fermi surfaces — is not built.
+4. **Three-phase `SU(3)` confinement.** The gauge stack reaches
+   non-Abelian `SU(2)_L`; color, flux tubes, and confinement-scale
+   mass generation remain beyond the lattice.
+:::
+
 - **Fixed `ni` is not decoherence.** `dc_kick_nbr` re-using the same
   bath identity each tick toggles `X_bath` on/off — a finite-bath
   recurrence that random-walks the contract instead of decaying it.
@@ -475,14 +495,15 @@ samples in the hash, legs 1–10 bit-identical).
   `j_couple = 0` for this reason; the pre-M8 cert had masked the
   leak entirely — `int gmax` wrapped the `2⁴¹` residual to `0`,
   so the old `gauss_err == 0` check was vacuous.
-- **The W3 Aharonov–Bohm fringe is spatially real — no detector
-  mask needed (M8).** The two paths land at the recombination
-  site in *different* spinor components, so single-site `\|ψ\|²`
-  is flux-blind; ~12 ticks of free propagation rotate the
-  components together and the fringe surfaces in raw `\|ψ\|²` on
-  the `z = 13` plane as an XOR port pair `(9,6,13)`/`(1,6,13)`.
-  `DET_MASK`/`weyl_det_mask` are deleted; `WALL_DET` reads all 8
-  components.
+- **The W3 Aharonov–Bohm fringe is component-split at recombination,
+  spatial downstream — no detector mask needed (M8).** The two
+  paths land at the recombination site in *different* spinor
+  components, so single-site `\|ψ\|²` is flux-blind; ~12 ticks of
+  free propagation rotate the components together and the fringe
+  surfaces in raw `\|ψ\|²` on the `z = 13` plane as an XOR port
+  pair `(9,6,13)`/`(1,6,13)` — a real two-channel readout, no
+  projector. `DET_MASK`/`weyl_det_mask` are deleted; `WALL_DET`
+  reads all 8 components.
 - **`kick_ang` is derived, not dialed (M8.1).** Each click's
   descriptor kick angle is `def·64/E_res` — the funded fraction
   of a *quarter*-turn, the monotone leg of `sin θ`. The M8
@@ -542,14 +563,6 @@ samples in the hash, legs 1–10 bit-identical).
   `jRem → J` quantization feeds a J register wiped every tick
   when Maxwell is off, destroying tracked charge (see the M8
   audit catch seam above).
-- **The W3 fringe is component-split at recombination, spatial
-  downstream (M8).** At the output site the two paths land in
-  different spinor components, so single-site `\|ψ\|²` is
-  flux-invariant — the deleted `weyl_det_mask(m)` used to peek at
-  the re/im split directly. ~12 ticks of free propagation rotate
-  the components together and the fringe surfaces in raw
-  `\|ψ\|²` on the `z = 13` plane as the `(9,6,13)`/`(1,6,13)`
-  XOR port pair — a real two-channel readout, no projector.
 - **The Dirac clock broadcast is band-limited by construction.**
   `J_z ∝ xi2` is derivative-coupled: raw, it amplifies tick-scale
   integer jitter into a dominant ω ≈ π mode at the receiver (FFT
@@ -818,7 +831,8 @@ samples in the hash, legs 1–10 bit-identical).
   and β-discontinuity carving all masqueraded as sign bugs
   before circular/unwrapped centroids + wrap-free windows proved
   the transport symmetric. W29a/b/c certified; parity leg 6
-  (`hash6 = 6701173074272133140`) seals the sector.
+  (`hash6 = 997237147843249983`, the `beta_couple`-sourced
+  configuration) seals the sector.
 
 - **M10** — flux-guided `WDC` mobilization: the **5th and final
   belief hack retires** — the 16-slot `desc_clean` side-table

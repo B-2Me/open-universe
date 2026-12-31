@@ -186,7 +186,7 @@ it is the simplest thing on the lattice that could act like one.
 
 | kind | examples | status |
 |---|---|---|
-| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging | **real results** |
+| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging; detector recoil telescoping `P_mat + DET_RECOIL` (W33c); Schwinger pairs + annihilation closing the EM↔matter cycle (W32/W34); three-way `T_demon/T_slope/T_em` lock + `2^-c` demon law with the `WALL_DET` crossing at `T·ln2` (W36a/b) | **real results** |
 | **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; mobile `desc_clean` carriers; `weyl_decoh_clock` dial (declared but no longer load-bearing — `DESC_BATH_SH = 0` thermal aging crosses the Bell bound, W36c); `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
 | **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
@@ -288,6 +288,50 @@ bytes, and every recorded bit is paid for in local heat.
   *unless* the ancilla already paid the bath, in which case
   nothing comes back.
 
+## Act VII — Matter creation, annihilation, and a calibrated thermometer (W32–W36)
+
+- **Pair creation and annihilation are both live (M12, M14).**
+  A funded Schwinger channel tears real `+q/−q` pairs out of
+  supercritical links — the field pays each pair's rest quantum and
+  the capacitor visibly discharges (W32) — and the return path
+  certified at M14: overlapping `+q/−q` rest pairs convert their
+  freed wave energy into symmetric back-to-back EM radiation
+  (`conv = 1.000`, `asym = 0.034`, `resid = 0`, W34). The
+  EM→matter→EM cycle is closed — and the *dynamics* question it
+  raised (can a grazing `+q/−q` flyby capture into a bound orbit
+  before annihilation claims it?) now has a measured answer: yes.
+  A charge-selected pair winds `~183°` around its nucleus at `64³`
+  (`wmax = +3.18`, `r_end = 8.9`), and with annihilation armed the
+  bound pair converts half its energy into radiation
+  (`aEM = 0.487·2E0`, W35). Try the `schwinger`, `annihilation`,
+  and `orbit` presets in Wilson's Flux.
+- **Momentum and recoil are sealed (M13).** Three momentum channels
+  close on the exact-sum `weyl_pmat` readout: EM action–reaction on
+  the W8 pair stays under `0.45` of the exchange (`0.2389`
+  measured, W33a); self-sourced gravity respects unequal masses —
+  `rho_e = Σ√(μ²|ψ|⁴+p_Peierls²)` makes active mass `∝ μ`, and the
+  `48%` third-law leak collapses to `~0.13` (W33b); `WALL_DET`
+  banks the exact incident-link Peierls momentum into `DET_RECOIL`,
+  telescoping to the cold-wall control within `5%` (W33c); and
+  Schwinger injection is momentum-neutral (`|P_tot| < 10%`, W33d).
+- **The lattice has a thermometer (M15).** The Creutz microcanonical
+  bath runs a per-site demon purse `E_d = heat·W_QUANT + waveRem`
+  under strict zero-residual bookkeeping. Three independent
+  temperature reads — `T_demon = ⟨E_d⟩`, the log-histogram
+  `T_slope`, and the equipartition `T_em = H_em/(2(N−1))` — lock
+  within a few percent, memoryless across init histories
+  (`|T_em/T_demon − 1| < 0.08`, W36a). The demon's site law is
+  Boltzmann: `f(E_d ≥ c·T·ln2)` matches `2^-c` within `±0.05` at
+  `c ∈ {½,1,2,4}`, and a live `WALL_DET` scan on the equilibrated
+  bath fires at `{0.727, 0.523, 0.283}` against the predicted
+  `{0.707, 0.500, 0.250}` — crossing 50% at exactly the Landauer
+  energy `E_res = T·ln2` (W36b).
+- **Thermal aging needs no dial.** With `DESC_BATH_SH = 0`, the same
+  bath ages Bell-carrier records through the `THERM_DH` ledger:
+  `S_cold = 2.828` bit-exact, `S = 1.401` at `T = 300` at rest —
+  the classical crossing — and `2.169` under boost, proper-time
+  protection intact (W36c).
+
 ## The open walls
 
 What remains below are not errors against a continuum baseline —
@@ -296,11 +340,12 @@ no observation in physics ever measures empty space directly, so
 requirements of discrete locality** that must survive direct
 comparison against published measurements (LHAASO arrival ratios,
 cryogenic cavity isotropy, Cassini, MICROSCOPE, LAGEOS/LARES,
-trapped-ion Landauer calorimetry) — and, post-M14, all four cells
+trapped-ion Landauer calorimetry) — and, post-M15, all four cells
 of the Maxwell↔gravity handshake, the full
-fringe→which-path→eraser measurement chain, and a closed
-EM↔matter cycle (pair production *and* annihilation) are built;
-what remains is scale and coupling, not mechanism.
+fringe→which-path→eraser measurement chain, a closed
+EM↔matter cycle, sealed momentum/recoil ledgers, and a calibrated
+temperature are built; what remains is scale and coupling, not
+mechanism.
 
 - **`alpha` is a clock field, not a metric.** It slows local
   rates and bends beams, but the lattice's causal stencil never
@@ -335,22 +380,25 @@ what remains is scale and coupling, not mechanism.
   [Maxwell's Equations — substrate mappings](/refs/maxwell-equations);
   the ledger of every retired belief that got us here lives in
   [Redactions & Retired Beliefs](/interference/archive/redactions).
-- **Pair creation and annihilation are both live (M12, M14).**
-  This wall fell in two pieces: a funded Schwinger channel tears
-  real `+q/−q` pairs out of supercritical links — the field pays
-  each pair's rest quantum and the capacitor visibly discharges
-  (W32) — and the return path certified at M14: overlapping
-  `+q/−q` rest pairs convert their freed wave energy into
-  symmetric back-to-back EM radiation (`conv = 1.000`,
-  `asym = 0.034`, `resid = 0`, W34). The EM→matter→EM cycle is
-  closed — and the *dynamics* question it raised (can a grazing
-  `+q/−q` flyby capture into a bound orbit before annihilation
-  claims it?) now has a measured answer: yes. A charge-selected
-  pair winds `~183°` around its nucleus at `64³` (`wmax = +3.18`,
-  `r_end = 8.9`), and with annihilation armed the bound pair
-  converts half its energy into radiation (`aEM = 0.487·2E0`,
-  W35). Try the `schwinger`, `annihilation`, and `orbit`
-  presets in Wilson's Flux.
+- **The far field is screened by the box.** The `grav_couple`
+  Poisson relaxer runs on a periodic lattice, so every `α` well is
+  a Yukawa-screened image sum — exponential decay past the
+  screening length, not an unscreened `1/r` Newtonian tail (and no
+  `J/r³` Lense–Thirring far field out of `β`). Comparing against
+  Cassini/lunar-laser-ranging numbers needs either a much bigger
+  box or a non-periodic boundary solver.
+- **Exclusion is occupancy, not statistics.** The Schwinger channel
+  refuses an occupied site — single-site blocking. But real Pauli
+  exclusion is *exchange* antisymmetry: swapping two identical
+  fermions flips the state's sign (720° → `±1` on identical-path
+  swaps), and that is what builds atomic shells and Fermi
+  surfaces. Multi-body fermionic exchange / the Spin-Statistics
+  connection is an open frontier — a local `Z_2` link-parity
+  register is the candidate mechanism.
+- **No `SU(3)` color sector.** The gauge stack reaches non-Abelian
+  `SU(2)_L` (W16's `τ₁×τ₂ → EW_τ₃` self-charge) — but three-phase
+  color, flux tubes that snap into hadrons, and confinement-scale
+  mass are still beyond the lattice.
 - **The `desc_clean` carriers are now flux-guided (M10).** The
   last static side-table retired: entanglement records ride their
   species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
@@ -358,10 +406,8 @@ what remains is scale and coupling, not mechanism.
   sites they cross — `weyl_desc_tick` is no longer the clock.
   `weyl_decoh_clock` remains an authored coupling dial, but M15's
   microcanonical demon bath supplies the fluctuating neighbors it
-  stood in for — `DESC_BATH_SH = 0` thermal aging crosses the
-  Bell bound at rest and falls below it under boost (`S` 2.828 →
-  1.401 → 2.169 at `T = 300`, W36c). The dial stays declared;
-  it no longer does the work.
+  stood in for (zero-dial aging in Act VII). The dial stays
+  declared; it no longer does the work.
 - **M4 landed.** Chiral `SU(2)_L` runs on the `(psi_L, psi1_L)`
   **flavor** doublet — flavor rotations commute bit-for-bit with the
   shift projectors (putting it on the spin `[L0,L1]` indices would

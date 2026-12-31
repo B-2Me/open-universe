@@ -15,6 +15,13 @@ twistors, and chirality. Source archived at
 [/library/raw-qeOB9PU12Zk.txt](/library/raw-qeOB9PU12Zk.txt).
 Companion to [/refs/electron-spin](/refs/electron-spin).*
 
+::: info Engine era
+Primary audit target: `bravais3` (v3.0.0, `8 × int16`); a `weyl`
+v5.4 bridge section below covers where that stencil lives now —
+Q1.20 `int32` on a cubic lattice with `U(1)` Peierls holonomy and a
+dynamical Higgs.
+:::
+
 **Status: REVISED after external review.** The first draft of this
 page claimed `bondTab`'s C⁴ pair spinor was the substrate's Dirac
 "array of four values" and proposed demoting it from Paper III's
@@ -284,6 +291,19 @@ is adds, halves, and one memory copy per tick.
   doubling-capable at the 1-hop/tick ceiling.
 - **Paper III stands.** `bondTab` keeps its floor status; the
   authored `C⁴` pair spinor is untouched by everything above.
+
+## v5.4 bridge — the walk graduated to `weyl`
+
+Everything this page asked the moore26/bravais3-era engines for now
+lives in Engine v4. The same zero-multiply cubic Dirac stencil
+(A2's descendant) runs as a Q1.20 `int32` chiral bispinor on a
+6-neighbor lattice with continuous `U(1)` Peierls holonomy (W2/W3
+instead of binary visons), Higgs-mediated mass restoring gauge
+invariance to unequal chiral coins (W15 — the dynamical answer to
+"μ is half-demoted"), and `α`-lapse proper-time dilation on the
+zigzag clock itself (W5g/W20a). The relic "mass medium without
+granularity" gap is exactly what `H[4]`/`PiH[4]` fills. See
+[/weyl-findings](/weyl-findings) and [/field-guide](/field-guide).
 
 ## Substrate mappings (moore26)
 

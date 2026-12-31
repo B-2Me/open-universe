@@ -13,6 +13,27 @@ audio: /audio/visualizing-the-nucleus.mp3
 
 <iframe width="560" height="315" src="https://www.youtube.com/embed/ach9JLGs2Yc?si=NrzyQweSXNnZ1dSI" title="YouTube video player" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 
+::: info Engine era
+Primary audit target: `moore26`; the moving-composite ceiling this
+page motivated has since been closed (`qVolRoute`, `v ~ 0.05–0.9c`),
+noted in the mappings below.
+:::
+
+::: tip Substance → process translation
+*Substance habit:* a proton paradoxically "contains" three quarks on
+a slow camera but morphs into an ocean of virtual gluons and
+quark-antiquark pairs on a fast one.
+*Process reality:* **shutter speed is traffic granularity.** There is
+no static parts list inside a nucleon. A fast transaction samples
+the *active* link traffic; a slow one sees only the persistent,
+conserved 3-phase routing balance that survives averaging over many
+ticks. Both cameras are honest — they read different timescales of
+the same circulation.
+:::
+
+<details>
+<summary>Full transcript</summary>
+
 Humans have long wondered about the structure of matter and what makes up our world. The Greek philosopher Democritus first developed the concept of atomos, an indivisible building block of matter. He believed it came in many shapes depending on what kind of matter it made up. Over two millennia later these shapes were unified into solid spheres. Around 1900 the electron was discovered, which was proposed to exist scattered within the sphere. A few years later the nucleus was discovered and the model evolved to electrons traveling in fixed orbits around the nucleus. Uncertainty principles introduced us to the concept of quantum mechanics and the wave-like electrons became a probability cloud surrounding the nucleus.
 
 But what about the world of the nucleus — a tiny point of positive charge a trillion times smaller than the atom itself? Before we dive in, let's back up way back. The diameter of the Earth is 10,000 km. Zooming in on Boston, the size of the MIT campus is 1 km — four orders of magnitude smaller. Let's add a fictional child's pool of water on top of the MIT Dome with a scale of 1 m. Diving into its water three orders of magnitude in we reach a cube of water with a scale of 1 mm. Three more orders of magnitude in we reach a scale of 1 micrometer. When we reach the scale of 1 nanometer we start to see the motion of the water molecules. Zoom in by a factor of 10 we reach the size of a hydrogen atom. Five more orders of magnitude in we arrive at its nucleus — the proton. Inside this proton things are moving at incredible speeds in an infinitesimal volume. We are now deep in the quantum realm.
@@ -37,6 +58,8 @@ Despite the dominance of these elements, a large variety of nuclei are used in t
 
 By adding or removing these quantum building blocks of the proton and neutron, an incredible diversity of nuclei can exist. These elements play a critical role in human life, in our bodies, our health and safety, and the world around us.
 
+</details>
+
 ## Substrate mappings (moore26)
 
 - **The shutter-speed triad** — the video's most portable idea:
@@ -54,8 +77,11 @@ By adding or removing these quantum building blocks of the proton and neutron, a
   honest gap sits exactly on the video's number: *composites*
   (wound multi-cell knots) hold together up to ~`0.15–0.4c` —
   the shear band where differential hopping stretches the
-  circulating skeleton — squarely the `~1/3c` nucleon regime and
-  the direct motivation for the moving-composite campaign.
+  circulating skeleton — squarely the `~1/3c` nucleon regime.
+  **Campaign update — closed:** `qVolRoute` lockstep routing now
+  carries moving composites across `v ~ 0.05–0.9c` (`wO = 1.00`,
+  150 ticks), and AFM frame order + `qParCore=2` flew merged
+  bodies at `~0.5` cells/tick for `~40` ticks.
   Meanwhile the internal packet sea runs at c — consistent with
   "constituents fast, bound motion slower."
 - **Nuclear rotation ~100 babycs, vibration ~20** — our closed-

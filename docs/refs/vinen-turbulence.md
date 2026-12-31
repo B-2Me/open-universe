@@ -154,3 +154,9 @@ Retargeted interpretation: the substrate's tangle behaves less
 like a superfluid vortex gas and more like a QCD string/glue
 network — first-order relaxation with a reinvestment floor is
 the analog of string tension eating its own decay products.
+
+**v5.4 note:** the "topology forgetting the grain" point — `B ≈ ħ/m`
+identical across dilute `³⁹K` gas and dense `⁴He` — now has a weyl-era
+cousin: compact-`U(1)` monopole/flux relaxation (W9c) shows the same
+first-order topological decay on the gauge sector, alongside this
+page's `moore26` QCD-string retargeting.

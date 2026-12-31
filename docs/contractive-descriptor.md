@@ -26,6 +26,28 @@ implementation (`src/moore26.c` `desc_kick_axis` /
 `desc_contract` / `qDescDecoh`), keeping what proved correct and
 fixing what the campaign measured against the wall.
 
+*v5.4 status (`weyl`):* the descriptor line continues into the live
+kernel and picked up four capabilities past this spec —
+
+- **Local gate swaps, no side-channel:** `dc_cnot` / `dc_hadamard`
+  operate on co-sited records, Bell-pair `S = 2.8284` certified
+  on-lattice (W10).
+- **Flux-guided mobile carriers (`WDC`, M10):** records ride their
+  species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
+  genuine site/link collisions, and age from the warm sites they
+  cross — `weyl_desc_tick` retired as the external clock (W30).
+- **Branch-tag interferometry (M11):** one spin record split into
+  sibling path-coherence branches accrues `Σ q·A` per branch and
+  recombine-publishes port weights `(1 ± V·cos ΔΦ)/2`; a funded
+  `WALL_WP` sensor buys which-path tagging at
+  Englert-exact `V² + D² = 1`, and a mid-flight ancilla tangle +
+  delayed hadamard restores `±100%` fringes — or nothing, if the
+  ancilla already paid the bath (W31).
+- **Zero-dial thermal aging (M15):** the Creutz microcanonical bath
+  ages records through `THERM_DH` with `DESC_BATH_SH = 0` —
+  `S_cold = 2.828`, `S = 1.401` at `T = 300` rest, `2.169` under
+  boost (W36c).
+
 ## 1. What the record is
 
 A **descriptor** is a contractive, integer-only, Deutsch–Hayden-style
@@ -199,6 +221,13 @@ expected rate — never by carry minting.
   available **only behind a planted-fault flag** — it creates definite
   eigenvalues on both sides and forces `S ≤ 2` by construction
   (verification arm (c) below).
+* *v5.4 pair:* `weyl` measures the same razor from the payment side —
+  a `WALL_DET` click settles a one-way fact only when a locally
+  solvent thermal wallet pays: `def = 0` leaves `S = 2.828`
+  untouched, partial funding gives partial collapse, and the
+  crossing sits at `E_res = T·ln2` on the Creutz bath (W28/W36b).
+  Commit razor + paid receipt: the record stays relational until a
+  local transaction can afford to make it classical.
 
 ## 7. Verification matrix
 

@@ -27,6 +27,8 @@ $$F = T \frac{\Delta S}{\Delta x}$$
 
 Gravity is simply the Unruh temperature ($T$) of the local field multiplied by the change in relational entropy ($\Delta S$) over a discrete, fixed Planck-length step ($\Delta x$). Matter does not pull; local tension naturally resolves down the path of least thermodynamic resistance.
 
+*v5.4 update:* in `weyl` this intuition is now a concrete mechanism, not a formula sketch — gravity is **bilateral link-cadence consent** (`α_src·α_dst` slows every hop near energy, γ_PPN = 1 forced, WEP exact at W21c/W22) plus **directional cadence drag** (`±β` sourced by spinning flux, W29). The entropic sketch above is the philosophical ancestor; the measured handshake lives in [field-guide](/field-guide) Ch. 5 and [weyl-tour](/weyl-tour).
+
 ### 2. Time Dilation (Actualization Capacity)
 In the substrate, time is not a stretchable 4D fabric. It is the absolute limit of sequential actualizations within a local locus. The substrate acts as a preferred rest frame, where the maximum speed of causality ($c$) is strictly defined by the network's local update rate: one node hop per tick (the discrete mechanism behind the Lieb-Robinson bound). The substrate has a hard throughput limit of causal increments per tick ($C_{max}$).
 
@@ -51,6 +53,8 @@ Charge is not a continuous geometric wave; it is the discrete topological state 
 $$\Phi = \tau \cdot \Delta_{mod}(s_1, s_2)$$
 
 Aligned states (zero modular distance) mesh into coherent flow, allowing relational momentum to pass smoothly. Opposite states (maximum modular distance) crash head-on, triggering immediate momentum cancellation and generating a massive spike in metabolic dissipation. The localized tension naturally resolves down the path of least thermodynamic resistance, which emerges macroscopically as physical repulsion or shapes structures into stable circulating vortices.
+
+*v5.4 update:* `weyl` replaced modular-distance phase friction with **Peierls link holonomy** — a continuous `U(1)` phase `A[a]` per link whose drift `E` accelerates ± charges oppositely (W5) and whose plaquette curl `B` steers them into cyclotron arcs (W4). All four Maxwell laws are measured link bookkeeping ([maxwell-equations](/refs/maxwell-equations)).
 
 ### 5. Mass-Energy Equivalence (Actualization Yield)
 $E=mc^2$ is not a conversion spell between two different substances. It is the mathematical boundary of Topological Unwinding:
@@ -100,7 +104,7 @@ Mass is relational inertia: a deadlocked knot of tension dense enough to complet
 ### Rolf Landauer: The Thermodynamics of Information
 * **The Physical Dissipation of Data:** In 1961, Landauer derived that information is not an abstract, mathematical ghost. The erasure or manipulation of a single bit of information carries a strict, irreducible thermodynamic dissipation requirement (heat). Information is fundamentally physical.
 * **Bridge to Old Constructs:** Legacy dualism treats human thought and memory as weightless logic running on biological architecture. Landauer establishes that cognitive agency, memory overwrite, and internal simulation are literal thermodynamic exertions. This provides the physical proof for metabolic cycle-stealing.
-* **Where We Detach:** Landauer's classical reading assumes the erased bit is dissipated into an unbooked bath. In the substrate there is no bath: a write that cannot fit is refused or *overwrites*, and the refuse pool is itself a counted register (`heat`). Conservation here is not immortal microstate bijection — it is counterparty-balanced overwriting.
+* **Where We Detach:** Landauer's classical reading assumes the erased bit is dissipated into an unbooked bath. In the substrate there is no *unbooked* bath: a write that cannot fit is refused or *overwrites*, and the refuse pool is itself a counted register (`heat`). Conservation here is not immortal microstate bijection — it is counterparty-balanced overwriting. *v5.4 sharpened this:* `weyl` M15 built an explicit, strictly-bookkept bath — the Creutz microcanonical `E_d = heat·W_QUANT + waveRem` per-site demon purse — and measured `WALL_DET` clicks crossing 50% at exactly `E_res = T·ln2` (W36b). The "no bath" sentence now means *no free lunch*, not *no thermometer*.
 
 ### Mir Faizal et al.: Undecidability & The Non-Algorithmic Horizon
 * **The Meta-Theory of Everything:** Grounded in Gödel’s incompleteness theorems, Tarski’s undefinability theorem, and Chaitin’s information-theoretic limits, Faizal et al. argue that a wholly algorithmic "Theory of Everything" is mathematically impossible. Certain facets of reality are computationally undecidable and require a non-algorithmic meta-layer.
@@ -217,3 +221,12 @@ The table above is the philosophical translation. The table below is the *empiri
 | **Forces (Gravity)** | "Invisible pushes and pulls at a distance." | **Routing Asymmetry + Eikonal Wells:** mass-induced gradients steer moving flux — implemented and measured (`qAttract`/`qLens`/`qCore`/`qWellMode`: Yukawa-like wells, bound orbital rings). |
 | **Light Speed vs. Sound Speed** | "Two wave speeds 10⁶ apart." | **Link Speed vs. Dense-Medium Relay:** light is raw link throughput at `c`; conduction through bound structure is a slower relay. |
 | **Electromagnetism** | "An invisible vector field in space." | **Signed Offer Economics:** charge biases transaction acceptance — same-sign declines, opposite-sign binds; conducted Coulomb measured (`qChargeKick`/`qChargeRange`/`qChargeFlow` — Kirchhoff-exact, Ohm's law, diodes, Faraday induction), a wireless vacuum radio link runs on `qVacWave`, a static unscreened `1/r²` field stands in `elec` (Newton-III, Rutherford signs), and the radiative `E`/`B` half is closed: `qMaxwell`'s staggered Yee lattice reproduces the exact continuum `E·r_eff² ≈ Q/(4π)` to `0.2%`, transverse dipole radiation (`sin²θ`, polar null `0.075`), the classical self-radius `r₀ ∝ q²/(m·2^push)` closed across two octaves, and vector-Poynting `S = E×B` double-slit capture (`94%` of clicks on the central maximum). |
+
+*v5.4 status (`weyl`):* the `moore26`-era register names above are the
+historical record. The live kernel now carries the same rows
+differently — gravity as link-cadence consent (`α`) plus directional
+drag (`±β`, W21/W29), electromagnetism as Peierls `U(1)` link
+holonomy (all four Maxwell laws measured, W5/W8/W9), mass as
+Higgs-covariant chiral handshake (W15/W18), and measurement as
+bath-funded Landauer clicks (W28/W36). See [weyl
+Findings](/weyl-findings) and the [Field Guide](/field-guide).

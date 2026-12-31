@@ -108,8 +108,10 @@ curl sector now holds it to the exact continuum coefficient.
   `qMaxwell` answered its question directly instead.
 - Remaining gap inside the sector: `flux[0..2]` scalar waves
   and `maxE`/`maxB` vector fields are still two uncoupled
-  layers, and committed winding is not an EM dielectric
-  (prism null, `bare` ≡ `wedge`).
+  layers. ~~committed winding is not an EM dielectric~~ —
+  closed by `qDielectric`: bound-charge cells bend committed
+  winding (`+5.6`/`+10` deflection at `eps = 5`, plus total
+  internal reflection).
 
 ## Substrate mappings (weyl) — the 2×2 link handshake and the GEM mirror
 
@@ -121,7 +123,7 @@ rule can be symmetric or one-way directional:
 
 | | **two-way symmetric** | **one-way directional** |
 |---|---|---|
-| **cadence** (universal) | gravity well — bilateral `α_src·α_dst/SWS` consent slows hops near mass; γ_PPN = 1 forced, WEP exact (W21c/W22) | **frame dragging — `±β` cadence bias sourced by spinning energy-momentum flux (LAGEOS/LARES; open)** |
+| **cadence** (universal) | gravity well — bilateral `α_src·α_dst/SWS` consent slows hops near mass; γ_PPN = 1 forced, WEP exact (W21c/W22) | **frame dragging — `±β` cadence bias sourced by spinning energy-momentum flux (W29a/b/c, `G_BETA = 4·G_GRAV`; audited vs LAGEOS/LARES in [weyl-bounds](/weyl-bounds): direction/quench certified, far field screened)** |
 | **phase** (charge-signed) | electric field — link-phase drift `E` accelerates ± charges oppositely (W5) | magnetism — plaquette phase loops `B = curl A` steer charges into cyclotron arcs (W4) |
 
 Magnetism and gravitational frame dragging are the *same

@@ -38,4 +38,14 @@ The framework doesn't invent a rogue physics from whole cloth — it's a systems
 
 ---
 
-*The engine's measured counterpart to all of this is [Moore26 Findings](/moore26-tour); the instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
+*The engine's measured counterpart to all of this is [weyl Findings](/weyl-findings) (Engine v5.4); the earlier engine's campaign record is [Moore26 Findings](/moore26-tour). The instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
+
+*Era note:* the pages above describe the conceptual scaffolding in the
+vocabulary of the engines that built it — `qi3`/`moore26` era
+(entropic gravity, phase-friction charge, 12-port FCC, impedance
+matrices). The live `weyl` kernel implements the same program on a
+cubic link lattice with different mechanics: lapse+shift link
+cadence for gravity, Peierls `U(1)` holonomy for charge, a dynamical
+Higgs for mass. Where a page's registers look unfamiliar, check the
+engine-era banner at its top, or start from the [Field
+Guide](/field-guide), which is written against v5.4.
