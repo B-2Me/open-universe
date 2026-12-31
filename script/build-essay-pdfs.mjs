@@ -118,8 +118,22 @@ async function printPage(slug, out) {
   try {
     await page.goto(`${base}/interference/essays/${slug}.html`,
       { waitUntil: 'load', timeout: 60000 });
+    // PDF viewers don't play embedded media — add a clickable link to
+    // the narrated mp3 instead.
+    await page.evaluate(s => {
+      // same-origin links print as localhost URLs — repoint to the site
+      for (const a of document.querySelectorAll('a[href^="/"], a[href^="http://127.0.0.1"]'))
+        a.href = 'https://planckfield.site' + new URL(a.href).pathname;
+      const el = document.createElement('p');
+      el.style.cssText = 'font-size:12px;color:#555;border:1px solid #ccc;border-radius:6px;padding:8px 12px;';
+      el.innerHTML = `\u{1F3A7} Narrated audio: <a href="https://planckfield.site/audio/${s}.mp3">planckfield.site/audio/${s}.mp3</a>`;
+      document.querySelector('.vp-doc h1')?.after(el);
+    }, slug);
     await page.emulateMediaType('print');
-    await page.pdf({ path: out, printBackground: true });
+    await page.pdf({ path: out, printBackground: true,
+      margin: { top: '0.75in', bottom: '0.75in', left: '0.8in', right: '0.8in' },
+      displayHeaderFooter: true, headerTemplate: '<div></div>',
+      footerTemplate: '<div style="font-size:8px;width:100%;text-align:center;color:#888;"><span class="pageNumber"></span> / <span class="totalPages"></span></div>' });
     console.log(`${slug}.pdf — ${statSync(out).size >> 10} KB`);
   } catch (err) {
     const stuck = [...pending.entries()].slice(0, 3).map(([u, t]) => `pending(${t}) ${u.slice(0, 60)}`);

@@ -57,6 +57,8 @@ Three engine generations carry the program forward — `moore26` (the flagship m
 
 *PDFs for external sharing:* [Part I](/essays/theory-to-wind-tunnel-1.pdf) · [Part II](/essays/theory-to-wind-tunnel-2.pdf) · [Part III](/essays/theory-to-wind-tunnel-3.pdf) · [The Price of a Fact](/essays/price-of-a-fact.pdf) · [The Cost of Remembering](/essays/cost-of-remembering.pdf) · [The Infinite Logbook](/essays/infinite-logbook.pdf)
 
+*Narrated audio (mp3):* [Part I](/audio/theory-to-wind-tunnel-1.mp3) · [Part II](/audio/theory-to-wind-tunnel-2.mp3) · [Part III](/audio/theory-to-wind-tunnel-3.mp3) · [The Price of a Fact](/audio/price-of-a-fact.mp3) · [The Cost of Remembering](/audio/cost-of-remembering.mp3) · [The Infinite Logbook](/audio/infinite-logbook.mp3)
+
 ## The Instruments
 
 The substrate is not a metaphor. It runs. The flagship instrument and the milestone builds that led to it:
