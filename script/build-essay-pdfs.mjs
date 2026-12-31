@@ -1,8 +1,9 @@
 // Renders each essay's built page to a shareable PDF via headless
-// Chrome's --print-to-pdf. The theme's @media print rules hide site
-// chrome (nav/sidebar/outline/chip) and force light colors, so the
-// output reads as a clean document. Runs after `vitepress build`;
-// writes dist/essays/<slug>.pdf so files deploy with the site.
+// Chrome over CDP (puppeteer-core, system browser). The theme's
+// @media print rules hide site chrome (nav/sidebar/outline/chip) and
+// force light colors, so the output reads as a clean document. Runs
+// after `vitepress build`; writes dist/essays/<slug>.pdf so files
+// deploy with the site.
 //
 // Pages are served over a local HTTP server — VitePress emits absolute
 // asset paths (/assets/...) that resolve wrong under file:// URLs.
@@ -10,9 +11,10 @@
 import { readdir, readFile } from 'node:fs/promises';
 import { createReadStream, existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { execSync, spawnSync } from 'node:child_process';
+import { execSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
+import puppeteer from 'puppeteer-core';
 
 const ESSAYS_DIR = './docs/interference/essays';
 const DIST = './docs/.vitepress/dist';
@@ -52,19 +54,6 @@ if (!chrome) {
 }
 console.log(`using ${chrome}`);
 try { console.log(execSync(`"${chrome}" --version`, { encoding: 'utf-8' }).trim()); } catch {}
-for (const v of ['http_proxy', 'https_proxy', 'HTTP_PROXY', 'HTTPS_PROXY', 'no_proxy', 'NO_PROXY', 'all_proxy', 'ALL_PROXY'])
-  if (process.env[v]) console.log(`${v}=${process.env[v]}`);
-
-// Smoke test: if even about:blank can't print, the problem is the
-// browser/environment, not our pages.
-{
-  const smoke = path.join(tmpdir(), 'smoke.pdf');
-  const r = spawnSync(chrome, [
-    '--headless', '--disable-gpu', '--no-sandbox', '--disable-dev-shm-usage',
-    `--print-to-pdf=${smoke}`, 'about:blank',
-  ], { timeout: 30000 });
-  console.log(`smoke: ${existsSync(smoke) ? `${statSync(smoke).size}B pdf` : `no pdf (status ${r.status}, signal ${r.signal})`}`);
-}
 
 const pages = (await readdir(ESSAYS_DIR))
   .filter(f => f.endsWith('.md'))
@@ -96,43 +85,47 @@ const server = createServer((req, res) => {
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
 const base = `http://127.0.0.1:${server.address().port}`;
-async function printPage(slug, out, fastFlags) {
-  // Fresh profile dir per call: if Edge/Chrome sees a locked profile it
-  // delegates to the running instance and exits before the PDF lands.
-  const profile = mkdtempSync(path.join(tmpdir(), 'essay-pdf-'));
+
+const browser = await puppeteer.launch({
+  executablePath: chrome,
+  headless: true,
+  pipe: true, // Edge refuses a remote-debugging port; pipes pass locally
+  // CI runners need the sandbox off; harmless locally. No explicit
+  // user-data-dir — puppeteer manages a temp profile, and Edge refuses
+  // CDP when handed a foreign one.
+  args: ['--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
+    '--no-proxy-server'],
+  protocolTimeout: 120000,
+});
+
+async function printPage(slug, out) {
+  const page = await browser.newPage();
+  const problems = [];
+  const pending = new Map();
+  page.on('request', r => pending.set(r.url(), r.resourceType()));
+  page.on('requestfinished', r => pending.delete(r.url()));
+  page.on('requestfailed', r => { pending.delete(r.url()); problems.push(`reqfail ${r.url().slice(0, 80)} ${r.failure()?.errorText}`); });
+  page.on('pageerror', e => problems.push(`pageerror ${String(e).slice(0, 120)}`));
+  await page.setRequestInterception(true);
+  page.on('request', r => {
+    // Kill external http(s) fetches (analytics etc.) — a stalled egress
+    // request holds networkidle and the print pipeline hangs.
+    const u = new URL(r.url());
+    if ((u.protocol !== 'http:' && u.protocol !== 'https:') ||
+        u.hostname === '127.0.0.1' || u.hostname === 'localhost') r.continue();
+    else r.abort();
+  });
   try {
-    const res = spawnSync(chrome, [
-      '--headless', '--disable-gpu', '--no-pdf-header-footer',
-      // CI runners need the sandbox off; harmless locally.
-      '--no-sandbox', '--disable-setuid-sandbox', '--disable-dev-shm-usage',
-      // never route through a proxy — proxy-config resolution is a
-      // suspect for the runner-only page-load stall
-      '--no-proxy-server',
-      // belt for the strip above: any stray external fetch fails fast
-      // (MAP * also matches IP literals, so exclude the loopback)
-      '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1',
-      // Edge's --headless=new exits silently under some profile setups;
-      // classic headless prints reliably on both Edge and Chrome.
-      `--user-data-dir=${profile}`,
-      // let JS finish (MathJax layout) before the print snapshot
-      ...(fastFlags ? [] : ['--virtual-time-budget=20000']),
-      `--print-to-pdf=${out}`,
-      `${base}/interference/essays/${slug}.html`,
-    ], { timeout: 120000 });
-    // Edge occasionally returns before the write flushes; poll briefly.
-    let size = 0;
-    for (let i = 0; i < 40 && !size; i++) {
-      await new Promise(r => setTimeout(r, 500));
-      try { size = statSync(out).size; } catch { /* not written yet */ }
-    }
-    if (!size) {
-      const tail = (res.stderr || '').toString().trim().split('\n').slice(-5).join(' | ');
-      throw new Error(`no pdf (exit ${res.status}): ${tail || 'no stderr'}`);
-    }
-    console.log(`${slug}.pdf — ${size >> 10} KB`);
+    await page.goto(`${base}/interference/essays/${slug}.html`,
+      { waitUntil: 'load', timeout: 60000 });
+    await page.emulateMediaType('print');
+    await page.pdf({ path: out, printBackground: true });
+    console.log(`${slug}.pdf — ${statSync(out).size >> 10} KB`);
+  } catch (err) {
+    const stuck = [...pending.entries()].slice(0, 3).map(([u, t]) => `pending(${t}) ${u.slice(0, 60)}`);
+    throw new Error(`${err.message.slice(0, 120)}${problems.length ? ` | ${problems.slice(0, 3).join(' | ')}` : ''}${stuck.length ? ` | ${stuck.join(' | ')}` : ''}`);
   } finally {
-    try { rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 500 }); }
-    catch { /* Edge still holds the dir briefly — temp files are harmless */ }
+    await page.close();
   }
 }
 
@@ -144,24 +137,13 @@ for (const slug of pages) {
     failures++;
     continue;
   }
-  const out = path.resolve(OUT_DIR, `${slug}.pdf`);
-  // Attempt 2 drops --virtual-time-budget — also rules out a virtual
-  // clock stall. Edge/Chrome also occasionally delegates to a stale
-  // instance and exits without printing, which a retry absorbs.
-  for (let attempt = 1; ; attempt++) {
-    try {
-      await printPage(slug, out, attempt >= 2);
-      if (attempt >= 2) console.log(`  (printed without virtual-time-budget)`);
-      break;
-    } catch (err) {
-      if (attempt >= 2) {
-        console.error(`FAIL ${slug}: ${err.message.slice(0, 200)}`);
-        failures++;
-        break;
-      }
-      console.error(`retry ${slug}: ${err.message.slice(0, 120)}`);
-    }
+  try {
+    await printPage(slug, path.resolve(OUT_DIR, `${slug}.pdf`));
+  } catch (err) {
+    console.error(`FAIL ${slug}: ${err.message.slice(0, 240)}`);
+    failures++;
   }
 }
+await browser.close();
 server.close();
 process.exit(failures ? 1 : 0);

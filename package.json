@@ -24,6 +24,7 @@
     "linkedom": "^0.18.15",
     "music-metadata": "^10.0.0",
     "openai": "^4.0.0",
+    "puppeteer-core": "^26.3.0",
     "remark": "^15.0.1",
     "unist-util-visit": "^5.0.0"
   }
