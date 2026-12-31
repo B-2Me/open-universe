@@ -9,6 +9,14 @@ audio: /audio/relativistic.mp3
 
 # The Relativistic Horizon
 
+::: info Engine era: conceptual audits
+Each section argues the mechanism first in substrate vocabulary,
+then grounds it in the measured engines. The live record is `weyl`
+v5.4 — gravity runs as bilateral link-cadence consent (`α`) plus
+directional drag (`±β`), not an authored force law (W20–W23, W29;
+see [weyl Findings](/weyl-findings)).
+:::
+
 At the cosmological scale, legacy physics treats space and time as stretchable geometric fabrics. But when the illusion of an empty container is replaced with a finite-bandwidth routing network, gravitational and relativistic paradoxes resolve into straightforward latency and capacity constraints.
 
 ---
@@ -46,7 +54,7 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 *   The Planck Field requires continuous thermodynamic friction and relational tension just to maintain its macroscopic boundaries. What we are measuring at the galactic scale is not a cloud of invisible particles. We are measuring the baseline structural tension of the field holding itself together. 
 *   We don't need to invent invisible objects to balance the math; we simply account for the physical maintenance requirement of the relational network.
 
-*Scope caveat:* the engine measures maintenance tension at particle scale (mass as tension-knot, boundary upkeep as metabolic cost). That the same bookkeeping reproduces galactic rotation curves is a scaling claim the substrate has not yet tested — the mechanism class is established, the cosmological fit is not.
+*Scope caveat:* the engine measures maintenance tension at particle scale (mass as tension-knot, boundary upkeep as metabolic cost). That the same bookkeeping reproduces galactic rotation curves is a scaling claim the substrate has not yet tested — the mechanism class is established, the cosmological fit is not. *v5.4:* on `weyl` the mechanism is no longer an entropic formula at all — gravity runs as bilateral link-cadence consent (`α`, a local rate-of-time field) plus directional drag (`±β`), with `γ_PPN = 1` lensing, Shapiro delay, and frame dragging all certified (W20–W23, W29).
 
 ---
 
@@ -125,7 +133,7 @@ At the cosmological scale, legacy physics treats space and time as stretchable g
 *   **The constraints the bill must pay — measured agreement, not cracks:** `T_CMB(z) ≈ T_0(1+z)` is measured out to `z ≈ 1` via Sunyaev–Zel'dovich cluster spectra and molecular absorption lines — a direct thermometer on the expansion history, not a fit. A non-expanding account doesn't get to dispute it: whichever exit is invoked (`f_o/f_e`, `c(t_e)/c(t_o)`, or `1+v/c`) must reproduce that scaling exactly. SN `(1+z)` light-curve stretch sits in the same column — raw cadence data modulo the calibration ladder above.
 *   **The seams inside ΛCDM** — places where the raw data and the expansion history can actually be pried apart: the Hubble tension, which is a fight *between two modeled layers* (early-universe CMB/BAO inference `H_0 ≈ 67` vs. local distance-ladder `H_0 ≈ 73`); DESI's 2024 `w_0–w_a` phantom-crossing hint; the Hawkins quasar time-dilation null; the Tolman surface-brightness seam above; and the **Ellis–Baldwin cosmic dipole test** (Ellis & Baldwin 1984) — a separate observable entirely: distant quasar/radio-galaxy catalogs (Secrest et al.) measure a kinematic matter dipole roughly twice the amplitude the CMB's `±3.36 mK` dipole implies under the standard kinematic interpretation (~5σ, contested on catalog systematics).
 *   **On a fixed lattice, exactly three conserved, non-expanding exits exist for cadence shift** — differentiating the arrival-time integral leaves no others: evolving matter clocks (`f_o/f_e` — emitters' local oscillators ticking at a different rate than ours), secular change in the routing medium (`c(t_e)/c(t_o)`), and kinematics (`1 + v/c` — real recession through a static substrate).
-*   **The honest bill:** whichever exit nature uses, the counterparty must exist. A closed ledger cannot credit "lost" photon energy to geometry — local bookkeeping that dumps its imbalance into the background metric is not conservation — and a mechanism that conjures an unbooked fluid every time the survey sharpens is exactly the failure mode the ledger forbids. The substrate's confession is symmetrical in the other direction: the in-engine static-medium class is falsified (`E34–E43`), so the surviving claim is narrowed to evolving-clock or evolving-medium channels — neither yet measured in the engine.
+*   **The honest bill:** whichever exit nature uses, the counterparty must exist. A closed ledger cannot credit "lost" photon energy to geometry — local bookkeeping that dumps its imbalance into the background metric is not conservation — and a mechanism that conjures an unbooked fluid every time the survey sharpens is exactly the failure mode the ledger forbids. The substrate's confession is symmetrical in the other direction: the in-engine static-medium class is falsified (`E34–E43`), so the surviving claim is narrowed to evolving-clock or evolving-medium channels — neither yet measured in the engine. *(v5.4: the closest measurement is `weyl` W23b — a secular clock drift under an imposed global `α(t)` ramp, `w/k` tracking `α(t)²` from `0.902 → 0.552`; a self-sourced cosmological drift remains unbuilt.)*
 
 ---
 

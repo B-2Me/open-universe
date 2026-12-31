@@ -26,7 +26,8 @@ Run these five checks before trusting any new measurement:
 ---
 
 A taxonomy of failure modes extracted from ~200 audit/fix commits across
-the `moore26`, `rel-link-1`, `bravais`, and `meso3i` archives.  Each entry:
+the `moore26`, `rel-link-1`, `bravais`, `bravais3`, `weyl`, and `meso3i`
+archives.  Each entry:
 the trap, the tell, real instances, and the countermeasure that survived.
 
 The meta-pattern: **every trap below is a false zero** — a clamp reads as
@@ -89,6 +90,8 @@ The "signal" lives in the control, or the reference itself is broken.
 | `V_u=2` "barrier" | 1/6 of FCC site bandwidth — sub-scale the whole time |
 | matched-α normalization | dividing a slow-α run by a fast-α flat baseline |
 | S3-c4 repeat = 0.53 vs Born 0.75 | xorshift64 is GF(2)-linear — consecutive seeds (5000+r) leave draw #k linear in the seed: draw #12 was bimodal at extremes across the ensemble. Every arm insensitive to a non-degenerate probability (0.5, 0/1) passed; only the genuine 0.75 exposed it. fmix64 seed hash in `bravais_init` |
+| `weyl` W7 91% ringdown "plateau" | `73,776` of `81,156` events sat in the undriven control arm — the driven signal was a transient, not an equilibrium |
+| `weyl` M10.1 short-packet centroid artifacts | `√α` scaling and `v_x < v_y < v_z` anisotropy vanished once the arm ran on torus plane-wave eigenmodes — the reference geometry was the artifact |
 
 **Tell:** nonzero "signal" on the control configuration; or a result
 that survives only because the wrong thing was gauged away.
@@ -190,6 +193,10 @@ The mechanism does the opposite of what the name/dial suggests
   `qOfferTorque`).  **Lesson: document which direction is "more".**
 - drift `>32` floor: committed donors → knot GREW into its momentum
   (accretion creep) instead of walking.
+- `weyl` M8.1 half-turn kick map: `ang = 128` encodes `π`, where
+  `sin θ = 0` — 100% bath funding erased *nothing* until the map was
+  clamped to the monotone `[0, π/2]` leg. **Lesson: quantization can
+  park the strongest dial on a zero of the response.**
 
 **Tell:** the effect monotonically increases with the dial — in the
 wrong direction.
@@ -217,6 +224,8 @@ run a `bias=0`/ergodic control to separate memory from flux.
 | `h1^4` (1440°) vs `h1^2` (720°) | the "right" computation tested the wrong closure |
 | walker seed parity (`x+y+z` even) | silently filtered seeds |
 | `uint64`/`BigInt` vs JS `Number` across the WASM boundary | heat-conduct.mjs (Campaign 6 Stage 2): 64-bit counters silently truncated through the `Number` marshalling layer |
+| `lrint()` return width (`long` = 64-bit Linux, 32-bit `wasm32`) | `weyl` M9 (`beta_couple` high-G regime): sourced `β` wrapped negative in browser WASM while native passed — flipped frame dragging backwards; fixed to `llrint()`, sealed in parity leg 6 |
+| `int64` kernel invariant read through JS/C `double` (`2^53` ULP) | `weyl` W34d (`E = 400000` slab, `H_em ≈ 1.05×10¹⁶ > 2⁵³`): printed `resid = −1` readout jitter on a rock-constant integer ledger — the ledger was right, the `double` readout was not |
 
 **Tell:** two modules each self-consistent, wrong exactly where they
 meet.

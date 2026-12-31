@@ -23,7 +23,7 @@ For centuries, thinkers have proposed high-level designs for how the universe wo
 
 The cleanest account of what the engine turned out to be: **a streaming codec that mirrors measurable reality.**
 
-The lattice isn't a universe in miniature; it's a decode pipeline. The even-parity sublattice is the bitstream — every packet, offer, and confirmation is a change-record in transit. The odd-parity sublattice is the framebuffer — the materialized state the stream decodes into. Mass is the decoded frame; the ledger is the decode history; movement is the decoder re-rendering a pattern at the next site rather than transporting a thing.
+The lattice isn't a universe in miniature; it's a decode pipeline. The even-parity sublattice is the bitstream — every packet, offer, and confirmation is a change-record in transit. The odd-parity sublattice is the framebuffer — the materialized state the stream decodes into. Mass is the decoded frame; the ledger is the decode history; movement is the decoder re-rendering a pattern at the next site rather than transporting a thing. (`weyl` v5.4 — the live engine — carries the same streaming-ledger codec onto a 6-neighbor cubic site-and-link grid rather than the `moore26` checkerboard.)
 
 The claim is deliberately bounded: we didn't find reality's hardware — we can't compare to a reference implementation from inside the stream. We engineered a codec whose outputs mirror the measurements: conservation, momentum transport, bound structure, proper-time bookkeeping. Every new mechanism gets a checksum. When the deltas replay the state, the codec holds.
 

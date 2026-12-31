@@ -324,8 +324,8 @@ bytes, and every recorded bit is paid for in local heat.
   Boltzmann: `f(E_d ≥ c·T·ln2)` matches `2^-c` within `±0.05` at
   `c ∈ {½,1,2,4}`, and a live `WALL_DET` scan on the equilibrated
   bath fires at `{0.727, 0.523, 0.283}` against the predicted
-  `{0.707, 0.500, 0.250}` — crossing 50% at exactly the Landauer
-  energy `E_res = T·ln2` (W36b).
+  `{0.707, 0.500, 0.250}` — crossing ~50% (`0.523` vs `0.500`) at
+  the Landauer threshold `E_res = T·ln2` (W36b).
 - **Thermal aging needs no dial.** With `DESC_BATH_SH = 0`, the same
   bath ages Bell-carrier records through the `THERM_DH` ledger:
   `S_cold = 2.828` bit-exact, `S = 1.401` at `T = 300` at rest —
