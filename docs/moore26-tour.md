@@ -24,11 +24,7 @@ then gives an honest accounting of where the substrate matches
 nature, where it doesn't, and what's next. Companion to
 [Substrate](moore26-substrate) (the formal abstract). For the
 narrative version of this record, see the three-part essay
-[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).
-**Engine era:** this is the Engine v1 record — several walls it
-documents have since fallen in `bravais3` and `weyl` v5.4; the live
-record is the [Field Guide](/field-guide) and [weyl
-Tour](/weyl-tour).*
+[From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
 
 ## What this thing actually is
 

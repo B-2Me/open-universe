@@ -12,9 +12,9 @@ audio: /audio/transaction-ledger.mp3
 ::: info Engine era: `moore26` transaction rules (Engine v1)
 This is the `moore26` ledger formalization. The same offer-confirm
 ontology carried forward into `weyl` v5.4: measurement as a paid
-transaction ([Field Guide](/field-guide) ch. 2 & 7; W3 AB fringes,
-W26b which-path, W28 funded collapse, W31 port interference, W36b
-Landauer-priced erasure).
+transaction ([Field Guide](/field-guide) ch. 2 & 7; W3/W26b AB
+fringes, W28 funded collapse, W31 which-path & port interference,
+W36b Landauer firing threshold).
 :::
 
 This document formalizes the transaction rules (`chain_share`, `dir_bias`, and the surplus toll) governing the `moore26` engine. These rules dictate how transient kinetic flux weaves stable topological matter, illustrating how local routing protocols scale into quantum field mechanics. The following analysis strictly separates measured integer data from physical interpretations.

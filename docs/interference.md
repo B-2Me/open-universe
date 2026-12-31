@@ -41,7 +41,7 @@ Three engine generations carry the program forward — `weyl` (Engine v4, the cu
 
 ## The Program
 
-*   **[Predictive Roadmap](/interference/roadmap)**: the open frontier, honestly framed — the anchors the engine can still reach (per-species lifetimes, Lorentz structure, the species census) and the bridges it can't — charge conduction, cruising knots, the Bell-correlation program, eikonal-well gravity, diffraction optics, and a radiated force law (`qMaxwell` Coulomb + dipole radiation) are already built and measured.
+*   **[Predictive Roadmap](/interference/roadmap)**: the open frontier, honestly framed — Step 12 tracks the four `weyl` v5.4 walls (tensor metric / gravitational waves, unscreened far-field gravity, many-body fermionic exchange, `SU(3)` confinement) plus the disjoint-correlation carryover — while the closed steps below it (charge conduction, cruising knots, the Bell-correlation program, eikonal-well gravity, diffraction optics, `qMaxwell` Coulomb + dipole radiation) are already built and measured.
 *   **[Why Simulate](/interference/usefulness)**: the case for a discrete wind tunnel — where continuous calculus fails (finite bandwidth, routing friction, topological phase-locking) and what a computationally irreducible substrate is actually good for.
 *   **[Build & Validate](/interference/reproduce)**: run the measurements yourself — `node script/verify-weyl.mjs` certifies the live v5.4 engine end-to-end; the `script/cascade/` moore26 harnesses (open-box spectrum, closed-box plateau, the ledger audit) and archived engine recipes below.
 
@@ -56,9 +56,9 @@ Three engine generations carry the program forward — `weyl` (Engine v4, the cu
 *   **[The Price of a Fact](/interference/essays/price-of-a-fact)**: entanglement and measurement on an integer grid — the Bell wall earned the hard way, and the accounting rule the grid itself supplied: a fact only becomes real when the local environment pays for it in heat.
 *   **[The Infinite Logbook in the Garage](/interference/essays/infinite-logbook)**: Sagan's dragon meets theoretical physics; the case against an infinitely stored, reversible universe, and why every valid measurement needs one-way settlement paid in local heat.
 
-*PDFs for external sharing:* [Part I](/essays/theory-to-wind-tunnel-1.pdf) · [Part II](/essays/theory-to-wind-tunnel-2.pdf) · [Part III](/essays/theory-to-wind-tunnel-3.pdf) · [The Price of a Fact](/essays/price-of-a-fact.pdf) · [The Cost of Remembering](/essays/cost-of-remembering.pdf) · [The Infinite Logbook](/essays/infinite-logbook.pdf)
+*PDFs for external sharing:* [Part I](/essays/theory-to-wind-tunnel-1.pdf) · [Part II](/essays/theory-to-wind-tunnel-2.pdf) · [Part III](/essays/theory-to-wind-tunnel-3.pdf) · [The Cost of Remembering](/essays/cost-of-remembering.pdf) · [The Price of a Fact](/essays/price-of-a-fact.pdf) · [The Infinite Logbook](/essays/infinite-logbook.pdf)
 
-*Narrated audio (mp3):* [Part I](/audio/theory-to-wind-tunnel-1.mp3) · [Part II](/audio/theory-to-wind-tunnel-2.mp3) · [Part III](/audio/theory-to-wind-tunnel-3.mp3) · [The Price of a Fact](/audio/price-of-a-fact.mp3) · [The Cost of Remembering](/audio/cost-of-remembering.mp3) · [The Infinite Logbook](/audio/infinite-logbook.mp3)
+*Narrated audio (mp3):* [Part I](/audio/theory-to-wind-tunnel-1.mp3) · [Part II](/audio/theory-to-wind-tunnel-2.mp3) · [Part III](/audio/theory-to-wind-tunnel-3.mp3) · [The Cost of Remembering](/audio/cost-of-remembering.mp3) · [The Price of a Fact](/audio/price-of-a-fact.mp3) · [The Infinite Logbook](/audio/infinite-logbook.mp3)
 
 ## The Instruments
 

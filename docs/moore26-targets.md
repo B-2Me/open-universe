@@ -11,9 +11,8 @@ audio: /audio/moore26-targets.mp3
 
 ::: info Engine era: `moore26` contract (Engine v1, frozen at `c3344a6`)
 This table is the `moore26` measurement contract; the live engine
-is `weyl` v5.4. Where `weyl` has since closed a target below, the
-row says so; the current frontier tables live in [weyl
-Findings](/weyl-findings) and [weyl Bounds](/weyl-bounds).
+is `weyl` v5.4 — see [weyl Findings](/weyl-findings) and [weyl
+Bounds](/weyl-bounds) for the current frontier tables.
 :::
 
 What nature actually measures at this scale, and what the substrate
