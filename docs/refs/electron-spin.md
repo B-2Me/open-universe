@@ -265,7 +265,9 @@ replaces the binary defect with a continuous `U(1)` link phase
 arcs (W3/W4), and `C(ψ)` conjugation flips matter/antimatter
 bit-exact (W4). Measurement also moved up an era: instead of
 vison-link flip costs, collapse is a bath-funded Landauer
-settlement — `WALL_DET` sites pay `T·ln2` per one-way fact out of
-a calibrated Creutz microcanonical purse (W28/W31/W36b). The
+settlement — a `WALL_DET` click needs a solvent thermal purse, and
+on the calibrated Creutz bath its firing rate crosses ~50%
+(`0.523` vs `0.500`) at the Landauer threshold `E_res = T·ln2`
+(W28/W31/W36b). The
 720° double-cover tether this page establishes still stands —
 `weyl`'s chiral bispinor is its carrier.

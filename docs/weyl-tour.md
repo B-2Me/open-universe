@@ -332,6 +332,34 @@ bytes, and every recorded bit is paid for in local heat.
   the classical crossing — and `2.169` under boost, proper-time
   protection intact (W36c).
 
+## The 2×2 link-handshake mirror (M9)
+
+Everything measured in both electromagnetism and gravity reduces
+to two local rules of a link — *how fast it fires* (cadence,
+universal: everything pays it) and *how it twists phase*
+(charge-signed: antimatter reads the opposite sign, neutrals
+ignore it) — each of which can be symmetric or one-way
+directional:
+
+| | **two-way symmetric** | **one-way directional** |
+|---|---|---|
+| **cadence** (universal) | gravity well — clocks slow near mass, everything falls together, light bends (γ_PPN = 1 forced, W21c) | **frame dragging — spinning flux sources ±β, making links cheaper with the spin than against: light and matter both drag at v ≈ β (W29a/b)** |
+| **phase** (charge-signed) | electric field — `E = −dA/dt` drift accelerates ± charges oppositely (W5) | magnetism — closed loops of directional phase steer moving charges into cyclotron orbits (W4) |
+
+A purely multiplicative consent (`α_src·α_dst = α_dst·α_src`)
+cannot drag anything — the last cell needed the small signed
+cadence bias (`±β`) sourced by local `T_0a` energy-momentum flux,
+the cadence-channel twin of what the Peierls phase already does
+for magnetism. M9 landed it: a spinning `m = ±1` lump grows a
+sign-flipping `β_t` ring at `G_BETA = 4·G_GRAV`, and light and
+matter both drag at `v ≈ β` for both β signs — the
+LAGEOS/LARES-looking non-contact drag, with zero authored force
+law. The full Maxwell↔gravitoelectromagnet mirror is worked
+through in [Maxwell's Equations — substrate
+mappings](/refs/maxwell-equations); the ledger of every retired
+belief that got us here lives in [Redactions & Retired
+Beliefs](/interference/archive/redactions).
+
 ## The open walls
 
 What remains below are not errors against a continuum baseline —
@@ -344,8 +372,8 @@ trapped-ion Landauer calorimetry) — and, post-M15, all four cells
 of the Maxwell↔gravity handshake, the full
 fringe→which-path→eraser measurement chain, a closed
 EM↔matter cycle, sealed momentum/recoil ledgers, and a calibrated
-temperature are built; what remains is scale and coupling, not
-mechanism.
+temperature are built. What remains are four concrete
+architectural frontiers above v5.4:
 
 - **`alpha` is a clock field, not a metric.** It slows local
   rates and bends beams, but the lattice's causal stencil never
@@ -354,32 +382,6 @@ mechanism.
   `g_xx = 1/α²` — the GR bending factor — but it is still a
   scalar field on a fixed stencil, not a dynamical metric.
   Gravitational waves in `phi` are the next natural question.
-- **The link handshake is a complete 2×2 (M9).**
-  Everything measured in both electromagnetism and gravity
-  reduces to two local rules of a link — *how fast it fires*
-  (cadence, universal: everything pays it) and *how it twists
-  phase* (charge-signed: antimatter reads the opposite sign,
-  neutrals ignore it) — each of which can be symmetric or
-  one-way directional:
-
-  | | **two-way symmetric** | **one-way directional** |
-  |---|---|---|
-  | **cadence** (universal) | gravity well — clocks slow near mass, everything falls together, light bends (γ_PPN = 1 forced, W21c) | **frame dragging — spinning flux sources ±β, making links cheaper with the spin than against: light and matter both drag at v ≈ β (W29a/b)** |
-  | **phase** (charge-signed) | electric field — `E = −dA/dt` drift accelerates ± charges oppositely (W5) | magnetism — closed loops of directional phase steer moving charges into cyclotron orbits (W4) |
-
-  A purely multiplicative consent (`α_src·α_dst =
-  α_dst·α_src`) cannot drag anything — the last cell needed the
-  small signed cadence bias (`±β`) sourced by local `T_0a`
-  energy-momentum flux, the cadence-channel twin of what the
-  Peierls phase already does for magnetism. M9 landed it: a
-  spinning `m = ±1` lump grows a sign-flipping `β_t` ring at
-  `G_BETA = 4·G_GRAV`, and light and matter both drag at
-  `v ≈ β` for both β signs — the LAGEOS/LARES-looking
-  non-contact drag, with zero authored force law. The full
-  Maxwell↔gravitoelectromagnet mirror is worked through in
-  [Maxwell's Equations — substrate mappings](/refs/maxwell-equations);
-  the ledger of every retired belief that got us here lives in
-  [Redactions & Retired Beliefs](/interference/archive/redactions).
 - **The far field is screened by the box.** The `grav_couple`
   Poisson relaxer runs on a periodic lattice, so every `α` well is
   a Yukawa-screened image sum — exponential decay past the
@@ -399,28 +401,6 @@ mechanism.
   `SU(2)_L` (W16's `τ₁×τ₂ → EW_τ₃` self-charge) — but three-phase
   color, flux tubes that snap into hadrons, and confinement-scale
   mass are still beyond the lattice.
-- **The `desc_clean` carriers are now flux-guided (M10).** The
-  last static side-table retired: entanglement records ride their
-  species' `T_0a` flux + the `β` field (`L∞ ≤ 1`/tick), swap on
-  genuine site/link collisions, and age internally from the warm
-  sites they cross — `weyl_desc_tick` is no longer the clock.
-  `weyl_decoh_clock` remains an authored coupling dial, but M15's
-  microcanonical demon bath supplies the fluctuating neighbors it
-  stood in for (zero-dial aging in Act VII). The dial stays
-  declared; it no longer does the work.
-- **M4 landed.** Chiral `SU(2)_L` runs on the `(psi_L, psi1_L)`
-  **flavor** doublet — flavor rotations commute bit-for-bit with the
-  shift projectors (putting it on the spin `[L0,L1]` indices would
-  break them), giving parity violation and `e_L ↔ ν_L` transitions
-  for free. Certs W12–W15: `Q8` bit-exact dynamical gauge, maximal
-  parity violation (`L` bends, `R` dead straight), flavor rotation
-  with exact hypercharge Gauss, and the two-act Higgs story — a bare
-  mass explicitly breaks `SU(2)_L` (all 4096 sites diverge under
-  `Q8`), while the site Higgs `Φ` wrapping the coin restores
-  bit-exact invariance at *unequal* masses (massless `ν` + massive
-  `e`). Try it in Wilson's Flux — the `weak SU(2)` preset shows a
-  cyan `e_L` packet turning amber `ν_L` inside a `W^±` slab while
-  the `e_R` control beside it stays cyan.
 
 ## The one-line version
 

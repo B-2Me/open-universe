@@ -169,7 +169,7 @@ $$\text{If } q + b > DEADLOCK\_QUANTA, \text{ the port refuses: occupancy blocki
 
 `weyl` keeps the same discipline in the Schwinger sector: pair production refuses an occupied site (W32). This is *capacity*, not statistics — it stops two patterns overlapping, but it says nothing about how identical patterns trade places.
 
-**Open — many-body exchange antisymmetry.** Real Pauli exclusion is what builds atomic shells and Fermi surfaces: swapping two identical fermions multiplies the state by $-1$, enforced by the 720° double-cover of orientation (a two-swap full turn returns $+1$ only after *two* exchanges). On the lattice this is an exclusive-lock routing rule driven by phase antisymmetry on identical-path swaps — a candidate mechanism is a local $\mathbb{Z}_2$ link-parity register, but it is not built. Marking this frontier explicitly keeps the model honest: scalar occupancy caps give you jamming, not chemistry.
+**Open — many-body exchange antisymmetry.** Real Pauli exclusion is what builds atomic shells and Fermi surfaces: swapping two identical fermions multiplies the state by $-1$, enforced by the 720° double-cover of orientation (one swap twists the tether by 360° to $-1$; only a second swap completes the untangling back to $+1$). On the lattice this is an exclusive-lock routing rule driven by phase antisymmetry on identical-path swaps — a candidate mechanism is a local $\mathbb{Z}_2$ link-parity register, but it is not built. Marking this frontier explicitly keeps the model honest: scalar occupancy caps give you jamming, not chemistry.
 
 ## Dimensionality Is a Coordination Number
 

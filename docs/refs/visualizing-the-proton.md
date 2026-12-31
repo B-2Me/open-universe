@@ -69,11 +69,11 @@ In 1896, Dutch scientist Pieter Zeeman was experimenting with an optical diffrac
   link field `EW` is self-charged — driving only the `τ₁` and `τ₂`
   components sources `EW_{τ₃} = 2223` from zero (W16). Non-Abelian
   self-interaction is a register mechanic, not an analogy.
-- **Higgs-mediated mass splitting**: the `(psi, psi1)` doublet
+- **Higgs-mediated mass, two ways**: the `(psi, psi1)` doublet
   carries gauge-covariant unequal masses through `H[4]` (W15),
-  and the `W` VEV screens to a measured `2·m_W = 1.218`/site mass
-  gap (W18) — the weak-sector analog of constituent-vs-current
-  mass splitting.
+  and the `W` VEV screens the link field into a measured
+  `2·m_W = 1.218`/site mass gap (W18) — dynamical mass generation
+  for the carrier links alongside the fermion splitting.
 - **Honest seam — Pauli exclusion stays open**: the transcript's
   shell structure leans on *many-body* fermionic exchange
   antisymmetry. `weyl` currently enforces single-site occupancy

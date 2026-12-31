@@ -16,6 +16,11 @@ Cavendish Laboratory, Cambridge. DOI: 10.1103/lywd-gjg9.
 [PDF](/library/vinen-turbulence_lywd-gjg9.pdf) ·
 [Extracted text](/library/lywd-gjg9-extracted.txt)*
 
+::: info Engine era
+Primary audit target: `moore26` (vortex-tangle decay campaigns);
+`weyl` v5.4 compact-`U(1)` note appended at the tail.
+:::
+
 ## What was measured
 
 A homogeneous ³⁹K Bose gas in an optical box trap is driven
@@ -156,7 +161,8 @@ network — first-order relaxation with a reinvestment floor is
 the analog of string tension eating its own decay products.
 
 **v5.4 note:** the "topology forgetting the grain" point — `B ≈ ħ/m`
-identical across dilute `³⁹K` gas and dense `⁴He` — now has a weyl-era
-cousin: compact-`U(1)` monopole/flux relaxation (W9c) shows the same
-first-order topological decay on the gauge sector, alongside this
-page's `moore26` QCD-string retargeting.
+identical across dilute `³⁹K` gas and dense `⁴He` — now has a
+gauge-sector cousin in `weyl`: compact-`U(1)` fractional flux
+quantizes into DeGrand–Toussaint `−1/+1` monopole pairs whose flux
+relaxes radially under local rules (W9c), alongside this page's
+`moore26` QCD-string retargeting.

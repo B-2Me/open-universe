@@ -70,10 +70,10 @@ flavor conversion (W14) and unequal Higgs masses (W15) noted below.
 
 ## Substrate mappings (weyl)
 
-- **Mixing = `W^±` channel rotation, measured** — the off-diagonal
-  `EW` link field rotates active amplitude between the two
-  components of the `(psi, psi1)` left-handed doublet: live
-  `e_L ↔ ν_L` conversion at `48.2%` (W14). The moore26
+- **Mixing = `W^±` channel rotation, measured** — off-diagonal
+  `W^±` link quaternions (`W[3][4]`) rotate active amplitude
+  between the two components of the `(psi, psi1)` left-handed
+  doublet: live `e_L ↔ ν_L` conversion at `48.2%` (W14). The moore26
   "transition-selector gap" has its first live substrate
   mechanism — the meter is a link handshake, not an object swap.
 - **Chiral metering** — maximal parity violation falls out of

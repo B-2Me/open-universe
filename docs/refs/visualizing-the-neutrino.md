@@ -85,17 +85,21 @@ If neutrinoless double beta decay can create electrons without antiparticles, it
 The moore26 parity dial was a scalar caricature; `weyl` carries the
 real chiral structure:
 
-- **Handedness = channel, not currency** — `SU(2)_L` is maximal
-  parity violation by construction: a left-handed `psi` bends
-  (`∓2.450` transverse drift under the `EW` field) while the
-  right-handed component flies dead straight (`0.000`) (W13).
-  "Neutrinos are only left-handed" is a routing fact, not a label.
+- **Handedness = channel, not currency** — the chiral sector is
+  maximal parity violation by construction: under a `τ₃` weak-`B`
+  link patch (`W[3][4]` link quaternions), left-handed `psi` bends
+  (`∓2.450` transverse drift) while the right-handed singlet flies
+  dead straight (`0.000`) (W13). "Neutrinos are only left-handed"
+  is a routing fact, not a label.
 - **Flavor conversion = live `W^±` handshakes** — an `e_L`
-  doublet converts to `ν_L` at `48.2%` through the `W^±` link
-  field (W14) — oscillation as an off-diagonal channel rotation,
-  not a species label changing mid-flight.
-- **Mass-enables-flip — earned in weyl** — the moore26 caveat
-  (oscillator ran on massless `v = c` packets) is resolved: the
-  `(psi, psi1)` doublet carries Higgs-covariant unequal masses
-  (`μ_ν = 0`, `μ_e = 0.3`) with `0`-mismatch `SU(2)_L` gauge
-  invariance (W15).
+  doublet converts to `ν_L` at `48.2%` through off-diagonal `W^±`
+  link quaternions (W14) — oscillation as an off-diagonal channel
+  rotation, not a species label changing mid-flight.
+- **Mass enables chirality flip — demonstrated, not assumed** —
+  the moore26 caveat (oscillator ran on massless `v = c` packets)
+  gets its live answer in W15: with unequal couplings
+  (`μ_ν = 0`, `μ_e = 0.3`, gauge-covariant via the Higgs field at
+  `0` mismatch), the *massive* channel oscillates `L ↔ R` at its
+  `2μ` internal clock while the *massless* channel stays locked
+  chiral — exactly why a truly massless neutrino cannot flip
+  helicity. Nonzero neutrino mass / PMNS-scale mixing remains open.

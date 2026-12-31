@@ -17,6 +17,12 @@ is the mapping audit it provoked. **This audit is the
 pre-Campaign-1 baseline** — every open question below has
 since been measured; see the resolution block at the end.*
 
+::: info Engine era
+Audit target: `moore26` campaigns + `weyl` v5.4 — the 2×2
+link-handshake table below is the live mechanism; the moore26
+register audit above it is the historical record.
+:::
+
 ## The four laws → substrate registers
 
 | law | statement | substrate analog | status |
@@ -109,9 +115,11 @@ curl sector now holds it to the exact continuum coefficient.
 - Remaining gap inside the sector: `flux[0..2]` scalar waves
   and `maxE`/`maxB` vector fields are still two uncoupled
   layers. ~~committed winding is not an EM dielectric~~ —
-  closed by `qDielectric`: bound-charge cells bend committed
-  winding (`+5.6`/`+10` deflection at `eps = 5`, plus total
-  internal reflection).
+  closed by `qDielectric` on bound-charge cells, which refract
+  the driven `Ez` beam by `+5.6` cells at `eps = 2`, `+10` at
+  `eps = 3`, and reach total internal reflection (no refracted
+  beam) at `eps = 5`. Uncharged committed winding stays a
+  bit-identical control.
 
 ## Substrate mappings (weyl) — the 2×2 link handshake and the GEM mirror
 

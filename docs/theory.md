@@ -14,6 +14,18 @@ This section builds that claim in order. Each level stands alone; together they 
 
 One measured preview of where it lands: on the engine's lattice, every push, pull, orbit, and twist observed in electromagnetism *and* gravity reduces to two local rules of a link handshake — **how fast it fires** (cadence; universal — clocks slow near mass, everything falls together, spinning flow drags) and **how it twists phase** (charge-signed — electric drift and magnetic loops mirror matter and antimatter). Maxwell's four equations and their gravitoelectromagnetic twin are the same bookkeeping on both channels — see the [Maxwell↔GEM substrate mapping](/refs/maxwell-equations) and the [ledger of retired beliefs](/interference/archive/redactions) it cost to get there.
 
+::: info Engine era
+The pages below describe the conceptual scaffolding in the
+vocabulary of the engines that built it — `qi3`/`moore26` era
+(entropic gravity, phase-friction charge, 12-port FCC, impedance
+matrices). The live `weyl` kernel implements the same program with
+different mechanics: lapse+shift link cadence for gravity, Peierls
+`U(1)` holonomy for charge, a dynamical Higgs mediating fermion
+mass. Where a page's registers look unfamiliar, check its
+engine-era banner, or start from the [Field Guide](/field-guide),
+which is written against v5.4.
+:::
+
 ---
 
 ## 1. [The Paradoxes](/paradox): the anomalies
@@ -39,13 +51,3 @@ The framework doesn't invent a rogue physics from whole cloth — it's a systems
 ---
 
 *The engine's measured counterpart to all of this is [weyl Findings](/weyl-findings) (Engine v5.4); the earlier engine's campaign record is [Moore26 Findings](/moore26-tour). The instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
-
-*Era note:* the pages above describe the conceptual scaffolding in the
-vocabulary of the engines that built it — `qi3`/`moore26` era
-(entropic gravity, phase-friction charge, 12-port FCC, impedance
-matrices). The live `weyl` kernel implements the same program on a
-cubic link lattice with different mechanics: lapse+shift link
-cadence for gravity, Peierls `U(1)` holonomy for charge, a dynamical
-Higgs for mass. Where a page's registers look unfamiliar, check the
-engine-era banner at its top, or start from the [Field
-Guide](/field-guide), which is written against v5.4.

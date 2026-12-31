@@ -647,9 +647,10 @@ permanently once bathed in heat.
 
 *v5.4 postscript (W36):* Landauer's principle is no longer a
 qualitative slogan in this engine — the Creutz microcanonical bath
-gives a calibrated `T`, and a live `WALL_DET` scan crosses the 50%
-firing point at exactly `E_res = T·ln2` per erased bit. The "paid
-receipt" chapter now has a thermometer and a price tag.
+calibrates `T` within ~2%, and a live `WALL_DET` scan crosses the
+~50% firing threshold (`0.523` vs `0.500`) at the Landauer scale
+`E_res = T·ln2`. The "paid receipt" chapter now has a thermometer
+and a price tag.
 
 ---
 
@@ -834,7 +835,7 @@ specialist term at you.
 | **Lorentz-invariance violation** | tiny energy- or direction-dependent light-speed shifts expected of a discrete grid, bounded by cavities & LHAASO | ch. 8 · [bounds](/weyl-bounds) |
 | **magnetic monopole** | an isolated magnetic pole where wrapped link phases jump a full $2\pi$ turn inside a single cube | ch. 2 · `flux` ([monopole](/flux-demo?sc=monopole)) |
 | **Maxwell's demon** | a one-way sorting gate that only works while fueled and fails open when its wallet empties | ch. 1 · `belt` (`turnstile`) |
-| **microcanonical (Creutz) bath** | a per-site demon purse `E_d = heat·W_QUANT + waveRem` giving a calibrated temperature — three independent reads lock within %, and erasure fires at exactly `T·ln2` | ch. 7 · W36 · v5.4 |
+| **microcanonical (Creutz) bath** | a per-site demon purse `E_d = heat·W_QUANT + waveRem` giving a calibrated temperature — three independent reads lock within ~2%, and live `WALL_DET` clicks cross ~50% at the Landauer threshold `E_res = T·ln2` | ch. 7 · W36 · v5.4 |
 | **non-Abelian ($SU(2)_L$)** | link rotations whose order matters, letting the field carry its own charge and self-interact | ch. 4 · `flux` ([weak SU(2)](/flux-demo?sc=weak)) |
 | **parity ($g/u$) & parity violation** | mirror-image symmetry — and nature's habit of letting the weak force talk only to left-handed waves | ch. 4 · `flux` ([weak SU(2)](/flux-demo?sc=weak)) |
 | **Pound–Rebka redshift** | lower observed frequency from a slower-ticking clock deeper in a gravity well | ch. 5 · `flux` ([instruments](/flux-demo?sc=instruments)) |

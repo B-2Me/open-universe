@@ -224,10 +224,12 @@ expected rate — never by carry minting.
 * *v5.4 pair:* `weyl` measures the same razor from the payment side —
   a `WALL_DET` click settles a one-way fact only when a locally
   solvent thermal wallet pays: `def = 0` leaves `S = 2.828`
-  untouched, partial funding gives partial collapse, and the
-  crossing sits at `E_res = T·ln2` on the Creutz bath (W28/W36b).
-  Commit razor + paid receipt: the record stays relational until a
-  local transaction can afford to make it classical.
+  untouched, partial funding gives partial collapse (W28), and on
+  the calibrated Creutz bath the detector's firing rate crosses
+  ~50% (`0.523` vs `0.500`) at the Landauer threshold
+  `E_res = T·ln2` (W36b). Commit razor + paid receipt: the record
+  stays relational until a local transaction can afford to make it
+  classical.
 
 ## 7. Verification matrix
 

@@ -32,7 +32,7 @@ where the comparison itself is a category error.
 |---|---------|-------------------|--------------------|---------|
 | 1 | Dispersion anisotropy `c₂(k̂)` | ω(k) isotropic at fixed \|k\| to <0.5%; direction-dependence is the analytically-predicted `(ka)²/24·(¼−Σk̂⁴)` — axis `−(ka)²/32`, 110 `−(ka)²/96`, 111 `−(ka)²/288`; **no `O(k)` term**; Dirac axes identical to 10⁻⁶ | LHAASO quadratic LIV `E_QG,2 ≳ 6.9×10¹¹ GeV`; cryogenic cavity \|Δc_θ/c\| ≲ 10⁻¹⁸ | Pure `(ka)²` UV dispersion — implies hop spacing `a ≲ 10⁻¹⁵–10⁻¹⁶ m`: sub-femtometer (cavities) and `10⁻²⁷ m` (LHAASO — far below collider scales yet ~8 orders coarser than `l_P`) |
 | 2 | α-scaling of light speed | `ω(k,α)/k = α²` to ~1% over `α ∈ [0.5,1]` — `c_EM = α²`, matching GR `γ_PPN = 1` at linear order (`1−2Φ`); link handshake `α_sα_d = ᾱ²−(∇α)²/4` verified exactly | Cassini: `γ_PPN − 1 = (2.1±2.3)×10⁻⁵` | **Passes at linear order** — exponent is GR's; gradient correction is `O((∇α)²)`, ~10⁻³⁸ at solar-system ∇α, ≪ the `2×10⁻⁵` bound; honest seam: self-sourced wells are screened-Poisson (`ℓ=5`), not `1/r` |
-| 3 | Landauer heat-per-bit | erasure `∝` funded fraction: `ang = 64·def/E_res`; evF 0.33→1.0 over 9 fully-funded clicks, 0.103 after 39 partially-funded; **v5.4 (W36):** Creutz bath calibrates `T` (~2%), `WALL_DET` scan crosses 0.50 at exactly `E_res = T·ln2` | trapped-ion calorimetry ~`kT·ln2`/bit (measured to ~10%) | Structural match (heat → erasure, starved → frozen) **plus calibrated `kT` analog at v5.4** |
+| 3 | Landauer heat-per-bit | erasure `∝` funded fraction: `ang = 64·def/E_res`; evF 0.33→1.0 over 9 fully-funded clicks, 0.103 after 39 partially-funded; **v5.4 (W36):** Creutz bath calibrates `T` (~2%), `WALL_DET` scan crosses ~50% (`0.523` vs `0.500`) at the Landauer point `E_res = T·ln2` | trapped-ion calorimetry ~`kT·ln2`/bit (measured to ~10%) | Structural match (heat → erasure, starved → frozen) **plus calibrated `kT` analog at v5.4** |
 | 4 | `β_t(r)` frame-drag profile | sign tracks source winding, quenches at `m=0`, peaks at the source ring, screened far field; amplitude sub-linear in `m` and `G_β` | LAGEOS/LARES: Lense–Thirring nodal drag ~31 mas/yr, ~10% (claimed ~1%) | Qualitative: direction/quench correct; radial law is Yukawa-screened, not `J/r³`; no true far field inside 32³ |
 
 ---
@@ -241,7 +241,8 @@ estimators — `T_demon = ⟨E_d⟩`, the log-histogram `T_slope`, and
 The demon site law is Boltzmann (`f(E_d ≥ c·T·ln2)` = `{0.710, 0.501,
 0.249, 0.063}` ≈ `2^-c`), and a live `WALL_DET` scan on the
 equilibrated bath fires at `{0.727, 0.523, 0.283}` vs `{0.707, 0.500,
-0.250}` — crossing 0.50 at exactly `E_res = T·ln2`. Verdict updated:
+0.250}` — crossing ~50% at the Landauer point `E_res = T·ln2`.
+Verdict updated:
 structural Landauer law **and** a calibrated `kT` analog both
 confirmed — the Landauer point is now measured, not a category error.
 
@@ -363,6 +364,16 @@ E_wave + Q_bath(drawn) = E_latch + R_unpaid ,   ang = 64·def/E_res
 
 a click's erasure angle is the *paid fraction* of its latch energy —
 zero purse ⇒ zero erasure, bit-exact.
+
+**Creutz microcanonical bath** (`therm_phase`, W36):
+
+```
+E_d = heat·W_QUANT + waveRem ,   P(E_d ≥ c·T·ln2) = 2^{−c}
+```
+
+three independent thermometers (`T_demon`, `T_slope`, `T_em`) lock
+within ~2%, and live `WALL_DET` firing crosses ~50%
+(`0.523` vs `0.500`) at `E_res = T·ln2`.
 
 **Universal cadence** (both sectors): all hop amplitudes scale by
 the same `α` handshake and all proper-time counters by `α>>20`,
