@@ -56,7 +56,7 @@ over Pauli words on ancestor tags, kept in three Heisenberg-generator
 blocks `{X, Y, Z}`. It is *not* a state vector, not a wavefunction,
 and — per the outcome-label invariant in §6 — not a local scalar
 outcome. The Bell-exit framing lives in
-[Source §VII](/source) (the 't Hooft/Rovelli entries) and
+[The Vanguard Lineage](/vanguard) (the 't Hooft/Rovelli pillars) and
 [Quantum Floor §2](/paradox/quantum).
 
 ## 2. Byte layout & generator set

@@ -222,25 +222,21 @@ mirror/dielectric) before a Snell test means anything.
 relativistic loop at `384 B`/site — chiral bispinors, Peierls
 `U(1)`/`SU(2)_L` holonomy, lapse/shift link cadence, funded
 measurement on a calibrated Creutz bath (37 milestone groups,
-`W0–W36`). The four architectural frontiers above it:
+`W0–W36`). The four architectural frontiers above it (canonical
+spec: [weyl Findings → Open Physics Frontiers](/weyl-findings#open-frontiers)):
 
-- **Dynamical tensor metric / gravitational waves** — gravity is
-  scalar `α` (lapse) + `±β` (shift drag) today; tensor metric
-  response and propagating wave solutions are unbuilt.
-- **Unscreened far-field gravity** — the `1/r` lapse field and
-  `J/r³` frame-dragging kernel are shielded by the interior
-  mesh; the unscreened far field is open.
-- **Multi-body fermionic exchange / Spin–Statistics** —
-  occupied-site blocking exists (W32); the exclusive-lock
-  routing that builds shells from 720° exchange antisymmetry is
-  the open mechanism (see [The Math §7](/math)).
-- **`SU(3)` color confinement** — `U(1)` + `SU(2)_L` run;
-  three-color gauge dynamics is untouched.
+- **Dynamical tensor metric / gravitational waves** — scalar
+  `α` + `±β` today; no `g_ij` dynamics or tensor radiation yet.
+- **Unscreened far-field gravity** — Yukawa-screened interior
+  wells; the `1/r` tail and `J/r³` frame-dragging field are open.
+- **Multi-body fermionic exchange / Spin–Statistics** — occupancy
+  blocking exists (W32); exchange antisymmetry that builds shells
+  is unbuilt.
+- **`SU(3)` color confinement** — `SU(2)_L` runs; three-color
+  dynamics untouched.
 
 The v3 Step-8 carryover: a genuinely disjoint emergent 3-way
-correlation channel remains open on every engine. The live
-frontier list is maintained in [weyl
-Findings](/weyl-findings) and [weyl Tour](/weyl-tour).
+correlation channel remains open on every engine.
 
 ## The honesty conditions
 
