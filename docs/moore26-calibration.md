@@ -9,6 +9,12 @@ audio: /audio/moore26-calibration.mp3
 
 # Units, Ratios, and the 0.1fm Question
 
+::: info Engine era: `moore26` scale bookkeeping (Engine v1, frozen at `c3344a6`)
+The fm mapping discussed here belongs to the `moore26` contract;
+the live engine is `weyl` v5.4 — see [weyl
+Findings](/weyl-findings) and [weyl Bounds](/weyl-bounds).
+:::
+
 *The honest bookkeeping behind "what does one cell mean in nature's
 units" — which constants are real structure, which are conventions,
 and what would have to be true for the aspirational scale to stop

@@ -9,7 +9,7 @@ audio: /audio/reproduce.mp3
 
 # Build & Validation Environments
 
-*Every number in [Moore26 Findings](/moore26-tour) came out of a committed harness. This page is the recipe for reproducing any of them: build the engine once, then run the script that made the measurement. The earlier engines' reproduction recipes (`meso3i`, `planck3`, `planck`) are archived at the bottom.*
+*Every number in the findings pages came out of a committed harness. This page is the recipe for reproducing any of them: build the engine once, then run the script that made the measurement. `weyl` (v5.4) is the live engine; `bravais3` and `moore26` are frozen records. The earlier engines' reproduction recipes (`meso3i`, `planck3`, `planck`) are archived at the bottom.*
 
 `src/moore26.c` runs in two environments: the browser instrument (Cartan's Cascade) and Node headless harnesses (`script/cascade/*.mjs` via `script/lib/m26.mjs`). Both call the same tick; the only difference is who drives it.
 
@@ -119,7 +119,7 @@ Serves at `http://localhost:5173/`. The instrument pages boot whichever artifact
 
 ## Step 3: Run a headless experiment
 
-The `script/cascade/` harnesses are the current engine's measurements: each is a self-contained Node script that loads `docs/public/wasm/cascade/moore26.js` via `script/lib/m26.mjs`, drives the engine through a scenario, and prints its measurements to stdout:
+The `script/cascade/` harnesses are the `moore26` engine's measurements: each is a self-contained Node script that loads `docs/public/wasm/cascade/moore26.js` via `script/lib/m26.mjs`, drives the engine through a scenario, and prints its measurements to stdout:
 
 ```bash
 node script/cascade/openbox.mjs

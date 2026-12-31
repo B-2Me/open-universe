@@ -9,6 +9,12 @@ audio: /audio/moore26-substrate.mp3
 
 # The Moore26 Substrate: Mechanics of a Conserved Discrete Vacuum
 
+::: info Engine era: `moore26` formal abstract (Engine v1, frozen at `c3344a6`)
+The engine described here is frozen; the live record is `weyl`
+v5.4 — see [weyl Findings](/weyl-findings). The plain-language
+campaign record is [moore26 Findings](/moore26-tour).
+:::
+
 ![The Moore-26 stencil — 26 neighbors around a node by z-layer. The 12 edge cells are the FCC transport channels (amber); 6 face + 8 corner cells are structure-only.](/img/moore26-stencil.svg)
 
 

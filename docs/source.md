@@ -214,7 +214,7 @@ To navigate the site without falling back into mechanistic traps, use the follow
 
 ### The Substrate-Grounded Bridge
 
-The table above is the philosophical translation. The table below is the *empirical* one: each row names a physical idiom the substrate expresses, the process-ontology interpretation, and where it stands today on the current engine. *(The full per-engine measurement record lives in [moore26 Findings](/moore26-tour); the earlier engines' campaigns are archived in the [meso monograph](/interference/archive/meso-monograph).)*
+The table above is the philosophical translation. The table below is the *empirical* one: each row names a physical idiom the substrate expresses, the process-ontology interpretation, and where it stood on `moore26` (Engine v1) — the `weyl` v5.4 version of each row follows the table. *(The full per-engine measurement record lives in [weyl Findings](/weyl-findings) (live) and [moore26 Findings](/moore26-tour) (frozen); the earlier engines' campaigns are archived in the [meso monograph](/interference/archive/meso-monograph).)*
 
 | Legacy Term | The Bridge Idiom | Process Ontology Reality |
 | :--- | :--- | :--- |

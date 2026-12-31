@@ -9,6 +9,12 @@ audio: /audio/moore26-tour.mp3
 
 # The Substrate So Far — A Plain-Language Tour
 
+::: info Engine era: `moore26` measured record (Engine v1, frozen at `c3344a6`)
+Six closed campaigns, archived. The live engine is `weyl` v5.4 —
+its plain-language tour is [weyl Tour](/weyl-tour) and its
+measured record is [weyl Findings](/weyl-findings).
+:::
+
 *This is the main Moore26 findings page — the same measured record
 as the [technical findings sheet](/interference/archive/moore26-findings)
 (register names, hex dials, event counters) and the

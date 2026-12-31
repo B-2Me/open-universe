@@ -17,14 +17,12 @@ electronics (bravais-3/4), the non-reciprocal pump (bravais-5),
 the funded demon (bravais-7), and the gauged wave sector
 (bravais-6).  Split out of `rel-link-1-findings.md`, which stays
 frozen at `be2de9a` (the 2O baseline + Bell arms B-D).
-Successor kernels: `bravais3` (Engine v3, frozen at `v3.0.0` — 13
-certs) and `weyl` (Engine v4, `v5.4` live — see [weyl
-Findings](/weyl-findings)).
 
 *This is the **Engine v2** campaign record (`src/bravais.c`, certs
-1–8, the 2O-frame universe). The current-generation kernel is
-`bravais3` (Engine v3, `v3.0.0` / `d34434b`) — see
-[bravais3 Findings](/bravais3-findings).*
+1–8, the 2O-frame universe). Successor kernels: `bravais3` (Engine
+v3, frozen at `v3.0.0` / `d34434b` — 13 certs, [bravais3
+Findings](/bravais3-findings)) and `weyl` (Engine v4, `v5.4` live —
+[weyl Findings](/weyl-findings)).*
 
 ## Arm E: bravais-1 — the O_h^D register and its covariant latch census (rel-link-5.mjs, bvcore.mjs)
 

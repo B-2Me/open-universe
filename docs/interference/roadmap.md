@@ -8,7 +8,7 @@ audio: /audio/roadmap.mp3
 
 # The Predictive Roadmap: Honest Anchors
 
-The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across the program's engines: `moore26` (the flagship matter/flux substrate), `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV), and `weyl` (Engine v4, `v5.4` / `bf3c2e0` — the relativistic chiral bispinor + `U(1)` holonomy record in [weyl Findings](/weyl-findings)).
+The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across the program's engines: `moore26` (the matter/flux substrate, frozen at `c3344a6` after Campaign 6 + pre-C7 calibration), `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV), and `weyl` (Engine v4, `v5.4` / `bf3c2e0` — the relativistic chiral bispinor + `U(1)` holonomy record in [weyl Findings](/weyl-findings)).
 
 The deviation audit in [Moore26 Findings](/moore26-tour) is the honest scorecard the moore26 steps are measured against; [bravais3 Findings](/bravais3-findings) is the v3 record. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology).
 
@@ -124,9 +124,9 @@ around); and the last authored knob is `μ` itself — demoting it
 means the mixing rate comes out of measured contact/defect exchange
 geometry, not a parameter.
 
-## Step 8: The v3 frontier — *(in progress)*
+## Step 8: The v3 frontier — *(carried forward to weyl)*
 
-`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–11, `v3.0.0`). The open questions it exposes:
+`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–11, `v3.0.0`, kernel frozen). The open questions it exposes:
 
 - **Emergent 3-way shared-past correlation.** The `s1,s2` Z2-defect carrier proved a topologically protected medium *transports* the ~0.13 bits of joint-setting parity the Bell dashboard needs (`S = 4(1−ε)`, all 6 gates at `ε ≈ 0.29`, `0/86` vacuum spoofing below `4·E_v`). What it does *not* show is emergence: `(s1, s2)` are pre-minted. The falsifiable question — can chaotic lattice dynamics spontaneously correlate three sites' shared past at ≥0.05 bits without an authored broadcast — is the superdeterminism experiment, and it is exactly where `moore26`'s dissipative packets washed out (`I → 0.00004` by t=400). **Phase 1 ran** (`bell-v5-emerge.mjs`): a spanning probe *transports* joint parity (`Syn = 0.658`) but traversal-by-construction, while disjoint emergence fails on every channel (`arm4 ~ 0`, `arm5 = 0.001`) — the conservation ledger forbids silent bit-copying, the same wall as rel-link-2 and moore26. A genuinely disjoint channel remains open.
 - **Two-particle sector dynamics.** `bondTab` is documented as the axiomatic floor (per-site physics caps at `S ≤ 2`, measured). Whether joint-sector state can be *synthesized* by local rules from correlated single-particle transport — rather than assigned at mint — is the boundary question Papers II–IV leave open.
@@ -215,6 +215,32 @@ interference, not source attraction (`wave-guide.mjs --em=1
 an EM dielectric (`bare` ≡ `wedge` bit-identical), so the
 sector needs its own matter coupling (charged sheets as
 mirror/dielectric) before a Snell test means anything.
+
+## Step 12: The v5.4 frontier — *(live on `weyl`)*
+
+`weyl` (Engine v4, `v5.4` / `bf3c2e0`) closed the single-particle
+relativistic loop at `384 B`/site — chiral bispinors, Peierls
+`U(1)`/`SU(2)_L` holonomy, lapse/shift link cadence, funded
+measurement on a calibrated Creutz bath (37 milestone groups,
+`W0–W36`). The four architectural frontiers above it:
+
+- **Dynamical tensor metric / gravitational waves** — gravity is
+  scalar `α` (lapse) + `±β` (shift drag) today; tensor metric
+  response and propagating wave solutions are unbuilt.
+- **Unscreened far-field gravity** — the `1/r` lapse field and
+  `J/r³` frame-dragging kernel are shielded by the interior
+  mesh; the unscreened far field is open.
+- **Multi-body fermionic exchange / Spin–Statistics** —
+  occupied-site blocking exists (W32); the exclusive-lock
+  routing that builds shells from 720° exchange antisymmetry is
+  the open mechanism (see [The Math §7](/math)).
+- **`SU(3)` color confinement** — `U(1)` + `SU(2)_L` run;
+  three-color gauge dynamics is untouched.
+
+The v3 Step-8 carryover: a genuinely disjoint emergent 3-way
+correlation channel remains open on every engine. The live
+frontier list is maintained in [weyl
+Findings](/weyl-findings) and [weyl Tour](/weyl-tour).
 
 ## The honesty conditions
 

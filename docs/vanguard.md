@@ -100,7 +100,7 @@ We agree with the vanguard that light is not a stream of tiny flying marbles; bu
 * **The Point of Divergence (Where We Disagree):**  
   To make his theory palatable to mainstream academic physicists, 't Hooft spends enormous mathematical effort mapping discrete integer automaton states back onto continuous complex Hilbert spaces ($\mathbb{C}$), continuous global time, and unitary Hamiltonian evolution ($e^{-iHt}$). In doing so, he re-introduces the very continuous mathematical baggage that causes infinities.
 * **The Planck Field Realization:**  
-  We discard the continuous complex Hilbert space detour — not complex phase itself. The Planck Field is a strictly finite, integer-valued network, and `bravais3` proved where the boundary actually sits: Dirac mass and an exact discrete $1/\gamma$ need a complex-valued carrier, but a fixed-point `8 × int16` bispinor supplies it — no continuum $\mathbb{C}$, no unitary Hamiltonian, no infinite-dimensional state space. Statistical interference patterns emerge natively as arrival-time combs and ensemble histograms (measured on `moore26`; the earlier single-spin-prototype figures cited here were retracted).
+  We discard the continuous complex Hilbert space detour — not complex phase itself. The Planck Field is a strictly finite, integer-valued network, and `bravais3` proved where the boundary actually sits: Dirac mass and an exact discrete $1/\gamma$ need a complex-valued carrier, but a fixed-point `8 × int16` bispinor supplies it — no continuum $\mathbb{C}$, no unitary Hamiltonian, no infinite-dimensional state space — and `weyl` v5.4 carries the same fixed-point discipline into `384 B`/site chiral bispinors with Peierls holonomy and a calibrated thermal bath. Statistical interference patterns emerge natively as arrival-time combs and ensemble histograms (measured on `moore26`; the earlier single-spin-prototype figures cited here were retracted).
 
 ---
 
@@ -187,10 +187,10 @@ $10^{137}$ operations exceeds the thermodynamic information capacity of the obse
 ### The Wind Tunnel Analogy
 Aeronautical engineers do not model every atmospheric molecule to design an aircraft; they place a sub-scale model inside a **wind tunnel** to discover the constitutive fluid laws, boundary drag coefficients, and Reynolds number transitions.
 
-The `moore26.c` engine (0.1 fm/node, 26-neighbor Moore stencil — six closed measurement campaigns) and `bravais3 v3.0.0` (fixed-point `8 × int16` complex bispinors on the bipartite simple-cubic face-hop stencil) are our **discrete wind tunnels**:
-* We simulate arenas of $32^3$–$64^3$ nodes at 0.1 fm/node (`moore26`) and $16^3$–$32^3` sealed-ledger cells (`bravais3`).
+The `weyl` engine (Engine v4, `v5.4` — `384 B`/site chiral bispinors, link-phase `U(1)`/`SU(2)_L` holonomy, lapse/shift gravity, calibrated Creutz bath) is the live **discrete wind tunnel**, with `moore26.c` (0.1 fm/node, 26-neighbor Moore stencil — six closed measurement campaigns) and `bravais3 v3.0.0` (fixed-point `8 × int16` complex bispinors on the bipartite simple-cubic face-hop stencil) frozen as reference tunnels:
+* We simulate arenas of $32^3$–$64^3$ nodes at 0.1 fm/node (`moore26`), $16^3$–$32^3` sealed-ledger cells (`bravais3`), and $32^3$ `384 B` bispinor sites (`weyl`).
 * We do not simulate human biology; we isolate the **fundamental S-matrix**: how discrete packets scatter, how bound composites nucleate and shear, why parity walls act as species-selective membranes, and how exclusion rules emerge without continuous mathematics.
-* `planck3.c` — the first-generation tunnel — proved the exact boundary of its universality class: single-spin winner-take-all dynamics enforce a binary velocity spectrum ($v \in \{0, 1\}$). `meso3i.c` carried the second generation (integer-conserving, multi-channel lattice gas); `moore26` and `bravais3` are the third, two full engine generations past where this section originally stood.
+* `planck3.c` — the first-generation tunnel — proved the exact boundary of its universality class: single-spin winner-take-all dynamics enforce a binary velocity spectrum ($v \in \{0, 1\}$). `meso3i.c` carried the second generation (integer-conserving, multi-channel lattice gas); `moore26` and `bravais3` are the third; `weyl` is the fourth — three full engine generations past where this section originally stood.
 
 ---
 

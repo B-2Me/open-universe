@@ -205,12 +205,25 @@ const interferenceItems = [
     { text: 'bravais3 Findings (v3)', link: '/bravais3-findings' },
     { text: 'weyl Findings (v4)', link: '/weyl-findings' },
     { text: 'weyl Tour (v4)', link: '/weyl-tour' },
+    { text: 'weyl Bounds Audit', link: '/weyl-bounds' },
     { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
     { text: 'Engineering Patterns', link: '/engineering-patterns' },
     { text: 'Nature → Substrate', link: '/nature-translation' }
   ]},
   { text: 'Build & Validate', link: '/interference/reproduce' },
-  { text: 'Why Simulate', link: '/interference/usefulness' }
+  { text: 'Why Simulate', link: '/interference/usefulness' },
+  { text: 'Audiocast', link: '/interference/sessions' },
+  { text: 'Reference Analyses', items: [
+    { text: "Dirac's Zig-Zag", link: '/refs/dirac-zigzag' },
+    { text: 'Electron Spin', link: '/refs/electron-spin' },
+    { text: 'Flavour Physics', link: '/refs/flavour-physics' },
+    { text: 'Maxwell Equations', link: '/refs/maxwell-equations' },
+    { text: 'Vinen Turbulence', link: '/refs/vinen-turbulence' },
+    { text: 'Visualizing the Neutrino', link: '/refs/visualizing-the-neutrino' },
+    { text: 'Visualizing the Nucleus', link: '/refs/visualizing-the-nucleus' },
+    { text: 'Visualizing the Proton', link: '/refs/visualizing-the-proton' },
+    { text: 'What Is Mass?', link: '/refs/what-is-mass' }
+  ]}
 ]
 
 // The active instrument first; milestone builds preserved underneath.
@@ -233,6 +246,7 @@ const historyItems = [
   { text: 'Methodology', link: '/interference/archive/methodology' },
   { text: 'Open Frontier', link: '/interference/archive/frontier' },
   { text: 'Theoretical Audits', link: '/interference/archive/audits' },
+  { text: 'Redactions', link: '/interference/archive/redactions' },
   { text: 'Collider Matrix', link: '/interference/archive/collider' },
   { text: 'Moore26 Campaigns', link: '/interference/archive/moore26-findings-legacy' },
   { text: 'Moore26 Chirality–Bell', link: '/interference/archive/moore26-findings-chirality-bell' },
@@ -249,7 +263,8 @@ const historyItems = [
   { text: 'FCC Substrate', link: '/interference/archive/fcc-substrate' },
   { text: 'Knot Primer', link: '/interference/archive/knot-primer' },
   { text: 'Identification Bridge', link: '/interference/archive/identification' },
-  { text: 'Substrate Ontology', link: '/interference/archive/ontology' }
+  { text: 'Substrate Ontology', link: '/interference/archive/ontology' },
+  { text: 'Flexoelectricity', link: '/interference/archive/flexoelectricity' }
 ]
 
 // Dropdown order must follow chain order: within each items[] group,
