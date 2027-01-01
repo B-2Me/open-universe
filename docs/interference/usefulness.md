@@ -11,7 +11,7 @@ audio: /audio/usefulness.mp3
 
 *This essay argues the case the engine now lives: a discrete wind tunnel for extracting constitutive laws where continuous calculus fails. The measured results are in [Moore26 Findings](/moore26-tour) (Engine v1, frozen at `c3344a6`) and [weyl Findings](/weyl-findings) (Engine v4, the current frontier).*
 
-> **Provenance:** §§1–3 below record the single-spin `planck3.c` era's framing (`FLOW_CAP`, `DEADLOCK`, `+spray`, `collide.mjs`, the 536M-node GPU campaigns) — the argument for the *method*, not the current measured record. Three specific claims have since been bounded by later engines and are flagged inline: propagation-friction redshift (falsified as tired-light by the [Clock Program](/interference/archive/clock-program)), capacity-stealing dilation (refuted for the Q-beat; `bravais3` derived exact `1/γ` from coherent Dirac zig-zag instead), and universal Peierls–Nabarro pinning (broken by `moore26`'s `v = p/m` inertial locomotion). The live engine is `weyl` v5.4 — see [weyl Findings](/weyl-findings) for the current measured record.
+> **Provenance:** §§1–3 below record the single-spin `planck3.c` era's framing (`FLOW_CAP`, `DEADLOCK`, `+spray`, `collide.mjs`, the 536M-node GPU campaigns) — the argument for the *method*, not the current measured record. Three specific claims have since been bounded by later engines and are flagged inline: propagation-friction redshift (falsified as tired-light by the [Clock Program](/interference/archive/clock-program)), capacity-stealing dilation (refuted for the Q-beat; `bravais3` derived exact `1/γ` from coherent Dirac zig-zag instead), and universal Peierls–Nabarro pinning (broken by `moore26`'s `v = p/m` inertial locomotion). The live engine is `weyl` v5.5 — see [weyl Findings](/weyl-findings) for the current measured record.
 
 If we accept the two foundational premises of this framework: first, that reality at the Planck scale ($1.6 \times 10^{-35}\text{ meters}$) is a zero-storage, computationally irreducible substrate; and second, that continuous geometry is already an effective compression algorithm for navigating macroscopic trajectories, a critical question arises:
 
@@ -89,7 +89,7 @@ In solid-state physics, chiral magnets, frustrated ferromagnets, superfluids, an
 ### 4. Auditing Cosmological & Quantum Foundations
 Every anomaly currently patched by an invisible entity in standard physics can be formulated as a finite-bandwidth stress test in a Causal Thermodynamic simulation:
 * **Propagation Redshift:** Measuring cumulative hop-friction exhaust across multi-million-tick corridor transits without phase scrambling (see §1 caveat — tired-light cadence-stretching is falsified; this probes medium stopping power, not cosmic redshift).
-* **Detector Localization (Collapse):** Measuring the minimum relational stiffness required for a boundary wall to force an incoming wavepacket to resolve into a localized deadlock. (`weyl` v5.4 prices the funded version: collapse settles by bath-heat payment — `W28` self-funded vs bath-funded, `W36b` at the `E_res = T·ln2` threshold.)
+* **Detector Localization (Collapse):** Measuring the minimum relational stiffness required for a boundary wall to force an incoming wavepacket to resolve into a localized deadlock. (`weyl` v5.5 prices the funded version: collapse settles by bath-heat payment — `W28` self-funded vs bath-funded, `W36b` at the `E_res = T·ln2` threshold, `W37e` thermal erasure of exchange fringes.)
 
 ---
 

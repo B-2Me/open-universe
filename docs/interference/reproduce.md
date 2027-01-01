@@ -9,7 +9,7 @@ audio: /audio/reproduce.mp3
 
 # Build & Validation Environments
 
-*Every number in the findings pages came out of a committed harness. This page is the recipe for reproducing any of them: build the engine once, then run the script that made the measurement. `weyl` (v5.4) is the live engine; `bravais3` and `moore26` are frozen records. The earlier engines' reproduction recipes (`meso3i`, `planck3`, `planck`) are archived at the bottom.*
+*Every number in the findings pages came out of a committed harness. This page is the recipe for reproducing any of them: build the engine once, then run the script that made the measurement. `weyl` (v5.5) is the live engine; `bravais3` and `moore26` are frozen records. The earlier engines' reproduction recipes (`meso3i`, `planck3`, `planck`) are archived at the bottom.*
 
 ## Reproducing the moore26 record
 
@@ -57,19 +57,19 @@ Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — rel
 
 ## Reproducing the weyl (Engine v4) record
 
-`src/weyl.c` is tagged at `v5.4` (`bf3c2e0`) for Paper V. One command gates the whole record — 37 native cert groups (`W0–W36`), 11-leg native↔WASM bit-parity, and provenance:
+`src/weyl.c` is tagged at `v5.5` (`967ed74`) for Paper V. One command gates the whole record — 38 native cert groups (`W0–W37`), 12-leg native↔WASM bit-parity, and provenance:
 
 ```bash
-node script/verify-weyl.mjs               # full run (~37 min native)
+node script/verify-weyl.mjs               # full run (~35 min native)
 node script/verify-weyl.mjs --no-native   # parity + gitrev only
 ```
 
-Native certs run inside `gcc:13` Docker; the WASM gates load `docs/public/wasm/flux/flux.js` (`weyl_gitrev()` must report `bf3c2e0`).
+Native certs run inside `gcc:13` Docker; the WASM gates load `docs/public/wasm/flux/flux.js` (`weyl_gitrev()` must report `967ed74`).
 
 | Harness | What it measures |
 |---|---|
-| `test_weyl.c` (native) | Certs `W0–W36`: dual seal + chunk parity, link-phase cyclotron orbits, charge-signed `E` drift, `γ_PPN = 1` lensing, frame dragging, funded quantum eraser, Schwinger pair production, detector recoil, pair annihilation (`conv = 1.000`), bound orbit + radiative burn, microcanonical demon bath + Landauer-threshold detector |
-| `script/weyl/parity.mjs` | Bit-identical native↔WASM telemetry on 11 legs |
+| `test_weyl.c` (native) | Certs `W0–W37`: dual seal + chunk parity, link-phase cyclotron orbits, charge-signed `E` drift, `γ_PPN = 1` lensing, frame dragging, funded quantum eraser, Schwinger pair production, detector recoil, pair annihilation (`conv = 1.000`), bound orbit + radiative burn, microcanonical demon bath + Landauer-threshold detector, local ℤ₂ link parity + two-body exchange statistics (`W37`) |
+| `script/weyl/parity.mjs` | Bit-identical native↔WASM telemetry on 12 legs (`hash12 = 18057296516656669512`) |
 | `script/verify-weyl.mjs` | The full gate: native certs + numeric gates + parity + `weyl_gitrev` provenance |
 
 One trap of its own: `weyl_det_cfg`/`weyl_setwall` state is *global statics* — a `det_cfg(0,0,0)` `WALL_DET` absorber rim is safe only on presets with no interior detectors (never `eraser`/`abports`).

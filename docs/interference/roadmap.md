@@ -8,7 +8,7 @@ audio: /audio/roadmap.mp3
 
 # The Predictive Roadmap: Honest Anchors
 
-The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across the program's engines: `moore26` (the matter/flux substrate, frozen at `c3344a6` after Campaign 6 + pre-C7 calibration), `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV), and `weyl` (Engine v4, `v5.4` / `bf3c2e0` — the relativistic chiral bispinor + `U(1)` holonomy record in [weyl Findings](/weyl-findings)).
+The substrate is a cellular automaton — **Computationally Irreducible**: no algebraic shortcuts ahead of the ticks. The engine can only claim what its measurements actually show. This page is the open frontier across the program's engines: `moore26` (the matter/flux substrate, frozen at `c3344a6` after Campaign 6 + pre-C7 calibration), `bravais3` (the int16 Dirac-wave successor kernel, frozen at `v3.0.0` / `d34434b` for Paper IV), and `weyl` (Engine v4, `v5.5` / `967ed74` — the relativistic chiral bispinor + `U(1)` holonomy record in [weyl Findings](/weyl-findings)).
 
 The deviation audit in [Moore26 Findings](/moore26-tour) is the honest scorecard the moore26 steps are measured against; [bravais3 Findings](/bravais3-findings) is the v3 record. The earlier engines' campaigns (the M-series, E-series, collider-matrix proposals) are archived under [Program History](/interference/archive/methodology).
 
@@ -217,22 +217,26 @@ bit-identical), and **Stage 4** (`qDielectric`,
 permittivity (`+5.6` cells at `eps = 2`, `+10` at `eps = 3`,
 total internal reflection at `eps = 5`, `resid == 0`).
 
-## Step 12: The v5.4 frontier — *(live on `weyl`)*
+## Step 12: The v5.5 frontier — *(live on `weyl`)*
 
-`weyl` (Engine v4, `v5.4` / `bf3c2e0`) closed the single-particle
+`weyl` (Engine v4, `v5.5` / `967ed74`) closed the single-particle
 relativistic loop at `384 B`/site — chiral bispinors, Peierls
 `U(1)`/`SU(2)_L` holonomy, lapse/shift link cadence, funded
-measurement on a calibrated Creutz bath (37 milestone groups,
-`W0–W36`). The four architectural frontiers above it (canonical
+measurement on a calibrated Creutz bath + local ℤ₂ link-parity
+exchange (38 cert groups, `W0–W37`). The four architectural frontiers above it (canonical
 spec: [weyl Findings → Open Physics Frontiers](/weyl-findings#open-frontiers)):
 
 - **Dynamical tensor metric / gravitational waves** — scalar
   `α` + `±β` today; no `g_ij` dynamics or tensor radiation yet.
 - **Unscreened far-field gravity** — Yukawa-screened interior
   wells; the `1/r` tail and `J/r³` frame-dragging field are open.
-- **Multi-body fermionic exchange / Spin–Statistics** — occupancy
-  blocking exists (W32); exchange antisymmetry that builds shells
-  is unbuilt.
+- **Many-body fermionic exchange / Spin–Statistics** — Stage 1
+  (`W37`, M16) certifies the local `Z2L` link-parity algebra: HOM
+  bunching vs. Pauli antibunching, spin-singlet bunching,
+  vison/`π`-flux transmutation, funded + thermal erasure to `0.5`.
+  **Stage 2** remains open: coupling `Z2L` back into many-body
+  Dirac wave evolution — `N`-body determinants, atomic shells,
+  Fermi seas, degeneracy pressure.
 - **`SU(3)` color confinement** — `SU(2)_L` runs; three-color
   dynamics untouched.
 

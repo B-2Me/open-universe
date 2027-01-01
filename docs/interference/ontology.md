@@ -16,7 +16,7 @@ run) for the `moore26` engine (Engine v1, frozen `c3344a6`),
 distilled from the measured record in [Moore26
 Findings](/moore26-tour). Every claim below traces to a harness
 measurement; nothing is an authored force unless flagged. The live
-engine's map is the [Field Guide](/field-guide) (`weyl` v5.4).
+engine's map is the [Field Guide](/field-guide) (`weyl` v5.5).
 *(The meso3i engine's map is preserved in the
 [archive](/interference/archive/ontology).)*
 
