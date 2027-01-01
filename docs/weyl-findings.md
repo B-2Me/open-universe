@@ -160,7 +160,7 @@ local integer arithmetic with **zero authored force laws**
 | W34 | Funded pair annihilation (M14) | `annih_phase` is the local inverse of M12's Schwinger channel: where `+q`/`−q` species overlap, matched charge cancels pairwise (contractive `√((qHi−qLo)/qHi)` rescale) and the freed wave norm funds a divergence-free 4-edge transverse-E loop — `apply_eloop` telescopes `h_em3` exactly over ≤8 axis/winding-rehashed iterations, `annih_hash32(s,tag,TICK)` keeps `CHUNK_ON` parity bit-exact, and unpayable remainder refunds through `book_wave_dh` onto the site + plaquette corners. **W34a** rest pair: `1737` events drain the wave sector below 5% at `conv = 1.000`, opposing slabs see signed back-to-back flux (`asym = 0.034` on the corrected face-averaged stencil), `4|Pem|/H_em = 0.0027`, `gauss = divB = resid = 0`; **W34b** nulls — same-charge and disjoint packets fire exactly `0`; **W34c** head-on vs offset lanes in a `D = 64` box (transverse dispersal crosses a sep-32 lane pair by `t ≈ 12`, so the miss window `T = 10` is physical, not padded): `8203` events head-on, `0`/`0` controls, `P_mat/|P0| = 0.004`; **W34d** the closed round trip — a uniform `E = 300000` slab boils `2211` Schwinger pairs which re-annihilate (`140551` events), the wave sector drains `124×` vs the `annih = 0` control, transverse `B²` rises `192×` where the uniform-E control had none, `resid = 0` — the `E = 400000` predecessor's `resid = −1` was a double-precision *readout* artifact (`H_em ≈ 1.05×10¹⁶ > 2⁵³`), not a ledger drift (v5.3) |
 | W35 | Charge-selected bound orbit + radiative annihilation (positronium arc) | A hydrogen-limit pair on `D = 64`, `openbox = 6`, `qshift = 26` (α_eff = 0.5), `μ₁ = 1.48`/`SAMP = 1.5` nucleus at `(32,32,32)` + `μ₀ = 1.30`/`SAMP = 0.25` electron at `(32,42,32)` (r₀ = 10) — the SAMP asymmetry suppresses electron self-repulsion 36× relative to the nuclear pull, and the exact positive-energy `(μ,kx)` spinor seed (`n_z = sin k/sin ω`) kills the negative-energy backward ghost (24% at kx = 1.0). The `50t` Coulomb pre-relax integrates a temporal-gauge `A = −E·50` kick (`−0.56` rad at the electron site — comparable to `kx`); `zeroA()` + `weyl_seal_reset()` removes it while `gauss_err == 0` stays bit-exact. **W35a** three-way discrimination on the same packet/geometry: `attract (−1,+1)` peak-winds `wmax > +3.0 rad` (measured ~+3.2 / ~185° mid-window; the orbit librates, endpoint ~+2.8) at bounded `r_max < 16` (early overshoot to ~14 before settling r ≈ 7–9); `neutral (0,+1)` escapes on the tangent (`r_max > 24`, ~30 measured); `repel (+1,+1)` at `kx = 0.75` holds a charge standoff (`r_end > 7`, `|wind| < 1.5` — a repelling projectile at the orbital `kx = 0.90` fragments chaotically rather than standing off, so the control runs below orbital speed where the park is clean). **W35b** `weyl_annih(1,0.5)` on the bound arm: `annih_em/(2·E0_i) > 0.30` (measured ~0.49 of matched pair energy into `H_em`), `E0(200) < 0.70×` the annih-off control, `gauss_err == 0` + `resid_total == r0` bit-exact + `wave_mints == 0` on all four arms (v5.3) |
 | W36 | Creutz microcanonical bath: calibrated `T`, Boltzmann demon law + zero-dial thermal aging | **W36a** `heat = 30`/`120` (400t): `T_demon = ⟨heat·WQ + waveRem⟩`, log-histogram `T_slope`, and `T_em = H_em/(2(N−1))` lock within a few percent (`|T_em/T_demon − 1| < 0.08`, `|std/mean − 1| < 0.10`, `|H_E/H_B − 1| < 0.10`, `remmin > −W_QUANT`, `resid_total == r0` + `gauss = divB = wave_mints = 0`); memoryless — `heat = 60` (400t) vs pure EM-mode init `E_x(y) = A sin(2πy/D)` (4000t) converge to the same `T` within 10%; `CHUNK_ON` drained-boundary hot-patch parity bit-exact (`0` state diffs, `acc`/`rej` identical). **W36b** demon site law is Boltzmann: `f(E_d ≥ c·T·ln2) = {0.710,0.501,0.249,0.063}` matches `2^-c` within ±0.05 at `c ∈ {½,1,2,4}`; live `WALL_DET` scan on the equilibrated bath (`strict_thermo`, probe `psi = 4` ⇒ `ew = 16≪W_QUANT`, `q_res = c·T·ln2/WQ`, per-c reinit on 512-site grid) fires at `{0.727,0.523,0.283}` vs `{0.707,0.500,0.250}` — crossing 0.50 at the Landauer point `E_res = T·ln2`. **W36c** zero-dial (`DESC_BATH_SH = 0`) thermal carrier aging via the 4-corner `THERM_DH` ledger: `S_cold > 2.80` (measured 2.828 bit-exact), `S_low(T=30) > 2.50` (2.797), `S_high_rest(T=300) < 2` (1.401 — classical crossing), `S_high_boost > 2` (2.169 — proper-time protection), `resid_total == r0` + `wave_mints == 0` every arm (v5.4) |
-| W37 | Local ℤ₂ link parity + two-body exchange statistics | (M16) `Z2L[]` 1 B/site canonical parity plane (bits 0–2 = outbound `+x,+y,+z`) — carrier hops accrue crossed-link bits into `WDC_Z2`, collisions anticommute on `z2_hop_parity`, traversed links commit to `Z2L`. **W37a** port algebra: `30/30` shared-vertex + `3/3` head-on anticommutations, `12`-plaquette coboundary equals the authored flux, `3`-plane `4π` two-lap restores the vacuum. **W37b** HOM/Pauli: `P_bunch = 1.000` bosons, `P_anti = 1.000` aligned fermions at separations 8 and 9. **W37c** splits: Pauli `1.000`, spin-uncorrelated `0.500`, partial `0.750`, spin singlet `1.000`. **W37d** transmutation: authored vison link + enclosed `π`-flux both flip fermion→boson. **W37e** `WALL_WP` funding sweep + zero-dial `THERM_ON` soak → quench → recollect erases the exchange fringe to `0.5`; `CHUNK_ON` 0/1 bit-exact (v5.5) |
+| W37 | Local ℤ₂ link parity + two-body exchange statistics | (M16) `Z2L[]` 1 B/site canonical parity plane (bits 0–2 = outbound `+x,+y,+z`) — carrier hops accrue crossed-link bits into `WDC_Z2`, collisions anticommute on `z2_hop_parity`, traversed links commit to `Z2L`. **W37a** port algebra: `30/30` shared-vertex + `3/3` head-on anticommutations, site coboundary (all 6 incident links flipped at one vertex) cancels flat (`0`) on all `12` adjacent plaquettes, `3`-plane `4π` two-lap restores the vacuum. **W37b** HOM/Pauli: `P_bunch = 1.000` bosons, `P_anti = 1.000` aligned fermions at separations 8 and 9. **W37c** splits: Pauli antibunch `P_anti = 1.000`, spin-uncorrelated `0.500`, partial `0.750`, spin singlet `P_bunch = 1.000`. **W37d** transmutation: authored vison link + enclosed `π`-flux both flip fermion→boson. **W37e** `WALL_WP` funding sweep + zero-dial `THERM_ON` soak → quench → recollect erases the exchange fringe to `0.5`; `CHUNK_ON` 0/1 bit-exact (v5.5) |
 
 ### The `SU(2)_L` quaternion convention (M4)
 
@@ -285,8 +285,8 @@ thermal-demon surface (`weyl_annih(0,0)` + `weyl_therm_on(1)` +
 8 ticks — `therm_acc`/`therm_rej` and strided `E`/`heat`/`waveRem`
 samples in the hash, legs 1–10 bit-identical). Leg 12 adds **`hash12 =
 18057296516656669512`, `heat12 = −14338422195909`** sealing the
-v5.5 exchange surface (`weyl_exch_on(1)` + two `desc_stat(±1)`
-carriers + one authored `z2_flip` vison + 12 ticks —
+v5.5 exchange surface (`weyl_exch_on(1)` + two fermionic carriers
+(`desc_stat(0,−1)` + `desc_stat(1,−1)`) + one authored `z2_flip` vison + 12 ticks —
 `Z2L`/`WDC_Z2`/`WDC_EX_*`/`weyl_exch_events`/`weyl_exch_z2_flips`
 in the hash, legs 1–11 bit-identical).
 - **`2·m_W = 1.218`/site** — the κ = 1, v = 1 log-ratio mass gap
@@ -296,15 +296,15 @@ in the hash, legs 1–11 bit-identical).
   per-site coin rescale `θ_coin → acos(α)` is the engine's local
   rate of time: internal oscillation slows exactly ∝ α (W20a), and
   a mover's group velocity halves (W20b).
-- **Shapiro delay `+5` ticks** — the α-Maxwell leapfrog (edge-lapse
+- **Shapiro delay `+6` ticks** — the α-Maxwell leapfrog (edge-lapse
   on `A_t`, plaquette-mean lapse on `B_t`) gives `c_EM(x) = α²(x)`:
-  an EM pulse through a `α_min = 0.65` well arrives 5 ticks behind
+  an EM pulse through a `α_min = 0.65` well arrives 6 ticks behind
   the flat control (W21a).
-- **Galileo universality `0.071`** — two mass sectors (`μ = 0.25`
-  vs `0.50`) free-fall down an α ramp within 7.1% of each other
+- **Galileo universality `0.088`** — two mass sectors (`μ = 0.25`
+  vs `0.50`) free-fall down an α ramp within 8.8% of each other
   (W22) — the α-gradient force is mass-blind because it enters
   through the shared coin geometry, not a coupling constant.
-- **Self-sourced wells `α_min = 0.650`, peak separation `8 → 2.25`**
+- **Self-sourced wells `α_min = 0.650`, peak separation `8 → 3.50`**
   — `grav_couple(G = 9143, damp = 0.4)` relaxes the lapse by the
   Poisson form `φ'' = G·ρ_E` with the relativistic energy density
   `ρ_E = Σ√(μ²|ψ|⁴ + p²)` as source (v5.2 — `G` rescaled `1/μ` to
@@ -699,8 +699,8 @@ requirements the engine does **not** yet meet, stated plainly.
   `alpha` lapse + `alphaC`/`alphaS`/`phiVel` fields; dials
   `weyl_lapse_on`, `weyl_grav_couple(G, damp)`,
   `weyl_alpha_set`/`get`; α-coin rest clock `w = α·2μ`, uniform-α
-  lethargy, α-Maxwell Shapiro delay `+5` ticks, inward light
-  bending at `b = ±4`, mass-blind free fall (universality 0.071),
+  lethargy, α-Maxwell Shapiro delay `+6` ticks, inward light
+  bending at `b = ±4`, mass-blind free fall (universality 0.088),
   self-sourced Poisson wells (`φ'' = G·ρ_E`, damped `phiVel`
   relaxation) driving two-body coalescence, and secular clock
   drift `w(t) = α(t)·k` under a live ramp; parity leg 4 seals the

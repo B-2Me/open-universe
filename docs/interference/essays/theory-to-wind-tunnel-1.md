@@ -61,4 +61,4 @@ That single control told us immediately what exponential attenuation physically 
 
 There is a generous honesty in an instrument that refuses to let you fool yourself. You walk up to the bench carrying poetic first drafts that feel right simply because they fit together smoothly in your mind. Then you invite a checkerboard of integers to test them under strict locality and exact accounting, and every unexpected reading shines a steady light on how physical laws actually hold together. In the second part of this story, we carry that lantern into the three deepest frontiers where the running lattice spoke up most clearly: the waves that refused to stay mere statistics, the entanglement horizon that no private local record could cross, and the moving clocks that waited patiently for complex phase before slowing down with speed.
 
-*Continue to [Part 2 — The Three Frontiers](/interference/essays/theory-to-wind-tunnel-2).*
+*Continue to [Part 2 — What Waves, Entanglement, and Time Taught the Grid](/interference/essays/theory-to-wind-tunnel-2).*

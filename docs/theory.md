@@ -23,7 +23,7 @@ different mechanics: lapse+shift link cadence for gravity, Peierls
 `U(1)` holonomy for charge, a dynamical Higgs mediating fermion
 mass. Where a page's registers look unfamiliar, check its
 engine-era banner, or start from the [Field Guide](/field-guide),
-which is written against v5.4.
+which is written against v5.5.
 :::
 
 ---
@@ -50,4 +50,4 @@ The framework doesn't invent a rogue physics from whole cloth — it's a systems
 
 ---
 
-*The engine's measured counterpart to all of this is [weyl Findings](/weyl-findings) (Engine v5.4); the earlier engine's campaign record is [Moore26 Findings](/moore26-tour). The instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*
+*The engine's measured counterpart to all of this is [weyl Findings](/weyl-findings) (Engine v5.5); the earlier engine's campaign record is [Moore26 Findings](/moore26-tour). The instruments live under [Interference](/interference), and the three-part narrative of how the running lattice rewrote these pages is [From Theory to Wind Tunnel](/interference/essays/theory-to-wind-tunnel-1).*

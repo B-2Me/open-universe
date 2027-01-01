@@ -95,6 +95,11 @@ Fifth came the moment Wall One and Wall Two met in a single experiment: the elec
 
 And true to the spirit of this whole record, Campaign 6 closed with one honest null right beside its triumphs. When we ran our prism benchmark using the new electromagnetic field, the bare run and the wedge run came back bit-identical, logging the exact same 232 steering events and landing center. Committed winding slows and bends the older scalar wave like glass, yet electric and magnetic fields pass straight through it without noticing. Just like the leaky barrier in Part 1, a mechanism we casually assumed was shared turned out to belong to one field layer alone, telling us clearly that an electromagnetic dielectric will require real polarizable charge response of its own.
 
+*Epilogue:* Campaign 6 Stage 4 (`qDielectric`) and Campaign 7
+(`qVolRoute`, `qFuseGamma`) closed the three open items named here
+before `moore26` froze at `c3344a6`; the active frontier moved to
+`weyl` v5.5.
+
 Beyond Maxwell's door, our native sub-femtometer frontier now waits at the top of the bench: holding wound composite knots intact across intermediate nuclear collision speeds (from 15 to 40 percent of light speed, where differential hopping currently stretches their circulating skeletons), keeping bound pairs glued together under spin-dependent forces, and listening for the missing binding-energy photon when two nucleons fuse into a heavier core. Having a genuine curl-coupled electromagnetic sector ready in the same engine gives that future fusion photon a real sky to radiate into.
 
 A tiny checkerboard of integers sitting inside a computer is, of course, an unimaginably modest imitation of the cosmos. Out beyond our atmosphere stretch stars, nebulae, and galaxies woven from laws we are still learning to read. Yet the spirit of inquiry is the same at every scale. We began with a simple curiosity about what happens when you strip away frictionless infinities and let local neighbors trade finite integers under exact accounting. Every place where the running lattice surprised us, every boundary where it refused an easy shortcut, taught us a sharper question to ask next. That is the enduring gift of a wind tunnel: it never flatters your first draft, and if you listen closely to its counters, it shows you where the real architecture begins.

@@ -121,7 +121,7 @@ For programmers and physicists who want to inspect or break the exact code behin
 
 | Plain-English concept (this essay) | Engine symbol, file, or verification gate |
 |---|---|
-| Integer lattice engine & 384-byte cell record | `src/weyl.c` (Engine v5.4, commit `bf3c2e0`), `struct NodeState` (`_Static_assert` at 384 bytes) |
+| Integer lattice engine & 384-byte cell record | `src/weyl.c` (Engine v5.5, commit `967ed74`), `struct NodeState` (`_Static_assert` at 384 bytes) |
 | Earlier Bell-wall engines (Papers I & II) | `moore26` (`S = 2.000` spacelike ceiling, `3.373` wire catch); `bravais` ($O_h^D$, $LG_4 = 2.837$) |
 | Compact relational receipt (256-byte integer record) | `src/desc_clean.c`: `DCRec`, `DC_BYTES = 256`, `DC_Q14 = 16384`, `DC_NDICT = 16`, `dc_birth_tag` |
 | Contractive overflow rule | `dc_dict_union_into` (birth tags first) + `dc_remap_rec` (drops unmapped non-identity terms) |
@@ -132,10 +132,10 @@ For programmers and physicists who want to inspect or break the exact code behin
 | Absorbing click detector & latched record ledger | `WALL_DET` (`0x01`), `det_phase()`, `detClicks`, latch price `E_res`, `DET_LATCHED`, `DET_STARVED` |
 | Bath deficit & derived scrambling angle | `def = E_res - ew`, `ang = def * 64 / E_res` (replaced deleted dial `DET_KICK_ANG`; `W28`) |
 | Microcanonical demon bath & calibrated temperature | `weyl_therm_on`, `therm_phase` (pure `schw_hash32` proposals, signed purse `heat·W_QUANT + waveRem`), `weyl_therm_acc/_rej`, `weyl_demon_mean` (`W36`) |
-| Dial-free thermal aging of moving records | `THERM_DH` accepted-move ledger (4-corner split), `DESC_BATH_SH = 0` (`W36c`) |
+| Dial-free thermal aging of moving records | `THERM_DH` accepted-move ledger (4-corner split), `DESC_BATH_SH = 0` (`W36c`/`W37e`) |
 | Sibling branch split & enclosed link twist | `weyl_desc_split`, `WDC_SIB`, `WDC_PHASE` accruing Peierls link phase `A[a]` (`W31a`) |
 | Non-absorbing which-path sensor & Englert budget | `WALL_WP` (`0x10`), `WDC_PATH`, `WDC_PATH_EV`, `weyl_desc_vis` ($V$), `weyl_desc_dist2` ($D^2$) (`W31b`) |
 | Reversible memory register & delayed-choice readout | `dc_cnot(P1, M)` mid-flight, `dc_hadamard(M)` post-merge, `weyl_desc_overlap_cond` (`W31c`) |
 | Raw wave-intensity interference control | Two-port spatial Aharonov-Bohm detector test (`W26b`) |
 | Funded pair annihilation (EM→matter→EM cycle) | `weyl_annih`, `annih_phase`, `apply_eloop`; counters `weyl_annih_events/_blocked/_em` (`W34`) |
-| Full verification & native/WASM bit-parity seal | `node script/verify-weyl.mjs` (37 cert groups `W0` to `W36`, 11-leg `hash11 = 10352933377747824700`) |
+| Full verification & native/WASM bit-parity seal | `node script/verify-weyl.mjs` (38 cert groups `W0` to `W37`, 12-leg `hash12 = 18057296516656669512`) |

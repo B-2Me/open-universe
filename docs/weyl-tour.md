@@ -157,7 +157,7 @@ it is the simplest thing on the lattice that could act like one.
 - **Light delays.** The α-scaled Maxwell substeps give
   `c_EM(x) = α²(x)` on uniform lapse (the bilateral handshake) —
   a pulse through an `α_min = 0.65` well arrives
-  **5 ticks** behind the flat control. Shapiro delay, measured.
+  **6 ticks** behind the flat control. Shapiro delay, measured.
 - **Beams bend inward.** A ray grazing the well at `b = ±4`
   deflects `∓3` sites *toward* the mass — gravitational lensing
   with no curvature code.
@@ -378,11 +378,11 @@ no observation in physics ever measures empty space directly, so
 requirements of discrete locality** that must survive direct
 comparison against published measurements (LHAASO arrival ratios,
 cryogenic cavity isotropy, Cassini, MICROSCOPE, LAGEOS/LARES,
-trapped-ion Landauer calorimetry) — and, post-M15, all four cells
+trapped-ion Landauer calorimetry) — and, post-M16, all four cells
 of the Maxwell↔gravity handshake, the full
 fringe→which-path→eraser measurement chain, a closed
-EM↔matter cycle, sealed momentum/recoil ledgers, and a calibrated
-temperature are built. What remains are four concrete
+EM↔matter cycle, sealed momentum/recoil ledgers, a calibrated
+temperature, and a local exchange algebra are built. What remains are four concrete
 architectural frontiers above v5.5:
 
 - **`alpha` is a clock field, not a metric.** It slows local

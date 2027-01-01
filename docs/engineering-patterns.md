@@ -71,6 +71,7 @@ itself — true by definition, informative about nothing.
 | `deny=0` 50/50 inside g:u | phase-space accounting (96 vs 48 reachable frames), not selective trapping |
 | `P²=e` "reversibility" | reciprocal by construction → any trapping claim is suspect on its face |
 | `Syn=0.66` spanning-probe synergy (bell-v5-emerge arm3) | the interferometer traverses the dial links it correlates — Syn is bounded by XOR channel capacity, not dynamics; any independent dial source reads the same (T=0 flip control) |
+| W37a's first 2-lap `Z2L` restore check | XORing the four traversed link bits masks an *even* count of leftover `1`s — a tautology for paired corruption; bitwise OR the edges instead |
 
 **Tell:** ask "could this metric read its claimed value even if the
 physics were wrong?"  If yes, it's tautological.
@@ -170,6 +171,7 @@ buffer pair gets an explicit "who reads whom" rule.
 | stale wasm artifacts | ran a **pre-recoil engine** for a whole campaign → `loadM26` mtime guard + `gitrev` print |
 | memcpy-back vs buffer swap | cached JS pointers invalidated every other tick |
 | 128³ default | silently calloc-failed (568B × 2 buffers) |
+| shared-global `D` leak (M16) | `W36` left `D = 16` and `W37` ran on a `16³` grid until `D = 32` was pinned at block start — restore harness globals, or pin them at each block's head |
 
 **Tell:** behavior "regresses" or goes inert after an unrelated
 change — the *instrument*, not the physics, rotted.

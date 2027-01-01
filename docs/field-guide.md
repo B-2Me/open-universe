@@ -650,7 +650,9 @@ qualitative slogan in this engine — the Creutz microcanonical bath
 calibrates `T` within ~2%, and a live `WALL_DET` scan crosses the
 ~50% firing threshold (`0.523` vs `0.500`) at the Landauer scale
 `E_res = T·ln2`. The "paid receipt" chapter now has a thermometer
-and a price tag.
+and a price tag — and at v5.5 `W37e` extends the same funded/thermal
+erasure to two-body exchange fringes (soak → quench → recollect
+reads the fringe back at `0.5`).
 
 ---
 
@@ -778,7 +780,7 @@ you care about and jump straight in:
   wave↔matter↔gauge energy loop into 36 bytes per site.
   [Page](/bravais-paper4) · [PDF](/preprints/paper4-closed-loop.pdf)
   · [rules](/ref/bravais3-rules.html)
-- **Paper V — *The 384-Byte Counterexample*** (`weyl` v5.4,
+- **Paper V — *The 384-Byte Counterexample*** (`weyl` v5.5,
   [Wilson's Flux](/flux-demo)): *best after Chapters 2, 3, 5, 7,
   8.* The sharpest standalone entry point. Retires five earlier
   belief hacks to unify electromagnetism and weak-field gravity
@@ -808,11 +810,11 @@ specialist term at you.
 |---|---|---|
 | **ADM shift ($\boldsymbol{\beta}$)** | a one-way speed bias on links sourced by spinning energy, dragging everything along with the spin | ch. 5 · `flux` ([frame drag](/flux-demo?sc=framedrag)) |
 | **Aharonov–Bohm effect** | shifting an interference fringe by enclosing link twists between two paths that never touch the field | ch. 2 · `flux` ([ab ports](/flux-demo?sc=abports)) |
-| **annihilation** | a `+q/−q` pair converting its bound circulation back into symmetric EM radiation — the return leg of the EM↔matter cycle | `flux` ([annihilation](/flux-demo?sc=annihilation) · W34 · v5.4) |
+| **annihilation** | a `+q/−q` pair converting its bound circulation back into symmetric EM radiation — the return leg of the EM↔matter cycle | `flux` ([annihilation](/flux-demo?sc=annihilation) · W34 · v5.3) |
 | **Bell / CHSH score ($S$)** | a 4-angle correlation test: classical local lists cap at $2.000$; quantum mechanics reaches $2.828$ | ch. 6 · `belt` (`swap`) |
 | **bilateral handshake** | every hop needs consent from both sender and receiver clocks, squaring the slowdown to $\alpha^2$ | ch. 5 · `flux` ([gravity](/flux-demo?sc=gravity)) |
 | **Born rule** | measurement outcome odds equal the squared wave amplitude (or branch norm) | ch. 7 · Paper III |
-| **bound orbit / capture** | a grazing `+q/−q` flyby winding `~183°` into a bound pair before annihilation can claim it — then radiating half its energy when annihilation is armed | `flux` ([orbit](/flux-demo?sc=orbit) · W35 · v5.4) |
+| **bound orbit / capture** | a grazing `+q/−q` flyby winding `~183°` into a bound pair before annihilation can claim it — then radiating half its energy when annihilation is armed | `flux` ([orbit](/flux-demo?sc=orbit) · W35 · v5.3) |
 | **Carnot bound ($1 - T_c/T_h$)** | the hard ceiling on converting heat into work, enforced by requiring cold-side entropy dumping | ch. 1 · Paper I |
 | **charge conjugation ($C(\psi)$)** | swapping a particle into its antimatter twin so it reads every link phase with the opposite sign | ch. 4 · `flux` ([cyclotron](/flux-demo?sc=cyclotron)) |
 | **chiral bispinor ($L, R$)** | two massless left- and right-handed wave halves trading places to create mass and an internal clock | ch. 3 · `flux` ([boost](/flux-demo?sc=boost)) |
@@ -835,6 +837,7 @@ specialist term at you.
 | **Lorentz-invariance violation** | tiny energy- or direction-dependent light-speed shifts expected of a discrete grid, bounded by cavities & LHAASO | ch. 8 · [bounds](/weyl-bounds) |
 | **magnetic monopole** | an isolated magnetic pole where wrapped link phases jump a full $2\pi$ turn inside a single cube | ch. 2 · `flux` ([monopole](/flux-demo?sc=monopole)) |
 | **Maxwell's demon** | a one-way sorting gate that only works while fueled and fails open when its wallet empties | ch. 1 · `belt` (`turnstile`) |
+| **exchange statistics / ℤ₂ link parity (`Z2L`)** | identical carriers colliding on a shared vertex anticommute on a 1-bit-per-link parity plane — bosons bunch (HOM `P_b = 1`), aligned fermions antibunch (`P_a = 1`), a singlet bunches, a vison or `π`-flux flips fermion→boson, funded + thermal erasure to `0.5` | W37 · v5.5 |
 | **microcanonical (Creutz) bath** | a per-site demon purse `E_d = heat·W_QUANT + waveRem` giving a calibrated temperature — three independent reads lock within ~2%, and live `WALL_DET` clicks cross ~50% at the Landauer threshold `E_res = T·ln2` | ch. 7 · W36 · v5.4 |
 | **non-Abelian ($SU(2)_L$)** | link rotations whose order matters, letting the field carry its own charge and self-interact | ch. 4 · `flux` ([weak SU(2)](/flux-demo?sc=weak)) |
 | **parity ($g/u$) & parity violation** | mirror-image symmetry — and nature's habit of letting the weak force talk only to left-handed waves | ch. 4 · `flux` ([weak SU(2)](/flux-demo?sc=weak)) |
@@ -846,7 +849,7 @@ specialist term at you.
 | **spinor ($720^\circ$ sheet)** | a quantum orientation state that flips sign after one $360^\circ$ turn and resets after two | ch. 4 · `belt` (`wake`) |
 | **vison** | one frustrated plaquette carrying a $\mathbb{Z}_2$ sign twist — the discrete atom of flux | ch. 4 · `belt` (`wake`) |
 | **weak equivalence principle** | heavy and light falling identically because gravity acts through shared local clock geometry | ch. 5 · `flux` ([gravity](/flux-demo?sc=gravity)) |
-| **vacuum breakdown / Schwinger pairs** | a strong enough electric field buying matter out of empty space | `flux` ([schwinger](/flux-demo?sc=schwinger) · W32 · Engine v5.4) |
+| **vacuum breakdown / Schwinger pairs** | a strong enough electric field buying matter out of empty space | `flux` ([schwinger](/flux-demo?sc=schwinger) · W32 · Engine v5.1) |
 
 ---
 
