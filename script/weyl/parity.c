@@ -11,11 +11,12 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <string.h>
+#include <stdlib.h>
 #include <math.h>
 int weyl_init(int,int,int,unsigned),weyl_tick(void),weyl_setmu(double),
     weyl_psi_set(int,int,int,int,int),weyl_em_evolve(int),
     weyl_compact_u1(int),weyl_spec2(int),weyl_j_couple(int),
-    weyl_qsign(int,int),weyl_decoh_clock(int),
+    weyl_qsign(int,int),weyl_decoh_clock(int),weyl_clear_psi(void),
     weyl_desc_attach(int,int,int,int),weyl_dress_gauss(void),
     weyl_desc_attach_s(int,int,int,int,int),weyl_desc_arm(int,int),
     weyl_desc_mobile(int,int),weyl_desc_pos(int,int),
@@ -82,6 +83,12 @@ void weyl_therm_on(int);
 int64_t weyl_therm_acc(void),weyl_therm_rej(void),
      weyl_waverem_get(int);
 int  weyl_siteheat(int,int,int);
+/* M16 */
+void weyl_exch_on(int),weyl_desc_stat(int,int),
+     weyl_z2_flip(int,int,int,int);
+int  weyl_z2_get(int,int,int,int),weyl_desc_ex_bunch(int),
+     weyl_desc_ex_anti(int),weyl_desc_z2(int);
+uint64_t weyl_exch_events(void),weyl_exch_z2_flips(void);
 int main(void){
   int D=16;weyl_init(D,D,D,777);weyl_setmu(0.3);
   weyl_em_evolve(1);weyl_j_couple(1);weyl_spec2(1);
@@ -370,12 +377,66 @@ int main(void){
            *1099511628211ULL;
     h11=(h11^(uint32_t)weyl_siteheat(x,y,z))*1099511628211ULL;
     h11=(h11^(uint64_t)weyl_waverem_get(s))*1099511628211ULL;}
+  double heat11=weyl_wave_heat(); /* leg-11 heat BEFORE leg-12 */
+  /* leg 12: M16 Z2 link parity + two-body exchange — fermionic
+   * pair on the accumulated state, one painted vison link on the
+   * -x arm, 12 ticks through first contact: seals the Z2L
+   * accrual/commit ordering, the slot-order-independent local
+   * commutator, the WDC_PATH clean-amp readout, and the published
+   * EX_* registers.  Inert on legs 1-11 (EXCH_ON==0 until now). */
+  weyl_therm_on(0);
+  weyl_lapse_on(0);  /* freeze the leg-4 alpha well + leg-6 beta
+      spiral so the carriers ride their packet rails only */
+  weyl_clear_psi();  /* drain 150 ticks of residual wave so the
+      fresh packets are the only T0A source on the lattice */
+  weyl_exch_on(1);
+  /* uniform spec0 plane wave (kx=pi/2 torus eigenmode, integer
+   * amplitudes only) drives the carriers through the Z2L hop-
+   * parity accrual every tick; the painted vison link sits on
+   * carrier 0's forward path so the accrual ingests an authored
+   * bit as well.  On this accumulated state the pair's wander is
+   * deterministic but does not necessarily coincide — the leg
+   * seals the Z2L plane, per-hop accrual, pair scan and the EX_*
+   * registers; the collision commutator itself is exercised by
+   * the W37a-e certs natively on both backends' identical ops. */
+  for(int s=0;s<D*D*D;s++){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    int re=30000*((x&3)==0)-30000*((x&3)==2);
+    int im=30000*((x&3)==1)-30000*((x&3)==3);
+    for(int u=0;u<8;u+=2){
+      weyl_psi_set_s(0,x,y,z,u,re);weyl_psi_set_s(0,x,y,z,u+1,im);}}
+  weyl_desc_attach_s(0,0,6,8,8);
+  weyl_desc_attach_s(1,1,9,8,8);
+  weyl_desc_stat(0,-1);weyl_desc_stat(1,-1);
+  weyl_z2_flip(8,8,8,0);          /* vison on carrier 0's +x path */
+  for(int t=0;t<12;t++)weyl_tick();
+  uint64_t h12=1469598103934665603ULL;
+  for(int s=0;s<D*D*D;s+=7){
+    int x=s%D,y=(s/D)%D,z=s/(D*D);
+    int8_t b=0;
+    for(int a=0;a<3;a++)b|=(int8_t)(weyl_z2_get(x,y,z,a)<<a);
+    h12=(h12^(uint8_t)b)*1099511628211ULL;
+    for(int u=0;u<8;u++)
+      h12=(h12^(uint32_t)weyl_psi_get(x,y,z,u))*1099511628211ULL;}
+  for(int i=0;i<16;i++){
+    h12=(h12^(uint32_t)(int32_t)weyl_desc_ex_bunch(i))*1099511628211ULL;
+    h12=(h12^(uint32_t)(int32_t)weyl_desc_ex_anti(i))*1099511628211ULL;
+    h12=(h12^(uint32_t)(int32_t)weyl_desc_z2(i))*1099511628211ULL;}
+  h12=(h12^weyl_exch_events())*1099511628211ULL;
+  h12=(h12^weyl_exch_z2_flips())*1099511628211ULL;
+  if(getenv("PDBG"))
+    fprintf(stderr,"LEG12 p0=(%d,%d,%d) p1=(%d,%d,%d) ev=%llu zf=%llu hops=%llu\n",
+      weyl_desc_pos(0,0),weyl_desc_pos(0,1),weyl_desc_pos(0,2),
+      weyl_desc_pos(1,0),weyl_desc_pos(1,1),weyl_desc_pos(1,2),
+      (unsigned long long)weyl_exch_events(),
+      (unsigned long long)weyl_exch_z2_flips(),
+      (unsigned long long)weyl_desc_hops());
   printf("hash=%llu heat=%.0f\nhash2=%llu heat2=%.0f\n"
          "hash3=%llu heat3=%.0f\nhash4=%llu heat4=%.0f\n"
          "hash5=%llu heat5=%.0f\nhash6=%llu heat6=%.0f\n"
          "hash7=%llu heat7=%.0f\nhash8=%llu heat8=%.0f\n"
          "hash9=%llu heat9=%.0f\nhash10=%llu heat10=%.0f\n"
-         "hash11=%llu heat11=%.0f\n",
+         "hash11=%llu heat11=%.0f\nhash12=%llu heat12=%.0f\n",
     (unsigned long long)h,heat1,
     (unsigned long long)h2,heat2,
     (unsigned long long)h3,heat3,
@@ -386,5 +447,6 @@ int main(void){
     (unsigned long long)h8,heat8,
     (unsigned long long)h9,heat9,
     (unsigned long long)h10,heat10,
-    (unsigned long long)h11,weyl_wave_heat());
+    (unsigned long long)h11,heat11,
+    (unsigned long long)h12,weyl_wave_heat());
   return 0;}

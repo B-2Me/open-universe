@@ -296,6 +296,15 @@ int64_t weyl_annih_events(void),weyl_annih_blocked(void),
        weyl_annih_em(void);
 /* M15 */
 void weyl_therm_on(int);
+void weyl_exch_on(int);
+void weyl_desc_stat(int,int);
+void weyl_z2_flip(int,int,int,int);
+int  weyl_z2_get(int,int,int,int);
+int  weyl_z2_hop_parity(int,int,int,int);
+int  weyl_desc_ex_bunch(int);
+int  weyl_desc_ex_anti(int);
+uint64_t weyl_exch_events(void);
+uint64_t weyl_exch_z2_flips(void);
 int64_t weyl_therm_acc(void),weyl_therm_rej(void);
 double weyl_demon_mean(void);
 int64_t weyl_waverem_get(int);
@@ -304,6 +313,8 @@ int64_t weyl_waverem_get(int);
 
 #define SWS (1<<20)
 #define SWSf ((double)SWS)
+#define PHASE_P (1<<16)
+#define IDX(x,y,z) (((z)*D+(y))*D+(x))
 /* exact Peierls->Gauss momentum conversion, pi*2^(QSHIFT-16-EMCS) */
 #define KAPPA27 (M_PI*2048.0)            /* QSHIFT=27, EMCS=0  */
 #define KAPPA24 (M_PI/16.0)              /* QSHIFT=24, EMCS=12 */
@@ -794,6 +805,78 @@ static void w36_decoh(uint32_t seed,int h_init,double kx,int cx,
       DCRec rA,rB;dc_unpack(dA,&rA);dc_unpack(weyl_desc_ptr(0),&rB);
       Sout[n++]=Suncond(&rA,&rB);}}
   while(n<5){Sout[n]=Sout[n-1];n++;}}
+
+/* ---------------- W37 helpers (M16: Z2 link exchange) --------- */
+static int w37_nbi(int s,int a,int d){
+  int x=s%D,y=(s/D)%D,z=s/(D*D);
+  if(a==0)x=(x+D+d)%D;else if(a==1)y=(y+D+d)%D;else z=(z+D+d)%D;
+  return (z*D+y)*D+x;}
+/* flip the canonical +a link crossed by a hop s -> nbi(s,a,d) */
+static void w37_flip(int s,int a,int d){
+  int b=d>0?s:w37_nbi(s,a,-1);
+  int x=b%D,y=(b/D)%D,z=b/(D*D);
+  weyl_z2_flip(x,y,z,a);}
+static int w37_link(int s,int a,int d){
+  int b=d>0?s:w37_nbi(s,a,-1);
+  int x=b%D,y=(b/D)%D,z=b/(D*D);
+  return weyl_z2_get(x,y,z,a);}
+/* trial two-hop commutator on the live Z2L snapshot, fermion
+ * toggles applied then restored — same discipline as the engine's
+ * ex_pair_parity but driven through the public probe surface */
+static int w37_comm(int s1,int a1,int d1,int s2,int a2,int d2){
+  int t1=w37_nbi(s1,a1,d1),t2=w37_nbi(s2,a2,d2);
+  int p12=weyl_z2_hop_parity(s1,t1,a1,d1);
+  w37_flip(s1,a1,d1);
+  p12^=weyl_z2_hop_parity(s2,t2,a2,d2);
+  w37_flip(s1,a1,d1);
+  int p21=weyl_z2_hop_parity(s2,t2,a2,d2);
+  w37_flip(s2,a2,d2);
+  p21^=weyl_z2_hop_parity(s1,t1,a1,d1);
+  w37_flip(s2,a2,d2);
+  return p12^p21;}
+/* plaquette link parity at corner v along (a^sa, b^sb) square */
+static int w37_plaq(int v,int a,int sa,int b,int sb){
+  int c1=w37_nbi(v,a,sa),c2=w37_nbi(v,b,sb);
+  return w37_link(v,a,sa)^w37_link(c1,b,sb)
+        ^w37_link(c2,a,sa)^w37_link(v,b,sb);}
+/* run a square plaquette lap from v on plane (a,b): accrue hop
+ * parities + commit fermion toggles (engine sub-pass A/C mirror) */
+static int w37_lap(int v,int a,int b){
+  int p=0,s=v;
+  for(int k=0;k<4;k++){
+    int aa=(k==0||k==2)?a:b,dd=k<2?1:-1;
+    int t=w37_nbi(s,aa,dd);
+    p^=weyl_z2_hop_parity(s,t,aa,dd);
+    w37_flip(s,aa,dd);
+    s=t;}
+  return p;}
+/* carrier spin records: kind 0 aligned up-up, 1 orthogonal up-dn,
+ * 2 90-degree |+>|up>, 3 entangled spin singlet */
+static void w37_rec(int kind,uint8_t*dA,uint8_t*dB,uint32_t site){
+  if(kind==3){DCRec A,B;W10BN=0;w10_mint(&A,&B,site);
+    dc_pack(dA,&A);dc_pack(dB,&B);return;}
+  dc_commit_z(dA,1,dc_birth_tag(site,0));
+  dc_commit_z(dB,kind==1?-1:1,dc_birth_tag(site,1));
+  if(kind==2){DCRec A;dc_unpack(dA,&A);dc_hadamard(&A);
+    dc_pack(dA,&A);}}
+/* two counter-propagating carriers on the y=z=D/2 rail: sp0 +x
+ * from x0, sp1 -x from x1 (x1-x0=sep).  Returns 0 on collision. */
+static int w37_setup(uint32_t seed,int stat,const uint8_t*dA,
+                     const uint8_t*dB,int sep){
+  int x0=(D-sep)/2,x1=x0+sep;
+  weyl_init(D,D,D,seed);weyl_setmu(0.2);weyl_spec2(1);
+  weyl_setmu_s(1,0.2);weyl_desc_mobile(1,0);weyl_exch_on(1);
+  seed_gauss(0,x0,D/2,D/2,2.0,M_PI/8,0);
+  seed_gauss(1,x1,D/2,D/2,2.0,-M_PI/8,0);
+  weyl_desc_attach_s(0,0,x0,D/2,D/2);
+  weyl_desc_attach_s(1,1,x1,D/2,D/2);
+  weyl_desc_stat(0,stat);weyl_desc_stat(1,stat);
+  memcpy(weyl_desc_ptr(0),dA,DC_BYTES);
+  memcpy(weyl_desc_ptr(1),dB,DC_BYTES);
+  return x0;}
+static int w37_evolve(void){
+  int t;for(t=0;t<40&&weyl_exch_events()==0;t++)weyl_tick();
+  return t<40?0:-1;}
 
 int main(int argc,char**argv){
   D=argc>1?atoi(argv[1]):32;
@@ -4730,6 +4813,255 @@ int main(int argc,char**argv){
     chk(Sb[4]>2.0,"W36c: boosted twin survives, S > 2.0");
     chk(Sh[4]<Sl[4]&&Sl[4]<Sc[4],
         "W36c: S monotone decreasing in T");}
+  }
+
+  /* ================= W37: M16 local Z2 link parity + two-body
+   *   exchange statistics (Stage 1, Open Frontier #3) ==========
+   *   W37a — the Z2L port algebra itself: disjoint hops commute,
+   *   all 30 ordered port pairs sharing a vertex anticommute,
+   *   all 3 head-on link swaps anticommute, the 6-link site
+   *   coboundary cancels on all 12 adjacent plaquettes, and one
+   *   square lap accrues parity 1 while two laps restore both
+   *   parity and Z2L to 0.
+   *   W37b — HOM bunching vs Pauli anti-bunching on the head-on
+   *   splitter at even (site coincidence) AND odd (link swap)
+   *   separations, both species.
+   *   W37c — spin-statistics discrimination read off the carrier
+   *   records alone: aligned Pauli-blocks, orthogonal 50/50,
+   *   90-degree partial overlap 0.75, spin-singlet BUNCHING.
+   *   W37d — one painted Z2 vison link, or one pi Peierls A link,
+   *   on the -x arm transmutes both species' statistics.
+   *   W37e — WALL_WP funding sweep, equilibrated THERM_ON Creutz
+   *   bath erasure, and CHUNK_ON bit-parity. */
+  printf("\n-- W37: local Z2 link parity + exchange statistics (M16) --\n");
+  {D=32;   /* W36 ran its bath on 16^3 and does not restore D */
+   /* ---------- W37a: Z2L port algebra + coboundary ---------- */
+   {int v=IDX(D/2,D/2,D/2);
+    weyl_init(D,D,D,48000);weyl_exch_on(1);
+    /* disjoint hops commute (spacelike) */
+    int c_dis=w37_comm(IDX(6,6,6),0,1,IDX(20,20,20),0,1);
+    weyl_exch_on(0);weyl_exch_on(1);
+    /* all 30 ordered port pairs sharing vertex v anticommute */
+    int nanti=0,npairs=0;
+    for(int p1=0;p1<6;p1++)for(int p2=0;p2<6;p2++){
+      if(p1==p2)continue;
+      int a1=p1>>1,d1=(p1&1)?-1:1,a2=p2>>1,d2=(p2&1)?-1:1;
+      npairs++;
+      if(w37_comm(v,a1,d1,v,a2,d2)==1)nanti++;}
+    /* head-on swap on one link, all 3 axes */
+    int nhon=0;
+    for(int a=0;a<3;a++){
+      int u=w37_nbi(v,a,1);
+      if(w37_comm(v,a,1,u,a,-1)==1)nhon++;}
+    printf("    W37a: disjoint=%d sharedVtx=%d/30 headon=%d/3\n",
+      c_dis,nanti,nhon);
+    chk(c_dis==0,"W37a: disjoint hops commute");
+    chk(nanti==30,"W37a: all 30 shared-vertex port pairs anticommute");
+    chk(nhon==3,"W37a: all 3 head-on link swaps anticommute");
+    /* site coboundary: flip all 6 incident links at v — every
+     * adjacent plaquette keeps zero holonomy */
+    weyl_exch_on(0);weyl_exch_on(1);
+    for(int a=0;a<3;a++){w37_flip(v,a,1);w37_flip(v,a,-1);}
+    int nco=0;
+    static const int PAX[3][2]={{0,1},{0,2},{1,2}};
+    for(int pl=0;pl<3;pl++)for(int sa=-1;sa<=1;sa+=2)
+      for(int sb=-1;sb<=1;sb+=2)
+        if(w37_plaq(v,PAX[pl][0],sa,PAX[pl][1],sb)==0)nco++;
+    printf("    W37a coboundary: 12 adjacent plaquettes flat=%d\n",nco);
+    chk(nco==12,"W37a: site coboundary cancels on 12 plaquettes");
+    /* plaquette 4pi: one lap parity 1, second lap restores to 0 */
+    int lapok=0;
+    for(int pl=0;pl<3;pl++){
+      weyl_exch_on(0);weyl_exch_on(1);
+      int p1=w37_lap(v,PAX[pl][0],PAX[pl][1]);
+      int p2=w37_lap(v,PAX[pl][0],PAX[pl][1]);
+      int zsum=w37_link(v,PAX[pl][0],1)^w37_link(v,PAX[pl][1],1)
+              ^w37_link(v,PAX[pl][0],-1)^w37_link(v,PAX[pl][1],-1);
+      if(p1==1&&(p1^p2)==0&&zsum==0)lapok++;}
+    printf("    W37a plaquette laps: 4pi holonomy on %d/3 planes\n",lapok);
+    chk(lapok==3,"W37a: 1-lap parity 1, 2-lap restores Z2L on 3 planes");}
+
+   /* ---------- W37b: HOM bunching vs Pauli anti-bunching ------- */
+   {uint8_t dA[DC_BYTES],dB[DC_BYTES];
+    int arm=0,nok=0;
+    static const char*LB[4]={"bos/even","bos/odd","fer/even","fer/odd"};
+    for(int stat=1;stat>=-1;stat-=2)for(int sep=8;sep<=9;sep++){
+      w37_rec(0,dA,dB,48100+arm*100);
+      int x0=w37_setup(48100+arm*10,stat,dA,dB,sep);
+      int rc=w37_evolve();
+      int pb=weyl_desc_ex_bunch(0),pa=weyl_desc_ex_anti(0);
+      printf("    W37b %s: coll=%d P_b=%.3f P_a=%.3f ev=%llu\n",
+        LB[arm],rc,pb/16384.0,pa/16384.0,
+        (unsigned long long)weyl_exch_events());
+      if(rc==0&&weyl_exch_events()==1){
+        if(stat==1&&pb>=16200&&pa<=184)nok++;
+        if(stat==-1&&pa>=16200&&pb<=184)nok++;}
+      chk(resid_total()==0,"W37b: resid_total sealed");
+      chk(weyl_wave_mints()==0,"W37b: wave_mints == 0");
+      (void)x0;arm++;}
+    chk(nok==4,"W37b: bosons bunch / fermions antibunch, both seps");}
+
+   /* ---------- W37c: spin-statistics discrimination ---------- */
+   {uint8_t dA[DC_BYTES],dB[DC_BYTES];
+    static const char*LC[4]={"up up","up dn","+ up","singlet"};
+    double got[4];int nok=0;
+    for(int k=0;k<4;k++){
+      w37_rec(k,dA,dB,48200+k*100);
+      w37_setup(48200+k*10,-1,dA,dB,8);
+      int rc=w37_evolve();
+      got[k]=weyl_desc_ex_bunch(0)/16384.0;
+      printf("    W37c %s: coll=%d P_b=%.3f P_a=%.3f\n",
+        LC[k],rc,got[k],weyl_desc_ex_anti(0)/16384.0);
+      if(rc<0)continue;
+      if(k==0&&got[k]<=0.01)nok++;
+      if(k==1&&fabs(got[k]-0.50)<=0.02)nok++;
+      if(k==2&&fabs(1.0-got[k]-0.75)<=0.03)nok++;
+      if(k==3&&got[k]>=0.99)nok++;
+      chk(resid_total()==0,"W37c: resid_total sealed");}
+    chk(nok==4,"W37c: Pauli / 50-50 / 0.75 / singlet bunching");}
+
+   /* ---------- W37d: Z2 vison + U(1) pi-flux transmutation --- */
+   {uint8_t dA[DC_BYTES],dB[DC_BYTES];int nok=0;
+    static const char*LD[4]={"fer+vis","fer+piA","bos+vis","bos+piA"};
+    for(int k=0;k<4;k++){
+      int stat=k<2?-1:1;
+      w37_rec(0,dA,dB,48300+k*100);
+      int x0=w37_setup(48300+k*10,stat,dA,dB,8);
+      if(k&1)for(int a=0;a<4;a++)
+        weyl_ae_set(x0+7-a,D/2,D/2,0,0,PHASE_P/8);   /* pi spread */
+      else   weyl_z2_flip(x0+8-1,D/2,D/2,0);
+      int rc=w37_evolve();
+      int pb=weyl_desc_ex_bunch(0),pa=weyl_desc_ex_anti(0);
+      printf("    W37d %s: coll=%d P_b=%.3f P_a=%.3f\n",
+        LD[k],rc,pb/16384.0,pa/16384.0);
+      if(rc==0){
+        if(stat==-1&&pb>=16200)nok++;
+        if(stat==1&&pa>=16200)nok++;}}
+    chk(nok==4,"W37d: Z2 vison + pi-flux invert statistics cleanly");}
+
+   /* ---------- W37e: funded-sensor + thermal erasure --------- */
+   {uint8_t dA[DC_BYTES],dB[DC_BYTES];
+    /* (1) WALL_WP funding sweep on carrier-1's rail (W31b recipe:
+     * E_res in W_QUANT units, heat in quanta; the partial arm plants
+     * 3 sensors so ~30% funded kicks land across the transit) */
+    double pe[4];int arm=0;
+    static const int64_t ER[4]={200000,500,6000,200000};
+    static const int64_t HT[4]={0,2000000000,2000000000,2000000000};
+    static const int NW[4]={1,1,3,1};
+    static const char*LE[4]={"cold","selffund","partial","bath"};
+    for(arm=0;arm<4;arm++){
+      int sep=8,x0=(D-sep)/2,x1=x0+sep;
+      w37_rec(0,dA,dB,48400+arm*100);
+      weyl_init(D,D,D,48400+arm*10);weyl_setmu(0.2);weyl_spec2(1);
+      weyl_setmu_s(1,0.2);weyl_desc_mobile(1,0);weyl_exch_on(1);
+      weyl_strict_thermo(1);weyl_det_cfg(ER[arm],1,0);
+      for(int k=0;k<NW[arm];k++){
+        weyl_setwall(x1-1-k,D/2,D/2,0x10);  /* WALL_WP on arm 1 */
+        if(HT[arm])weyl_setheat(x1-1-k,D/2,D/2,HT[arm]);}
+      seed_gauss(0,x0,D/2,D/2,2.0,M_PI/8,0);
+      seed_gauss(1,x1,D/2,D/2,2.0,-M_PI/8,0);
+      weyl_desc_attach_s(0,0,x0,D/2,D/2);
+      weyl_desc_attach_s(1,1,x1,D/2,D/2);
+      weyl_desc_stat(0,-1);weyl_desc_stat(1,-1);
+      memcpy(weyl_desc_ptr(0),dA,DC_BYTES);
+      memcpy(weyl_desc_ptr(1),dB,DC_BYTES);
+      w37_evolve();
+      pe[arm]=weyl_desc_ex_anti(0)/16384.0;
+      printf("    W37e WP %s: ev=%llu latched=%lld P_a=%.3f\n",
+        LE[arm],(unsigned long long)weyl_exch_events(),
+        (long long)weyl_det_latched(),pe[arm]);}
+    chk(pe[0]>=0.99&&pe[1]>=0.99,
+        "W37e: cold + self-funded sensors keep P_anti >= 0.99");
+    chk(pe[2]>0.55&&pe[2]<0.95,
+        "W37e: partial WP funding lands an intermediate P_anti");
+    chk(pe[0]>=pe[1]&&pe[1]>pe[2]&&pe[2]>pe[3],
+        "W37e: P_anti drops monotonically with WP funding");
+    chk(fabs(pe[3]-0.5)<=0.05,
+        "W37e: bath-funded WP sensor erases P_anti to 0.5");
+    /* (2) equilibrated THERM_ON Creutz bath (heat=300, DESC_BATH_SH=0):
+     * park aligned fermions on their own kx=0 packets inside the hot
+     * bath — sustained ew+dh on their sites ages WDC_PATH until the
+     * zero-bath coherence is gone — then quench the bath, drain psi and
+     * the hot EM residue exactly (ledger-booked), recollect the carriers
+     * onto the splitter rail with their AGED records restored around the
+     * re-attach (desc_stat re-mints WDC_PATH, so the restore lands
+     * last), and read the cold splitter.  The bath marks are
+     * irrecoverable, so the readout reports what the bath did. */
+    double pc=0,pw=0;
+    for(int hot=0;hot<2;hot++){
+      int sep=8,x0=(D-sep)/2,x1=x0+sep;
+      w37_rec(0,dA,dB,48500+hot*100);
+      weyl_init(D,D,D,48500+hot*10);weyl_setmu(0.2);weyl_spec2(1);
+      weyl_setmu_s(1,0.2);weyl_em_evolve(1);
+      weyl_desc_mobile(1,0);weyl_therm_on(1);weyl_exch_on(1);
+      seed_gauss(0,x0,D/2,D/2,3.0,0.0,0);
+      seed_gauss(1,x1,D/2,D/2,3.0,0.0,0);
+      weyl_desc_attach_s(0,0,x0,D/2,D/2);
+      weyl_desc_attach_s(1,1,x1,D/2,D/2);
+      weyl_desc_stat(0,-1);weyl_desc_stat(1,-1);
+      memcpy(weyl_desc_ptr(0),dA,DC_BYTES);
+      memcpy(weyl_desc_ptr(1),dB,DC_BYTES);
+      if(hot){for(int z=0;z<D;z++)for(int y=0;y<D;y++)
+        for(int x=0;x<D;x++)weyl_setheat(x,y,z,300);
+        for(int t=0;t<120;t++){
+          if(t%15==14){ /* replenish anchor packets: wave energy on
+              the carrier's site is what feeds the THERM_DH aging */
+            seed_gauss(0,x0,D/2,D/2,3.0,0.0,0);
+            seed_gauss(1,x1,D/2,D/2,3.0,0.0,0);}
+          weyl_tick();}
+        for(int z=0;z<D;z++)for(int y=0;y<D;y++)
+          for(int x=0;x<D;x++)weyl_setheat(x,y,z,0);}
+      weyl_therm_on(0);weyl_clear_psi();weyl_clear_ae();
+      weyl_exch_on(0);weyl_exch_on(1);
+      printf("    W37e bath %s soak: D2=%.3f,%.3f\n",
+        hot?"hot":"cold",
+        weyl_desc_dist2(0)/16384.0,weyl_desc_dist2(1)/16384.0);
+      uint8_t sA[DC_BYTES],sB[DC_BYTES],pA[DC_BYTES],pB[DC_BYTES];
+      memcpy(sA,weyl_desc_ptr(0),DC_BYTES);
+      memcpy(sB,weyl_desc_ptr(1),DC_BYTES);
+      memcpy(pA,weyl_desc_path_ptr(0),DC_BYTES);
+      memcpy(pB,weyl_desc_path_ptr(1),DC_BYTES);
+      weyl_desc_attach_s(0,0,x0,D/2,D/2);
+      weyl_desc_attach_s(1,1,x1,D/2,D/2);
+      weyl_desc_stat(0,-1);weyl_desc_stat(1,-1);
+      memcpy(weyl_desc_ptr(0),sA,DC_BYTES);
+      memcpy(weyl_desc_ptr(1),sB,DC_BYTES);
+      memcpy(weyl_desc_path_ptr(0),pA,DC_BYTES);
+      memcpy(weyl_desc_path_ptr(1),pB,DC_BYTES);
+      seed_gauss(0,x0,D/2,D/2,4.0,M_PI/8,0);
+      seed_gauss(1,x1,D/2,D/2,4.0,-M_PI/8,0);
+      int rc=w37_evolve();
+      double pa=weyl_desc_ex_anti(0)/16384.0;
+      printf("    W37e bath %s: coll=%d P_a=%.3f\n",
+        hot?"hot":"cold",rc,pa);
+      if(hot)pw=pa;else pc=pa;}
+    chk(pc>=0.99,"W37e: cold bath control holds P_anti >= 0.99");
+    chk(fabs(pw-0.5)<=0.08,
+        "W37e: THERM bath erases P_anti to 0.5 (zero dial)");
+    /* (3) CHUNK_ON bit-parity: identical arm, chunk 0 vs 1 */
+    {int bad=0,ev2[2];uint64_t zf[2];
+     int8_t*zsnap[2]={malloc((size_t)D*D*D),malloc((size_t)D*D*D)};
+     int32_t exb[2],exa[2];
+     for(int m=0;m<2;m++){
+       w37_rec(0,dA,dB,48600);
+       w37_setup(48600,-1,dA,dB,8);
+       weyl_chunk(m);
+       w37_evolve();
+       ev2[m]=(int)weyl_exch_events();
+       zf[m]=weyl_exch_z2_flips();
+       exb[m]=weyl_desc_ex_bunch(0);exa[m]=weyl_desc_ex_anti(0);
+       for(int z=0;z<D;z++)for(int y=0;y<D;y++)for(int x=0;x<D;x++){
+         int8_t b=0;
+         for(int a=0;a<3;a++)b|=(int8_t)(weyl_z2_get(x,y,z,a)<<a);
+         zsnap[m][IDX(x,y,z)]=b;}}
+     for(int s=0;s<D*D*D;s++)if(zsnap[0][s]!=zsnap[1][s])bad++;
+     if(exb[0]!=exb[1]||exa[0]!=exa[1]||ev2[0]!=ev2[1]||zf[0]!=zf[1])
+       bad++;
+     printf("    W37e chunk parity: diffs=%d ev=%d/%d zflips=%llu/%llu\n",
+       bad,ev2[0],ev2[1],
+       (unsigned long long)zf[0],(unsigned long long)zf[1]);
+     chk(bad==0,"W37e: CHUNK_ON 0/1 bit-identical Z2L + EX regs");
+     free(zsnap[0]);free(zsnap[1]);}}
   }
 
   printf("\n==== %s ====\n",FAILS?"FAILURES":"ALL CERTS PASS");

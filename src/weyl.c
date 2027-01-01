@@ -311,6 +311,24 @@ static int64_t WDC_PATH_EV[WDC_MAX];  /* evicted norm^2 from path kicks */
 static int64_t WDC_KICK[WDC_MAX];     /* spin-record kicks absorbed */
 static uint32_t WDC_AGE[WDC_MAX];     /* ticks since split (merge guard) */
 static uint8_t WDC_MERGED[WDC_MAX];   /* one-shot recombination latch */
+/* ---- M16 (W37): local Z2 link parity + two-body exchange stats ---- */
+static uint8_t *Z2L = NULL;           /* canonical link parity:
+                                       * bits 0..2 = outbound +x,+y,+z */
+static int8_t   WDC_STAT[WDC_MAX];    /* 0 legacy, +1 boson, -1 fermion */
+static uint8_t  WDC_Z2[WDC_MAX];      /* accrued Z2 holonomy parity */
+static int32_t  WDC_EX_BUNCH[WDC_MAX];/* published P_bunch (DC_Q14) */
+static int32_t  WDC_EX_ANTI[WDC_MAX]; /* published P_anti  (DC_Q14) */
+static uint8_t  WDC_EX_DONE[WDC_MAX]; /* one-shot collision latch */
+static int8_t   WDC_HOP_A[WDC_MAX];   /* this tick's last hop axis (-1 none) */
+static int8_t   WDC_HOP_D[WDC_MAX];   /* this tick's last hop dir */
+static uint8_t  WDC_HOP_M[WDC_MAX];   /* bits 0..2 axes hopped this tick,
+                                       * bits 3..5 = dir<0 per axis */
+static int8_t   WDC_LA_A[WDC_MAX];    /* last committed arrival hop axis */
+static int8_t   WDC_LA_D[WDC_MAX];    /* last committed arrival hop dir */
+static int      WDC_LA_S[WDC_MAX];    /* last arrival hop origin site */
+static int      EXCH_ON = 0;          /* runtime dial (default 0) */
+static uint64_t EXCH_EVENTS = 0;      /* completed exchange collisions */
+static uint64_t EXCH_Z2_FLIPS = 0;    /* canonical Z2L toggles */
 static int     DECOH_CLOCK=0;
 static int     DESC_MOBILE=0,DESC_BATH_SH=0;
 static int64_t DESC_SWAPS=0,DESC_HOPS=0,DESC_MERGES=0;
@@ -630,7 +648,11 @@ static void build_proc(void){
       int nj=((cz+dz+CD)%CD)*CW*CH+((cy+dy+CH)%CH)*CW+((cx+dx+CW)%CW);
       if(!chunkProc[nj]){chunkProc[nj]=1;procList[nProc++]=nj;}}}}
 
-static int node_live(const NodeState*n){
+static int node_live(int s){
+  const NodeState*n=&grid[s];
+  /* M16: a painted Z2 vison link / live fermion parity wake is never
+   * wiped by rescan_live (phantom-resurrection seal). */
+  if(EXCH_ON&&Z2L[s])return 1;
   if(n->alpha!=SWS||n->alphaS||n->phiVel)
     return 1;   /* M6/M8.1: non-flat lapse (or a flat site whose
      * coin was bent by a neighboring well — alphaS marks it) */
@@ -669,7 +691,7 @@ static void rescan_live(void){
     for(int z=cz*CHUNK;z<cz*CHUNK+CHUNK&&z<NZ&&!live_;z++)
     for(int y=cy*CHUNK;y<cy*CHUNK+CHUNK&&y<NY&&!live_;y++)
     for(int x=cx*CHUNK;x<cx*CHUNK+CHUNK&&x<NX;x++){
-      if(node_live(&grid[IDX(x,y,z)])){live_=1;break;}}
+      if(node_live(IDX(x,y,z))){live_=1;break;}}
     if(live_){chunkLive[ci]=1;continue;}
     for(int z=cz*CHUNK;z<cz*CHUNK+CHUNK&&z<NZ;z++)
     for(int y=cy*CHUNK;y<cy*CHUNK+CHUNK&&y<NY;y++)
@@ -2793,12 +2815,73 @@ static int64_t coh_site_sp(int sp,int s){
  * (plus stored beta when LAPSE_ON), collide locally for armed
  * Bell swaps, and age from the warm sites they actually cross. */
 static int32_t desc_overlap_int(int s0,int s1);  /* fwd: M11 */
+
+/* M16: canonical Z2 link-parity algebra (Ball / Verstraete-Cirac).
+ * Port order p in 0..5 at each vertex: +x,-x,+y,-y,+z,-z — even p is
+ * the outbound +a link of v, odd p the inbound +a link of nbi(v,a,-1).
+ * One bit per undirected link (Z2L[base]>>a) so endpoints can never
+ * desync.  All hop-parity reads are O(1) and strictly local. */
+static inline uint8_t z2_port_get(int s,int port){
+  int a=port>>1;
+  int base=(port&1)?nbi(s,a,-1):s;
+  return (Z2L[base]>>a)&1u;}
+static inline void z2_link_flip(int s_from,int a,int dir){
+  int base=(dir>0)?s_from:nbi(s_from,a,-1);
+  Z2L[base]^=(uint8_t)(1u<<a);}
+static inline uint8_t z2_lower_xor(int v,int port){
+  uint8_t acc=0;
+  for(int q=0;q<port;q++)acc^=z2_port_get(v,q);
+  return acc;}
+/* oriented hop parity for s_from -> s_to along axis a, dir +-1.
+ * dir<0 also XORs the crossed link itself (Z_e X_e vs X_e) so
+ * head-on fermion swaps on one link anticommute. */
+static inline uint8_t z2_hop_parity(int s_from,int s_to,int a,int dir){
+  int pu=(a<<1)|(dir<0?1:0);
+  int pv=pu^1;
+  uint8_t p=z2_lower_xor(s_from,pu)^z2_lower_xor(s_to,pv);
+  if(dir<0)p^=z2_port_get(s_from,pu);
+  return p&1u;}
+/* |amp| (0..DC_Q14) of the zero-bath-tag Z-block component of a
+ * packed WDC_PATH record — path indistinguishability for v_path. */
+static int32_t dc_clean_amp_z(const uint8_t *packed){
+  DCRec r;dc_unpack(packed,&r);
+  int64_t acc=0;
+  for(int i=0;i<r.n;i++){
+    if(r.t[i].blk!=2)continue;
+    int ok=1;
+    for(int k=0;k<r.nt;k++){
+      if(!r.dict[k])continue;
+      if(((r.t[i].w>>(2*k))&3)!=0&&r.dict[k]>=DC_BATH){ok=0;break;}}
+    if(ok)acc+=(int64_t)(r.t[i].amp<0?-(int64_t)r.t[i].amp:r.t[i].amp);}
+  if(acc>DC_Q14)acc=DC_Q14;
+  return (int32_t)acc;}
+/* trial i-then-j exchange parity on the live Z2L snapshot: reads
+ * carrier i's last committed arrival hop, commits i's Z2L toggles
+ * iff fermionic, then reads j's arrival hop.  Caller restores Z2L
+ * with ex_unflip(i).  Last-arrival hops (WDC_LA_*) keep stationary-
+ * target scattering identical to moving-pair exchange. */
+static uint8_t ex_pair_parity(int i,int j){
+  uint8_t p=0;
+  if(WDC_LA_A[i]>=0)
+    p^=z2_hop_parity(WDC_LA_S[i],WDC_SITE[i],WDC_LA_A[i],WDC_LA_D[i]);
+  if(WDC_STAT[i]==-1&&WDC_LA_A[i]>=0)
+    z2_link_flip(WDC_LA_S[i],WDC_LA_A[i],WDC_LA_D[i]);
+  if(WDC_LA_A[j]>=0)
+    p^=z2_hop_parity(WDC_LA_S[j],WDC_SITE[j],WDC_LA_A[j],WDC_LA_D[j]);
+  return p;}
+static void ex_unflip(int i){
+  if(WDC_STAT[i]==-1&&WDC_LA_A[i]>=0)
+    z2_link_flip(WDC_LA_S[i],WDC_LA_A[i],WDC_LA_D[i]);}
+
 static void desc_hop_phase(void){
   for(int i=0;i<WDC_MAX;i++)WDC_PREV[i]=WDC_SITE[i];
+  if(EXCH_ON)for(int i=0;i<WDC_MAX;i++){
+    WDC_HOP_A[i]=-1;WDC_HOP_D[i]=0;WDC_HOP_M[i]=0;}
   for(int i=0;i<WDC_MAX;i++){
     int s=WDC_SITE[i];if(s<0)continue;
     int sp=WDC_SP[i];
-    if(WDC_SIB[i]>=0)WDC_AGE[i]++;    /* M11 arm clock */
+    if(WDC_SIB[i]>=0||(EXCH_ON&&WDC_STAT[i]!=0))
+      WDC_AGE[i]++;                   /* M11 arm clock / M16 exchange */
     const int32_t*p=PSIP(sp,s);
     int64_t n2=0;for(int u=0;u<8;u++)n2+=(int64_t)p[u]*p[u];
     int64_t rho=ss64(n2,20);
@@ -2819,17 +2902,33 @@ static void desc_hop_phase(void){
         /* M11: +a hop crosses the CURRENT position's outbound +a
          * link (U forward) — read IDX(c3) before stepping so a
          * diagonal multi-axis hop traces exact sequential edges */
-        if(WDC_SIB[i]>=0)
-          WDC_PHASE[i]+=QSIGN[sp]
-            *grid[IDX(c3[0],c3[1],c3[2])].A[a];
-        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;}
+        int so=IDX(c3[0],c3[1],c3[2]);
+        if(WDC_SIB[i]>=0||(EXCH_ON&&WDC_STAT[i]!=0))
+          WDC_PHASE[i]+=QSIGN[sp]*grid[so].A[a];
+        c3[a]=(c3[a]+1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;
+        if(EXCH_ON){
+          WDC_HOP_A[i]=a;WDC_HOP_D[i]=1;
+          WDC_HOP_M[i]|=(uint8_t)(1u<<a);
+          WDC_LA_A[i]=a;WDC_LA_D[i]=1;WDC_LA_S[i]=so;
+          /* M16 sub-pass A: accrue the crossed link's holonomy bit
+           * on the pre-commit Z2L snapshot (toggles deferred to
+           * sub-pass C); the JW-string ports are the commutator
+           * gadget, not path holonomy. */
+          if(!WDC_EX_DONE[i])
+            WDC_Z2[i]^=z2_port_get(so,a<<1);}}
       else if(WDC_REM[i][a]<=-(1<<20)){WDC_REM[i][a]+=1<<20;
+        int so=IDX(c3[0],c3[1],c3[2]);
         c3[a]=(c3[a]-1)&(a==0?NXM:a==1?NYM:NZM);DESC_HOPS++;
+        int sn=IDX(c3[0],c3[1],c3[2]);
         /* M11: -a hop crosses the DESTINATION's +a link with U*
          * (backward) — read IDX(c3) after stepping */
-        if(WDC_SIB[i]>=0)
-          WDC_PHASE[i]-=QSIGN[sp]
-            *grid[IDX(c3[0],c3[1],c3[2])].A[a];}}
+        if(WDC_SIB[i]>=0||(EXCH_ON&&WDC_STAT[i]!=0))
+          WDC_PHASE[i]-=QSIGN[sp]*grid[sn].A[a];
+        if(EXCH_ON){WDC_HOP_A[i]=a;WDC_HOP_D[i]=-1;
+          WDC_HOP_M[i]|=(uint8_t)((1u<<a)|(1u<<(a+3)));
+          WDC_LA_A[i]=a;WDC_LA_D[i]=-1;WDC_LA_S[i]=so;
+          if(!WDC_EX_DONE[i])
+            WDC_Z2[i]^=z2_port_get(so,(a<<1)|1);}}}
     WDC_SITE[i]=IDX(c3[0],c3[1],c3[2]);}
   /* collision-gated local Bell swap: site coincidence OR head-on
    * link exchange in the same tick (the -x and +x movers cross) */
@@ -2844,6 +2943,56 @@ static void desc_hop_phase(void){
     dc_cnot(&rI,&rJ);dc_hadamard(&rI);
     dc_pack(WDC[i],&rI);dc_pack(WDC[j],&rJ);
     WDC_SWAPPED[i]=WDC_SWAPPED[j]=1;DESC_SWAPS++;}
+  /* M16 sub-pass B: first-contact two-body exchange — the sign is
+   * measured by the LOCAL Z2L hop commutator (i-then-j vs j-then-i),
+   * never branched off the species label; spin overlap comes from
+   * the carrier records' SU(2) SWAP expectation and path
+   * indistinguishability from the WDC_PATH clean-tag amplitude. */
+  if(EXCH_ON)for(int i=0;i<WDC_MAX;i++){
+    if(WDC_SITE[i]<0||WDC_STAT[i]==0)continue;
+    for(int j=i+1;j<WDC_MAX;j++){
+      if(WDC_SITE[j]<0||WDC_STAT[j]!=WDC_STAT[i])continue;
+      if(WDC_EX_DONE[i]||WDC_EX_DONE[j])continue;
+      if(WDC_AGE[i]<1||WDC_AGE[j]<1)continue;
+      if(WDC_PREV[i]==WDC_PREV[j])continue;
+      if(WDC_SITE[i]!=WDC_SITE[j]&&
+         !(WDC_PREV[i]==WDC_SITE[j]&&WDC_PREV[j]==WDC_SITE[i]))
+        continue;
+      /* eta_z2 from the live link commutator (Z2L restored both
+       * orderings) — slot-order independent */
+      uint8_t p_ij=ex_pair_parity(i,j);ex_unflip(i);
+      uint8_t p_ji=ex_pair_parity(j,i);ex_unflip(j);
+      int32_t eta_z2=((p_ij^p_ji)&1u)?-1:1;
+      if(getenv("W37DBG"))
+        fprintf(stderr,"EXC t=%lld i=%d j=%d si=%d sj=%d prev=%d,%d "
+          "LAi=(%d->%d,a%d,d%d) LAj=(%d->%d,a%d,d%d) "
+          "pij=%d pji=%d eta=%d Z2=%d,%d PH=%lld,%lld\n",
+          (long long)TICK,i,j,WDC_SITE[i],WDC_SITE[j],
+          WDC_PREV[i],WDC_PREV[j],
+          WDC_LA_S[i],WDC_SITE[i],WDC_LA_A[i],WDC_LA_D[i],
+          WDC_LA_S[j],WDC_SITE[j],WDC_LA_A[j],WDC_LA_D[j],
+          p_ij,p_ji,(int)eta_z2,WDC_Z2[i],WDC_Z2[j],
+          (long long)WDC_PHASE[i],(long long)WDC_PHASE[j]);
+      DCRec ri,rj;dc_unpack(WDC[i],&ri);dc_unpack(WDC[j],&rj);
+      int32_t cab=dc_corr_blk(&ri,0,&rj,0)+dc_corr_blk(&ri,1,&rj,1)
+                +dc_corr_blk(&ri,2,&rj,2);
+      int32_t e_swap=(DC_Q14+cab)/2;
+      if(e_swap>DC_Q14)e_swap=DC_Q14;
+      if(e_swap<-DC_Q14)e_swap=-DC_Q14;
+      int32_t v_path=(int32_t)(((int64_t)dc_clean_amp_z(WDC_PATH[i])
+        *(int64_t)dc_clean_amp_z(WDC_PATH[j]))/DC_Q14);
+      if(getenv("W37DBG"))
+        fprintf(stderr,"    cab=%d e=%d v=%d\n",
+          (int)cab,(int)e_swap,(int)v_path);
+      int dphi=(int)(ss64(WDC_PHASE[i]-WDC_PHASE[j],EMCS));
+      dphi+=((WDC_Z2[i]^WDC_Z2[j])&1u)?PHASE_P/2:0;
+      int32_t c_phi=LUT_C[dphi&(PHASE_P-1)];
+      int64_t term=(int64_t)eta_z2*v_path*e_swap;
+      term=(term/DC_Q14)*c_phi/SWS;
+      int32_t p_bunch=(int32_t)((DC_Q14+(int32_t)term)/2);
+      WDC_EX_BUNCH[i]=WDC_EX_BUNCH[j]=p_bunch;
+      WDC_EX_ANTI[i]=WDC_EX_ANTI[j]=DC_Q14-p_bunch;
+      WDC_EX_DONE[i]=WDC_EX_DONE[j]=1;EXCH_EVENTS++;}}
   /* M11 sibling recombination: branches reunite on the same site
    * or by head-on link crossing — read the indistinguishability
    * overlap and the accrued Peierls phase difference, fold into
@@ -2917,7 +3066,21 @@ static void desc_hop_phase(void){
         int64_t ev=(int64_t)dc_kick_nbr(WDC[i],
           (uint32_t)(s^((uint32_t)(TICK+1)*2654435761u)),
           2,ang,0,8);
-        ENT_DESC+=ev;WDC_KICK[i]+=ev+ang;}}}
+        ENT_DESC+=ev;WDC_KICK[i]+=ev+ang;
+        /* M16: exchange carriers age their WDC_PATH coherence tag
+         * on the same committed |dH| — zero authored aging dial */
+        if(EXCH_ON&&WDC_STAT[i]!=0){
+          uint64_t evp=dc_kick_nbr(WDC_PATH[i],
+            (uint32_t)(s^((uint32_t)(TICK+1)*40503u)),
+            2,ang,0,8);
+          WDC_PATH_EV[i]+=(int64_t)evp;ENT_DESC+=evp;}}}}
+  /* M16 sub-pass C: commit fermion Z2L link toggles for every axis
+   * hopped this tick (bosons toggle nothing — their hops commute) */
+  if(EXCH_ON)for(int i=0;i<WDC_MAX;i++)
+    if(WDC_STAT[i]==-1)
+      for(int a=0;a<3;a++)if(WDC_HOP_M[i]&(1u<<a)){
+        z2_link_flip(WDC_PREV[i],a,(WDC_HOP_M[i]>>(a+3))&1?-1:1);
+        EXCH_Z2_FLIPS++;}
 }
 
 int weyl_desc_attach(int slot,int x,int y,int z){
@@ -2927,6 +3090,10 @@ int weyl_desc_attach(int slot,int x,int y,int z){
   WDC_REM[slot][0]=WDC_REM[slot][1]=WDC_REM[slot][2]=0;
   WDC_SIB[slot]=-1;WDC_PHASE[slot]=0;WDC_PATH_EV[slot]=0;
   WDC_KICK[slot]=0;WDC_AGE[slot]=0;WDC_MERGED[slot]=0;
+  WDC_STAT[slot]=0;WDC_Z2[slot]=0;WDC_EX_DONE[slot]=0;
+  WDC_EX_BUNCH[slot]=0;WDC_EX_ANTI[slot]=0;
+  WDC_HOP_A[slot]=-1;WDC_HOP_D[slot]=0;WDC_HOP_M[slot]=0;
+  WDC_LA_A[slot]=-1;WDC_LA_D[slot]=0;WDC_LA_S[slot]=-1;
   memset(WDC[slot],0,DC_BYTES);
   memset(WDC_PATH[slot],0,DC_BYTES);return 0;}
 int weyl_desc_attach_s(int slot,int sp,int x,int y,int z){
@@ -3033,6 +3200,45 @@ int32_t weyl_desc_dist2(int slot){
   int64_t num=(bn+WDC_PATH_EV[slot])*DC_Q14;
   return (int32_t)(num/(3LL*DC_Q14*DC_Q14));}
 int64_t weyl_desc_merges(void){return DESC_MERGES;}
+/* ---- M16 (W37) public surface: Z2 link parity + exchange stats ---- */
+void weyl_exch_on(int on){
+  EXCH_ON=on?1:0;
+  if(EXCH_ON){  /* deterministic fresh start on enable */
+    if(Z2L)memset(Z2L,0,(size_t)NSITES);
+    memset(WDC_Z2,0,sizeof WDC_Z2);
+    memset(WDC_EX_BUNCH,0,sizeof WDC_EX_BUNCH);
+    memset(WDC_EX_ANTI,0,sizeof WDC_EX_ANTI);
+    memset(WDC_EX_DONE,0,sizeof WDC_EX_DONE);
+    EXCH_EVENTS=0;EXCH_Z2_FLIPS=0;}}
+void weyl_desc_stat(int slot,int stat){
+  if(slot<0||slot>=WDC_MAX)return;
+  WDC_STAT[slot]=(int8_t)(stat>0?1:stat<0?-1:0);
+  WDC_Z2[slot]=0;WDC_EX_DONE[slot]=0;
+  WDC_EX_BUNCH[slot]=0;WDC_EX_ANTI[slot]=0;
+  memset(WDC_PATH[slot],0,DC_BYTES);
+  if(WDC_SITE[slot]>=0)
+    dc_commit_z(WDC_PATH[slot],1,
+      dc_birth_tag((uint32_t)WDC_SITE[slot],(uint32_t)(TICK+1)));}
+void weyl_z2_flip(int x,int y,int z,int a){
+  if(!Z2L||a<0||a>2)return;
+  Z2L[IDX(x&NXM,y&NYM,z&NZM)]^=(uint8_t)(1u<<a);
+  EXCH_Z2_FLIPS++;}
+int weyl_z2_get(int x,int y,int z,int a){
+  if(!Z2L||a<0||a>2)return 0;
+  return (Z2L[IDX(x&NXM,y&NYM,z&NZM)]>>a)&1;}
+/* cert/parity probe: read the oriented hop-parity bit on the live
+ * Z2L snapshot (no mutation) */
+int weyl_z2_hop_parity(int sf,int st,int a,int dir){
+  if(!Z2L||sf<0||st<0||sf>=NSITES||st>=NSITES)return 0;
+  return z2_hop_parity(sf,st,a,dir>0?1:-1);}
+int weyl_desc_ex_bunch(int slot){
+  return slot<0||slot>=WDC_MAX?0:WDC_EX_BUNCH[slot];}
+int weyl_desc_ex_anti(int slot){
+  return slot<0||slot>=WDC_MAX?0:WDC_EX_ANTI[slot];}
+int weyl_desc_z2(int slot){
+  return slot<0||slot>=WDC_MAX?0:WDC_Z2[slot];}
+uint64_t weyl_exch_events(void){return EXCH_EVENTS;}
+uint64_t weyl_exch_z2_flips(void){return EXCH_Z2_FLIPS;}
 int32_t weyl_desc_vis(void){return LAST_VIS_Q14;}
 int32_t weyl_desc_port(int which){
   return which?LAST_PORT1_Q14:LAST_PORT0_Q14;}
@@ -3069,6 +3275,7 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   free(T0A);T0A=NULL;free(BETA0);BETA0=NULL;free(B0S);B0S=NULL;
   free(chunkLive);free(chunkProc);free(procList);
   free(RG);RG=NULL;
+  free(Z2L);Z2L=NULL;
   grid=calloc(NSITES,sizeof(NodeState));
   PSI2=calloc((size_t)NSITES*8,sizeof(int32_t));
   PSI2B=calloc((size_t)NSITES*8,sizeof(int32_t));
@@ -3083,12 +3290,13 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   DH1=calloc((size_t)NSITES,sizeof(int64_t));
   H0=calloc((size_t)NSITES,sizeof(int32_t));
   T0A=calloc((size_t)2*NSITES*3,sizeof(int32_t));
+  Z2L=calloc((size_t)NSITES,1);
   BETA0=calloc((size_t)NSITES*3,sizeof(int32_t));
   B0S=calloc((size_t)NSITES*3,sizeof(int64_t));
   chunkLive=calloc(nChunks,1);chunkProc=calloc(nChunks,1);
   procList=malloc(nChunks*sizeof(int));
   if(!grid||!PSI2||!PSI2B||!E0||!EW0||!PH0||!HY0||!JW||!HEM0||
-     !THERM_DH||
+     !THERM_DH||!Z2L||
      !ALP0||!DH1||!H0||!T0A||!BETA0||!B0S||!chunkLive||!chunkProc||!procList)
     die("alloc");
   free(LUT_C);free(LUT_S);
@@ -3137,6 +3345,17 @@ void weyl_init(int nx,int ny,int nz,uint32_t seed){
   memset(WDC_KICK,0,sizeof WDC_KICK);
   memset(WDC_AGE,0,sizeof WDC_AGE);
   memset(WDC_MERGED,0,sizeof WDC_MERGED);
+  memset(WDC_STAT,0,sizeof WDC_STAT);memset(WDC_Z2,0,sizeof WDC_Z2);
+  memset(WDC_EX_BUNCH,0,sizeof WDC_EX_BUNCH);
+  memset(WDC_EX_ANTI,0,sizeof WDC_EX_ANTI);
+  memset(WDC_EX_DONE,0,sizeof WDC_EX_DONE);
+  memset(WDC_HOP_A,0,sizeof WDC_HOP_A);
+  memset(WDC_HOP_D,0,sizeof WDC_HOP_D);
+  memset(WDC_HOP_M,0,sizeof WDC_HOP_M);
+  memset(WDC_LA_A,0,sizeof WDC_LA_A);
+  memset(WDC_LA_D,0,sizeof WDC_LA_D);
+  memset(WDC_LA_S,0,sizeof WDC_LA_S);
+  EXCH_ON=0;EXCH_EVENTS=0;EXCH_Z2_FLIPS=0;
   DESC_MOBILE=0;DESC_BATH_SH=0;DESC_SWAPS=0;DESC_HOPS=0;
   DESC_MERGES=0;LAST_VIS_Q14=0;LAST_PORT0_Q14=0;LAST_PORT1_Q14=0;
   for(int i=0;i<WDC_MAX;i++){WDC_SITE[i]=-1;WDC_SIB[i]=-1;}
@@ -3180,7 +3399,8 @@ int  weyl_em_get(int what){
          what==18?STRICT_THERMO:what==19?HEAT_COND:
          what==20?DET_ON:what==21?TX_SHIFT:
          what==22?(G_BETA!=0?1:0):what==23?DESC_MOBILE:
-         what==24?SCHW_ON:what==25?ANNIH_ON:what==26?THERM_ON:-1;}
+         what==24?SCHW_ON:what==25?ANNIH_ON:what==26?THERM_ON:
+         what==27?EXCH_ON:-1;}
 int  weyl_proc_count(void){return nProc;}
 int  weyl_nchunks(void){return nChunks;}
 void weyl_seal_reset(void){WHEAT=0;MINDE=0;MINTS=0;WREMHOLD=0;
