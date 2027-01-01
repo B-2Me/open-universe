@@ -11,9 +11,9 @@ audio: /audio/reproduce.mp3
 
 *Every number in the findings pages came out of a committed harness. This page is the recipe for reproducing any of them: build the engine once, then run the script that made the measurement. `weyl` (v5.4) is the live engine; `bravais3` and `moore26` are frozen records. The earlier engines' reproduction recipes (`meso3i`, `planck3`, `planck`) are archived at the bottom.*
 
-`src/moore26.c` runs in two environments: the browser instrument (Cartan's Cascade) and Node headless harnesses (`script/cascade/*.mjs` via `script/lib/m26.mjs`). Both call the same tick; the only difference is who drives it.
-
 ## Reproducing the moore26 record
+
+`src/moore26.c` runs in two environments: the browser instrument (Cartan's Cascade) and Node headless harnesses (`script/cascade/*.mjs` via `script/lib/m26.mjs`). Both call the same tick; the only difference is who drives it.
 
 | Artifact | Consumed by |
 |---|---|
@@ -34,7 +34,7 @@ The audit variant (build `moore26` with `-DM26_AUDIT`) exposes `moore26_audit(ph
 
 ## Reproducing the bravais3 (Engine v3) record
 
-`src/bravais3.c` is frozen at `v3.0.0` (`d34434b`) for Paper IV. One command gates the whole record — 11 native certs, native↔WASM bit-parity, and every measurement harness:
+`src/bravais3.c` is frozen at `v3.0.0` (`d34434b`) for Paper IV. One command gates the whole record — 13 native certs, native↔WASM bit-parity, and every measurement harness:
 
 ```bash
 node script/verify-v3.mjs          # full archival run (~15 min)
@@ -45,7 +45,7 @@ Native certs run inside `gcc:13` Docker (no local gcc needed); the WASM gates lo
 
 | Harness | What it measures |
 |---|---|
-| `test_bravais3.c` (native) | Certs 1–11: cubic 2O/Z2 geometry, int16 Dirac wave + `1/γ`, thermo/demon, Bell corridor/mint/swap, Z2 backreaction, `C^8` record, AB quadrature, closed-loop exchange |
+| `test_bravais3.c` (native) | Certs 1–13: cubic 2O/Z2 geometry, int16 Dirac wave + `1/γ`, thermo/demon, Bell corridor/mint/swap, Z2 backreaction, `C^8` record, AB quadrature, closed-loop exchange, `desc_clean` contraction, descriptor collapse |
 | `bravais3-parity.mjs` | Bit-identical native↔WASM telemetry on all certs |
 | `bell-bravais3-carrier.mjs --arm=1..3` | Z2-defect carrier: free-flight legibility, full bath, sub-threshold vacuum |
 | `bell-s1s2-baseline.mjs --eps=0.2929` | The `S = 4(1−ε)` measurement-dependence reference dashboard |
@@ -57,7 +57,7 @@ Watch one trap: `bravais3_wave_axis(a)` sets `AXC_FORCED` *persistently* — rel
 
 ## Reproducing the weyl (Engine v4) record
 
-`src/weyl.c` is frozen at `v5.4` (`bf3c2e0`) for Paper V. One command gates the whole record — 37 native cert groups (`W0–W36`), 11-leg native↔WASM bit-parity, and provenance:
+`src/weyl.c` is tagged at `v5.4` (`bf3c2e0`) for Paper V. One command gates the whole record — 37 native cert groups (`W0–W36`), 11-leg native↔WASM bit-parity, and provenance:
 
 ```bash
 node script/verify-weyl.mjs               # full run (~37 min native)
@@ -208,4 +208,4 @@ The planck3 regression vector (`planck3.c` + `planck3_test.c` → `test/loom/t0.
 
 `results/` holds the committed outputs these harnesses produced: the collide/anneal/boost/fountain/quench JSONs, run transcripts, census dumps, and per-job status files, organized as the runs produced them. `knot_dictionary.json` (repository root) is the tracked sweep verdict registry. If a harness's stdout disagrees with the monograph, `results/` is the archived baseline to diff against, and a diff is itself a finding worth reporting.
 
-`logs/` is the ignored scratch directory for bulk output (CUDA state snapshots, packed job blobs, ParaView frames). If a new run produces telemetry worth keeping, promote the small JSON/log files into `results/` and the harness into `script/cascade/` (moore26) or `script/rellink/` (bravais/bravais3) — `script/meso/` is the archived meso3i engine's home.
+`logs/` is the ignored scratch directory for bulk output (CUDA state snapshots, packed job blobs, ParaView frames). If a new run produces telemetry worth keeping, promote the small JSON/log files into `results/` and the harness into `script/cascade/` (moore26), `script/rellink/` (bravais/bravais3), or `script/weyl/` (weyl) — `script/meso/` is the archived meso3i engine's home.

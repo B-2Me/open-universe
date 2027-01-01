@@ -58,7 +58,7 @@ is reconstructed from local records, not stored.
 
 Resolved in moore26: radiative recoil works — `dd`-biased emission books momentum to `massFlight`, and the knot translates (`+1.09` winding-centroid drift/2000t, `rev=f6af469`). The honest limit: the knot decelerates as it accretes (ramjet ceiling, `v→0` as mass grows) — no sustained ballistic regime exists under isotropic flux. **Update (moore26):** free flight arrived — inertial `v = p/m` locomotion plus cruising composite walkers (momentum-kicked triads hold ~1 cell/tick ballistic trajectories for 30+ ticks; live-bond.mjs, decay-mint.mjs).
 
-## Step 3: Lorentz structure *(measured: congestion-keyed, not velocity)*
+## Step 3: Lorentz structure *(congestion-keyed at moore26 — closed in bravais3 + weyl)*
 
 The proper-time mechanism now exists: `localTime` (τ) integrates each node's unconsumed bandwidth — quiet vs congested twins diverge `22×` under identical `qTick`. But dilation keys on *transaction load*, not `v`: a moving knot's composite clock doesn't slow (translation doesn't tax per-node bandwidth). The remaining gap to Lorentz: making the load that τ reads a *function of motion* — or accepting the congestion law as the substrate's honest answer.
 
@@ -126,7 +126,7 @@ geometry, not a parameter.
 
 ## Step 8: The v3 frontier — *(carried forward to weyl)*
 
-`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–11, `v3.0.0`, kernel frozen). The open questions it exposes:
+`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–13, `v3.0.0`, kernel frozen). The open questions it exposes:
 
 - **Emergent 3-way shared-past correlation.** The `s1,s2` Z2-defect carrier proved a topologically protected medium *transports* the ~0.13 bits of joint-setting parity the Bell dashboard needs (`S = 4(1−ε)`, all 6 gates at `ε ≈ 0.29`, `0/86` vacuum spoofing below `4·E_v`). What it does *not* show is emergence: `(s1, s2)` are pre-minted. The falsifiable question — can chaotic lattice dynamics spontaneously correlate three sites' shared past at ≥0.05 bits without an authored broadcast — is the superdeterminism experiment, and it is exactly where `moore26`'s dissipative packets washed out (`I → 0.00004` by t=400). **Phase 1 ran** (`bell-v5-emerge.mjs`): a spanning probe *transports* joint parity (`Syn = 0.658`) but traversal-by-construction, while disjoint emergence fails on every channel (`arm4 ~ 0`, `arm5 = 0.001`) — the conservation ledger forbids silent bit-copying, the same wall as rel-link-2 and moore26. A genuinely disjoint channel remains open.
 - **Two-particle sector dynamics.** `bondTab` is documented as the axiomatic floor (per-site physics caps at `S ≤ 2`, measured). Whether joint-sector state can be *synthesized* by local rules from correlated single-particle transport — rather than assigned at mint — is the boundary question Papers II–IV leave open.
@@ -211,10 +211,11 @@ the earlier `0x7f/bf/ff` 100%-loss sweep was starved arrivals,
 not vortex wandering. The single-dipole
 control (diffuse, 62% loss) proves the capture is
 interference, not source attraction (`wave-guide.mjs --em=1
---srcgaps=1`). EM prism is a documented null — winding is not
-an EM dielectric (`bare` ≡ `wedge` bit-identical), so the
-sector needs its own matter coupling (charged sheets as
-mirror/dielectric) before a Snell test means anything.
+--srcgaps=1`). Uncharged winding stays EM-transparent (`bare` ≡ `wedge`
+bit-identical), and **Stage 4** (`qDielectric`,
+`em-dielectric.mjs`) closed the Snell prism via bound-charge
+permittivity (`+5.6` cells at `eps = 2`, `+10` at `eps = 3`,
+total internal reflection at `eps = 5`, `resid == 0`).
 
 ## Step 12: The v5.4 frontier — *(live on `weyl`)*
 

@@ -185,11 +185,11 @@ Here is how the active substrate resolves the core quantum paradoxes.
 ## 15. The Overlap Paradox (The Pauli Exclusion Principle)
 **The Paradox:** The Pauli Exclusion Principle states that two identical fermions (like electrons) cannot occupy the same quantum state simultaneously. Standard physics uses antisymmetric wave functions to mathematically forbid them from overlapping, but struggles to model the mechanical constraint that prevents it.
 
-**The Planck Field Reconciliation:** In a discrete network, fermions don't overlap because a single network switch can only handle so much traffic before it drops packets. 
-*   An electron is a massive, circulating topological waveguide. 
-*   If you attempt to force two of these deadlocked structures into the exact same spatial locus, the incoming un-actualized potential ($Q_{in}$) instantly exceeds the absolute flow capacity of the local grid ($DEADLOCK\_QUANTA$). 
-*   Furthermore, if their topological spins are forced into the same slipstream, they clash. This generates a massive spike in metabolic dissipation ($\Phi$), triggering immediate momentum cancellation and violent physical repulsion. 
-*   Fermions cannot share a state because doing so requires more relational bandwidth than the hardware of the Planck Field is physically capable of providing at a single node.
+**The Planck Field Reconciliation:** In a discrete network, fermions don't overlap because a single network switch can only handle so much traffic before it drops packets.
+*   An electron is a massive, circulating topological waveguide.
+*   If you attempt to force two of these deadlocked structures into the exact same spatial locus, the incoming un-actualized potential ($Q_{in}$) instantly exceeds the absolute flow capacity of the local grid ($DEADLOCK\_QUANTA$).
+*   Furthermore, if their topological spins are forced into the same slipstream, they clash. This generates a massive spike in metabolic dissipation ($\Phi$), triggering immediate momentum cancellation and violent physical repulsion.
+*   Single-site capacity blocking is the hardware floor that prevents raw overlap; full fermionic exclusion — stacking electrons into atomic shells and Fermi surfaces — additionally requires exclusive-lock routing from 720° exchange antisymmetry on identical-path swaps.
 
 *   **Substrate grounding (prototype measurement, since retracted):** on the single-spin engine, breather-dimer stability enforced a discrete phase-exclusion schedule, Δφ ∈ {1,3} bonds, Δφ = 0 destroys both cores through capacity saturation, demonstrating exclusion as a native routing-table saturation constraint.
 *   **Substrate grounding (built vs. open frontier):** single-site occupancy blocking is built and measured across engines — `moore26`'s `qParCore`/`qChargeCore` refuse like-signed landings (`ev76 = 3133` at `0.9c`), `qSpinCouple`/`qDescForce` split triplet repulsion from `3×` singlet attraction (`184 nu` exported), and `weyl` `W32` blocks Schwinger pair creation on occupied sites. That capacity ceiling gives you contact jamming, not chemistry: full **many-body fermionic exchange antisymmetry** (the 720° swap sign that stacks electrons into atomic shells and Fermi surfaces) remains Open Frontier #3 above `weyl` v5.4 (see [The Math §7](/math) and [weyl Findings](/weyl-findings#open-frontiers)).

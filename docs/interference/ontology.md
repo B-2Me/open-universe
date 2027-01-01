@@ -25,7 +25,7 @@ engine's map is the [Field Guide](/field-guide) (`weyl` v5.4).
 **The vacuum is a ledger, not a void.** "Empty" is a defined state
 (zero registers), not an absence — measured null: inert cells show
 0 fluctuations, bare mass is silent. Deviations from this state are
-the substrate's only substance.
+the substrate's only persisting ledger state.
 
 **Deviation = winding.** A signed, per-channel circulation count —
 the record of departure from empty. It comes in grades that
@@ -51,7 +51,7 @@ in flight, *no address* — the photon-like case.
 There is no energy-stuff traveling between cells. The committed
 registers (winding, mass, charge — and the live field registers
 `flux`/`fluxV`, `maxE`/`maxB`, `waveRem`) *are* the conserved
-substance; a
+ledger content; a
 packet is a message about a local change, consumed into a claim at
 arming — `{nu, par, born}` are message attributes, not cargo. Every
 receiver interprets the broadcast and elects its own conserved
@@ -134,7 +134,9 @@ object as a bubble-chamber track.
   `qSkeletonShift = 6` lets wound composites co-migrate *intact*
   at `~0.035c` and transiently at `~0.9c` (`wO = 0.88`), shearing
   specifically in the `0.15–0.4c` mid-band — the Campaign-7
-  Stage-1 target.
+  Stage-1 target. *(Closed in Campaign 7 by `qVolRoute` lockstep
+  routing: `wO = 1.00` rigid flight across `v ~ 0.05–0.9c` for
+  150 ticks.)*
 - **Annihilation ↔ production**: opposite-`bondPar` masses sharing
   a conduit cancel; the burn lands as a *tagged* scar on the
   conduit's face channel with the chirality recorded per direction.
