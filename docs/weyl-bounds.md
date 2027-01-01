@@ -9,7 +9,7 @@ audio: /audio/weyl-bounds.mp3
 
 # weyl — experimental-bounds audit
 
-**Status: post-M15 re-audit (v5.4).** The five belief hacks are retired
+**Status: post-M15 re-audit (current at v5.5 / `967ed74`).** The five belief hacks are retired
 and the engine is frozen — this page is the honest mapping of what the
 lattice *predicts* onto the experiments that bound the real world.
 Four channels, four bounds. The verdicts are not all favorable; each
@@ -241,7 +241,9 @@ estimators — `T_demon = ⟨E_d⟩`, the log-histogram `T_slope`, and
 The demon site law is Boltzmann (`f(E_d ≥ c·T·ln2)` = `{0.710, 0.501,
 0.249, 0.063}` ≈ `2^-c`), and a live `WALL_DET` scan on the
 equilibrated bath fires at `{0.727, 0.523, 0.283}` vs `{0.707, 0.500,
-0.250}` — crossing ~50% at the Landauer point `E_res = T·ln2`.
+0.250}` — crossing ~50% at the Landauer point `E_res = T·ln2`. At v5.5,
+`W37e` extends the same zero-dial `THERM_DH` bath erasure to two-body
+exchange fringes (soak → quench → recollect, `P_a → 0.5`).
 Verdict updated:
 structural Landauer law **and** a calibrated `kT` analog both
 confirmed — the Landauer point is now measured, not a category error.
@@ -330,7 +332,7 @@ sin(ω/4) = (α²/2)·√( sin²(k_x/2) + sin²(k_y/2) + sin²(k_z/2) )
        IR: ω ≈ α²·|k|·(1 + (ka)²(¼ − Σ k̂_d⁴)/24 + …)
 ```
 
-**Bilateral link consent** (lapse handshake, `weyl.c:1439/1289`):
+**Bilateral link consent** (lapse handshake, `weyl.c: plaq_hs` / `mx_substep`):
 
 ```
 ae(edge s→s+â)    = α_s·α_d            = ᾱ² − (∇âα)²/4

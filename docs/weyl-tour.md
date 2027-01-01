@@ -179,15 +179,15 @@ it is the simplest thing on the lattice that could act like one.
   diffraction-subtracted bend
   residual reads `−3.93`/`−3.01` at `t = 42`/`50` — decisively
   past the `γ = 0` half-strength reading — and the two-mass drop
-  still falls together (`0.087`). No fork, no dial: the GR
+  still falls together (`0.088`). No fork, no dial: the GR
   factor is what locality produces.
 
 ## Emergent vs authored — the honesty table
 
 | kind | examples | status |
 |---|---|---|
-| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging; detector recoil telescoping `P_mat + DET_RECOIL` (W33c); Schwinger pairs + annihilation closing the EM↔matter cycle (W32/W34); three-way `T_demon/T_slope/T_em` lock + `2^-c` demon law with the `WALL_DET` crossing at `T·ln2` (W36a/b) | **real results** |
-| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; mobile `desc_clean` carriers; `weyl_decoh_clock` dial (declared but no longer load-bearing — `DESC_BATH_SH = 0` thermal aging crosses the Bell bound, W36c); `C(ψ)` involution; the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
+| **Emergent** — fell out of the rules | cyclotron curvature ∝ B; `1/γ` from `|coh|`; AB `cos Φ` fringe; dipole radiation differential; Rutherford sign separation; monopole quantization `−1/+1`; the `1.94 ↔ 2.13` Bell crossing; non-Abelian `EW_{τ₃}` self-charge; the `m_W` screening gap; α-lapse clock/lethargy/Shapiro/bending; **γ_PPN = 1 link bending from the bilateral handshake (no dial)**; mass-blind free fall; self-sourced well digging; detector recoil telescoping `P_mat + DET_RECOIL` (W33c); Schwinger pairs + annihilation closing the EM↔matter cycle (W32/W34); three-way `T_demon/T_slope/T_em` lock + `2^-c` demon law with the `WALL_DET` crossing at `T·ln2` (W36a/b); two-body exchange statistics — bunching/antibunching/singlet/transmutation — from shared-vertex link collisions (W37) | **real results** |
+| **Authored mechanisms** — knobs we chose | Q1.20 coin + Strang split; compact-Wilson LUT; mobile `desc_clean` carriers; `weyl_decoh_clock` dial (declared but no longer load-bearing — `DESC_BATH_SH = 0` thermal aging crosses the Bell bound, W36c); `C(ψ)` involution; the `Z2L` link-parity plane (1 bit/link, authored visons/painted `π` flux); the `alpha` lapse site-field + `grav_couple` Poisson relaxer | declared, gated by certs |
 | **Authored confound traps** | W7's third control arm; fresh `ni` per decoherence tick; Horodecki T-matrix for `S`; W21b mirror arm ~30% (curl discretization); W21c raw `dy` is ~90% diffraction — the cert subtracts the flat-arm baseline and needs the shallow transmissive well (deep `α` *reflects*, not refracts); W23a peak-based separation (centroid is tail-polluted) | kept honest |
 
 Two traps earned permanent residency in the ledger: a **fixed
@@ -288,7 +288,7 @@ bytes, and every recorded bit is paid for in local heat.
   *unless* the ancilla already paid the bath, in which case
   nothing comes back.
 
-## Act VII — Matter creation, annihilation, and a calibrated thermometer (W32–W36)
+## Act VII — Matter creation, annihilation, a calibrated thermometer, and a local exchange algebra (W32–W37)
 
 - **Pair creation and annihilation are both live (M12, M14).**
   A funded Schwinger channel tears real `+q/−q` pairs out of
@@ -331,6 +331,16 @@ bytes, and every recorded bit is paid for in local heat.
   `S_cold = 2.828` bit-exact, `S = 1.401` at `T = 300` at rest —
   the classical crossing — and `2.169` under boost, proper-time
   protection intact (W36c).
+- **Exchange statistics come from a local link algebra (M16).**
+  Identical carriers hopping through a shared vertex anticommute
+  on a 1-bit-per-link `ℤ₂` parity plane (`Z2L`) — no
+  `if (fermion)` label-branching anywhere: bosons bunch
+  (`P_b = 1.000`), aligned fermions antibunch (`P_a = 1.000`), a
+  spin singlet bunches bosonically, and an authored vison link —
+  or an enclosed `π` flux — transmutes fermion into boson
+  (W37a–d). The fringe still pays its bath: a funded `WALL_WP`
+  sweep and a zero-dial `THERM_ON` soak → quench → recollect both
+  erase the exchange statistics to the classical `0.5` (W37e).
 
 ## The 2×2 link-handshake mirror (M9)
 
@@ -373,7 +383,7 @@ of the Maxwell↔gravity handshake, the full
 fringe→which-path→eraser measurement chain, a closed
 EM↔matter cycle, sealed momentum/recoil ledgers, and a calibrated
 temperature are built. What remains are four concrete
-architectural frontiers above v5.4:
+architectural frontiers above v5.5:
 
 - **`alpha` is a clock field, not a metric.** It slows local
   rates and bends beams, but the lattice's causal stencil never
@@ -389,14 +399,15 @@ architectural frontiers above v5.4:
   `J/r³` Lense–Thirring far field out of `β`). Comparing against
   Cassini/lunar-laser-ranging numbers needs either a much bigger
   box or a non-periodic boundary solver.
-- **Exclusion is occupancy, not statistics.** The Schwinger channel
-  refuses an occupied site — single-site blocking. But real Pauli
-  exclusion is *exchange* antisymmetry: swapping two identical
-  fermions flips the state's sign (720° → `±1` on identical-path
-  swaps), and that is what builds atomic shells and Fermi
-  surfaces. Multi-body fermionic exchange / the Spin-Statistics
-  connection is an open frontier — a local `Z_2` link-parity
-  register is the candidate mechanism.
+- **Two-body exchange is built; the many-body sea is not.** Stage 1
+  of the Spin–Statistics frontier landed at M16 (`W37`): a local
+  `Z_2` link-parity register *is* the mechanism — carriers
+  hopping through a shared vertex anticommute on the canonical
+  `Z2L` plane, giving HOM bunching, Pauli antibunching, singlet
+  bunching, vison/`π`-flux transmutation, and funded/thermal
+  erasure to `0.5`. **Stage 2** is the open wall: coupling `Z2L`
+  back into many-body Dirac wave evolution — `N`-body
+  determinants, atomic shells, Fermi seas, degeneracy pressure.
 - **No `SU(3)` color sector.** The gauge stack reaches non-Abelian
   `SU(2)_L` (W16's `τ₁×τ₂ → EW_τ₃` self-charge) — but three-phase
   color, flux tubes that snap into hadrons, and confinement-scale

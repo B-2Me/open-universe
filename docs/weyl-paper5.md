@@ -19,7 +19,7 @@ Local Heat*
 first — plain English, live demos, jargon last.
 
 **Status: published preprint** — `v4.6.0` (`b3538be`), content
-revised to Engine v5.4 (`bf3c2e0`), three
+revised to Engine v5.5 (`967ed74`), three
 measured figures (`script/figs/paper5.py`), consistent with the
 frozen kernel. Every number below is commit-anchored in
 `src/weyl.c`, `src/test_weyl.c`, and `script/verify-weyl.mjs`. The
@@ -39,7 +39,7 @@ back on fitted force terms, borrowed energy, or bookkeeping cheat
 codes somewhere before it can reproduce even weak-field physics.
 
 This paper reports the constructive counterexample: a float-free
-integer lattice (Engine v5.4) holding a `384`-byte record per site,
+integer lattice (Engine v5.5) holding a `384`-byte record per site,
 in which every
 interaction — Coulomb repulsion, cyclotron orbits, Shapiro delay,
 frame dragging, detector clicks, and collapse — emerges from local
@@ -62,10 +62,10 @@ instead of measuring a mechanism:
 
 The code symbols behind each row are mapped in
 [Appendix B](#appendix-b--implementation-rosetta-stone). The
-result, certified end-to-end on the frozen build: **37
-certification groups (W0–W36), all passing natively (gcc) and
-bit-identically on the WASM build** — `hash11 =
-10352933377747824700` — inside a `384`-byte site record whose size is
+result, certified end-to-end on the frozen build: **38
+certification groups (W0–W37), all passing natively (gcc) and
+bit-identically on the WASM build** — `hash12 =
+18057296516656669512` — inside a `384`-byte site record whose size is
 pinned by a compile-time assertion. The full monograph lives in
 [weyl — findings](/weyl-findings); this paper keeps only what the
 thesis needs.
@@ -138,15 +138,15 @@ Two consequences are forced, not fit.
   when `α ≃ 1 − Φ`. No PPN parameter exists to turn — the bending
   factor is what locality produces.
   The same handshake reproduces the canonical weak-field
-  checklist internally: a Shapiro delay of `+5` ticks through an
+  checklist internally: a Shapiro delay of `+6` ticks through an
   `α_min = 0.65` well [W21a] — the **Cassini** conjunction
-  channel; inward beam bending of `dy = −3.19` sites at impact
+  channel; inward beam bending of `dy = −3.10` sites at impact
   parameter `b = +4`, decisively in the GR band after the honest
   diffraction subtraction [W21b/c] — the **Eddington/VLBI**
   channel; an embedded clock deep in a well broadcasting at
   `0.622` of its flat-space reference, matching `α` [W27a] — the
   **Pound–Rebka** channel; and two different-mass packets falling
-  together to within `|dv|/|v₀| = 0.087` [W21d/W22] — the
+  together to within `|dv|/|v₀| = 0.088` [W21d/W22] — the
   **Galileo/MICROSCOPE** weak-equivalence channel. `α = 0` freezes
   a site's whole local dynamics outright — a horizon seam, not a
   dial.
@@ -173,7 +173,7 @@ source.*
   self-sourced spinning `m = ±1` vortex grows a sign-flipping
   `β_t` ring at exactly the linearized-GR gravitomagnetic ratio
   `G_β = 4·G_GRAV` [W29b]; and a cold vortex — no heat to pay the
-  commits — drags nothing at all (`455,913` declined commits,
+  commits — drags nothing at all (`455,911` declined commits,
   `β_t ≡ 0`) [W29c]. §5 says honestly where the `β(r)` profile
   fails the LAGEOS far-field comparison.
 
@@ -274,6 +274,28 @@ which is exactly why it is useful: it makes the *cost accounting*
 of complementarity and erasure explicit, in integer units, under
 one ledger.
 
+**The bath itself, and the price of being indistinguishable.**
+The warm reservoir those transactions pay into is now certified
+as a microcanonical bath: a uniform purse of site quanta
+equilibrates to a temperature three independent thermometers —
+demon mean, fluctuation slope, and EM-mode partition — agree on
+within a few percent (W36a); the funded click fraction follows
+the Boltzmann tail `e^(−E_res/T)` across an `8×` cost range
+(`c ∈ {0.5, 1, 2, 4}`), and a live detector crosses at the
+Landauer point `E_res = T·ln 2` (W36b). Carriers parked in that
+bath age their path records with *no authored aging dial* — the
+committed link exchanges that thermalize the field are what
+evict coherence, monotone in `T`, at the relativistic `1/γ`
+proper rate for a boosted twin (W36c); a quench–recollect
+splitter then reads the aged pair's exchange fringe at the
+erased `0.5` (W37e). And the exchange sign itself is a local
+algebra, not an authored label: carrier hops through a shared
+vertex anticommute on a canonical `ℤ₂` link-parity plane, so
+aligned fermion pairs antibunch (`P_anti = 1.000`) where bosons
+bunch (`P_bunch = 1.000`), a spin singlet bunches bosonically,
+and an authored vison — or an enclosed `π` flux — transmutes
+fermion to boson cleanly (W37a–d).
+
 ## §5 · Confronting the Real Bounds
 
 The counterexample earns its keep by risking falsification. The
@@ -307,8 +329,8 @@ then puts the result next to the published bound:
   within a few percent with zero fitted parameters, and a live
   `WALL_DET` fired through `strict_thermo` tracks the Boltzmann
   factor `2^{−c}` at `E_res = c·T·ln2`, crossing `0.50` at the
-  Landauer point (W36b). **Structural match with a measured
-  temperature scale.**
+  Landauer point (W36b). **Quantitative match on the demon
+  law.**
 - **Frame dragging vs. LAGEOS.** LAGEOS/LARES measure
   `~31 mas/yr` of `J/r³` nodal precession. The lattice's `β`
   sources through a deliberately *screened* Poisson kernel
@@ -318,9 +340,8 @@ then puts the result next to the published bound:
   the honest seam.**
 
 The honest seams stay in the main body rather than the footnotes:
-the sourcing kernels are screened by construction, the Landauer
-sector's temperature scale is now calibrated but still in lattice
-units (`T` in `W_QUANT` — no SI anchor), and no box this size reaches the
+the sourcing kernels are screened by construction, and no box
+this size reaches the
 `ka ~ 10⁻¹⁵` regime the bounds probe. The claim is about
 *measured discrete laws*, and the two corrected first-draft
 readings (superluminal `v_g0 = 1.198`, the `v_x < v_y < v_z`
@@ -369,15 +390,15 @@ they can be falsified in turn:
   spin and parity structure contractively; the Born rule enters
   only through the engineered `|ψ|²`-weighted click probabilities
   of the funded detectors.
-- **One surviving dial — now redundant.** The authored coupling
-  for warm-bath record aging remains declared in the kernel, but
-  v5.4 makes it unnecessary: `DESC_BATH_SH = 0` plus a thermal
-  bath (`THERM_ON`) ages riding carriers purely through the
-  4-corner `THERM_DH` accepted-move ledger — a `T = 300·W_QUANT`
-  bath crosses the Bell bound at rest (`S = 1.401 < 2`) while the
-  boosted twin survives (`S = 2.169`), cold stays `2.828`
-  bit-exact (W36c). Thermal decoherence from temperature alone,
-  zero dials.
+- **Exchange-sector limits.** Exchange statistics are a
+  two-body local collision readout — no `N`-body determinant, no
+  continuum exchange integral. The last authored aging dial is
+  retired: bath records age on the committed exchange ledger
+  itself (`DESC_BATH_SH = 0`, the 4-corner `THERM_DH`
+  accepted-move ledger — a `T = 300·W_QUANT` bath crosses the
+  Bell bound at rest `S = 1.401` while the boosted twin survives
+  `S = 2.169`, W36c/W37e); the debug dial remains compiled for
+  harness probing only.
 - **Lattice spacing unmeasured.** The `a ≲ 10⁻¹⁵–10⁻²⁷ m`
   ceilings of §5 bound the regulator, not the substrate.
 
@@ -387,11 +408,11 @@ they can be falsified in turn:
 node script/verify-weyl.mjs
 ```
 
-runs the native `W0–W36` cert suite (gcc, ~40 min), the 11-leg
-native↔WASM parity seal (`hash11 = 10352933377747824700` on both
+runs the native `W0–W37` cert suite (gcc, ~35 min), the 12-leg
+native↔WASM parity seal (`hash12 = 18057296516656669512` on both
 sides), and a provenance gate that refuses to pass unless the
 engine revision baked into the shipped WASM artifact equals
-`git log -1 -- src/weyl.c` = `bf3c2e0`. The live demo at
+`git log -1 -- src/weyl.c` = `967ed74`. The live demo at
 [planckfield.site/flux-demo](/flux-demo) runs the identical
 artifact — its `quantum eraser` preset is §4's W31 chain with all
 seven sensor modes exposed, and its `annihilation` preset is the
@@ -413,7 +434,8 @@ W34a rest-pair flash.
 | W34 | funded pair annihilation — the EM→matter→EM cycle closes: rest-pair PET flash (`conv=1.000`, asym `0.034`, `4|Pem|/H_em=0.0027`), head-on vs. miss vs. same-q gating on 64³, 2,211-pair boil-off re-annihilation (99.2%), `resid = 0` |
 | W35 | charge-selected bound orbit + radiative annihilation — `−q` electron winds ~183° at bounded `r`, neutral escapes on the tangent, `+q` holds standoff; `annih` converts ~49% of matched pair energy into `H_em` |
 | W36 | Creutz microcanonical bath — `T_demon`/`T_slope`/`T_em` lock within a few percent, Boltzmann demon law + live `WALL_DET` Landauer crossing at `E_res = T·ln2`, `CHUNK_ON` bit-parity, and zero-dial thermal aging (`DESC_BATH_SH = 0`): `S` 2.828 cold → 1.401 rest → 2.169 boosted at `T = 300` |
-| parity ×11 | native↔WASM bit-seal of every sector, on one accumulated grid state |
+| W37 | local ℤ₂ link parity + exchange statistics — 30/30 shared-port anticommutations, HOM `P_b = 1` / `P_a = 1` at both separations, Pauli/50-50/0.75/singlet splits, vison + π-flux transmutation, `WALL_WP` funding sweep + `THERM_ON` soak/quench/recollect erasure to `0.5`, `CHUNK_ON` bit-parity |
+| parity ×12 | native↔WASM bit-seal of every sector, on one accumulated grid state |
 
 ### Appendix B — Implementation Rosetta Stone
 
@@ -441,7 +463,7 @@ the left, the exact struct field, constant, or function in
 | sub-quantum banks | `waveRem`, `rhoDamp`, `jRem`, `heat`, `localTime` |
 | solvency gate | `STRICT_THERMO` (`weyl_strict_thermo`) |
 | refusal counters | `DET_STARVED`, `REFUSED_J`, `GRAV_STARVED` (`weyl_det_starved`, `weyl_refused_j`, `weyl_grav_starved`) |
-| bank floor; ledger residual | `weyl_wave_remmin` (`= 0`); `resid_total` (`= 0`) |
+| bank floor; ledger residual | `weyl_wave_remmin` (`= 0` under `STRICT_THERMO`; `> −W_QUANT` under `THERM_ON`); `resid_total` (`= 0`) |
 | entropy channels | `WHEAT`, `ENT_COND`, `ENT_GRAV`, `ENT_DET`, `ENT_DESC` — summed by `weyl_entropy_get(5)` |
 | Gauss identity | `Σ rhoDamp[0] = 2·WHEAT`; `gauss_err = 0` site-by-site |
 | mint invariant | `weyl_wave_mints = 0` (gated) |
@@ -454,15 +476,18 @@ the left, the exact struct field, constant, or function in
 | mobile branch carriers | `WDC[]`, `WDC_SITE`, `WDC_SIB`, `WDC_PATH[]`, `WDC_PATH_EV[]`, `WDC_PHASE`, `WDC_KICK`; driver `weyl_desc_mobile`, split `weyl_desc_split` |
 | collapse propagation | `WDC_KICK += ev + ang`; recombination keeps `argmax(WDC_KICK)` |
 | merge readouts | `weyl_desc_merges`, `weyl_desc_vis`, `weyl_desc_port`, `weyl_desc_dist2`, `weyl_desc_overlap`, `weyl_desc_overlap_cond` |
+| ℤ₂ link-parity plane | `Z2L[]`, `z2_link_flip`, `weyl_z2_flip`/`weyl_z2_get`, `z2_hop_parity` (v5.5) |
+| exchange ledger | `WDC_STAT`, `WDC_Z2`, `WDC_EX_BUNCH`/`WDC_EX_ANTI`, `weyl_exch_events`, `weyl_exch_z2_flips` (v5.5) |
+| bath-exchange aging | `THERM_DH[]` gate `THERM_ON && !DESC_BATH_SH` → `dc_kick_nbr(WDC/WDC_PATH)` (v5.5) |
 | WASM-side ancilla ops | `weyl_desc_path_gate` (mint/cnot/hadamard/kick) |
 | pair annihilation return path | `weyl_annih`, `annih_phase`, `apply_eloop`; counters `weyl_annih_events`, `weyl_annih_blocked`, `weyl_annih_em` |
 | warm-bath record aging | `weyl_decoh_clock` — authored dial, superseded by thermal `THERM_DH` aging at `DESC_BATH_SH = 0` (§7, W36c) |
 | microcanonical bath | `weyl_therm_on`, `therm_phase` (linear `NSITES` scan, pure `schw_hash32` proposals, signed purse); counters `weyl_therm_acc`, `weyl_therm_rej`, `weyl_demon_mean`, `weyl_waverem_get` (v5.4) |
 | **harnesses and provenance** | |
-| native cert suite | `src/test_weyl.c` (W0–W36) |
-| parity harness | `script/weyl/parity.{c,mjs}`; `hash11 = 10352933377747824700` |
+| native cert suite | `src/test_weyl.c` (W0–W37) |
+| parity harness | `script/weyl/parity.{c,mjs}`; `hash12 = 18057296516656669512` |
 | one-command gate | `script/verify-weyl.mjs` |
-| baked revision | `weyl_gitrev = bf3c2e0`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
+| baked revision | `weyl_gitrev = 967ed74`, baked into `docs/public/wasm/flux/flux.js` (`createFlux`) |
 | live instrument | `docs/.vitepress/flux/` → `planckfield.site/flux-demo` |
 
 ---
@@ -470,4 +495,4 @@ the left, the exact struct field, constant, or function in
 *Engine:* `src/weyl.c` + `src/desc_clean.c` (float-free, no
 external deps). *Certs:* `src/test_weyl.c`. *Parity:*
 `script/weyl/parity.{c,mjs}`. *Provenance:* `weyl_gitrev` =
-`bf3c2e0`. *Interactive:* `docs/.vitepress/flux/`.
+`967ed74`. *Interactive:* `docs/.vitepress/flux/`.
