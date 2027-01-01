@@ -4,7 +4,7 @@ title: "W37 — Local Z₂ Link Parity & Two-Body Exchange Statistics (spec)"
 
 # W37 (`Stage 1`) C Implementation Spec — Local Z2 Link Parity & Two-Body Exchange Statistics (`M16` / `v5.5`)
 
-> **Status: SHIPPED** — `43170f0` / `967ed74` (v5.5). As built, `weyl.c` accrues the raw crossed-link holonomy `z2_port_get` into `WDC_Z2[i]` in `desc_hop_phase` Sub-pass A while keeping the lower-port XOR strictly inside `z2_hop_parity`; `weyl_z2_hop_parity` / `weyl_desc_z2` probes are exported for harness reads.
+> **Status: SHIPPED** — `43170f0` / `967ed74` (v5.5). As built, `weyl.c` accrues the raw crossed-link holonomy `z2_port_get` into `WDC_Z2[i]` in `desc_hop_phase` Sub-pass A while keeping the lower-port XOR strictly inside `z2_hop_parity`; `weyl_desc_z2` is exported to WASM for harness reads; `weyl_z2_hop_parity` stays native-only.
 
 Targets **Open Frontier #3 (Multi-body fermionic exchange / Spin–Statistics)**, Stage 1: proving that bosonic bunching (Hong–Ou–Mandel), fermionic anti-bunching (Pauli exclusion), spin-singlet bunching, Z2 statistical transmutation, and zero-dial thermal erasure of exchange statistics all emerge from a strictly local **Z2 link-parity field** plus existing `desc_clean` bookkeeping — with **zero** authored `if (fermion) P_bunch = 0` shortcuts, zero floating-point math, and `NodeState` kept frozen at **`384 B`**.
 
