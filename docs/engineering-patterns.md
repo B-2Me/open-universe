@@ -90,7 +90,7 @@ The "signal" lives in the control, or the reference itself is broken.
 | `V_u=2` "barrier" | 1/6 of FCC site bandwidth — sub-scale the whole time |
 | matched-α normalization | dividing a slow-α run by a fast-α flat baseline |
 | S3-c4 repeat = 0.53 vs Born 0.75 | xorshift64 is GF(2)-linear — consecutive seeds (5000+r) leave draw #k linear in the seed: draw #12 was bimodal at extremes across the ensemble. Every arm insensitive to a non-degenerate probability (0.5, 0/1) passed; only the genuine 0.75 exposed it. fmix64 seed hash in `bravais_init` |
-| `weyl` W7 91% ringdown "plateau" | `73,776` of `81,156` events sat in the undriven control arm — the driven signal was a transient, not an equilibrium |
+| `weyl` W7 91% ringdown confound | `B²_shell = 73,776` of the raw `81,156` dipole signal sat in the undriven control arm as trapped dressing transient — only the `+7,380` differential was real radiation |
 | `weyl` M10.1 short-packet centroid artifacts | `√α` scaling and `v_x < v_y < v_z` anisotropy vanished once the arm ran on torus plane-wave eigenmodes — the reference geometry was the artifact |
 
 **Tell:** nonzero "signal" on the control configuration; or a result
