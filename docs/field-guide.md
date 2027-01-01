@@ -825,6 +825,7 @@ specialist term at you.
 | **Dirac / Weyl fermion** | a relativistic spin-½ matter wave; massless = Weyl, massive (chiral-coupled) = Dirac | ch. 3 · Papers IV, V |
 | **Englert complementarity** | the exact trade-off $V^2 + D^2 \le 1$ between fringe visibility and which-path knowledge | ch. 7 · `flux` ([quantum eraser](/flux-demo?sc=eraser)) |
 | **entanglement swapping & herald** | correlating two distant particles via a local joint measurement on their twins, conditioned on the 2-bit outcome message | ch. 6 · `belt` (`swap`) |
+| **exchange statistics / ℤ₂ link parity (`Z2L`)** | identical carriers colliding on a shared vertex anticommute on a 1-bit-per-link parity plane — bosons bunch (HOM `P_b = 1`), aligned fermions antibunch (`P_a = 1`), a singlet bunches, a vison or `π`-flux flips fermion→boson, funded + thermal erasure to `0.5` | W37 · v5.5 |
 | **fermion doublers** | extra species copies forced by periodic cubic-grid geometry (Nielsen–Ninomiya theorem) | ch. 3 · Paper IV |
 | **gauge potential ($A$) / Peierls phase** | the twist angle stored on a link between two neighboring cells | ch. 2 · `flux` ([cyclotron](/flux-demo?sc=cyclotron)) |
 | **Gauss's law** | exact bookkeeping tying every hop of charge to the matching field change on the crossed link | ch. 2 · `flux` ([rutherford](/flux-demo?sc=rutherford)) |
@@ -837,7 +838,6 @@ specialist term at you.
 | **Lorentz-invariance violation** | tiny energy- or direction-dependent light-speed shifts expected of a discrete grid, bounded by cavities & LHAASO | ch. 8 · [bounds](/weyl-bounds) |
 | **magnetic monopole** | an isolated magnetic pole where wrapped link phases jump a full $2\pi$ turn inside a single cube | ch. 2 · `flux` ([monopole](/flux-demo?sc=monopole)) |
 | **Maxwell's demon** | a one-way sorting gate that only works while fueled and fails open when its wallet empties | ch. 1 · `belt` (`turnstile`) |
-| **exchange statistics / ℤ₂ link parity (`Z2L`)** | identical carriers colliding on a shared vertex anticommute on a 1-bit-per-link parity plane — bosons bunch (HOM `P_b = 1`), aligned fermions antibunch (`P_a = 1`), a singlet bunches, a vison or `π`-flux flips fermion→boson, funded + thermal erasure to `0.5` | W37 · v5.5 |
 | **microcanonical (Creutz) bath** | a per-site demon purse `E_d = heat·W_QUANT + waveRem` giving a calibrated temperature — three independent reads lock within ~2%, and live `WALL_DET` clicks cross ~50% at the Landauer threshold `E_res = T·ln2` | ch. 7 · W36 · v5.4 |
 | **non-Abelian ($SU(2)_L$)** | link rotations whose order matters, letting the field carry its own charge and self-interact | ch. 4 · `flux` ([weak SU(2)](/flux-demo?sc=weak)) |
 | **parity ($g/u$) & parity violation** | mirror-image symmetry — and nature's habit of letting the weak force talk only to left-handed waves | ch. 4 · `flux` ([weak SU(2)](/flux-demo?sc=weak)) |
