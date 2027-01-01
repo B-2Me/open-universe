@@ -9,10 +9,9 @@
 // asset paths (/assets/...) that resolve wrong under file:// URLs.
 
 import { readdir, readFile } from 'node:fs/promises';
-import { createReadStream, existsSync, mkdirSync, mkdtempSync, rmSync, statSync } from 'node:fs';
+import { createReadStream, existsSync, mkdirSync, statSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { execSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import puppeteer from 'puppeteer-core';
 
@@ -122,8 +121,10 @@ async function printPage(slug, out) {
     // the narrated mp3 instead.
     await page.evaluate(s => {
       // same-origin links print as localhost URLs — repoint to the site
-      for (const a of document.querySelectorAll('a[href^="/"], a[href^="http://127.0.0.1"]'))
-        a.href = 'https://planckfield.site' + new URL(a.href).pathname;
+      for (const a of document.querySelectorAll('a[href^="/"], a[href^="http://127.0.0.1"]')) {
+        const u = new URL(a.href);
+        a.href = 'https://planckfield.site' + u.pathname + u.search + u.hash;
+      }
       const el = document.createElement('p');
       el.style.cssText = 'font-size:12px;color:#555;border:1px solid #ccc;border-radius:6px;padding:8px 12px;';
       el.innerHTML = `\u{1F3A7} Narrated audio: <a href="https://planckfield.site/audio/${s}.mp3">planckfield.site/audio/${s}.mp3</a>`;

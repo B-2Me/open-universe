@@ -1,4 +1,4 @@
-// parity.mjs — Engine v4 native<->WASM bit-parity gate (v4.0.0).
+// parity.mjs — Engine v5.5 native<->WASM bit-parity gate (v5.5).
 // Runs the same fixed op sequence through both backends (compact_u1
 // Wilson U(1) + spec2 + gauge_psi_s + dress_gauss + proper-time desc
 // bridge) and demands the 64-bit FNV state hash and heat match

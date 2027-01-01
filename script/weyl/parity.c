@@ -1,4 +1,4 @@
-/* parity.c — Engine v4 native parity probe (v4.0.0).
+/* parity.c — Engine v5.5 native parity probe (v5.5).
  * Companion of script/weyl/parity.mjs: replays the same op sequence
  * through the native build and prints a 64-bit FNV hash of the whole
  * post-tick state (psi + psi1 + A + desc record + rhoDamp sampled).
@@ -380,7 +380,7 @@ int main(void){
   double heat11=weyl_wave_heat(); /* leg-11 heat BEFORE leg-12 */
   /* leg 12: M16 Z2 link parity + two-body exchange — fermionic
    * pair on the accumulated state, one painted vison link on the
-   * -x arm, 12 ticks through first contact: seals the Z2L
+   * +x arm, 12 ticks through first contact: seals the Z2L
    * accrual/commit ordering, the slot-order-independent local
    * commutator, the WDC_PATH clean-amp readout, and the published
    * EX_* registers.  Inert on legs 1-11 (EXCH_ON==0 until now). */
