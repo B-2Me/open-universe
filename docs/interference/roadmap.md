@@ -126,7 +126,7 @@ geometry, not a parameter.
 
 ## Step 8: The v3 frontier — *(carried forward to weyl)*
 
-`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–13, `v3.0.0`, kernel frozen). The open questions it exposes:
+`bravais3` closed the single-particle loop (wave ↔ matter ↔ gauge in 36 B/site, certs 1–11 at `v3.0.0` + 2 post-tag descriptor certs (`e279415`), kernel frozen). The open questions it exposes:
 
 - **Emergent 3-way shared-past correlation.** The `s1,s2` Z2-defect carrier proved a topologically protected medium *transports* the ~0.13 bits of joint-setting parity the Bell dashboard needs (`S = 4(1−ε)`, all 6 gates at `ε ≈ 0.29`, `0/86` vacuum spoofing below `4·E_v`). What it does *not* show is emergence: `(s1, s2)` are pre-minted. The falsifiable question — can chaotic lattice dynamics spontaneously correlate three sites' shared past at ≥0.05 bits without an authored broadcast — is the superdeterminism experiment, and it is exactly where `moore26`'s dissipative packets washed out (`I → 0.00004` by t=400). **Phase 1 ran** (`bell-v5-emerge.mjs`): a spanning probe *transports* joint parity (`Syn = 0.658`) but traversal-by-construction, while disjoint emergence fails on every channel (`arm4 ~ 0`, `arm5 = 0.001`) — the conservation ledger forbids silent bit-copying, the same wall as rel-link-2 and moore26. A genuinely disjoint channel remains open.
 - **Two-particle sector dynamics.** `bondTab` is documented as the axiomatic floor (per-site physics caps at `S ≤ 2`, measured). Whether joint-sector state can be *synthesized* by local rules from correlated single-particle transport — rather than assigned at mint — is the boundary question Papers II–IV leave open.

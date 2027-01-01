@@ -220,7 +220,7 @@ run a `bias=0`/ergodic control to separate memory from flux.
 
 | instance | the mismatch |
 |---|---|
-| `BVG[c]=GAUGE[c]<<1` flat lift vs invented `|(c&1)` | broke P²=e globally — 1152/1152 |
+| `BVG[c]=GAUGE[c]<<1` flat lift vs invented `\|(c&1)` | broke P²=e globally — 1152/1152 |
 | `h1^4` (1440°) vs `h1^2` (720°) | the "right" computation tested the wrong closure |
 | walker seed parity (`x+y+z` even) | silently filtered seeds |
 | `uint64`/`BigInt` vs JS `Number` across the WASM boundary | heat-conduct.mjs (Campaign 6 Stage 2): 64-bit counters silently truncated through the `Number` marshalling layer |
