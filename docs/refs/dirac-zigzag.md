@@ -92,7 +92,7 @@ is exact: `cos ω = cos μ cos k`, continuum `ω = ±√(k² + μ²)` —
 | rest-frame clock, FFT of `n_L/n` | `0.1990` / `0.5969` | `2μ` = `0.2000` / `0.6000` | PASS (bin-res.) |
 | incoherent control (`p=sin²μ` flips) | `⟨x²⟩/t` ≈ const (7–10) | diffusion | PASS — coherent phase is the carrier |
 | coherent spread, same μ | `σ/t` ≈ `0.25` const | ballistic | PASS |
-| emergent light cone | `max|v_g|` = `cos μ` to 4 decimals | `cos μ` | PASS |
+| emergent light cone | `max\|v_g\|` = `cos μ` to 4 decimals | `cos μ` | PASS |
 
 Two physical notes the run surfaced:
 
@@ -208,8 +208,8 @@ coupling mechanism or pairwise node annihilation.
 
 | cell | test | measured | verdict |
 |---|---|---|---|
-| A1 | `|⟨τ_x⟩+i⟨τ_y⟩|` on 1D eigenpackets vs `sin μ/sin ω`, μ∈{0.1,0.3,0.6}, k∈{0.05..0.6} | worst deviation **2.7e-2**; `|coh|` tracks `√(1−v_g²)` point-for-point (e.g. v=0.947→0.322 vs 0.322) | **PASS — exact discrete Lorentz identity**: proper time `Δτ/Δt = 1/γ` on a 1-hop/tick lattice, no continuum limit taken |
-| A2 | same on 3D FCC `W4` eigenpackets (eigenvectors extracted via `(W−e^{+iω})` projection of the Hermitian eigenspace, `‖Wv−e^{-iω}v‖ ~ 1e-15`) | lowest band at each k: t=0 `|coh|` = 0.903/0.902, 0.591/0.584, 0.387/0.373 vs `sin μ/sin ω`; higher bands deviate (different internal spinor structure); t→4 decay = packet dispersion | identity transports to 3D on the light-cone band |
+| A1 | `\|⟨τ_x⟩+i⟨τ_y⟩\|` on 1D eigenpackets vs `sin μ/sin ω`, μ∈{0.1,0.3,0.6}, k∈{0.05..0.6} | worst deviation **2.7e-2**; `\|coh\|` tracks `√(1−v_g²)` point-for-point (e.g. v=0.947→0.322 vs 0.322) | **PASS — exact discrete Lorentz identity**: proper time `Δτ/Δt = 1/γ` on a 1-hop/tick lattice, no continuum limit taken |
+| A2 | same on 3D FCC `W4` eigenpackets (eigenvectors extracted via `(W−e^{+iω})` projection of the Hermitian eigenspace, `‖Wv−e^{-iω}v‖ ~ 1e-15`) | lowest band at each k: t=0 `\|coh\|` = 0.903/0.902, 0.591/0.584, 0.387/0.373 vs `sin μ/sin ω`; higher bands deviate (different internal spinor structure); t→4 decay = packet dispersion | identity transports to 3D on the light-cone band |
 | B | fixed-point sweep B=6..16, `S=2^{B−2}`, trunc-to-zero division + `c_fp²+s_fp²≤S²` contraction guard | `minDE=0`, `resid=0` at every B; uniform rest-clock locks `2μ` down to **B=10**; spreading eigenpackets need **B=14** (thin tails fall under the LSB); failure channel is **energy drain** (heat/E0→1), never frequency error | floor: **B≈10** (bound clock), **B≈14** (free packets) |
 | B-ctrl | same walk with floor-shift `>> (B−2)` | norm mints on ~45% of ticks at every B; artificial clock survives at B=6–8 on minted energy | `trunc-to-0` division is load-bearing — `>>` mints norm |
 | C | 3D FCC int16 (`D=32`, `S=16384`, symmetric quantized projectors `P+Pm=S·I`, wide accumulate + single trunc-to-0 division per component, saturating clamp) | `resid=0`, **0 minting ticks** — uniform clock (0/200), delta seed (0/8), random ±HI noise state (0/20); clock `0.5969` vs `2μ=0.6`, front within geometric reach | int16 sustains 3D Dirac mass with zero float math, exact ledger — and the single-division accumulate cut heat drain ~8× |
@@ -280,8 +280,9 @@ is adds, halves, and one memory copy per tick.
 - **Chirality is now measured.** The `τ_z ⊗ (n̂·σ)` hop is built
   and certified above (helicity `∓0.99`, N–N balance `56/56`).
   What remains open is *porting* it — the rel-link-14 `g`/`u`
-  sector still carries parity, not the Weyl hop; the FCC walk is
-  where chirality currently lives.
+  sector still carries parity, not the Weyl hop (ported into
+  `bravais3` and `weyl` — see the status update at top); the FCC
+  walk is where chirality currently lives.
 - **The 112-species question — answered.** `dirac-minimal.mjs`
   ran the decisive arms: cycling the 6 FCC axes over 6 ticks keeps
   all 112 nodes (monodromy-identical), the bipartite face-hop

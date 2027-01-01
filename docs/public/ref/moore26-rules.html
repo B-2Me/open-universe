@@ -76,6 +76,7 @@
     <span class="badge">even-parity transport sub-lattice</span>
     <span class="badge">0–7 phases + field sub-steps</span>
     <span class="badge g">resid == 0 (W_QUANT = 2<sup>20</sup>)</span>
+    <span class="badge"><a href="./weyl-rules.html" style="color:var(--accent);text-decoration:none">Frozen at c3344a6 — live engine is weyl v5.4 (Wilson's Flux)</a></span>
   </div>
 </header>
 
@@ -418,6 +419,7 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
   <tr><td><code>unbound</code></td><td>0</td><td>unpaired lumps radiate — free mass needs structure</td></tr>
   <tr><td><code>swap</code></td><td>0</td><td><code>pairOf</code> reconnection — through-routes swap tails (a bend)</td></tr>
   <tr><td><code>launch_mode / axial_catch</code></td><td>0 / 0</td><td>mass-launch &amp; axial catch variants</td></tr>
+  <tr><td><code>fuse_gamma</code></td><td>0</td><td>binding release emits the fusion photon (<code>n+p→d+γ</code>, <code>exp0 → 11094</code>) — Campaign 7</td></tr>
 </table>
 
 <h4>Structure, motion &amp; walls</h4>
@@ -453,7 +455,8 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
   <tr><td><code>polrad</code></td><td>0</td><td>bound charge sheds parity-matched quanta until neutral</td></tr>
   <tr><td><code>field_react / wall_press / pack_press</code></td><td>0 / 0 / 0</td><td>Newton-3 pressure onto medium; carrier→wall pressure deposit; momentum handoff follows moved mass</td></tr>
   <tr><td><code>trans_par / transgate</code></td><td>0 / 0</td><td>transit soil (conduit records lump bondPar); soil becomes a transit wall</td></tr>
-  <tr><td><code>parcore / chargecore</code></td><td>0 / 0</td><td>contact exclusion: like-handed / like-charged landing refused</td></tr>
+  <tr><td><code>parcore / chargecore</code></td><td>0 / 0</td><td>contact exclusion: like-handed / like-charged landing refused; <code>parcore = 2</code> = vacancy-aware flying-molecule variant</td></tr>
+  <tr><td><code>dielectric</code></td><td>0</td><td>bound-charge permittivity — the Snell/TIR prism coupling (Campaign 6 Stage 4, <code>em-dielectric.mjs</code>)</td></tr>
 </table>
 
 <h4>Thermal &amp; vacuum</h4>
@@ -526,6 +529,8 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
   <tr><td>mass clock rate</td><td>dτ/dt = m·cap·adv/16</td><td>exact at cap·adv=16, m=8..128</td></tr>
   <tr><td>hop tax / dilation</td><td>0.915× / 0.750–0.751</td><td>linear in hop fraction (proptime + rel-link-1, measured)</td></tr>
   <tr><td>twins divergence</td><td>22× under targeted congestion</td><td>localTime ledger</td></tr>
+  <tr><td>Snell prism</td><td>+5.6 cells at eps=2, +10 at eps=3, TIR at eps=5</td><td><code>qDielectric</code> bound-charge permittivity, <code>resid == 0</code></td></tr>
+  <tr><td>fusion photon</td><td>n+p→d+γ (<code>exp0 → 11094</code>)</td><td><code>qFuseGamma</code>, Campaign 7</td></tr>
   <tr><td>heat conduction</td><td>D = 9.3·2<sup>−shift</sup> cells²/tick</td><td>linear σ²(t); Carnot η exact</td></tr>
   <tr><td>Einstein B</td><td>0.40 stim / line-quantum / tick</td><td>linear, intercept 0, off-resonant null</td></tr>
   <tr><td>vacpol wave</td><td>~0.25 cells/tick on conduit</td><td>rings ±1600, ~1.6%/tick loss, endpoints reflect</td></tr>
@@ -540,7 +545,7 @@ pokes (<code>mass_set</code>, <code>charge_set</code>, <code>packet_set</code>, 
 </table>
 
 <footer>
-  <p>moore26.c — strictly conserved transaction ledger (resid = 0, Campaigns 1–6). See also
+  <p>moore26.c — strictly conserved transaction ledger (resid = 0, Campaigns 1–6 + pre-C7 (c3344a6)). See also
   <a href="/moore26-paper1" style="color:var(--acc)">Paper I — Lattice Ledger</a>,
   <a href="./bravais3-rules.html" style="color:var(--acc)">bravais3-rules.html</a>,
   <a href="./meso3-rules.html" style="color:var(--acc)">meso3-rules.html</a>,

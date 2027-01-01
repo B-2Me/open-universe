@@ -28,7 +28,7 @@ phases replace binary visons there.
 |---|---|---|---|
 | Einstein–de Haas 1915 + Barnett | magnetizing a rod makes it rotate; AM conserved; moment per unit L is 2× the orbital ratio | no AM column exists because there is no separate AM observable: an internal flip IS a gauge operation — crossing a defected link PE-flips the frame AND toggles the link, booking `dE=(4−2vb)·E_VISON` into ke (inertial) or landing-site heat (ergodic — the "rod" absorbing recoil) | **measured** (`align-audit`): 12-flip batch, Δke=+384 / Δgauge_E=−384, resid=0 |
 | Stern–Gerlach 1922 | beam splits into exactly 2 lines — a two-valuedness, not a smear | `PAR(f)=f&1` splits the 96-state frame into two sheets; walker species g/u (gerade/ungerade); the demon's species-gated cut at x=7.5 is a working S–G analog — admits g, refuses u | by construction; turnstile scenario demonstrates it live |
-| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | species-gap channel added (`GAUGE_MODE=2`, `MU`): g/u crossing energy splits by ±MU — a two-level Zeeman term with a sixth `internal` ledger column; refusal at ke<MU is the energetic S–G force | **measured** (`zeeman` + `zeeman-sg` + `zeeman-derived` + `zeeman-measure`) — σ·B coupling now *derived*: unique Z2-symmetric form `|4 − 2vb|` with scale `|dE|` read off the field |
+| Anomalous Zeeman / Landé g / sodium doublet | level shifts ∝ m_j·g; g composes from constituents (4/3, 2/3, 2) | species-gap channel added (`GAUGE_MODE=2`, `MU`): g/u crossing energy splits by ±MU — a two-level Zeeman term with a sixth `internal` ledger column; refusal at ke<MU is the energetic S–G force | **measured** (`zeeman` + `zeeman-sg` + `zeeman-derived` + `zeeman-measure`) — σ·B coupling now *derived*: unique Z2-symmetric form `\|4 − 2vb\|` with scale `\|dE\|` read off the field |
 | Thomas precession ½ | geometric phase: orbiting the nucleus retro-precesses the spin at half the field rate | wing hops conjugate the joint state by `u6(g_c)` — gauge transport on a curved path accumulates holonomy | **measured** (`precession`): π spinor rotation per hop, rep-exact to 3e-7 |
 | Rauch–Werner 1975–78 | spinor period is 4π: counts repeat at 716.8°±3.8, not 360° | the frame group IS a double cover — O_h^D = 2O × C2; a spatial 2π lifts to a non-identity element, only 4π closes | **measured** (`holonomy`, below): one vison lap flips the sheet (`F_end == F_clean·PE`), two restore it |
 
@@ -164,7 +164,7 @@ tomography over all 13×13 axis pairs vs `−(Rⁿa)·b`:
 | arm | result |
 |---|---|
 | P1 bare, c0 | maxErr ~3e-7 for 8 hops — **rep-exact, zero anomalous term**; axis (0,1,1)/√2 pinned (E(7,7)=−1); U²=−I at 2 hops, U⁴=+I at 4 |
-| P2 lockstep | symmetric wings: pinned to 3e-7 — (U⊗−U)|singlet⟩=−|singlet⟩, phase only |
+| P2 lockstep | symmetric wings: pinned to 3e-7 — (U⊗−U)\|singlet⟩=−\|singlet⟩, phase only |
 | P3 direction | c4 rotates about (1,0,1)/√2 — the connection is direction-dependent, not universal |
 | P4 dressed | backreaction on: heals accelerate the massive wing (ke 32→128, schedule shifts) but Eab-vs-hop-count stays 3e-7 — **dressing perturbs the trajectory, not the transport law**; resid=0 |
 

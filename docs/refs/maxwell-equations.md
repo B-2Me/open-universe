@@ -150,7 +150,7 @@ All four Maxwell laws survive as plain link bookkeeping on
 | Gauss | outflow = local source | `gauss_err == 0` site-by-site through transport and clicks | energy density slows surrounding clocks into a smooth `α` well, funded under `strict_thermo` |
 | ∇·B = 0 | face loop cancels edge-for-edge | plaquette phase loop is bit-exact closed by construction | `curl β` over a face is closed by construction |
 | Faraday | uneven edge drift winds the face loop | `B -= curl E` winds phase loops | shifting wells/flows wind cadence loops |
-| Ampère–Maxwell | moving flux winds loops; loops push back | `J` winds `B` → cyclotron arcs + radiation at `c = 1` | spinning energy-momentum winds `β` loops → dragged orbits + ripples at the same `c = 1` |
+| Ampère–Maxwell | moving flux winds loops; loops push back | `J` winds `B` → cyclotron arcs + radiation at `c = 1` | spinning energy-momentum winds `β` loops → dragged orbits & beams (screened Poisson, `W29`) |
 
 Where measurement forces the copy to differ:
 

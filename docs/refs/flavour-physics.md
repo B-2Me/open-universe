@@ -24,7 +24,7 @@ flavor conversion (W14) and unequal Higgs masses (W15) noted below.
 | structure | measured form | substrate-ontology reading |
 |---|---|---|
 | **three generations** | fermion types come in exactly 3 copies; hierarchy spans ~13 orders of magnitude in mass (u ~ MeV to t ~ 173 GeV) | the species question — nature's stable bound objects come in *families*, not a continuum; our settled-ratio spectrum is the same kind of taxonomy object |
-| **CKM mixing** | species interconversion is a unitary rotation: hierarchical off-diagonal elements |Vus|≈0.22, |Vcb|≈0.04, |Vub|≈0.004 | species transitions are *metered* by a structured law, not free — our transition-selector open item |
+| **CKM mixing** | species interconversion is a unitary rotation: hierarchical off-diagonal elements \|Vus\|≈0.22, \|Vcb\|≈0.04, \|Vub\|≈0.004 | species transitions are *metered* by a structured law, not free — our transition-selector open item |
 | **meson oscillation** | B0-Bbar0 converts back and forth at frequency Δm (mass splitting); Δm_d ≈ 0.5 /ps, Δm_s ≈ 17.7 /ps | a bound object oscillating between two identities = two basin attractors sharing one composite; a measurable beat |
 | **CP violation** | one physical phase in the CKM; requires ≥3 generations; J ≈ 3e-5 | handedness in the *transition structure*, not the objects — our packetPar/deviation-audit item lives in the same slot |
 | **LFU anomalies** | R(K), R(K*), R(D*) ~10-20% below SM lepton-universality | "the same transition should cost the same for all lepton species" — a conservation-of-metering statement |

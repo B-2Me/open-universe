@@ -27,8 +27,8 @@ a deviation `qEnergyMass = 1` was later built to close (push-back #1).*
 ::: info Engine era
 Primary audit target: `moore26` (Campaign 6) with `bravais3`/`weyl`
 v5.4 updates noted — `weyl` now generates mass through a dynamical
-Higgs (`H[4]`/`PiH[4]`, W15/W18) and closed the fusion photon via
-`qFuseGamma`.
+Higgs (`H[4]`/`PiH[4]`, W15/W18), and `moore26` closed the
+fusion photon via `qFuseGamma`.
 :::
 
 ::: tip Substance → process translation
@@ -121,7 +121,10 @@ flavor switching in flight is only possible with nonzero rest mass
 helicity on massless `packet` registers riding rails at v=c
 (`if(qParFlip&&n->packet[c])`) — an authored per-hop rate, decoupled
 from any rest-frame clock. In-flight oscillation exists in moore26
-*without* the mass the physics requires.
+*without* the mass the physics requires. (`weyl` W15 mirrors the
+KATRIN point natively: massive `μ_e = 0.3` oscillates `L ↔ R`
+while massless `μ_ν = 0` stays locked chiral — see
+[Visualizing the Neutrino](/refs/visualizing-the-neutrino).)
 
 **4. "Mass isn't a count of material" — half right.** In moore26
 mass *is* literally a conserved integer count — but the counted
@@ -162,7 +165,9 @@ mass gap `2·m_W = 1.218`/site (W18).
 
 1. ~~**The mass-defect ratio + inertial weigh**~~ — **RUN**
    (`mass-audit.mjs`): no mass-defect radiation exists — free-window
-   release=0, the remnant sheds only intact mass flight; the
+   release=0, the remnant sheds only intact mass flight *(the
+   pre-`qFuseGamma`/pre-`qSpinCouple` baseline; the binding-release
+   channels above were built after this run)*; the
    formation-window mass→winding shift is qRecoilLaw hop wear,
    not binding conversion. Inertial weigh: winding carries **zero**
    inertia on the matter sublattice (odd-only, bit-identical) and

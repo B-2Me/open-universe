@@ -118,7 +118,7 @@ psi, links, instruments, lapse, beta, charge residue — can never be erased) ke
 <table>
   <tr><th>Register</th><th>Type</th><th>Meaning</th></tr>
   <tr><td><code>A[3]</code>, <code>E[3]</code>, <code>J[3]</code></td><td>i64/i32</td><td>canonical link triple (above) — Peierls phase, conjugate field, current</td></tr>
-  <tr><td><code>waveRem</code></td><td>i64</td><td>sub-quantum EM remainder bank — every dropped bit is booked, floor is exactly 0</td></tr>
+  <tr><td><code>waveRem</code></td><td>i64</td><td>sub-quantum EM remainder bank — every dropped bit is booked, floor is 0 under <code>strict_thermo</code>; the signed demon purse <code>heat·W_QUANT + waveRem</code> permits <code>remmin &gt; −W_QUANT</code> while <code>E_d ≥ 0</code> under <code>THERM_ON</code> (W36a)</td></tr>
   <tr><td><code>rhoDamp[2]</code></td><td>i64</td><td>per-species doubled-norm loss ledger — <code>Σ rhoDamp == 2·WHEAT</code> identity</td></tr>
   <tr><td><code>jRem[3]</code></td><td>i64</td><td>per-link sub-quantum current bank — quantizes into integer <code>J</code> under <code>j_couple</code></td></tr>
   <tr><td><code>rhoRem0</code>, <code>rhoExt</code></td><td>i64/i32</td><td>t=0 sub-quantum charge remainder; rim-image / external static charge (Gauss dressing)</td></tr>
@@ -174,7 +174,7 @@ flux, 2×3/site), <code>WDC[16]</code> (sparse mobile/branched desc carrier tabl
 
 <h2>3. Tick Pipeline</h2>
 <p><code>weyl_tick()</code> runs eight phases, in order (every gated phase is inert when
-its dial is off — that is what keeps parity legs 1–10 bit-identical):</p>
+its dial is off — that is what keeps earlier parity legs bit-identical (11 legs total at v5.4)):</p>
 
 <div class="phase"><div class="num">0</div><div class="body">
   <h3>Build process list &amp; zero scratch</h3>
@@ -236,7 +236,7 @@ its dial is off — that is what keeps parity legs 1–10 bit-identical):</p>
   (crossed B &gt; E boosts E away — no tunneling), and Pauli-blocked targets
   count into <code>SCHW_STARVED</code>. Refunded energy returns via
   <code>waveRem</code>, never <code>WHEAT</code>.
-  <code>annih_phase()</code> (<code>ANNIH_ON</code>, v5.3) — the local inverse:
+  <code>annih_phase()</code> (<code>ANNIH_ON</code>, v5.3 — runs between <code>det_phase</code> and the Maxwell substeps) — the local inverse:
   where +q/−q species overlap, matched charge cancels pairwise
   (contractive <code>√((qHi−qLo)/qHi)</code> rescale) and the freed wave norm
   funds a divergence-free 4-edge transverse E loop — the PET back-to-back
@@ -368,7 +368,8 @@ not laws.</p>
 <table>
   <tr><th>Constant</th><th>Value</th><th>Status</th></tr>
   <tr><td>NodeState</td><td>384 B/site</td><td>_Static_assert-locked</td></tr>
-  <tr><td>fixed-point norm</td><td>SWS = 2²⁰ (Q1.20)</td><td>coin, lapse, beta, W/H, desc amplitudes</td></tr>
+  <tr><td>fixed-point norm</td><td>SWS = 2²⁰ (Q1.20)</td><td>coin, lapse, beta, W/H</td></tr>
+  <tr><td>desc norm</td><td>Q1.14 (<code>int16</code>, 2¹⁴ = 16384)</td><td><code>desc_clean</code> contraction amplitudes</td></tr>
   <tr><td>U(1) turn quantum</td><td>PHASE_P = 2¹⁶; ANGRAD = 10430/rad</td><td>link-phase &amp; trig-LUT modulus</td></tr>
   <tr><td>ledger quantum</td><td>W_QUANT = 2²⁰</td><td>waveRem ↔ heat settlement unit</td></tr>
   <tr><td>Gauss quantum</td><td>J_QUANT = 2^QSHIFT, QSHIFT ∈ 20..36 (default 27)</td><td>charge <code>2|ψ|²</code> unit</td></tr>
