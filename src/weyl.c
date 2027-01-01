@@ -1,4 +1,4 @@
-// weyl.c — Engine v4 kernel (Milestones 1-15): relativistic chiral
+// weyl.c — Engine v4 kernel (Milestones 1-16): relativistic chiral
 // bispinor + continuous U(1) link holonomy on the simple-cubic
 // lattice.  Named for Hermann Weyl (1929): chiral spinors + gauge
 // invariance in one paper.
@@ -3077,10 +3077,12 @@ static void desc_hop_phase(void){
   /* M16 sub-pass C: commit fermion Z2L link toggles for every axis
    * hopped this tick (bosons toggle nothing — their hops commute) */
   if(EXCH_ON)for(int i=0;i<WDC_MAX;i++)
-    if(WDC_STAT[i]==-1)
+    if(WDC_STAT[i]==-1){
+      int pp=WDC_PREV[i],c3[3]={pp%NX,(pp/NX)%NY,pp/(NX*NY)};
       for(int a=0;a<3;a++)if(WDC_HOP_M[i]&(1u<<a)){
-        z2_link_flip(WDC_PREV[i],a,(WDC_HOP_M[i]>>(a+3))&1?-1:1);
-        EXCH_Z2_FLIPS++;}
+        int dd=(WDC_HOP_M[i]>>(a+3))&1?-1:1;
+        z2_link_flip(IDX(c3[0],c3[1],c3[2]),a,dd);EXCH_Z2_FLIPS++;
+        c3[a]=(c3[a]+dd)&(a==0?NXM:a==1?NYM:NZM);}}
 }
 
 int weyl_desc_attach(int slot,int x,int y,int z){
@@ -3222,6 +3224,7 @@ void weyl_desc_stat(int slot,int stat){
 void weyl_z2_flip(int x,int y,int z,int a){
   if(!Z2L||a<0||a>2)return;
   Z2L[IDX(x&NXM,y&NYM,z&NZM)]^=(uint8_t)(1u<<a);
+  mark_chunk(x&NXM,y&NYM,z&NZM);
   EXCH_Z2_FLIPS++;}
 int weyl_z2_get(int x,int y,int z,int a){
   if(!Z2L||a<0||a>2)return 0;

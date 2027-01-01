@@ -1,4 +1,4 @@
-/* test_weyl — M1-M15 gate for the weyl kernel.
+/* test_weyl — M1-M16 gate for the weyl kernel.
  *
  *   W0  plumbing: chunk-skip A/B parity + dual resid == 0 seals
  *   W1  gauge & Maxwell algebra: divB==0, coboundary gauge
@@ -141,6 +141,11 @@
  *       crossing at E_res = T*ln2, CHUNK_ON bit-parity, and
  *       zero-dial (DESC_BATH_SH=0) thermal aging of WDC
  *       carriers (rest crosses S<2 at T=300, boost survives).
+ *   W37 local Z2 link parity + exchange statistics (M16):
+ *       link-algebra port anticommutation, HOM boson bunch /
+ *       fermion anti-bunch, Pauli/50-50/0.75/singlet splits,
+ *       vison + pi-flux transmutation, funded-WP and THERM bath
+ *       erasure to 0.5, CHUNK_ON bit-parity.
  *
  * Usage: ./tw [D=32] [ticks]
  */
@@ -888,7 +893,7 @@ int main(int argc,char**argv){
   SN_p2=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2a=malloc((size_t)NS*sizeof(int64_t));
   int64_t*p2b=malloc((size_t)NS*sizeof(int64_t));
-  printf("weyl M1-M15 certs (rev %s, NodeState=%dB, D=%d^3)\n",
+  printf("weyl M1-M16 certs (rev %s, NodeState=%dB, D=%d^3)\n",
     weyl_gitrev(),weyl_node_size(),D);
   chk(weyl_node_size()==384,"NodeState == 384 bytes");
 
@@ -4875,8 +4880,9 @@ int main(int argc,char**argv){
       weyl_exch_on(0);weyl_exch_on(1);
       int p1=w37_lap(v,PAX[pl][0],PAX[pl][1]);
       int p2=w37_lap(v,PAX[pl][0],PAX[pl][1]);
-      int zsum=w37_link(v,PAX[pl][0],1)^w37_link(v,PAX[pl][1],1)
-              ^w37_link(v,PAX[pl][0],-1)^w37_link(v,PAX[pl][1],-1);
+      int zsum=w37_link(v,PAX[pl][0],1)|w37_link(v,PAX[pl][1],1)
+              |w37_link(w37_nbi(v,PAX[pl][0],1),PAX[pl][1],1)
+              |w37_link(w37_nbi(v,PAX[pl][1],1),PAX[pl][0],1);
       if(p1==1&&(p1^p2)==0&&zsum==0)lapok++;}
     printf("    W37a plaquette laps: 4pi holonomy on %d/3 planes\n",lapok);
     chk(lapok==3,"W37a: 1-lap parity 1, 2-lap restores Z2L on 3 planes");}
