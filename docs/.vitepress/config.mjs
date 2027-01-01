@@ -58,6 +58,7 @@ const readingOrder = [
   { text: 'weyl Tour (v4)', link: '/weyl-tour' },
   { text: 'weyl Bounds Audit', link: '/weyl-bounds' },
   { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
+  { text: 'W37 Exchange Spec', link: '/w37-exchange' },
   { text: 'Engineering Patterns', link: '/engineering-patterns' },
   { text: 'Nature → Substrate', link: '/nature-translation' },
 
@@ -207,6 +208,7 @@ const interferenceItems = [
     { text: 'weyl Tour (v4)', link: '/weyl-tour' },
     { text: 'weyl Bounds Audit', link: '/weyl-bounds' },
     { text: 'Descriptor Spec (clean-room)', link: '/contractive-descriptor' },
+    { text: 'W37 Exchange Spec', link: '/w37-exchange' },
     { text: 'Engineering Patterns', link: '/engineering-patterns' },
     { text: 'Nature → Substrate', link: '/nature-translation' }
   ]},
